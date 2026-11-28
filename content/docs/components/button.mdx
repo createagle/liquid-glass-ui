@@ -51,6 +51,8 @@ npx shadcn@latest add https://your-domain.com/r/button.json
 
 <ComponentPreview name="button-all-variants" />
 
+**材质由位置决定（与 SwiftUI 一致）**：放在内容区时默认是 Bordered 样式（`default` 为实心强调色，`secondary` 为灰色填充，`ghost` 为无底色）；放进 [`Toolbar`](/docs/components/toolbar)（或 `<ControlLayer>`）等控件层时自动变为液态玻璃（`default` 对应 Glass Prominent，其余对应 Glass）；位于玻璃表面上时自动改为 Over-Glass 平涂。只有单独悬浮在内容上的按钮才需要手动传 `glass`。
+
 其中 `destructive` 对照 Apple 原生的浅红底 + 红色文字样式：桌面端取自 macOS 27 Alert 的 Destructive 按钮（浅色 `#F52F32` 23% 底、深色 `#FF4747` 25% 底），移动端取自 iOS 27 Bordered Destructive（14% 红色底）；叠加 `glass` 时对应 iOS 27 Glass / Destructive，即透明玻璃 + 红色文字。
 
 ## 尺寸阶梯
@@ -89,7 +91,7 @@ export function Example() {
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | 标准 shadcn 语义变体 |
-| `glass` | `boolean` | `false` | 开启 Apple Liquid Glass `Regular - Small` 控件材质（与玻璃 `Input` / `Textarea`、浮层面板共用同一材质内核；`default` 为蓝色玻璃，其余为透明玻璃，`destructive` 叠加红色文字；联动全局通透度）。位于 Over-Glass 表面时自动改为平涂样式 |
+| `glass` | `boolean` | 控件层内 `true`，内容层 `false` | 开启 Apple Liquid Glass `Regular - Small` 控件材质（与玻璃 `Input` / `Textarea`、浮层面板共用同一材质内核；`default` 为蓝色玻璃，其余为透明玻璃，`destructive` 叠加红色文字；联动全局通透度）。位于 Over-Glass 表面时自动改为平涂样式 |
 | `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | 响应式尺寸阶梯（移动端自动匹配 iOS 27，桌面端自动匹配 macOS 27） |
 | `surface` | `'content' \| 'over-glass'` | 自动检测 | 按钮所处表面语境；在玻璃表面内自动为 `'over-glass'`，传入可强制覆盖 |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 玻璃层光学微调：折射强度倍数、边缘折射带宽度（px）、色散（Apple 设计稿默认 `0`）。仅 `glass` 生效时使用 |

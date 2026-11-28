@@ -4,6 +4,7 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  LiquidPanelBackdrop,
   LiquidSurfaceBackdrop,
   OverGlass,
   useOverGlass,
@@ -72,11 +73,7 @@ function Card({
         refract ? (
           <LiquidSurfaceBackdrop radius={radiusPx} bezel={20} size="medium" />
         ) : (
-          <span
-            aria-hidden="true"
-            data-slot="card-glass-backdrop"
-            className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-(--liquid-surface) [backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))]"
-          />
+          <LiquidPanelBackdrop data-slot="card-glass-backdrop" />
         )
       ) : null}
       <OverGlass enabled={isGlass}>{children}</OverGlass>

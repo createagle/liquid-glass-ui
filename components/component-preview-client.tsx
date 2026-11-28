@@ -17,7 +17,11 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { withBasePath } from '@/lib/shared';
-import { DEMO_REGISTRY, type DemoName } from '@/lib/demos';
+import {
+  DEMO_REGISTRY,
+  type DemoName,
+  type DemoRegistryEntry,
+} from '@/lib/demos';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   BACKDROP_MESSAGE_TYPE,
@@ -107,7 +111,9 @@ export function ComponentPreviewClient({
 
   const hasCode = Boolean(code);
   const previewUrl = name ? withBasePath(`/preview/${name}`) : null;
-  const DemoComponent = name ? DEMO_REGISTRY[name].component : null;
+  const demoEntry: DemoRegistryEntry | null = name ? DEMO_REGISTRY[name] : null;
+  const DemoComponent = demoEntry?.component ?? null;
+  const fullBleed = Boolean(demoEntry?.fullBleed);
   const displayAddress = name
     ? `apple-liquid-ui/preview/${name}`
     : 'apple-liquid-ui';
@@ -222,7 +228,12 @@ export function ComponentPreviewClient({
       <div className="relative z-10 size-full overflow-y-auto overscroll-contain">
         <div
           key={refreshKey}
-          className="flex min-h-full w-full items-center justify-center p-6 sm:p-8"
+          className={cn(
+            'flex w-full',
+            fullBleed
+              ? 'h-full'
+              : 'min-h-full items-center justify-center p-6 sm:p-8'
+          )}
         >
           {DemoComponent ? <DemoComponent /> : children}
         </div>

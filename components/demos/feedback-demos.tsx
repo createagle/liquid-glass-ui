@@ -1,0 +1,93 @@
+'use client';
+
+import * as React from 'react';
+import {
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+} from '@/components/ui/progress';
+import { Spinner } from '@/components/ui/spinner';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+
+export function ProgressLiquidHeroDemo() {
+  const [value, setValue] = React.useState(24);
+
+  React.useEffect(() => {
+    const id = window.setInterval(() => {
+      setValue((v) => (v >= 100 ? 8 : Math.min(100, v + 9)));
+    }, 900);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-6">
+      <Progress value={value}>
+        <ProgressLabel>正在下载 macOS 27</ProgressLabel>
+        <ProgressValue />
+      </Progress>
+      <Progress value={62} size="sm">
+        <ProgressLabel>iCloud 储存空间</ProgressLabel>
+        <ProgressValue>{() => '124 GB / 200 GB'}</ProgressValue>
+      </Progress>
+      <Progress value={null}>
+        <ProgressLabel>正在准备更新…</ProgressLabel>
+      </Progress>
+    </div>
+  );
+}
+
+export function SpinnerDemo() {
+  const [loading, setLoading] = React.useState(false);
+
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <div className="flex items-center gap-6">
+        <Spinner className="size-3.5" />
+        <Spinner />
+        <Spinner className="size-8 md:size-8" />
+        <Spinner className="text-(--apple-blue)" />
+      </div>
+      <Button
+        disabled={loading}
+        onClick={() => {
+          setLoading(true);
+          window.setTimeout(() => setLoading(false), 2000);
+        }}
+      >
+        {loading ? <Spinner className="text-current" aria-label="正在提交" /> : null}
+        {loading ? '正在提交…' : '提交'}
+      </Button>
+    </div>
+  );
+}
+
+export function SkeletonDemo() {
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-11 rounded-full md:size-9" />
+        <div className="flex flex-1 flex-col gap-2">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-3.5 w-1/2" />
+        </div>
+      </div>
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle>正在载入相簿…</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-3 gap-2">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="aspect-square rounded-[12px]" />
+          ))}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -7,34 +7,151 @@ import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  ControlLayer,
+  liquidControlGlassClassName,
+  OverGlass,
+  useLiquidFieldRefraction,
+  useOverGlass,
+} from "@/components/ui/liquid-surface"
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+type InputGroupSize = "sm" | "default" | "lg"
+
+const InputGroupContext = React.createContext<{ size: InputGroupSize }>({
+  size: "default",
+})
+
+/**
+ * Apple 27 Text Field with accessories (search fields, token fields, URL
+ * bars). The group owns the field surface — glass, Over-Glass or solid, with
+ * the same metrics as `Input` — and the inner control is transparent, so
+ * leading / trailing icons, text and buttons sit inside one capsule.
+ */
+const inputGroupVariants = cva(
+  [
+    "group/input-group relative flex w-full min-w-0 items-center rounded-full border border-transparent text-foreground outline-none",
+    "transition-[background-color,border-color,box-shadow] duration-180 ease-out motion-reduce:transition-none",
+    // Apple 27 focus ring (3.5px accent glow), driven by the inner control
+    "has-[[data-slot=input-group-control]:focus-visible]:border-(--apple-blue)/85 has-[[data-slot=input-group-control]:focus-visible]:ring-[3.5px] has-[[data-slot=input-group-control]:focus-visible]:ring-(--apple-blue)/30",
+    // Validation error
+    "has-[[data-slot][aria-invalid=true]]:border-(--apple-red)/80 has-[[data-slot][aria-invalid=true]]:ring-[3px] has-[[data-slot][aria-invalid=true]]:ring-(--apple-red)/22",
+    "has-disabled:pointer-events-none has-disabled:opacity-45",
+    // Multi-line layouts (textarea, block addons) become a rounded well
+    "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto",
+    "has-[>[data-align=block-end]]:rounded-[18px] has-[>[data-align=block-start]]:rounded-[18px] has-[>textarea]:rounded-[18px]",
+    "md:has-[>[data-align=block-end]]:rounded-[12px] md:has-[>[data-align=block-start]]:rounded-[12px] md:has-[>textarea]:rounded-[12px]",
+    "has-[>[data-align=block-end]]:[&>input]:pt-2.5 has-[>[data-align=block-start]]:[&>input]:pb-2.5",
+    "has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
+  ].join(" "),
+  {
+    variants: {
+      size: {
+        // Same ladder as `Input` (iOS 27 touch -> macOS 27 precision)
+        sm: "h-9 md:h-7",
+        default: "h-11 md:h-8.5",
+        lg: "h-12 md:h-10",
+      },
+      appearance: {
+        default:
+          "bg-white/92 shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white dark:bg-[#1e1e1e]/88 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)] dark:hover:bg-[#242424]/92",
+        "over-glass":
+          "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] hover:bg-black/[0.07] has-[[data-slot=input-group-control]:focus-visible]:bg-white/85 dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)] dark:hover:bg-white/[0.11] dark:has-[[data-slot=input-group-control]:focus-visible]:bg-white/[0.12]",
+        glass: cn(
+          liquidControlGlassClassName,
+          "hover:bg-white/10 dark:hover:bg-white/6"
+        ),
+      },
+    },
+    defaultVariants: {
+      size: "default",
+      appearance: "default",
+    },
+  }
+)
+
+export interface InputGroupProps
+  extends Omit<React.ComponentProps<"div">, "size"> {
+  /** Field height, shared with the inner `InputGroupInput`. @default "default" */
+  size?: InputGroupSize
+  /**
+   * Placement context; detected automatically inside Liquid Glass surfaces
+   * (`over-glass` renders the kit's flat Over-Glass well).
+   */
+  surface?: "default" | "over-glass"
+  /**
+   * Applies the shared Liquid Glass `Regular - Small` control material (same
+   * as glass `Input` / `Button`). On by default when standalone; never stacked
+   * on an Over-Glass surface.
+   */
+  glass?: boolean
+}
+
+function InputGroup({
+  className,
+  size = "default",
+  surface: surfaceProp,
+  glass,
+  ref,
+  style,
+  children,
+  ...props
+}: InputGroupProps) {
+  const onGlass = useOverGlass()
+  const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
+  const isGlass = surface !== "over-glass" && (glass ?? true)
+  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, ref)
+
   return (
-    <div
-      data-slot="input-group"
-      role="group"
-      className={cn(
-        "group/input-group relative flex h-8 w-full min-w-0 items-center rounded-lg border border-input transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-input/50 has-disabled:opacity-50 has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 dark:has-disabled:bg-input/80 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
-        className
-      )}
-      {...props}
-    />
+    <>
+      <div
+        ref={refraction.ref}
+        data-slot="input-group"
+        data-size={size}
+        data-surface={surface}
+        data-glass={isGlass ? "true" : undefined}
+        role="group"
+        className={cn(
+          inputGroupVariants({
+            size,
+            appearance: isGlass ? "glass" : surface,
+          }),
+          className
+        )}
+        style={isGlass ? { ...refraction.style, ...style } : style}
+        {...props}
+      >
+        <OverGlass enabled={isGlass}>
+          {/* Accessories belong to the field, even inside a Toolbar */}
+          <ControlLayer enabled={false}>
+            <InputGroupContext.Provider value={{ size }}>
+              {children}
+            </InputGroupContext.Provider>
+          </ControlLayer>
+        </OverGlass>
+      </div>
+      {isGlass ? refraction.portal : null}
+    </>
   )
 }
 
 const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 [&>kbd]:rounded-[calc(var(--radius)-5px)] [&>svg:not([class*='size-'])]:size-4",
+  [
+    "flex h-auto cursor-text items-center justify-center gap-2 font-medium text-muted-foreground select-none",
+    "text-[15px] md:text-[13px]",
+    "[&>svg:not([class*='size-'])]:size-[18px] md:[&>svg:not([class*='size-'])]:size-4",
+    "[&>kbd]:rounded-full",
+  ].join(" "),
   {
     variants: {
       align: {
         "inline-start":
-          "order-first pl-2 has-[>button]:ml-[-0.3rem] has-[>kbd]:ml-[-0.15rem]",
+          "order-first pl-3.5 has-[>button]:pl-1.5 has-[>kbd]:pl-2 md:pl-3 md:has-[>button]:pl-1",
         "inline-end":
-          "order-last pr-2 has-[>button]:mr-[-0.3rem] has-[>kbd]:mr-[-0.15rem]",
+          "order-last pr-3.5 has-[>button]:pr-1.5 has-[>kbd]:pr-2 md:pr-3 md:has-[>button]:pr-1",
         "block-start":
-          "order-first w-full justify-start px-2.5 pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
+          "order-first w-full justify-start px-4 pt-3 md:px-3 md:pt-2.5 [.border-b]:pb-2.5",
         "block-end":
-          "order-last w-full justify-start px-2.5 pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
+          "order-last w-full justify-start px-4 pb-3 md:px-3 md:pb-2.5 [.border-t]:pt-2.5",
       },
     },
     defaultVariants: {
@@ -58,30 +175,14 @@ function InputGroupAddon({
         if ((e.target as HTMLElement).closest("button")) {
           return
         }
-        e.currentTarget.parentElement?.querySelector("input")?.focus()
+        e.currentTarget.parentElement
+          ?.querySelector<HTMLElement>("input, textarea")
+          ?.focus()
       }}
       {...props}
     />
   )
 }
-
-const inputGroupButtonVariants = cva(
-  "flex items-center gap-2 text-sm shadow-none",
-  {
-    variants: {
-      size: {
-        xs: "h-6 gap-1 rounded-[calc(var(--radius)-3px)] px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
-        sm: "",
-        "icon-xs":
-          "size-6 rounded-[calc(var(--radius)-3px)] p-0 has-[>svg]:p-0",
-        "icon-sm": "size-8 p-0 has-[>svg]:p-0",
-      },
-    },
-    defaultVariants: {
-      size: "xs",
-    },
-  }
-)
 
 function InputGroupButton({
   className,
@@ -89,16 +190,17 @@ function InputGroupButton({
   variant = "ghost",
   size = "xs",
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
-  VariantProps<typeof inputGroupButtonVariants> & {
-    type?: "button" | "submit" | "reset"
-  }) {
+}: Omit<React.ComponentProps<typeof Button>, "size" | "type"> & {
+  size?: "xs" | "sm" | "icon-xs" | "icon-sm"
+  type?: "button" | "submit" | "reset"
+}) {
   return (
     <Button
       type={type}
       data-size={size}
       variant={variant}
-      className={cn(inputGroupButtonVariants({ size }), className)}
+      size={size}
+      className={cn("shadow-none", className)}
       {...props}
     />
   )
@@ -108,7 +210,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        "flex items-center gap-2 text-[15px] text-muted-foreground md:text-[13px] [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-[18px] md:[&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -116,20 +218,24 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
-// The group container owns the surface, so the inner field defaults to a
-// non-glass (no nested refraction / hover fill) transparent control.
+/** Strips the field surface: the group container owns it. */
+const bareControlClassName =
+  "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 hover:bg-transparent focus-visible:border-0 focus-visible:bg-transparent focus-visible:ring-0 disabled:bg-transparent aria-invalid:border-0 aria-invalid:ring-0 dark:bg-transparent dark:shadow-none dark:hover:bg-transparent dark:focus-visible:bg-transparent dark:disabled:bg-transparent"
+
 function InputGroupInput({
   className,
+  size,
   ...props
 }: React.ComponentProps<typeof Input>) {
+  const group = React.useContext(InputGroupContext)
+
   return (
     <Input
       data-slot="input-group-control"
       glass={false}
-      className={cn(
-        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 hover:bg-transparent focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:hover:bg-transparent dark:disabled:bg-transparent",
-        className
-      )}
+      surface="default"
+      size={size ?? group.size}
+      className={cn(bareControlClassName, "h-full", className)}
       {...props}
     />
   )
@@ -143,10 +249,8 @@ function InputGroupTextarea({
     <Textarea
       data-slot="input-group-control"
       glass={false}
-      className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 hover:bg-transparent focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:hover:bg-transparent dark:disabled:bg-transparent",
-        className
-      )}
+      surface="default"
+      className={cn(bareControlClassName, "resize-none py-2.5", className)}
       {...props}
     />
   )
@@ -159,4 +263,5 @@ export {
   InputGroupText,
   InputGroupInput,
   InputGroupTextarea,
+  inputGroupVariants,
 }

@@ -1,0 +1,48 @@
+---
+title: Carousel 轮播
+description: 基于 Embla 的轮播，前后翻页按钮默认为 Apple 27 液态玻璃圆形按钮（glass secondary），支持横向与纵向。
+keywords:
+  - Carousel
+  - 轮播
+  - 幻灯片
+  - Slider
+  - Embla
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`Carousel` / `CarouselContent` / `CarouselItem` / `CarouselPrevious` / `CarouselNext`，基于 Embla Carousel）：
+
+- **液态玻璃翻页按钮**：`CarouselPrevious` / `CarouselNext` 默认为 `glass` + `secondary` 圆形按钮，可通过 `glass={false}` 关闭。
+- **方向**：支持 `orientation="horizontal" | "vertical"`。
+
+<ComponentPreview name="carousel-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/carousel
+```
+
+## 使用方式
+
+```tsx
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+
+export function Example() {
+  return (
+    <Carousel className="max-w-xs">
+      <CarouselContent>
+        <CarouselItem>1</CarouselItem>
+        <CarouselItem>2</CarouselItem>
+      </CarouselContent>
+      <CarouselPrevious />
+      <CarouselNext />
+    </Carousel>
+  );
+}
+```

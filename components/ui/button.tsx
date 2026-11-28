@@ -11,6 +11,7 @@ import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import { useLiquidGlass } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidSurfaceBackdrop,
+  useControlLayer,
   useOverGlass,
   type LiquidSurfaceBackdropProps,
 } from "@/components/ui/liquid-surface"
@@ -130,6 +131,11 @@ export interface ButtonProps
    * `secondary`/`outline`/`ghost` -> clear glass, `destructive` -> clear glass
    * with a red label). Apple never stacks glass on glass: on an Over-Glass
    * surface the button renders the kit's flat Over-Glass fill instead.
+   *
+   * Like SwiftUI, the material follows placement: `false` in the content layer
+   * (the kit's `Bordered` styles), `true` on the control layer (`Toolbar` /
+   * `<ControlLayer>`), and always flat on an Over-Glass surface. Pass it to
+   * make a standalone floating button glass (`.buttonStyle(.glass)`).
    */
   glass?: boolean
   /**
@@ -165,8 +171,8 @@ function getProminentGlassStyle(tint: number): React.CSSProperties {
   const t = Math.max(0, Math.min(1, tint))
   const colorVar = "var(--lq-accent, #0088ff)"
   return {
-    ["--lq-tint" as string]: `color-mix(in srgb, ${colorVar} ${Math.round(90 + t * 10)}%, transparent)`,
-    ["--lq-tint-deep" as string]: `color-mix(in srgb, ${colorVar} ${Math.round(82 + t * 16)}%, transparent)`,
+    ["--lq-control-from" as string]: `color-mix(in srgb, ${colorVar} ${Math.round(90 + t * 10)}%, transparent)`,
+    ["--lq-control-to" as string]: `color-mix(in srgb, ${colorVar} ${Math.round(82 + t * 16)}%, transparent)`,
     ["--lq-glass-fill" as string]: Number((0.84 + t * 0.14).toFixed(3)),
   }
 }
@@ -175,7 +181,7 @@ function Button({
   className,
   variant = "default",
   size = "default",
-  glass = false,
+  glass: glassProp,
   surface: surfaceProp,
   disableMotion = false,
   glassProps,
@@ -188,9 +194,12 @@ function Button({
   const { tint } = useLiquidGlass()
   const prefersReducedMotion = useReducedMotion()
   const onGlass = useOverGlass()
+  const onControlLayer = useControlLayer()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "content")
 
   const resolvedVariant = variant ?? "default"
+  // Placement decides the material: glass on the control layer (Toolbar)
+  const glass = glassProp ?? onControlLayer
   const useGlass = Boolean(
     glass && resolvedVariant !== "link" && surface !== "over-glass"
   )
@@ -230,7 +239,7 @@ function Button({
           // Hover / press wash between the glass layer and the label
           "after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-200",
           tone === "clear"
-            ? "text-(--lq-text) hover:after:bg-white/14 active:after:bg-black/6 dark:text-white dark:hover:after:bg-white/10 dark:active:after:bg-white/16"
+            ? "text-(--lq-text) hover:after:bg-white/10 active:after:bg-black/6 dark:text-white dark:hover:after:bg-white/6 dark:active:after:bg-white/16"
             : "text-white hover:after:bg-white/10 active:after:bg-black/12",
           resolvedVariant === "destructive" &&
             "text-(--apple-red) focus-visible:ring-(--apple-red)/40 dark:text-(--apple-red)",
@@ -252,7 +261,7 @@ function Button({
           {...glassProps}
           className={
             tone === "prominent"
-              ? "shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_8px_20px_-4px_rgba(0,136,255,0.28),0_2px_6px_rgba(0,0,0,0.1)]"
+              ? "shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_8px_20px_-4px_rgba(0,136,255,0.28),0_2px_6px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_8px_20px_-4px_rgba(0,136,255,0.28),0_2px_6px_rgba(0,0,0,0.1)]"
               : undefined
           }
           style={tone === "prominent" ? getProminentGlassStyle(tint) : undefined}

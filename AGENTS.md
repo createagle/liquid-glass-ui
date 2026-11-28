@@ -44,7 +44,8 @@
   - `--liquid-blur` / `--liquid-saturate`
   - `--lq-tint` / `--lq-tint-deep`
 - **所有新建/改造的玻璃表面组件**（面板、弹窗、菜单、卡片、气泡等）优先使用这些派生变量（如 `bg-(--liquid-surface) [backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))]`），使用 `@liqui-design/glass` 时则配合 `useLiquidGlass()` 动态调节 `tintFloor` / `blur` / `frost`。
-- **单一材质内核（禁止另起一套玻璃实现）**：所有玻璃（控件与浮层）统一由 `components/ui/liquid-surface.tsx` 的 `getLiquidGlassMaterial(size, tint)` 解算，尺寸档位取自 Apple 27 Sketch 设计稿：`small`（控件，`Regular - Small`：blur 6 / distortion 0.4）、`menu`（`Menus`：blur 20）、`medium`（卡片 / Toast / Calendar / Command：blur 24）、`large`（Dialog / Sheet / Drawer / Sidebar：`Regular - Large` blur 30 / distortion 0.3）；**通透度主要调节不透明度而非模糊**（与苹果"透明 ↔ 色调"设置一致）：底色浓度走缓入曲线 `--liquid-glass-ease = 0.3t + 0.7t²`（CSS Token 与 `getLiquidGlassMaterial` 共用），在色调端接近不透明（≈0.94）；模糊全程保持轻量、线性变化（控件 0.5→2px，面板 1→4.5~6px），避免中段就把背景完全糊掉。拖动通透度时 SVG 滤镜采用 A/B 双缓冲切换（`useFilterDoubleBuffer`），勿改回"原地改滤镜属性"或"每档换新 id"，前者 Chromium 不重绘、后者会闪烁。折射强度随通透度反向变化（`refractionGain`：Clear `1.6` → Regular `1` → Tinted `0.4`），与苹果原生"越透明折射越明显"一致；控件玻璃沿用 Tabs / Slider 指示器的透镜几何（边缘带 `0.48 × 圆角半径`、整体凸面 `curvature: 0.18`、峰值位移 `0.42 × 高度 × gain`，Clear 时近乎无模糊）。玻璃表面统一挂 `<LiquidSurfaceBackdrop size="..." />`，玻璃 `Button` 用 `size="small"` 同一图层，`Input` / `Textarea` 用 `useLiquidFieldRefraction()`（同一 small 参数）；`components/ui/*` 不再直接使用 `@liqui-design/glass` 的 `LiquiGlass`。设计稿所有玻璃样式 `chromaticAberrationMultiplier` 均为 `0`，故表面默认色散为 `0`。
+- **单一材质内核（禁止另起一套玻璃实现）**：所有玻璃（控件与浮层）统一由 `components/ui/liquid-surface.tsx` 的 `getLiquidGlassMaterial(size, tint)` 解算，尺寸档位取自 Apple 27 Sketch 设计稿：`small`（控件，`Regular - Small`：blur 6 / distortion 0.4）、`menu`（`Menus`：blur 20）、`medium`（卡片 / Toast / Calendar / Command：blur 24）、`large`（Dialog / Sheet / Drawer / Sidebar：`Regular - Large` blur 30 / distortion 0.3）；**通透度主要调节不透明度而非模糊**（与苹果"透明 ↔ 色调"设置一致）：底色浓度走缓入曲线 `--liquid-glass-ease = 0.3t + 0.7t²`（CSS Token 与 `getLiquidGlassMaterial` 共用），在色调端接近不透明（≈0.94）；**控件玻璃（`liquidControlGlassClassName`：玻璃 Button / Input / SelectTrigger 等）与菜单浮层共用同一条不透明度曲线**（`fillOpacity = 0.16 + 0.78 × ease`，对应 `--liquid-surface-menu-alpha`，底色为不带透明度的 `--lq-control-from/-to`，切勿再乘一次带透明度的 `--lq-tint`，否则中段控件只有浮层的约 1/3）；Slider / Switch / Tabs 的轨道与指示器不走这套控件玻璃，保持各自实现；模糊全程保持轻量、线性变化（控件 0.5→2px，面板 1→4.5~6px），避免中段就把背景完全糊掉。拖动通透度时 SVG 滤镜采用 A/B 双缓冲切换（`useFilterDoubleBuffer`），勿改回"原地改滤镜属性"或"每档换新 id"，前者 Chromium 不重绘、后者会闪烁。折射强度随通透度反向变化（`refractionGain`：Clear `1.6` → Regular `1` → Tinted `0.4`），与苹果原生"越透明折射越明显"一致；控件玻璃沿用 Tabs / Slider 指示器的透镜几何（边缘带 `0.48 × 圆角半径`、整体凸面 `curvature: 0.18`、峰值位移 `0.42 × 高度 × gain`，Clear 时近乎无模糊）。玻璃表面统一挂 `<LiquidSurfaceBackdrop size="..." />`（带 SDF 折射）；不需要折射的面板（Card 默认、Calendar、Accordion、Alert、Table、Empty、Item、Sidebar、Tabs 外框）统一挂 `<LiquidPanelBackdrop size="..." />`，它与内核同色（`--liquid-surface-menu` / `--liquid-surface-sheet`）、同模糊（`--liquid-blur-{small,menu,medium,large}`，与 `GLASS_BLUR` 一一对应，改一处必须同步另一处）；自身承载状态色的控件宿主（Menubar / NavigationMenu 玻璃触发器、Badge）用 `liquidControlSurfaceClassName`；**禁止再用 `--liquid-blur` + `--liquid-surface` 另拼玻璃**（`--liquid-blur` 仅保留给 Slider / Switch / Checkbox / RadioGroup 指示器）。玻璃 `Button` 用 `size="small"` 同一图层，`Input` / `Textarea` 用 `useLiquidFieldRefraction()`（同一 small 参数）；`components/ui/*` 不再直接使用 `@liqui-design/glass` 的 `LiquiGlass`。设计稿所有玻璃样式 `chromaticAberrationMultiplier` 均为 `0`，故表面默认色散为 `0`。
+- **材质由位置决定（对应 SwiftUI `.toolbar`）**：内容层控件默认是设计稿 `Bordered` 样式（非玻璃）；控件层（`<Toolbar>` 或 `<ControlLayer>`）内的 `Button` / `Toggle` / `ToggleGroup` 通过 `useControlLayer()` 默认变为玻璃，`ToolbarGroup` 把多个按钮合并为共享玻璃胶囊；玻璃之上自动 Over-Glass。**禁止按尺寸等属性推断是否玻璃，也不要在组件内部到处写 `glass={false}` 打补丁**；输入框附件等不属于控件层的子树用 `<ControlLayer enabled={false}>` 复位。
 - **Over-Glass 自动切换（玻璃上不叠玻璃）**：玻璃表面必须用 `<OverGlass enabled={isGlass}>` 包裹其内容；`Button`（`glass` 失效）、`Input`、`Textarea`、`ComboboxInput`、`Card`、`Calendar` 通过 `useOverGlass()` 自动从玻璃切换为设计稿 `Over-Glass` 平涂样式（`Bordered` 浅色 `rgba(0,0,0,.12)` / 深色 `rgba(255,255,255,.12~.15)`，`Prominent` 为实色强调色）；显式 `surface` prop 可覆盖。新增玻璃表面组件时同样要提供 `<OverGlass>`。
 - **零侵入兜底**：即使外部项目不使用 `<LiquidGlassProvider>`，组件也必须通过默认 CSS Token（`0.5`）正常渲染。
 - **重要细节：激活态指示器与选区底色必须恒定**！如 `Tabs` 的激活胶囊指示器（浅色纯白 `bg-white`、深色固定炭灰）**不能**随 `--liquid-glass-tint` 变透，否则在 `tint = 0`（透明）时壁纸杂色会透进激活胶囊中降低可读性。
@@ -132,17 +133,17 @@ pnpm start           # 启动静态产物预览服务 (serve out)
   - `liquid-glass`（基础样式 & Token 包） + `lib/liquid-motion.ts`
   - `components/ui/liquid-glass-provider.tsx`（`LiquidGlassProvider` + `useLiquidGlass` + `LiquidGlassTintSlider`）
   - `components/ui/liquid-lens.tsx`（清洁无脏边 SDF 光学水滴透镜）
-- **已完成改造并文档化的组件（27 个，P1 核心组件全部完成）**：
-  - **基础与表单**：`button`、`input`、`textarea`、`checkbox`、`radio-group`、`switch`、`slider`、`select`、`combobox`、`calendar`
+- **已完成改造并文档化的组件（51 个，P1 核心组件与 P2 主体组件完成）**：
+  - **基础与表单**：`button`、`button-group`、`toggle`、`toggle-group`、`input`、`input-group`、`input-otp`、`textarea`、`checkbox`、`radio-group`、`switch`、`slider`、`select`、`combobox`、`calendar`、`field`、`label`
   - **浮层与弹窗**：`dialog`、`alert-dialog`、`drawer`、`sheet`、`popover`、`dropdown-menu`、`context-menu`、`command`
-  - **导航与布局**：`tabs`、`menubar`、`navigation-menu`、`sidebar`
-  - **反馈与展示**：`card`、`badge`、`toast`、`tooltip`、`hover-card`
+  - **导航与布局**：`tabs`、`menubar`、`navigation-menu`、`sidebar`、`breadcrumb`、`pagination`、`accordion`、`collapsible`、`scroll-area`、`resizable`、`separator`、`carousel`
+  - **反馈与展示**：`card`、`badge`、`toast`、`tooltip`、`hover-card`、`alert`、`avatar`、`progress`、`spinner`、`skeleton`、`table`、`item`、`empty`、`kbd`
 
 ### 待完成目标（推荐推进优先级）
 - **P1 剩余（核心导航与系统布局组件）**：
   - ✅ 已全部完成（`sidebar`、`menubar`、`navigation-menu`、`calendar`）
 - **P2（其余全量 shadcn 组件与收尾）**：
-  - `accordion`、`alert`、`avatar`、`breadcrumb`、`carousel`、`collapsible`、`input-otp`、`pagination`、`progress`、`scroll-area`、`skeleton`、`table`、`toggle`、`toggle-group` 等全量组件风格统一与文档补齐，最终实现整套 `apple-liquid-ui` Registry 100% 覆盖并发布可用。
+  - 剩余：`aspect-ratio`、`chart`、`direction` 等工具型组件，以及 `attachment`、`bubble`、`code-block`、`marker`、`message`、`message-scroller`、`questionnaire`、`trace` 等扩展组件的风格统一与文档补齐，最终实现整套 `apple-liquid-ui` Registry 100% 覆盖并发布可用。
 
 ---
 

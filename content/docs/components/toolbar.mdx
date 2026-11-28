@@ -1,0 +1,93 @@
+---
+title: Toolbar 工具栏
+description: Apple 27 液态玻璃控件层（对应 SwiftUI .toolbar）：放在工具栏里的按钮、切换按钮、分段控件自动变为玻璃，ToolbarGroup 把多个按钮合并为一个共享玻璃胶囊，内容区的按钮则保持 Bordered 样式。
+keywords:
+  - Toolbar
+  - 工具栏
+  - 导航栏
+  - 控件层
+  - Control Layer
+  - 玻璃按钮
+  - 按钮组
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+对应 SwiftUI 的 `.toolbar`，基于 Base UI Toolbar（支持方向键在项目间移动焦点）。
+
+和苹果一样，**按钮用不用玻璃由它所在的位置决定，而不是按钮自己**：
+
+| 所在位置 | 材质 | 本库写法 |
+| :--- | :--- | :--- |
+| 内容层（表单、列表、弹窗正文） | `Bordered` 系列，不是玻璃 | 直接写 `<Button>` |
+| 控件层（工具栏、导航栏、悬浮控件） | Liquid Glass | 放进 `<Toolbar>`，无需写 `glass` |
+| 玻璃表面之上 | Over-Glass 平涂 | 自动切换 |
+
+- **单独的 `ToolbarButton`**：自成一个玻璃圆钮或玻璃胶囊。
+- **`ToolbarGroup`**：把多个按钮合并进同一个玻璃胶囊，组内按钮变为无底色，整组高度与单个按钮一致（移动端 44px ↔ 桌面端 32px）。
+- **其他控件**：`ToggleGroup`、`Toggle`、`Input`、`InputGroup`、`Select` 放在工具栏里同样遵循上述规则。
+- **强调操作**：如「完成」，用 `variant="default"`，对应 Glass Prominent。
+
+## 液态玻璃工具栏
+
+<ComponentPreview name="toolbar-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/toolbar
+```
+
+## 按钮组、分段控件与分隔线
+
+<ComponentPreview name="toolbar-groups" />
+
+## 内容层 vs 控件层
+
+同样的 `Button`，放在内容区是 Bordered，放进 `Toolbar` 自动变为玻璃：
+
+<ComponentPreview name="toolbar-content-layer" />
+
+## 使用方式
+
+```tsx
+import { ShareIcon, PencilIcon } from 'lucide-react';
+import {
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarSpacer,
+} from '@/components/ui/toolbar';
+
+export function Example() {
+  return (
+    <Toolbar aria-label="文稿工具栏">
+      <ToolbarSpacer />
+      <ToolbarGroup>
+        <ToolbarButton size="icon" aria-label="共享">
+          <ShareIcon />
+        </ToolbarButton>
+        <ToolbarButton size="icon" aria-label="编辑">
+          <PencilIcon />
+        </ToolbarButton>
+      </ToolbarGroup>
+      <ToolbarButton variant="default">完成</ToolbarButton>
+    </Toolbar>
+  );
+}
+```
+
+不使用 `Toolbar` 时，也可以用 `<ControlLayer>`（来自 `liquid-surface`）把任意区域标记为控件层，例如自定义的悬浮操作栏。
+
+## Props API
+
+| 组件 | 属性 | 类型 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `Toolbar` | `orientation` | `'horizontal' \| 'vertical'` | 排列方向，默认 `horizontal` |
+| `Toolbar` | `loopFocus` | `boolean` | 方向键到头后是否循环，默认 `true` |
+| `ToolbarButton` | `variant` | `Button['variant']` | 默认 `ghost`；`default` 为强调色玻璃 |
+| `ToolbarButton` | 其余属性 | `ButtonProps` | 与 `Button` 相同（`size`、`glass`、`disabled` 等） |
+| `ToolbarGroup` | — | — | 共享玻璃胶囊；位于玻璃表面上时自动改为平涂 |
+| `ToolbarSeparator` | — | — | 项目或分组之间的细分隔线 |
+| `ToolbarSpacer` | — | — | 弹性空白，把后面的项目推到另一端 |

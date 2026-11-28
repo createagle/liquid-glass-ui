@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
@@ -5,6 +7,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import { Separator } from "@/components/ui/separator"
+import {
+  LiquidPanelBackdrop,
+  liquidPanelGlassClassName,
+  OverGlass,
+  useGlassSurface,
+} from "@/components/ui/liquid-surface"
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -35,17 +43,24 @@ function ItemSeparator({
 }
 
 const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted",
+  [
+    // Apple 27 list cell: 18px (iOS inset grouped) -> 12px (macOS) corners
+    "group/item flex w-full flex-wrap items-center rounded-[18px] border text-[15px] transition-colors duration-150 outline-none md:rounded-[12px] md:text-[13px]",
+    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+    "[a]:cursor-pointer [a]:hover:bg-black/[0.04] [a]:active:bg-black/[0.07] dark:[a]:hover:bg-white/[0.06] dark:[a]:active:bg-white/[0.09]",
+  ].join(" "),
   {
     variants: {
       variant: {
         default: "border-transparent",
-        outline: "border-border",
-        muted: "border-transparent bg-muted/50",
+        outline:
+          "border-black/[0.1] dark:border-white/[0.12]",
+        muted:
+          "border-transparent bg-white/75 shadow-[0_0_0_0.5px_rgba(0,0,0,0.05)] dark:bg-white/[0.06] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.06)]",
       },
       size: {
-        default: "gap-2.5 px-3 py-2.5",
-        sm: "gap-2.5 px-3 py-2.5",
+        default: "gap-3 px-4 py-3 md:gap-2.5 md:px-3 md:py-2.5",
+        sm: "gap-2.5 px-3.5 py-2.5 md:px-3 md:py-2",
         xs: "gap-2 px-2.5 py-2 in-data-[slot=dropdown-menu-content]:p-0",
       },
     },
@@ -56,18 +71,51 @@ const itemVariants = cva(
   }
 )
 
+export type ItemProps = useRender.ComponentProps<"div"> &
+  VariantProps<typeof itemVariants> & {
+    /**
+     * Renders the `outline` / `muted` cell on an Apple Liquid Glass panel
+     * (responds to the global glass tint). Pass `glass={false}` for the solid
+     * style. The `default` variant is a transparent row and never glass, and
+     * no cell is glass inside another glass surface.
+     * @default true
+     */
+    glass?: boolean
+    /** Placement context; detected automatically inside glass surfaces. */
+    surface?: "default" | "over-glass"
+  }
+
 function Item({
   className,
   variant = "default",
   size = "default",
+  glass,
+  surface: surfaceProp,
   render,
+  children,
   ...props
-}: useRender.ComponentProps<"div"> & VariantProps<typeof itemVariants>) {
+}: ItemProps) {
+  const { surface, isGlass: glassSurface } = useGlassSurface(glass, surfaceProp)
+  const isGlass = glassSurface && variant !== "default"
+
   return useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
-        className: cn(itemVariants({ variant, size, className })),
+        className: cn(
+          itemVariants({ variant, size }),
+          isGlass && [
+            "relative isolate dark:bg-transparent",
+            liquidPanelGlassClassName,
+          ],
+          className
+        ),
+        children: (
+          <>
+            {isGlass ? <LiquidPanelBackdrop /> : null}
+            <OverGlass enabled={isGlass}>{children}</OverGlass>
+          </>
+        ),
       },
       props
     ),
@@ -76,6 +124,8 @@ function Item({
       slot: "item",
       variant,
       size,
+      glass: isGlass,
+      surface,
     },
   })
 }
@@ -86,9 +136,9 @@ const itemMediaVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        icon: "[&_svg:not([class*='size-'])]:size-4",
+        icon: "text-(--apple-blue) [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4",
         image:
-          "size-10 overflow-hidden rounded-sm group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
+          "size-11 overflow-hidden rounded-[10px] group-data-[size=sm]/item:size-9 group-data-[size=xs]/item:size-7 md:size-10 md:rounded-[8px] md:group-data-[size=sm]/item:size-8 md:group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
       },
     },
     defaultVariants: {
@@ -130,7 +180,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="item-title"
       className={cn(
-        "line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
+        "line-clamp-1 flex w-fit items-center gap-2 text-[17px] leading-snug font-normal tracking-[-0.02em] md:text-[13px] md:font-medium md:tracking-normal",
         className
       )}
       {...props}
@@ -143,7 +193,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="item-description"
       className={cn(
-        "line-clamp-2 text-left text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+        "line-clamp-2 text-left text-[15px] leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-[13px] md:text-[12px] md:group-data-[size=xs]/item:text-[11px] [&>a]:text-(--apple-blue) [&>a]:underline-offset-4 [&>a:hover]:underline",
         className
       )}
       {...props}

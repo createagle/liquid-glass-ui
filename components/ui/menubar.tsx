@@ -4,7 +4,11 @@ import * as React from "react"
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
 import { cn } from "cn"
 
-import { LiquidSurfaceBackdrop } from "@/components/ui/liquid-surface"
+import {
+  liquidControlSurfaceClassName,
+  liquidControlSurfaceHoverClassName,
+  LiquidSurfaceBackdrop,
+} from "@/components/ui/liquid-surface"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -119,15 +123,14 @@ function MenubarTrigger({
         "transition-[background-color,color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
         useGlass
           ? [
-              "bg-(--liquid-surface) text-neutral-900 [backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))]",
-              "shadow-[0_6px_18px_-4px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)]",
-              "hover:bg-(--liquid-surface-hover)",
-              "dark:text-white dark:shadow-[0_8px_22px_-4px_rgba(0,0,0,0.5),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
+              liquidControlSurfaceClassName,
+              liquidControlSurfaceHoverClassName,
+              "text-neutral-900 dark:text-white",
             ]
           : "hover:bg-black/[0.06] dark:hover:bg-white/[0.11]",
         "focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45",
-        "data-popup-open:bg-(--apple-blue) data-popup-open:text-white data-popup-open:hover:bg-(--apple-blue) dark:data-popup-open:bg-(--apple-blue) dark:data-popup-open:text-white",
-        "aria-expanded:bg-(--apple-blue) aria-expanded:text-white aria-expanded:hover:bg-(--apple-blue) dark:aria-expanded:bg-(--apple-blue) dark:aria-expanded:text-white",
+        // Open state stays solid accent under hover (`!important`)
+        "data-popup-open:bg-(--apple-blue)! data-popup-open:text-white! aria-expanded:bg-(--apple-blue)! aria-expanded:text-white!",
         "data-disabled:pointer-events-none data-disabled:opacity-45",
         className
       )}

@@ -1,16 +1,52 @@
+"use client"
+
+import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
-function Empty({ className, ...props }: React.ComponentProps<"div">) {
+import {
+  LiquidPanelBackdrop,
+  liquidPanelGlassClassName,
+  OverGlass,
+  useGlassSurface,
+} from "@/components/ui/liquid-surface"
+
+export interface EmptyProps extends React.ComponentProps<"div"> {
+  /**
+   * Renders on an Apple Liquid Glass panel (responds to the global glass
+   * tint). Pass `glass={false}` for the solid style. Inside another glass
+   * surface it is never glass (no glass on glass).
+   * @default true
+   */
+  glass?: boolean
+  /** Placement context; detected automatically inside glass surfaces. */
+  surface?: "default" | "over-glass"
+}
+
+function Empty({
+  className,
+  glass,
+  surface: surfaceProp,
+  children,
+  ...props
+}: EmptyProps) {
+  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+
   return (
     <div
       data-slot="empty"
+      data-glass={isGlass ? "true" : undefined}
+      data-surface={surface}
       className={cn(
-        "flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance",
+        "relative flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-5 rounded-[22px] border-dashed border-black/[0.12] p-8 text-center text-balance md:gap-4 md:rounded-[16px] md:p-6 dark:border-white/[0.14]",
+        isGlass && ["isolate border-transparent", liquidPanelGlassClassName],
         className
       )}
       {...props}
-    />
+    >
+      {isGlass ? <LiquidPanelBackdrop /> : null}
+      <OverGlass enabled={isGlass}>{children}</OverGlass>
+    </div>
   )
 }
 
@@ -30,7 +66,8 @@ const emptyMediaVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        icon: "flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
+        // SF Symbol-style hero glyph in a soft rounded tile
+        icon: "flex size-14 shrink-0 items-center justify-center rounded-[16px] bg-black/[0.05] text-muted-foreground md:size-12 md:rounded-[13px] dark:bg-white/[0.08] [&_svg:not([class*='size-'])]:size-7 md:[&_svg:not([class*='size-'])]:size-6",
       },
     },
     defaultVariants: {
@@ -59,7 +96,7 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="empty-title"
       className={cn(
-        "font-heading text-sm font-medium tracking-tight",
+        "text-[20px] font-semibold tracking-[-0.02em] md:text-[15px] md:tracking-[-0.01em]",
         className
       )}
       {...props}
@@ -72,7 +109,7 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
     <div
       data-slot="empty-description"
       className={cn(
-        "text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+        "text-[15px]/relaxed text-muted-foreground md:text-[13px]/relaxed [&>a]:text-(--apple-blue) [&>a]:underline-offset-4 [&>a:hover]:underline",
         className
       )}
       {...props}
@@ -85,7 +122,7 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="empty-content"
       className={cn(
-        "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
+        "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-[15px] text-balance md:text-[13px]",
         className
       )}
       {...props}

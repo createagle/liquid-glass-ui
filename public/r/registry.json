@@ -115,6 +115,10 @@
           "liquid-surface-menu": "rgb(255 255 255 / var(--liquid-surface-menu-alpha))",
           "liquid-surface-sheet": "rgb(255 255 255 / var(--liquid-surface-sheet-alpha))",
           "liquid-blur": "calc(2px + var(--liquid-glass-tint, 0.5) * 10px)",
+          "liquid-blur-small": "calc(0.5px + var(--liquid-glass-tint, 0.5) * 1.5px)",
+          "liquid-blur-menu": "calc(1px + var(--liquid-glass-tint, 0.5) * 3.5px)",
+          "liquid-blur-medium": "calc(1px + var(--liquid-glass-tint, 0.5) * 4px)",
+          "liquid-blur-large": "calc(1px + var(--liquid-glass-tint, 0.5) * 5px)",
           "liquid-saturate": "calc(1.55 + var(--liquid-glass-tint, 0.5) * 0.45)",
           "lq-text": "rgba(0, 0, 0, 0.85)",
           "lq-text-dim": "rgba(0, 0, 0, 0.5)",
@@ -160,6 +164,10 @@
           "liquid-surface-menu": "rgb(26 26 30 / var(--liquid-surface-menu-alpha))",
           "liquid-surface-sheet": "rgb(22 22 26 / var(--liquid-surface-sheet-alpha))",
           "liquid-blur": "calc(2px + var(--liquid-glass-tint, 0.5) * 10px)",
+          "liquid-blur-small": "calc(0.5px + var(--liquid-glass-tint, 0.5) * 1.5px)",
+          "liquid-blur-menu": "calc(1px + var(--liquid-glass-tint, 0.5) * 3.5px)",
+          "liquid-blur-medium": "calc(1px + var(--liquid-glass-tint, 0.5) * 4px)",
+          "liquid-blur-large": "calc(1px + var(--liquid-glass-tint, 0.5) * 5px)",
           "liquid-saturate": "calc(1.55 + var(--liquid-glass-tint, 0.5) * 0.45)",
           "lq-text": "rgba(255, 255, 255, 0.85)",
           "lq-text-dim": "rgba(255, 255, 255, 0.55)",
@@ -193,6 +201,10 @@
         "@base-ui/react",
         "cn",
         "lucide-react"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -233,6 +245,10 @@
       "dependencies": [
         "class-variance-authority",
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -284,6 +300,9 @@
       "dependencies": [
         "@base-ui/react",
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass"
       ]
     },
     {
@@ -303,7 +322,8 @@
         "cn"
       ],
       "registryDependencies": [
-        "@apple-liquid/liquid-glass"
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -321,6 +341,9 @@
         "@base-ui/react",
         "cn",
         "lucide-react"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass"
       ]
     },
     {
@@ -357,6 +380,7 @@
         "cn"
       ],
       "registryDependencies": [
+        "@apple-liquid/liquid-glass",
         "@apple-liquid/separator"
       ]
     },
@@ -425,7 +449,6 @@
         "cn"
       ],
       "registryDependencies": [
-        "@apple-liquid/liquid-glass",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -519,7 +542,8 @@
         }
       ],
       "dependencies": [
-        "@base-ui/react"
+        "@base-ui/react",
+        "cn"
       ]
     },
     {
@@ -706,6 +730,10 @@
       "dependencies": [
         "class-variance-authority",
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -725,6 +753,7 @@
       ],
       "registryDependencies": [
         "@apple-liquid/label",
+        "@apple-liquid/liquid-glass",
         "@apple-liquid/separator"
       ]
     },
@@ -765,6 +794,8 @@
       "registryDependencies": [
         "@apple-liquid/button",
         "@apple-liquid/input",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface",
         "@apple-liquid/textarea"
       ]
     },
@@ -783,6 +814,10 @@
         "cn",
         "input-otp",
         "lucide-react"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -823,6 +858,8 @@
         "cn"
       ],
       "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface",
         "@apple-liquid/separator"
       ]
     },
@@ -871,7 +908,6 @@
         "cn"
       ],
       "registryDependencies": [
-        "@apple-liquid/badge",
         "@apple-liquid/liquid-glass",
         "@apple-liquid/slider"
       ]
@@ -988,22 +1024,6 @@
       ]
     },
     {
-      "name": "native-select",
-      "type": "registry:ui",
-      "title": "Native Select",
-      "description": "Native Select component from apple-liquid-ui.",
-      "files": [
-        {
-          "path": "components/ui/native-select.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "cn",
-        "lucide-react"
-      ]
-    },
-    {
       "name": "navigation-menu",
       "type": "registry:ui",
       "title": "Navigation Menu",
@@ -1086,7 +1106,11 @@
       ],
       "dependencies": [
         "@base-ui/react",
+        "class-variance-authority",
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass"
       ]
     },
     {
@@ -1144,6 +1168,9 @@
       "dependencies": [
         "cn",
         "react-resizable-panels"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass"
       ]
     },
     {
@@ -1160,6 +1187,9 @@
       "dependencies": [
         "@base-ui/react",
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass"
       ]
     },
     {
@@ -1313,8 +1343,7 @@
         }
       ],
       "dependencies": [
-        "cn",
-        "lucide-react"
+        "cn"
       ]
     },
     {
@@ -1356,6 +1385,10 @@
       ],
       "dependencies": [
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -1381,7 +1414,8 @@
       ],
       "registryDependencies": [
         "@apple-liquid/liquid-glass",
-        "@apple-liquid/liquid-lens"
+        "@apple-liquid/liquid-lens",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -1443,6 +1477,8 @@
         "cn"
       ],
       "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface",
         "@apple-liquid/toggle"
       ]
     },
@@ -1455,12 +1491,41 @@
         {
           "path": "components/ui/toggle.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
         }
       ],
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
+        "cn",
+        "motion"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "Toolbar component from apple-liquid-ui.",
+      "files": [
+        {
+          "path": "components/ui/toolbar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/button",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {

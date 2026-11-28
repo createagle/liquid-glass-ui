@@ -1,15 +1,32 @@
+"use client"
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+import {
+  LiquidPanelBackdrop,
+  liquidPanelGlassClassName,
+  OverGlass,
+  useGlassSurface,
+} from "@/components/ui/liquid-surface"
+
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+  [
+    // Apple 27 inline notice: soft grouped surface with a hairline, 18px
+    // (iOS) -> 12px (macOS) corners
+    "group/alert relative grid w-full gap-0.5 rounded-[18px] px-4 py-3 text-left text-[15px] md:rounded-[12px] md:px-3.5 md:py-2.5 md:text-[13px]",
+    "has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-24 md:has-data-[slot=alert-action]:pr-20",
+    "has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-3 md:has-[>svg]:gap-x-2.5",
+    "*:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg:not([class*='size-'])]:size-5 md:*:[svg:not([class*='size-'])]:size-4",
+  ].join(" "),
   {
     variants: {
       variant: {
-        default: "bg-card text-card-foreground",
+        default:
+          "bg-white/80 text-foreground shadow-[0_0_0_0.5px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.04)] *:[svg]:text-(--apple-blue) dark:bg-white/[0.07] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]",
         destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
+          "bg-(--apple-red)/[0.08] text-(--apple-red) shadow-[0_0_0_0.5px_color-mix(in_srgb,var(--apple-red)_22%,transparent)] *:data-[slot=alert-description]:text-(--apple-red)/85 *:[svg]:text-current dark:bg-(--apple-red)/[0.14]",
       },
     },
     defaultVariants: {
@@ -18,18 +35,54 @@ const alertVariants = cva(
   }
 )
 
+export interface AlertProps
+  extends React.ComponentProps<"div">,
+    VariantProps<typeof alertVariants> {
+  /**
+   * Renders on an Apple Liquid Glass panel (responds to the global glass
+   * tint). Pass `glass={false}` for the solid style. Inside another glass
+   * surface it is never glass (no glass on glass).
+   * @default true
+   */
+  glass?: boolean
+  /** Placement context; detected automatically inside glass surfaces. */
+  surface?: "default" | "over-glass"
+}
+
 function Alert({
   className,
   variant,
+  glass,
+  surface: surfaceProp,
+  children,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: AlertProps) {
+  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+
   return (
     <div
       data-slot="alert"
+      data-glass={isGlass ? "true" : undefined}
+      data-surface={surface}
       role="alert"
-      className={cn(alertVariants({ variant }), className)}
+      className={cn(
+        alertVariants({ variant }),
+        isGlass && ["isolate dark:bg-transparent", liquidPanelGlassClassName],
+        // Glass `destructive`: a red wash over the glass instead of a fill
+        isGlass &&
+          variant === "destructive" &&
+          "bg-(--apple-red)/[0.1] dark:bg-(--apple-red)/[0.16]",
+        !isGlass &&
+          surface === "over-glass" &&
+          variant !== "destructive" &&
+          "bg-black/[0.035] shadow-[0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.055] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.09)]",
+        className
+      )}
       {...props}
-    />
+    >
+      {isGlass ? <LiquidPanelBackdrop /> : null}
+      <OverGlass enabled={isGlass}>{children}</OverGlass>
+    </div>
   )
 }
 
@@ -38,7 +91,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="alert-title"
       className={cn(
-        "font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
+        "font-semibold tracking-[-0.01em] group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3",
         className
       )}
       {...props}
@@ -54,7 +107,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        "text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+        "text-[15px] text-balance text-muted-foreground md:text-pretty md:text-[13px] [&_a]:text-(--apple-blue) [&_a]:underline-offset-3 [&_a]:hover:underline [&_p:not(:last-child)]:mb-3",
         className
       )}
       {...props}
@@ -66,7 +119,7 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-action"
-      className={cn("absolute top-2 right-2", className)}
+      className={cn("absolute top-1/2 right-3 -translate-y-1/2 md:right-2.5", className)}
       {...props}
     />
   )

@@ -138,6 +138,11 @@ html > body[data-scroll-locked] {
   --liquid-surface-menu: rgb(255 255 255 / var(--liquid-surface-menu-alpha));
   --liquid-surface-sheet: rgb(255 255 255 / var(--liquid-surface-sheet-alpha));
   --liquid-blur: calc(2px + var(--liquid-glass-tint, 0.5) * 10px);
+  /* Kernel frost blur per Liquid Glass size (mirrors GLASS_BLUR in components/ui/liquid-surface.tsx) */
+  --liquid-blur-small: calc(0.5px + var(--liquid-glass-tint, 0.5) * 1.5px);
+  --liquid-blur-menu: calc(1px + var(--liquid-glass-tint, 0.5) * 3.5px);
+  --liquid-blur-medium: calc(1px + var(--liquid-glass-tint, 0.5) * 4px);
+  --liquid-blur-large: calc(1px + var(--liquid-glass-tint, 0.5) * 5px);
   --liquid-saturate: calc(1.55 + var(--liquid-glass-tint, 0.5) * 0.45);
 
   --lq-accent: var(--apple-accent);
@@ -193,6 +198,11 @@ html > body[data-scroll-locked] {
   --liquid-surface-menu: rgb(255 255 255 / var(--liquid-surface-menu-alpha));
   --liquid-surface-sheet: rgb(255 255 255 / var(--liquid-surface-sheet-alpha));
   --liquid-blur: calc(2px + var(--liquid-glass-tint, 0.5) * 10px);
+  /* Kernel frost blur per Liquid Glass size (mirrors GLASS_BLUR in components/ui/liquid-surface.tsx) */
+  --liquid-blur-small: calc(0.5px + var(--liquid-glass-tint, 0.5) * 1.5px);
+  --liquid-blur-menu: calc(1px + var(--liquid-glass-tint, 0.5) * 3.5px);
+  --liquid-blur-medium: calc(1px + var(--liquid-glass-tint, 0.5) * 4px);
+  --liquid-blur-large: calc(1px + var(--liquid-glass-tint, 0.5) * 5px);
   --liquid-saturate: calc(1.55 + var(--liquid-glass-tint, 0.5) * 0.45);
   --lq-tint: rgb(255 255 255 / calc(0.12 + var(--liquid-glass-ease) * 0.88));
   --lq-tint-deep: rgb(248 249 252 / calc(0.05 + var(--liquid-glass-ease) * 0.87));
@@ -230,6 +240,11 @@ html > body[data-scroll-locked] {
   --liquid-surface-menu: rgb(26 26 30 / var(--liquid-surface-menu-alpha));
   --liquid-surface-sheet: rgb(22 22 26 / var(--liquid-surface-sheet-alpha));
   --liquid-blur: calc(2px + var(--liquid-glass-tint, 0.5) * 10px);
+  /* Kernel frost blur per Liquid Glass size (mirrors GLASS_BLUR in components/ui/liquid-surface.tsx) */
+  --liquid-blur-small: calc(0.5px + var(--liquid-glass-tint, 0.5) * 1.5px);
+  --liquid-blur-menu: calc(1px + var(--liquid-glass-tint, 0.5) * 3.5px);
+  --liquid-blur-medium: calc(1px + var(--liquid-glass-tint, 0.5) * 4px);
+  --liquid-blur-large: calc(1px + var(--liquid-glass-tint, 0.5) * 5px);
   --liquid-saturate: calc(1.55 + var(--liquid-glass-tint, 0.5) * 0.45);
 
   /* Dark glass controls: Clear = faint light wash, Tinted = Apple graphite glass */
@@ -325,6 +340,11 @@ html > body[data-scroll-locked] {
   --liquid-surface-menu: rgb(26 26 30 / var(--liquid-surface-menu-alpha));
   --liquid-surface-sheet: rgb(22 22 26 / var(--liquid-surface-sheet-alpha));
   --liquid-blur: calc(2px + var(--liquid-glass-tint, 0.5) * 10px);
+  /* Kernel frost blur per Liquid Glass size (mirrors GLASS_BLUR in components/ui/liquid-surface.tsx) */
+  --liquid-blur-small: calc(0.5px + var(--liquid-glass-tint, 0.5) * 1.5px);
+  --liquid-blur-menu: calc(1px + var(--liquid-glass-tint, 0.5) * 3.5px);
+  --liquid-blur-medium: calc(1px + var(--liquid-glass-tint, 0.5) * 4px);
+  --liquid-blur-large: calc(1px + var(--liquid-glass-tint, 0.5) * 5px);
   --liquid-saturate: calc(1.55 + var(--liquid-glass-tint, 0.5) * 0.45);
   /* Dark glass controls: Clear = faint light wash, Tinted = Apple graphite glass */
   --lq-tint: color-mix(in srgb, rgb(255 255 255 / 0.08), rgb(64 64 70 / 0.96) calc(var(--liquid-glass-ease) * 100%));

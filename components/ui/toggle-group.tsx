@@ -1,38 +1,82 @@
 "use client"
 
 import * as React from "react"
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group"
 import { type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
-import { toggleVariants } from "@/components/ui/toggle"
+import {
+  Toggle,
+  toggleVariants,
+  type ToggleProps,
+} from "@/components/ui/toggle"
+import {
+  ControlLayer,
+  LiquidSurfaceBackdrop,
+  OverGlass,
+  useControlLayer,
+  useOverGlass,
+} from "@/components/ui/liquid-surface"
 
-const ToggleGroupContext = React.createContext<
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number
-    orientation?: "horizontal" | "vertical"
-  }
->({
+type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
+  spacing?: number
+  orientation?: "horizontal" | "vertical"
+  glass?: boolean
+}
+
+/**
+ * Item heights inside a glass group: the capsule (4px / 2px inset) matches the
+ * glass `Button` / `ToolbarGroup` heights (default: 44pt iOS / 32px macOS), so
+ * a segmented control lines up with the other items of a `Toolbar`.
+ */
+const glassItemSizes = {
+  sm: "h-7 min-w-7 md:h-5 md:min-w-5",
+  default: "h-9 min-w-9 md:h-7 md:min-w-7",
+  lg: "h-10 min-w-10 md:h-8 md:min-w-8",
+} as const
+
+const ToggleGroupContext = React.createContext<ToggleGroupContextValue>({
   size: "default",
   variant: "default",
-  spacing: 2,
+  spacing: 0,
   orientation: "horizontal",
+  glass: false,
 })
+
+export interface ToggleGroupProps
+  extends ToggleGroupPrimitive.Props, VariantProps<typeof toggleVariants> {
+  /**
+   * Gap between items (Tailwind spacing scale). `0` joins the items into an
+   * Apple 27 Segmented Control: one shared capsule with hairline separators.
+   * @default 0
+   */
+  spacing?: number
+  orientation?: "horizontal" | "vertical"
+  /**
+   * Renders the whole group as one Liquid Glass capsule (macOS 27 toolbar
+   * segmented control / iOS 27 toolbar group). Items inside switch to the
+   * Over-Glass style automatically. Defaults to `true` on the control layer
+   * (`Toolbar` / `<ControlLayer>`) and `false` in the content layer.
+   */
+  glass?: boolean
+}
 
 function ToggleGroup({
   className,
   variant,
   size,
-  spacing = 2,
+  spacing = 0,
   orientation = "horizontal",
+  glass: glassProp,
   children,
   ...props
-}: ToggleGroupPrimitive.Props &
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number
-    orientation?: "horizontal" | "vertical"
-  }) {
+}: ToggleGroupProps) {
+  const onGlass = useOverGlass()
+  const onControlLayer = useControlLayer()
+  // Placement decides the material: one glass capsule on the control layer
+  const isGlass = (glassProp ?? onControlLayer) && !onGlass
+  const joined = spacing === 0
+
   return (
     <ToggleGroupPrimitive
       data-slot="toggle-group"
@@ -40,18 +84,37 @@ function ToggleGroup({
       data-size={size}
       data-spacing={spacing}
       data-orientation={orientation}
+      data-glass={isGlass ? "" : undefined}
+      orientation={orientation}
       style={{ "--gap": spacing } as React.CSSProperties}
       className={cn(
-        "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-vertical:flex-col data-vertical:items-stretch",
-        className
+        "group/toggle-group relative isolate flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-full",
+        "data-vertical:flex-col data-vertical:items-stretch data-vertical:rounded-[22px] md:data-vertical:rounded-[14px]",
+        // Joined segmented control: kit `Segmented Controls / Content Area`
+        // container fill (iOS tertiary fill -> macOS 8%)
+        joined &&
+          !isGlass &&
+          "bg-(--apple-fill-bordered-ios) md:bg-(--apple-fill-bordered-mac)",
+        joined &&
+          onGlass &&
+          "bg-(--apple-fill-over-glass) md:bg-(--apple-fill-over-glass)",
+        // Glass toolbar group: kit `Titlebars and Toolbars` (2px inset at 24px)
+        isGlass && "p-1 text-(--lq-text) md:p-0.5 dark:text-white",
+        className,
       )}
       {...props}
     >
-      <ToggleGroupContext.Provider
-        value={{ variant, size, spacing, orientation }}
-      >
-        {children}
-      </ToggleGroupContext.Provider>
+      {isGlass ? <LiquidSurfaceBackdrop size="small" /> : null}
+      <OverGlass enabled={isGlass}>
+        {/* Items never carry their own glass: the group owns the material */}
+        <ControlLayer enabled={false}>
+          <ToggleGroupContext.Provider
+            value={{ variant, size, spacing, orientation, glass: isGlass }}
+          >
+            {children}
+          </ToggleGroupContext.Provider>
+        </ControlLayer>
+      </OverGlass>
     </ToggleGroupPrimitive>
   )
 }
@@ -62,27 +125,38 @@ function ToggleGroupItem({
   variant = "default",
   size = "default",
   ...props
-}: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
+}: Omit<ToggleProps, "glass">) {
   const context = React.useContext(ToggleGroupContext)
+  const joined = context.spacing === 0
+  const resolvedVariant = context.variant || variant
+  const resolvedSize = context.size || size
 
   return (
-    <TogglePrimitive
+    <Toggle
       data-slot="toggle-group-item"
-      data-variant={context.variant || variant}
-      data-size={context.size || size}
       data-spacing={context.spacing}
+      variant={joined ? "default" : resolvedVariant}
+      size={resolvedSize}
       className={cn(
-        "shrink-0 group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 focus:z-10 focus-visible:z-10 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pr-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:pl-1.5 group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-l-lg group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-lg group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-r-lg group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-lg group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t",
-        toggleVariants({
-          variant: context.variant || variant,
-          size: context.size || size,
-        }),
-        className
+        "focus:z-10 focus-visible:z-10",
+        joined && [
+          // Segments share the container fill; only hover / press wash them
+          "group-data-vertical/toggle-group:w-full group-data-vertical/toggle-group:justify-start",
+          // Hairline separators (kit `Separator`), hidden next to a pressed segment
+          "not-first:before:pointer-events-none not-first:before:absolute not-first:before:bg-black/12 not-first:before:transition-opacity dark:not-first:before:bg-white/14",
+          "group-data-horizontal/toggle-group:not-first:before:top-1/2 group-data-horizontal/toggle-group:not-first:before:left-0 group-data-horizontal/toggle-group:not-first:before:h-[55%] group-data-horizontal/toggle-group:not-first:before:w-px group-data-horizontal/toggle-group:not-first:before:-translate-y-1/2",
+          "group-data-vertical/toggle-group:not-first:before:top-0 group-data-vertical/toggle-group:not-first:before:left-1/2 group-data-vertical/toggle-group:not-first:before:h-px group-data-vertical/toggle-group:not-first:before:w-[70%] group-data-vertical/toggle-group:not-first:before:-translate-x-1/2",
+          "hover:before:opacity-0 data-pressed:before:opacity-0 [:hover+&]:before:opacity-0 [[data-pressed]+&]:before:opacity-0",
+        ],
+        // Toolbar glass group: items sit inside the capsule; pressed keeps the
+        // solid accent fill of every other toggle
+        context.glass && glassItemSizes[resolvedSize ?? "default"],
+        className,
       )}
       {...props}
     >
       {children}
-    </TogglePrimitive>
+    </Toggle>
   )
 }
 

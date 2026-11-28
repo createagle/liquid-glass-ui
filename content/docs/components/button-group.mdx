@@ -1,0 +1,37 @@
+---
+title: ButtonGroup 按钮组
+description: 将多个 Apple 27 胶囊按钮拼接为一个整体：首尾保持全圆角，中间为直边，支持文字前缀与纵向排列。
+keywords:
+  - ButtonGroup
+  - 按钮组
+  - 组合按钮
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`，支持 `orientation`）：
+
+- **胶囊拼接**：横向时首尾按钮保持全圆角、中间为直边；纵向时首尾为 18px ↔ 12px 圆角。
+- **文字前缀**：`ButtonGroupText` 使用 Bordered 中性填充胶囊。
+
+<ComponentPreview name="button-group-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/button-group
+```
+
+## 使用方式
+
+```tsx
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
+
+export function Example() {
+  return (
+    <ButtonGroup>
+      <Button variant="secondary">归档</Button>
+      <Button variant="secondary">共享</Button>
+    </ButtonGroup>
+  );
+}
+```

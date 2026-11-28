@@ -19,6 +19,9 @@ import {
   type LensMaps,
   type LensScale,
 } from "@/components/ui/liquid-lens"
+import {
+  LiquidPanelBackdrop,
+} from "@/components/ui/liquid-surface"
 
 type TabValue = TabsPrimitive.Tab.Value
 
@@ -740,11 +743,7 @@ function TabsList({
     >
       {/* Low-blur sibling glass backdrop so background edges survive for the droplet to refract */}
       {isGlassSurface ? (
-        <span
-          aria-hidden="true"
-          data-slot="tabs-glass-backdrop"
-          className="pointer-events-none absolute inset-0 z-0 rounded-[inherit] bg-(--liquid-surface) [backdrop-filter:blur(calc(1.5px_+_var(--liquid-glass-tint,0.5)_*_6px))_saturate(var(--liquid-saturate))]"
-        />
+        <LiquidPanelBackdrop data-slot="tabs-glass-backdrop" className="z-0" />
       ) : null}
 
       {/* Resting active pill at z-0 behind tab labels */}

@@ -1,0 +1,58 @@
+---
+title: Empty 空状态
+description: Apple 27 空状态（类似 ContentUnavailableView）：圆角图标块、大号标题、次要说明与操作按钮，移动端 20px 标题 ↔ 桌面端 15px。
+keywords:
+  - Empty
+  - 空状态
+  - 无数据
+  - Empty State
+  - ContentUnavailableView
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`Empty` / `EmptyHeader` / `EmptyMedia` / `EmptyTitle` / `EmptyDescription` / `EmptyContent`）：
+
+- **ContentUnavailableView 风格**：圆角图标块加大号半粗体标题与次要说明。
+- **双端字号**：标题移动端 20px ↔ 桌面端 15px，说明移动端 15px ↔ 桌面端 13px。
+- **默认液态玻璃**：默认渲染为液态玻璃面板；传入 `glass={false}` 改为透明背景，可再加 `border` 显示虚线边框。
+
+<ComponentPreview name="empty-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/empty
+```
+
+## 使用方式
+
+```tsx
+import { InboxIcon } from 'lucide-react';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+
+export function Example() {
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <InboxIcon />
+        </EmptyMedia>
+        <EmptyTitle>没有邮件</EmptyTitle>
+        <EmptyDescription>新邮件会显示在这里。</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+}
+```
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 默认渲染为液态玻璃面板并随「玻璃通透度」变化；传入 `false` 改用实体样式；位于玻璃表面上时自动失效 |
+| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |

@@ -462,7 +462,11 @@ function ComboboxInput({
           className
         )}
       >
-        <InputGroup className="h-11 w-full rounded-full border-transparent bg-transparent shadow-none has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-0 md:h-8.5 dark:bg-transparent">
+        <InputGroup
+          glass={false}
+          surface="default"
+          className="h-11 w-full rounded-full border-transparent bg-transparent shadow-none hover:bg-transparent has-[[data-slot=input-group-control]:focus-visible]:border-transparent has-[[data-slot=input-group-control]:focus-visible]:ring-0 md:h-8.5 dark:bg-transparent dark:shadow-none dark:hover:bg-transparent"
+        >
           <ComboboxPrimitive.Input
             placeholder={placeholder}
             render={
@@ -957,67 +961,93 @@ function ComboboxSeparator({
 
 function ComboboxChips({
   className,
-  glass = true,
+  glass: glassProp = true,
+  surface: surfaceProp,
+  ref,
+  style,
   children,
   ...props
 }: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> &
   ComboboxPrimitive.Chips.Props & {
+    /**
+     * Shared Liquid Glass `Regular - Small` field material (same as glass
+     * `Input` / `ComboboxInput`); never stacked on an Over-Glass surface.
+     * @default true
+     */
     glass?: boolean
+    /** Placement context; detected automatically inside glass surfaces. */
+    surface?: "default" | "over-glass"
   }) {
   const ctx = useComboboxMobile()
+  const onGlass = useOverGlass()
+  const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
+  const glass = surface !== "over-glass" && glassProp
+  const refraction = useLiquidFieldRefraction<HTMLDivElement>(
+    glass,
+    ref as React.Ref<HTMLDivElement> | undefined
+  )
+  const glassStyle = glass ? { ...refraction.style, ...style } : style
 
   if (ctx?.isMobile) {
     return (
-      <div
-        role="button"
-        tabIndex={ctx.disabled ? -1 : 0}
-        data-slot="combobox-chips"
-        data-glass={glass ? "true" : "false"}
-        onClick={() => ctx.setOpen(true)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault()
-            ctx.setOpen(true)
-          }
-        }}
-        className={cn(
-          "flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-1.5 rounded-[22px] px-3 py-1.5 text-[15px] transition-[background-color,border-color,box-shadow] duration-180",
-          glass
-            ? [
-                "bg-(--liquid-surface) [backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))]",
-                "shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),0_0_0_0.5px_rgba(0,0,0,0.1),0_4px_12px_-4px_rgba(0,0,0,0.08)]",
-                "dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_0_0_0.5px_rgba(255,255,255,0.14)]",
-              ]
-            : "border border-input bg-white/92 dark:bg-[#1e1e1e]/88",
-          className
-        )}
-      >
-        {children}
-      </div>
+      <>
+        <div
+          ref={refraction.ref}
+          style={glassStyle as React.CSSProperties | undefined}
+          role="button"
+          tabIndex={ctx.disabled ? -1 : 0}
+          data-slot="combobox-chips"
+          data-glass={glass ? "true" : "false"}
+          data-surface={surface}
+          onClick={() => ctx.setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault()
+              ctx.setOpen(true)
+            }
+          }}
+          className={cn(
+            "flex min-h-11 w-full cursor-pointer flex-wrap items-center gap-1.5 rounded-[22px] px-3 py-1.5 text-[15px] transition-[background-color,border-color,box-shadow] duration-180",
+            glass
+              ? liquidFieldGlassClassName
+              : surface === "over-glass"
+                ? "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)]"
+                : "border border-input bg-white/92 dark:bg-[#1e1e1e]/88",
+            className
+          )}
+        >
+          {children}
+        </div>
+        {glass ? refraction.portal : null}
+      </>
     )
   }
 
   return (
-    <ComboboxPrimitive.Chips
-      data-slot="combobox-chips"
-      data-glass={glass ? "true" : "false"}
-      className={cn(
-        "flex min-h-11 flex-wrap items-center gap-1.5 rounded-[22px] px-3 py-1.5 text-[15px] transition-[background-color,border-color,box-shadow] duration-180 md:min-h-9 md:rounded-[18px] md:px-2.5 md:text-[13px]",
-        "focus-within:ring-[3.5px] focus-within:ring-(--apple-blue)/30",
-        "has-aria-invalid:ring-[3px] has-aria-invalid:ring-(--apple-red)/25",
-        glass
-          ? [
-              "bg-(--liquid-surface) [backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))]",
-              "shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),0_0_0_0.5px_rgba(0,0,0,0.1),0_4px_12px_-4px_rgba(0,0,0,0.08)]",
-              "dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),0_0_0_0.5px_rgba(255,255,255,0.14)]",
-            ]
-          : "border border-input bg-white/92 dark:bg-[#1e1e1e]/88",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </ComboboxPrimitive.Chips>
+    <>
+      <ComboboxPrimitive.Chips
+        ref={refraction.ref}
+        style={glassStyle}
+        data-slot="combobox-chips"
+        data-glass={glass ? "true" : "false"}
+        data-surface={surface}
+        className={cn(
+          "flex min-h-11 flex-wrap items-center gap-1.5 rounded-[22px] px-3 py-1.5 text-[15px] transition-[background-color,border-color,box-shadow] duration-180 md:min-h-9 md:rounded-[18px] md:px-2.5 md:text-[13px]",
+          "focus-within:ring-[3.5px] focus-within:ring-(--apple-blue)/30",
+          "has-aria-invalid:ring-[3px] has-aria-invalid:ring-(--apple-red)/25",
+          glass
+            ? liquidFieldGlassClassName
+            : surface === "over-glass"
+              ? "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)]"
+              : "border border-input bg-white/92 dark:bg-[#1e1e1e]/88",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </ComboboxPrimitive.Chips>
+      {glass ? refraction.portal : null}
+    </>
   )
 }
 

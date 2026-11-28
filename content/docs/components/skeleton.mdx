@@ -1,0 +1,36 @@
+---
+title: Skeleton 占位骨架
+description: Apple 27 风格的内容占位块，类似 SwiftUI redacted 占位：柔和系统填充色与缓慢呼吸动画，可放在普通内容、液态玻璃与 Over-Glass 表面上。
+keywords:
+  - Skeleton
+  - 骨架屏
+  - 占位
+  - 加载占位
+  - Placeholder
+  - Redacted
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`<Skeleton className="h-4 w-32" />`）。使用柔和的系统填充色（浅色 `rgba(0,0,0,.07)` / 深色 `rgba(255,255,255,.09)`）与 7px 圆角，在普通内容和液态玻璃表面上都清晰可辨；开启「减弱动态效果」后停止呼吸动画。
+
+<ComponentPreview name="skeleton-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/skeleton
+```
+
+## 使用方式
+
+```tsx
+import { Skeleton } from '@/components/ui/skeleton';
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-3">
+      <Skeleton className="size-10 rounded-full" />
+      <Skeleton className="h-4 w-40" />
+    </div>
+  );
+}
+```

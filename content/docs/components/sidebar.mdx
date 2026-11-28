@@ -112,6 +112,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | 收起模式（滑出隐藏 / 缩为图标列 / 不可折叠） |
 | `glass` | `boolean` | `true` | 是否启用 Apple 27 液态玻璃表面 |
 
+### `SidebarInset`
+
+主内容区容器（`<main>`）。默认与悬浮 `Sidebar` 共用同一 `large` 液态玻璃材质（`LiquidSurfaceBackdrop`，圆角自动读取 `className` 中的 `rounded-*`），内部内容自动切换为 Over-Glass 样式。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 是否启用与侧边栏一致的液态玻璃表面；传入 `false` 时回退为不透明 `bg-background` |
+
 ### `SidebarMenuSub`
 
 | 属性 | 类型 | 默认值 | 说明 |
@@ -120,4 +128,4 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
 ### `SidebarTrigger`
 
-继承 `Button` 的全部属性，在非玻璃顶栏（如 `SidebarInset` 头部）上可直接传入 `<SidebarTrigger glass />` 开启液态玻璃材质。
+继承 `Button` 的全部属性。在非玻璃容器上可传入 `<SidebarTrigger glass />` 开启液态玻璃材质；位于玻璃 `SidebarInset` 内时自动切换为 Over-Glass 样式。

@@ -13,6 +13,7 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
+  LiquidPanelBackdrop,
   LiquidSurfaceBackdrop,
   useOverGlass,
 } from "@/components/ui/liquid-surface"
@@ -204,11 +205,7 @@ function Calendar({
                     size="medium"
                   />
                 ) : (
-                  <span
-                    aria-hidden="true"
-                    data-slot="calendar-glass-backdrop"
-                    className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-(--liquid-surface-sheet) [backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))]"
-                  />
+                  <LiquidPanelBackdrop data-slot="calendar-glass-backdrop" />
                 )
               ) : null}
               {rootChildren}
@@ -300,11 +297,11 @@ function CalendarDayButton({
         "hover:bg-black/[0.07] hover:text-foreground dark:hover:bg-white/[0.12]",
         "group-data-[outside=true]/day:text-foreground/30",
         "group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-3 group-data-[focused=true]/day:ring-(--apple-blue)/40",
-        "data-[today=true]:bg-(--apple-blue)/12 data-[today=true]:font-semibold data-[today=true]:text-(--apple-blue) data-[today=true]:hover:bg-(--apple-blue)/18",
-        "data-[range-middle=true]:rounded-full data-[range-middle=true]:bg-transparent data-[range-middle=true]:font-medium data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-(--apple-blue)/18",
-        "data-[selected-single=true]:bg-(--apple-blue) data-[selected-single=true]:font-semibold data-[selected-single=true]:text-white data-[selected-single=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)] data-[selected-single=true]:hover:bg-(--apple-blue)",
-        "data-[range-start=true]:bg-(--apple-blue) data-[range-start=true]:font-semibold data-[range-start=true]:text-white data-[range-start=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)] data-[range-start=true]:hover:bg-(--apple-blue)",
-        "data-[range-end=true]:bg-(--apple-blue) data-[range-end=true]:font-semibold data-[range-end=true]:text-white data-[range-end=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)] data-[range-end=true]:hover:bg-(--apple-blue)",
+        "data-[today=true]:bg-(--apple-blue)/12! data-[today=true]:font-semibold data-[today=true]:text-(--apple-blue)!",
+        "data-[range-middle=true]:rounded-full data-[range-middle=true]:bg-transparent data-[range-middle=true]:font-medium data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-(--apple-blue)/18!",
+        "data-[selected-single=true]:bg-(--apple-blue)! data-[selected-single=true]:font-semibold data-[selected-single=true]:text-white! data-[selected-single=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)]",
+        "data-[range-start=true]:bg-(--apple-blue)! data-[range-start=true]:font-semibold data-[range-start=true]:text-white! data-[range-start=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)]",
+        "data-[range-end=true]:bg-(--apple-blue)! data-[range-end=true]:font-semibold data-[range-end=true]:text-white! data-[range-end=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)]",
         "[&>span]:text-[11px] [&>span]:opacity-75",
         defaultClassNames.day,
         className

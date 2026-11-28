@@ -53,6 +53,8 @@ const GLASS_SPECS: Record<LiquidGlassSize, { blur: number; distortion: number }>
  * contrast — until the fill covers it near Tinted. Controls stay nearly
  * crystal clear like the Tabs / Slider lenses.
  */
+// Mirrored as CSS tokens `--liquid-blur-{small,menu,medium,large}` (app/global.css,
+// scripts/sync-registry.mjs) for frost-only surfaces; keep both in sync.
 const GLASS_BLUR: Record<LiquidGlassSize, { clear: number; tinted: number }> = {
   small: { clear: 0.5, tinted: 2 },
   menu: { clear: 1, tinted: 4.5 },
@@ -76,8 +78,11 @@ export interface LiquidGlassMaterial {
   /** Coloured (backdrop-saturated) rim opacity. */
   colouredRimOpacity: number
   /**
-   * Opacity of the control fill layer (`small` only): the `--lq-tint` wash that
-   * gives clear glass controls their body. Panels use `--liquid-surface-*`.
+   * Opacity of the control fill layer (`small` only), applied to the opaque
+   * `--lq-control-from` / `--lq-control-to` base colors. It follows the same
+   * curve as the menu surface token (`--liquid-surface-menu-alpha`:
+   * `0.16 + 0.78 * ease`), so a glass control and the popover it opens are
+   * equally opaque at every tint. Panels use `--liquid-surface-*`.
    */
   fillOpacity: number
 }
@@ -116,8 +121,9 @@ export function getLiquidGlassMaterial(
     displacementPerBezel: round(displacementPerBezel, 3),
     specularOpacity: round(0.5 - t * 0.25),
     colouredRimOpacity: round(0.6 - t * 0.45),
-    // Control body wash: thin at Clear, dense at Tinted
-    fillOpacity: round(0.06 + 0.9 * ease, 3),
+    // Control body wash: the menu surface curve (single ease, never applied
+    // twice), so controls and overlays share one opacity at every tint
+    fillOpacity: round(0.16 + 0.78 * ease, 3),
   }
 }
 
@@ -150,6 +156,38 @@ function OverGlass({
 /** `true` when rendered inside a Liquid Glass surface (`<OverGlass>`). */
 function useOverGlass() {
   return React.useContext(OverGlassContext)
+}
+
+/* -------------------------------------------------------------------------- */
+/* Control layer context                                                      */
+/* -------------------------------------------------------------------------- */
+
+const ControlLayerContext = React.createContext(false)
+
+/**
+ * Marks its subtree as the Liquid Glass *control layer* (toolbars, navigation
+ * bars, floating controls). Like SwiftUI's `.toolbar`, controls inside default
+ * to glass (`Button`, `Toggle`, `ToggleGroup`) without passing `glass`; in the
+ * content layer they keep the kit's `Bordered` styles. Pass `enabled={false}`
+ * to return a subtree (e.g. a field's accessories) to the content layer.
+ */
+function ControlLayer({
+  enabled = true,
+  children,
+}: {
+  enabled?: boolean
+  children?: React.ReactNode
+}) {
+  return (
+    <ControlLayerContext.Provider value={enabled}>
+      {children}
+    </ControlLayerContext.Provider>
+  )
+}
+
+/** `true` when rendered on the control layer (`<ControlLayer>` / `Toolbar`). */
+function useControlLayer() {
+  return React.useContext(ControlLayerContext)
 }
 
 /* -------------------------------------------------------------------------- */
@@ -463,14 +501,60 @@ const CONTROL_REFRACTION: LiquidRefractionOptions = {
 
 /**
  * Fill + rim classes for `small` control glass, shared by glass `Button`s and
- * glass text fields so they read as one material side by side: the
- * `--lq-tint` -> `--lq-tint-deep` wash at `--lq-glass-fill` opacity, a
- * top-left catch-light rim and the kit's soft `Regular - Small` drop shadow.
+ * glass text fields so they read as one material side by side: an opaque
+ * `--lq-control-from` -> `--lq-control-to` base (the menu / panel surface
+ * colors, with a faint lift in dark mode) washed in at `--lq-glass-fill`
+ * opacity, the same hairline + top catch-light rim as the menu surfaces and a
+ * soft drop shadow. Override the two base colors inline to tint a control (e.g. the
+ * prominent accent `Button`).
  */
+const liquidControlBaseVars =
+  "[--lq-control-from:rgb(255_255_255)] [--lq-control-to:rgb(248_249_252)] dark:[--lq-control-from:rgb(36_36_42)] dark:[--lq-control-to:rgb(28_28_32)]"
+
+// Same rim as the menu / panel surfaces (0.5px hairline + 1px top catch
+// light), with a lift scaled down for control size
+const liquidControlRim =
+  "shadow-[0_6px_16px_-6px_rgba(0,0,0,0.16),0_1px_4px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.5),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.2)]"
+
 export const liquidControlGlassClassName = cn(
-  "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--lq-tint)_calc(var(--lq-glass-fill,0.45)*100%),transparent),color-mix(in_srgb,var(--lq-tint-deep)_calc(var(--lq-glass-fill,0.45)*100%),transparent))]",
-  "shadow-[inset_0_1px_1px_var(--lq-rim-hi,rgba(255,255,255,0.85)),inset_-1px_-1px_1px_var(--lq-rim-lo,rgba(255,255,255,0.28)),0_8px_20px_-4px_rgba(10,15,40,0.14),0_2px_6px_rgba(10,15,40,0.08)]"
+  liquidControlBaseVars,
+  "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--lq-control-from)_calc(var(--lq-glass-fill,0.41)*100%),transparent),color-mix(in_srgb,var(--lq-control-to)_calc(var(--lq-glass-fill,0.41)*100%),transparent))]",
+  liquidControlRim
 )
+
+/**
+ * Kernel frost (blur + saturation) per size class, driven by the
+ * `--liquid-blur-*` tokens that mirror `getLiquidGlassMaterial()`'s blur. For
+ * glass that has no SDF lens (frost-only panels, bars, badges).
+ */
+export const liquidFrostClassName: Record<LiquidGlassSize, string> = {
+  small:
+    "[backdrop-filter:blur(var(--liquid-blur-small))_saturate(var(--liquid-saturate))]",
+  menu: "[backdrop-filter:blur(var(--liquid-blur-menu))_saturate(var(--liquid-saturate))]",
+  medium:
+    "[backdrop-filter:blur(var(--liquid-blur-medium))_saturate(var(--liquid-saturate))]",
+  large:
+    "[backdrop-filter:blur(var(--liquid-blur-large))_saturate(var(--liquid-saturate))]",
+}
+
+/**
+ * Control glass applied straight onto an element that hosts its own states
+ * (bar triggers, badges): the same base color, fill curve
+ * (`--liquid-surface-menu-alpha` = `fillOpacity`) and rim as
+ * `liquidControlGlassClassName`, as a flat `background-color` so state
+ * classes (`data-popup-open:bg-*`) can override it, plus `small` frost. Add
+ * `liquidControlSurfaceHoverClassName` for interactive hosts.
+ */
+export const liquidControlSurfaceClassName = cn(
+  liquidControlBaseVars,
+  "bg-[color-mix(in_srgb,var(--lq-control-from)_calc(var(--liquid-surface-menu-alpha,0.41)*100%),transparent)]",
+  liquidControlRim,
+  liquidFrostClassName.small
+)
+
+/** Hover state for `liquidControlSurfaceClassName`: 10% more fill. */
+export const liquidControlSurfaceHoverClassName =
+  "hover:bg-[color-mix(in_srgb,var(--lq-control-from)_calc(min(1,var(--liquid-surface-menu-alpha,0.41)+0.1)*100%),transparent)]"
 
 /**
  * Surface classes for glass text fields: control glass plus hover / focus washes
@@ -478,7 +562,7 @@ export const liquidControlGlassClassName = cn(
  */
 export const liquidFieldGlassClassName = cn(
   liquidControlGlassClassName,
-  "hover:bg-white/14 focus-visible:bg-white/10 dark:hover:bg-white/10 dark:focus-visible:bg-white/8",
+  "hover:bg-white/10 focus-visible:bg-white/8 dark:hover:bg-white/6 dark:focus-visible:bg-white/5",
   "placeholder:text-(--lq-text-dim)"
 )
 
@@ -645,4 +729,70 @@ export function LiquidSurfaceBackdrop({
   )
 }
 
-export { OverGlass, useOverGlass }
+/* -------------------------------------------------------------------------- */
+/* Panel glass (Card-style content surfaces)                                  */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Resolves a content surface's placement: glass by default, never stacked on
+ * an Over-Glass surface, opt out with `glass={false}`.
+ */
+function useGlassSurface(
+  glass: boolean | undefined,
+  surfaceProp?: "default" | "over-glass"
+) {
+  const onGlass = useOverGlass()
+  const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
+  return { surface, isGlass: surface !== "over-glass" && (glass ?? true) }
+}
+
+/**
+ * Host classes for a glass content panel (same rim and lift as `Card`). The
+ * host also needs `relative isolate` and a `<LiquidPanelBackdrop />` child.
+ */
+const liquidPanelGlassClassName =
+  "bg-transparent shadow-[0_14px_38px_-10px_rgba(0,0,0,0.16),0_2px_10px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.88)] dark:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.58),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]"
+
+/**
+ * The frost-only glass layer of content panels (Card, Calendar, Accordion,
+ * Alert, Table, Empty, Item, Sidebar, Tabs bars): an independent `-z-10`
+ * sibling, so the host never becomes a Backdrop Root and nested `LiquidLens`
+ * controls keep refracting. It is the kernel material without the SDF lens:
+ * the same surface color as `<LiquidSurfaceBackdrop size>` and the kernel blur
+ * for that size (`--liquid-blur-*`), continuous in `--liquid-glass-tint`.
+ */
+function LiquidPanelBackdrop({
+  size = "medium",
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLSpanElement> & {
+  /** Material size class. @default "medium" */
+  size?: Exclude<LiquidGlassSize, "small">
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="liquid-panel-backdrop"
+      data-size={size}
+      className={cn(
+        "pointer-events-none absolute inset-0 -z-10 rounded-[inherit]",
+        size === "menu"
+          ? "bg-(--liquid-surface-menu)"
+          : "bg-(--liquid-surface-sheet)",
+        liquidFrostClassName[size],
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export {
+  ControlLayer,
+  LiquidPanelBackdrop,
+  liquidPanelGlassClassName,
+  OverGlass,
+  useControlLayer,
+  useGlassSurface,
+  useOverGlass,
+}

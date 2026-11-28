@@ -1,0 +1,51 @@
+---
+title: Alert 行内提示
+description: Apple 27 行内提示条：分组表面加 0.5px 细描边、强调色图标，移动端 18px ↔ 桌面端 12px 圆角，destructive 变体使用 Apple Red 浅色底。
+keywords:
+  - Alert
+  - 提示
+  - 警告
+  - 通知条
+  - Banner
+  - macOS 27
+  - iOS 27
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`Alert` / `AlertTitle` / `AlertDescription` / `AlertAction`，保留 `default` / `destructive` 两种变体）：
+
+- **图标**：使用主题强调色。
+- **警示变体**：`destructive` 使用 Apple Red 浅色底与红色文字。
+- **操作按钮**：`AlertAction` 垂直居中放在右侧，适合放置 `Button size="xs"`。
+- **默认液态玻璃**：默认渲染为液态玻璃面板并随「玻璃通透度」变化，`destructive` 在玻璃上叠加红色浅色底；传入 `glass={false}` 改用实体表面。
+
+<ComponentPreview name="alert-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/alert
+```
+
+## 使用方式
+
+```tsx
+import { InfoIcon } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
+export function Example() {
+  return (
+    <Alert>
+      <InfoIcon />
+      <AlertTitle>软件更新可用</AlertTitle>
+      <AlertDescription>包含安全性改进与错误修复。</AlertDescription>
+    </Alert>
+  );
+}
+```
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 默认渲染为液态玻璃面板并随「玻璃通透度」变化；传入 `false` 改用实体样式；位于玻璃表面上时自动失效 |
+| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |

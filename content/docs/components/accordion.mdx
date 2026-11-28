@@ -1,0 +1,74 @@
+---
+title: Accordion 折叠面板
+description: Apple 27 展开式列表：细分隔线行、尾部 chevron 展开时旋转 90°、高度弹性动画，移动端 44px 触控行 ↔ 桌面端 32px 紧凑行，放入玻璃 Card 即为 Inset Grouped 分组样式。
+keywords:
+  - Accordion
+  - 折叠面板
+  - 手风琴
+  - 展开
+  - Disclosure
+  - FAQ
+  - 常见问题
+  - macOS 27
+  - iOS 27
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`，支持 `multiple`、`value` / `defaultValue`）：
+
+- **展开指示**：尾部单个 `chevron.right` 在展开时旋转 90° 朝下，使用 Apple 27 曲线 `cubic-bezier(.32,.72,0,1)`。
+- **双端行高与字号**：移动端 44px 触控行、17px 正文（iOS `Body`）↔ 桌面端 32px 紧凑行、13px。
+- **高度动画**：面板高度随内容展开 / 收起并伴随淡入淡出；开启「减弱动态效果」后立即切换。
+- **默认液态玻璃**：默认渲染为 Inset Grouped 液态玻璃分组面板，随「玻璃通透度」实时变化；传入 `glass={false}` 改为无背景的纯列表。放入玻璃 `Card` 等玻璃表面时自动改为纯列表，避免玻璃叠玻璃。
+
+## 液态玻璃折叠列表
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/accordion
+```
+
+## 多项同时展开
+
+<ComponentPreview name="accordion-multiple" />
+
+## 关闭玻璃与嵌套在玻璃卡片中
+
+上方为 `glass={false}` 纯列表，下方放在玻璃 `Card` 中，自动改为纯列表：
+
+<ComponentPreview name="accordion-plain" />
+
+## 使用方式
+
+```tsx
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+
+export function Example() {
+  return (
+    <Accordion defaultValue={['a']}>
+      <AccordionItem value="a">
+        <AccordionTrigger>什么是 Liquid Glass？</AccordionTrigger>
+        <AccordionContent>Apple 27 系统的全新动态材质。</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+```
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 默认渲染为液态玻璃面板并随「玻璃通透度」变化；传入 `false` 改用实体样式；位于玻璃表面上时自动失效 |
+| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
+| `multiple` | `boolean` | `false` | 是否允许同时展开多项 |
+| `value` / `defaultValue` | `any[]` | — | 受控 / 非受控展开项 |
+| `onValueChange` | `(value: any[]) => void` | — | 展开项变化回调 |
+| `disabled` | `boolean` | `false` | 禁用整个列表或单个 `AccordionItem` |

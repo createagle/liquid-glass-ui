@@ -58,7 +58,7 @@ export function SidebarLiquidHeroDemo() {
   );
 
   return (
-    <div className="relative h-[440px] w-full max-w-[760px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-background/30 shadow-lg dark:border-white/[0.14]">
+    <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/30">
       <SidebarProvider className="h-full min-h-0">
         <Sidebar
           variant="floating"
@@ -258,7 +258,7 @@ export function SidebarLiquidHeroDemo() {
           </SidebarFooter>
         </Sidebar>
 
-        <SidebarInset className="m-2.5 ml-0 rounded-[18px] bg-background/70 backdrop-blur-md max-md:ml-2.5">
+        <SidebarInset className="m-2.5 ml-0 rounded-[22px] max-md:ml-2.5">
           <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-3.5 dark:border-white/[0.08]">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
@@ -292,7 +292,7 @@ export function SidebarInsetDemo() {
   ];
 
   return (
-    <div className="relative h-[400px] w-full max-w-[760px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-background/25 shadow-lg dark:border-white/[0.14]">
+    <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/25">
       <SidebarProvider className="h-full min-h-0">
         <Sidebar
           variant="inset"
@@ -370,9 +370,9 @@ export function SidebarRightDemo() {
   const [livePreview, setLivePreview] = React.useState(true);
 
   return (
-    <div className="relative h-[380px] w-full max-w-[760px] overflow-hidden rounded-[22px] border border-black/[0.08] bg-background/25 shadow-lg dark:border-white/[0.14]">
+    <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/25">
       <SidebarProvider className="h-full min-h-0">
-        <SidebarInset className="m-2.5 mr-0 rounded-[18px] bg-background/70 backdrop-blur-md max-md:mr-2.5">
+        <SidebarInset className="m-2.5 mr-0 rounded-[22px] max-md:mr-2.5">
           <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-4 dark:border-white/[0.08]">
             <span className="text-[13px] font-semibold">画布编辑区</span>
             <SidebarTrigger />

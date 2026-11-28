@@ -3,7 +3,6 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { Badge } from "@/components/ui/badge"
 import { Slider } from "@/components/ui/slider"
 
 export const LIQUID_GLASS_PRESETS = {
@@ -92,6 +91,8 @@ export function isLiquidGlassAccentPreset(
 
 export const LIQUID_GLASS_STORAGE_KEY = "apple-liquid-ui:glass-tint"
 export const LIQUID_GLASS_MESSAGE_TYPE = "apple-liquid:set-glass-tint"
+/** External tint / accent syncs arriving this soon after a local change are echoes. */
+const EXTERNAL_SYNC_QUIET_MS = 400
 export const LIQUID_GLASS_ACCENT_STORAGE_KEY = "apple-liquid-ui:accent"
 export const LIQUID_GLASS_ACCENT_MESSAGE_TYPE = "apple-liquid:set-accent"
 
@@ -271,8 +272,19 @@ export function LiquidGlassProvider({
     ? resolveLiquidGlassAccent(controlledAccent, DEFAULT_ACCENT)
     : uncontrolledAccent
 
+  // Time of the last local tint / accent change. While the user drags a
+  // slider, a parent page (or another frame) syncs the value back through
+  // `storage` / `postMessage` a few frames late; applying those stale echoes
+  // would snap the value backwards and make the glass flicker, so external
+  // updates are ignored for a short window after a local change.
+  const lastLocalTintChange = React.useRef(0)
+  const lastLocalAccentChange = React.useRef(0)
+
   // Hydrate persisted tint & accent preferences and listen for cross-tab / iframe sync
   React.useEffect(() => {
+    const isEcho = (ref: React.RefObject<number>) =>
+      performance.now() - ref.current < EXTERNAL_SYNC_QUIET_MS
+
     if (!isControlled && resolvedStorageKey) {
       try {
         const saved = window.localStorage.getItem(resolvedStorageKey)
@@ -305,7 +317,8 @@ export function LiquidGlassProvider({
         !isControlled &&
         resolvedStorageKey &&
         event.key === resolvedStorageKey &&
-        event.newValue !== null
+        event.newValue !== null &&
+        !isEcho(lastLocalTintChange)
       ) {
         const parsed = Number.parseFloat(event.newValue)
         if (Number.isFinite(parsed)) {
@@ -316,7 +329,8 @@ export function LiquidGlassProvider({
         !isAccentControlled &&
         resolvedAccentStorageKey &&
         event.key === resolvedAccentStorageKey &&
-        event.newValue
+        event.newValue &&
+        !isEcho(lastLocalAccentChange)
       ) {
         setUncontrolledAccent(event.newValue.trim())
       }
@@ -334,7 +348,8 @@ export function LiquidGlassProvider({
         !isControlled &&
         data.type === LIQUID_GLASS_MESSAGE_TYPE &&
         typeof data.tint === "number" &&
-        Number.isFinite(data.tint)
+        Number.isFinite(data.tint) &&
+        !isEcho(lastLocalTintChange)
       ) {
         setUncontrolledTint(clampLiquidGlassTint(data.tint))
       }
@@ -343,7 +358,8 @@ export function LiquidGlassProvider({
         !isAccentControlled &&
         data.type === LIQUID_GLASS_ACCENT_MESSAGE_TYPE &&
         typeof data.accent === "string" &&
-        data.accent.trim().length > 0
+        data.accent.trim().length > 0 &&
+        !isEcho(lastLocalAccentChange)
       ) {
         setUncontrolledAccent(data.accent.trim())
       }
@@ -392,6 +408,7 @@ export function LiquidGlassProvider({
   const setTint = React.useCallback(
     (next: number | LiquidGlassPreset) => {
       const clamped = resolveLiquidGlassTint(next, currentTint)
+      lastLocalTintChange.current = performance.now()
       if (!isControlled) {
         setUncontrolledTint(clamped)
       }
@@ -421,6 +438,7 @@ export function LiquidGlassProvider({
   const setAccent = React.useCallback(
     (next: LiquidGlassAccent) => {
       const resolved = resolveLiquidGlassAccent(next, currentAccent)
+      lastLocalAccentChange.current = performance.now()
       if (!isAccentControlled) {
         setUncontrolledAccent(resolved)
       }
@@ -642,14 +660,16 @@ export function LiquidGlassTintSlider({
               {modeLabel}
             </span>
           ) : (
-            <Badge
-              variant="secondary"
-              glass={false}
-              size="sm"
-              className="font-mono text-muted-foreground tabular-nums"
+            <span
+              // Inline pill instead of the Badge component: Badge depends on
+              // liquid-surface, which depends on this provider
+              className={cn(
+                "inline-flex h-5 w-fit shrink-0 items-center justify-center rounded-full bg-black/[0.07] px-2 text-[11px] font-medium whitespace-nowrap dark:bg-white/[0.12]",
+                "font-mono text-muted-foreground tabular-nums"
+              )}
             >
               {modeLabel}
-            </Badge>
+            </span>
           )}
         </div>
       ) : null}
@@ -770,14 +790,16 @@ export function LiquidGlassAccentPicker({
               {activeLabel}
             </span>
           ) : (
-            <Badge
-              variant="secondary"
-              glass={false}
-              size="sm"
-              className="text-muted-foreground"
+            <span
+              // Inline pill instead of the Badge component: Badge depends on
+              // liquid-surface, which depends on this provider
+              className={cn(
+                "inline-flex h-5 w-fit shrink-0 items-center justify-center rounded-full bg-black/[0.07] px-2 text-[11px] font-medium whitespace-nowrap dark:bg-white/[0.12]",
+                "text-muted-foreground"
+              )}
             >
               {activeLabel}
-            </Badge>
+            </span>
           )}
         </div>
       ) : null}

@@ -3,17 +3,61 @@
 import * as React from "react"
 import { cn } from "cn"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
-  return (
-    <div
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto"
-    >
+import {
+  LiquidPanelBackdrop,
+  liquidPanelGlassClassName,
+  OverGlass,
+  useGlassSurface,
+} from "@/components/ui/liquid-surface"
+
+export interface TableProps extends React.ComponentProps<"table"> {
+  /**
+   * Renders on an Apple Liquid Glass panel (responds to the global glass
+   * tint). Pass `glass={false}` for the solid style. Inside another glass
+   * surface it is never glass (no glass on glass).
+   * @default true
+   */
+  glass?: boolean
+  /** Placement context; detected automatically inside glass surfaces. */
+  surface?: "default" | "over-glass"
+}
+
+function Table({
+  className,
+  glass,
+  surface: surfaceProp,
+  children,
+  ...props
+}: TableProps) {
+  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+
+  const table = (
+    <div data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom text-[15px] md:text-[13px]", className)}
         {...props}
-      />
+      >
+        {children}
+      </table>
+    </div>
+  )
+
+  if (!isGlass) return table
+
+  // The glass layer sits outside the scroller so it never scrolls away
+  return (
+    <div
+      data-slot="table-glass"
+      data-glass="true"
+      data-surface={surface}
+      className={cn(
+        "relative isolate w-full rounded-[22px] px-2 py-1.5 md:rounded-[14px] md:px-1.5 md:py-1",
+        liquidPanelGlassClassName
+      )}
+    >
+      <LiquidPanelBackdrop />
+      <OverGlass>{table}</OverGlass>
     </div>
   )
 }
@@ -22,7 +66,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("[&_tr]:border-b [&_tr]:hover:bg-transparent", className)}
       {...props}
     />
   )
@@ -43,7 +87,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
+        "border-t border-black/[0.1] bg-black/[0.025] font-medium dark:border-white/[0.12] dark:bg-white/[0.04] [&>tr]:last:border-b-0",
         className
       )}
       {...props}
@@ -56,7 +100,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        // Apple 27 list rows: hairline separators, soft hover, accent selection
+        "border-b border-black/[0.08] transition-colors duration-150 hover:bg-black/[0.03] has-aria-expanded:bg-black/[0.03] dark:border-white/[0.1] dark:hover:bg-white/[0.04] dark:has-aria-expanded:bg-white/[0.04]",
+        "data-[state=selected]:bg-(--apple-blue)/10! dark:data-[state=selected]:bg-(--apple-blue)/18!",
         className
       )}
       {...props}
@@ -69,7 +115,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-3 text-left align-middle text-[13px] font-semibold whitespace-nowrap text-muted-foreground md:h-8 md:px-2.5 md:text-[11.5px] [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -82,7 +128,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "px-3 py-2.5 align-middle whitespace-nowrap md:px-2.5 md:py-1.5 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -97,7 +143,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-sm text-muted-foreground", className)}
+      className={cn("mt-3 text-[13px] text-muted-foreground md:text-[11.5px]", className)}
       {...props}
     />
   )

@@ -362,7 +362,7 @@ const selectTriggerVariants = cva(
           "isolate bg-transparent text-(--lq-text) dark:text-white",
           // Hover / press wash between the glass layer and the label
           "after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-200",
-          "hover:after:bg-white/14 active:after:bg-black/6 dark:hover:after:bg-white/10 dark:active:after:bg-white/16",
+          "hover:after:bg-white/10 active:after:bg-black/6 dark:hover:after:bg-white/6 dark:active:after:bg-white/16",
           // Opacity on the host would blank the glass (Backdrop Root): dim children instead
           "disabled:opacity-100 disabled:*:opacity-45",
         ].join(" "),

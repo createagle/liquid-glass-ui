@@ -1,14 +1,62 @@
+"use client"
+
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion"
 import { cn } from "cn"
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
+import { ChevronRightIcon } from "lucide-react"
 
-function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
+import {
+  LiquidPanelBackdrop,
+  liquidPanelGlassClassName,
+  OverGlass,
+  useGlassSurface,
+} from "@/components/ui/liquid-surface"
+
+export interface AccordionProps extends AccordionPrimitive.Root.Props {
+  /**
+   * Renders the list on an Apple Liquid Glass inset-grouped panel (responds
+   * to the global glass tint). Pass `glass={false}` for a plain list. Inside
+   * another glass surface it is always plain (no glass on glass).
+   * @default true
+   */
+  glass?: boolean
+  /** Placement context; detected automatically inside glass surfaces. */
+  surface?: "default" | "over-glass"
+}
+
+/**
+ * Apple 27 disclosure list: rows separated by hairlines, a trailing chevron
+ * that turns down when expanded (iOS 27 expandable list rows / macOS 27
+ * disclosure), and a height-animated panel, on a Liquid Glass inset-grouped
+ * panel by default.
+ */
+function Accordion({
+  className,
+  glass,
+  surface: surfaceProp,
+  children,
+  ...props
+}: AccordionProps) {
+  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"
-      className={cn("flex w-full flex-col", className)}
+      data-glass={isGlass ? "true" : undefined}
+      data-surface={surface}
+      className={cn(
+        "flex w-full flex-col",
+        isGlass &&
+          cn(
+            "relative isolate rounded-[24px] px-4 py-1 md:rounded-[16px] md:px-3.5 md:py-0.5",
+            liquidPanelGlassClassName
+          ),
+        className
+      )}
       {...props}
-    />
+    >
+      {isGlass ? <LiquidPanelBackdrop /> : null}
+      <OverGlass enabled={isGlass}>{children}</OverGlass>
+    </AccordionPrimitive.Root>
   )
 }
 
@@ -16,7 +64,10 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={cn("not-last:border-b", className)}
+      className={cn(
+        "border-black/[0.1] not-last:border-b dark:border-white/[0.12]",
+        className
+      )}
       {...props}
     />
   )
@@ -32,14 +83,23 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-lg border border-transparent py-2.5 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+          "group/accordion-trigger relative flex min-h-11 flex-1 cursor-pointer items-center justify-between gap-3 rounded-[10px] py-2.5 text-left outline-none select-none md:min-h-8 md:rounded-[6px] md:py-1.5",
+          // iOS 27 Body (17px) -> macOS 27 13px medium
+          "text-[17px] font-normal tracking-[-0.02em] text-foreground md:text-[13px] md:font-medium md:tracking-normal",
+          "transition-colors duration-150 active:text-foreground/70",
+          "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+          "aria-disabled:pointer-events-none aria-disabled:opacity-45",
+          "**:data-[slot=accordion-trigger-icon]:ml-auto",
           className
         )}
         {...props}
       >
         {children}
-        <ChevronDownIcon data-slot="accordion-trigger-icon" className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden" />
-        <ChevronUpIcon data-slot="accordion-trigger-icon" className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline" />
+        <ChevronRightIcon
+          data-slot="accordion-trigger-icon"
+          aria-hidden="true"
+          className="pointer-events-none size-[18px] shrink-0 text-muted-foreground/80 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-aria-expanded/accordion-trigger:rotate-90 motion-reduce:transition-none md:size-3.5"
+        />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )
@@ -53,12 +113,17 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
-      className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
+      className={cn(
+        "h-(--accordion-panel-height) overflow-hidden",
+        "transition-[height,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+        "data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0"
+      )}
       {...props}
     >
       <div
         className={cn(
-          "h-(--accordion-panel-height) pt-0 pb-2.5 data-ending-style:h-0 data-starting-style:h-0 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+          "pb-3 text-[15px] leading-relaxed text-muted-foreground md:pb-2.5 md:text-[13px] md:leading-normal",
+          "[&_a]:text-(--apple-blue) [&_a]:underline-offset-3 [&_a]:hover:underline [&_p:not(:last-child)]:mb-3",
           className
         )}
       >

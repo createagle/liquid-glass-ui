@@ -21,7 +21,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
-import { LiquidSurfaceBackdrop, OverGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
+  OverGlass,
+} from "@/components/ui/liquid-surface"
 import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
@@ -301,11 +305,7 @@ function SidebarGlassLayer({
   }
 
   return (
-    <span
-      aria-hidden="true"
-      data-slot="sidebar-glass-backdrop"
-      className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-(--liquid-surface) [backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))]"
-    />
+    <LiquidPanelBackdrop size="large" data-slot="sidebar-glass-backdrop" />
   )
 }
 
@@ -491,18 +491,42 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   )
 }
 
-function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+export interface SidebarInsetProps extends React.ComponentProps<"main"> {
+  /**
+   * Renders the same Apple 27 Liquid Glass surface as the floating `Sidebar`
+   * (`LiquidSurfaceBackdrop size="large"`), with Over-Glass content.
+   * @default true
+   */
+  glass?: boolean
+}
+
+function SidebarInset({
+  glass = true,
+  className,
+  children,
+  ...props
+}: SidebarInsetProps) {
   return (
     <main
       data-slot="sidebar-inset"
+      data-glass={glass ? "true" : "false"}
       className={cn(
-        "relative flex w-full flex-1 flex-col bg-background/85 backdrop-blur-md",
-        "md:peer-data-[variant=inset]:m-2.5 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-[20px] md:peer-data-[variant=inset]:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:md:peer-data-[variant=inset]:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.1)]",
+        "relative flex w-full flex-1 flex-col",
+        glass ? "isolate bg-transparent" : "bg-background",
+        "md:peer-data-[variant=inset]:m-2.5 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-[20px]",
         "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2.5",
+        glass
+          ? // Same elevation as the floating glass Sidebar panel, shown whenever the
+            // inset sits beside a floating / inset sidebar (either side).
+            "group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]"
+          : "md:peer-data-[variant=inset]:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:md:peer-data-[variant=inset]:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.1)]",
         className
       )}
       {...props}
-    />
+    >
+      {glass && <LiquidSurfaceBackdrop radius="auto" bezel={20} size="large" />}
+      <OverGlass enabled={glass}>{children}</OverGlass>
+    </main>
   )
 }
 
@@ -724,7 +748,7 @@ const sidebarMenuButtonVariants = cva(
     "focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45",
     "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45",
     "data-open:bg-black/[0.05] data-open:text-foreground dark:data-open:bg-white/[0.09]",
-    "data-active:bg-(--apple-blue)/14 data-active:font-semibold data-active:text-(--apple-blue) data-active:hover:bg-(--apple-blue)/18 dark:data-active:bg-(--apple-blue)/22 dark:data-active:hover:bg-(--apple-blue)/28",
+    "data-active:bg-(--apple-blue)/14! data-active:font-semibold data-active:text-(--apple-blue)! dark:data-active:bg-(--apple-blue)/22!",
     "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 data-active:[&_svg]:text-(--apple-blue) [&>span:last-child]:truncate",
   ].join(" "),
   {
@@ -1045,7 +1069,7 @@ function ExpandedSidebarMenuSubButton({
           "focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45",
           "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45",
           "data-[size=md]:text-[13.5px] md:data-[size=md]:text-[12.5px] data-[size=sm]:text-[12px]",
-          "data-active:bg-(--apple-blue)/14 data-active:font-semibold data-active:text-(--apple-blue) dark:data-active:bg-(--apple-blue)/22",
+          "data-active:bg-(--apple-blue)/14! data-active:font-semibold data-active:text-(--apple-blue)! dark:data-active:bg-(--apple-blue)/22!",
           "[&>span:last-child]:truncate [&>svg]:size-3.5 [&>svg]:shrink-0 data-active:[&>svg]:text-(--apple-blue)",
           className
         ),

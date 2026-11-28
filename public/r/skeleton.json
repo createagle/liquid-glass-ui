@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "components/ui/skeleton.tsx",
-      "content": "import { cn } from \"cn\"\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\"animate-pulse rounded-md bg-muted\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n",
+      "content": "import * as React from \"react\"\nimport { cn } from \"cn\"\n\n/**\n * Apple 27 redacted placeholder (SwiftUI `.redacted(reason: .placeholder)`):\n * a soft system-fill block with the platform's gentle breathing pulse.\n * Works on content, glass and Over-Glass surfaces alike.\n */\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      aria-hidden=\"true\"\n      className={cn(\n        \"animate-pulse rounded-[7px] bg-black/[0.07] motion-reduce:animate-none dark:bg-white/[0.09]\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n",
       "type": "registry:ui"
     }
   ],

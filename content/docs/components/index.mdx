@@ -60,6 +60,61 @@ keywords:
   - DatePicker
   - Sidebar
   - 侧边栏
+  - Toggle
+  - 切换按钮
+  - ToggleGroup
+  - 切换按钮组
+  - Segmented Control
+  - Field
+  - 表单字段
+  - Form
+  - InputGroup
+  - 输入框组合
+  - 搜索框
+  - Label
+  - 标签
+  - Progress
+  - 进度条
+  - Spinner
+  - 活动指示器
+  - 加载中
+  - Skeleton
+  - 骨架屏
+  - Accordion
+  - 折叠面板
+  - Collapsible
+  - 可折叠
+  - Avatar
+  - 头像
+  - Alert
+  - 提示
+  - Breadcrumb
+  - 面包屑
+  - Pagination
+  - 分页
+  - Table
+  - 表格
+  - ScrollArea
+  - 滚动区域
+  - Separator
+  - 分隔线
+  - Item
+  - 列表项
+  - Empty
+  - 空状态
+  - InputOTP
+  - 验证码
+  - ButtonGroup
+  - 按钮组
+  - Kbd
+  - 快捷键
+  - Carousel
+  - 轮播
+  - Resizable
+  - 可调整分栏
+  - Toolbar
+  - 工具栏
+  - 控件层
   - 液态玻璃组件
   - 响应式
 ---
@@ -70,9 +125,24 @@ keywords:
 
 <Cards>
   <Card
+    title="Accordion 折叠面板"
+    description="细分隔线行、尾部 chevron 旋转与高度弹性动画的 Apple 27 展开式列表，放入玻璃 Card 即为 Inset Grouped 分组。"
+    href="/docs/components/accordion"
+  />
+  <Card
+    title="Alert 行内提示"
+    description="分组表面加细描边的行内提示条，支持操作按钮与 Apple Red 警示变体。"
+    href="/docs/components/alert"
+  />
+  <Card
     title="AlertDialog 警示框"
     description="严格还原 Apple 27 官方警示框规范：桌面端 26px 圆角紧凑布局，移动端 34px 大圆角与 48px 独立胶囊操作按钮。"
     href="/docs/components/alert-dialog"
+  />
+  <Card
+    title="Avatar 头像"
+    description="0.5px 内描边与 iOS 通讯录风格渐变缩写头像，支持在线徽标与头像组。"
+    href="/docs/components/avatar"
   />
   <Card
     title="Badge 徽章"
@@ -80,9 +150,19 @@ keywords:
     href="/docs/components/badge"
   />
   <Card
+    title="Breadcrumb 路径导航"
+    description="仿 Finder 路径栏，链接悬停圆角底色与细 chevron 分隔符。"
+    href="/docs/components/breadcrumb"
+  />
+  <Card
     title="Button 按钮"
     description="按设备尺寸自动切换 iOS 27 / macOS 27 形态的响应式按钮，保持 shadcn 6 种标准语义变体并支持正交 glass 液态玻璃材质。"
     href="/docs/components/button"
+  />
+  <Card
+    title="ButtonGroup 按钮组"
+    description="首尾全圆角拼接的胶囊按钮组，支持文字前缀与纵向排列。"
+    href="/docs/components/button-group"
   />
   <Card
     title="Calendar 日历"
@@ -95,9 +175,19 @@ keywords:
     href="/docs/components/card"
   />
   <Card
+    title="Carousel 轮播"
+    description="前后翻页按钮为液态玻璃圆形按钮的 Embla 轮播。"
+    href="/docs/components/carousel"
+  />
+  <Card
     title="Checkbox 复选框"
     description="全端统一圆角方框语义（方框复选、圆圈单选），移动端放大触控热区 ↔ 桌面端 macOS 27 精密比例，支持半选（Indeterminate）、正交 glass 材质与弹簧勾选动效。"
     href="/docs/components/checkbox"
+  />
+  <Card
+    title="Collapsible 可折叠区域"
+    description="内置 Apple 27 曲线高度动画的无样式展开容器，适用于文件夹树与详细信息区域。"
+    href="/docs/components/collapsible"
   />
   <Card
     title="Combobox 可搜索选择器"
@@ -130,6 +220,16 @@ keywords:
     href="/docs/components/dropdown-menu"
   />
   <Card
+    title="Empty 空状态"
+    description="类似 ContentUnavailableView 的空状态，带图标块、标题与操作按钮。"
+    href="/docs/components/empty"
+  />
+  <Card
+    title="Field 表单字段"
+    description="按 Apple 27 表单排版组合标签、控件、说明与错误提示，支持横向 / 响应式布局与 Inset Grouped 选项卡片。"
+    href="/docs/components/field"
+  />
+  <Card
     title="HoverCard 悬浮卡片"
     description="macOS 27 22px 圆角液态玻璃悬浮预览卡片，适用于用户信息、链接摘要与设计规范快速预览。"
     href="/docs/components/hover-card"
@@ -138,6 +238,31 @@ keywords:
     title="Input 输入框"
     description="对齐 macOS 27 与 iOS 27 Text Fields 规范，支持 3.5px Apple Blue 聚焦光环、防 Safari 缩放字号以及 glass 与 over-glass 双材质适配。"
     href="/docs/components/input"
+  />
+  <Card
+    title="InputGroup 输入框组合"
+    description="搜索框、地址栏与消息输入框共用一个 Apple 27 胶囊表面，默认液态玻璃材质并支持 Over-Glass 自动切换。"
+    href="/docs/components/input-group"
+  />
+  <Card
+    title="InputOTP 验证码输入"
+    description="独立圆角输入格与强调色聚焦光环的验证码输入。"
+    href="/docs/components/input-otp"
+  />
+  <Card
+    title="Item 列表单元格"
+    description="类似 iOS 设置行的列表单元格，支持图标、说明与操作控件。"
+    href="/docs/components/item"
+  />
+  <Card
+    title="Kbd 快捷键"
+    description="柔和键帽底色的键盘快捷键字形，适用于菜单与 Tooltip。"
+    href="/docs/components/kbd"
+  />
+  <Card
+    title="Label 标签"
+    description="Apple 27 表单标签，移动端 15px ↔ 桌面端 13px，自动响应相邻控件禁用态。"
+    href="/docs/components/label"
   />
   <Card
     title="Menubar 菜单栏"
@@ -150,9 +275,19 @@ keywords:
     href="/docs/components/navigation-menu"
   />
   <Card
+    title="Pagination 分页"
+    description="当前页为 Bordered 中性胶囊的分页器，移动端 44px 触控热区。"
+    href="/docs/components/pagination"
+  />
+  <Card
     title="Popover 气泡卡片"
     description="桌面端呈现 macOS 27 20px 圆角液态玻璃悬浮面板，移动端自动切换为可下滑关闭的 iOS 27 底部液态玻璃 Sheet。"
     href="/docs/components/popover"
+  />
+  <Card
+    title="Progress 进度条"
+    description="Apple 27 胶囊线性进度条，强调色实心进度与 0.5px 细描边轨道，支持双档尺寸与不确定进度扫光。"
+    href="/docs/components/progress"
   />
   <Card
     title="RadioGroup 单选框组"
@@ -160,9 +295,24 @@ keywords:
     href="/docs/components/radio-group"
   />
   <Card
+    title="Resizable 可调整分栏"
+    description="macOS 分栏视图风格，分隔线悬停与拖动时高亮为强调色。"
+    href="/docs/components/resizable"
+  />
+  <Card
+    title="ScrollArea 滚动区域"
+    description="静止隐藏、滚动时淡入、悬停加粗的 Apple 悬浮滚动条。"
+    href="/docs/components/scroll-area"
+  />
+  <Card
     title="Select 选择器"
     description="桌面端展开 macOS 27 液态下拉菜单，移动端自动切换为可下滑关闭的 iOS 27 底部液态玻璃 Drawer 列表。"
     href="/docs/components/select"
+  />
+  <Card
+    title="Separator 分隔线"
+    description="Apple 27 系统分隔线颜色，支持横向与纵向。"
+    href="/docs/components/separator"
   />
   <Card
     title="Sheet 侧边抽屉"
@@ -175,14 +325,29 @@ keywords:
     href="/docs/components/sidebar"
   />
   <Card
+    title="Skeleton 占位骨架"
+    description="类似 SwiftUI redacted 的柔和占位块，适用于普通内容与液态玻璃表面。"
+    href="/docs/components/skeleton"
+  />
+  <Card
     title="Slider 滑块"
     description="macOS 27 / iOS 27 横胶囊液态玻璃滑块，拖动时膨胀为透明折射水滴，支持等距刻度、双滑块区间与控制中心玻璃轨道。"
     href="/docs/components/slider"
   />
   <Card
+    title="Spinner 活动指示器"
+    description="八辐条逐格旋转的 Apple 27 系统活动指示器，移动端 20px ↔ 桌面端 16px，继承文字颜色。"
+    href="/docs/components/spinner"
+  />
+  <Card
     title="Switch 开关"
     description="按住或拖动滑块时膨胀为透明液态折射水滴，支持实时轨道色彩渐变、速度拉伸与响应式 iOS / macOS 尺寸与色彩切换。"
     href="/docs/components/switch"
+  />
+  <Card
+    title="Table 表格"
+    description="细分隔线行、强调色选中行与次要文字表头的 Apple 27 列表表格。"
+    href="/docs/components/table"
   />
   <Card
     title="Tabs 选项卡"
@@ -198,6 +363,21 @@ keywords:
     title="Toast 轻提示通知"
     description="macOS 27 右上角与 iOS 27 顶部居中液态玻璃通知横幅，支持多条堆叠展开、手势滑动关闭与语义状态图标。"
     href="/docs/components/toast"
+  />
+  <Card
+    title="Toggle 切换按钮"
+    description="对齐 macOS 27 工具栏与 iOS 27 Toolbar 触控尺寸，按下态为强调色实心填充，支持正交 glass 液态玻璃材质与 Over-Glass 自动切换。"
+    href="/docs/components/toggle"
+  />
+  <Card
+    title="ToggleGroup 切换按钮组"
+    description="spacing={0} 组合为 Apple 27 分段控制器，glass 时为 macOS 27 工具栏液态玻璃分段按钮组，支持单选 / 多选与纵向排列。"
+    href="/docs/components/toggle-group"
+  />
+  <Card
+    title="Toolbar 工具栏"
+    description="Apple 27 液态玻璃控件层：工具栏里的按钮与控件自动变为玻璃，ToolbarGroup 合并为共享玻璃胶囊，内容区按钮保持 Bordered。"
+    href="/docs/components/toolbar"
   />
   <Card
     title="Tooltip 文字提示"
