@@ -550,7 +550,7 @@ function SelectContent({
       <DrawerContent
         data-slot="select-content"
         glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
+        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, flush left/right/bottom, true optical bezel refraction)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",

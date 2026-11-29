@@ -19,7 +19,10 @@ import {
   type LensMaps,
   type LensScale,
 } from "@/components/ui/liquid-lens"
-import { useInheritedGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidSurfaceBackdrop,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 
 type SwitchSize = "sm" | "default" | "lg"
 type SwitchVariant = "default" | "green" | "blue"
@@ -132,6 +135,12 @@ export interface SwitchProps
    */
   glass?: boolean
   /**
+   * SVG SDF edge refraction of the Liquid Glass track (`<LiquidSurfaceBackdrop>`).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
+  /**
    * Optional subtle I / O accessibility glyphs inside the switch track.
    */
   showLabels?: boolean
@@ -158,6 +167,7 @@ function Switch({
   size = "default",
   variant = "default",
   glass: glassProp,
+  refract = true,
   showLabels = false,
   disableMotion = false,
   refraction = 1,
@@ -197,7 +207,7 @@ function Switch({
   const [maps, setMaps] = React.useState<LensMaps | null>(null)
 
   React.useEffect(() => {
-    if (!isMotionEnabled || !supportsRefraction()) {
+    if (!glass || !isMotionEnabled || !supportsRefraction()) {
       hasLens.current = false
       setMaps(null)
       return
@@ -214,7 +224,7 @@ function Switch({
         dpr: Math.min(window.devicePixelRatio || 1, 3),
       })
     )
-  }, [curvature, geo.bezel, geo.lensH, geo.lensR, geo.lensW, isMotionEnabled])
+  }, [curvature, geo.bezel, geo.lensH, geo.lensR, geo.lensW, glass, isMotionEnabled])
 
   const engine = React.useRef({
     pos: spring(1000, 80),
@@ -232,6 +242,7 @@ function Switch({
     restShadow,
     draggingShadow,
     isMotionEnabled,
+    glass,
   })
   metricsRef.current = {
     travel: geo.travel,
@@ -239,6 +250,7 @@ function Switch({
     restShadow,
     draggingShadow,
     isMotionEnabled,
+    glass,
   }
 
   const paint = React.useCallback(() => {
@@ -249,11 +261,17 @@ function Switch({
 
     if (thumb) {
       thumb.style.translate = `${pos.value * m.travel}px -50%`
-      thumb.style.scale = `${lerp(REST_SCALE, PRESS_SCALE, p)}`
-      const floor = hasLens.current ? PRESS_FILL : PRESS_FILL_NO_LENS
-      const alpha = clamp(lerp(REST_FILL, floor, p), 0, 1)
-      thumb.style.backgroundColor = `rgba(255,255,255,${alpha})`
-      thumb.style.boxShadow = dragging ? m.draggingShadow : m.restShadow
+      if (m.glass) {
+        thumb.style.scale = `${lerp(REST_SCALE, PRESS_SCALE, p)}`
+        const floor = hasLens.current ? PRESS_FILL : PRESS_FILL_NO_LENS
+        const alpha = clamp(lerp(REST_FILL, floor, p), 0, 1)
+        thumb.style.backgroundColor = `rgba(255,255,255,${alpha})`
+        thumb.style.boxShadow = dragging ? m.draggingShadow : m.restShadow
+      } else {
+        thumb.style.scale = `${lerp(REST_SCALE, REST_SCALE * 1.06, p)}`
+        thumb.style.backgroundColor = `rgba(255,255,255,${REST_FILL})`
+        thumb.style.boxShadow = m.restShadow
+      }
     }
 
     const tintAlpha = clamp(tint.value, 0, 1)
@@ -263,7 +281,7 @@ function Switch({
     if (labelOnRef.current) {
       labelOnRef.current.style.opacity = `${tintAlpha}`
     }
-    if (m.isMotionEnabled) {
+    if (m.isMotionEnabled && m.glass) {
       scaleRef.current?.set(m.peak * lerp(REST_RATIO, PRESS_RATIO, p))
     }
   }, [engine])
@@ -280,7 +298,7 @@ function Switch({
   React.useEffect(() => {
     loop.reduced = !isMotionEnabled
     paintRef.current()
-  }, [isMotionEnabled, geo.travel, peak, loop])
+  }, [isMotionEnabled, glass, geo.travel, peak, loop])
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -424,14 +442,21 @@ function Switch({
       )}
       {...props}
     >
-      {/* Flat/low-blur track sibling so Root never traps Thumb backdrop-filter */}
+      {/* Sibling glass track layer so Root never traps Thumb backdrop-filter */}
+      {glass ? (
+        <LiquidSurfaceBackdrop
+          refract={refract}
+          size="small"
+          className="shadow-none"
+        />
+      ) : null}
       <span
         aria-hidden="true"
         data-slot="switch-track"
         className={cn(
           "pointer-events-none absolute inset-0 overflow-hidden rounded-full",
           glass
-            ? "bg-(--liquid-surface) shadow-[inset_0_1px_2px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_-0.5px_0_rgba(255,255,255,0.5)] [backdrop-filter:blur(var(--liquid-blur-small))_saturate(var(--liquid-saturate))] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.16)]"
+            ? "shadow-[inset_0_1px_2px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_-0.5px_0_rgba(255,255,255,0.5)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.16)]"
             : "bg-[color-mix(in_srgb,rgb(148_148_159)_47%,var(--background))] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)]"
         )}
       >

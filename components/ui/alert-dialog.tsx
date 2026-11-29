@@ -38,7 +38,7 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/18 dark:bg-black/42",
+        "fixed inset-0 isolate z-50 bg-black/[0.03] dark:bg-black/12",
         "transition-opacity duration-200 ease-out motion-reduce:transition-none",
         "data-starting-style:opacity-0 data-ending-style:opacity-0",
         className
@@ -98,7 +98,7 @@ function AlertDialogContent({
         {...props}
       >
         <LiquidOpaqueSurface enabled={!glass}>
-        <LiquidSurfaceBackdrop refract={refract} radius={isMobile ? 34 : 26} bezel={isMobile ? 24 : 22} />
+        <LiquidSurfaceBackdrop refract={refract} size="medium" radius={isMobile ? 34 : 26} bezel={isMobile ? 24 : 22} />
         <OverGlass opaque={!glass}>{children}</OverGlass>
         </LiquidOpaqueSurface>
       </AlertDialogPrimitive.Popup>

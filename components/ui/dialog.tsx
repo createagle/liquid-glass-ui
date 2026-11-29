@@ -144,7 +144,7 @@ function DialogOverlay({
     return (
       <DrawerOverlay
         data-slot="dialog-overlay"
-        className={cn("bg-black/18 dark:bg-black/42", className)}
+        className={cn("bg-black/[0.03] dark:bg-black/12", className)}
         {...(props as React.ComponentProps<typeof DrawerOverlay>)}
       />
     )
@@ -154,7 +154,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/18 dark:bg-black/42",
+        "fixed inset-0 isolate z-50 bg-black/[0.03] dark:bg-black/12",
         "transition-opacity duration-220 ease-out motion-reduce:transition-none",
         "data-starting-style:opacity-0 data-ending-style:opacity-0",
         className
@@ -201,7 +201,7 @@ function DialogContent({
       <DrawerContent
         data-slot="dialog-content"
         glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
+        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, flush left/right/bottom, true optical bezel refraction)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -256,7 +256,7 @@ function DialogContent({
         {...props}
       >
         <LiquidOpaqueSurface enabled={!glass}>
-        <LiquidSurfaceBackdrop refract={refract} radius={26} bezel={22} />
+        <LiquidSurfaceBackdrop refract={refract} size="medium" radius={26} bezel={22} />
         <OverGlass opaque={!glass}>{children}</OverGlass>
         {shouldShowCloseButton && (
           <DialogPrimitive.Close

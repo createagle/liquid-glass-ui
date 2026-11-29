@@ -5,7 +5,7 @@ import { createPortal } from "react-dom"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
+import { animate, motion, useMotionValue, useReducedMotion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
@@ -34,6 +34,8 @@ interface DropdownMenuContextValue {
   open: boolean
   setOpen: (next: boolean) => void
   subStack: SubmenuEntry[]
+  navDirection: "push" | "pop"
+  navStep: number
   pushSub: (id: string, title: React.ReactNode) => void
   popSub: () => void
   subSlotEl: HTMLDivElement | null
@@ -156,12 +158,16 @@ function DropdownMenu({
   const currentOpen = isControlled ? Boolean(controlledOpen) : uncontrolledOpen
 
   const [subStack, setSubStack] = React.useState<SubmenuEntry[]>([])
+  const [navDirection, setNavDirection] = React.useState<"push" | "pop">("push")
+  const [navStep, setNavStep] = React.useState(0)
   const [subSlotEl, setSubSlotEl] = React.useState<HTMLDivElement | null>(null)
 
   const handleOpenChange = React.useCallback(
     (next: boolean, eventDetails?: unknown) => {
       if (next) {
         setSubStack([])
+        setNavDirection("push")
+        setNavStep(0)
       }
       if (!isControlled) {
         setUncontrolledOpen(next)
@@ -183,10 +189,14 @@ function DropdownMenu({
   )
 
   const pushSub = React.useCallback((id: string, title: React.ReactNode) => {
+    setNavDirection("push")
+    setNavStep((n) => n + 1)
     setSubStack((prev) => [...prev, { id, title }])
   }, [])
 
   const popSub = React.useCallback(() => {
+    setNavDirection("pop")
+    setNavStep((n) => n + 1)
     setSubStack((prev) => prev.slice(0, -1))
   }, [])
 
@@ -196,12 +206,24 @@ function DropdownMenu({
       open: currentOpen,
       setOpen,
       subStack,
+      navDirection,
+      navStep,
       pushSub,
       popSub,
       subSlotEl,
       setSubSlotEl,
     }),
-    [currentOpen, isMobile, popSub, pushSub, setOpen, subSlotEl, subStack]
+    [
+      currentOpen,
+      isMobile,
+      navDirection,
+      navStep,
+      popSub,
+      pushSub,
+      setOpen,
+      subSlotEl,
+      subStack,
+    ]
   )
 
   if (isMobile) {
@@ -298,15 +320,39 @@ function DropdownMenuContent({
   ...props
 }: DropdownMenuContentProps) {
   const glass = useInheritedGlass(glassProp)
-  const { isMobile, subStack, popSub, setSubSlotEl } = useDropdownMenuContext()
+  const { isMobile, subStack, navDirection, navStep, popSub, setSubSlotEl } =
+    useDropdownMenuContext()
   const activeSub = subStack[subStack.length - 1] ?? null
+  const prefersReducedMotion = useReducedMotion()
+  const rootX = useMotionValue(0)
+  const rootOpacity = useMotionValue(1)
+
+  React.useLayoutEffect(() => {
+    if (prefersReducedMotion || !isMobile) {
+      rootX.set(0)
+      rootOpacity.set(1)
+      return
+    }
+    if (!activeSub && navDirection === "pop" && navStep > 0) {
+      rootX.set(-18)
+      rootOpacity.set(0)
+      const xCtrl = animate(rootX, 0, LIQUID_SPRINGS.iosPress)
+      const opCtrl = animate(rootOpacity, 1, LIQUID_SPRINGS.iosPress)
+      return () => {
+        xCtrl.stop()
+        opCtrl.stop()
+      }
+    }
+    rootX.set(0)
+    rootOpacity.set(1)
+  }, [activeSub, isMobile, navDirection, navStep, prefersReducedMotion, rootOpacity, rootX])
 
   if (isMobile) {
     return (
       <DrawerContent
         data-slot="dropdown-menu-content"
         glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
+        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, true optical bezel refraction)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -320,29 +366,51 @@ function DropdownMenuContent({
         )}
       >
         {activeSub ? (
-          <DrawerHeader
-            className="px-4 pt-2.5 pb-2"
-            leading={
-              <button
-                type="button"
-                onClick={popSub}
-                className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none active:opacity-60"
-              >
-                <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25]" />
-                <span>返回</span>
-              </button>
+          <motion.div
+            key={`header-${activeSub.id}-${navStep}`}
+            initial={
+              prefersReducedMotion
+                ? false
+                : { opacity: 0, x: navDirection === "pop" ? -10 : 10 }
             }
+            animate={{ opacity: 1, x: 0 }}
+            transition={LIQUID_SPRINGS.iosPress}
           >
-            <DrawerTitle className="truncate text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground">
-              {activeSub.title}
-            </DrawerTitle>
-          </DrawerHeader>
+            <DrawerHeader
+              className="px-4 pt-2.5 pb-2"
+              leading={
+                <button
+                  type="button"
+                  onClick={popSub}
+                  className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none active:opacity-60"
+                >
+                  <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25]" />
+                  <span>返回</span>
+                </button>
+              }
+            >
+              <DrawerTitle className="truncate text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground">
+                {activeSub.title}
+              </DrawerTitle>
+            </DrawerHeader>
+          </motion.div>
         ) : title ? (
-          <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">
-            <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
-              {title}
-            </DrawerTitle>
-          </DrawerHeader>
+          <motion.div
+            key={`header-root-${navStep}`}
+            initial={
+              prefersReducedMotion || navStep === 0
+                ? false
+                : { opacity: 0, x: -10 }
+            }
+            animate={{ opacity: 1, x: 0 }}
+            transition={LIQUID_SPRINGS.iosPress}
+          >
+            <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">
+              <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
+                {title}
+              </DrawerTitle>
+            </DrawerHeader>
+          </motion.div>
         ) : (
           <DrawerTitle className="sr-only">菜单</DrawerTitle>
         )}
@@ -354,9 +422,12 @@ function DropdownMenuContent({
             activeSub || title ? "pt-1" : "pt-3"
           )}
         >
-          <div className={activeSub ? "hidden" : "flex flex-col gap-3"}>
+          <motion.div
+            style={{ x: rootX, opacity: rootOpacity }}
+            className={activeSub ? "hidden" : "flex flex-col gap-3"}
+          >
             {renderMobileGroupedNodes(children)}
-          </div>
+          </motion.div>
           <div
             ref={setSubSlotEl}
             className={activeSub ? "flex flex-col gap-3" : "hidden"}
@@ -663,7 +734,8 @@ function DropdownMenuSubContent({
   children,
   ...props
 }: DropdownMenuContentProps) {
-  const { isMobile, subStack, subSlotEl } = useDropdownMenuContext()
+  const { isMobile, subStack, navDirection, navStep, subSlotEl } =
+    useDropdownMenuContext()
   const subCtx = React.useContext(MobileSubContext)
   const prefersReducedMotion = useReducedMotion()
 
@@ -678,8 +750,12 @@ function DropdownMenuSubContent({
     if (isActive && subSlotEl) {
       return createPortal(
         <motion.div
-          key={subId}
-          initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
+          key={`${subId}-${navStep}`}
+          initial={
+            prefersReducedMotion
+              ? false
+              : { opacity: 0, x: navDirection === "pop" ? -18 : 18 }
+          }
           animate={{ opacity: 1, x: 0 }}
           transition={LIQUID_SPRINGS.iosPress}
           className="flex flex-col gap-3"

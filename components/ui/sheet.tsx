@@ -34,7 +34,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/18 dark:bg-black/42",
+        "fixed inset-0 isolate z-50 bg-black/[0.03] dark:bg-black/12",
         "transition-opacity duration-240 ease-out motion-reduce:transition-none",
         "data-starting-style:opacity-0 data-ending-style:opacity-0",
         className
@@ -120,7 +120,7 @@ function SheetContent({
         {...props}
       >
         <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop refract={refract} radius={backdropRadius} bezel={22} openBottom={isBottom} />
+          <LiquidSurfaceBackdrop refract={refract} size="medium" radius={backdropRadius} bezel={22} openBottom={isBottom} />
         </LiquidOpaqueSurface>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
           <OverGlass opaque={!glass}>{children}</OverGlass>

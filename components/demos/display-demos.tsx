@@ -448,19 +448,19 @@ export function ButtonGroupGlassDemo({ glass = true }: { glass?: boolean }) {
   );
 }
 
-export function KbdDemo() {
+export function KbdDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-3 text-[15px] md:text-[13px]">
       <div className="flex items-center gap-2">
         聚焦搜索
-        <KbdGroup>
+        <KbdGroup glass={glass}>
           <Kbd>⌘</Kbd>
           <Kbd>K</Kbd>
         </KbdGroup>
       </div>
       <div className="flex items-center gap-2">
         截屏
-        <KbdGroup>
+        <KbdGroup glass={glass}>
           <Kbd>⇧</Kbd>
           <Kbd>⌘</Kbd>
           <Kbd>4</Kbd>

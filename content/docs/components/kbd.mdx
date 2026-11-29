@@ -1,17 +1,19 @@
 ---
 title: Kbd 快捷键
-description: Apple 27 键盘快捷键字形：柔和键帽底色与系统字体，可用于菜单、Tooltip 与命令面板。
+description: Apple 27 液态玻璃键盘快捷键字形：独立展示默认采用 Liquid Glass 键帽，支持 glass={false} 切回 100% 不透明键帽，置于玻璃表面或 Tooltip 内自动切换为 Over-Glass 扁平键帽。
 keywords:
   - Kbd
   - 快捷键
   - 键盘
   - Shortcut
+  - Liquid Glass
 ---
 
 完全兼容 shadcn/ui 标准 JSX API（`Kbd` / `KbdGroup`）：
 
-- **键帽样式**：柔和半透明底色加底部细阴影，移动端 22px ↔ 桌面端 20px。
-- **自动适配**：放在 Tooltip 内时自动改用浅色半透明底。
+- **默认液态玻璃键帽**：独立使用时默认挂载 `small` 档 `<LiquidSurfaceBackdrop>`，随全局「玻璃通透度」联动并带 SDF 边缘折射；传入 `glass={false}` 切换为 100% 不透明实体键帽。
+- **Over-Glass 自动适配**：放在玻璃表面（`Card`、`Tooltip`、`InputGroup`、`Command`、`Dialog` 等）内时自动切换为柔和扁平键帽，不会玻璃叠玻璃；`KbdGroup` 支持组级 `glass` / `refract` 透传。
+- **双端尺寸**：移动端 22px（`6px` 圆角）↔ 桌面端 20px（`5px` 圆角）。
 
 <ComponentPreview name="kbd-demo" />
 
@@ -35,3 +37,20 @@ export function Example() {
   );
 }
 ```
+
+## Props API
+
+### Kbd
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液态玻璃键帽材质（随全局通透度变化）；`false` 为 100% 不透明实体键帽；置于玻璃表面内自动改为 Over-Glass 扁平键帽 |
+| `refract` | `boolean` | `true` | 玻璃键帽边缘的 SDF 光学折射；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面语境 |
+
+### KbdGroup
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 透传给子 `<Kbd>` 的默认玻璃材质开关 |
+| `refract` | `boolean` | `true` | 透传给子 `<Kbd>` 的默认 SDF 折射开关 |

@@ -19,7 +19,10 @@ import {
   type LensMaps,
   type LensScale,
 } from "@/components/ui/liquid-lens"
-import { useInheritedGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidSurfaceBackdrop,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 
 type SliderSize = "sm" | "default" | "lg"
 
@@ -51,7 +54,7 @@ const REST_THUMB_DIMS: Record<
 
 const sliderTrackVariants = cva(
   [
-    "relative grow overflow-hidden rounded-full select-none",
+    "relative isolate grow overflow-hidden rounded-full select-none",
     "data-horizontal:w-full data-vertical:h-full",
   ].join(" "),
   {
@@ -66,7 +69,7 @@ const sliderTrackVariants = cva(
         false:
           "bg-[color-mix(in_srgb,rgb(137_137_143)_38%,var(--background))] dark:bg-[color-mix(in_srgb,rgb(137_137_143)_44%,var(--background))]",
         true:
-          "bg-(--liquid-surface) shadow-[inset_0_1px_2px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_-0.5px_0_rgba(255,255,255,0.45)] [backdrop-filter:blur(var(--liquid-blur-small))_saturate(var(--liquid-saturate))] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4),0_0_0_0.5px_rgba(255,255,255,0.16)]",
+          "bg-transparent shadow-[inset_0_1px_2px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_-0.5px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4),0_0_0_0.5px_rgba(255,255,255,0.16)]",
       },
     },
     defaultVariants: {
@@ -81,6 +84,7 @@ interface SliderLensThumbProps {
   restW: number
   restH: number
   disabled?: boolean
+  glass: boolean
   isMotionEnabled: boolean
   refraction: number
   dispersion: number
@@ -92,6 +96,7 @@ function SliderLensThumb({
   restW,
   restH,
   disabled,
+  glass,
   isMotionEnabled,
   refraction,
   dispersion,
@@ -115,7 +120,7 @@ function SliderLensThumb({
   const peak = 1.178 * minDim * intensity
 
   React.useEffect(() => {
-    if (!isMotionEnabled || !supportsRefraction()) {
+    if (!glass || !isMotionEnabled || !supportsRefraction()) {
       hasLens.current = false
       setMaps(null)
       return
@@ -132,24 +137,31 @@ function SliderLensThumb({
         dpr: Math.min(window.devicePixelRatio || 1, 3),
       })
     )
-  }, [bezel, curvature, isMotionEnabled, lensH, lensR, lensW])
+  }, [bezel, curvature, glass, isMotionEnabled, lensH, lensR, lensW])
 
   const press = React.useRef(spring(2000, 80)).current
   const peakRef = React.useRef(peak)
   peakRef.current = peak
   const motionRef = React.useRef(isMotionEnabled)
   motionRef.current = isMotionEnabled
+  const glassRef = React.useRef(glass)
+  glassRef.current = glass
 
   const paint = React.useCallback(() => {
     const t = motionRef.current ? press.value : 0
     const el = lensRef.current
     if (el) {
-      el.style.scale = `${lerp(REST_SCALE, PRESS_SCALE, t)}`
-      const floor = hasLens.current ? PRESS_FILL : PRESS_FILL_NO_LENS
-      const alpha = clamp(lerp(REST_FILL, floor, t), 0, 1)
-      el.style.backgroundColor = `rgba(255,255,255,${alpha})`
+      if (glassRef.current) {
+        el.style.scale = `${lerp(REST_SCALE, PRESS_SCALE, t)}`
+        const floor = hasLens.current ? PRESS_FILL : PRESS_FILL_NO_LENS
+        const alpha = clamp(lerp(REST_FILL, floor, t), 0, 1)
+        el.style.backgroundColor = `rgba(255,255,255,${alpha})`
+      } else {
+        el.style.scale = `${lerp(REST_SCALE, REST_SCALE * 1.08, t)}`
+        el.style.backgroundColor = `rgba(255,255,255,${REST_FILL})`
+      }
     }
-    if (motionRef.current) {
+    if (motionRef.current && glassRef.current) {
       scaleRef.current?.set(peakRef.current * lerp(REST_RATIO, PRESS_RATIO, t))
     }
   }, [press])
@@ -174,7 +186,7 @@ function SliderLensThumb({
   React.useEffect(() => {
     loop.reduced = !isMotionEnabled
     paintRef.current()
-  }, [isMotionEnabled, peak, loop])
+  }, [glass, isMotionEnabled, peak, loop])
 
   React.useEffect(() => {
     const node = thumbRef.current
@@ -278,6 +290,12 @@ export interface SliderProps
    */
   glass?: boolean
   /**
+   * SVG SDF edge refraction of the Liquid Glass track (`<LiquidSurfaceBackdrop>`).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
+  /**
    * Optional macOS-style evenly spaced tick marks along the track.
    * Pass a number (e.g. `5`) for explicit tick count, or `true` to derive from `step`.
    */
@@ -304,6 +322,7 @@ function Slider({
   className,
   size = "default",
   glass: glassProp,
+  refract = true,
   ticks = false,
   disableMotion = false,
   refraction = 1,
@@ -387,6 +406,13 @@ function Slider({
             })
           )}
         >
+          {glass ? (
+            <LiquidSurfaceBackdrop
+              refract={refract}
+              size="small"
+              className="shadow-none"
+            />
+          ) : null}
           <SliderPrimitive.Indicator
             data-slot="slider-range"
             className={cn(
@@ -427,6 +453,7 @@ function Slider({
             restW={restW}
             restH={restH}
             disabled={disabled}
+            glass={glass}
             isMotionEnabled={isMotionEnabled}
             refraction={refraction}
             dispersion={dispersion}

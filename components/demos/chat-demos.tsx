@@ -27,6 +27,7 @@ import {
   BubbleGroup,
   BubbleReactions,
 } from '@/components/ui/bubble';
+import { Card } from '@/components/ui/card';
 import {
   InputGroup,
   InputGroupAddon,
@@ -434,7 +435,10 @@ export function MessageScrollerDemo({ glass = true }: { glass?: boolean }) {
   };
 
   return (
-    <div className="flex h-[440px] w-full max-w-md flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_14px_38px_-10px_rgba(0,0,0,0.16),0_0_0_0.5px_rgba(0,0,0,0.08)] md:h-[400px] md:rounded-[16px] dark:bg-[#1c1c1e] dark:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.58),0_0_0_0.5px_rgba(255,255,255,0.12)]">
+    <Card
+      glass={glass}
+      className="h-[440px] w-full max-w-md gap-0 py-0 md:h-[400px]"
+    >
       <MessageScrollerProvider autoScroll defaultScrollPosition="end">
         <MessageScroller className="flex-1">
           <MessageScrollerViewport aria-label="对话记录">
@@ -450,7 +454,7 @@ export function MessageScrollerDemo({ glass = true }: { glass?: boolean }) {
                       <MessageAvatar>林</MessageAvatar>
                     )}
                     <MessageContent>
-                      <Bubble glass={glass} variant={entry.mine ? 'default' : 'secondary'}>
+                      <Bubble variant={entry.mine ? 'default' : 'secondary'}>
                         <BubbleContent>{entry.text}</BubbleContent>
                       </Bubble>
                     </MessageContent>
@@ -459,7 +463,7 @@ export function MessageScrollerDemo({ glass = true }: { glass?: boolean }) {
               ))}
             </MessageScrollerContent>
           </MessageScrollerViewport>
-          <MessageScrollerButton glass={glass} />
+          <MessageScrollerButton />
         </MessageScroller>
       </MessageScrollerProvider>
       <form
@@ -469,7 +473,7 @@ export function MessageScrollerDemo({ glass = true }: { glass?: boolean }) {
           send();
         }}
       >
-        <InputGroup glass={glass}>
+        <InputGroup>
           <InputGroupInput
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -489,6 +493,6 @@ export function MessageScrollerDemo({ glass = true }: { glass?: boolean }) {
           </InputGroupAddon>
         </InputGroup>
       </form>
-    </div>
+    </Card>
   );
 }

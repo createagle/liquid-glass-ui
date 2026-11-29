@@ -383,6 +383,7 @@
       ],
       "registryDependencies": [
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -949,6 +950,9 @@
       ],
       "dependencies": [
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-surface"
       ]
     },
     {

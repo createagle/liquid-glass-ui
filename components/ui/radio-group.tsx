@@ -8,25 +8,30 @@ import { cn } from "cn"
 import { motion, useReducedMotion } from "motion/react"
 
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
-import { useInheritedGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidSurfaceBackdrop,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 
 type RadioSize = "sm" | "default" | "lg"
 
 interface RadioGroupContextValue {
   size: RadioSize
   glass: boolean | undefined
+  refract: boolean
   disableMotion: boolean
 }
 
 const RadioGroupContext = React.createContext<RadioGroupContextValue>({
   size: "default",
   glass: undefined,
+  refract: true,
   disableMotion: false,
 })
 
 const radioItemVariants = cva(
   [
-    "group/radio-group-item peer relative inline-flex aspect-square shrink-0 cursor-pointer items-center justify-center rounded-full outline-none select-none",
+    "group/radio-group-item peer relative isolate inline-flex aspect-square shrink-0 cursor-pointer items-center justify-center rounded-full outline-none select-none",
     "transition-[transform,background-color,box-shadow] duration-150 ease-out active:scale-[0.9] motion-reduce:transition-none motion-reduce:active:scale-100",
     // Expanded touch hit target without affecting layout
     "after:absolute after:-inset-2.5 md:after:-inset-1.5",
@@ -50,7 +55,7 @@ const radioItemVariants = cva(
         false:
           "not-data-checked:bg-[color-mix(in_srgb,black_8%,var(--background))] not-data-checked:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.14)] not-data-checked:hover:bg-[color-mix(in_srgb,black_12%,var(--background))] dark:not-data-checked:bg-[color-mix(in_srgb,white_11%,var(--background))] dark:not-data-checked:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.32),0_0_0_0.5px_rgba(255,255,255,0.18)] dark:not-data-checked:hover:bg-[color-mix(in_srgb,white_16%,var(--background))]",
         true:
-          "data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--apple-blue)_36%,transparent)] dark:data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] not-data-checked:bg-(--liquid-surface) not-data-checked:[backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))] not-data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.1)] not-data-checked:hover:bg-(--liquid-surface-hover) dark:not-data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_4px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(255,255,255,0.18)]",
+          "data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--apple-blue)_36%,transparent)] dark:data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] not-data-checked:before:pointer-events-none not-data-checked:before:absolute not-data-checked:before:inset-0 not-data-checked:before:-z-5 not-data-checked:before:rounded-[inherit] not-data-checked:before:transition-colors not-data-checked:hover:before:bg-white/12 dark:not-data-checked:hover:before:bg-white/8",
       },
     },
     defaultVariants: {
@@ -76,6 +81,12 @@ export interface RadioGroupProps extends RadioGroupPrimitive.Props {
    */
   glass?: boolean
   /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
+  /**
    * Disables spring pop animations on selection dots.
    */
   disableMotion?: boolean
@@ -85,13 +96,14 @@ function RadioGroup({
   className,
   size = "default",
   glass: glassProp,
+  refract = true,
   disableMotion = false,
   ...props
 }: RadioGroupProps) {
   const glass = useInheritedGlass(glassProp)
   const ctxValue = React.useMemo(
-    () => ({ size, glass, disableMotion }),
-    [disableMotion, glass, size]
+    () => ({ size, glass, refract, disableMotion }),
+    [disableMotion, glass, refract, size]
   )
 
   return (
@@ -109,6 +121,11 @@ export interface RadioGroupItemProps
   extends Omit<RadioPrimitive.Root.Props, "size">,
     VariantProps<typeof radioItemVariants> {
   /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * Overrides the group-level `refract` prop when set.
+   */
+  refract?: boolean
+  /**
    * Overrides group-level motion setting for this item.
    */
   disableMotion?: boolean
@@ -118,6 +135,7 @@ function RadioGroupItem({
   className,
   size,
   glass,
+  refract,
   disableMotion,
   ...props
 }: RadioGroupItemProps) {
@@ -126,6 +144,7 @@ function RadioGroupItem({
 
   const resolvedSize: RadioSize = size ?? ctx.size ?? "default"
   const resolvedGlass = useInheritedGlass(glass ?? ctx.glass)
+  const resolvedRefract = refract ?? ctx.refract
   const animateIndicator =
     !(disableMotion ?? ctx.disableMotion) && !prefersReducedMotion
 
@@ -140,6 +159,13 @@ function RadioGroupItem({
       )}
       {...props}
     >
+      {resolvedGlass ? (
+        <LiquidSurfaceBackdrop
+          refract={resolvedRefract}
+          size="small"
+          className="shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.1)] group-data-checked/radio-group-item:invisible dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_4px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(255,255,255,0.18)]"
+        />
+      ) : null}
       <RadioPrimitive.Indicator
         data-slot="radio-group-indicator"
         className="flex items-center justify-center"

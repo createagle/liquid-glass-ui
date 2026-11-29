@@ -1,19 +1,20 @@
 "use client"
 
+import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+import { useLiquidGlass } from "@/components/ui/liquid-glass-provider"
 import {
-  liquidControlSurfaceClassName,
-  liquidFrostClassName,
+  LiquidSurfaceBackdrop,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 const badgeVariants = cva(
   [
-    "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-150 outline-none select-none",
+    "group/badge relative isolate inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-150 outline-none select-none",
     "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
     "has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
     "aria-invalid:border-(--apple-red) aria-invalid:ring-(--apple-red)/25",
@@ -44,10 +45,8 @@ const badgeVariants = cva(
       {
         variant: "default",
         glass: true,
-        className: cn(
-          liquidFrostClassName.small,
-          "bg-(--apple-blue)/90 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_2px_8px_-2px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] [a]:hover:brightness-105"
-        ),
+        className:
+          "overflow-visible border-0 text-white after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-200 [a]:hover:after:bg-white/12",
       },
       {
         variant: "default",
@@ -59,10 +58,7 @@ const badgeVariants = cva(
         variant: "secondary",
         glass: true,
         className:
-          cn(
-          liquidControlSurfaceClassName,
-          "text-foreground [a]:hover:bg-[color-mix(in_srgb,var(--lq-control-from)_calc(min(1,var(--liquid-surface-menu-alpha,0.41)+0.1)*100%),transparent)]"
-        ),
+          "overflow-visible border-0 text-foreground after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-200 [a]:hover:after:bg-white/12 dark:[a]:hover:after:bg-white/8",
       },
       {
         variant: "secondary",
@@ -73,10 +69,8 @@ const badgeVariants = cva(
       {
         variant: "destructive",
         glass: true,
-        className: cn(
-          liquidFrostClassName.small,
-          "bg-(--apple-red)/18 text-(--apple-red) shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_0_0_0.5px_color-mix(in_srgb,var(--apple-red)_28%,transparent)] [a]:hover:bg-(--apple-red)/24 dark:bg-(--apple-red)/24 dark:text-[#ff6961]"
-        ),
+        className:
+          "overflow-visible border-0 text-(--apple-red) after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-200 dark:text-[#ff6961] [a]:hover:after:bg-(--apple-red)/8",
       },
       {
         variant: "destructive",
@@ -88,10 +82,7 @@ const badgeVariants = cva(
         variant: "outline",
         glass: true,
         className:
-          cn(
-          liquidControlSurfaceClassName,
-          "border-black/[0.14] text-foreground dark:border-white/[0.2] [a]:hover:bg-[color-mix(in_srgb,var(--lq-control-from)_calc(min(1,var(--liquid-surface-menu-alpha,0.41)+0.1)*100%),transparent)]"
-        ),
+          "overflow-visible border-black/[0.14] text-foreground after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-200 dark:border-white/[0.2] [a]:hover:after:bg-white/12 dark:[a]:hover:after:bg-white/8",
       },
       {
         variant: "outline",
@@ -108,26 +99,75 @@ const badgeVariants = cva(
   }
 )
 
+function getProminentBadgeGlassStyle(tint: number): React.CSSProperties {
+  const t = Math.max(0, Math.min(1, tint))
+  const colorVar = "var(--apple-blue)"
+  return {
+    ["--lq-control-from" as string]: `color-mix(in srgb, ${colorVar} ${Math.round(90 + t * 10)}%, transparent)`,
+    ["--lq-control-to" as string]: `color-mix(in srgb, ${colorVar} ${Math.round(82 + t * 16)}%, transparent)`,
+    ["--lq-glass-fill" as string]: Number((0.84 + t * 0.14).toFixed(3)),
+  }
+}
+
 export interface BadgeProps
   extends useRender.ComponentProps<"span">,
-    VariantProps<typeof badgeVariants> {}
+    VariantProps<typeof badgeVariants> {
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
+}
 
 function Badge({
   className,
   variant = "default",
   size = "default",
   glass: glassProp,
+  refract = true,
   render,
+  children,
   ...props
 }: BadgeProps) {
   const glass = useInheritedGlass(glassProp)
+  const { tint } = useLiquidGlass()
+  const resolvedVariant = variant ?? "default"
+  const useGlass = Boolean(
+    glass && resolvedVariant !== "ghost" && resolvedVariant !== "link"
+  )
+
+  const backdropClassName =
+    resolvedVariant === "default"
+      ? "shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_2px_8px_-2px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_2px_8px_-2px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)]"
+      : resolvedVariant === "destructive"
+        ? "[--lq-control-from:color-mix(in_srgb,var(--apple-red)_26%,rgb(255_255_255))] [--lq-control-to:color-mix(in_srgb,var(--apple-red)_20%,rgb(248_249_252))] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_8px_-3px_color-mix(in_srgb,var(--apple-red)_24%,transparent),0_0_0_0.5px_color-mix(in_srgb,var(--apple-red)_28%,transparent)] dark:[--lq-control-from:color-mix(in_srgb,var(--apple-red)_32%,rgb(36_36_42))] dark:[--lq-control-to:color-mix(in_srgb,var(--apple-red)_26%,rgb(28_28_32))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_-3px_rgba(0,0,0,0.4),0_0_0_0.5px_color-mix(in_srgb,var(--apple-red)_35%,transparent)]"
+        : undefined
+
   return useRender({
     defaultTagName: "span",
     props: mergeProps<"span">(
       {
         className: cn(
-          badgeVariants({ variant, size, glass: Boolean(glass) }),
+          badgeVariants({ variant: resolvedVariant, size, glass: Boolean(glass) }),
           className
+        ),
+        children: useGlass ? (
+          <>
+            <LiquidSurfaceBackdrop
+              refract={refract}
+              size="small"
+              className={backdropClassName}
+              style={
+                resolvedVariant === "default"
+                  ? getProminentBadgeGlassStyle(tint)
+                  : undefined
+              }
+            />
+            {children}
+          </>
+        ) : (
+          children
         ),
       },
       props
@@ -135,7 +175,7 @@ function Badge({
     render,
     state: {
       slot: "badge",
-      variant,
+      variant: resolvedVariant,
       size,
       glass: Boolean(glass),
     },

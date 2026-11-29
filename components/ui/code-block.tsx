@@ -3,7 +3,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, WrapTextIcon } from "lucide-react"
 import type {
   BundledLanguage,
   BundledTheme,
@@ -261,9 +261,37 @@ const codeBlockVariants = cva(
   }
 )
 
+interface CodeBlockContextValue {
+  wrap: boolean | undefined
+  toggleWrap: () => void
+}
+
+const CodeBlockContext = React.createContext<CodeBlockContextValue>({
+  wrap: undefined,
+  toggleWrap: () => {},
+})
+
+const CodeBlockContentContext = React.createContext<{
+  fixedGutter: boolean
+}>({
+  fixedGutter: false,
+})
+
 export type CodeBlockProps = React.ComponentProps<"div"> &
   VariantProps<typeof codeBlockVariants> & {
     size?: "default" | "sm"
+    /**
+     * Controlled word-wrap state shared between `<CodeBlockWrapButton>` and
+     * `<CodeBlockContent>`.
+     */
+    wrap?: boolean
+    /**
+     * Initial uncontrolled word-wrap state when `<CodeBlockWrapButton>` is used.
+     * @default false
+     */
+    defaultWrap?: boolean
+    /** Called when `<CodeBlockWrapButton>` toggles word wrap. */
+    onWrapChange?: (wrap: boolean) => void
     /**
      * Renders the block on an Apple Liquid Glass panel (responds to the global
      * glass tint). Pass `glass={false}` for the solid code well. Inside a glass
@@ -285,6 +313,9 @@ function CodeBlock({
   className,
   variant = "default",
   size = "default",
+  wrap: wrapProp,
+  defaultWrap,
+  onWrapChange,
   glass,
   surface: surfaceProp,
   refract = true,
@@ -292,41 +323,62 @@ function CodeBlock({
   ...props
 }: CodeBlockProps) {
   const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
+  const [uncontrolledWrap, setUncontrolledWrap] = React.useState<
+    boolean | undefined
+  >(defaultWrap)
+  const isControlled = wrapProp !== undefined
+  const wrap = isControlled ? wrapProp : uncontrolledWrap
+
+  const toggleWrap = React.useCallback(() => {
+    const next = !(wrap ?? false)
+    if (!isControlled) {
+      setUncontrolledWrap(next)
+    }
+    onWrapChange?.(next)
+  }, [isControlled, onWrapChange, wrap])
+
+  const contextValue = React.useMemo(
+    () => ({ wrap, toggleWrap }),
+    [toggleWrap, wrap]
+  )
 
   return (
-    <div
-      data-slot="code-block"
-      data-variant={variant}
-      data-size={size}
-      data-surface={isGlass ? "glass" : surface}
-      className={cn(
-        codeBlockVariants({ variant }),
-        isGlass
-          ? [liquidPanelGlassClassName, "border-transparent"]
-          : surface === "over-glass"
-            ? "border-black/[0.06] bg-black/[0.04] dark:border-white/[0.08] dark:bg-white/[0.06]"
-            : "border-black/[0.08] bg-[#f5f5f7] dark:border-white/[0.1] dark:bg-[#1c1c1e]",
-        // Solid wells take a faint red wash (glass keeps its frost, red rim only)
-        variant === "destructive" &&
-          !isGlass &&
-          "bg-[color-mix(in_srgb,var(--apple-red)_6%,transparent)]",
-        className
-      )}
-      {...liquidOpaqueSurfaceProps(opaque)}
-      {...props}
-    >
-      <LiquidOpaqueSurface enabled={opaque}>
-        {isGlass ? (
-          <LiquidSurfaceBackdrop
-            refract={refract}
-            radius="auto"
-            bezel={14}
-            size="medium"
-          />
-        ) : null}
-        <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
-      </LiquidOpaqueSurface>
-    </div>
+    <CodeBlockContext.Provider value={contextValue}>
+      <div
+        data-slot="code-block"
+        data-variant={variant}
+        data-size={size}
+        data-surface={isGlass ? "glass" : surface}
+        data-wrap={wrap || undefined}
+        className={cn(
+          codeBlockVariants({ variant }),
+          isGlass
+            ? [liquidPanelGlassClassName, "border-transparent"]
+            : surface === "over-glass"
+              ? "border-black/[0.06] bg-black/[0.04] dark:border-white/[0.08] dark:bg-white/[0.06]"
+              : "border-black/[0.08] bg-[#f5f5f7] dark:border-white/[0.1] dark:bg-[#1c1c1e]",
+          // Solid wells take a faint red wash (glass keeps its frost, red rim only)
+          variant === "destructive" &&
+            !isGlass &&
+            "bg-[color-mix(in_srgb,var(--apple-red)_6%,transparent)]",
+          className
+        )}
+        {...liquidOpaqueSurfaceProps(opaque)}
+        {...props}
+      >
+        <LiquidOpaqueSurface enabled={opaque}>
+          {isGlass ? (
+            <LiquidSurfaceBackdrop
+              refract={refract}
+              radius="auto"
+              bezel={14}
+              size="medium"
+            />
+          ) : null}
+          <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
+        </LiquidOpaqueSurface>
+      </div>
+    </CodeBlockContext.Provider>
   )
 }
 
@@ -379,6 +431,42 @@ function CodeBlockActions({
   )
 }
 
+function CodeBlockWrapButton({
+  variant = "ghost",
+  size = "icon-xs",
+  className,
+  onClick,
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  const { wrap, toggleWrap } = React.useContext(CodeBlockContext)
+  const wrapped = Boolean(wrap)
+
+  return (
+    <Button
+      data-slot="code-block-wrap-button"
+      data-wrapped={wrapped || undefined}
+      variant={variant}
+      size={size}
+      aria-pressed={wrapped}
+      aria-label={wrapped ? "Disable word wrap" : "Enable word wrap"}
+      title={wrapped ? "关闭自动换行" : "自动换行"}
+      className={cn(
+        "rounded-full text-muted-foreground data-wrapped:bg-(--apple-blue)/14 data-wrapped:text-(--apple-blue)! data-wrapped:ring-1 data-wrapped:ring-(--apple-blue)/30 dark:data-wrapped:bg-(--apple-blue)/22",
+        className
+      )}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) {
+          toggleWrap()
+        }
+      }}
+      {...props}
+    >
+      <WrapTextIcon />
+    </Button>
+  )
+}
+
 function CodeBlockCopyButton({
   value,
   variant = "ghost",
@@ -406,6 +494,7 @@ function CodeBlockCopyButton({
         variant={variant}
         size={size}
         aria-label={copied ? "Copied" : "Copy"}
+        title={copied ? "已复制" : "复制代码"}
         className={cn(
           "rounded-full text-muted-foreground data-copied:text-(--apple-green)",
           className
@@ -428,11 +517,15 @@ function CodeBlockCopyButton({
   )
 }
 
+type CodeBlockLineVariant = NonNullable<
+  VariantProps<typeof codeBlockLineVariants>["variant"]
+>
+
 function CodeBlockContent({
   className,
   children,
   style,
-  wrap = false,
+  wrap: wrapProp,
   lineNumbers = false,
   startLine = 1,
   language,
@@ -448,6 +541,8 @@ function CodeBlockContent({
    */
   language?: BundledLanguage | (string & {})
 }) {
+  const { wrap: contextWrap } = React.useContext(CodeBlockContext)
+  const wrap = contextWrap ?? wrapProp ?? false
   const code =
     typeof children === "string" ? children.replace(/\n$/, "") : null
   const tokens = useHighlightedTokens(
@@ -455,6 +550,94 @@ function CodeBlockContent({
     code !== null ? language : undefined
   )
   const splitLines = code !== null && (lineNumbers || Boolean(language))
+  const fixedGutter = lineNumbers && !wrap
+
+  const renderedLines =
+    splitLines && code !== null
+      ? code.split("\n").map((line, index) => (
+          <CodeBlockLine key={index}>
+            {tokens?.[index] ? renderTokens(tokens[index]) : line}
+          </CodeBlockLine>
+        ))
+      : children
+
+  if (fixedGutter) {
+    const gutterRows: { num: number; variant: CodeBlockLineVariant }[] =
+      code !== null
+        ? code.split("\n").map((_, index) => ({
+            num: startLine + index,
+            variant: "default",
+          }))
+        : React.Children.toArray(children).map((child, index) => {
+            const variant = React.isValidElement<{
+              variant?: CodeBlockLineVariant
+            }>(child)
+              ? (child.props.variant ?? "default")
+              : "default"
+            return { num: startLine + index, variant }
+          })
+
+    return (
+      <pre
+        data-slot="code-block-content"
+        data-numbered=""
+        data-fixed-gutter=""
+        dir="ltr"
+        tabIndex={0}
+        style={style}
+        className={cn(
+          "flex min-h-0 min-w-0 items-stretch overflow-x-hidden overflow-y-auto text-start font-mono leading-[1.6] outline-none [scrollbar-width:thin]",
+          className
+        )}
+        {...props}
+      >
+        <span
+          aria-hidden="true"
+          data-slot="code-block-gutter"
+          className={cn(
+            "flex shrink-0 flex-col border-e border-black/[0.06] py-3 select-none md:py-2.5 dark:border-white/[0.08]",
+            "group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2",
+            "group-data-[size=sm]/code-block:py-2 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5"
+          )}
+        >
+          {gutterRows.map((row) => (
+            <span
+              key={row.num}
+              data-slot="code-block-line-number"
+              data-variant={row.variant}
+              className={cn(
+                "relative flex min-h-lh items-start justify-end ps-3.5 pe-3 text-muted-foreground/60 md:ps-3 md:pe-2.5 group-data-[size=sm]/code-block:ps-2.5 group-data-[size=sm]/code-block:pe-2",
+                "after:absolute after:start-1 after:top-0 after:select-none",
+                row.variant === "added" &&
+                  "bg-[color-mix(in_srgb,var(--apple-green)_14%,transparent)] after:text-(--apple-green) after:content-['+']",
+                row.variant === "removed" &&
+                  "bg-[color-mix(in_srgb,var(--apple-red)_12%,transparent)] after:text-(--apple-red) after:content-['−']",
+                row.variant === "highlighted" &&
+                  "bg-[color-mix(in_srgb,var(--apple-accent)_12%,transparent)] shadow-[inset_2px_0_0_var(--apple-accent)]"
+              )}
+            >
+              <span className="min-w-6 text-end tabular-nums">{row.num}</span>
+            </span>
+          ))}
+        </span>
+
+        <code
+          data-slot="code-block-code"
+          className={cn(
+            "block min-h-lh min-w-0 flex-1 overflow-x-auto py-3 [scrollbar-width:thin] md:py-2.5",
+            "group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2",
+            "group-data-[size=sm]/code-block:py-2 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5"
+          )}
+        >
+          <span className="grid min-h-lh w-max min-w-full content-start">
+            <CodeBlockContentContext.Provider value={{ fixedGutter: true }}>
+              {renderedLines}
+            </CodeBlockContentContext.Provider>
+          </span>
+        </code>
+      </pre>
+    )
+  }
 
   return (
     <pre
@@ -465,10 +648,10 @@ function CodeBlockContent({
       tabIndex={0}
       style={{ counterReset: `line ${startLine - 1}`, ...style }}
       className={cn(
-        "min-h-0 min-w-0 scroll-fade-x overflow-auto px-3.5 py-3 text-start font-mono leading-[1.6] outline-none [scrollbar-width:thin] md:px-3 md:py-2.5",
+        "min-h-0 min-w-0 overflow-auto px-3.5 py-3 text-start font-mono leading-[1.6] outline-none [scrollbar-width:thin] md:px-3 md:py-2.5",
         "group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2",
         "group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:py-2 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5",
-        "data-wrap:scroll-fade-y data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
+        "data-wrap:wrap-break-word data-wrap:whitespace-pre-wrap",
         className
       )}
       {...props}
@@ -477,13 +660,7 @@ function CodeBlockContent({
         data-slot="code-block-code"
         className="grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0"
       >
-        {splitLines && code !== null
-          ? code.split("\n").map((line, index) => (
-              <CodeBlockLine key={index}>
-                {tokens?.[index] ? renderTokens(tokens[index]) : line}
-              </CodeBlockLine>
-            ))
-          : children}
+        {renderedLines}
       </code>
     </pre>
   )
@@ -492,8 +669,8 @@ function CodeBlockContent({
 const codeBlockLineVariants = cva(
   [
     "relative -mx-3.5 block min-h-lh px-3.5 md:-mx-3 md:px-3 group-data-[size=sm]/code-block:-mx-2.5 group-data-[size=sm]/code-block:px-2.5",
-    "before:min-w-6 before:text-end before:text-muted-foreground/60 after:absolute after:start-1 after:top-0 after:select-none",
-    "in-data-numbered:col-span-2 in-data-numbered:grid in-data-numbered:grid-cols-subgrid in-data-numbered:gap-x-3 in-data-numbered:[counter-increment:line] in-data-numbered:before:content-[counter(line)] in-data-numbered:before:select-none in-data-numbered:supports-[content:counter(line)_/_'']:before:content-[counter(line)_/_'']",
+    "before:min-w-6 before:text-end before:text-muted-foreground/60 before:tabular-nums after:absolute after:start-1 after:top-0 after:select-none",
+    "in-data-numbered:col-span-2 in-data-numbered:grid in-data-numbered:grid-cols-subgrid in-data-numbered:gap-x-3 md:in-data-numbered:gap-x-2.5 group-data-[size=sm]/code-block:in-data-numbered:gap-x-2 in-data-numbered:[counter-increment:line] in-data-numbered:before:border-e in-data-numbered:before:border-black/[0.06] in-data-numbered:before:pe-3 md:in-data-numbered:before:pe-2.5 group-data-[size=sm]/code-block:in-data-numbered:before:pe-2 dark:in-data-numbered:before:border-white/[0.08] in-data-numbered:before:content-[counter(line)] in-data-numbered:before:select-none in-data-numbered:supports-[content:counter(line)_/_'']:before:content-[counter(line)_/_'']",
   ].join(" "),
   {
     variants: {
@@ -513,12 +690,31 @@ const codeBlockLineVariants = cva(
   }
 )
 
+const codeBlockFixedLineVariants = cva(
+  "relative block min-h-lh ps-3 pe-3.5 md:ps-2.5 md:pe-3 group-data-[size=sm]/code-block:ps-2 group-data-[size=sm]/code-block:pe-2.5",
+  {
+    variants: {
+      variant: {
+        default: "",
+        added: "bg-[color-mix(in_srgb,var(--apple-green)_14%,transparent)]",
+        removed: "bg-[color-mix(in_srgb,var(--apple-red)_12%,transparent)]",
+        highlighted:
+          "bg-[color-mix(in_srgb,var(--apple-accent)_12%,transparent)]",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
 function CodeBlockLine({
   className,
   variant = "default",
   children,
   ...props
 }: React.ComponentProps<"span"> & VariantProps<typeof codeBlockLineVariants>) {
+  const { fixedGutter } = React.useContext(CodeBlockContentContext)
   // An empty line holds a newline so copying a selection keeps blank lines.
   const empty =
     children === undefined ||
@@ -530,7 +726,12 @@ function CodeBlockLine({
     <span
       data-slot="code-block-line"
       data-variant={variant}
-      className={cn(codeBlockLineVariants({ variant }), className)}
+      className={cn(
+        fixedGutter
+          ? codeBlockFixedLineVariants({ variant })
+          : codeBlockLineVariants({ variant }),
+        className
+      )}
       {...props}
     >
       <span data-slot="code-block-line-content" className="min-w-0">
@@ -558,6 +759,7 @@ export {
   CodeBlockHeader,
   CodeBlockTitle,
   CodeBlockActions,
+  CodeBlockWrapButton,
   CodeBlockCopyButton,
   CodeBlockContent,
   CodeBlockLine,

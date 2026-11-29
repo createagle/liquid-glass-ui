@@ -145,7 +145,7 @@ function Command({
         <DrawerContent
           data-slot="command-mobile-content"
           glass={glass}
-          backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
+          backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
           className={cn(
             "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
             "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
@@ -318,7 +318,7 @@ function CommandDialog({
           <DrawerContent
             data-slot="command-dialog-content"
             glass={glass}
-            backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
+            backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
             className={cn(
               "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
               "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",

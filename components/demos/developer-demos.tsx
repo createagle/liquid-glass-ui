@@ -21,6 +21,7 @@ import {
   CodeBlockHeader,
   CodeBlockLine,
   CodeBlockTitle,
+  CodeBlockWrapButton,
 } from '@/components/ui/code-block';
 import { Marker, MarkerContent, MarkerIcon } from '@/components/ui/marker';
 import { Spinner } from '@/components/ui/spinner';
@@ -59,6 +60,7 @@ export function CodeBlockDemo({ glass = true }: { glass?: boolean }) {
           example.tsx
         </CodeBlockTitle>
         <CodeBlockActions>
+          <CodeBlockWrapButton />
           <CodeBlockCopyButton value={BUTTON_SNIPPET} />
         </CodeBlockActions>
       </CodeBlockHeader>
@@ -77,6 +79,7 @@ export function CodeBlockDiffDemo({ glass = true }: { glass?: boolean }) {
     <div className="flex w-full max-w-lg flex-col gap-3">
       <CodeBlock glass={glass}>
         <CodeBlockActions>
+          <CodeBlockWrapButton />
           <CodeBlockCopyButton value="glass" />
         </CodeBlockActions>
         <CodeBlockContent lineNumbers startLine={12}>
@@ -100,6 +103,7 @@ export function CodeBlockDiffDemo({ glass = true }: { glass?: boolean }) {
             终端
           </CodeBlockTitle>
           <CodeBlockActions>
+            <CodeBlockWrapButton />
             <CodeBlockCopyButton value={INSTALL_COMMAND} />
           </CodeBlockActions>
         </CodeBlockHeader>

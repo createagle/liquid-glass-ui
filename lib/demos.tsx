@@ -1273,6 +1273,7 @@ export const DEMO_REGISTRY = {
     component: KbdDemo,
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'KbdDemo',
+    glassCompare: true,
     installCommand: 'npx shadcn@latest add @apple-liquid/kbd',
     mobileHeight: 200,
     tabletHeight: 180,

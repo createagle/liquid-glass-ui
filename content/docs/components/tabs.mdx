@@ -46,7 +46,7 @@ npx shadcn@latest add https://your-domain.com/r/tabs.json
 
 ## 分段控制器（Segmented Control · Default）
 
-对照 iOS 27 `Segmented Controls`（`44px` 全胶囊轨道）与 macOS 27 `Segmented Controls`（`32px` 紧凑圆角矩形轨道），拖动时滑块同样会化作透明折射玻璃水滴：
+对照 iOS 27 `Segmented Controls`（`44px` 全胶囊轨道）与 macOS 27 `Segmented Controls`（`32px` 紧凑全胶囊轨道），拖动时滑块同样会化作透明折射玻璃水滴：
 
 <ComponentPreview name="tabs-segmented" />
 
@@ -88,7 +88,7 @@ export function Example() {
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | 布局：`default` 为分段控制器，`tab-bar` 为响应式图标导航栏，`line` 为极简下划线 |
-| `glass` | `boolean` | `true` | 液态玻璃材质：`default` 为悬浮玻璃胶囊（`false` 为 100% 不透明的分段控制器），`tab-bar` 为玻璃导航栏（`false` 为不透明导航栏），`line` 忽略。激活指示器两种模式一致 |
+| `glass` | `boolean` | `true` | 液态玻璃材质：`default` 为悬浮玻璃胶囊（`false` 为 100% 不透明的分段控制器），`tab-bar` 为玻璃导航栏（`false` 为不透明导航栏），`line` 忽略。`glass={false}` 时指示器同步去掉液态玻璃水滴折射，保持纯实体弹簧滑动 |
 | `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `refraction` | `number` | `28` | 拖动/切换时悬浮液态玻璃水滴的凸透镜折射强度（px） |
 | `dispersion` | `number` | `0.055` | 悬浮液态水滴边缘微弱 RGB 光学色散强度（`0` 为纯无色折射） |

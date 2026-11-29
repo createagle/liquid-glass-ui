@@ -27,8 +27,8 @@ import {
  *
  * - `small`: controls (glass `Button`, `Input`, `Textarea`) — `Regular - Small`
  * - `menu`: menus, popovers, tooltips, select lists — `Menus`
- * - `medium`: cards, toasts, calendars, command palette — `Regular - Medium`
- * - `large`: dialogs, sheets, drawers, sidebars — `Regular - Large`
+ * - `medium`: cards, toasts, calendars, command palette, dialogs, sheets, drawers — `Regular - Medium`
+ * - `large`: full-height persistent surfaces (`Sidebar`) — `Regular - Large`
  */
 export type LiquidGlassSize = "small" | "menu" | "medium" | "large"
 
@@ -222,7 +222,7 @@ function useOverGlass() {
 /* -------------------------------------------------------------------------- */
 
 export interface LiquidRefractionOptions {
-  /** Material size class. @default "large" */
+  /** Material size class. @default "medium" */
   size?: LiquidGlassSize
   /**
    * Corner radius in CSS px, or `"auto"` to read the element's computed
@@ -352,7 +352,7 @@ export interface LiquidRefraction {
 export function useLiquidRefraction(
   element: HTMLElement | null,
   {
-    size = "large",
+    size = "medium",
     radius = 26,
     bezel = 22,
     bezelRatio,
@@ -681,11 +681,11 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
 export interface LiquidSurfaceBackdropProps
   extends React.HTMLAttributes<HTMLDivElement> {
   /**
-   * Material size class (Apple 27 UI Kit). Defaults from `tone`, else `"large"`.
+   * Material size class (Apple 27 UI Kit). Defaults from `tone`, else `"medium"`.
    */
   size?: LiquidGlassSize
   /**
-   * @deprecated Use `size`. `"menu"` -> `size="menu"`, `"sheet"` -> `size="large"`.
+   * @deprecated Use `size`. `"menu"` -> `size="menu"`, `"sheet"` -> `size="medium"`.
    */
   tone?: "sheet" | "menu"
   /**
@@ -743,7 +743,7 @@ export function LiquidSurfaceBackdrop({
   ...props
 }: LiquidSurfaceBackdropProps) {
   const size: LiquidGlassSize =
-    sizeProp ?? (tone === "menu" ? "menu" : "large")
+    sizeProp ?? (tone === "menu" ? "menu" : "medium")
   const isControl = size === "small"
   // `glass={false}` surfaces: an opaque fill, so refraction / frost would be invisible
   const opaque = useOpaqueSurface()

@@ -95,7 +95,7 @@ function AvatarGroupCount({
     <div
       data-slot="avatar-group-count"
       className={cn(
-        "relative flex size-10 shrink-0 items-center justify-center rounded-full bg-black/[0.07] text-[13px] font-semibold text-foreground/70 ring-2 ring-background group-has-data-[size=lg]/avatar-group:size-14 group-has-data-[size=sm]/avatar-group:size-7 md:size-8 md:text-[11.5px] md:group-has-data-[size=lg]/avatar-group:size-10 md:group-has-data-[size=sm]/avatar-group:size-6 dark:bg-white/[0.12] [&>svg]:size-4",
+        "relative flex size-10 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,black_7%,var(--background))] text-[13px] font-semibold text-foreground/70 ring-2 ring-background group-has-data-[size=lg]/avatar-group:size-14 group-has-data-[size=sm]/avatar-group:size-7 md:size-8 md:text-[11.5px] md:group-has-data-[size=lg]/avatar-group:size-10 md:group-has-data-[size=sm]/avatar-group:size-6 dark:bg-[color-mix(in_srgb,white_12%,var(--background))] [&>svg]:size-4",
         className
       )}
       {...props}

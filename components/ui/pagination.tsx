@@ -46,15 +46,13 @@ function PaginationLink({
 }: PaginationLinkProps) {
   return (
     <Button
-      // Current page: kit `Bordered` neutral capsule; others borderless
+      // Current page: theme accent capsule; others borderless
       glass={false}
-      variant={isActive ? "secondary" : "ghost"}
+      variant={isActive ? "default" : "ghost"}
       size={size}
       className={cn(
         "font-medium tabular-nums",
-        isActive
-          ? "font-semibold text-foreground md:text-foreground"
-          : "text-foreground/80",
+        isActive ? "font-semibold" : "text-foreground/80",
         className
       )}
       nativeButton={false}

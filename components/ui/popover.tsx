@@ -161,7 +161,7 @@ function PopoverContent({
       <DrawerContent
         data-slot="popover-content"
         glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
+        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (Popovers adapt to Sheet on compact iPhone viewports)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",

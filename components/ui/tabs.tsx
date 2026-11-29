@@ -109,20 +109,23 @@ function Tabs({
 const tabsListVariants = cva(
   [
     // `isolate` keeps the pill / label / droplet z-layers inside the list so they
-    // never paint over the host page's sticky headers or popovers
-    "group/tabs-list relative isolate inline-flex w-fit items-center justify-center select-none",
+    // never paint over the host page's sticky headers or popovers; `shrink-0`
+    // prevents sibling vertical tab panels from squishing the tab list during transitions
+    "group/tabs-list relative isolate inline-flex w-fit shrink-0 items-center justify-center select-none",
     "group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:items-stretch",
   ].join(" "),
   {
     variants: {
       variant: {
-        // Apple iOS 27 (44px pill) <-> macOS 27 (32px rounded rect) Segmented Control
+        // Apple 27 Segmented Control (`glass={false}`): exact same geometry, padding,
+        // radius, shadow and typography as `glass`, differing only in its opaque solid surface
         default: [
-          "rounded-full p-[3px] text-foreground/70",
-          "bg-(--apple-fill-bordered-ios) dark:bg-[color-mix(in_srgb,rgb(118_118_128)_24%,var(--background))]",
-          "group-data-horizontal/tabs:h-11",
-          "md:rounded-[9px] md:bg-(--apple-fill-bordered-mac) md:group-data-horizontal/tabs:h-8",
-          "group-data-vertical/tabs:rounded-2xl md:group-data-vertical/tabs:rounded-xl",
+          "rounded-full p-1 text-neutral-800/75 dark:text-white/75",
+          "bg-white dark:bg-[#1c1c1e]",
+          "shadow-[0_10px_30px_-8px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.5)]",
+          "dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.08)]",
+          "group-data-horizontal/tabs:min-h-12 md:group-data-horizontal/tabs:min-h-10",
+          "group-data-vertical/tabs:rounded-[24px] group-data-vertical/tabs:p-1.5",
         ].join(" "),
 
         // Floating Apple Liquid Glass Capsule Bar (`<TabsList glass>`; glass fill/blur lives on
@@ -226,10 +229,7 @@ function getSwellPad(
   if (variant === "tab-bar") {
     return isMobile ? { padX: 12, padY: 12 } : { padX: 12, padY: 10 }
   }
-  if (variant === "glass") {
-    return { padX: 11, padY: 9 }
-  }
-  return isMobile ? { padX: 9, padY: 7 } : { padX: 8, padY: 6 }
+  return { padX: 11, padY: 9 }
 }
 
 function TabsList({
@@ -260,7 +260,10 @@ function TabsList({
     publicVariant === "default" && glass ? "glass" : publicVariant
   const isHorizontal = (ctx?.orientation ?? "horizontal") === "horizontal"
   const isLine = resolvedVariant === "line"
-  const canScrub = isMotionEnabled && isHorizontal && !isLine
+  const isGlassSurface =
+    resolvedVariant === "glass" || (resolvedVariant === "tab-bar" && glass)
+  const useLensDroplet = isMotionEnabled && !isLine && isGlassSurface
+  const canScrub = isMotionEnabled && !isLine
   const filterId = `apple-tabs-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
 
   const listRef = React.useRef<HTMLDivElement | null>(null)
@@ -271,6 +274,7 @@ function TabsList({
   const initializedRef = React.useRef(false)
   const lastActiveValueRef = React.useRef<string | null>(null)
   const glideTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const remeasureRafRef = React.useRef<number>(0)
 
   const [hasRect, setHasRect] = React.useState(false)
   const [mapSize, setMapSize] = React.useState<{ w: number; h: number } | null>(
@@ -281,14 +285,20 @@ function TabsList({
 
   const dragRef = React.useRef<{
     pointerId: number
-    startClientX: number
-    startThumbX: number
-    thumbW: number
-    minX: number
-    maxX: number
+    isHorizontal: boolean
+    startClient: number
+    startThumb: number
+    thumbSize: number
+    minPos: number
+    maxPos: number
     moved: boolean
     pressedActive: boolean
-    triggers: { el: HTMLElement; value: string; left: number; width: number }[]
+    triggers: {
+      el: HTMLElement
+      value: string
+      pos: number
+      size: number
+    }[]
   } | null>(null)
 
   const engine = React.useRef({
@@ -313,6 +323,7 @@ function TabsList({
 
   const metricsRef = React.useRef({
     isMotionEnabled,
+    useLensDroplet,
     isHorizontal,
     isLine,
     peak,
@@ -321,6 +332,7 @@ function TabsList({
   })
   metricsRef.current = {
     isMotionEnabled,
+    useLensDroplet,
     isHorizontal,
     isLine,
     peak,
@@ -342,6 +354,18 @@ function TabsList({
           lineEl.style.translate = `0px ${y.value}px`
           lineEl.style.height = `${h.value}px`
         }
+      }
+      return
+    }
+
+    if (!m.useLensDroplet) {
+      const indicator = indicatorRef.current
+      if (indicator) {
+        indicator.style.translate = `${x.value}px ${y.value}px`
+        indicator.style.width = `${w.value}px`
+        indicator.style.height = `${h.value}px`
+        indicator.style.scale = "1"
+        indicator.style.opacity = "1"
       }
       return
     }
@@ -417,6 +441,7 @@ function TabsList({
     paintRef.current()
   }, [
     isMotionEnabled,
+    useLensDroplet,
     isHorizontal,
     isLine,
     peak,
@@ -425,17 +450,11 @@ function TabsList({
     loop,
   ])
 
-  const mapRadius =
-    resolvedVariant === "default" && !isMobile
-      ? 12
-      : expandedMapH > 0
-        ? expandedMapH / 2
-        : 24
+  const mapRadius = expandedMapH > 0 ? expandedMapH / 2 : 24
 
   React.useEffect(() => {
     if (
-      !isMotionEnabled ||
-      isLine ||
+      !useLensDroplet ||
       expandedMapW <= 0 ||
       expandedMapH <= 0 ||
       !supportsRefraction()
@@ -461,13 +480,12 @@ function TabsList({
     curvature,
     expandedMapH,
     expandedMapW,
-    isLine,
-    isMotionEnabled,
+    useLensDroplet,
     mapRadius,
   ])
 
   const triggerGlide = React.useCallback(() => {
-    if (!metricsRef.current.isMotionEnabled || metricsRef.current.isLine) return
+    if (!metricsRef.current.useLensDroplet) return
     // Subtle mid-flight liquid glass swell while keeping the sliding pill visibly gliding across
     loop.settle(engine.press, 0.42)
     if (glideTimerRef.current) clearTimeout(glideTimerRef.current)
@@ -572,6 +590,13 @@ function TabsList({
     const mo = new MutationObserver(() => {
       if (!dragRef.current?.moved) {
         measureActive(false)
+        // Re-measure on the next frame once sibling TabPanels finish hiding/showing
+        cancelAnimationFrame(remeasureRafRef.current)
+        remeasureRafRef.current = requestAnimationFrame(() => {
+          if (!dragRef.current?.moved) {
+            measureActive(false)
+          }
+        })
       }
     })
     mo.observe(container, {
@@ -583,6 +608,7 @@ function TabsList({
     return () => {
       ro.disconnect()
       mo.disconnect()
+      cancelAnimationFrame(remeasureRafRef.current)
       loop.stop()
       if (glideTimerRef.current) clearTimeout(glideTimerRef.current)
     }
@@ -618,8 +644,8 @@ function TabsList({
     const triggers = triggerEls.map((el) => ({
       el,
       value: el.getAttribute("data-tab-value") ?? "",
-      left: el.offsetLeft,
-      width: el.offsetWidth,
+      pos: isHorizontal ? el.offsetLeft : el.offsetTop,
+      size: isHorizontal ? el.offsetWidth : el.offsetHeight,
     }))
 
     const activeEl = container.querySelector<HTMLElement>(
@@ -630,10 +656,10 @@ function TabsList({
 
     const first = triggers[0]
     const last = triggers[triggers.length - 1]
-    const thumbW = anchorEl.offsetWidth
+    const thumbSize = isHorizontal ? anchorEl.offsetWidth : anchorEl.offsetHeight
     const pressedActive = Boolean(activeEl && targetEl === activeEl)
 
-    if (pressedActive) {
+    if (pressedActive && useLensDroplet) {
       if (glideTimerRef.current) {
         clearTimeout(glideTimerRef.current)
         glideTimerRef.current = null
@@ -643,11 +669,12 @@ function TabsList({
 
     dragRef.current = {
       pointerId: e.pointerId,
-      startClientX: e.clientX,
-      startThumbX: anchorEl.offsetLeft,
-      thumbW,
-      minX: first.left,
-      maxX: last.left + last.width - thumbW,
+      isHorizontal,
+      startClient: isHorizontal ? e.clientX : e.clientY,
+      startThumb: isHorizontal ? anchorEl.offsetLeft : anchorEl.offsetTop,
+      thumbSize,
+      minPos: first.pos,
+      maxPos: last.pos + last.size - thumbSize,
       moved: false,
       pressedActive,
       triggers,
@@ -661,30 +688,33 @@ function TabsList({
     const drag = dragRef.current
     if (!drag || drag.pointerId !== e.pointerId) return
 
-    const dx = e.clientX - drag.startClientX
-    if (!drag.moved && Math.abs(dx) > 4) {
+    const delta =
+      (drag.isHorizontal ? e.clientX : e.clientY) - drag.startClient
+    if (!drag.moved && Math.abs(delta) > 4) {
       drag.moved = true
       setIsDragging(true)
       if (glideTimerRef.current) {
         clearTimeout(glideTimerRef.current)
         glideTimerRef.current = null
       }
-      loop.settle(engine.press, 1)
+      if (useLensDroplet) {
+        loop.settle(engine.press, 1)
+      }
       listRef.current?.setPointerCapture?.(e.pointerId)
     }
 
     if (!drag.moved) return
 
-    const clampedX = Math.max(
-      drag.minX - 6,
-      Math.min(drag.maxX + 6, drag.startThumbX + dx)
+    const clampedPos = Math.max(
+      drag.minPos - 6,
+      Math.min(drag.maxPos + 6, drag.startThumb + delta)
     )
-    const dropletCenter = clampedX + drag.thumbW / 2
+    const dropletCenter = clampedPos + drag.thumbSize / 2
 
     let hovered = drag.triggers[0]
     let bestDist = Infinity
     for (const t of drag.triggers) {
-      const center = t.left + t.width / 2
+      const center = t.pos + t.size / 2
       const dist = Math.abs(dropletCenter - center)
       if (dist < bestDist) {
         bestDist = dist
@@ -692,15 +722,27 @@ function TabsList({
       }
     }
 
-    loop.settle(engine.x, clampedX)
-    loop.settle(engine.w, hovered.width)
-    setMapSize((prev) =>
-      prev && prev.w === hovered.width
-        ? prev
-        : prev
-          ? { w: hovered.width, h: prev.h }
-          : null
-    )
+    if (drag.isHorizontal) {
+      loop.settle(engine.x, clampedPos)
+      loop.settle(engine.w, hovered.size)
+      setMapSize((prev) =>
+        prev && prev.w === hovered.size
+          ? prev
+          : prev
+            ? { w: hovered.size, h: prev.h }
+            : null
+      )
+    } else {
+      loop.settle(engine.y, clampedPos)
+      loop.settle(engine.h, hovered.size)
+      setMapSize((prev) =>
+        prev && prev.h === hovered.size
+          ? prev
+          : prev
+            ? { w: prev.w, h: hovered.size }
+            : null
+      )
+    }
 
     if (hovered.value && hovered.value !== String(ctx?.activeValue ?? "")) {
       ctx?.selectValue(hovered.value)
@@ -742,19 +784,13 @@ function TabsList({
     finishDrag(e.pointerId)
   }
 
-  const pillRadiusClass =
-    resolvedVariant === "default"
-      ? "rounded-full md:rounded-[6.5px]"
-      : "rounded-full"
+  const pillRadiusClass = "rounded-full"
 
-  // Constant-tone resting active pill unaffected by global Liquid Glass tint
+  // Unified Apple iOS 27 / macOS 27 resting selection pill (from official Sketch
+  // `Tab Bars / Selection`: Light `rgba(120,120,128,0.16)`, Dark `rgba(120,120,128,0.32)`),
+  // consistent across `default`, `glass` and `tab-bar` and unaffected by global glass tint.
   const restingThumbClass =
-    resolvedVariant === "tab-bar"
-      ? "bg-[#ebebf0]/92 shadow-[0_1px_3px_rgba(0,0,0,0.06),inset_0_0.5px_0_rgba(255,255,255,0.85)] dark:bg-[#424248]/92 dark:shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_0.5px_0_rgba(255,255,255,0.18)]"
-      : "bg-white shadow-[0_2px_10px_-1px_rgba(0,0,0,0.11),0_0.5px_2px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,1)] dark:bg-[#48484e]/95 dark:shadow-[0_2px_10px_rgba(0,0,0,0.34),inset_0_0.5px_0_rgba(255,255,255,0.22)]"
-
-  const isGlassSurface =
-    resolvedVariant === "glass" || (resolvedVariant === "tab-bar" && glass)
+    "bg-[rgba(120,120,128,0.16)] dark:bg-[rgba(120,120,128,0.32)]"
 
   return (
     <TabsPrimitive.List
@@ -769,7 +805,7 @@ function TabsList({
       onPointerCancel={handlePointerCancel}
       className={cn(
         tabsListVariants({ variant: resolvedVariant }),
-        canScrub && "touch-pan-y",
+        canScrub && (isHorizontal ? "touch-pan-y" : "touch-pan-x"),
         className
       )}
       {...props}
@@ -815,7 +851,7 @@ function TabsList({
 
       {children}
 
-      {maps && expandedMapW > 0 && expandedMapH > 0 ? (
+      {useLensDroplet && maps && expandedMapW > 0 && expandedMapH > 0 ? (
         <LensFilter
           id={filterId}
           maps={maps}
@@ -831,16 +867,15 @@ function TabsList({
         />
       ) : null}
 
-      {/* Scheme A: Pre-expanded CONVEX Crystal Droplet above icons/labels (z-20) */}
-      {isMotionEnabled && hasRect && !isLine ? (
+      {/* Scheme A: Pre-expanded CONVEX Crystal Droplet above icons/labels (z-20, glass mode only) */}
+      {useLensDroplet && hasRect ? (
         <span
           ref={dropletRef}
           aria-hidden="true"
           data-slot="tabs-liquid-droplet"
           className="pointer-events-none absolute top-0 left-0 z-20 will-change-transform [--tabs-droplet-fill:rgba(255,255,255,0.16)] dark:[--tabs-droplet-fill:rgba(255,255,255,0.10)]"
           style={{
-            borderRadius:
-              resolvedVariant === "default" && !isMobile ? "12px" : "9999px",
+            borderRadius: "9999px",
             opacity: 0,
             visibility: "hidden",
             boxShadow:
@@ -879,10 +914,10 @@ function TabsTrigger({
           // Vertical orientation defaults
           "group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start",
 
-          // Variant: default (Apple Segmented Control: iOS 27 pill -> macOS 27 rounded)
-          "group-data-[variant=default]/tabs-list:h-full group-data-[variant=default]/tabs-list:gap-1.5 group-data-[variant=default]/tabs-list:rounded-full group-data-[variant=default]/tabs-list:px-4 group-data-[variant=default]/tabs-list:text-[14px] md:group-data-[variant=default]/tabs-list:rounded-[6.5px] md:group-data-[variant=default]/tabs-list:px-3 md:group-data-[variant=default]/tabs-list:text-[13px]",
-          "group-data-[variant=default]/tabs-list:text-foreground/75 group-data-[variant=default]/tabs-list:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:font-semibold group-data-[variant=default]/tabs-list:data-active:text-foreground",
-          "group-data-[variant=default]/tabs-list:[&_svg:not([class*='size-'])]:size-4 md:group-data-[variant=default]/tabs-list:[&_svg:not([class*='size-'])]:size-3.5",
+          // Variant: default (Opaque Segmented Control — identical geometry & typography to glass)
+          "group-data-[variant=default]/tabs-list:min-h-10 group-data-[variant=default]/tabs-list:gap-1.5 group-data-[variant=default]/tabs-list:rounded-full group-data-[variant=default]/tabs-list:px-4 group-data-[variant=default]/tabs-list:text-[15px] md:group-data-[variant=default]/tabs-list:min-h-8 md:group-data-[variant=default]/tabs-list:px-3.5 md:group-data-[variant=default]/tabs-list:text-[13.5px]",
+          "group-data-[variant=default]/tabs-list:text-neutral-700 group-data-[variant=default]/tabs-list:hover:text-neutral-950 group-data-[variant=default]/tabs-list:data-active:font-semibold group-data-[variant=default]/tabs-list:data-active:text-neutral-950 dark:group-data-[variant=default]/tabs-list:text-white/75 dark:group-data-[variant=default]/tabs-list:hover:text-white dark:group-data-[variant=default]/tabs-list:data-active:text-white",
+          "group-data-[variant=default]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
 
           // Variant: glass (Floating Liquid Glass Capsule Tabs)
           "group-data-[variant=glass]/tabs-list:min-h-10 group-data-[variant=glass]/tabs-list:gap-1.5 group-data-[variant=glass]/tabs-list:rounded-full group-data-[variant=glass]/tabs-list:px-4 group-data-[variant=glass]/tabs-list:text-[15px] md:group-data-[variant=glass]/tabs-list:min-h-8 md:group-data-[variant=glass]/tabs-list:px-3.5 md:group-data-[variant=glass]/tabs-list:text-[13.5px]",
@@ -912,7 +947,7 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
     <TabsPrimitive.Panel
       data-slot="tabs-content"
       className={cn(
-        "flex-1 text-sm outline-none data-[hidden]:hidden",
+        "min-w-0 flex-1 text-sm outline-none data-[hidden]:hidden",
         className
       )}
       {...props}

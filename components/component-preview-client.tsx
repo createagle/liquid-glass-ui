@@ -256,11 +256,11 @@ export function ComponentPreviewClient({
           >
             <TabsList glass={false}
               aria-label="预览与代码切换"
-              className="h-8 rounded-full! md:h-8 md:rounded-full! [&_[data-slot=tabs-indicator]]:rounded-full! [&_[data-slot=tabs-liquid-droplet]]:rounded-full!"
+              className="h-8 min-h-0! p-[3px] shadow-none ring-1 ring-border/70 md:h-8 md:min-h-0!"
             >
               <TabsTrigger
                 value="preview"
-                className="rounded-full! px-3 text-xs md:rounded-full! md:px-3 md:text-xs"
+                className="h-full min-h-0! px-3 text-xs md:min-h-0! md:px-3 md:text-xs"
               >
                 <EyeIcon className="size-3.5" />
                 <span>Preview</span>
@@ -268,7 +268,7 @@ export function ComponentPreviewClient({
               {hasCode ? (
                 <TabsTrigger
                   value="code"
-                  className="rounded-full! px-3 text-xs md:rounded-full! md:px-3 md:text-xs"
+                  className="h-full min-h-0! px-3 text-xs md:min-h-0! md:px-3 md:text-xs"
                 >
                   <Code2Icon className="size-3.5" />
                   <span>Code</span>
@@ -301,7 +301,7 @@ export function ComponentPreviewClient({
                 >
                   <TabsList glass={false}
                     aria-label="设备视口切换"
-                    className="h-8 rounded-full! md:h-8 md:rounded-full! [&_[data-slot=tabs-indicator]]:rounded-full! [&_[data-slot=tabs-liquid-droplet]]:rounded-full!"
+                    className="h-8 min-h-0! p-[3px] shadow-none ring-1 ring-border/70 md:h-8 md:min-h-0!"
                   >
                     {DEVICE_OPTIONS.map((opt) => {
                       const Icon = opt.icon;
@@ -311,7 +311,7 @@ export function ComponentPreviewClient({
                           value={opt.value}
                           aria-label={opt.label}
                           title={opt.label}
-                          className="rounded-full! px-2.5 md:rounded-full! md:px-2.5"
+                          className="h-full min-h-0! px-2.5 md:min-h-0! md:px-2.5"
                         >
                           <Icon className="size-3.5" />
                         </TabsTrigger>

@@ -203,7 +203,7 @@ function NavigationMenu({
                 data-slot="navigation-menu-drawer"
                 glass={glass}
                 backdrop={
-                  <LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />
+                  <LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />
                 }
                 className={cn(
                   [
@@ -485,7 +485,6 @@ function NavigationMenuContent({
         "data-starting-style:opacity-0 data-ending-style:opacity-0",
         "data-starting-style:data-[activation-direction=left]:-translate-x-10 data-starting-style:data-[activation-direction=right]:translate-x-10",
         "data-ending-style:data-[activation-direction=left]:translate-x-10 data-ending-style:data-[activation-direction=right]:-translate-x-10",
-        "group-data-[viewport=false]/navigation-menu:rounded-[20px] group-data-[viewport=false]/navigation-menu:bg-(--liquid-surface-menu) group-data-[viewport=false]/navigation-menu:text-foreground group-data-[viewport=false]/navigation-menu:shadow-lg group-data-[viewport=false]/navigation-menu:[backdrop-filter:blur(var(--liquid-blur-menu))_saturate(var(--liquid-saturate))]",
         "**:data-[slot=navigation-menu-link]:focus:outline-none",
         className
       )}

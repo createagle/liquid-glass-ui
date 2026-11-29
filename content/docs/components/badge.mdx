@@ -58,5 +58,6 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | shadcn 标准 6 种语义变体（`default` 与 `link` 自动联动全局主题强调色） |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 胶囊尺寸阶梯 |
-| `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
+| `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色 |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Button` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `render` | `ReactElement` | — | Base UI 多态渲染，例如 `render={<a href="..." />}` |
