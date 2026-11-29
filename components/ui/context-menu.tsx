@@ -3,13 +3,20 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu"
+import { useRender } from "@base-ui/react/use-render"
 import { cn } from "cn"
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
-import { LiquidSurfaceBackdrop } from "@/components/ui/liquid-surface"
+import {
+  LiquidMaterial,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 import {
   Drawer,
   DrawerContent,
@@ -233,8 +240,17 @@ function ContextMenuPortal({
   )
 }
 
+/** Plain long-press target for the mobile trigger; honours `render`. */
+function ContextMenuTouchTarget({
+  render,
+  ...props
+}: useRender.ComponentProps<"div">) {
+  return useRender({ defaultTagName: "div", render, props })
+}
+
 function ContextMenuTrigger({
   className,
+  render,
   onPointerDown,
   onPointerMove,
   onPointerUp,
@@ -262,9 +278,10 @@ function ContextMenuTrigger({
 
   if (isMobile) {
     return (
-      <div
+      <ContextMenuTouchTarget
+        render={render as useRender.ComponentProps<"div">["render"]}
         data-slot="context-menu-trigger"
-        className={cn("select-none [-webkit-touch-callout:none]", className)}
+        className={cn("select-none [-webkit-touch-callout:none]", className as string)}
         onPointerDown={(e) => {
           ;(
             onPointerDown as
@@ -344,7 +361,7 @@ function ContextMenuTrigger({
         {...(props as React.HTMLAttributes<HTMLDivElement>)}
       >
         {children}
-      </div>
+      </ContextMenuTouchTarget>
     )
   }
 
@@ -359,6 +376,7 @@ function ContextMenuTrigger({
       onPointerLeave={onPointerLeave}
       onClickCapture={onClickCapture}
       onContextMenu={onContextMenu}
+      render={render}
       {...props}
     >
       {children}
@@ -376,6 +394,18 @@ export interface ContextMenuContentProps
    * Optional sheet header title displayed inside the iOS 27 bottom drawer on mobile viewports.
    */
   title?: React.ReactNode
+  /**
+   * Apple 27 Liquid Glass surface. `false` renders the same surface opaque
+   * (Tinted-end colors at 100% opacity, no refraction).
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function ContextMenuContent({
@@ -386,8 +416,11 @@ function ContextMenuContent({
   sideOffset = 2,
   title,
   children,
+  glass: glassProp,
+  refract = true,
   ...props
 }: ContextMenuContentProps) {
+  const glass = useInheritedGlass(glassProp)
   const { isMobile, subStack, popSub, setSubSlotEl } = useContextMenuContext()
   const activeSub = subStack[subStack.length - 1] ?? null
 
@@ -395,7 +428,8 @@ function ContextMenuContent({
     return (
       <DrawerContent
         data-slot="context-menu-content"
-        backdrop={<LiquidSurfaceBackdrop radius={32} bezel={24} openBottom />}
+        glass={glass}
+        backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, true optical bezel refraction)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -468,19 +502,24 @@ function ContextMenuContent({
           data-slot="context-menu-content"
           className={cn(
             // Apple macOS 27 Floating Liquid Glass Context Menu (r=14px, true optical bezel refraction)
-            "relative isolate z-50 min-w-[11.5rem] max-w-[calc(100vw-2rem)] origin-(--transform-origin) overflow-hidden rounded-[14px] bg-transparent text-neutral-900 outline-none",
+            "relative isolate z-50 min-w-[11.5rem] max-w-[calc(100vw-2rem)] origin-(--transform-origin) overflow-hidden rounded-[14px] text-neutral-900 outline-none",
             "shadow-[0_18px_44px_-10px_rgba(0,0,0,0.18),0_4px_12px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
             "dark:text-white dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.58),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.2)]",
             "transition-[transform,opacity] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             "data-starting-style:scale-[0.95] data-starting-style:opacity-0 data-ending-style:scale-[0.97] data-ending-style:opacity-0",
+            "bg-transparent",
             className
           )}
+          data-glass={glass ? "true" : "false"}
+          {...liquidOpaqueSurfaceProps(!glass)}
           {...props}
         >
-          <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
+          <LiquidOpaqueSurface enabled={!glass}>
+          <LiquidSurfaceBackdrop refract={refract} radius={14} bezel={14} size="menu" />
           <div className="flex max-h-(--available-height) flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
-            {children}
+            <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
           </div>
+          </LiquidOpaqueSurface>
         </ContextMenuPrimitive.Popup>
       </ContextMenuPrimitive.Positioner>
     </ContextMenuPrimitive.Portal>

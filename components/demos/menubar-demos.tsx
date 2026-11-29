@@ -33,7 +33,7 @@ import {
   MenubarTrigger,
 } from '@/components/ui/menubar';
 
-export function MenubarLiquidHeroDemo() {
+export function MenubarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [showStatusBar, setShowStatusBar] = React.useState(true);
   const [showPathBar, setShowPathBar] = React.useState(false);
   const [layoutMode, setLayoutMode] = React.useState('columns');
@@ -43,7 +43,7 @@ export function MenubarLiquidHeroDemo() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <Menubar>
+      <Menubar glass={glass}>
         <MenubarMenu>
           <MenubarTrigger>文件</MenubarTrigger>
           <MenubarContent title="文件" className="w-60 md:w-56">
@@ -200,7 +200,7 @@ export function MenubarLiquidHeroDemo() {
   );
 }
 
-export function MenubarCompactDemo() {
+export function MenubarCompactDemo({ glass = true }: { glass?: boolean }) {
   const [fontFamily, setFontFamily] = React.useState('sf-pro');
   const [bold, setBold] = React.useState(true);
   const [italic, setItalic] = React.useState(false);
@@ -208,10 +208,7 @@ export function MenubarCompactDemo() {
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-col items-center gap-1.5">
-        <span className="text-[11px] font-medium text-muted-foreground">
-          液态玻璃菜单栏（默认）
-        </span>
-        <Menubar>
+        <Menubar glass={glass}>
           <MenubarMenu>
             <MenubarTrigger>格式</MenubarTrigger>
             <MenubarContent title="文字格式" className="w-56 md:w-52">
@@ -251,28 +248,6 @@ export function MenubarCompactDemo() {
               <MenubarItem>左对齐</MenubarItem>
               <MenubarItem>居中</MenubarItem>
               <MenubarItem>右对齐</MenubarItem>
-            </MenubarContent>
-          </MenubarMenu>
-        </Menubar>
-      </div>
-
-      <div className="flex flex-col items-center gap-1.5">
-        <span className="text-[11px] font-medium text-muted-foreground">
-          实体工具栏（glass=false）
-        </span>
-        <Menubar glass={false}>
-          <MenubarMenu>
-            <MenubarTrigger>文件</MenubarTrigger>
-            <MenubarContent title="文件" className="w-52 md:w-44">
-              <MenubarItem>新建</MenubarItem>
-              <MenubarItem>导出</MenubarItem>
-            </MenubarContent>
-          </MenubarMenu>
-          <MenubarMenu>
-            <MenubarTrigger>帮助</MenubarTrigger>
-            <MenubarContent title="帮助" className="w-52 md:w-44">
-              <MenubarItem>快捷键总览</MenubarItem>
-              <MenubarItem>检查更新</MenubarItem>
             </MenubarContent>
           </MenubarMenu>
         </Menubar>

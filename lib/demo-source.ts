@@ -296,13 +296,6 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 240,
     tabletHeight: 200,
   },
-  'checkbox-glass': {
-    title: '液态玻璃材质（Glass）',
-    filePath: 'components/demos/checkbox-demos.tsx',
-    exportName: 'CheckboxGlassDemo',
-    mobileHeight: 260,
-    tabletHeight: 220,
-  },
   'radio-group-liquid-hero': {
     title: '响应式单选框组（macOS 27 ↔ iOS 27）',
     filePath: 'components/demos/radio-group-demos.tsx',
@@ -317,13 +310,6 @@ export const DEMO_META: Record<string, DemoMeta> = {
     exportName: 'RadioGroupSizesDemo',
     mobileHeight: 300,
     tabletHeight: 240,
-  },
-  'radio-group-glass': {
-    title: '液态玻璃材质（Glass）',
-    filePath: 'components/demos/radio-group-demos.tsx',
-    exportName: 'RadioGroupGlassDemo',
-    mobileHeight: 260,
-    tabletHeight: 220,
   },
   'input-liquid-hero': {
     title: '液态玻璃与 Over-glass 输入框',
@@ -355,13 +341,6 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 340,
     tabletHeight: 300,
   },
-  'textarea-glass': {
-    title: '液态玻璃材质（Glass）',
-    filePath: 'components/demos/textarea-demos.tsx',
-    exportName: 'TextareaGlassDemo',
-    mobileHeight: 240,
-    tabletHeight: 200,
-  },
   'textarea-states': {
     title: '尺寸、校验与禁用态',
     filePath: 'components/demos/textarea-demos.tsx',
@@ -376,13 +355,6 @@ export const DEMO_META: Record<string, DemoMeta> = {
     installCommand: 'npx shadcn@latest add @apple-liquid/card',
     mobileHeight: 420,
     tabletHeight: 380,
-  },
-  'card-surfaces': {
-    title: '液态玻璃 vs 实体卡片',
-    filePath: 'components/demos/card-demos.tsx',
-    exportName: 'CardSurfacesDemo',
-    mobileHeight: 400,
-    tabletHeight: 300,
   },
   'card-compact': {
     title: '紧凑通知卡片（Small）',
@@ -405,13 +377,6 @@ export const DEMO_META: Record<string, DemoMeta> = {
     exportName: 'BadgeSizesDemo',
     mobileHeight: 180,
     tabletHeight: 160,
-  },
-  'badge-glass-compare': {
-    title: '液态玻璃 vs 实体对比',
-    filePath: 'components/demos/badge-demos.tsx',
-    exportName: 'BadgeGlassCompareDemo',
-    mobileHeight: 240,
-    tabletHeight: 200,
   },
   'drawer-liquid-hero': {
     title: '液态玻璃手势抽屉',
@@ -495,7 +460,7 @@ export const DEMO_META: Record<string, DemoMeta> = {
     tabletHeight: 220,
   },
   'tooltip-shortcut': {
-    title: '液态玻璃、箭头与实体对比',
+    title: '方向箭头',
     filePath: 'components/demos/tooltip-demos.tsx',
     exportName: 'TooltipShortcutDemo',
     mobileHeight: 240,
@@ -569,7 +534,7 @@ export const DEMO_META: Record<string, DemoMeta> = {
     tabletHeight: 420,
   },
   'menubar-compact': {
-    title: '液态玻璃 vs 实体对比',
+    title: '文本格式菜单栏',
     filePath: 'components/demos/menubar-demos.tsx',
     exportName: 'MenubarCompactDemo',
     mobileHeight: 480,
@@ -584,7 +549,7 @@ export const DEMO_META: Record<string, DemoMeta> = {
     tabletHeight: 440,
   },
   'navigation-menu-compact': {
-    title: '激活态高亮与实体样式对比',
+    title: '激活态高亮',
     filePath: 'components/demos/navigation-menu-demos.tsx',
     exportName: 'NavigationMenuCompactDemo',
     mobileHeight: 460,
@@ -863,6 +828,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 240,
     tabletHeight: 200,
   },
+  'button-group-glass': {
+    title: '共享玻璃胶囊（工具栏按钮组）',
+    filePath: 'components/demos/display-demos.tsx',
+    exportName: 'ButtonGroupGlassDemo',
+    mobileHeight: 200,
+    tabletHeight: 180,
+  },
   'kbd-demo': {
     title: '快捷键',
     filePath: 'components/demos/display-demos.tsx',
@@ -888,33 +860,11 @@ export const DEMO_META: Record<string, DemoMeta> = {
     tabletHeight: 300,
   },
   'accordion-plain': {
-    title: '关闭玻璃与嵌套在玻璃卡片中',
+    title: '嵌套在玻璃卡片中',
     filePath: 'components/demos/disclosure-demos.tsx',
     exportName: 'AccordionPlainDemo',
     mobileHeight: 620,
     tabletHeight: 560,
-  },
-  'toolbar-liquid-hero': {
-    title: '液态玻璃工具栏（控件层）',
-    filePath: 'components/demos/toolbar-demos.tsx',
-    exportName: 'ToolbarLiquidHeroDemo',
-    installCommand: 'npx shadcn@latest add @apple-liquid/toolbar',
-    mobileHeight: 260,
-    tabletHeight: 220,
-  },
-  'toolbar-groups': {
-    title: '按钮组、分段控件与分隔线',
-    filePath: 'components/demos/toolbar-demos.tsx',
-    exportName: 'ToolbarGroupsDemo',
-    mobileHeight: 200,
-    tabletHeight: 180,
-  },
-  'toolbar-content-layer': {
-    title: '内容层 vs 控件层',
-    filePath: 'components/demos/toolbar-demos.tsx',
-    exportName: 'ToolbarContentLayerDemo',
-    mobileHeight: 300,
-    tabletHeight: 260,
   },
   'bubble-demo': {
     title: '消息气泡',
@@ -1094,7 +1044,24 @@ function extractFunctionBlock(source: string, exportName: string): string | null
   if (!match) return null;
 
   const startIndex = match.index;
-  const braceStart = source.indexOf('{', startIndex);
+  // Skip the parameter list (demos take `{ glass = true }`) before the body brace
+  const parenStart = source.indexOf('(', startIndex);
+  if (parenStart === -1) return null;
+  let parenDepth = 0;
+  let parenEnd = -1;
+  for (let i = parenStart; i < source.length; i++) {
+    const ch = source[i];
+    if (ch === '(') parenDepth++;
+    else if (ch === ')') {
+      parenDepth--;
+      if (parenDepth === 0) {
+        parenEnd = i;
+        break;
+      }
+    }
+  }
+  if (parenEnd === -1) return null;
+  const braceStart = source.indexOf('{', parenEnd);
   if (braceStart === -1) return null;
 
   let depth = 0;

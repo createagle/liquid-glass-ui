@@ -93,9 +93,10 @@ function MessageScrollerButton({
   render,
   variant = "secondary",
   size = "icon-sm",
+  glass,
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
-  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+  Pick<React.ComponentProps<typeof Button>, "variant" | "size" | "glass">) {
   return (
     <MessageScrollerPrimitive.Button
       data-slot="message-scroller-button"
@@ -110,7 +111,7 @@ function MessageScrollerButton({
         "data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full data-[direction=start]:[&_svg]:rotate-180",
         className
       )}
-      render={render ?? <Button glass variant={variant} size={size} />}
+      render={render ?? <Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
       {children ?? (

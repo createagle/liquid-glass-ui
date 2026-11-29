@@ -21,7 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 
-export function PopoverLiquidHeroDemo() {
+export function PopoverLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [brightness, setBrightness] = React.useState(76);
   const [trueTone, setTrueTone] = React.useState(true);
   const [nightShift, setNightShift] = React.useState(false);
@@ -31,13 +31,13 @@ export function PopoverLiquidHeroDemo() {
       <Popover>
         <PopoverTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               <SunIcon />
               显示与亮度
             </Button>
           }
         />
-        <PopoverContent className="w-80">
+        <PopoverContent glass={glass} className="w-80">
           <PopoverHeader>
             <PopoverTitle>显示与亮度</PopoverTitle>
             <PopoverDescription>
@@ -53,7 +53,7 @@ export function PopoverLiquidHeroDemo() {
                   {brightness}%
                 </span>
               </div>
-              <Slider
+              <Slider glass={glass}
                 value={brightness}
                 onValueChange={(val) =>
                   setBrightness(Array.isArray(val) ? (val[0] ?? 76) : val)
@@ -74,7 +74,7 @@ export function PopoverLiquidHeroDemo() {
                     自动适应环境光线色温
                   </span>
                 </div>
-                <Switch checked={trueTone} onCheckedChange={setTrueTone} />
+                <Switch glass={glass} checked={trueTone} onCheckedChange={setTrueTone} />
               </div>
               <div className="flex items-center justify-between px-3.5 py-2.5">
                 <div className="flex flex-col">
@@ -85,7 +85,7 @@ export function PopoverLiquidHeroDemo() {
                     日落后自动调暖屏幕色调
                   </span>
                 </div>
-                <Switch checked={nightShift} onCheckedChange={setNightShift} />
+                <Switch glass={glass} checked={nightShift} onCheckedChange={setNightShift} />
               </div>
             </div>
           </div>
@@ -99,7 +99,7 @@ export function PopoverLiquidHeroDemo() {
   );
 }
 
-export function PopoverAlignmentDemo() {
+export function PopoverAlignmentDemo({ glass = true }: { glass?: boolean }) {
   const placements = [
     { side: 'top' as const, label: '上方弹出', desc: '固定在触发器正上方，适合底部工具栏快捷面板。' },
     { side: 'bottom' as const, label: '下方弹出', desc: '默认方向，适合导航栏或头部操作区展开。' },
@@ -113,13 +113,13 @@ export function PopoverAlignmentDemo() {
         <Popover key={item.side}>
           <PopoverTrigger
             render={
-              <Button glass variant="secondary" size="sm">
+              <Button glass={glass} variant="secondary" size="sm">
                 <CompassIcon />
                 {item.label}
               </Button>
             }
           />
-          <PopoverContent side={item.side} className="w-64">
+          <PopoverContent glass={glass} side={item.side} className="w-64">
             <PopoverHeader>
               <PopoverTitle>{item.label}</PopoverTitle>
               <PopoverDescription>{item.desc}</PopoverDescription>
@@ -135,7 +135,7 @@ export function PopoverAlignmentDemo() {
   );
 }
 
-export function PopoverQuickFormDemo() {
+export function PopoverQuickFormDemo({ glass = true }: { glass?: boolean }) {
   const [width, setWidth] = React.useState('320');
   const [radius, setRadius] = React.useState('20');
   const [padding, setPadding] = React.useState('16');
@@ -145,13 +145,13 @@ export function PopoverQuickFormDemo() {
       <Popover>
         <PopoverTrigger
           render={
-            <Button glass variant="outline">
+            <Button glass={glass} variant="outline">
               <SlidersHorizontalIcon />
               调整图层尺寸
             </Button>
           }
         />
-        <PopoverContent align="start" className="w-76">
+        <PopoverContent glass={glass} align="start" className="w-76">
           <PopoverHeader>
             <PopoverTitle>图层参数</PopoverTitle>
             <PopoverDescription>

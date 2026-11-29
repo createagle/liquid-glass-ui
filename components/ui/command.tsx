@@ -21,11 +21,14 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import {
-  LiquidSurfaceBackdrop,
   liquidFieldGlassClassName,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
   OverGlass,
   useLiquidFieldRefraction,
   useOverGlass,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 interface CommandContextValue {
@@ -52,6 +55,12 @@ export interface CommandProps
    */
   glass?: boolean
   /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
+  /**
    * On mobile viewports (`< 768px`), collapse standalone `<Command>` into an iOS 27 Liquid Glass
    * search trigger that opens the command palette inside a bottom swipeable Drawer.
    * @default true
@@ -71,13 +80,15 @@ export interface CommandProps
 
 function Command({
   className,
-  glass = true,
+  glass: glassProp,
+  refract = true,
   mobileDrawer = true,
   mobileTriggerPlaceholder = "搜索命令或应用…",
   mobileTitle = "命令面板",
   children,
   ...props
 }: CommandProps) {
+  const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
   const parentCtx = useCommandContext()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
@@ -88,7 +99,9 @@ function Command({
   const onGlass = useOverGlass()
   const glassTrigger = glass && !onGlass
   const refraction = useLiquidFieldRefraction<HTMLButtonElement>(
-    shouldWrapMobileDrawer && glassTrigger
+    shouldWrapMobileDrawer && glassTrigger,
+    undefined,
+    refract
   )
 
   const mobileSheetCtx = React.useMemo<CommandContextValue>(
@@ -120,7 +133,7 @@ function Command({
               ? liquidFieldGlassClassName
               : onGlass
                 ? "bg-(--apple-fill-over-glass) active:bg-(--apple-fill-over-glass-pressed)"
-                : "border border-border/60 bg-white/92 dark:bg-[#1e1e1e]/88",
+                : "border border-border/60 bg-white dark:bg-[#1e1e1e]",
             className
           )}
         >
@@ -132,11 +145,7 @@ function Command({
         <DrawerContent
           data-slot="command-mobile-content"
           glass={glass}
-          backdrop={
-            glass ? (
-              <LiquidSurfaceBackdrop radius={32} bezel={24} openBottom />
-            ) : undefined
-          }
+          backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
           className={cn(
             "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
             "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
@@ -165,32 +174,36 @@ function Command({
     )
   }
 
-  const useBackdrop = glass && !parentCtx.inDialog
+  // Standalone palettes are a surface (opaque with `glass={false}`); inside
+  // `CommandDialog` the dialog already hosts the glass
+  const useBackdrop = !parentCtx.inDialog
+  const opaque = useBackdrop && !glass
 
   return (
     <CommandPrimitive
       data-slot="command"
-      data-glass={useBackdrop ? "true" : "false"}
+      data-glass={useBackdrop && glass ? "true" : "false"}
+      {...liquidOpaqueSurfaceProps(opaque)}
       data-mobile-sheet={parentCtx.isMobileSheet ? "true" : undefined}
       className={cn(
         "relative isolate flex size-full flex-col overflow-hidden outline-none",
         parentCtx.inDialog
           ? "rounded-none bg-transparent text-inherit"
-          : useBackdrop
-            ? [
-                "rounded-[22px] bg-transparent text-neutral-900 dark:text-white",
-                "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
-                "dark:shadow-[0_22px_54px_-8px_rgba(0,0,0,0.65),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
-              ]
-            : "rounded-[20px] border border-border/60 bg-popover text-popover-foreground shadow-lg",
+          : [
+              "rounded-[22px] bg-transparent text-neutral-900 dark:text-white",
+              "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
+              "dark:shadow-[0_22px_54px_-8px_rgba(0,0,0,0.65),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
+            ],
         className
       )}
       {...props}
     >
-      {useBackdrop && (
-        <LiquidSurfaceBackdrop radius={22} bezel={20} size="medium" />
-      )}
-      <OverGlass enabled={Boolean(useBackdrop)}>{children}</OverGlass>
+      <LiquidOpaqueSurface enabled={opaque}>
+        {useBackdrop && (
+          <LiquidSurfaceBackdrop refract={refract} radius={22} bezel={20} size="medium" />
+        )}
+      </LiquidOpaqueSurface>
+      <OverGlass enabled={Boolean(useBackdrop)} opaque={opaque}>{children}</OverGlass>
     </CommandPrimitive>
   )
 }
@@ -205,8 +218,22 @@ function CommandDialog({
   open,
   defaultOpen = false,
   onOpenChange,
+  glass,
+  refract = true,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
+  /**
+   * Liquid Glass panel; `glass={false}` renders it opaque. Inherits the
+   * enclosing surface's material when unset.
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   title?: string
   description?: string
   className?: string
@@ -290,7 +317,8 @@ function CommandDialog({
         >
           <DrawerContent
             data-slot="command-dialog-content"
-            backdrop={<LiquidSurfaceBackdrop radius={32} bezel={24} openBottom />}
+            glass={glass}
+            backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
             className={cn(
               "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
               "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
@@ -320,6 +348,8 @@ function CommandDialog({
         {...props}
       >
         <DialogContent
+          glass={glass}
+          refract={refract}
           className={cn(
             "top-[16vh] translate-y-0 origin-top overflow-hidden p-0! md:max-w-[540px] md:gap-0",
             className

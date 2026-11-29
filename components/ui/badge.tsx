@@ -1,9 +1,15 @@
+"use client"
+
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
-import { liquidControlSurfaceClassName } from "@/components/ui/liquid-surface"
+import {
+  liquidControlSurfaceClassName,
+  liquidFrostClassName,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 
 const badgeVariants = cva(
   [
@@ -38,8 +44,10 @@ const badgeVariants = cva(
       {
         variant: "default",
         glass: true,
-        className:
-          "bg-(--apple-blue)/90 text-white [backdrop-filter:blur(var(--liquid-blur-small))_saturate(var(--liquid-saturate))] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_2px_8px_-2px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] [a]:hover:brightness-105",
+        className: cn(
+          liquidFrostClassName.small,
+          "bg-(--apple-blue)/90 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_2px_8px_-2px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] [a]:hover:brightness-105"
+        ),
       },
       {
         variant: "default",
@@ -60,19 +68,21 @@ const badgeVariants = cva(
         variant: "secondary",
         glass: false,
         className:
-          "bg-black/[0.07] text-foreground [a]:hover:bg-black/[0.11] dark:bg-white/[0.12] dark:[a]:hover:bg-white/[0.18]",
+          "bg-[color-mix(in_srgb,black_7%,var(--background))] text-foreground [a]:hover:bg-[color-mix(in_srgb,black_11%,var(--background))] dark:bg-[color-mix(in_srgb,white_12%,var(--background))] dark:[a]:hover:bg-[color-mix(in_srgb,white_18%,var(--background))]",
       },
       {
         variant: "destructive",
         glass: true,
-        className:
-          "bg-(--apple-red)/18 text-(--apple-red) [backdrop-filter:blur(var(--liquid-blur-small))_saturate(var(--liquid-saturate))] shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_0_0_0.5px_color-mix(in_srgb,var(--apple-red)_28%,transparent)] [a]:hover:bg-(--apple-red)/24 dark:bg-(--apple-red)/24 dark:text-[#ff6961]",
+        className: cn(
+          liquidFrostClassName.small,
+          "bg-(--apple-red)/18 text-(--apple-red) shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_0_0_0.5px_color-mix(in_srgb,var(--apple-red)_28%,transparent)] [a]:hover:bg-(--apple-red)/24 dark:bg-(--apple-red)/24 dark:text-[#ff6961]"
+        ),
       },
       {
         variant: "destructive",
         glass: false,
         className:
-          "bg-(--apple-red)/14 text-(--apple-red) [a]:hover:bg-(--apple-red)/20 dark:bg-(--apple-red)/22 dark:text-[#ff6961]",
+          "bg-[color-mix(in_srgb,var(--apple-red)_14%,var(--background))] text-(--apple-red) [a]:hover:bg-[color-mix(in_srgb,var(--apple-red)_20%,var(--background))] dark:bg-[color-mix(in_srgb,var(--apple-red)_22%,var(--background))] dark:text-[#ff6961]",
       },
       {
         variant: "outline",
@@ -87,7 +97,7 @@ const badgeVariants = cva(
         variant: "outline",
         glass: false,
         className:
-          "border-black/[0.14] bg-transparent text-foreground [a]:hover:bg-black/[0.05] dark:border-white/[0.18] dark:[a]:hover:bg-white/[0.08]",
+          "border-black/[0.14] bg-background text-foreground [a]:hover:bg-[color-mix(in_srgb,black_5%,var(--background))] dark:border-white/[0.18] dark:[a]:hover:bg-[color-mix(in_srgb,white_8%,var(--background))]",
       },
     ],
     defaultVariants: {
@@ -106,10 +116,11 @@ function Badge({
   className,
   variant = "default",
   size = "default",
-  glass = true,
+  glass: glassProp,
   render,
   ...props
 }: BadgeProps) {
+  const glass = useInheritedGlass(glassProp)
   return useRender({
     defaultTagName: "span",
     props: mergeProps<"span">(

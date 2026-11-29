@@ -13,7 +13,13 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { LiquidSurfaceBackdrop, OverGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  OverGlass,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 
 const toast = ToastPrimitive.createToastManager()
 
@@ -60,7 +66,8 @@ function ToastViewport({
 
 function Toast({
   className,
-  glass = true,
+  glass: glassProp,
+  refract = true,
   children,
   ...props
 }: ToastPrimitive.Root.Props & {
@@ -69,7 +76,14 @@ function Toast({
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }) {
+  const glass = useInheritedGlass(glassProp)
   const position = React.useContext(ToastPositionContext)
   const isTop = position !== "bottom-right"
 
@@ -77,17 +91,16 @@ function Toast({
     <ToastPrimitive.Root
       data-slot="toast"
       data-glass={glass ? "true" : "false"}
+      {...liquidOpaqueSurfaceProps(!glass)}
       data-anchor={isTop ? "top" : "bottom"}
       className={cn(
         "group/toast pointer-events-auto absolute right-0 isolate z-[calc(1000-var(--toast-index))] w-full rounded-[24px] will-change-transform outline-none select-none md:rounded-[20px]",
         "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
-        glass
-          ? [
+        [
               "bg-transparent text-neutral-900 dark:text-white",
               "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.22),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
               "dark:shadow-[0_22px_54px_-8px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
-            ]
-          : "border border-border/60 bg-popover text-popover-foreground shadow-lg",
+            ],
         // Shared stacking variables
         "[--gap:0.625rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--peek:0.625rem] [--scale:calc(max(0,1-(var(--toast-index)*0.06)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transition:transform_460ms_cubic-bezier(0.22,1,0.36,1),opacity_400ms,height_160ms] motion-reduce:transition-none",
@@ -124,8 +137,10 @@ function Toast({
       )}
       {...props}
     >
-      {glass && <LiquidSurfaceBackdrop radius={22} bezel={18} size="medium" />}
-      <OverGlass enabled={glass}>{children}</OverGlass>
+      <LiquidOpaqueSurface enabled={!glass}>
+        <LiquidSurfaceBackdrop refract={refract} radius={22} bezel={18} size="medium" />
+      </LiquidOpaqueSurface>
+      <OverGlass opaque={!glass}>{children}</OverGlass>
     </ToastPrimitive.Root>
   )
 }
@@ -253,11 +268,22 @@ function ToastIcon({ type }: { type: string | undefined }) {
   )
 }
 
-function ToastList({ glass = true }: { glass?: boolean }) {
+function ToastList({
+  glass = true,
+  refract = true,
+}: {
+  glass?: boolean
+  refract?: boolean
+}) {
   const { toasts } = ToastPrimitive.useToastManager()
 
   return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem} glass={glass}>
+    <Toast
+      key={toastItem.id}
+      toast={toastItem}
+      glass={glass}
+      refract={refract}
+    >
       <ToastContent>
         <ToastIcon type={toastItem.type} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -283,22 +309,30 @@ export interface ToasterProps extends ToastPrimitive.Provider.Props {
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function Toaster({
   children,
   toastManager = toast,
   position = "top-right",
-  glass = true,
+  glass: glassProp,
+  refract = true,
   ...props
 }: ToasterProps) {
+  const glass = useInheritedGlass(glassProp)
   return (
     <ToastPositionContext.Provider value={position}>
       <ToastProvider toastManager={toastManager} {...props}>
         {children}
         <ToastPortal>
           <ToastViewport position={position}>
-            <ToastList glass={glass} />
+            <ToastList glass={glass} refract={refract} />
           </ToastViewport>
         </ToastPortal>
       </ToastProvider>

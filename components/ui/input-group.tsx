@@ -8,11 +8,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import {
-  ControlLayer,
   liquidControlGlassClassName,
   OverGlass,
   useLiquidFieldRefraction,
   useOverGlass,
+  LiquidMaterial,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 type InputGroupSize = "sm" | "default" | "lg"
@@ -54,7 +55,7 @@ const inputGroupVariants = cva(
       },
       appearance: {
         default:
-          "bg-white/92 shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white dark:bg-[#1e1e1e]/88 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)] dark:hover:bg-[#242424]/92",
+          "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)] dark:hover:bg-[#242424]",
         "over-glass":
           "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] hover:bg-black/[0.07] has-[[data-slot=input-group-control]:focus-visible]:bg-white/85 dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)] dark:hover:bg-white/[0.11] dark:has-[[data-slot=input-group-control]:focus-visible]:bg-white/[0.12]",
         glass: cn(
@@ -85,6 +86,12 @@ export interface InputGroupProps
    * on an Over-Glass surface.
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function InputGroup({
@@ -92,6 +99,7 @@ function InputGroup({
   size = "default",
   surface: surfaceProp,
   glass,
+  refract = true,
   ref,
   style,
   children,
@@ -99,8 +107,9 @@ function InputGroup({
 }: InputGroupProps) {
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
-  const isGlass = surface !== "over-glass" && (glass ?? true)
-  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, ref)
+  const resolvedGlass = useInheritedGlass(glass)
+  const isGlass = surface !== "over-glass" && resolvedGlass
+  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, ref, refract)
 
   return (
     <>
@@ -121,14 +130,13 @@ function InputGroup({
         style={isGlass ? { ...refraction.style, ...style } : style}
         {...props}
       >
-        <OverGlass enabled={isGlass}>
-          {/* Accessories belong to the field, even inside a Toolbar */}
-          <ControlLayer enabled={false}>
+        <LiquidMaterial glass={resolvedGlass}>
+          <OverGlass enabled={isGlass}>
             <InputGroupContext.Provider value={{ size }}>
               {children}
             </InputGroupContext.Provider>
-          </ControlLayer>
-        </OverGlass>
+          </OverGlass>
+        </LiquidMaterial>
       </div>
       {isGlass ? refraction.portal : null}
     </>
@@ -185,18 +193,23 @@ function InputGroupAddon({
   )
 }
 
+/**
+ * A field accessory: its material belongs to the `InputGroup` (Over-Glass in a
+ * glass field, the kit's Bordered style in an opaque one), never its own glass.
+ */
 function InputGroupButton({
   className,
   type = "button",
   variant = "ghost",
   size = "xs",
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "size" | "type"> & {
+}: Omit<React.ComponentProps<typeof Button>, "size" | "type" | "glass"> & {
   size?: "xs" | "sm" | "icon-xs" | "icon-sm"
   type?: "button" | "submit" | "reset"
 }) {
   return (
     <Button
+      glass={false}
       type={type}
       data-size={size}
       variant={variant}

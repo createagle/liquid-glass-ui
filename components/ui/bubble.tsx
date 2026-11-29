@@ -8,9 +8,11 @@ import { cn } from "cn"
 
 import {
   liquidCompactPanelGlassClassName,
-  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
   OverGlass,
   useOverGlass,
+  LiquidMaterial,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 /* -------------------------------------------------------------------------- */
@@ -70,11 +72,13 @@ const GLASS_CAPABLE: ReadonlySet<BubbleVariant> = new Set([
 interface BubbleContextValue {
   variant: BubbleVariant
   surface: "default" | "glass" | "over-glass"
+  refract: boolean
 }
 
 const BubbleContext = React.createContext<BubbleContextValue>({
   variant: "default",
   surface: "default",
+  refract: true,
 })
 
 export type BubbleProps = React.ComponentProps<"div"> &
@@ -83,11 +87,17 @@ export type BubbleProps = React.ComponentProps<"div"> &
     /**
      * Renders the neutral bubbles (`secondary` / `muted` / `outline`) as Apple
      * Liquid Glass (responds to the global glass tint), for conversations over
-     * a wallpaper or imagery. Like Apple Messages, bubbles are solid by
-     * default. `default` / `tinted` / `destructive` keep their color fills.
-     * @default false
+     * a wallpaper or imagery. `glass={false}` gives Apple Messages' solid
+     * bubbles. `default` / `tinted` / `destructive` keep their color fills.
+     * @default true
      */
     glass?: boolean
+    /**
+     * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+     * `refract={false}` keeps the same glass frost-only.
+     * @default true
+     */
+    refract?: boolean
     /**
      * Placement context; detected automatically inside glass surfaces, where
      * neutral bubbles switch to the flat Over-Glass fill.
@@ -98,11 +108,13 @@ export type BubbleProps = React.ComponentProps<"div"> &
 function Bubble({
   variant = "default",
   align = "start",
-  glass = false,
+  glass: glassProp,
+  refract = true,
   surface: surfaceProp,
   className,
   ...props
 }: BubbleProps) {
+  const glass = useInheritedGlass(glassProp)
   const onGlass = useOverGlass()
   const resolvedVariant: BubbleVariant = variant ?? "default"
   const overGlass = (surfaceProp ?? (onGlass ? "over-glass" : "default")) === "over-glass"
@@ -112,21 +124,23 @@ function Bubble({
     neutral && overGlass ? "over-glass" : neutral && glass ? "glass" : "default"
 
   const context = React.useMemo(
-    () => ({ variant: resolvedVariant, surface }),
-    [resolvedVariant, surface]
+    () => ({ variant: resolvedVariant, surface, refract }),
+    [refract, resolvedVariant, surface]
   )
 
   return (
-    <BubbleContext.Provider value={context}>
-      <div
-        data-slot="bubble"
-        data-variant={resolvedVariant}
-        data-align={align}
-        data-surface={surface}
-        className={cn(bubbleVariants({ variant: resolvedVariant }), className)}
-        {...props}
-      />
-    </BubbleContext.Provider>
+    <LiquidMaterial glass={glass}>
+      <BubbleContext.Provider value={context}>
+        <div
+          data-slot="bubble"
+          data-variant={resolvedVariant}
+          data-align={align}
+          data-surface={surface}
+          className={cn(bubbleVariants({ variant: resolvedVariant }), className)}
+          {...props}
+        />
+      </BubbleContext.Provider>
+    </LiquidMaterial>
   )
 }
 
@@ -153,9 +167,9 @@ const bubbleContentVariants: Record<BubbleVariant, string> = {
   muted:
     "bg-(--apple-fill-bordered-ios) text-foreground [button,a]:hover:bg-(--apple-fill-bordered-ios-pressed) md:bg-(--apple-fill-bordered-mac) md:[button,a]:hover:bg-(--apple-fill-bordered-mac-hover)",
   tinted:
-    "bg-[color-mix(in_srgb,var(--apple-accent)_14%,transparent)] text-foreground [button,a]:hover:bg-[color-mix(in_srgb,var(--apple-accent)_20%,transparent)] dark:bg-[color-mix(in_srgb,var(--apple-accent)_26%,transparent)] dark:[button,a]:hover:bg-[color-mix(in_srgb,var(--apple-accent)_32%,transparent)]",
+    "bg-[color-mix(in_srgb,var(--apple-accent)_14%,var(--background))] text-foreground [button,a]:hover:bg-[color-mix(in_srgb,var(--apple-accent)_20%,var(--background))] dark:bg-[color-mix(in_srgb,var(--apple-accent)_26%,var(--background))] dark:[button,a]:hover:bg-[color-mix(in_srgb,var(--apple-accent)_32%,var(--background))]",
   outline:
-    "border-black/[0.1] bg-transparent text-foreground [button,a]:hover:bg-black/[0.04] dark:border-white/[0.14] dark:[button,a]:hover:bg-white/[0.06]",
+    "border-black/[0.1] bg-background text-foreground [button,a]:hover:bg-[color-mix(in_srgb,black_4%,var(--background))] dark:border-white/[0.14] dark:[button,a]:hover:bg-[color-mix(in_srgb,white_6%,var(--background))]",
   ghost:
     "rounded-none bg-transparent p-0 text-foreground md:rounded-none md:p-0 [button,a]:hover:bg-black/[0.04] dark:[button,a]:hover:bg-white/[0.06]",
   destructive:
@@ -178,7 +192,7 @@ function BubbleContent({
   children,
   ...props
 }: useRender.ComponentProps<"div">) {
-  const { variant, surface } = React.useContext(BubbleContext)
+  const { variant, surface, refract } = React.useContext(BubbleContext)
   const isGlass = surface === "glass"
 
   return useRender({
@@ -200,7 +214,14 @@ function BubbleContent({
         ),
         children: (
           <>
-            {isGlass ? <LiquidPanelBackdrop size="menu" /> : null}
+            {isGlass ? (
+              <LiquidSurfaceBackdrop
+                refract={refract}
+                radius="auto"
+                bezel={14}
+                size="menu"
+              />
+            ) : null}
             <OverGlass enabled={isGlass}>{children}</OverGlass>
           </>
         ),

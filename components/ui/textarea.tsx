@@ -8,6 +8,7 @@ import {
   liquidFieldGlassClassName,
   useLiquidFieldRefraction,
   useOverGlass,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 const textareaVariants = cva(
@@ -33,7 +34,7 @@ const textareaVariants = cva(
       },
       appearance: {
         default:
-          "bg-white/92 shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white dark:bg-[#1e1e1e]/88 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)] dark:hover:bg-[#242424]/92",
+          "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] hover:bg-white dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)] dark:hover:bg-[#242424]",
         "over-glass":
           "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] hover:bg-black/[0.07] focus-visible:bg-white/85 dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)] dark:hover:bg-white/[0.11] dark:focus-visible:bg-white/[0.12]",
         glass: liquidFieldGlassClassName,
@@ -62,6 +63,12 @@ export interface TextareaProps
    * Over-Glass surface. Pass `glass={false}` for a solid surface.
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function Textarea({
@@ -69,15 +76,17 @@ function Textarea({
   size = "default",
   surface: surfaceProp,
   glass,
+  refract = true,
   ref,
   style,
   ...props
 }: TextareaProps) {
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
-  const isGlass = surface !== "over-glass" && (glass ?? true)
+  const resolvedGlass = useInheritedGlass(glass)
+  const isGlass = surface !== "over-glass" && resolvedGlass
   const appearance = isGlass ? "glass" : (surface ?? "default")
-  const refraction = useLiquidFieldRefraction<HTMLTextAreaElement>(isGlass, ref)
+  const refraction = useLiquidFieldRefraction<HTMLTextAreaElement>(isGlass, ref, refract)
 
   return (
     <>

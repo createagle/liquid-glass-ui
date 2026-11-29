@@ -17,7 +17,7 @@ keywords:
 完全兼容 shadcn/ui 标准 JSX API（`<Toggle pressed onPressedChange defaultPressed>`），保留 `default` / `outline` 两种变体，并按 Apple 27 设计稿统一尺寸与按下态：
 
 - **按下态**：采用设计稿 `Segmented Controls / On` 规范，强调色实心填充加白色图标，并联动左侧边栏的「主题强调色」。
-- **正交 `glass` 材质**：传入 `glass` 后渲染为 `Regular - Small` 液态玻璃工具栏按钮，与玻璃 `Button` 使用同一材质内核；按下时强调色覆盖在玻璃上方。
+- **正交 `glass` 材质**：默认渲染为 `Regular - Small` 液态玻璃工具栏按钮，与玻璃 `Button` 使用同一材质内核；按下时强调色覆盖在玻璃上方。
 - **Over-Glass 自动切换**：放在玻璃表面（Card、Popover、Sheet 等）上时，`glass` 自动失效并改用 Over-Glass 平涂样式，避免玻璃叠玻璃。
 
 ## 液态玻璃工具栏
@@ -69,7 +69,8 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'outline'` | `'default'` | `default` 为无边框工具栏按钮，`outline` 为 Bordered 中性填充 |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 响应式尺寸阶梯（见上表） |
-| `glass` | `boolean` | `false` | 渲染为液态玻璃工具栏按钮；位于玻璃表面上时自动失效 |
+| `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `surface` | `'content' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
 | `pressed` / `defaultPressed` | `boolean` | — | 受控 / 非受控按下状态 |
 | `onPressedChange` | `(pressed: boolean) => void` | — | 按下状态变化回调 |

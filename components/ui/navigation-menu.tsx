@@ -17,13 +17,16 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer"
 import {
-  liquidControlSurfaceClassName,
-  liquidControlSurfaceHoverClassName,
+  LiquidMaterial,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 interface NavigationMenuContextValue {
   glass: boolean
+  refract: boolean
   isMobile: boolean
   activeValue: unknown
   renderedValue: unknown
@@ -34,6 +37,7 @@ interface NavigationMenuContextValue {
 
 const NavigationMenuContext = React.createContext<NavigationMenuContextValue>({
   glass: true,
+  refract: true,
   isMobile: false,
   activeValue: null,
   renderedValue: null,
@@ -74,11 +78,18 @@ export interface NavigationMenuProps
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function NavigationMenu({
   align = "start",
-  glass = true,
+  glass: glassProp,
+  refract = true,
   value: controlledValue,
   defaultValue = null,
   onValueChange,
@@ -91,6 +102,7 @@ function NavigationMenu({
   children,
   ...props
 }: NavigationMenuProps) {
+  const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
   const isControlled = controlledValue !== undefined
   const [uncontrolledValue, setUncontrolledValue] =
@@ -142,6 +154,7 @@ function NavigationMenu({
   const ctx = React.useMemo<NavigationMenuContextValue>(
     () => ({
       glass,
+      refract,
       isMobile,
       activeValue: activeValue ?? null,
       renderedValue,
@@ -156,6 +169,7 @@ function NavigationMenu({
       glass,
       isMobile,
       openItem,
+      refract,
       renderedValue,
     ]
   )
@@ -164,92 +178,94 @@ function NavigationMenu({
     const isDrawerOpen = activeValue !== null && activeValue !== undefined
 
     return (
-      <NavigationMenuContext.Provider value={ctx}>
-        <nav
-          data-slot="navigation-menu"
-          data-glass={glass ? "true" : "false"}
-          data-orientation={orientation ?? "horizontal"}
-          className={cn(
-            "group/navigation-menu relative flex max-w-full flex-1 items-center justify-center",
-            className
-          )}
-          {...(props as React.ComponentProps<"nav">)}
-        >
-          {children}
-          <Drawer
-            open={isDrawerOpen}
-            onOpenChange={(open) => {
-              if (!open) closeMenu()
-            }}
-            swipeDirection="down"
-            showSwipeHandle
+      <LiquidMaterial glass={glass}>
+        <NavigationMenuContext.Provider value={ctx}>
+          <nav
+            data-slot="navigation-menu"
+            data-glass={glass ? "true" : "false"}
+            data-orientation={orientation ?? "horizontal"}
+            className={cn(
+              "group/navigation-menu relative flex max-w-full flex-1 items-center justify-center",
+              className
+            )}
+            {...(props as React.ComponentProps<"nav">)}
           >
-            <DrawerContent
-              data-slot="navigation-menu-drawer"
-              glass={glass}
-              backdrop={
-                glass ? (
-                  <LiquidSurfaceBackdrop radius={32} bezel={24} openBottom />
-                ) : undefined
-              }
-              className={cn(
-                glass && [
-                  "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
-                  "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
-                  "shadow-[0_-16px_48px_-12px_rgba(0,0,0,0.22),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
-                  "dark:text-white dark:shadow-[0_-20px_56px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
-                  "[&_[data-slot=drawer-swipe-handle]]:h-4 [&_[data-slot=drawer-swipe-handle]]:after:h-[5px] [&_[data-slot=drawer-swipe-handle]]:after:w-9 [&_[data-slot=drawer-swipe-handle]]:after:bg-black/20 dark:[&_[data-slot=drawer-swipe-handle]]:after:bg-white/25",
-                  "after:hidden",
-                ],
-                "w-auto! max-w-none!"
-              )}
+            {children}
+            <Drawer
+              open={isDrawerOpen}
+              onOpenChange={(open) => {
+                if (!open) closeMenu()
+              }}
+              swipeDirection="down"
+              showSwipeHandle
             >
-              {renderedTitle ? (
-                <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">
-                  <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
-                    {renderedTitle}
-                  </DrawerTitle>
-                </DrawerHeader>
-              ) : (
-                <DrawerTitle className="sr-only">导航菜单</DrawerTitle>
-              )}
-              <div
-                ref={setDrawerSlotEl}
+              <DrawerContent
+                data-slot="navigation-menu-drawer"
+                glass={glass}
+                backdrop={
+                  <LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />
+                }
                 className={cn(
-                  "no-scrollbar flex max-h-[calc(100dvh-8.5rem)] flex-col overflow-x-hidden overflow-y-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
-                  renderedTitle ? "pt-1" : "pt-3"
+                  [
+                    "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
+                    "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
+                    "shadow-[0_-16px_48px_-12px_rgba(0,0,0,0.22),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
+                    "dark:text-white dark:shadow-[0_-20px_56px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
+                    "[&_[data-slot=drawer-swipe-handle]]:h-4 [&_[data-slot=drawer-swipe-handle]]:after:h-[5px] [&_[data-slot=drawer-swipe-handle]]:after:w-9 [&_[data-slot=drawer-swipe-handle]]:after:bg-black/20 dark:[&_[data-slot=drawer-swipe-handle]]:after:bg-white/25",
+                    "after:hidden",
+                  ],
+                  "w-auto! max-w-none!"
                 )}
-              />
-            </DrawerContent>
-          </Drawer>
-        </nav>
-      </NavigationMenuContext.Provider>
+              >
+                {renderedTitle ? (
+                  <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">
+                    <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
+                      {renderedTitle}
+                    </DrawerTitle>
+                  </DrawerHeader>
+                ) : (
+                  <DrawerTitle className="sr-only">导航菜单</DrawerTitle>
+                )}
+                <div
+                  ref={setDrawerSlotEl}
+                  className={cn(
+                    "no-scrollbar flex max-h-[calc(100dvh-8.5rem)] flex-col overflow-x-hidden overflow-y-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+                    renderedTitle ? "pt-1" : "pt-3"
+                  )}
+                />
+              </DrawerContent>
+            </Drawer>
+          </nav>
+        </NavigationMenuContext.Provider>
+      </LiquidMaterial>
     )
   }
 
   return (
-    <NavigationMenuContext.Provider value={ctx}>
-      <NavigationMenuPrimitive.Root
-        data-slot="navigation-menu"
-        data-glass={glass ? "true" : "false"}
-        value={controlledValue}
-        defaultValue={defaultValue}
-        onValueChange={onValueChange}
-        delay={delay}
-        closeDelay={closeDelay}
-        actionsRef={actionsRef}
-        onOpenChangeComplete={onOpenChangeComplete}
-        orientation={orientation}
-        className={cn(
-          "group/navigation-menu relative flex max-w-full flex-1 items-center justify-center",
-          className
-        )}
-        {...props}
-      >
-        {children}
-        <NavigationMenuPositioner align={align} />
-      </NavigationMenuPrimitive.Root>
-    </NavigationMenuContext.Provider>
+    <LiquidMaterial glass={glass}>
+      <NavigationMenuContext.Provider value={ctx}>
+        <NavigationMenuPrimitive.Root
+          data-slot="navigation-menu"
+          data-glass={glass ? "true" : "false"}
+          value={controlledValue}
+          defaultValue={defaultValue}
+          onValueChange={onValueChange}
+          delay={delay}
+          closeDelay={closeDelay}
+          actionsRef={actionsRef}
+          onOpenChangeComplete={onOpenChangeComplete}
+          orientation={orientation}
+          className={cn(
+            "group/navigation-menu relative flex max-w-full flex-1 items-center justify-center",
+            className
+          )}
+          {...props}
+        >
+          {children}
+          <NavigationMenuPositioner align={align} />
+        </NavigationMenuPrimitive.Root>
+      </NavigationMenuContext.Provider>
+    </LiquidMaterial>
   )
 }
 
@@ -258,17 +274,13 @@ function NavigationMenuList({
   children,
   ...props
 }: React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.List>) {
-  const { glass, isMobile } = useNavigationMenuContext()
+  const { glass, refract, isMobile } = useNavigationMenuContext()
 
   const listClassName = cn(
     "group relative isolate flex max-w-full flex-1 list-none flex-wrap items-center justify-center gap-0.5 overflow-hidden rounded-full p-1",
-    glass
-      ? [
-          "bg-transparent text-neutral-900 dark:text-white",
-          "shadow-[0_12px_32px_-8px_rgba(0,0,0,0.16),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
-          "dark:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.6),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
-        ]
-      : "border border-border/70 bg-background/95 text-foreground shadow-xs",
+    "bg-transparent text-neutral-900 dark:text-white",
+    "shadow-[0_12px_32px_-8px_rgba(0,0,0,0.16),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
+    "dark:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.6),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
     className
   )
 
@@ -277,11 +289,12 @@ function NavigationMenuList({
       <ul
         data-slot="navigation-menu-list"
         className={listClassName}
+        {...liquidOpaqueSurfaceProps(!glass)}
         {...(props as React.ComponentProps<"ul">)}
       >
-        {glass ? (
-          <LiquidSurfaceBackdrop size="small" className="shadow-none" />
-        ) : null}
+        <LiquidOpaqueSurface enabled={!glass}>
+          <LiquidSurfaceBackdrop refract={refract} size="small" className="shadow-none" />
+        </LiquidOpaqueSurface>
         {children}
       </ul>
     )
@@ -291,11 +304,12 @@ function NavigationMenuList({
     <NavigationMenuPrimitive.List
       data-slot="navigation-menu-list"
       className={listClassName}
+      {...liquidOpaqueSurfaceProps(!glass)}
       {...props}
     >
-      {glass ? (
-        <LiquidSurfaceBackdrop size="small" className="shadow-none" />
-      ) : null}
+      <LiquidOpaqueSurface enabled={!glass}>
+        <LiquidSurfaceBackdrop refract={refract} size="small" className="shadow-none" />
+      </LiquidOpaqueSurface>
       {children}
     </NavigationMenuPrimitive.List>
   )
@@ -345,45 +359,29 @@ const navigationMenuTriggerStyle = cva(
     "disabled:pointer-events-none disabled:opacity-45",
     "data-popup-open:bg-black/[0.09] data-popup-open:text-foreground dark:data-popup-open:bg-white/[0.16]",
     "data-active:bg-(--apple-blue)/14! data-active:font-semibold data-active:text-(--apple-blue)! dark:data-active:bg-(--apple-blue)/22!",
-  ].join(" "),
-  {
-    variants: {
-      glass: {
-        false: "hover:bg-black/[0.06] dark:hover:bg-white/[0.11]",
-        true: [
-          liquidControlSurfaceClassName,
-          liquidControlSurfaceHoverClassName,
-          "text-neutral-900 dark:text-white",
-        ].join(" "),
-      },
-    },
-    defaultVariants: {
-      glass: false,
-    },
-  }
+    "hover:bg-black/[0.06] dark:hover:bg-white/[0.11]",
+  ].join(" ")
 )
 
-export interface NavigationMenuTriggerProps
-  extends NavigationMenuPrimitive.Trigger.Props {
-  /**
-   * Renders this trigger as an individual floating Liquid Glass pill when the parent `<NavigationMenu glass={false}>` is not already glass.
-   * Ignored when parent `<NavigationMenu>` has `glass={true}` to avoid nested backdrop-filter roots.
-   * @default false
-   */
-  glass?: boolean
+export type NavigationMenuTriggerProps = NavigationMenuPrimitive.Trigger.Props
+
+/** Plain button that opens the mobile drawer; honours `render`. */
+function NavigationMenuMobileTrigger({
+  render,
+  ...props
+}: useRender.ComponentProps<"button">) {
+  return useRender({ defaultTagName: "button", render, props })
 }
 
 function NavigationMenuTrigger({
   className,
-  glass = false,
+  render,
   onClick,
   children,
   ...props
 }: NavigationMenuTriggerProps) {
-  const { glass: barGlass, isMobile, activeValue, openItem } =
-    useNavigationMenuContext()
+  const { isMobile, activeValue, openItem } = useNavigationMenuContext()
   const itemCtx = React.useContext(NavigationMenuItemContext)
-  const useGlass = Boolean(glass && !barGlass)
 
   if (isMobile) {
     const isOpen =
@@ -393,10 +391,10 @@ function NavigationMenuTrigger({
     const title = extractPlainTitle(children) || children
 
     return (
-      <button
+      <NavigationMenuMobileTrigger
+        render={render as useRender.ComponentProps<"button">["render"]}
         type="button"
         data-slot="navigation-menu-trigger"
-        data-glass={useGlass ? "true" : undefined}
         data-popup-open={isOpen ? "" : undefined}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
@@ -409,9 +407,9 @@ function NavigationMenuTrigger({
           }
         }}
         className={cn(
-          navigationMenuTriggerStyle({ glass: useGlass }),
+          navigationMenuTriggerStyle(),
           "group",
-          className
+          className as string
         )}
         {...(props as React.ComponentProps<"button">)}
       >
@@ -420,17 +418,17 @@ function NavigationMenuTrigger({
           className="relative top-px ml-1 size-3.5 opacity-70 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-popup-open/navigation-menu-trigger:rotate-180"
           aria-hidden="true"
         />
-      </button>
+      </NavigationMenuMobileTrigger>
     )
   }
 
   return (
     <NavigationMenuPrimitive.Trigger
       data-slot="navigation-menu-trigger"
-      data-glass={useGlass ? "true" : undefined}
+      render={render}
       onClick={onClick}
       className={cn(
-        navigationMenuTriggerStyle({ glass: useGlass }),
+        navigationMenuTriggerStyle(),
         "group",
         className
       )}
@@ -507,7 +505,7 @@ function NavigationMenuPositioner({
   collisionPadding = 12,
   ...props
 }: NavigationMenuPrimitive.Positioner.Props) {
-  const { glass, isMobile } = useNavigationMenuContext()
+  const { glass, refract, isMobile } = useNavigationMenuContext()
 
   if (isMobile) {
     return null
@@ -536,18 +534,15 @@ function NavigationMenuPositioner({
             "transition-[opacity,transform,width,height,scale,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             "data-starting-style:scale-[0.94] data-starting-style:opacity-0",
             "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-160",
-            glass
-              ? [
-                  "bg-transparent text-neutral-900 dark:text-white",
-                  "shadow-[0_20px_52px_-10px_rgba(0,0,0,0.22),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
-                  "dark:shadow-[0_24px_58px_-10px_rgba(0,0,0,0.66),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
-                ]
-              : "border border-border/70 bg-popover text-popover-foreground shadow-xl"
+            "bg-transparent text-neutral-900 dark:text-white",
+            "shadow-[0_20px_52px_-10px_rgba(0,0,0,0.22),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
+            "dark:shadow-[0_24px_58px_-10px_rgba(0,0,0,0.66),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]"
           )}
+          {...liquidOpaqueSurfaceProps(!glass)}
         >
-          {glass ? (
-            <LiquidSurfaceBackdrop radius={22} bezel={18} size="menu" />
-          ) : null}
+          <LiquidOpaqueSurface enabled={!glass}>
+            <LiquidSurfaceBackdrop refract={refract} radius={22} bezel={18} size="menu" />
+          </LiquidOpaqueSurface>
           <NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />
         </NavigationMenuPrimitive.Popup>
       </NavigationMenuPrimitive.Positioner>

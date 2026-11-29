@@ -6,8 +6,11 @@ import * as RechartsPrimitive from "recharts"
 import type { TooltipValueType } from "recharts"
 
 import {
-  LiquidPanelBackdrop,
   liquidCompactPanelGlassClassName,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
@@ -139,8 +142,21 @@ function ChartTooltipContent({
   color,
   nameKey,
   labelKey,
+  glass: glassProp,
+  refract = true,
 }: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
   React.ComponentProps<"div"> & {
+    /**
+     * Liquid Glass menu material. `false` renders the same surface opaque.
+     * @default true
+     */
+    glass?: boolean
+    /**
+     * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+     * `refract={false}` keeps the same glass frost-only.
+     * @default true
+     */
+    refract?: boolean
     hideLabel?: boolean
     hideIndicator?: boolean
     indicator?: "line" | "dot" | "dashed"
@@ -153,6 +169,7 @@ function ChartTooltipContent({
     >,
     "accessibilityLayer"
   >) {
+  const glass = useInheritedGlass(glassProp)
   const { config } = useChart()
 
   const tooltipLabel = React.useMemo(() => {
@@ -210,8 +227,12 @@ function ChartTooltipContent({
         liquidCompactPanelGlassClassName,
         className
       )}
+      data-glass={glass ? "true" : "false"}
+      {...liquidOpaqueSurfaceProps(!glass)}
     >
-      <LiquidPanelBackdrop size="menu" />
+      <LiquidOpaqueSurface enabled={!glass}>
+        <LiquidSurfaceBackdrop refract={refract} radius="auto" bezel={10} size="menu" />
+      </LiquidOpaqueSurface>
       {!nestLabel ? tooltipLabel : null}
       <div className="grid gap-1.5">
         {payload

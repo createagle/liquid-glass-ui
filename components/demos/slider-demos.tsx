@@ -11,12 +11,12 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Card } from '@/components/ui/card';
 
-export function SliderLiquidHeroDemo() {
+export function SliderLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [volume, setVolume] = React.useState(62);
 
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
-      <Card className="w-full p-5 gap-0">
+      <Card glass={glass} className="w-full p-5 gap-0">
         <div className="mb-2 flex items-center justify-between">
           <span className="text-sm font-semibold text-foreground">输出音量</span>
           <span className="tabular-nums text-xs font-medium text-muted-foreground">
@@ -31,7 +31,7 @@ export function SliderLiquidHeroDemo() {
             <Volume1Icon className="size-4 shrink-0 text-muted-foreground" />
           )}
 
-          <Slider
+          <Slider glass={glass}
             value={volume}
             onValueChange={(val) =>
               setVolume(Array.isArray(val) ? (val[0] ?? 0) : val)
@@ -52,11 +52,11 @@ export function SliderLiquidHeroDemo() {
   );
 }
 
-export function SliderTicksDemo() {
+export function SliderTicksDemo({ glass = true }: { glass?: boolean }) {
   const [speed, setSpeed] = React.useState(6);
 
   return (
-    <Card className="w-full max-w-md p-5 gap-0">
+    <Card glass={glass} className="w-full max-w-md p-5 gap-0">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">触控板跟踪速度</span>
         <span className="tabular-nums text-xs text-muted-foreground">
@@ -64,7 +64,7 @@ export function SliderTicksDemo() {
         </span>
       </div>
 
-      <Slider
+      <Slider glass={glass}
         value={speed}
         onValueChange={(val) =>
           setSpeed(Array.isArray(val) ? (val[0] ?? 1) : val)
@@ -85,11 +85,11 @@ export function SliderTicksDemo() {
   );
 }
 
-export function SliderRangeDemo() {
+export function SliderRangeDemo({ glass = true }: { glass?: boolean }) {
   const [range, setRange] = React.useState<number[]>([25, 78]);
 
   return (
-    <Card className="w-full max-w-md p-5 gap-0">
+    <Card glass={glass} className="w-full max-w-md p-5 gap-0">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">色温自适应区间</span>
         <span className="tabular-nums text-xs font-medium text-(--apple-blue)">
@@ -97,7 +97,7 @@ export function SliderRangeDemo() {
         </span>
       </div>
 
-      <Slider
+      <Slider glass={glass}
         value={range}
         onValueChange={(val) => {
           if (Array.isArray(val) && val.length >= 2) {
@@ -112,13 +112,13 @@ export function SliderRangeDemo() {
   );
 }
 
-export function SliderControlCenterDemo() {
+export function SliderControlCenterDemo({ glass = true }: { glass?: boolean }) {
   const [brightness, setBrightness] = React.useState(76);
   const [sound, setSound] = React.useState(48);
 
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <Card className="p-4 gap-0">
+      <Card glass={glass} className="p-4 gap-0">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="text-xs font-semibold text-foreground">显示器亮度</span>
           <span className="tabular-nums text-xs text-muted-foreground">
@@ -128,7 +128,7 @@ export function SliderControlCenterDemo() {
         <div className="flex items-center gap-3">
           <SunMediumIcon className="size-4 shrink-0 text-muted-foreground" />
           <Slider
-            variant="glass"
+            glass={glass}
             size="lg"
             value={brightness}
             onValueChange={(val) =>
@@ -140,7 +140,7 @@ export function SliderControlCenterDemo() {
         </div>
       </Card>
 
-      <Card className="p-4 gap-0">
+      <Card glass={glass} className="p-4 gap-0">
         <div className="mb-1.5 flex items-center justify-between">
           <span className="text-xs font-semibold text-foreground">声音</span>
           <span className="tabular-nums text-xs text-muted-foreground">
@@ -150,7 +150,7 @@ export function SliderControlCenterDemo() {
         <div className="flex items-center gap-3">
           <Volume1Icon className="size-4 shrink-0 text-muted-foreground" />
           <Slider
-            variant="glass"
+            glass={glass}
             size="lg"
             value={sound}
             onValueChange={(val) =>

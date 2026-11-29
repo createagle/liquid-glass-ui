@@ -84,6 +84,8 @@ export function Example() {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 桌面端气泡相对触发器的弹出方向 |
 | `sideOffset` | `number` | `8` | 桌面端气泡与触发器之间的间距（px） |
 | `align` | `'start' \| 'center' \| 'end'` | `'center'` | 桌面端气泡沿锚点轴线的对齐方式 |

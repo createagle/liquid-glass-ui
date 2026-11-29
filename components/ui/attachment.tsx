@@ -9,9 +9,11 @@ import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import {
   liquidCompactPanelGlassClassName,
-  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
   OverGlass,
-  useGlassSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidOpaqueSurface,
+  useGlassPanel,
 } from "@/components/ui/liquid-surface"
 
 const attachmentVariants = cva(
@@ -49,6 +51,12 @@ export type AttachmentProps = React.ComponentProps<"div"> &
      * @default true
      */
     glass?: boolean
+    /**
+     * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+     * `refract={false}` keeps the same glass frost-only.
+     * @default true
+     */
+    refract?: boolean
     /** Placement context; detected automatically inside glass surfaces. */
     surface?: "default" | "over-glass"
   }
@@ -59,11 +67,12 @@ function Attachment({
   size = "default",
   orientation = "horizontal",
   glass,
+  refract = true,
   surface: surfaceProp,
   children,
   ...props
 }: AttachmentProps) {
-  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+  const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
 
   return (
     <div
@@ -85,10 +94,13 @@ function Attachment({
         "data-[state=error]:border-(--apple-red)/35 data-[state=idle]:border-dashed data-[state=idle]:border-black/[0.2] dark:data-[state=idle]:border-white/[0.24]",
         className
       )}
+      {...liquidOpaqueSurfaceProps(opaque)}
       {...props}
     >
-      {isGlass ? <LiquidPanelBackdrop size="menu" /> : null}
-      <OverGlass enabled={isGlass}>{children}</OverGlass>
+      <LiquidOpaqueSurface enabled={opaque}>
+        {isGlass ? <LiquidSurfaceBackdrop refract={refract} radius="auto" bezel={10} size="menu" /> : null}
+        <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
+      </LiquidOpaqueSurface>
     </div>
   )
 }

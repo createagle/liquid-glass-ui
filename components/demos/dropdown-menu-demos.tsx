@@ -34,7 +34,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-export function DropdownMenuLiquidHeroDemo() {
+export function DropdownMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [lastAction, setLastAction] = React.useState('点击按钮展开液态玻璃菜单');
 
   return (
@@ -42,13 +42,13 @@ export function DropdownMenuLiquidHeroDemo() {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               文件操作
               <ChevronDownIcon className="opacity-70" />
             </Button>
           }
         />
-        <DropdownMenuContent title="文件操作" className="w-60 md:w-56">
+        <DropdownMenuContent glass={glass} title="文件操作" className="w-60 md:w-56">
           <DropdownMenuGroup>
             <DropdownMenuLabel>常用操作</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => setLastAction('已执行：快速查看')}>
@@ -129,7 +129,7 @@ export function DropdownMenuLiquidHeroDemo() {
   );
 }
 
-export function DropdownMenuCheckboxesDemo() {
+export function DropdownMenuCheckboxesDemo({ glass = true }: { glass?: boolean }) {
   const [showStatusBar, setShowStatusBar] = React.useState(true);
   const [showPathBar, setShowPathBar] = React.useState(false);
   const [autoHideSidebar, setAutoHideSidebar] = React.useState(true);
@@ -145,13 +145,13 @@ export function DropdownMenuCheckboxesDemo() {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               显示选项
               <ChevronDownIcon className="opacity-70" />
             </Button>
           }
         />
-        <DropdownMenuContent title="显示选项" className="w-60 md:w-52">
+        <DropdownMenuContent glass={glass} title="显示选项" className="w-60 md:w-52">
           <DropdownMenuGroup>
             <DropdownMenuLabel>界面元素</DropdownMenuLabel>
             <DropdownMenuCheckboxItem
@@ -179,13 +179,13 @@ export function DropdownMenuCheckboxesDemo() {
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         {activeLabels.length > 0 ? (
           activeLabels.map((label) => (
-            <Badge key={String(label)} variant="secondary" size="sm">
+            <Badge glass={glass} key={String(label)} variant="secondary" size="sm">
               <CheckCircle2Icon data-icon="inline-start" className="text-(--apple-blue)" />
               {label}
             </Badge>
           ))
         ) : (
-          <Badge variant="secondary" size="sm" className="font-normal text-muted-foreground">
+          <Badge glass={glass} variant="secondary" size="sm" className="font-normal text-muted-foreground">
             未启用任何界面元素
           </Badge>
         )}
@@ -201,7 +201,7 @@ const SORT_LABELS: Record<string, string> = {
   kind: '种类',
 };
 
-export function DropdownMenuRadioGroupDemo() {
+export function DropdownMenuRadioGroupDemo({ glass = true }: { glass?: boolean }) {
   const [sortBy, setSortBy] = React.useState('date');
 
   return (
@@ -209,13 +209,13 @@ export function DropdownMenuRadioGroupDemo() {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               <ArrowDownUpIcon />
               排序方式：{SORT_LABELS[sortBy] ?? sortBy}
             </Button>
           }
         />
-        <DropdownMenuContent title="排序方式" className="w-56 md:w-48">
+        <DropdownMenuContent glass={glass} title="排序方式" className="w-56 md:w-48">
           <DropdownMenuGroup>
             <DropdownMenuLabel>排序依据</DropdownMenuLabel>
             <DropdownMenuRadioGroup

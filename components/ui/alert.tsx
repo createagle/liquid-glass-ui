@@ -5,10 +5,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import {
-  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
   liquidPanelGlassClassName,
   OverGlass,
-  useGlassSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidOpaqueSurface,
+  useGlassPanel,
 } from "@/components/ui/liquid-surface"
 
 const alertVariants = cva(
@@ -45,6 +47,12 @@ export interface AlertProps
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
 }
@@ -53,11 +61,12 @@ function Alert({
   className,
   variant,
   glass,
+  refract = true,
   surface: surfaceProp,
   children,
   ...props
 }: AlertProps) {
-  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+  const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
 
   return (
     <div
@@ -78,10 +87,13 @@ function Alert({
           "bg-black/[0.035] shadow-[0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.055] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.09)]",
         className
       )}
+      {...liquidOpaqueSurfaceProps(opaque)}
       {...props}
     >
-      {isGlass ? <LiquidPanelBackdrop /> : null}
-      <OverGlass enabled={isGlass}>{children}</OverGlass>
+      <LiquidOpaqueSurface enabled={opaque}>
+        {isGlass ? <LiquidSurfaceBackdrop refract={refract} radius="auto" size="medium" bezel={16} /> : null}
+        <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
+      </LiquidOpaqueSurface>
     </div>
   )
 }

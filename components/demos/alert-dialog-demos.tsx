@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 
-export function AlertDialogLiquidHeroDemo() {
+export function AlertDialogLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [status, setStatus] = React.useState<string>('点击触发 Apple 27 液态警示框');
 
   return (
@@ -24,13 +24,13 @@ export function AlertDialogLiquidHeroDemo() {
       <AlertDialog>
         <AlertDialogTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               <MailIcon />
               关闭未发送邮件
             </Button>
           }
         />
-        <AlertDialogContent>
+        <AlertDialogContent glass={glass}>
           <AlertDialogHeader>
             <AlertDialogMedia className="bg-(--apple-blue)/12 text-(--apple-blue)">
               <MailIcon />
@@ -56,7 +56,7 @@ export function AlertDialogLiquidHeroDemo() {
   );
 }
 
-export function AlertDialogDestructiveDemo() {
+export function AlertDialogDestructiveDemo({ glass = true }: { glass?: boolean }) {
   const [deleted, setDeleted] = React.useState(false);
 
   return (
@@ -64,13 +64,13 @@ export function AlertDialogDestructiveDemo() {
       <AlertDialog>
         <AlertDialogTrigger
           render={
-            <Button glass variant="destructive">
+            <Button glass={glass} variant="destructive">
               <Trash2Icon />
               删除 iCloud 备份
             </Button>
           }
         />
-        <AlertDialogContent size="sm">
+        <AlertDialogContent glass={glass} size="sm">
           <AlertDialogHeader>
             <AlertDialogMedia className="bg-(--apple-red)/14 text-(--apple-red)">
               <CloudOffIcon />
@@ -99,7 +99,7 @@ export function AlertDialogDestructiveDemo() {
   );
 }
 
-export function AlertDialogStackedDemo() {
+export function AlertDialogStackedDemo({ glass = true }: { glass?: boolean }) {
   const [choice, setChoice] = React.useState<string>('支持 3+ 按钮自动纵向堆叠');
 
   return (
@@ -107,12 +107,12 @@ export function AlertDialogStackedDemo() {
       <AlertDialog>
         <AlertDialogTrigger
           render={
-            <Button glass variant="outline">
+            <Button glass={glass} variant="outline">
               三操作堆叠警示框
             </Button>
           }
         />
-        <AlertDialogContent>
+        <AlertDialogContent glass={glass}>
           <AlertDialogHeader>
             <AlertDialogTitle>是否保存对文稿的更改？</AlertDialogTitle>
             <AlertDialogDescription>

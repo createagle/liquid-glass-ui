@@ -24,7 +24,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 
-export function SheetLiquidHeroDemo() {
+export function SheetLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [name, setName] = React.useState('Liquid Glass Canvas');
   const [refraction, setRefraction] = React.useState([72]);
   const [autoSync, setAutoSync] = React.useState(true);
@@ -34,13 +34,13 @@ export function SheetLiquidHeroDemo() {
       <Sheet>
         <SheetTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               <PanelRightIcon className="size-4" />
               打开液态检查器面板
             </Button>
           }
         />
-        <SheetContent side="right">
+        <SheetContent glass={glass} side="right">
           <SheetHeader>
             <SheetTitle>文档属性检查器</SheetTitle>
             <SheetDescription>
@@ -64,7 +64,7 @@ export function SheetLiquidHeroDemo() {
                   {refraction[0]}%
                 </span>
               </div>
-              <Slider
+              <Slider glass={glass}
                 value={refraction}
                 onValueChange={(v) =>
                   setRefraction(Array.isArray(v) ? [...v] : [v])
@@ -80,7 +80,7 @@ export function SheetLiquidHeroDemo() {
                   实时保存历史版本快照
                 </span>
               </div>
-              <Switch checked={autoSync} onCheckedChange={setAutoSync} />
+              <Switch glass={glass} checked={autoSync} onCheckedChange={setAutoSync} />
             </div>
           </div>
           <SheetFooter>
@@ -95,7 +95,7 @@ export function SheetLiquidHeroDemo() {
   );
 }
 
-export function SheetSidesDemo() {
+export function SheetSidesDemo({ glass = true }: { glass?: boolean }) {
   const sides = [
     { side: 'right' as const, label: '右侧（Right）' },
     { side: 'left' as const, label: '左侧（Left）' },
@@ -109,13 +109,13 @@ export function SheetSidesDemo() {
         <Sheet key={side}>
           <SheetTrigger
             render={
-              <Button glass variant="secondary" size="sm">
+              <Button glass={glass} variant="secondary" size="sm">
                 <LayersIcon className="size-3.5" />
                 {label}
               </Button>
             }
           />
-          <SheetContent side={side}>
+          <SheetContent glass={glass} side={side}>
             <SheetHeader>
               <SheetTitle>{label} 抽屉面板</SheetTitle>
               <SheetDescription>
@@ -123,9 +123,9 @@ export function SheetSidesDemo() {
               </SheetDescription>
             </SheetHeader>
             <div className="flex flex-wrap gap-2 px-5">
-              <Badge>macOS 27</Badge>
-              <Badge variant="secondary">iOS 27</Badge>
-              <Badge variant="outline">Liquid Surface</Badge>
+              <Badge glass={glass}>macOS 27</Badge>
+              <Badge glass={glass} variant="secondary">iOS 27</Badge>
+              <Badge glass={glass} variant="outline">Liquid Surface</Badge>
             </div>
             <SheetFooter>
               <SheetClose render={<Button variant="default">知道了</Button>} />
@@ -137,19 +137,19 @@ export function SheetSidesDemo() {
   );
 }
 
-export function SheetInspectorDemo() {
+export function SheetInspectorDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <Sheet>
         <SheetTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               <InfoIcon className="size-4" />
               查看文件详情
             </Button>
           }
         />
-        <SheetContent side="right">
+        <SheetContent glass={glass} side="right">
           <SheetHeader>
             <SheetTitle>Apple_UI_Kit_27.sketch</SheetTitle>
             <SheetDescription>设计规范源文件 · 207.8 MB</SheetDescription>

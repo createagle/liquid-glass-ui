@@ -5,10 +5,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import {
-  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
   liquidPanelGlassClassName,
   OverGlass,
-  useGlassSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidOpaqueSurface,
+  useGlassPanel,
 } from "@/components/ui/liquid-surface"
 
 export interface EmptyProps extends React.ComponentProps<"div"> {
@@ -19,6 +21,12 @@ export interface EmptyProps extends React.ComponentProps<"div"> {
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
 }
@@ -26,11 +34,12 @@ export interface EmptyProps extends React.ComponentProps<"div"> {
 function Empty({
   className,
   glass,
+  refract = true,
   surface: surfaceProp,
   children,
   ...props
 }: EmptyProps) {
-  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+  const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
 
   return (
     <div
@@ -42,10 +51,13 @@ function Empty({
         isGlass && ["isolate border-transparent", liquidPanelGlassClassName],
         className
       )}
+      {...liquidOpaqueSurfaceProps(opaque)}
       {...props}
     >
-      {isGlass ? <LiquidPanelBackdrop /> : null}
-      <OverGlass enabled={isGlass}>{children}</OverGlass>
+      <LiquidOpaqueSurface enabled={opaque}>
+        {isGlass ? <LiquidSurfaceBackdrop refract={refract} radius="auto" size="medium" bezel={20} /> : null}
+        <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
+      </LiquidOpaqueSurface>
     </div>
   )
 }

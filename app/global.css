@@ -113,18 +113,18 @@ html > body[data-scroll-locked] {
   --apple-green: #34c759;
   --apple-red: #ff383c;
   --apple-red-pressed: #e5292d;
-  --apple-fill-bordered-mac: rgba(0, 0, 0, 0.08);
-  --apple-fill-bordered-mac-hover: rgba(0, 0, 0, 0.12);
-  --apple-fill-bordered-mac-pressed: rgba(0, 0, 0, 0.16);
-  --apple-fill-bordered-ios: rgba(118, 118, 128, 0.12);
-  --apple-fill-bordered-ios-pressed: rgba(118, 118, 128, 0.22);
+  --apple-fill-bordered-mac: color-mix(in srgb, rgb(0 0 0) 8%, var(--background));
+  --apple-fill-bordered-mac-hover: color-mix(in srgb, rgb(0 0 0) 12%, var(--background));
+  --apple-fill-bordered-mac-pressed: color-mix(in srgb, rgb(0 0 0) 16%, var(--background));
+  --apple-fill-bordered-ios: color-mix(in srgb, rgb(118 118 128) 12%, var(--background));
+  --apple-fill-bordered-ios-pressed: color-mix(in srgb, rgb(118 118 128) 22%, var(--background));
   --apple-fill-over-glass: rgba(0, 0, 0, 0.12);
   --apple-fill-over-glass-pressed: rgba(0, 0, 0, 0.2);
   /* Destructive tinted button: iOS 27 Bordered (14%) -> macOS 27 Alert Destructive (23%) */
-  --apple-fill-destructive-ios: rgba(255, 56, 60, 0.14);
-  --apple-fill-destructive-ios-pressed: rgba(255, 56, 60, 0.22);
-  --apple-fill-destructive-mac: rgba(245, 47, 50, 0.23);
-  --apple-fill-destructive-mac-pressed: rgba(245, 47, 50, 0.31);
+  --apple-fill-destructive-ios: color-mix(in srgb, rgb(255 56 60) 14%, var(--background));
+  --apple-fill-destructive-ios-pressed: color-mix(in srgb, rgb(255 56 60) 22%, var(--background));
+  --apple-fill-destructive-mac: color-mix(in srgb, rgb(245 47 50) 23%, var(--background));
+  --apple-fill-destructive-mac-pressed: color-mix(in srgb, rgb(245 47 50) 31%, var(--background));
   --apple-label-destructive-mac: #f52f32;
 
   /* Apple Liquid Glass Transparency <-> Tint (0 = Clear 透明, 0.5 = Regular 标准, 1 = Tinted 色调) */
@@ -217,17 +217,17 @@ html > body[data-scroll-locked] {
   --apple-green: #30d158;
   --apple-red: #ff4245;
   --apple-red-pressed: #ff5a5d;
-  --apple-fill-bordered-mac: rgba(255, 255, 255, 0.08);
-  --apple-fill-bordered-mac-hover: rgba(255, 255, 255, 0.13);
-  --apple-fill-bordered-mac-pressed: rgba(255, 255, 255, 0.18);
-  --apple-fill-bordered-ios: rgba(120, 120, 128, 0.28);
-  --apple-fill-bordered-ios-pressed: rgba(120, 120, 128, 0.38);
+  --apple-fill-bordered-mac: color-mix(in srgb, rgb(255 255 255) 8%, var(--background));
+  --apple-fill-bordered-mac-hover: color-mix(in srgb, rgb(255 255 255) 13%, var(--background));
+  --apple-fill-bordered-mac-pressed: color-mix(in srgb, rgb(255 255 255) 18%, var(--background));
+  --apple-fill-bordered-ios: color-mix(in srgb, rgb(120 120 128) 28%, var(--background));
+  --apple-fill-bordered-ios-pressed: color-mix(in srgb, rgb(120 120 128) 38%, var(--background));
   --apple-fill-over-glass: rgba(255, 255, 255, 0.15);
   --apple-fill-over-glass-pressed: rgba(255, 255, 255, 0.24);
-  --apple-fill-destructive-ios: rgba(255, 66, 69, 0.14);
-  --apple-fill-destructive-ios-pressed: rgba(255, 66, 69, 0.22);
-  --apple-fill-destructive-mac: rgba(255, 71, 71, 0.25);
-  --apple-fill-destructive-mac-pressed: rgba(255, 71, 71, 0.33);
+  --apple-fill-destructive-ios: color-mix(in srgb, rgb(255 66 69) 14%, var(--background));
+  --apple-fill-destructive-ios-pressed: color-mix(in srgb, rgb(255 66 69) 22%, var(--background));
+  --apple-fill-destructive-mac: color-mix(in srgb, rgb(255 71 71) 25%, var(--background));
+  --apple-fill-destructive-mac-pressed: color-mix(in srgb, rgb(255 71 71) 33%, var(--background));
   --apple-label-destructive-mac: #ff4747;
 
   /* Matches Apple iOS 27 Dark Glass (luminous translucent glass responsive to --liquid-glass-tint) */
@@ -350,6 +350,15 @@ html > body[data-scroll-locked] {
   /* Dark glass controls: Clear = faint light wash, Tinted = Apple graphite glass */
   --lq-tint: color-mix(in srgb, rgb(255 255 255 / 0.08), rgb(64 64 70 / 0.96) calc(var(--liquid-glass-ease) * 100%));
   --lq-tint-deep: color-mix(in srgb, rgb(160 160 175 / 0.05), rgb(44 44 50 / 0.96) calc(var(--liquid-glass-ease) * 100%));
+}
+
+/* `glass={false}`: Tinted-end colors at 100% opacity (see liquidOpaqueSurfaceProps).
+   Declared after the scope rules so it wins at equal specificity. */
+[data-liquid-glass-scope][data-liquid-glass-opaque] {
+  --liquid-glass-tint: 1;
+  --liquid-surface-alpha: 1;
+  --liquid-surface-menu-alpha: 1;
+  --liquid-surface-sheet-alpha: 1;
 }
 
 @layer base {

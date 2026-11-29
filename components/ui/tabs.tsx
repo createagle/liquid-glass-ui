@@ -20,7 +20,8 @@ import {
   type LensScale,
 } from "@/components/ui/liquid-lens"
 import {
-  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 type TabValue = TabsPrimitive.Tab.Value
@@ -118,14 +119,15 @@ const tabsListVariants = cva(
         // Apple iOS 27 (44px pill) <-> macOS 27 (32px rounded rect) Segmented Control
         default: [
           "rounded-full p-[3px] text-foreground/70",
-          "bg-(--apple-fill-bordered-ios) dark:bg-[rgba(118,118,128,0.24)]",
+          "bg-(--apple-fill-bordered-ios) dark:bg-[color-mix(in_srgb,rgb(118_118_128)_24%,var(--background))]",
           "group-data-horizontal/tabs:h-11",
           "md:rounded-[9px] md:bg-(--apple-fill-bordered-mac) md:group-data-horizontal/tabs:h-8",
           "group-data-vertical/tabs:rounded-2xl md:group-data-vertical/tabs:rounded-xl",
         ].join(" "),
 
-        // Floating Apple Liquid Glass Capsule Bar (glass fill/blur lives on sibling backdrop layer
-        // so TabsList does not create a Backdrop Root that traps LiquidLens refraction)
+        // Floating Apple Liquid Glass Capsule Bar (`<TabsList glass>`; glass fill/blur lives on
+        // a sibling backdrop layer so TabsList does not create a Backdrop Root that traps
+        // LiquidLens refraction)
         glass: [
           "rounded-full p-1 text-neutral-800/75 dark:text-white/75",
           "shadow-[0_10px_30px_-8px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.5)]",
@@ -140,6 +142,8 @@ const tabsListVariants = cva(
           "shadow-[0_12px_34px_-8px_rgba(0,0,0,0.14),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-0.5px_0_rgba(255,255,255,0.55)]",
           "dark:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.52),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.08)]",
           "group-data-horizontal/tabs:h-[62px] md:p-1 md:group-data-horizontal/tabs:h-11",
+          // Solid bar when `glass={false}` (the glass fill lives on the sibling backdrop)
+          "not-data-glass:bg-white dark:not-data-glass:bg-[#1c1c1e]",
         ].join(" "),
 
         // Minimal borderless underline tabs
@@ -156,9 +160,31 @@ const tabsListVariants = cva(
   }
 )
 
-export interface TabsListProps
-  extends TabsPrimitive.List.Props,
-    VariantProps<typeof tabsListVariants> {
+type TabsListLayout = NonNullable<
+  VariantProps<typeof tabsListVariants>["variant"]
+>
+
+export interface TabsListProps extends TabsPrimitive.List.Props {
+  /**
+   * Layout: `default` (Apple 27 Segmented Control), `tab-bar` (iOS 27
+   * floating Tab Bar) or `line` (minimal underline).
+   * @default "default"
+   */
+  variant?: Exclude<TabsListLayout, "glass">
+  /**
+   * Liquid Glass material. On `default` it renders the floating Liquid Glass
+   * capsule tabs (`glass={false}`: the opaque Segmented Control); on `tab-bar`
+   * a glass bar (`glass={false}`: an opaque bar); ignored on `line`. The
+   * active indicator is the same either way.
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /**
    * Disables interactive drag-scrubbing and liquid lens refraction.
    */
@@ -194,7 +220,7 @@ const SPECULAR_SATURATION = 4.2
 const COLOURED_RIM_OPACITY = 0.65
 
 function getSwellPad(
-  variant: NonNullable<TabsListProps["variant"]>,
+  variant: TabsListLayout,
   isMobile: boolean
 ): { padX: number; padY: number } {
   if (variant === "tab-bar") {
@@ -209,6 +235,8 @@ function getSwellPad(
 function TabsList({
   className,
   variant = "default",
+  glass: glassProp,
+  refract = true,
   disableMotion = false,
   dispersion = 0.18,
   refraction = 1,
@@ -225,7 +253,11 @@ function TabsList({
   const prefersReducedMotion = useReducedMotion()
   const isMotionEnabled = !disableMotion && !prefersReducedMotion
 
-  const resolvedVariant = variant ?? "default"
+  const publicVariant = variant ?? "default"
+  const glass = useInheritedGlass(glassProp)
+  // Internal layout: glass segmented tabs use the floating capsule layout
+  const resolvedVariant: TabsListLayout =
+    publicVariant === "default" && glass ? "glass" : publicVariant
   const isHorizontal = (ctx?.orientation ?? "horizontal") === "horizontal"
   const isLine = resolvedVariant === "line"
   const canScrub = isMotionEnabled && isHorizontal && !isLine
@@ -722,13 +754,14 @@ function TabsList({
       : "bg-white shadow-[0_2px_10px_-1px_rgba(0,0,0,0.11),0_0.5px_2px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,1)] dark:bg-[#48484e]/95 dark:shadow-[0_2px_10px_rgba(0,0,0,0.34),inset_0_0.5px_0_rgba(255,255,255,0.22)]"
 
   const isGlassSurface =
-    resolvedVariant === "glass" || resolvedVariant === "tab-bar"
+    resolvedVariant === "glass" || (resolvedVariant === "tab-bar" && glass)
 
   return (
     <TabsPrimitive.List
       ref={listRef}
       data-slot="tabs-list"
       data-variant={resolvedVariant}
+      data-glass={isGlassSurface ? "true" : undefined}
       data-dragging={isDragging ? "true" : undefined}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -743,7 +776,8 @@ function TabsList({
     >
       {/* Control-height sibling glass backdrop so background edges survive for the droplet to refract */}
       {isGlassSurface ? (
-        <LiquidPanelBackdrop
+        <LiquidSurfaceBackdrop
+          refract={refract}
           size="small"
           data-slot="tabs-glass-backdrop"
           className="z-0"

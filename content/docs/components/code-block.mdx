@@ -14,7 +14,7 @@ keywords:
 
 完全兼容 shadcn/ui 标准 JSX API（`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / `CodeBlockActions` / `CodeBlockCopyButton` / `CodeBlockContent` / `CodeBlockLine` / `CodeBlockFooter`）：
 
-- **默认液态玻璃**：代码块默认挂载 `medium` 档液态玻璃底板，随「玻璃通透度」变化；传入 `glass={false}` 改用实体代码底（浅色 `#F5F5F7` / 深色 `#1C1C1E`）；放在玻璃 Card、Dialog 等表面内时自动改为 Over-Glass 浅底，不会玻璃叠玻璃。
+- **默认液态玻璃**：代码块默认挂载 `medium` 档液态玻璃底板，随「玻璃通透度」变化；传入 `glass={false}` 为 100% 不透明代码底（色调端配色）；放在玻璃 Card、Dialog 等表面内时自动改为 Over-Glass 浅底，不会玻璃叠玻璃。
 - **双端排版**：移动端 14px 圆角、13px 等宽字 ↔ 桌面端 10px 圆角、12px 等宽字，`size="sm"` 再小一档。
 - **差异行**：`CodeBlockLine` 的 `added` / `removed` / `highlighted` 分别使用系统绿、系统红与强调色浅底，高亮行左侧带强调色细条；`lineNumbers` 开启行号，`startLine` 指定起始行。
 - **Xcode 配色语法高亮**：给 `CodeBlockContent` 传入 `language`（如 `"tsx"`、`"bash"`、`"swift"`）即可用 shiki 高亮，配色取自 Xcode 默认浅色 / 深色编辑器主题（关键字粉紫加粗、字符串红橙、数字蓝 / 黄），随深色模式自动切换。shiki 与语言语法在浏览器端按需加载（纯 JavaScript 正则引擎，无 WASM），加载完成前先显示同样排版的纯文本，不会跳动。
@@ -73,7 +73,8 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` 为红色描边与红色文字，适合错误日志 |
 | `size` | `'default' \| 'sm'` | `'default'` | 字号与内边距密度 |
-| `glass` | `boolean` | `true` | 默认渲染为液态玻璃；传入 `false` 改用实体代码底；位于玻璃表面上时自动失效 |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）；位于玻璃表面上时自动改为 Over-Glass |
+| `refract` | `boolean` | `true` | 玻璃面板边缘的 SDF 光学折射（与 `Card` 一致）；`false` 退回轻量毛玻璃面板 |
 | `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
 
 ### CodeBlockContent

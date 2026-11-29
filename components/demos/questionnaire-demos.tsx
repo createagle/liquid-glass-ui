@@ -125,12 +125,12 @@ export function QuestionnaireDemo() {
   );
 }
 
-export function QuestionnaireCardDemo() {
+export function QuestionnaireCardDemo({ glass = true }: { glass?: boolean }) {
   const [done, setDone] = React.useState(false);
   const [round, setRound] = React.useState(0);
 
   return (
-    <Card className="w-full max-w-md">
+    <Card glass={glass} className="w-full max-w-md">
       <CardHeader>
         <CardTitle>使用体验调查</CardTitle>
         <CardDescription>

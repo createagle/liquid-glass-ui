@@ -14,12 +14,14 @@ import {
 const InputOTPSurfaceContext = React.createContext<{
   isGlass: boolean
   surface: "default" | "over-glass"
-}>({ isGlass: true, surface: "default" })
+  refract: boolean
+}>({ isGlass: true, surface: "default", refract: true })
 
 function InputOTP({
   className,
   containerClassName,
   glass,
+  refract = true,
   surface: surfaceProp,
   ...props
 }: React.ComponentProps<typeof OTPInput> & {
@@ -31,10 +33,20 @@ function InputOTP({
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
 }) {
-  const value = useGlassSurface(glass, surfaceProp)
+  const { isGlass, surface } = useGlassSurface(glass, surfaceProp)
+  const value = React.useMemo(
+    () => ({ isGlass, surface, refract }),
+    [isGlass, refract, surface]
+  )
 
   return (
     <InputOTPSurfaceContext.Provider value={value}>
@@ -73,8 +85,12 @@ function InputOTPSlot({
 }) {
   const inputOTPContext = React.useContext(OTPInputContext)
   const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {}
-  const { isGlass, surface } = React.useContext(InputOTPSurfaceContext)
-  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, ref)
+  const { isGlass, surface, refract } = React.useContext(InputOTPSurfaceContext)
+  const refraction = useLiquidFieldRefraction<HTMLDivElement>(
+    isGlass,
+    ref,
+    refract
+  )
 
   return (
     <>
@@ -93,7 +109,7 @@ function InputOTPSlot({
               ? liquidFieldGlassClassName
               : surface === "over-glass"
                 ? "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)]"
-                : "bg-white/92 shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#1e1e1e]/88 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
+                : "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
             "data-[active=true]:z-10 data-[active=true]:border-(--apple-blue)/85 data-[active=true]:ring-[3.5px] data-[active=true]:ring-(--apple-blue)/30",
             "aria-invalid:border-(--apple-red)/80 data-[active=true]:aria-invalid:border-(--apple-red)/80 data-[active=true]:aria-invalid:ring-(--apple-red)/22",
           ].join(" "),

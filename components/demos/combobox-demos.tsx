@@ -28,7 +28,7 @@ const FRAMEWORKS = [
   'Fumadocs',
 ] as const;
 
-export function ComboboxLiquidHeroDemo() {
+export function ComboboxLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [value, setValue] = React.useState<string | null>('Next.js');
 
   return (
@@ -38,8 +38,8 @@ export function ComboboxLiquidHeroDemo() {
         value={value}
         onValueChange={(next) => setValue(next)}
       >
-        <ComboboxInput placeholder="搜索或选择技术栈…" showClear />
-        <ComboboxContent>
+        <ComboboxInput glass={glass} placeholder="搜索或选择技术栈…" showClear />
+        <ComboboxContent glass={glass}>
           <ComboboxEmpty>未找到匹配项</ComboboxEmpty>
           <ComboboxList>
             {(item: string) => (
@@ -66,7 +66,7 @@ const DEVICES = [
   'AirPods Max',
 ] as const;
 
-export function ComboboxMultipleDemo() {
+export function ComboboxMultipleDemo({ glass = true }: { glass?: boolean }) {
   const anchor = useComboboxAnchor();
   const [values, setValues] = React.useState<string[]>([
     'MacBook Pro 16"',
@@ -81,7 +81,7 @@ export function ComboboxMultipleDemo() {
         value={values}
         onValueChange={(next) => setValues(next)}
       >
-        <ComboboxChips ref={anchor}>
+        <ComboboxChips glass={glass} ref={anchor}>
           <ComboboxValue>
             {(selected: string[]) => (
               <>
@@ -95,7 +95,7 @@ export function ComboboxMultipleDemo() {
             )}
           </ComboboxValue>
         </ComboboxChips>
-        <ComboboxContent anchor={anchor}>
+        <ComboboxContent glass={glass} anchor={anchor}>
           <ComboboxEmpty>未找到对应设备</ComboboxEmpty>
           <ComboboxList>
             {(item: string) => (
@@ -130,7 +130,7 @@ const TIMEZONE_GROUPS: TimezoneGroup[] = [
   },
 ];
 
-export function ComboboxGroupedDemo() {
+export function ComboboxGroupedDemo({ glass = true }: { glass?: boolean }) {
   const [tz, setTz] = React.useState<string | null>('新加坡 (UTC+8)');
 
   return (
@@ -140,8 +140,8 @@ export function ComboboxGroupedDemo() {
         value={tz}
         onValueChange={(next) => setTz(next)}
       >
-        <ComboboxInput placeholder="搜索城市或时区…" showClear />
-        <ComboboxContent>
+        <ComboboxInput glass={glass} placeholder="搜索城市或时区…" showClear />
+        <ComboboxContent glass={glass}>
           <ComboboxEmpty>未找到匹配的时区</ComboboxEmpty>
           <ComboboxList>
             {(group: TimezoneGroup) => (

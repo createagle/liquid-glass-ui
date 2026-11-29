@@ -4,10 +4,11 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  LiquidPanelBackdrop,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
   OverGlass,
-  useOverGlass,
+  useGlassPanel,
 } from "@/components/ui/liquid-surface"
 
 export interface CardProps extends React.ComponentProps<"div"> {
@@ -30,7 +31,7 @@ export interface CardProps extends React.ComponentProps<"div"> {
   surface?: "default" | "over-glass"
   /**
    * Enables true SVG SDF optical bezel refraction (`<LiquidSurfaceBackdrop>`) on the glass card.
-   * Pass `refract={false}` for a lightweight frost-only `<LiquidPanelBackdrop>`.
+   * Pass `refract={false}` to keep the same glass frost-only (no SVG lens).
    * @default true
    */
   refract?: boolean
@@ -45,9 +46,7 @@ function Card({
   children,
   ...props
 }: CardProps) {
-  const onGlass = useOverGlass()
-  const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
-  const isGlass = surface !== "over-glass" && (glass ?? true)
+  const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
 
   return (
     <div
@@ -62,21 +61,24 @@ function Card({
         "*:[img:first-child]:rounded-t-[inherit] *:[img:last-child]:rounded-b-[inherit]",
         isGlass
           ? "bg-transparent shadow-[0_14px_38px_-10px_rgba(0,0,0,0.16),0_2px_10px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.88)] dark:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.58),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]"
-          : surface === "over-glass"
-            ? "bg-black/[0.035] shadow-[0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.055] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.09)]"
-            : "bg-white shadow-[0_4px_20px_-6px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-[#1c1c1e] dark:shadow-[0_8px_28px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.1)]",
+          : // Over-Glass: a flat well on the enclosing glass surface
+            "bg-black/[0.035] shadow-[0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.055] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.09)]",
         className
       )}
+      {...liquidOpaqueSurfaceProps(opaque)}
       {...props}
     >
-      {isGlass ? (
-        refract ? (
-          <LiquidSurfaceBackdrop radius="auto" bezel={24} size="medium" />
-        ) : (
-          <LiquidPanelBackdrop data-slot="card-glass-backdrop" />
-        )
-      ) : null}
-      <OverGlass enabled={isGlass}>{children}</OverGlass>
+      <LiquidOpaqueSurface enabled={opaque}>
+        {isGlass ? (
+          <LiquidSurfaceBackdrop
+            refract={refract}
+            radius="auto"
+            bezel={24}
+            size="medium"
+          />
+        ) : null}
+        <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
+      </LiquidOpaqueSurface>
     </div>
   )
 }

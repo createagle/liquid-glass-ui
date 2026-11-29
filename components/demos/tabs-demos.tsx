@@ -20,11 +20,11 @@ import {
 } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
 
-export function TabsLiquidHeroDemo() {
+export function TabsLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-lg flex-col items-center gap-4">
       <Tabs defaultValue="glass" className="w-full items-center">
-        <TabsList variant="glass">
+        <TabsList glass={glass}>
           <TabsTrigger value="glass">
             <SparklesIcon />
             液态玻璃
@@ -40,7 +40,7 @@ export function TabsLiquidHeroDemo() {
         </TabsList>
 
         <TabsContent value="glass" className="w-full">
-          <Card className="p-5 text-left gap-0">
+          <Card glass={glass} className="p-5 text-left gap-0">
             <p className="text-sm font-semibold text-foreground">
               静止干净通透 · 按住左右拖动浮起棱镜水滴
             </p>
@@ -51,7 +51,7 @@ export function TabsLiquidHeroDemo() {
         </TabsContent>
 
         <TabsContent value="optics" className="w-full">
-          <Card className="p-5 text-left gap-0">
+          <Card glass={glass} className="p-5 text-left gap-0">
             <p className="text-sm font-semibold text-foreground">
               纯向内 SDF 折射贴图（零脏边、零灰底）
             </p>
@@ -62,7 +62,7 @@ export function TabsLiquidHeroDemo() {
         </TabsContent>
 
         <TabsContent value="motion" className="w-full">
-          <Card className="p-5 text-left gap-0">
+          <Card glass={glass} className="p-5 text-left gap-0">
             <p className="text-sm font-semibold text-foreground">
               速度感应液态拉伸（Squash &amp; Stretch）
             </p>
@@ -76,7 +76,7 @@ export function TabsLiquidHeroDemo() {
   );
 }
 
-export function TabsFloatingTabBarDemo() {
+export function TabsFloatingTabBarDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-3">
       {/* Realistic iOS App Feed backdrop matching native Apple Liquid Glass comparison */}
@@ -98,7 +98,7 @@ export function TabsFloatingTabBarDemo() {
 
         <div className="-mt-7 flex justify-center">
           <Tabs defaultValue="home" className="items-center">
-            <TabsList variant="tab-bar">
+            <TabsList glass={glass} variant="tab-bar">
               <TabsTrigger value="home">
                 <HomeIcon />
                 <span>首页</span>
@@ -132,11 +132,11 @@ export function TabsFloatingTabBarDemo() {
   );
 }
 
-export function TabsSegmentedDemo() {
+export function TabsSegmentedDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-4">
       <Tabs defaultValue="day" className="items-center">
-        <TabsList variant="default">
+        <TabsList glass={glass} variant="default">
           <TabsTrigger value="day">日</TabsTrigger>
           <TabsTrigger value="week">周</TabsTrigger>
           <TabsTrigger value="month">月</TabsTrigger>
@@ -147,11 +147,11 @@ export function TabsSegmentedDemo() {
   );
 }
 
-export function TabsLineDemo() {
+export function TabsLineDemo({ glass = true }: { glass?: boolean }) {
   return (
-    <Card className="w-full max-w-md gap-0 p-5">
+    <Card glass={glass} className="w-full max-w-md gap-0 p-5">
       <Tabs defaultValue="overview">
-        <TabsList variant="line" className="w-full justify-start">
+        <TabsList glass={glass} variant="line" className="w-full justify-start">
           <TabsTrigger value="overview" className="flex-none">
             概览
           </TabsTrigger>
@@ -176,7 +176,7 @@ export function TabsLineDemo() {
   );
 }
 
-export function TabsVerticalDemo() {
+export function TabsVerticalDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="w-full max-w-lg">
       <Tabs
@@ -184,7 +184,7 @@ export function TabsVerticalDemo() {
         orientation="vertical"
         className="items-stretch gap-4"
       >
-        <TabsList variant="glass" className="w-40">
+        <TabsList glass={glass} className="w-40">
           <TabsTrigger value="appearance">
             <SparklesIcon />
             外观与玻璃
@@ -200,7 +200,7 @@ export function TabsVerticalDemo() {
         </TabsList>
 
         <TabsContent value="appearance">
-          <Card className="h-full p-5 gap-0">
+          <Card glass={glass} className="h-full p-5 gap-0">
             <p className="text-sm font-semibold">外观与液态玻璃</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               支持纵向侧边玻璃选项卡（orientation=&quot;vertical&quot;），点击切换时玻璃透镜沿纵轴顺滑弹跳。
@@ -208,7 +208,7 @@ export function TabsVerticalDemo() {
           </Card>
         </TabsContent>
         <TabsContent value="layout">
-          <Card className="h-full p-5 gap-0">
+          <Card glass={glass} className="h-full p-5 gap-0">
             <p className="text-sm font-semibold">响应式断点</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               通过原生 Tailwind md: 断点与 useIsMobile()，无需手传任何平台属性即可适配桌面与移动端。
@@ -216,7 +216,7 @@ export function TabsVerticalDemo() {
           </Card>
         </TabsContent>
         <TabsContent value="prefs">
-          <Card className="h-full p-5 gap-0">
+          <Card glass={glass} className="h-full p-5 gap-0">
             <p className="text-sm font-semibold">高级设置</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               自动尊重系统 prefers-reduced-motion 无障碍偏好，并可通过 refraction / dispersion 调节棱镜色散强度。

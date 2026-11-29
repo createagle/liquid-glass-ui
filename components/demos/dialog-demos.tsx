@@ -16,7 +16,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 
-export function DialogLiquidHeroDemo() {
+export function DialogLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
+  const uid = React.useId();
   const [name, setName] = React.useState('林深');
   const [role, setRole] = React.useState('设计工程师 · Apple Liquid UI');
   const [savedTip, setSavedTip] = React.useState(false);
@@ -32,13 +33,13 @@ export function DialogLiquidHeroDemo() {
       <Dialog>
         <DialogTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               <UserIcon />
               编辑个人资料
             </Button>
           }
         />
-        <DialogContent>
+        <DialogContent glass={glass}>
           <DialogHeader>
             <DialogTitle>编辑个人资料</DialogTitle>
             <DialogDescription>
@@ -46,7 +47,7 @@ export function DialogLiquidHeroDemo() {
             </DialogDescription>
           </DialogHeader>
 
-          <form id="profile-edit-form" onSubmit={handleSave} className="grid gap-3.5 py-1">
+          <form id={`${uid}-profile-edit-form`} onSubmit={handleSave} className="grid gap-3.5 py-1">
             <label className="grid gap-1.5">
               <span className="text-xs font-medium text-foreground/80">显示名称</span>
               <Input
@@ -71,7 +72,7 @@ export function DialogLiquidHeroDemo() {
             </DialogClose>
             <DialogClose
               render={
-                <Button type="submit" form="profile-edit-form" variant="default" />
+                <Button type="submit" form={`${uid}-profile-edit-form`} variant="default" />
               }
             >
               存储更改
@@ -87,7 +88,7 @@ export function DialogLiquidHeroDemo() {
   );
 }
 
-export function DialogShareSheetDemo() {
+export function DialogShareSheetDemo({ glass = true }: { glass?: boolean }) {
   const [allowEdit, setAllowEdit] = React.useState(true);
   const [copied, setCopied] = React.useState(false);
 
@@ -100,13 +101,13 @@ export function DialogShareSheetDemo() {
     <Dialog>
       <DialogTrigger
         render={
-          <Button glass variant="default">
+          <Button glass={glass} variant="default">
             <ShareIcon />
             共享设计稿
           </Button>
         }
       />
-      <DialogContent>
+      <DialogContent glass={glass}>
         <DialogHeader>
           <DialogTitle>共享“Liquid Glass 27 规范”</DialogTitle>
           <DialogDescription>
@@ -134,7 +135,7 @@ export function DialogShareSheetDemo() {
                 关闭后将切换为仅评论与只读模式
               </span>
             </div>
-            <Switch checked={allowEdit} onCheckedChange={setAllowEdit} />
+            <Switch glass={glass} checked={allowEdit} onCheckedChange={setAllowEdit} />
           </div>
         </div>
 
@@ -144,18 +145,18 @@ export function DialogShareSheetDemo() {
   );
 }
 
-export function DialogScrollableDemo() {
+export function DialogScrollableDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Dialog>
       <DialogTrigger
         render={
-          <Button glass variant="outline">
+          <Button glass={glass} variant="outline">
             <FileTextIcon />
             查看更新日志
           </Button>
         }
       />
-      <DialogContent className="md:max-w-lg">
+      <DialogContent glass={glass} className="md:max-w-lg">
         <DialogHeader>
           <DialogTitle>macOS 27 &amp; iOS 27 更新说明</DialogTitle>
           <DialogDescription>

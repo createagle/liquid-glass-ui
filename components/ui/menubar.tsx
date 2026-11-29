@@ -5,9 +5,11 @@ import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
 import { cn } from "cn"
 
 import {
-  liquidControlSurfaceClassName,
-  liquidControlSurfaceHoverClassName,
+  LiquidMaterial,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import {
   DropdownMenu,
@@ -28,49 +30,48 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-const MenubarContext = React.createContext<{ glass: boolean }>({ glass: true })
-
 export interface MenubarProps extends MenubarPrimitive.Props {
   /**
    * Renders the Apple 27 floating Liquid Glass bar surface with subtle bezel refraction.
-   * Pass `glass={false}` for a crisp solid or transparent container (allowing individual `MenubarTrigger` items to enable `glass`).
+   * `glass={false}` renders the same bar opaque (Tinted-end colors at 100% opacity).
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function Menubar({
   className,
-  glass = true,
+  glass: glassProp,
+  refract = true,
   children,
   ...props
 }: MenubarProps) {
-  const ctx = React.useMemo(() => ({ glass }), [glass])
-
+  const glass = useInheritedGlass(glassProp)
   return (
-    <MenubarContext.Provider value={ctx}>
       <MenubarPrimitive
         data-slot="menubar"
         data-glass={glass ? "true" : "false"}
+        {...liquidOpaqueSurfaceProps(!glass)}
         className={cn(
           "relative isolate inline-flex h-auto min-h-10 max-w-full flex-wrap items-center gap-0.5 overflow-hidden rounded-full p-1 md:min-h-8.5",
-          glass
-            ? [
-                "bg-transparent text-neutral-900 dark:text-white",
-                "shadow-[0_12px_32px_-8px_rgba(0,0,0,0.16),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
-                "dark:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.6),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
-              ]
-            : "border border-border/70 bg-background/95 text-foreground shadow-xs",
+          "bg-transparent text-neutral-900 dark:text-white",
+          "shadow-[0_12px_32px_-8px_rgba(0,0,0,0.16),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
+          "dark:shadow-[0_16px_38px_-10px_rgba(0,0,0,0.6),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
           className
         )}
         {...props}
       >
-        {glass ? (
-          <LiquidSurfaceBackdrop size="small" className="shadow-none" />
-        ) : null}
-        {children}
+        <LiquidOpaqueSurface enabled={!glass}>
+          <LiquidSurfaceBackdrop refract={refract} size="small" className="shadow-none" />
+        </LiquidOpaqueSurface>
+        <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
       </MenubarPrimitive>
-    </MenubarContext.Provider>
   )
 }
 
@@ -91,38 +92,18 @@ function MenubarPortal({
   return <DropdownMenuPortal data-slot="menubar-portal" {...props} />
 }
 
-export interface MenubarTriggerProps
-  extends React.ComponentProps<typeof DropdownMenuTrigger> {
-  /**
-   * Renders this trigger as an individual floating Liquid Glass pill when the parent `<Menubar glass={false}>` is not already glass.
-   * Ignored when parent `<Menubar>` has `glass={true}` to avoid nested backdrop-filter roots.
-   * @default false
-   */
-  glass?: boolean
-}
+export type MenubarTriggerProps = React.ComponentProps<
+  typeof DropdownMenuTrigger
+>
 
-function MenubarTrigger({
-  className,
-  glass = false,
-  ...props
-}: MenubarTriggerProps) {
-  const { glass: barGlass } = React.useContext(MenubarContext)
-  const useGlass = Boolean(glass && !barGlass)
-
+function MenubarTrigger({ className, ...props }: MenubarTriggerProps) {
   return (
     <DropdownMenuTrigger
       data-slot="menubar-trigger"
-      data-glass={useGlass ? "true" : undefined}
       className={cn(
         "relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-[14px] font-medium whitespace-nowrap text-foreground/90 outline-none select-none md:h-6.5 md:px-2.5 md:text-[13px]",
         "transition-[background-color,color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
-        useGlass
-          ? [
-              liquidControlSurfaceClassName,
-              liquidControlSurfaceHoverClassName,
-              "text-neutral-900 dark:text-white",
-            ]
-          : "hover:bg-black/[0.06] dark:hover:bg-white/[0.11]",
+        "hover:bg-black/[0.06] dark:hover:bg-white/[0.11]",
         "focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45",
         // Open state stays solid accent under hover (`!important`)
         "data-popup-open:bg-(--apple-blue)! data-popup-open:text-white! aria-expanded:bg-(--apple-blue)! aria-expanded:text-white!",

@@ -4,12 +4,15 @@ import * as React from 'react';
 import {
   ArchiveIcon,
   BellIcon,
+  ChevronLeftIcon,
   ChevronRightIcon,
   CircleAlertIcon,
   CloudIcon,
   CopyIcon,
+  EllipsisIcon,
   InboxIcon,
   InfoIcon,
+  PencilIcon,
   PlusIcon,
   ShareIcon,
   TrashIcon,
@@ -127,10 +130,10 @@ export function AvatarDemo() {
   );
 }
 
-export function AlertDemo() {
+export function AlertDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <Alert>
+      <Alert glass={glass}>
         <InfoIcon />
         <AlertTitle>软件更新可用</AlertTitle>
         <AlertDescription>
@@ -142,18 +145,11 @@ export function AlertDemo() {
           </Button>
         </AlertAction>
       </Alert>
-      <Alert variant="destructive">
+      <Alert glass={glass} variant="destructive">
         <CircleAlertIcon />
         <AlertTitle>iCloud 储存空间已满</AlertTitle>
         <AlertDescription>
           照片与文稿将不再同步，请升级 iCloud+ 或释放空间。
-        </AlertDescription>
-      </Alert>
-      <Alert glass={false}>
-        <InfoIcon />
-        <AlertTitle>实体样式（glass={'{false}'}）</AlertTitle>
-        <AlertDescription>
-          传入 glass={'{false}'} 后改用不随通透度变化的实体表面。
         </AlertDescription>
       </Alert>
     </div>
@@ -242,12 +238,12 @@ const FILES = [
   { name: '说明.pages', kind: 'Pages 文稿', size: '640 KB', date: '11月20日' },
 ];
 
-export function TableDemo() {
+export function TableDemo({ glass = true }: { glass?: boolean }) {
   const [selected, setSelected] = React.useState(0);
 
   return (
     <div className="w-full max-w-xl">
-      <Table>
+      <Table glass={glass}>
         <TableCaption>iCloud 云盘中的最近项目</TableCaption>
         <TableHeader>
           <TableRow>
@@ -324,10 +320,10 @@ export function SeparatorDemo() {
   );
 }
 
-export function ItemDemo() {
+export function ItemDemo({ glass = true }: { glass?: boolean }) {
   return (
     <ItemGroup className="max-w-md">
-      <Item variant="muted">
+      <Item glass={glass} variant="muted">
         <ItemMedia variant="icon">
           <CloudIcon />
         </ItemMedia>
@@ -336,10 +332,10 @@ export function ItemDemo() {
           <ItemDescription>已使用 124 GB，共 200 GB</ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Switch defaultChecked aria-label="iCloud 云盘" />
+          <Switch glass={glass} defaultChecked aria-label="iCloud 云盘" />
         </ItemActions>
       </Item>
-      <Item variant="outline" render={<a href="#" />}>
+      <Item glass={glass} variant="outline" render={<a href="#" />}>
         <ItemMedia variant="icon">
           <BellIcon />
         </ItemMedia>
@@ -355,9 +351,9 @@ export function ItemDemo() {
   );
 }
 
-export function EmptyDemo() {
+export function EmptyDemo({ glass = true }: { glass?: boolean }) {
   return (
-    <Empty className="max-w-md">
+    <Empty glass={glass} className="max-w-md">
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <InboxIcon />
@@ -375,12 +371,12 @@ export function EmptyDemo() {
   );
 }
 
-export function InputOTPDemo() {
+export function InputOTPDemo({ glass = true }: { glass?: boolean }) {
   const [value, setValue] = React.useState('');
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <InputOTP maxLength={6} value={value} onChange={setValue}>
+      <InputOTP glass={glass} maxLength={6} value={value} onChange={setValue}>
         <InputOTPGroup>
           <InputOTPSlot index={0} />
           <InputOTPSlot index={1} />
@@ -402,29 +398,52 @@ export function InputOTPDemo() {
   );
 }
 
-export function ButtonGroupDemo() {
+export function ButtonGroupDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-4">
-      <ButtonGroup>
-        <Button variant="secondary">
+      <ButtonGroup glass={glass}>
+        <Button glass={glass} variant="secondary">
           <ArchiveIcon />
           归档
         </Button>
-        <Button variant="secondary">
+        <Button glass={glass} variant="secondary">
           <ShareIcon />
           共享
         </Button>
-        <Button variant="destructive">
+        <Button glass={glass} variant="destructive">
           <TrashIcon />
           删除
         </Button>
       </ButtonGroup>
-      <ButtonGroup>
+      <ButtonGroup glass={glass}>
         <ButtonGroupText>apple.com/</ButtonGroupText>
-        <Button variant="secondary" size="icon" aria-label="复制">
+        <Button glass={glass} variant="secondary" size="icon" aria-label="复制">
           <CopyIcon />
         </Button>
       </ButtonGroup>
+    </div>
+  );
+}
+
+export function ButtonGroupGlassDemo({ glass = true }: { glass?: boolean }) {
+  return (
+    <div className="flex w-full max-w-md items-center gap-2.5 md:gap-2">
+      <Button glass={glass} size="icon" variant="ghost" aria-label="返回">
+        <ChevronLeftIcon />
+      </Button>
+      <div className="flex-1" />
+      <ButtonGroup glass={glass} aria-label="文稿操作">
+        <Button glass={glass} size="icon" variant="ghost" aria-label="共享">
+          <ShareIcon />
+        </Button>
+        <Button glass={glass} size="icon" variant="ghost" aria-label="编辑">
+          <PencilIcon />
+        </Button>
+        <Button glass={glass} size="icon" variant="ghost" aria-label="更多">
+          <EllipsisIcon />
+        </Button>
+      </ButtonGroup>
+      <Button glass={glass}>完成</Button>
     </div>
   );
 }
@@ -458,7 +477,7 @@ const SLIDE_COLORS = [
   'from-[#bf5af2] to-[#ff2d55]',
 ];
 
-export function CarouselDemo() {
+export function CarouselDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Carousel className="w-full max-w-[16rem] sm:max-w-xs">
       <CarouselContent>
@@ -472,8 +491,8 @@ export function CarouselDemo() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
+      <CarouselPrevious glass={glass} />
+      <CarouselNext glass={glass} />
     </Carousel>
   );
 }

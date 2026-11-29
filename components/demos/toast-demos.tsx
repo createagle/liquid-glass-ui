@@ -14,14 +14,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Toaster, createToastManager } from '@/components/ui/toast';
 
-export function ToastLiquidHeroDemo() {
+export function ToastLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const manager = React.useMemo(() => createToastManager(), []);
 
   return (
-    <Toaster toastManager={manager} position="top-right">
+    <Toaster glass={glass} toastManager={manager} position="top-right">
       <div className="flex flex-wrap items-center justify-center gap-2.5">
         <Button
-          glass
+          glass={glass}
           variant="default"
           onClick={() =>
             manager.add({
@@ -35,7 +35,7 @@ export function ToastLiquidHeroDemo() {
           发送液态通知
         </Button>
         <Button
-          glass
+          glass={glass}
           variant="secondary"
           onClick={() =>
             manager.add({
@@ -52,14 +52,14 @@ export function ToastLiquidHeroDemo() {
   );
 }
 
-export function ToastTypesDemo() {
+export function ToastTypesDemo({ glass = true }: { glass?: boolean }) {
   const manager = React.useMemo(() => createToastManager(), []);
 
   return (
-    <Toaster toastManager={manager} position="top-right">
+    <Toaster glass={glass} toastManager={manager} position="top-right">
       <div className="flex flex-wrap items-center justify-center gap-2">
         <Button
-          glass
+          glass={glass}
           variant="secondary"
           size="sm"
           onClick={() =>
@@ -74,7 +74,7 @@ export function ToastTypesDemo() {
           成功
         </Button>
         <Button
-          glass
+          glass={glass}
           variant="secondary"
           size="sm"
           onClick={() =>
@@ -89,7 +89,7 @@ export function ToastTypesDemo() {
           信息
         </Button>
         <Button
-          glass
+          glass={glass}
           variant="secondary"
           size="sm"
           onClick={() =>
@@ -104,7 +104,7 @@ export function ToastTypesDemo() {
           警告
         </Button>
         <Button
-          glass
+          glass={glass}
           variant="secondary"
           size="sm"
           onClick={() =>
@@ -119,7 +119,7 @@ export function ToastTypesDemo() {
           错误
         </Button>
         <Button
-          glass
+          glass={glass}
           variant="secondary"
           size="sm"
           onClick={() =>
@@ -138,15 +138,15 @@ export function ToastTypesDemo() {
   );
 }
 
-export function ToastActionDemo() {
+export function ToastActionDemo({ glass = true }: { glass?: boolean }) {
   const manager = React.useMemo(() => createToastManager(), []);
   const [restored, setRestored] = React.useState(false);
 
   return (
-    <Toaster toastManager={manager} position="top-right">
+    <Toaster glass={glass} toastManager={manager} position="top-right">
       <div className="flex flex-col items-center gap-3">
         <Button
-          glass
+          glass={glass}
           variant="secondary"
           onClick={() => {
             setRestored(false);

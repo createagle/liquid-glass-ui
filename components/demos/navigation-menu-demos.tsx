@@ -20,7 +20,7 @@ import {
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
 
-export function NavigationMenuLiquidHeroDemo() {
+export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [selectedDoc, setSelectedDoc] = React.useState(
     '悬停或点击导航项体验动态视口玻璃浮层'
   );
@@ -50,7 +50,7 @@ export function NavigationMenuLiquidHeroDemo() {
 
   return (
     <div className="flex min-h-[340px] flex-col items-center justify-between gap-4 pt-2">
-      <NavigationMenu align="center">
+      <NavigationMenu glass={glass} align="center">
         <NavigationMenuList>
           <NavigationMenuItem>
             <NavigationMenuTrigger>设计规范</NavigationMenuTrigger>
@@ -173,16 +173,13 @@ export function NavigationMenuLiquidHeroDemo() {
   );
 }
 
-export function NavigationMenuCompactDemo() {
+export function NavigationMenuCompactDemo({ glass = true }: { glass?: boolean }) {
   const [activeKey, setActiveKey] = React.useState('overview');
 
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-col items-center gap-1.5">
-        <span className="text-[11px] font-medium text-muted-foreground">
-          液态玻璃导航（含当前激活态）
-        </span>
-        <NavigationMenu>
+        <NavigationMenu glass={glass}>
           <NavigationMenuList>
             {[
               { key: 'overview', label: '概览' },
@@ -202,40 +199,6 @@ export function NavigationMenuCompactDemo() {
                 </NavigationMenuLink>
               </NavigationMenuItem>
             ))}
-          </NavigationMenuList>
-        </NavigationMenu>
-      </div>
-
-      <div className="flex flex-col items-center gap-1.5">
-        <span className="text-[11px] font-medium text-muted-foreground">
-          实体导航栏（glass=false）
-        </span>
-        <NavigationMenu glass={false}>
-          <NavigationMenuList>
-            <NavigationMenuItem>
-              <NavigationMenuLink href="#home" active onClick={(e) => e.preventDefault()}>
-                首页
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-            <NavigationMenuItem>
-              <NavigationMenuTrigger>资源</NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <div className="grid w-full gap-1.5 md:w-60 md:gap-1">
-                  <NavigationMenuLink href="#kit" onClick={(e) => e.preventDefault()}>
-                    <div className="text-[13px] font-semibold">Sketch UI Kit</div>
-                    <p className="text-[12px] text-muted-foreground">
-                      官方 macOS 27 与 iOS 27 设计源文件。
-                    </p>
-                  </NavigationMenuLink>
-                  <NavigationMenuLink href="#cli" onClick={(e) => e.preventDefault()}>
-                    <div className="text-[13px] font-semibold">shadcn CLI</div>
-                    <p className="text-[12px] text-muted-foreground">
-                      一行命令同步安装全部依赖组件。
-                    </p>
-                  </NavigationMenuLink>
-                </div>
-              </NavigationMenuContent>
-            </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
       </div>

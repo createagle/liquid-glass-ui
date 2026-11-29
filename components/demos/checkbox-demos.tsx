@@ -10,7 +10,7 @@ const SYNC_ITEMS = [
   { id: 'keychain', label: '密码与钥匙串', desc: '端到端加密自动填充登录凭证' },
 ] as const;
 
-export function CheckboxLiquidHeroDemo() {
+export function CheckboxLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [selected, setSelected] = React.useState<string[]>(['photos', 'notes']);
 
   const allChecked = selected.length === SYNC_ITEMS.length;
@@ -27,9 +27,9 @@ export function CheckboxLiquidHeroDemo() {
   }
 
   return (
-    <Card className="w-full max-w-sm p-4 gap-0">
+    <Card glass={glass} className="w-full max-w-sm p-4 gap-0">
       <label className="flex cursor-pointer items-center gap-3 pb-3">
-        <Checkbox
+        <Checkbox glass={glass}
           checked={allChecked}
           indeterminate={isIndeterminate}
           onCheckedChange={(checked) => toggleAll(Boolean(checked))}
@@ -47,7 +47,7 @@ export function CheckboxLiquidHeroDemo() {
               key={item.id}
               className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"
             >
-              <Checkbox
+              <Checkbox glass={glass}
                 checked={isChecked}
                 onCheckedChange={(checked) =>
                   toggleItem(item.id, Boolean(checked))
@@ -69,82 +69,34 @@ export function CheckboxLiquidHeroDemo() {
   );
 }
 
-export function CheckboxSizesDemo() {
+export function CheckboxSizesDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-6">
       <label className="flex cursor-pointer items-center gap-2.5">
-        <Checkbox size="sm" defaultChecked />
+        <Checkbox glass={glass} size="sm" defaultChecked />
         <span className="text-xs font-medium text-foreground">Small</span>
       </label>
 
       <label className="flex cursor-pointer items-center gap-2.5">
-        <Checkbox size="default" defaultChecked />
+        <Checkbox glass={glass} size="default" defaultChecked />
         <span className="text-sm font-medium text-foreground">Default</span>
       </label>
 
       <label className="flex cursor-pointer items-center gap-2.5">
-        <Checkbox size="lg" defaultChecked />
+        <Checkbox glass={glass} size="lg" defaultChecked />
         <span className="text-sm font-medium text-foreground">Large</span>
       </label>
 
       <label className="flex cursor-not-allowed items-center gap-2.5 opacity-60">
-        <Checkbox disabled defaultChecked />
+        <Checkbox glass={glass} disabled defaultChecked />
         <span className="text-sm font-medium text-foreground">禁用已选</span>
       </label>
 
       <label className="flex cursor-not-allowed items-center gap-2.5 opacity-60">
-        <Checkbox disabled />
+        <Checkbox glass={glass} disabled />
         <span className="text-sm font-medium text-foreground">禁用未选</span>
       </label>
     </div>
   );
 }
 
-export function CheckboxGlassDemo() {
-  const [items, setItems] = React.useState({
-    handoff: true,
-    clipboard: false,
-    airdrop: true,
-  });
-
-  return (
-    <div className="flex flex-col gap-3">
-      <label className="flex cursor-pointer items-center gap-3">
-        <Checkbox
-          glass
-          checked={items.handoff}
-          onCheckedChange={(checked) =>
-            setItems((prev) => ({ ...prev, handoff: Boolean(checked) }))
-          }
-        />
-        <span className="text-sm font-medium text-foreground">
-          允许在这台 Mac 与 iCloud 设备之间使用接力
-        </span>
-      </label>
-      <label className="flex cursor-pointer items-center gap-3">
-        <Checkbox
-          glass
-          checked={items.clipboard}
-          onCheckedChange={(checked) =>
-            setItems((prev) => ({ ...prev, clipboard: Boolean(checked) }))
-          }
-        />
-        <span className="text-sm font-medium text-foreground">
-          启用通用剪贴板跨设备粘贴
-        </span>
-      </label>
-      <label className="flex cursor-pointer items-center gap-3">
-        <Checkbox
-          glass
-          checked={items.airdrop}
-          onCheckedChange={(checked) =>
-            setItems((prev) => ({ ...prev, airdrop: Boolean(checked) }))
-          }
-        />
-        <span className="text-sm font-medium text-foreground">
-          通过隔空投送自动接收来自联系人的文件
-        </span>
-      </label>
-    </div>
-  );
-}

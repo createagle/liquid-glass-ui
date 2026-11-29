@@ -47,9 +47,9 @@ const visitsConfig = {
   mobile: { label: '移动端', color: 'var(--chart-2)' },
 } satisfies ChartConfig;
 
-export function ChartBarDemo() {
+export function ChartBarDemo({ glass = true }: { glass?: boolean }) {
   return (
-    <Card className="w-full max-w-lg">
+    <Card glass={glass} className="w-full max-w-lg">
       <CardHeader>
         <CardTitle>文档站访问量</CardTitle>
         <CardDescription>2026 年 6 月 – 11 月</CardDescription>
@@ -59,7 +59,7 @@ export function ChartBarDemo() {
           <BarChart accessibilityLayer data={visitsData}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent glass={glass} />} />
             <ChartLegend content={<ChartLegendContent />} />
             <Bar dataKey="desktop" fill="var(--color-desktop)" radius={6} />
             <Bar dataKey="mobile" fill="var(--color-mobile)" radius={6} />
@@ -88,9 +88,9 @@ const activityConfig = {
   steps: { label: '步数', color: 'var(--chart-3)' },
 } satisfies ChartConfig;
 
-export function ChartAreaDemo() {
+export function ChartAreaDemo({ glass = true }: { glass?: boolean }) {
   return (
-    <Card className="w-full max-w-lg">
+    <Card glass={glass} className="w-full max-w-lg">
       <CardHeader>
         <CardTitle>本周步数</CardTitle>
         <CardDescription>日均 8,986 步</CardDescription>
@@ -107,7 +107,7 @@ export function ChartAreaDemo() {
             <CartesianGrid vertical={false} />
             <XAxis dataKey="day" tickLine={false} axisLine={false} tickMargin={8} interval={0} />
             <YAxis hide domain={[0, 'dataMax + 2000']} />
-            <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
+            <ChartTooltip content={<ChartTooltipContent glass={glass} indicator="line" />} />
             <Area
               dataKey="steps"
               type="monotone"
@@ -141,14 +141,14 @@ const usageConfig = {
   reading: { label: '阅读', color: 'var(--chart-5)' },
 } satisfies ChartConfig;
 
-export function ChartDonutDemo() {
+export function ChartDonutDemo({ glass = true }: { glass?: boolean }) {
   const total = React.useMemo(
     () => usageData.reduce((sum, item) => sum + item.minutes, 0),
     []
   );
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card glass={glass} className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>今日屏幕使用时间</CardTitle>
         <CardDescription>按类别统计</CardDescription>
@@ -156,7 +156,7 @@ export function ChartDonutDemo() {
       <CardContent>
         <ChartContainer config={usageConfig} className="mx-auto aspect-square h-56">
           <PieChart>
-            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent glass={glass} hideLabel />} />
             <Pie
               data={usageData}
               dataKey="minutes"

@@ -5,7 +5,13 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 import { XIcon } from "lucide-react"
 
-import { LiquidSurfaceBackdrop, OverGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  OverGlass,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -54,6 +60,12 @@ export interface SheetContentProps extends SheetPrimitive.Popup.Props {
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function SheetContent({
@@ -61,9 +73,11 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
-  glass = true,
+  glass: glassProp,
+  refract = true,
   ...props
 }: SheetContentProps) {
+  const glass = useInheritedGlass(glassProp)
   const isBottom = side === "bottom"
   const backdropRadius = isBottom ? 32 : 26
 
@@ -74,18 +88,17 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         data-glass={glass ? "true" : "false"}
+        {...liquidOpaqueSurfaceProps(!glass)}
         className={cn(
           "fixed isolate z-50 flex flex-col gap-4 text-[14px] outline-none md:text-[13.5px]",
           "transition-[transform,opacity] duration-280 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           "data-starting-style:opacity-0 data-ending-style:opacity-0",
           // Surface: Apple 27 Liquid Glass vs Solid
-          glass
-            ? [
+          [
                 "bg-transparent text-neutral-900 dark:text-white",
                 "shadow-[0_24px_60px_-12px_rgba(0,0,0,0.24),0_4px_16px_-4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
                 "dark:shadow-[0_28px_68px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
-              ]
-            : "border border-border/60 bg-popover text-popover-foreground shadow-xl",
+              ],
           // Right side: mobile edge-docked r-l-28px <-> desktop macOS 27 floating glass panel r-26px
           "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-[86vw] data-[side=right]:max-w-sm data-[side=right]:rounded-l-[28px]",
           "md:data-[side=right]:inset-y-3 md:data-[side=right]:right-3 md:data-[side=right]:h-[calc(100dvh-1.5rem)] md:data-[side=right]:w-96 md:data-[side=right]:max-w-[calc(100vw-1.5rem)] md:data-[side=right]:rounded-[26px]",
@@ -106,15 +119,11 @@ function SheetContent({
         )}
         {...props}
       >
-        {glass && (
-          <LiquidSurfaceBackdrop
-            radius={backdropRadius}
-            bezel={22}
-            openBottom={isBottom}
-          />
-        )}
+        <LiquidOpaqueSurface enabled={!glass}>
+          <LiquidSurfaceBackdrop refract={refract} radius={backdropRadius} bezel={22} openBottom={isBottom} />
+        </LiquidOpaqueSurface>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-          <OverGlass enabled={glass}>{children}</OverGlass>
+          <OverGlass opaque={!glass}>{children}</OverGlass>
         </div>
         {showCloseButton && (
           <SheetPrimitive.Close

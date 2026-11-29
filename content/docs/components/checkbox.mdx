@@ -38,12 +38,6 @@ npx shadcn@latest add @apple-liquid/checkbox
 
 <ComponentPreview name="checkbox-sizes" />
 
-## 液态玻璃材质（Glass）
-
-为未选中态叠加正交 `glass` 属性，即可实时响应左侧边栏的「玻璃通透度」滑块；选中态保持恒定高对比度蓝底以确保壁纸背景上的可读性：
-
-<ComponentPreview name="checkbox-glass" />
-
 ## 使用方式
 
 ```tsx
@@ -64,6 +58,6 @@ export function Example() {
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 尺寸阶梯（全端圆角方框：移动 `18/22/26px` ↔ 桌面 `14/16/20px`） |
-| `glass` | `boolean` | `false` | 为未选中态叠加响应全局 `--liquid-glass-tint` 的液态玻璃表面 |
+| `glass` | `boolean` | `true` | 未选中态为响应全局通透度的液态玻璃表面；`false` 为 100% 不透明的 Bordered 填充 |
 | `indeterminate` | `boolean` | `false` | 显示 macOS 27 风格居中短横线半选态 |
 | `disableMotion` | `boolean` | `false` | 禁用勾选指示器的弹簧缩放动效 |

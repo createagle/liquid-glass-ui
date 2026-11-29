@@ -81,7 +81,8 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | 气泡语义样式；`default` 为发送消息、`secondary` 为收到消息 |
 | `align` | `'start' \| 'end'` | `'start'` | 气泡对齐方向，放在 `Message align="end"` 内时自动靠右 |
-| `glass` | `boolean` | `false` | 让中性气泡（`secondary` / `muted` / `outline`）渲染为液态玻璃 |
+| `glass` | `boolean` | `true` | 中性气泡（`secondary` / `muted` / `outline`）渲染为液态玻璃；`false` 为 Apple 信息的实色气泡（100% 不透明）。`default` / `tinted` / `destructive` 保持各自的颜色填充 |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面；位于玻璃表面内时自动为 `'over-glass'` |
 
 ### BubbleReactions

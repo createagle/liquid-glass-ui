@@ -49,5 +49,6 @@ npx shadcn@latest add @apple-liquid/toast
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `position` | `'top-right' \| 'top-center' \| 'bottom-right'` | `'top-right'` | 通知视口锚定位置（`top-right` 在移动端自动居中） |
-| `glass` | `boolean` | `true` | 是否启用 Apple 27 液态玻璃折射材质 |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `toastManager` | `ToastManager` | 内置全局 `toast` | 可选自定义局部通知管理器（通过 `createToastManager()` 创建） |

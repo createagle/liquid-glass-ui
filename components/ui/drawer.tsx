@@ -4,7 +4,13 @@ import * as React from "react"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { cn } from "cn"
 
-import { LiquidSurfaceBackdrop, OverGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  OverGlass,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
@@ -108,23 +114,32 @@ function DrawerSwipeHandle({
 export interface DrawerContentProps extends DrawerPrimitive.Popup.Props {
   /**
    * Custom backdrop node (used internally by composite components like Dialog / Select).
-   * When omitted and `glass` is true, renders a default `<LiquidSurfaceBackdrop />`.
+   * When omitted, renders a default `<LiquidSurfaceBackdrop />` (opaque when `glass={false}`).
    */
   backdrop?: React.ReactNode
   /**
-   * Enable Apple 27 Liquid Glass optical refraction backdrop.
+   * Apple 27 Liquid Glass surface. `false` renders the same surface opaque
+   * (Tinted-end colors at 100% opacity, no refraction).
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function DrawerContent({
   className,
   children,
   backdrop,
-  glass = true,
+  glass: glassProp,
+  refract = true,
   ...props
 }: DrawerContentProps) {
+  const glass = useInheritedGlass(glassProp)
   const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
@@ -132,13 +147,13 @@ function DrawerContent({
   const resolvedBackdrop =
     backdrop !== undefined ? (
       backdrop
-    ) : glass ? (
-      <LiquidSurfaceBackdrop
+    ) : (
+      <LiquidSurfaceBackdrop refract={refract}
         radius={swipeAxis === "y" ? 32 : 28}
         bezel={24}
         openBottom={swipeDirection === "down"}
       />
-    ) : null
+    )
 
   return (
     <DrawerPortal data-slot="drawer-portal">
@@ -158,9 +173,8 @@ function DrawerContent({
           className={cn(
             // Base
             "group/drawer-popup pointer-events-auto fixed isolate z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col text-sm transition-[transform,height,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords]",
-            // Apple 27 Liquid Glass vs Solid surface
-            glass
-              ? [
+            // Apple 27 Liquid Glass surface (`glass={false}`: the same surface, opaque)
+            [
                   "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
                   "border-0 bg-transparent text-neutral-900 dark:text-white",
                   "data-[swipe-direction=down]:rounded-t-[32px] data-[swipe-direction=down]:rounded-b-none",
@@ -170,15 +184,7 @@ function DrawerContent({
                   "shadow-[0_-16px_48px_-12px_rgba(0,0,0,0.22),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
                   "dark:shadow-[0_-20px_56px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
                   "after:hidden",
-                ]
-              : [
-                  "bg-popover text-popover-foreground",
-                  "data-[swipe-direction=down]:rounded-t-2xl data-[swipe-direction=down]:border-t",
-                  "data-[swipe-direction=left]:rounded-r-2xl data-[swipe-direction=left]:border-r",
-                  "data-[swipe-direction=right]:rounded-l-2xl data-[swipe-direction=right]:border-l",
-                  "data-[swipe-direction=up]:rounded-b-2xl data-[swipe-direction=up]:border-b",
-                  "after:pointer-events-none after:absolute after:bg-(--drawer-bleed-background,var(--color-popover)) data-[swipe-axis=x]:after:inset-y-0 data-[swipe-axis=x]:after:w-(--bleed) data-[swipe-axis=y]:after:inset-x-0 data-[swipe-axis=y]:after:h-(--bleed) data-[swipe-direction=down]:after:top-full data-[swipe-direction=left]:after:right-full data-[swipe-direction=right]:after:left-full data-[swipe-direction=up]:after:bottom-full",
-                ],
+            ],
             // Nested
             "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
             // Sizing
@@ -201,8 +207,10 @@ function DrawerContent({
             "data-[swipe-direction=right]:right-0 data-[swipe-direction=right]:origin-right data-[swipe-direction=right]:[--closed-transform:translate3d(calc(100%+var(--drawer-inset,0px)+2px),0,0)] data-[swipe-direction=right]:[--translate-x:calc(var(--drawer-swipe-movement-x)-var(--stack-peek-offset)-(var(--stack-shrink)*100%))]",
             className
           )}
+          {...liquidOpaqueSurfaceProps(!glass)}
           {...props}
         >
+          <LiquidOpaqueSurface enabled={!glass}>
           {resolvedBackdrop}
           {showSwipeHandle && <DrawerSwipeHandle />}
           <DrawerPrimitive.Content
@@ -211,8 +219,9 @@ function DrawerContent({
               "flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none"
             )}
           >
-            <OverGlass enabled={Boolean(resolvedBackdrop)}>{children}</OverGlass>
+            <OverGlass enabled={Boolean(resolvedBackdrop)} opaque={!glass}>{children}</OverGlass>
           </DrawerPrimitive.Content>
+          </LiquidOpaqueSurface>
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
     </DrawerPortal>

@@ -4,7 +4,12 @@ import * as React from "react"
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "cn"
 
-import { LiquidSurfaceBackdrop } from "@/components/ui/liquid-surface"
+import {
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 
 function TooltipProvider({
   delay = 250,
@@ -39,6 +44,12 @@ export interface TooltipContentProps
    */
   glass?: boolean
   /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
+  /**
    * Render a subtle directional pointer arrow (disabled by default to match macOS 27 floating pills).
    * @default false
    */
@@ -51,11 +62,13 @@ function TooltipContent({
   sideOffset = 7,
   align = "center",
   alignOffset = 0,
-  glass = true,
+  glass: glassProp,
+  refract = true,
   showArrow = false,
   children,
   ...props
 }: TooltipContentProps) {
+  const glass = useInheritedGlass(glassProp)
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Positioner
@@ -68,17 +81,16 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           data-glass={glass ? "true" : "false"}
+          {...liquidOpaqueSurfaceProps(!glass)}
           className={cn(
             "relative isolate z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-[11px] px-2.5 py-1.5 text-[12px] leading-snug font-medium outline-none",
             "has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-10 **:data-[slot=kbd]:rounded-[5px]",
-            glass
-              ? [
+            [
                   "bg-transparent text-neutral-900 dark:text-white",
                   "**:data-[slot=kbd]:bg-black/[0.08] **:data-[slot=kbd]:text-foreground/80 dark:**:data-[slot=kbd]:bg-white/[0.14] dark:**:data-[slot=kbd]:text-white/85",
                   "shadow-[0_10px_28px_-6px_rgba(0,0,0,0.2),0_2px_8px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-0.5px_0_rgba(255,255,255,0.3)]",
                   "dark:shadow-[0_12px_32px_-6px_rgba(0,0,0,0.62),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
-                ]
-              : "bg-foreground text-background shadow-md",
+                ],
             "transition-[transform,opacity] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             "data-starting-style:scale-[0.94] data-starting-style:opacity-0",
             "data-ending-style:scale-[0.96] data-ending-style:opacity-0",
@@ -86,22 +98,15 @@ function TooltipContent({
           )}
           {...props}
         >
-          {glass && (
-            <LiquidSurfaceBackdrop
-              radius={11}
-              bezel={10}
-              refraction={0.75}
-              size="menu"
-            />
-          )}
+          <LiquidOpaqueSurface enabled={!glass}>
+            <LiquidSurfaceBackdrop refract={refract} radius={11} bezel={10} refraction={0.75} size="menu" />
+          </LiquidOpaqueSurface>
           {children}
           {showArrow && (
             <TooltipPrimitive.Arrow
               className={cn(
                 "z-50 size-2 translate-y-[calc(-50%-1px)] rotate-45 rounded-[2px]",
-                glass
-                  ? "bg-(--liquid-surface-menu) shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.16)]"
-                  : "bg-foreground fill-foreground",
+                "bg-(--liquid-surface-menu) shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.16)]",
                 "data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2"
               )}
             />

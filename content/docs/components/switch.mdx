@@ -34,7 +34,7 @@ npx shadcn@latest add @apple-liquid/switch
 
 ## 色彩变体与无障碍标识
 
-支持 `default`（Apple System Green）、`blue`（Apple System Blue）、`glass`（半透明液态玻璃轨道）三种视觉变体，并可通过 `showLabels` 开启 Apple 无障碍 `I / O` 轨道标识：
+支持 `default`（按视口自动切换 iOS 绿 ↔ macOS 蓝）、`green`、`blue` 三种颜色变体，并可用正交的 `glass` 参数切换为半透明液态玻璃轨道，并可通过 `showLabels` 开启 Apple 无障碍 `I / O` 轨道标识：
 
 <ComponentPreview name="switch-variants" />
 
@@ -74,7 +74,8 @@ export function Example() {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `variant` | `'default' \| 'green' \| 'blue' \| 'glass'` | `'default'` | `default` 自动按视口切换（iOS 绿 ↔ macOS 蓝），也可显式指定 `green`、`blue` 或 `glass` 液态玻璃轨道 |
+| `variant` | `'default' \| 'green' \| 'blue'` | `'default'` | 开启态颜色；`default` 自动按视口切换（iOS 绿 ↔ macOS 蓝） |
+| `glass` | `boolean` | `true` | 半透明液态玻璃轨道（可与任意颜色变体组合）；`false` 为 100% 不透明轨道。拇指（液态透镜指示器）两种模式一致 |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 响应式尺寸阶梯，移动端与桌面端自动匹配对应触控比例 |
 | `showLabels` | `boolean` | `false` | 是否在轨道内显示 Apple 风格无障碍 `I / O` 开关指示符 |
 | `refraction` | `number` | `1` | 按压/拖动时 Lip 曲面斯涅耳折射倍率（默认 `1`，可按需微调） |

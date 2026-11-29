@@ -24,14 +24,14 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 
-export function SelectLiquidHeroDemo() {
+export function SelectLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <Select defaultValue="macbook">
-        <SelectTrigger variant="glass" className="w-72 md:w-60">
+        <SelectTrigger glass={glass} className="w-72 md:w-60">
           <SelectValue placeholder="选择设备..." />
         </SelectTrigger>
-        <SelectContent title="选择 Apple 设备">
+        <SelectContent glass={glass} title="选择 Apple 设备">
           <SelectGroup>
             <SelectLabel>桌面与移动设备</SelectLabel>
             <SelectItem value="macbook">
@@ -60,14 +60,14 @@ export function SelectLiquidHeroDemo() {
   );
 }
 
-export function SelectVariantsDemo() {
+export function SelectVariantsDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-4">
       <Select defaultValue="auto">
-        <SelectTrigger variant="glass" className="w-44">
+        <SelectTrigger glass={glass} className="w-44">
           <SelectValue placeholder="外观主题" />
         </SelectTrigger>
-        <SelectContent title="外观主题">
+        <SelectContent glass={glass} title="外观主题">
           <SelectGroup>
             <SelectItem value="auto">
               <SparklesIcon />
@@ -86,10 +86,10 @@ export function SelectVariantsDemo() {
       </Select>
 
       <Select defaultValue="auto">
-        <SelectTrigger variant="default" className="w-44">
+        <SelectTrigger glass={glass} className="w-44">
           <SelectValue placeholder="外观主题" />
         </SelectTrigger>
-        <SelectContent title="外观主题">
+        <SelectContent glass={glass} title="外观主题">
           <SelectGroup>
             <SelectItem value="auto">跟随系统</SelectItem>
             <SelectItem value="light">浅色模式</SelectItem>
@@ -99,10 +99,10 @@ export function SelectVariantsDemo() {
       </Select>
 
       <Select defaultValue="sm">
-        <SelectTrigger variant="default" size="sm" className="w-36">
+        <SelectTrigger glass={glass} size="sm" className="w-36">
           <SelectValue placeholder="紧凑尺寸" />
         </SelectTrigger>
-        <SelectContent title="紧凑尺寸">
+        <SelectContent glass={glass} title="紧凑尺寸">
           <SelectGroup>
             <SelectItem value="sm">紧凑 Small</SelectItem>
             <SelectItem value="md">标准 Regular</SelectItem>
@@ -111,10 +111,10 @@ export function SelectVariantsDemo() {
       </Select>
 
       <Select disabled defaultValue="locked">
-        <SelectTrigger variant="glass" className="w-36">
+        <SelectTrigger glass={glass} className="w-36">
           <SelectValue placeholder="禁用状态" />
         </SelectTrigger>
-        <SelectContent title="禁用状态">
+        <SelectContent glass={glass} title="禁用状态">
           <SelectGroup>
             <SelectItem value="locked">已禁用</SelectItem>
           </SelectGroup>
@@ -124,13 +124,13 @@ export function SelectVariantsDemo() {
   );
 }
 
-export function SelectGroupedDemo() {
+export function SelectGroupedDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Select defaultValue="tokyo">
-      <SelectTrigger variant="glass" className="w-72 md:w-60">
+      <SelectTrigger glass={glass} className="w-72 md:w-60">
         <SelectValue placeholder="选择边缘节点..." />
       </SelectTrigger>
-      <SelectContent title="选择部署区域">
+      <SelectContent glass={glass} title="选择部署区域">
         <SelectGroup>
           <SelectLabel>亚太地区</SelectLabel>
           <SelectItem value="tokyo">
@@ -166,16 +166,16 @@ export function SelectGroupedDemo() {
   );
 }
 
-export function SelectControlledDemo() {
+export function SelectControlledDemo({ glass = true }: { glass?: boolean }) {
   const [value, setValue] = React.useState<string | null>('swift');
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <Select value={value} onValueChange={setValue}>
-        <SelectTrigger variant="glass" className="w-48">
+        <SelectTrigger glass={glass} className="w-48">
           <SelectValue placeholder="选择语言..." />
         </SelectTrigger>
-        <SelectContent title="选择开发语言">
+        <SelectContent glass={glass} title="选择开发语言">
           <SelectGroup>
             <SelectItem value="swift">Swift / SwiftUI</SelectItem>
             <SelectItem value="typescript">TypeScript / React</SelectItem>
@@ -184,7 +184,7 @@ export function SelectControlledDemo() {
           </SelectGroup>
         </SelectContent>
       </Select>
-      <Button variant="secondary" size="sm" onClick={() => setValue(null)}>
+      <Button glass={glass} variant="secondary" size="sm" onClick={() => setValue(null)}>
         清空（当前：{value ?? '未选'}）
       </Button>
     </div>

@@ -5,7 +5,13 @@ import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "cn"
 
 import { useIsMobile } from "@/hooks/use-mobile"
-import { LiquidSurfaceBackdrop, OverGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  OverGlass,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 import {
   Drawer,
   DrawerClose,
@@ -121,6 +127,18 @@ export interface PopoverContentProps
    * Optional accessible sheet title for mobile drawer viewports when no `<PopoverTitle>` is rendered.
    */
   mobileTitle?: React.ReactNode
+  /**
+   * Apple 27 Liquid Glass surface. `false` renders the same surface opaque
+   * (Tinted-end colors at 100% opacity, no refraction).
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function PopoverContent({
@@ -131,15 +149,19 @@ function PopoverContent({
   sideOffset = 8,
   mobileTitle,
   children,
+  glass: glassProp,
+  refract = true,
   ...props
 }: PopoverContentProps) {
+  const glass = useInheritedGlass(glassProp)
   const { isMobile } = usePopoverContext()
 
   if (isMobile) {
     return (
       <DrawerContent
         data-slot="popover-content"
-        backdrop={<LiquidSurfaceBackdrop radius={32} bezel={24} openBottom />}
+        glass={glass}
+        backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (Popovers adapt to Sheet on compact iPhone viewports)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -180,18 +202,23 @@ function PopoverContent({
           data-slot="popover-content"
           className={cn(
             // Apple macOS 27 Floating Liquid Glass Popover (r=20px, true optical bezel refraction)
-            "relative isolate z-50 flex w-80 max-w-[calc(100vw-2rem)] origin-(--transform-origin) flex-col gap-3 rounded-[20px] bg-transparent p-4 text-[13px] text-neutral-900 outline-none",
+            "relative isolate z-50 flex w-80 max-w-[calc(100vw-2rem)] origin-(--transform-origin) flex-col gap-3 rounded-[20px] p-4 text-[13px] text-neutral-900 outline-none",
             "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.22),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
             "dark:text-white dark:shadow-[0_20px_52px_-8px_rgba(0,0,0,0.62),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
             "transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             "data-starting-style:scale-[0.95] data-starting-style:opacity-0",
             "data-ending-style:scale-[0.97] data-ending-style:opacity-0",
+            "bg-transparent",
             className
           )}
+          data-glass={glass ? "true" : "false"}
+          {...liquidOpaqueSurfaceProps(!glass)}
           {...props}
         >
-          <LiquidSurfaceBackdrop radius={20} bezel={18} size="menu" />
-          <OverGlass>{children}</OverGlass>
+          <LiquidOpaqueSurface enabled={!glass}>
+          <LiquidSurfaceBackdrop refract={refract} radius={20} bezel={18} size="menu" />
+          <OverGlass opaque={!glass}>{children}</OverGlass>
+          </LiquidOpaqueSurface>
         </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>

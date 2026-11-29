@@ -175,7 +175,7 @@ function CarouselPrevious({
   className,
   variant = "secondary",
   size = "icon-sm",
-  glass = true,
+  glass,
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
@@ -207,7 +207,7 @@ function CarouselNext({
   className,
   variant = "secondary",
   size = "icon-sm",
-  glass = true,
+  glass,
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()

@@ -531,7 +531,7 @@ export function SidebarSearchTrigger() {
   if (!enabled) return null;
 
   return (
-    <Button
+    <Button glass={false}
       type="button"
       variant="ghost"
       size="sm"
@@ -554,7 +554,7 @@ export function MobileSearchTrigger() {
   if (!enabled) return null;
 
   return (
-    <Button
+    <Button glass={false}
       type="button"
       variant="ghost"
       size="icon-sm"

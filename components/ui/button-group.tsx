@@ -1,8 +1,18 @@
+"use client"
+
+import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+import {
+  LiquidSurfaceBackdrop,
+  OverGlass,
+  useOverGlass,
+  LiquidMaterial,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 import { Separator } from "@/components/ui/separator"
 
 const buttonGroupVariants = cva(
@@ -10,31 +20,93 @@ const buttonGroupVariants = cva(
   {
     variants: {
       orientation: {
-        horizontal:
-          "*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-full! [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0",
-        vertical:
-          "flex-col *:data-slot:rounded-t-[18px] md:*:data-slot:rounded-t-[12px] *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-[18px]! md:[&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-[12px]! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+        horizontal: "",
+        vertical: "flex-col",
+      },
+      glass: {
+        // Joined Bordered buttons: full radius on the ends, straight inner edges
+        false: "",
+        // Apple 27 toolbar group: one shared Liquid Glass capsule whose buttons
+        // keep their own shape inset by 4px (iOS 44pt) / 2px (macOS 32px), so
+        // the capsule is as tall as a standalone glass button
+        true: [
+          "relative isolate items-center rounded-full p-1 md:p-0.5",
+          "**:data-[slot=button]:h-9 md:**:data-[slot=button]:h-7",
+          "**:data-[slot=button]:data-[size^=icon]:w-9 md:**:data-[slot=button]:data-[size^=icon]:w-7",
+        ].join(" "),
       },
     },
+    compoundVariants: [
+      {
+        orientation: "horizontal",
+        glass: false,
+        class:
+          "*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-full! [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0",
+      },
+      {
+        orientation: "vertical",
+        glass: false,
+        class:
+          "*:data-slot:rounded-t-[18px] md:*:data-slot:rounded-t-[12px] *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-[18px]! md:[&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-[12px]! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+      },
+    ],
     defaultVariants: {
       orientation: "horizontal",
+      glass: false,
     },
   }
 )
 
+export interface ButtonGroupProps
+  extends React.ComponentProps<"div">,
+    Omit<VariantProps<typeof buttonGroupVariants>, "glass"> {
+  /**
+   * Merges the buttons into one shared Liquid Glass capsule (iOS 27
+   * `Toolbars / Buttons` groups, macOS 27 toolbar items). Buttons inside turn
+   * the kit's Over-Glass style automatically; `variant="ghost"` gives the
+   * borderless toolbar look. On a Liquid Glass surface the capsule is dropped
+   * (Apple never stacks glass on glass). `glass={false}` joins the buttons
+   * edge to edge instead (the kit's `Bordered` segmented row).
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
+}
+
 function ButtonGroup({
   className,
   orientation,
+  glass: glassProp,
+  refract = true,
+  children,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
+}: ButtonGroupProps) {
+  const glass = useInheritedGlass(glassProp)
+  const onGlass = useOverGlass()
+  const isGlass = glass && !onGlass
+
   return (
     <div
       role="group"
       data-slot="button-group"
       data-orientation={orientation}
-      className={cn(buttonGroupVariants({ orientation }), className)}
+      data-glass={isGlass ? "true" : undefined}
+      className={cn(
+        buttonGroupVariants({ orientation, glass: isGlass }),
+        className
+      )}
       {...props}
-    />
+    >
+      {isGlass ? <LiquidSurfaceBackdrop refract={refract} size="small" /> : null}
+      <LiquidMaterial glass={glass}>
+        <OverGlass enabled={isGlass}>{children}</OverGlass>
+      </LiquidMaterial>
+    </div>
   )
 }
 

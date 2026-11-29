@@ -17,19 +17,19 @@ import {
   HoverCardTrigger,
 } from '@/components/ui/hover-card';
 
-export function HoverCardLiquidHeroDemo() {
+export function HoverCardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <HoverCard>
         <HoverCardTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               <SparklesIcon className="size-4 text-(--apple-blue)" />
               @apple-liquid/ui
             </Button>
           }
         />
-        <HoverCardContent className="w-80">
+        <HoverCardContent glass={glass} className="w-80">
           <div className="flex items-start gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-(--apple-blue)/15 text-(--apple-blue) dark:bg-(--apple-blue)/22">
               <SparklesIcon className="size-5" />
@@ -39,7 +39,7 @@ export function HoverCardLiquidHeroDemo() {
                 <span className="font-heading text-sm font-semibold text-foreground">
                   Apple Liquid UI
                 </span>
-                <Badge size="sm">v27</Badge>
+                <Badge glass={glass} size="sm">v27</Badge>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 基于 shadcn/ui 与 Tailwind v4 打造的 macOS 27 &amp; iOS 27 响应式液态玻璃组件库。
@@ -62,14 +62,14 @@ export function HoverCardLiquidHeroDemo() {
   );
 }
 
-export function HoverCardProfileDemo() {
+export function HoverCardProfileDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
       <span>由</span>
       <HoverCard>
         <HoverCardTrigger
           render={
-            <Button glass
+            <Button glass={glass}
               variant="link"
               className="h-auto p-0 font-medium text-foreground underline-offset-4"
             >
@@ -77,7 +77,7 @@ export function HoverCardProfileDemo() {
             </Button>
           }
         />
-        <HoverCardContent side="top" className="w-72">
+        <HoverCardContent glass={glass} side="top" className="w-72">
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center gap-2.5">
               <div className="flex size-9 items-center justify-center rounded-full bg-linear-to-br from-[#007AFF] to-[#5856D6] text-xs font-semibold text-white">
@@ -107,25 +107,25 @@ export function HoverCardProfileDemo() {
   );
 }
 
-export function HoverCardLinkPreviewDemo() {
+export function HoverCardLinkPreviewDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <HoverCard>
         <HoverCardTrigger
           render={
-            <Button glass variant="secondary" size="sm">
+            <Button glass={glass} variant="secondary" size="sm">
               <ExternalLinkIcon className="size-3.5" />
               悬停预览光学规范
             </Button>
           }
         />
-        <HoverCardContent side="right" className="w-76">
+        <HoverCardContent glass={glass} side="right" className="w-76">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className="font-heading text-xs font-semibold uppercase tracking-wide text-(--apple-blue)">
                 Liquid Glass Optics
               </span>
-              <Badge variant="secondary" size="sm">
+              <Badge glass={glass} variant="secondary" size="sm">
                 SDF Lens
               </Badge>
             </div>

@@ -23,10 +23,14 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import {
-  LiquidSurfaceBackdrop,
+  LiquidMaterial,
   liquidFieldGlassClassName,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
   useLiquidFieldRefraction,
   useOverGlass,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 interface ComboboxMobileContextValue {
@@ -328,6 +332,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   if (ctx?.isMobile) {
     return (
       <Button
+        glass={false}
         type="button"
         variant="ghost"
         size="icon-xs"
@@ -365,6 +370,12 @@ export interface ComboboxInputProps extends ComboboxPrimitive.Input.Props {
    */
   glass?: boolean
   /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
+  /**
    * Placement context; detected automatically inside Liquid Glass surfaces
    * (`over-glass` renders the kit's flat Over-Glass well instead of glass).
    */
@@ -378,6 +389,7 @@ function ComboboxInput({
   showTrigger = true,
   showClear = false,
   glass,
+  refract = true,
   surface: surfaceProp,
   placeholder,
   ...props
@@ -385,8 +397,9 @@ function ComboboxInput({
   const ctx = useComboboxMobile()
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
-  const isGlass = surface !== "over-glass" && (glass ?? true)
-  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass)
+  const resolvedGlass = useInheritedGlass(glass)
+  const isGlass = surface !== "over-glass" && resolvedGlass
+  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, undefined, refract)
 
   React.useEffect(() => {
     if (ctx?.isMobile && placeholder) {
@@ -419,7 +432,7 @@ function ComboboxInput({
               ? liquidFieldGlassClassName
               : surface === "over-glass"
                 ? "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)]"
-                : "bg-white/92 shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12)] dark:bg-[#1e1e1e]/88 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
+                : "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12)] dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
             (disabled || ctx.disabled) && "pointer-events-none opacity-45",
             className
           )}
@@ -458,7 +471,7 @@ function ComboboxInput({
             ? liquidFieldGlassClassName
             : surface === "over-glass"
               ? "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)]"
-              : "bg-white/92 shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12)] dark:bg-[#1e1e1e]/88 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
+              : "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12)] dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
           className
         )}
       >
@@ -510,6 +523,12 @@ export interface ComboboxContentProps
    */
   glass?: boolean
   /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
+  /**
    * Optional centered header title displayed inside the iOS 27 bottom drawer on mobile viewports.
    */
   mobileTitle?: React.ReactNode
@@ -522,11 +541,13 @@ function ComboboxContent({
   align = "start",
   alignOffset = 0,
   anchor,
-  glass = true,
+  glass: glassProp,
+  refract = true,
   mobileTitle,
   children,
   ...props
 }: ComboboxContentProps) {
+  const glass = useInheritedGlass(glassProp)
   const ctx = useComboboxMobile()
 
   if (ctx?.isMobile) {
@@ -534,11 +555,7 @@ function ComboboxContent({
       <DrawerContent
         data-slot="combobox-content"
         glass={glass}
-        backdrop={
-          glass ? (
-            <LiquidSurfaceBackdrop radius={32} bezel={24} openBottom />
-          ) : undefined
-        }
+        backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
         className={cn(
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
           "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
@@ -613,16 +630,13 @@ function ComboboxContent({
           data-slot="combobox-content"
           data-chips={!!anchor}
           data-glass={glass ? "true" : "false"}
+          {...liquidOpaqueSurfaceProps(!glass)}
           className={cn(
             "group/combobox-content relative isolate max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(6))] origin-(--transform-origin) overflow-hidden rounded-[22px] outline-none md:rounded-[18px]",
             "data-[chips=true]:min-w-(--anchor-width)",
-            glass
-              ? [
-                  "bg-transparent text-neutral-900 dark:text-white",
-                  "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.22),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
-                  "dark:shadow-[0_20px_52px_-8px_rgba(0,0,0,0.62),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
-                ]
-              : "border border-border/60 bg-popover text-popover-foreground shadow-lg",
+            "bg-transparent text-neutral-900 dark:text-white",
+            "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.22),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
+            "dark:shadow-[0_20px_52px_-8px_rgba(0,0,0,0.62),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
             "transition-[transform,opacity] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             "data-starting-style:scale-[0.96] data-starting-style:opacity-0",
             "data-ending-style:scale-[0.97] data-ending-style:opacity-0",
@@ -630,10 +644,10 @@ function ComboboxContent({
           )}
           {...props}
         >
-          {glass && (
-            <LiquidSurfaceBackdrop radius={20} bezel={16} size="menu" />
-          )}
-          {children}
+          <LiquidOpaqueSurface enabled={!glass}>
+            <LiquidSurfaceBackdrop refract={refract} radius={20} bezel={16} size="menu" />
+          </LiquidOpaqueSurface>
+          <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
         </ComboboxPrimitive.Popup>
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>
@@ -961,7 +975,8 @@ function ComboboxSeparator({
 
 function ComboboxChips({
   className,
-  glass: glassProp = true,
+  glass: glassProp,
+  refract = true,
   surface: surfaceProp,
   ref,
   style,
@@ -975,17 +990,22 @@ function ComboboxChips({
      * @default true
      */
     glass?: boolean
+    /**
+     * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+     * `refract={false}` keeps the same glass frost-only.
+     * @default true
+     */
+    refract?: boolean
     /** Placement context; detected automatically inside glass surfaces. */
     surface?: "default" | "over-glass"
   }) {
   const ctx = useComboboxMobile()
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
-  const glass = surface !== "over-glass" && glassProp
-  const refraction = useLiquidFieldRefraction<HTMLDivElement>(
-    glass,
-    ref as React.Ref<HTMLDivElement> | undefined
-  )
+  const resolvedGlass = useInheritedGlass(glassProp)
+  const glass = surface !== "over-glass" && resolvedGlass
+  const refraction = useLiquidFieldRefraction<HTMLDivElement>(glass,
+    ref as React.Ref<HTMLDivElement> | undefined, refract)
   const glassStyle = glass ? { ...refraction.style, ...style } : style
 
   if (ctx?.isMobile) {
@@ -1012,7 +1032,7 @@ function ComboboxChips({
               ? liquidFieldGlassClassName
               : surface === "over-glass"
                 ? "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)]"
-                : "border border-input bg-white/92 dark:bg-[#1e1e1e]/88",
+                : "border border-input bg-white dark:bg-[#1e1e1e]",
             className
           )}
         >
@@ -1039,7 +1059,7 @@ function ComboboxChips({
             ? liquidFieldGlassClassName
             : surface === "over-glass"
               ? "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)]"
-              : "border border-input bg-white/92 dark:bg-[#1e1e1e]/88",
+              : "border border-input bg-white dark:bg-[#1e1e1e]",
           className
         )}
         {...props}
@@ -1104,7 +1124,7 @@ function ComboboxChip({
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
+          render={<Button glass={false} variant="ghost" size="icon-xs" />}
           className="size-4.5 rounded-full opacity-60 hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/15"
           data-slot="combobox-chip-remove"
         >

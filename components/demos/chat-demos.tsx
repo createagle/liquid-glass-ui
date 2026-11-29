@@ -56,14 +56,14 @@ import { Spinner } from '@/components/ui/spinner';
 /* Bubble                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export function BubbleDemo() {
+export function BubbleDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <BubbleGroup>
-        <Bubble variant="secondary">
+        <Bubble glass={glass} variant="secondary">
           <BubbleContent>周末一起去看液态玻璃展吗？</BubbleContent>
         </Bubble>
-        <Bubble variant="secondary">
+        <Bubble glass={glass} variant="secondary">
           <BubbleContent>听说现场有整面折射墙 ✨</BubbleContent>
           <BubbleReactions side="top" align="end">
             ❤️
@@ -71,10 +71,10 @@ export function BubbleDemo() {
         </Bubble>
       </BubbleGroup>
       <BubbleGroup>
-        <Bubble variant="default" align="end">
+        <Bubble glass={glass} variant="default" align="end">
           <BubbleContent>好呀！周六下午怎么样？</BubbleContent>
         </Bubble>
-        <Bubble variant="default" align="end">
+        <Bubble glass={glass} variant="default" align="end">
           <BubbleContent>我顺便把新拍的照片发你</BubbleContent>
           <BubbleReactions side="bottom" align="start">
             👍 2
@@ -85,33 +85,33 @@ export function BubbleDemo() {
   );
 }
 
-export function BubbleVariantsDemo() {
+export function BubbleVariantsDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md flex-col gap-2">
-      <Bubble variant="default" align="end">
+      <Bubble glass={glass} variant="default" align="end">
         <BubbleContent>default · 发送的消息（强调色）</BubbleContent>
       </Bubble>
-      <Bubble variant="secondary">
+      <Bubble glass={glass} variant="secondary">
         <BubbleContent>secondary · 收到的消息</BubbleContent>
       </Bubble>
-      <Bubble variant="muted">
+      <Bubble glass={glass} variant="muted">
         <BubbleContent>muted · 次要填充</BubbleContent>
       </Bubble>
-      <Bubble variant="tinted" align="end">
+      <Bubble glass={glass} variant="tinted" align="end">
         <BubbleContent>tinted · 强调色浅底</BubbleContent>
       </Bubble>
-      <Bubble variant="outline">
+      <Bubble glass={glass} variant="outline">
         <BubbleContent>outline · 细描边</BubbleContent>
       </Bubble>
-      <Bubble variant="destructive" align="end">
+      <Bubble glass={glass} variant="destructive" align="end">
         <BubbleContent>destructive · 未能送达</BubbleContent>
       </Bubble>
-      <Bubble variant="ghost">
+      <Bubble glass={glass} variant="ghost">
         <BubbleContent>
           ghost · 无底色的整行文字，适合 AI 回复等长内容，宽度可铺满整行。
         </BubbleContent>
       </Bubble>
-      <Bubble variant="secondary">
+      <Bubble glass={glass} variant="secondary">
         <BubbleContent render={<button type="button" />}>
           可点击气泡（render 为 button）
         </BubbleContent>
@@ -120,26 +120,26 @@ export function BubbleVariantsDemo() {
   );
 }
 
-export function BubbleGlassDemo() {
+export function BubbleGlassDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <BubbleGroup>
-        <Bubble variant="secondary" glass>
+        <Bubble variant="secondary" glass={glass}>
           <BubbleContent>聊天背景上的气泡会变成液态玻璃</BubbleContent>
         </Bubble>
-        <Bubble variant="secondary" glass>
+        <Bubble variant="secondary" glass={glass}>
           <BubbleContent>拖动左侧「玻璃通透度」看看变化</BubbleContent>
           <BubbleReactions side="top">😮</BubbleReactions>
         </Bubble>
       </BubbleGroup>
-      <Bubble variant="outline" glass>
+      <Bubble variant="outline" glass={glass}>
         <BubbleContent>outline 玻璃气泡带一圈细描边</BubbleContent>
       </Bubble>
       <BubbleGroup>
-        <Bubble variant="default" align="end" glass>
+        <Bubble variant="default" align="end" glass={glass}>
           <BubbleContent>发送的气泡保持实色强调色</BubbleContent>
         </Bubble>
-        <Bubble variant="default" align="end" glass>
+        <Bubble variant="default" align="end" glass={glass}>
           <BubbleContent>这样始终清晰可读 👀</BubbleContent>
         </Bubble>
       </BubbleGroup>
@@ -151,14 +151,14 @@ export function BubbleGlassDemo() {
 /* Message                                                                    */
 /* -------------------------------------------------------------------------- */
 
-export function MessageDemo() {
+export function MessageDemo({ glass = true }: { glass?: boolean }) {
   return (
     <MessageGroup className="w-full max-w-md">
       <Message>
         <MessageAvatar>林</MessageAvatar>
         <MessageContent>
           <MessageHeader>林晓</MessageHeader>
-          <Bubble variant="secondary">
+          <Bubble glass={glass} variant="secondary">
             <BubbleContent>设计稿更新了，大家看一下</BubbleContent>
           </Bubble>
         </MessageContent>
@@ -166,7 +166,7 @@ export function MessageDemo() {
       <Message>
         <MessageAvatar>林</MessageAvatar>
         <MessageContent>
-          <Bubble variant="secondary">
+          <Bubble glass={glass} variant="secondary">
             <BubbleContent>主要改了侧边栏和工具栏的玻璃材质</BubbleContent>
           </Bubble>
         </MessageContent>
@@ -177,7 +177,7 @@ export function MessageDemo() {
         </MessageAvatar>
         <MessageContent>
           <MessageHeader>周宁</MessageHeader>
-          <Bubble variant="secondary">
+          <Bubble glass={glass} variant="secondary">
             <BubbleContent>收到，我下午过一遍</BubbleContent>
             <BubbleReactions side="top" align="end">
               👍
@@ -190,7 +190,7 @@ export function MessageDemo() {
           我
         </MessageAvatar>
         <MessageContent>
-          <Bubble variant="default">
+          <Bubble glass={glass} variant="default">
             <BubbleContent>好的，我先合并 Toolbar 那部分</BubbleContent>
           </Bubble>
         </MessageContent>
@@ -200,7 +200,7 @@ export function MessageDemo() {
           我
         </MessageAvatar>
         <MessageContent>
-          <Bubble variant="default">
+          <Bubble glass={glass} variant="default">
             <BubbleContent>晚点发预览链接</BubbleContent>
           </Bubble>
           <MessageFooter>已读 14:32</MessageFooter>
@@ -214,10 +214,10 @@ export function MessageDemo() {
 /* Attachment                                                                 */
 /* -------------------------------------------------------------------------- */
 
-export function AttachmentDemo() {
+export function AttachmentDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <Attachment>
+      <Attachment glass={glass}>
         <AttachmentMedia>
           <FileTextIcon />
         </AttachmentMedia>
@@ -231,7 +231,7 @@ export function AttachmentDemo() {
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
-      <Attachment state="uploading">
+      <Attachment glass={glass} state="uploading">
         <AttachmentMedia>
           <Spinner />
         </AttachmentMedia>
@@ -240,7 +240,7 @@ export function AttachmentDemo() {
           <AttachmentDescription>正在上传 · 64%</AttachmentDescription>
         </AttachmentContent>
       </Attachment>
-      <Attachment state="error">
+      <Attachment glass={glass} state="error">
         <AttachmentMedia>
           <MusicIcon />
         </AttachmentMedia>
@@ -254,7 +254,7 @@ export function AttachmentDemo() {
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
-      <Attachment state="idle">
+      <Attachment glass={glass} state="idle">
         <AttachmentTrigger aria-label="添加附件" />
         <AttachmentMedia>
           <PlusIcon />
@@ -274,12 +274,12 @@ const PHOTO_GRADIENTS = [
   'from-violet-500 via-fuchsia-400 to-pink-300',
 ];
 
-export function AttachmentGalleryDemo() {
+export function AttachmentGalleryDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md flex-col gap-4">
       <AttachmentGroup>
         {PHOTO_GRADIENTS.map((gradient, index) => (
-          <Attachment key={gradient} orientation="vertical">
+          <Attachment glass={glass} key={gradient} orientation="vertical">
             <AttachmentTrigger aria-label={`查看照片 ${index + 1}`} />
             <AttachmentMedia variant="image">
               <div className={`size-full bg-gradient-to-br ${gradient}`} />
@@ -292,7 +292,7 @@ export function AttachmentGalleryDemo() {
         ))}
       </AttachmentGroup>
       <div className="flex flex-wrap items-center gap-2">
-        <Attachment size="sm">
+        <Attachment glass={glass} size="sm">
           <AttachmentMedia>
             <ImageIcon />
           </AttachmentMedia>
@@ -300,20 +300,12 @@ export function AttachmentGalleryDemo() {
             <AttachmentTitle>sm · 截图.png</AttachmentTitle>
           </AttachmentContent>
         </Attachment>
-        <Attachment size="xs">
+        <Attachment glass={glass} size="xs">
           <AttachmentMedia>
             <FileTextIcon />
           </AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>xs · 备注.txt</AttachmentTitle>
-          </AttachmentContent>
-        </Attachment>
-        <Attachment size="sm" glass={false}>
-          <AttachmentMedia>
-            <FileTextIcon />
-          </AttachmentMedia>
-          <AttachmentContent>
-            <AttachmentTitle>实体样式</AttachmentTitle>
           </AttachmentContent>
         </Attachment>
       </div>
@@ -326,16 +318,16 @@ const COMPOSER_FILES = [
   { name: '封面.png', meta: 'PNG 图像 · 1.2 MB', icon: ImageIcon },
 ];
 
-export function AttachmentComposerDemo() {
+export function AttachmentComposerDemo({ glass = true }: { glass?: boolean }) {
   const [files, setFiles] = React.useState(COMPOSER_FILES);
 
   return (
-    <InputGroup className="w-full max-w-md">
+    <InputGroup glass={glass} className="w-full max-w-md">
       {files.length > 0 ? (
         <InputGroupAddon align="block-start" className="px-2.5 pt-2.5 md:px-2 md:pt-2">
           <AttachmentGroup className="w-full">
             {files.map((file) => (
-              <Attachment key={file.name} size="sm">
+              <Attachment glass={glass} key={file.name} size="sm">
                 <AttachmentMedia>
                   <file.icon />
                 </AttachmentMedia>
@@ -403,7 +395,7 @@ const SEED_CONVERSATION: [mine: boolean, text: string][] = [
 
 const AUTO_REPLIES = ['收到！', '好的 👌', '明白了', '没问题，稍后回复你'];
 
-export function MessageScrollerDemo() {
+export function MessageScrollerDemo({ glass = true }: { glass?: boolean }) {
   const [entries, setEntries] = React.useState<ChatEntry[]>(() =>
     SEED_CONVERSATION.map(([mine, text], index) => ({
       id: `seed-${index}`,
@@ -458,7 +450,7 @@ export function MessageScrollerDemo() {
                       <MessageAvatar>林</MessageAvatar>
                     )}
                     <MessageContent>
-                      <Bubble variant={entry.mine ? 'default' : 'secondary'}>
+                      <Bubble glass={glass} variant={entry.mine ? 'default' : 'secondary'}>
                         <BubbleContent>{entry.text}</BubbleContent>
                       </Bubble>
                     </MessageContent>
@@ -467,7 +459,7 @@ export function MessageScrollerDemo() {
               ))}
             </MessageScrollerContent>
           </MessageScrollerViewport>
-          <MessageScrollerButton />
+          <MessageScrollerButton glass={glass} />
         </MessageScroller>
       </MessageScrollerProvider>
       <form
@@ -477,7 +469,7 @@ export function MessageScrollerDemo() {
           send();
         }}
       >
-        <InputGroup>
+        <InputGroup glass={glass}>
           <InputGroupInput
             value={draft}
             onChange={(event) => setDraft(event.target.value)}

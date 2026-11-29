@@ -34,7 +34,7 @@ import {
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-export function ContextMenuLiquidHeroDemo() {
+export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [starred, setStarred] = React.useState(false);
   const [lastAction, setLastAction] = React.useState(
     '右键点击（移动端长按）上方卡片呼出菜单'
@@ -44,7 +44,7 @@ export function ContextMenuLiquidHeroDemo() {
     <div className="flex w-full max-w-sm flex-col items-center gap-3">
       <ContextMenu>
         <ContextMenuTrigger
-          render={<Card />}
+          render={<Card glass={glass} />}
           className="w-full cursor-context-menu gap-0 p-5 text-left transition-transform duration-150 active:scale-[0.99]"
         >
           <div className="flex items-start justify-between gap-3">
@@ -70,7 +70,7 @@ export function ContextMenuLiquidHeroDemo() {
           </div>
         </ContextMenuTrigger>
 
-        <ContextMenuContent title="Apple Liquid Glass 27.fig" className="w-60 md:w-56">
+        <ContextMenuContent glass={glass} title="Apple Liquid Glass 27.fig" className="w-60 md:w-56">
           <ContextMenuGroup>
             <ContextMenuItem onClick={() => setLastAction('正在快速查看文档')}>
               <EyeIcon />
@@ -149,7 +149,7 @@ export function ContextMenuLiquidHeroDemo() {
   );
 }
 
-export function ContextMenuViewOptionsDemo() {
+export function ContextMenuViewOptionsDemo({ glass = true }: { glass?: boolean }) {
   const [showGrid, setShowGrid] = React.useState(true);
   const [showRulers, setShowRulers] = React.useState(false);
   const [locked, setLocked] = React.useState(false);
@@ -159,7 +159,7 @@ export function ContextMenuViewOptionsDemo() {
     <div className="flex w-full max-w-sm flex-col items-center gap-3">
       <ContextMenu>
         <ContextMenuTrigger
-          render={<Card />}
+          render={<Card glass={glass} />}
           className="h-44 w-full cursor-context-menu items-center justify-center gap-0 p-5 text-center"
         >
           {showGrid ? (
@@ -189,7 +189,7 @@ export function ContextMenuViewOptionsDemo() {
             </>
           ) : null}
 
-          <Badge variant="secondary">
+          <Badge glass={glass} variant="secondary">
             {locked ? (
               <LockIcon data-icon="inline-start" className="text-(--apple-blue)" />
             ) : null}
@@ -200,7 +200,7 @@ export function ContextMenuViewOptionsDemo() {
           </p>
         </ContextMenuTrigger>
 
-        <ContextMenuContent title="画布选项" className="w-60 md:w-52">
+        <ContextMenuContent glass={glass} title="画布选项" className="w-60 md:w-52">
           <ContextMenuGroup>
             <ContextMenuLabel>画布辅助</ContextMenuLabel>
             <ContextMenuCheckboxItem

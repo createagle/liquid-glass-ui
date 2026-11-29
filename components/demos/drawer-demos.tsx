@@ -25,7 +25,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 
-export function DrawerLiquidHeroDemo() {
+export function DrawerLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [volume, setVolume] = React.useState([68]);
   const [spatialAudio, setSpatialAudio] = React.useState(true);
 
@@ -34,13 +34,13 @@ export function DrawerLiquidHeroDemo() {
       <Drawer>
         <DrawerTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               <AirplayIcon className="size-4" />
               打开音频输出抽屉
             </Button>
           }
         />
-        <DrawerContent>
+        <DrawerContent glass={glass}>
           <DrawerHeader>
             <DrawerTitle>隔空播放与音频</DrawerTitle>
             <DrawerDescription>
@@ -58,7 +58,7 @@ export function DrawerLiquidHeroDemo() {
                   {volume[0]}%
                 </span>
               </div>
-              <Slider
+              <Slider glass={glass}
                 value={volume}
                 onValueChange={(v) => setVolume(Array.isArray(v) ? [...v] : [v])}
                 min={0}
@@ -74,7 +74,7 @@ export function DrawerLiquidHeroDemo() {
                   头部追踪与自适应均衡器
                 </span>
               </div>
-              <Switch
+              <Switch glass={glass}
                 checked={spatialAudio}
                 onCheckedChange={setSpatialAudio}
               />
@@ -89,7 +89,7 @@ export function DrawerLiquidHeroDemo() {
   );
 }
 
-export function DrawerDirectionsDemo() {
+export function DrawerDirectionsDemo({ glass = true }: { glass?: boolean }) {
   const directions = [
     { dir: 'down' as const, label: '底部滑出' },
     { dir: 'right' as const, label: '右侧滑出' },
@@ -103,13 +103,13 @@ export function DrawerDirectionsDemo() {
         <Drawer key={dir} swipeDirection={dir}>
           <DrawerTrigger
             render={
-              <Button glass variant="secondary" size="sm">
+              <Button glass={glass} variant="secondary" size="sm">
                 <PanelBottomOpenIcon className="size-3.5" />
                 {label}
               </Button>
             }
           />
-          <DrawerContent>
+          <DrawerContent glass={glass}>
             <DrawerHeader>
               <DrawerTitle>{label}（swipeDirection=&quot;{dir}&quot;）</DrawerTitle>
               <DrawerDescription>
@@ -138,19 +138,19 @@ export function DrawerDirectionsDemo() {
   );
 }
 
-export function DrawerSnapPointsDemo() {
+export function DrawerSnapPointsDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
       <Drawer snapPoints={[0.45, 0.85]}>
         <DrawerTrigger
           render={
-            <Button glass variant="secondary">
+            <Button glass={glass} variant="secondary">
               <SlidersHorizontalIcon className="size-4" />
               打开多段吸附抽屉
             </Button>
           }
         />
-        <DrawerContent>
+        <DrawerContent glass={glass}>
           <DrawerHeader>
             <DrawerTitle>共享与快捷操作</DrawerTitle>
             <DrawerDescription>

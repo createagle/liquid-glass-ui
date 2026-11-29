@@ -19,9 +19,10 @@ import {
   type LensMaps,
   type LensScale,
 } from "@/components/ui/liquid-lens"
+import { useInheritedGlass } from "@/components/ui/liquid-surface"
 
 type SwitchSize = "sm" | "default" | "lg"
-type SwitchVariant = "default" | "green" | "blue" | "glass"
+type SwitchVariant = "default" | "green" | "blue"
 
 interface SwitchGeometry {
   trackW: number
@@ -111,7 +112,6 @@ const switchVariants = cva(
         default: "",
         green: "",
         blue: "",
-        glass: "",
       },
     },
     defaultVariants: {
@@ -124,6 +124,13 @@ const switchVariants = cva(
 export interface SwitchProps
   extends Omit<SwitchPrimitive.Root.Props, "size">,
     VariantProps<typeof switchVariants> {
+  /**
+   * Translucent Liquid Glass track (the "on" accent becomes a softer wash over
+   * the glass); `glass={false}` gives the opaque track. The lens thumb is the
+   * same either way.
+   * @default true
+   */
+  glass?: boolean
   /**
    * Optional subtle I / O accessibility glyphs inside the switch track.
    */
@@ -150,6 +157,7 @@ function Switch({
   className,
   size = "default",
   variant = "default",
+  glass: glassProp,
   showLabels = false,
   disableMotion = false,
   refraction = 1,
@@ -160,6 +168,7 @@ function Switch({
   onPointerDown,
   ...props
 }: SwitchProps) {
+  const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
   const prefersReducedMotion = useReducedMotion()
   const isMotionEnabled = !disableMotion && !prefersReducedMotion
@@ -368,14 +377,20 @@ function Switch({
     }
   }, [handleGlobalCancel, handleGlobalUp, onPointerMove])
 
-  const activeTrackColorClass =
-    resolvedVariant === "blue"
-      ? "bg-(--apple-blue)/93"
+  const activeTrackColorClass = glass
+    ? cn(
+        resolvedVariant === "blue"
+          ? "bg-(--apple-blue)/86"
+          : resolvedVariant === "green"
+            ? "bg-(--apple-green)/84"
+            : "bg-(--apple-green)/84 md:bg-(--apple-blue)/86",
+        "shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)]"
+      )
+    : resolvedVariant === "blue"
+      ? "bg-(--apple-blue)"
       : resolvedVariant === "green"
-        ? "bg-(--apple-green)/93"
-        : resolvedVariant === "glass"
-          ? "bg-(--apple-green)/84 md:bg-(--apple-blue)/86 shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)]"
-          : "bg-(--apple-green)/93 md:bg-(--apple-blue)/93"
+        ? "bg-(--apple-green)"
+        : "bg-(--apple-green) md:bg-(--apple-blue)"
 
   return (
     <SwitchPrimitive.Root
@@ -383,6 +398,7 @@ function Switch({
       data-slot="switch"
       data-size={resolvedSize}
       data-variant={resolvedVariant}
+      data-glass={glass ? "true" : undefined}
       disabled={disabled}
       readOnly={readOnly}
       onPointerDown={(event) => {
@@ -414,9 +430,9 @@ function Switch({
         data-slot="switch-track"
         className={cn(
           "pointer-events-none absolute inset-0 overflow-hidden rounded-full",
-          resolvedVariant === "glass"
-            ? "bg-(--liquid-surface) shadow-[inset_0_1px_2px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_-0.5px_0_rgba(255,255,255,0.5)] [backdrop-filter:blur(4px)_saturate(1.4)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.16)]"
-            : "bg-[rgba(148,148,159,0.47)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)]"
+          glass
+            ? "bg-(--liquid-surface) shadow-[inset_0_1px_2px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_-0.5px_0_rgba(255,255,255,0.5)] [backdrop-filter:blur(var(--liquid-blur-small))_saturate(var(--liquid-saturate))] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.16)]"
+            : "bg-[color-mix(in_srgb,rgb(148_148_159)_47%,var(--background))] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)]"
         )}
       >
         <span

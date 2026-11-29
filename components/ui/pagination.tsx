@@ -47,6 +47,7 @@ function PaginationLink({
   return (
     <Button
       // Current page: kit `Bordered` neutral capsule; others borderless
+      glass={false}
       variant={isActive ? "secondary" : "ghost"}
       size={size}
       className={cn(

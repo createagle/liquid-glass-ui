@@ -269,7 +269,7 @@ export function GlobalBackdropPicker() {
       <Popover>
         <PopoverTrigger
           render={
-            <Button
+            <Button glass={false}
               variant="ghost"
               size="sm"
               aria-label="自定义主题与预览外观"
@@ -308,7 +308,7 @@ export function GlobalBackdropPicker() {
           <PopoverHeader
             trailing={
               !isDefault ? (
-                <Button
+                <Button glass={false}
                   variant="secondary"
                   size="xs"
                   onClick={handleReset}
@@ -354,7 +354,7 @@ export function GlobalBackdropPicker() {
               {BACKDROP_OPTIONS.map((option) => {
                 const active = backdrop === option.value;
                 return (
-                  <Button
+                  <Button glass={false}
                     key={option.value}
                     variant="secondary"
                     size="sm"

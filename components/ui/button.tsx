@@ -11,9 +11,9 @@ import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import { useLiquidGlass } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidSurfaceBackdrop,
-  useControlLayer,
   useOverGlass,
   type LiquidSurfaceBackdropProps,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 const MotionButtonPrimitive = motion.create(ButtonPrimitive)
@@ -76,12 +76,12 @@ const buttonVariants = cva(
           "data-[surface=over-glass]:bg-(--apple-fill-over-glass) data-[surface=over-glass]:active:bg-(--apple-fill-over-glass-pressed)",
         ].join(" "),
 
-        // Subtle translucent glass-edged outline
+        // Hairline outline on a solid fill (pass `glass` for the Liquid Glass material)
         outline: [
-          "border-border/80 bg-background/60 text-foreground backdrop-blur-md",
+          "border-border/80 bg-background text-foreground",
           "shadow-[0_1px_2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.5)]",
-          "hover:bg-muted/70 active:bg-muted",
-          "dark:border-white/15 dark:bg-white/6 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:bg-white/12",
+          "hover:bg-muted active:bg-muted",
+          "dark:border-white/15 dark:bg-[color-mix(in_srgb,white_6%,var(--background))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:bg-[color-mix(in_srgb,white_12%,var(--background))]",
         ].join(" "),
 
         // Borderless action (subtle bezel on hover/press)
@@ -132,12 +132,18 @@ export interface ButtonProps
    * with a red label). Apple never stacks glass on glass: on an Over-Glass
    * surface the button renders the kit's flat Over-Glass fill instead.
    *
-   * Like SwiftUI, the material follows placement: `false` in the content layer
-   * (the kit's `Bordered` styles), `true` on the control layer (`Toolbar` /
-   * `<ControlLayer>`), and always flat on an Over-Glass surface. Pass it to
-   * make a standalone floating button glass (`.buttonStyle(.glass)`).
+   * `glass={false}` gives the kit's `Bordered` styles, 100% opaque. Always
+   * flat on an Over-Glass surface. Use `<ButtonGroup>` to merge several into
+   * one shared glass capsule.
+   * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /**
    * Placement context from the Apple 27 UI Kits: `content` (on app content) or
    * `over-glass` (on a Liquid Glass surface). Detected automatically from the
@@ -182,6 +188,7 @@ function Button({
   variant = "default",
   size = "default",
   glass: glassProp,
+  refract = true,
   surface: surfaceProp,
   disableMotion = false,
   glassProps,
@@ -190,16 +197,14 @@ function Button({
   children,
   ...props
 }: ButtonProps) {
+  const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
   const { tint } = useLiquidGlass()
   const prefersReducedMotion = useReducedMotion()
   const onGlass = useOverGlass()
-  const onControlLayer = useControlLayer()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "content")
 
   const resolvedVariant = variant ?? "default"
-  // Placement decides the material: glass on the control layer (Toolbar)
-  const glass = glassProp ?? onControlLayer
   const useGlass = Boolean(
     glass && resolvedVariant !== "link" && surface !== "over-glass"
   )
@@ -256,7 +261,7 @@ function Button({
         transition={pressTransition}
         {...props}
       >
-        <LiquidSurfaceBackdrop
+        <LiquidSurfaceBackdrop refract={refract}
           size="small"
           {...glassProps}
           className={

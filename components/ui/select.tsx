@@ -15,8 +15,12 @@ import { motion, useReducedMotion } from "motion/react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
+  LiquidMaterial,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
   useOverGlass,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import {
   Drawer,
@@ -393,8 +397,6 @@ const selectTriggerVariants = cva(
   }
 )
 
-type SelectTriggerVariant = "default" | "glass"
-
 type SelectTriggerBaseProps = Omit<
   SelectPrimitive.Trigger.Props,
   "onAnimationStart" | "onDrag" | "onDragStart" | "onDragEnd" | "style"
@@ -406,13 +408,19 @@ export interface SelectTriggerProps
   extends SelectTriggerBaseProps,
     Pick<VariantProps<typeof selectTriggerVariants>, "size"> {
   /**
-   * `glass`: the shared Liquid Glass control material (default when standalone);
-   * `default`: the solid macOS Pop-up Button / iOS pill fill.
+   * `true`: the shared Liquid Glass control material (same as a glass
+   * `Button`); `false`: the solid macOS Pop-up Button / iOS pill fill.
    * On a Liquid Glass surface the trigger always renders the kit's flat
    * Over-Glass fill instead (Apple never stacks glass on glass).
-   * @default "glass"
+   * @default true
    */
-  variant?: SelectTriggerVariant | null
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /**
    * Placement context; detected automatically inside Liquid Glass surfaces
    * (Dialog, Popover, Sheet, Drawer, glass Card, ...). Pass to override.
@@ -423,7 +431,8 @@ export interface SelectTriggerProps
 
 function SelectTrigger({
   className,
-  variant: variantProp,
+  glass: glassProp,
+  refract = true,
   size = "default",
   surface: surfaceProp,
   disableMotion = false,
@@ -431,14 +440,15 @@ function SelectTrigger({
   children,
   ...props
 }: SelectTriggerProps) {
+  const glass = useInheritedGlass(glassProp)
   const { isMobile, disabled: rootDisabled, value } = useSelectContext()
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
   const variant =
-    surface === "over-glass" ? "over-glass" : (variantProp ?? "glass")
+    surface === "over-glass" ? "over-glass" : glass ? "glass" : "default"
   const glassLayer =
     variant === "glass" ? (
-      <LiquidSurfaceBackdrop size="small" />
+      <LiquidSurfaceBackdrop refract={refract} size="small" />
     ) : null
   const prefersReducedMotion = useReducedMotion()
   const disabled = Boolean(triggerDisabled || rootDisabled)
@@ -505,6 +515,18 @@ export interface SelectContentProps
    * Optional sheet header title displayed inside the iOS 27 bottom drawer on mobile viewports.
    */
   title?: React.ReactNode
+  /**
+   * Apple 27 Liquid Glass surface. `false` renders the same surface opaque
+   * (Tinted-end colors at 100% opacity, no refraction).
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function SelectContent({
@@ -516,15 +538,19 @@ function SelectContent({
   align = "start",
   alignOffset = 0,
   alignItemWithTrigger = false,
+  glass: glassProp,
+  refract = true,
   ...props
 }: SelectContentProps) {
+  const glass = useInheritedGlass(glassProp)
   const { isMobile } = useSelectContext()
 
   if (isMobile) {
     return (
       <DrawerContent
         data-slot="select-content"
-        backdrop={<LiquidSurfaceBackdrop radius={32} bezel={24} openBottom />}
+        glass={glass}
+        backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, flush left/right/bottom, true optical bezel refraction)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -567,21 +593,26 @@ function SelectContent({
           data-align-trigger={alignItemWithTrigger}
           className={cn(
             // Apple macOS 27 Spotless Liquid Glass Floating Menu (r=14px, true optical bezel refraction)
-            "relative isolate z-50 flex max-h-(--available-height) min-w-[max(var(--anchor-width),11rem)] origin-(--transform-origin) flex-col overflow-hidden rounded-[14px] bg-transparent text-neutral-900",
+            "relative isolate z-50 flex max-h-(--available-height) min-w-[max(var(--anchor-width),11rem)] origin-(--transform-origin) flex-col overflow-hidden rounded-[14px] text-neutral-900",
             "shadow-[0_18px_44px_-10px_rgba(0,0,0,0.18),0_4px_12px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
             "dark:text-white dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.58),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.2)]",
             "transition-[transform,opacity] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)]",
             "data-starting-style:scale-[0.96] data-starting-style:opacity-0 data-ending-style:scale-[0.97] data-ending-style:opacity-0",
+            "bg-transparent",
             className
           )}
+          data-glass={glass ? "true" : "false"}
+          {...liquidOpaqueSurfaceProps(!glass)}
           {...props}
         >
-          <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
+          <LiquidOpaqueSurface enabled={!glass}>
+          <LiquidSurfaceBackdrop refract={refract} radius={14} bezel={14} size="menu" />
           <SelectScrollUpButton />
           <SelectPrimitive.List className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
-            {children}
+            <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
           </SelectPrimitive.List>
           <SelectScrollDownButton />
+          </LiquidOpaqueSurface>
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>

@@ -50,9 +50,9 @@ export function Example() {
 }
 `;
 
-export function CodeBlockDemo() {
+export function CodeBlockDemo({ glass = true }: { glass?: boolean }) {
   return (
-    <CodeBlock className="max-w-lg">
+    <CodeBlock glass={glass} className="max-w-lg">
       <CodeBlockHeader>
         <CodeBlockTitle>
           <FileCodeIcon />
@@ -72,10 +72,10 @@ export function CodeBlockDemo() {
 
 const INSTALL_COMMAND = 'npx shadcn@latest add @apple-liquid/code-block';
 
-export function CodeBlockDiffDemo() {
+export function CodeBlockDiffDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-lg flex-col gap-3">
-      <CodeBlock>
+      <CodeBlock glass={glass}>
         <CodeBlockActions>
           <CodeBlockCopyButton value="glass" />
         </CodeBlockActions>
@@ -88,12 +88,12 @@ export function CodeBlockDiffDemo() {
             {'  <Button glass>继续</Button>'}
           </CodeBlockLine>
           <CodeBlockLine variant="highlighted">
-            {'  <Switch defaultChecked />'}
+            {'  <Switch glass={glass} defaultChecked />'}
           </CodeBlockLine>
           <CodeBlockLine>{'</Card>'}</CodeBlockLine>
         </CodeBlockContent>
       </CodeBlock>
-      <CodeBlock size="sm">
+      <CodeBlock glass={glass} size="sm">
         <CodeBlockHeader>
           <CodeBlockTitle>
             <TerminalIcon />
@@ -105,7 +105,7 @@ export function CodeBlockDiffDemo() {
         </CodeBlockHeader>
         <CodeBlockContent language="bash">{INSTALL_COMMAND}</CodeBlockContent>
       </CodeBlock>
-      <CodeBlock variant="destructive" size="sm" glass={false}>
+      <CodeBlock variant="destructive" size="sm" glass={glass}>
         <CodeBlockHeader>
           <CodeBlockTitle>
             <XCircleIcon />

@@ -13,8 +13,11 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
-  LiquidPanelBackdrop,
+  LiquidMaterial,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  useInheritedGlass,
   useOverGlass,
 } from "@/components/ui/liquid-surface"
 import {
@@ -52,7 +55,7 @@ function Calendar({
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
-  glass: glassProp = true,
+  glass: glassProp,
   refract = true,
   locale,
   formatters,
@@ -61,7 +64,14 @@ function Calendar({
 }: CalendarProps) {
   const defaultClassNames = getDefaultClassNames()
   const onGlass = useOverGlass()
-  const glass = glassProp && !onGlass
+  const resolvedGlass = useInheritedGlass(glassProp)
+  const surfaceGlass = useInheritedGlass()
+  // A surface unless it sits on glass; `glass={false}` renders it opaque
+  const glass = !onGlass
+  const opaque = glass && !resolvedGlass
+  // Material of the calendar's own parts (month / year dropdowns): its own
+  // when standalone, the host surface's when it sits on one
+  const material = glass ? resolvedGlass : surfaceGlass
 
   return (
     <DayPicker
@@ -187,28 +197,26 @@ function Calendar({
                       "shadow-[0_18px_46px_-10px_rgba(0,0,0,0.18),0_4px_14px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
                       "dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.62),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
                     ]
-                  : onGlass
-                    ? "bg-transparent text-foreground"
-                    : "border border-border/70 bg-background text-foreground shadow-sm",
+                  : "bg-transparent text-foreground",
                 "in-data-[slot=popover-content]:rounded-none! in-data-[slot=popover-content]:border-0! in-data-[slot=popover-content]:bg-transparent! in-data-[slot=popover-content]:shadow-none!",
                 "in-data-[slot=drawer-content]:rounded-none! in-data-[slot=drawer-content]:border-0! in-data-[slot=drawer-content]:bg-transparent! in-data-[slot=drawer-content]:shadow-none!",
                 "in-data-[slot=card-content]:rounded-none! in-data-[slot=card-content]:border-0! in-data-[slot=card-content]:bg-transparent! in-data-[slot=card-content]:shadow-none!",
                 rootClassName
               )}
+              {...liquidOpaqueSurfaceProps(opaque)}
               {...rootProps}
             >
-              {glass ? (
-                refract ? (
+              <LiquidOpaqueSurface enabled={opaque}>
+                {glass ? (
                   <LiquidSurfaceBackdrop
+                    refract={refract}
                     radius={24}
                     bezel={20}
                     size="medium"
                   />
-                ) : (
-                  <LiquidPanelBackdrop data-slot="calendar-glass-backdrop" />
-                )
-              ) : null}
-              {rootChildren}
+                ) : null}
+              </LiquidOpaqueSurface>
+              <LiquidMaterial glass={material}>{rootChildren}</LiquidMaterial>
             </div>
           )
         },
@@ -279,6 +287,8 @@ function CalendarDayButton({
   return (
     <Button
       ref={ref}
+      // Day cells are part of the calendar surface, never their own glass
+      glass={false}
       variant="ghost"
       size="icon"
       data-day={day.date.toLocaleDateString(locale?.code)}
@@ -336,6 +346,7 @@ function CalendarDropdown({
       disabled={disabled}
     >
       <SelectTrigger
+        glass={false}
         size="sm"
         aria-label={ariaLabel}
         className={cn(

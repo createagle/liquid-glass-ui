@@ -16,34 +16,34 @@ import {
   OverGlass,
 } from '@/components/ui/liquid-surface';
 
-export function ButtonLiquidHeroDemo() {
+export function ButtonLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-5">
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button>
+        <Button glass={glass}>
           <SparklesIcon />
           立即体验
         </Button>
-        <Button variant="secondary">
+        <Button glass={glass} variant="secondary">
           了解更多
           <ArrowRightIcon />
         </Button>
-        <Button variant="destructive">
+        <Button glass={glass} variant="destructive">
           <Trash2Icon />
           删除项目
         </Button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button variant="secondary" size="icon" aria-label="播放">
+        <Button glass={glass} variant="secondary" size="icon" aria-label="播放">
           <PlayIcon />
         </Button>
-        <Button variant="secondary" size="icon" aria-label="喜欢">
+        <Button glass={glass} variant="secondary" size="icon" aria-label="喜欢">
           <HeartIcon />
         </Button>
-        <Button variant="secondary" size="icon" aria-label="分享">
+        <Button glass={glass} variant="secondary" size="icon" aria-label="分享">
           <ShareIcon />
         </Button>
-        <Button size="icon" aria-label="新建">
+        <Button glass={glass} size="icon" aria-label="新建">
           <PlusIcon />
         </Button>
       </div>
@@ -51,28 +51,25 @@ export function ButtonLiquidHeroDemo() {
   );
 }
 
-export function ButtonAllVariantsDemo() {
+export function ButtonAllVariantsDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex max-w-2xl flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button variant="default">Default</Button>
-        <Button variant="secondary">Secondary</Button>
-        <Button variant="outline">Outline</Button>
-        <Button variant="ghost">Ghost</Button>
-        <Button variant="destructive">Destructive</Button>
-        <Button variant="link">Link</Button>
+        <Button glass={glass} variant="default">Default</Button>
+        <Button glass={glass} variant="secondary">Secondary</Button>
+        <Button glass={glass} variant="outline">Outline</Button>
+        <Button glass={glass} variant="ghost">Ghost</Button>
+        <Button glass={glass} variant="destructive">Destructive</Button>
+        <Button glass={glass} variant="link">Link</Button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button variant="default" glass>
-          Default + Glass
+        <Button glass={glass} variant="default" disabled>
+          Disabled
         </Button>
-        <Button variant="secondary" glass>
-          Secondary + Glass
+        <Button glass={glass} variant="secondary" disabled>
+          Disabled
         </Button>
-        <Button variant="destructive" glass>
-          Destructive + Glass
-        </Button>
-        <Button variant="secondary" glass disabled>
+        <Button glass={glass} variant="destructive" disabled>
           Disabled
         </Button>
       </div>
@@ -80,48 +77,48 @@ export function ButtonAllVariantsDemo() {
   );
 }
 
-export function ButtonSizesDemo() {
+export function ButtonSizesDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-5">
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button variant="secondary" size="xs">
+        <Button glass={glass} variant="secondary" size="xs">
           XS
         </Button>
-        <Button variant="secondary" size="sm">
+        <Button glass={glass} variant="secondary" size="sm">
           Small
         </Button>
-        <Button variant="secondary" size="default">
+        <Button glass={glass} variant="secondary" size="default">
           Default
         </Button>
-        <Button variant="secondary" size="lg">
+        <Button glass={glass} variant="secondary" size="lg">
           Large
         </Button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button variant="default" size="xs">
+        <Button glass={glass} variant="default" size="xs">
           XS
         </Button>
-        <Button variant="default" size="sm">
+        <Button glass={glass} variant="default" size="sm">
           Small
         </Button>
-        <Button variant="default" size="default">
+        <Button glass={glass} variant="default" size="default">
           Default
         </Button>
-        <Button variant="default" size="lg">
+        <Button glass={glass} variant="default" size="lg">
           Large
         </Button>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Button variant="secondary" size="icon-xs" aria-label="XS 图标">
+        <Button glass={glass} variant="secondary" size="icon-xs" aria-label="XS 图标">
           <PlusIcon />
         </Button>
-        <Button variant="secondary" size="icon-sm" aria-label="Small 图标">
+        <Button glass={glass} variant="secondary" size="icon-sm" aria-label="Small 图标">
           <PlusIcon />
         </Button>
-        <Button variant="secondary" size="icon" aria-label="Default 图标">
+        <Button glass={glass} variant="secondary" size="icon" aria-label="Default 图标">
           <PlusIcon />
         </Button>
-        <Button variant="secondary" size="icon-lg" aria-label="Large 图标">
+        <Button glass={glass} variant="secondary" size="icon-lg" aria-label="Large 图标">
           <PlusIcon />
         </Button>
       </div>
@@ -142,7 +139,7 @@ export function ButtonOverGlassDemo() {
         <Button variant="secondary" glass size="sm">
           Over-glass 按钮
         </Button>
-        <Button variant="ghost" size="sm">
+        <Button glass variant="ghost" size="sm">
           取消
         </Button>
       </OverGlass>

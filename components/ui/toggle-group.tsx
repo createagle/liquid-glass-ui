@@ -11,11 +11,11 @@ import {
   type ToggleProps,
 } from "@/components/ui/toggle"
 import {
-  ControlLayer,
   LiquidSurfaceBackdrop,
   OverGlass,
-  useControlLayer,
   useOverGlass,
+  LiquidMaterial,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
@@ -26,8 +26,8 @@ type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
 
 /**
  * Item heights inside a glass group: the capsule (4px / 2px inset) matches the
- * glass `Button` / `ToolbarGroup` heights (default: 44pt iOS / 32px macOS), so
- * a segmented control lines up with the other items of a `Toolbar`.
+ * glass `Button` / `<ButtonGroup glass>` heights (default: 44pt iOS / 32px macOS), so
+ * a segmented control lines up with the other glass controls in a toolbar row.
  */
 const glassItemSizes = {
   sm: "h-7 min-w-7 md:h-5 md:min-w-5",
@@ -55,10 +55,16 @@ export interface ToggleGroupProps
   /**
    * Renders the whole group as one Liquid Glass capsule (macOS 27 toolbar
    * segmented control / iOS 27 toolbar group). Items inside switch to the
-   * Over-Glass style automatically. Defaults to `true` on the control layer
-   * (`Toolbar` / `<ControlLayer>`) and `false` in the content layer.
+   * Over-Glass style automatically.
+   * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function ToggleGroup({
@@ -68,13 +74,13 @@ function ToggleGroup({
   spacing = 0,
   orientation = "horizontal",
   glass: glassProp,
+  refract = true,
   children,
   ...props
 }: ToggleGroupProps) {
+  const glass = useInheritedGlass(glassProp)
   const onGlass = useOverGlass()
-  const onControlLayer = useControlLayer()
-  // Placement decides the material: one glass capsule on the control layer
-  const isGlass = (glassProp ?? onControlLayer) && !onGlass
+  const isGlass = glass && !onGlass
   const joined = spacing === 0
 
   return (
@@ -104,17 +110,16 @@ function ToggleGroup({
       )}
       {...props}
     >
-      {isGlass ? <LiquidSurfaceBackdrop size="small" /> : null}
-      <OverGlass enabled={isGlass}>
-        {/* Items never carry their own glass: the group owns the material */}
-        <ControlLayer enabled={false}>
+      {isGlass ? <LiquidSurfaceBackdrop refract={refract} size="small" /> : null}
+      <LiquidMaterial glass={glass}>
+        <OverGlass enabled={isGlass}>
           <ToggleGroupContext.Provider
             value={{ variant, size, spacing, orientation, glass: isGlass }}
           >
             {children}
           </ToggleGroupContext.Provider>
-        </ControlLayer>
-      </OverGlass>
+        </OverGlass>
+      </LiquidMaterial>
     </ToggleGroupPrimitive>
   )
 }
@@ -133,6 +138,8 @@ function ToggleGroupItem({
 
   return (
     <Toggle
+      // Items never carry their own glass: the group owns the material
+      glass={false}
       data-slot="toggle-group-item"
       data-spacing={context.spacing}
       variant={joined ? "default" : resolvedVariant}

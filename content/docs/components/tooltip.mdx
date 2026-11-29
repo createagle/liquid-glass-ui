@@ -1,6 +1,6 @@
 ---
 title: Tooltip 文字提示
-description: macOS 27 悬浮液态玻璃提示胶囊，支持快捷键徽标、四向锚定以及实体高对比模式切换。
+description: macOS 27 悬浮液态玻璃提示胶囊，支持快捷键徽标、四向锚定，glass={false} 为 100% 不透明提示。
 keywords:
   - Tooltip
   - 文字提示
@@ -32,9 +32,9 @@ npx shadcn@latest add @apple-liquid/tooltip
 
 <ComponentPreview name="tooltip-placements" />
 
-## 液态玻璃、箭头与实体对比
+## 方向箭头
 
-默认采用 macOS 27 无箭头液态玻璃胶囊；需要指向特定锚点时可开启 `showArrow`，或在复杂背景上通过 `glass={false}` 切换为实体高对比样式：
+默认采用 macOS 27 无箭头液态玻璃胶囊；需要指向特定锚点时可开启 `showArrow`：
 
 <ComponentPreview name="tooltip-shortcut" />
 
@@ -46,5 +46,6 @@ npx shadcn@latest add @apple-liquid/tooltip
 | :--- | :--- | :--- | :--- |
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 提示相对触发元素的弹出方向 |
 | `sideOffset` | `number` | `7` | 提示与触发元素之间的间距（px） |
-| `glass` | `boolean` | `true` | 是否启用液态玻璃折射表面；`false` 时为实体高对比提示 |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `showArrow` | `boolean` | `false` | 是否显示方向指示箭头 |

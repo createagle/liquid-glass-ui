@@ -117,7 +117,7 @@ export function LiquidGlassScopedCompareDemo() {
               透明 Clear (tint = 0)
             </Badge>
             <Tabs defaultValue="glass">
-              <TabsList variant="glass">
+              <TabsList glass>
                 <TabsTrigger value="glass">液态</TabsTrigger>
                 <TabsTrigger value="optics">通透</TabsTrigger>
               </TabsList>
@@ -142,7 +142,7 @@ export function LiquidGlassScopedCompareDemo() {
               色调 Tinted (tint = 1)
             </Badge>
             <Tabs defaultValue="glass">
-              <TabsList variant="glass">
+              <TabsList glass>
                 <TabsTrigger value="glass">液态</TabsTrigger>
                 <TabsTrigger value="optics">高对比</TabsTrigger>
               </TabsList>

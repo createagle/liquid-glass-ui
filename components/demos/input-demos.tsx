@@ -6,14 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 
-export function InputLiquidHeroDemo() {
+export function InputLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [query, setQuery] = React.useState('');
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
       <div className="relative">
         <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-(--lq-text-dim) md:left-3 md:size-3.5" />
-        <Input
+        <Input glass={glass}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="搜索 App、文稿或系统设置…"
@@ -21,7 +21,7 @@ export function InputLiquidHeroDemo() {
         />
       </div>
 
-      <Card className="p-4 gap-0">
+      <Card glass={glass} className="p-4 gap-0">
         <div className="grid gap-3">
           <label className="grid gap-1.5">
             <span className="text-xs font-medium text-foreground/80">
@@ -47,24 +47,24 @@ export function InputLiquidHeroDemo() {
   );
 }
 
-export function InputSizesDemo() {
+export function InputSizesDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="grid w-full max-w-sm gap-3">
-      <Input size="sm" placeholder="Small 尺寸输入框" />
-      <Input size="default" placeholder="Default 标准输入框（默认）" />
-      <Input size="lg" placeholder="Large 大号输入框" />
+      <Input glass={glass} size="sm" placeholder="Small 尺寸输入框" />
+      <Input glass={glass} size="default" placeholder="Default 标准输入框（默认）" />
+      <Input glass={glass} size="lg" placeholder="Large 大号输入框" />
     </div>
   );
 }
 
-export function InputStatesDemo() {
+export function InputStatesDemo({ glass = true }: { glass?: boolean }) {
   const [email, setEmail] = React.useState('invalid-email');
   const isInvalid = email.length > 0 && !email.includes('@');
 
   return (
     <div className="grid w-full max-w-sm gap-3">
       <div className="grid gap-1.5">
-        <Input
+        <Input glass={glass}
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -80,11 +80,11 @@ export function InputStatesDemo() {
         )}
       </div>
 
-      <Input disabled defaultValue="已锁定的只读配置项" />
+      <Input glass={glass} disabled defaultValue="已锁定的只读配置项" />
 
       <div className="flex items-center gap-2">
-        <Input type="password" defaultValue="liquid-glass-27" />
-        <Button variant="secondary" size="sm">
+        <Input glass={glass} type="password" defaultValue="liquid-glass-27" />
+        <Button glass={glass} variant="secondary" size="sm">
           验证
         </Button>
       </div>

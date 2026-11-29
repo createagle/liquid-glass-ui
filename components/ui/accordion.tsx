@@ -5,10 +5,12 @@ import { cn } from "cn"
 import { ChevronRightIcon } from "lucide-react"
 
 import {
-  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
   liquidPanelGlassClassName,
   OverGlass,
-  useGlassSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidOpaqueSurface,
+  useGlassPanel,
 } from "@/components/ui/liquid-surface"
 
 export interface AccordionProps extends AccordionPrimitive.Root.Props {
@@ -19,6 +21,12 @@ export interface AccordionProps extends AccordionPrimitive.Root.Props {
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
 }
@@ -32,11 +40,12 @@ export interface AccordionProps extends AccordionPrimitive.Root.Props {
 function Accordion({
   className,
   glass,
+  refract = true,
   surface: surfaceProp,
   children,
   ...props
 }: AccordionProps) {
-  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+  const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
 
   return (
     <AccordionPrimitive.Root
@@ -52,10 +61,13 @@ function Accordion({
           ),
         className
       )}
+      {...liquidOpaqueSurfaceProps(opaque)}
       {...props}
     >
-      {isGlass ? <LiquidPanelBackdrop /> : null}
-      <OverGlass enabled={isGlass}>{children}</OverGlass>
+      <LiquidOpaqueSurface enabled={opaque}>
+        {isGlass ? <LiquidSurfaceBackdrop refract={refract} radius="auto" size="medium" bezel={20} /> : null}
+        <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
+      </LiquidOpaqueSurface>
     </AccordionPrimitive.Root>
   )
 }

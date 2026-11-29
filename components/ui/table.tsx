@@ -4,10 +4,12 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
-  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
   liquidPanelGlassClassName,
   OverGlass,
-  useGlassSurface,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  useGlassPanel,
 } from "@/components/ui/liquid-surface"
 
 export interface TableProps extends React.ComponentProps<"table"> {
@@ -18,6 +20,12 @@ export interface TableProps extends React.ComponentProps<"table"> {
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
 }
@@ -25,11 +33,12 @@ export interface TableProps extends React.ComponentProps<"table"> {
 function Table({
   className,
   glass,
+  refract = true,
   surface: surfaceProp,
   children,
   ...props
 }: TableProps) {
-  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+  const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
 
   const table = (
     <div data-slot="table-container" className="relative w-full overflow-x-auto">
@@ -55,9 +64,12 @@ function Table({
         "relative isolate w-full rounded-[22px] px-2 py-1.5 md:rounded-[14px] md:px-1.5 md:py-1",
         liquidPanelGlassClassName
       )}
+      {...liquidOpaqueSurfaceProps(opaque)}
     >
-      <LiquidPanelBackdrop />
-      <OverGlass>{table}</OverGlass>
+      <LiquidOpaqueSurface enabled={opaque}>
+        <LiquidSurfaceBackdrop refract={refract} radius="auto" size="medium" bezel={20} />
+        <OverGlass opaque={opaque}>{table}</OverGlass>
+      </LiquidOpaqueSurface>
     </div>
   )
 }

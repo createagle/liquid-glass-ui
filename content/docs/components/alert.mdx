@@ -16,7 +16,7 @@ keywords:
 - **图标**：使用主题强调色。
 - **警示变体**：`destructive` 使用 Apple Red 浅色底与红色文字。
 - **操作按钮**：`AlertAction` 垂直居中放在右侧，适合放置 `Button size="xs"`。
-- **默认液态玻璃**：默认渲染为液态玻璃面板并随「玻璃通透度」变化，`destructive` 在玻璃上叠加红色浅色底；传入 `glass={false}` 改用实体表面。
+- **默认液态玻璃**：默认渲染为液态玻璃面板并随「玻璃通透度」变化，`destructive` 在玻璃上叠加红色浅色底；传入 `glass={false}` 为 100% 不透明表面（色调端配色）。
 
 <ComponentPreview name="alert-demo" />
 
@@ -47,5 +47,6 @@ export function Example() {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 默认渲染为液态玻璃面板并随「玻璃通透度」变化；传入 `false` 改用实体样式；位于玻璃表面上时自动失效 |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）；位于玻璃表面上时自动改为 Over-Glass |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |

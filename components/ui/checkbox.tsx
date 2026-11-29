@@ -8,6 +8,7 @@ import { CheckIcon, MinusIcon } from "lucide-react"
 import { motion, useReducedMotion } from "motion/react"
 
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
+import { useInheritedGlass } from "@/components/ui/liquid-surface"
 
 const checkboxVariants = cva(
   [
@@ -20,10 +21,10 @@ const checkboxVariants = cva(
     "aria-invalid:ring-3 aria-invalid:ring-(--apple-red)/35",
     "group-has-disabled/field:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
     // Checked / Indeterminate (constant high-contrast Apple accent fill, never fades at tint=0)
-    "data-checked:bg-(--apple-blue) data-checked:text-white data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--apple-blue)_36%,transparent)]",
-    "data-indeterminate:bg-(--apple-blue) data-indeterminate:text-white data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--apple-blue)_36%,transparent)]",
-    "dark:data-checked:bg-(--apple-blue) dark:data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)]",
-    "dark:data-indeterminate:bg-(--apple-blue) dark:data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)]",
+    "data-checked:bg-(--apple-blue) data-checked:text-white",
+    "data-indeterminate:bg-(--apple-blue) data-indeterminate:text-white",
+    "dark:data-checked:bg-(--apple-blue)",
+    "dark:data-indeterminate:bg-(--apple-blue)",
   ].join(" "),
   {
     variants: {
@@ -35,14 +36,14 @@ const checkboxVariants = cva(
       },
       glass: {
         false:
-          "not-data-checked:not-data-indeterminate:bg-black/[0.08] not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.14)] not-data-checked:not-data-indeterminate:hover:bg-black/[0.12] dark:not-data-checked:not-data-indeterminate:bg-white/[0.11] dark:not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.32),0_0_0_0.5px_rgba(255,255,255,0.18)] dark:not-data-checked:not-data-indeterminate:hover:bg-white/[0.16]",
+          "not-data-checked:not-data-indeterminate:bg-[color-mix(in_srgb,black_8%,var(--background))] not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.14)] not-data-checked:not-data-indeterminate:hover:bg-[color-mix(in_srgb,black_12%,var(--background))] dark:not-data-checked:not-data-indeterminate:bg-[color-mix(in_srgb,white_11%,var(--background))] dark:not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.32),0_0_0_0.5px_rgba(255,255,255,0.18)] dark:not-data-checked:not-data-indeterminate:hover:bg-[color-mix(in_srgb,white_16%,var(--background))]",
         true:
-          "not-data-checked:not-data-indeterminate:bg-(--liquid-surface) not-data-checked:not-data-indeterminate:[backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))] not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.1)] not-data-checked:not-data-indeterminate:hover:bg-(--liquid-surface-hover) dark:not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_4px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(255,255,255,0.18)]",
+          "data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--apple-blue)_36%,transparent)] dark:data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--apple-blue)_36%,transparent)] dark:data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] not-data-checked:not-data-indeterminate:bg-(--liquid-surface) not-data-checked:not-data-indeterminate:[backdrop-filter:blur(var(--liquid-blur))_saturate(var(--liquid-saturate))] not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.1)] not-data-checked:not-data-indeterminate:hover:bg-(--liquid-surface-hover) dark:not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_4px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(255,255,255,0.18)]",
       },
     },
     defaultVariants: {
       size: "default",
-      glass: false,
+      glass: true,
     },
   }
 )
@@ -65,11 +66,12 @@ export interface CheckboxProps
 function Checkbox({
   className,
   size = "default",
-  glass = false,
+  glass: glassProp,
   disableMotion = false,
   indeterminate,
   ...props
 }: CheckboxProps) {
+  const glass = useInheritedGlass(glassProp)
   const prefersReducedMotion = useReducedMotion()
   const animateIndicator = !disableMotion && !prefersReducedMotion
   const resolvedSize = size ?? "default"

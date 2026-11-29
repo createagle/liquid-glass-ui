@@ -19,9 +19,9 @@ import {
   type LensMaps,
   type LensScale,
 } from "@/components/ui/liquid-lens"
+import { useInheritedGlass } from "@/components/ui/liquid-surface"
 
 type SliderSize = "sm" | "default" | "lg"
-type SliderVariant = "default" | "glass"
 
 const REST_SCALE = 0.6
 const PRESS_SCALE = 1.0
@@ -62,16 +62,16 @@ const sliderTrackVariants = cva(
           "data-horizontal:h-[7px] md:data-horizontal:h-[5px] data-vertical:w-[7px] md:data-vertical:w-[5px]",
         lg: "data-horizontal:h-[10px] md:data-horizontal:h-[7px] data-vertical:w-[10px] md:data-vertical:w-[7px]",
       },
-      variant: {
-        default:
-          "bg-[rgba(137,137,143,0.38)] dark:bg-[rgba(137,137,143,0.44)]",
-        glass:
-          "bg-(--liquid-surface) shadow-[inset_0_1px_2px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_-0.5px_0_rgba(255,255,255,0.45)] [backdrop-filter:blur(4px)_saturate(1.4)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4),0_0_0_0.5px_rgba(255,255,255,0.16)]",
+      glass: {
+        false:
+          "bg-[color-mix(in_srgb,rgb(137_137_143)_38%,var(--background))] dark:bg-[color-mix(in_srgb,rgb(137_137_143)_44%,var(--background))]",
+        true:
+          "bg-(--liquid-surface) shadow-[inset_0_1px_2px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_-0.5px_0_rgba(255,255,255,0.45)] [backdrop-filter:blur(var(--liquid-blur-small))_saturate(var(--liquid-saturate))] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4),0_0_0_0.5px_rgba(255,255,255,0.16)]",
       },
     },
     defaultVariants: {
       size: "default",
-      variant: "default",
+      glass: false,
     },
   }
 )
@@ -269,7 +269,14 @@ function SliderLensThumb({
 
 export interface SliderProps
   extends SliderPrimitive.Root.Props,
-    VariantProps<typeof sliderTrackVariants> {
+    Omit<VariantProps<typeof sliderTrackVariants>, "glass"> {
+  /**
+   * Translucent Liquid Glass track; `glass={false}` gives the opaque gray
+   * track. The range is the accent color and the lens thumb is the same
+   * either way.
+   * @default true
+   */
+  glass?: boolean
   /**
    * Optional macOS-style evenly spaced tick marks along the track.
    * Pass a number (e.g. `5`) for explicit tick count, or `true` to derive from `step`.
@@ -296,7 +303,7 @@ export interface SliderProps
 function Slider({
   className,
   size = "default",
-  variant = "default",
+  glass: glassProp,
   ticks = false,
   disableMotion = false,
   refraction = 1,
@@ -311,12 +318,12 @@ function Slider({
   orientation = "horizontal",
   ...props
 }: SliderProps) {
+  const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
   const prefersReducedMotion = useReducedMotion()
   const isMotionEnabled = !disableMotion && !prefersReducedMotion
 
   const resolvedSize: SliderSize = size ?? "default"
-  const resolvedVariant: SliderVariant = variant ?? "default"
   const isVertical = orientation === "vertical"
 
   const baseDims = REST_THUMB_DIMS[isMobile ? "mobile" : "desktop"][resolvedSize]
@@ -347,7 +354,7 @@ function Slider({
     <SliderPrimitive.Root
       data-slot="slider"
       data-size={resolvedSize}
-      data-variant={resolvedVariant}
+      data-glass={glass ? "true" : undefined}
       defaultValue={defaultValue}
       value={value}
       min={min}
@@ -376,7 +383,7 @@ function Slider({
           className={cn(
             sliderTrackVariants({
               size: resolvedSize,
-              variant: resolvedVariant,
+              glass,
             })
           )}
         >
@@ -384,9 +391,7 @@ function Slider({
             data-slot="slider-range"
             className={cn(
               "rounded-full select-none data-horizontal:h-full data-vertical:w-full",
-              resolvedVariant === "glass"
-                ? "bg-white/90 shadow-[0_0_12px_rgba(255,255,255,0.45)] dark:bg-white/85"
-                : "bg-(--apple-blue)"
+              "bg-(--apple-blue)"
             )}
           />
         </SliderPrimitive.Track>

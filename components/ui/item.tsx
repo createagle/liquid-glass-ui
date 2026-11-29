@@ -8,10 +8,12 @@ import { cn } from "cn"
 
 import { Separator } from "@/components/ui/separator"
 import {
-  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
   liquidPanelGlassClassName,
   OverGlass,
-  useGlassSurface,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  useGlassPanel,
 } from "@/components/ui/liquid-surface"
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
@@ -81,6 +83,12 @@ export type ItemProps = useRender.ComponentProps<"div"> &
      * @default true
      */
     glass?: boolean
+    /**
+     * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+     * `refract={false}` keeps the same glass frost-only.
+     * @default true
+     */
+    refract?: boolean
     /** Placement context; detected automatically inside glass surfaces. */
     surface?: "default" | "over-glass"
   }
@@ -90,13 +98,17 @@ function Item({
   variant = "default",
   size = "default",
   glass,
+  refract = true,
   surface: surfaceProp,
   render,
   children,
   ...props
 }: ItemProps) {
-  const { surface, isGlass: glassSurface } = useGlassSurface(glass, surfaceProp)
+  const { surface, isGlass: glassSurface, opaque: opaqueSurface } =
+    useGlassPanel(glass, surfaceProp)
+  // `default` items are plain rows: only the card variants carry a surface
   const isGlass = glassSurface && variant !== "default"
+  const opaque = opaqueSurface && isGlass
 
   return useRender({
     defaultTagName: "div",
@@ -111,11 +123,12 @@ function Item({
           className
         ),
         children: (
-          <>
-            {isGlass ? <LiquidPanelBackdrop /> : null}
-            <OverGlass enabled={isGlass}>{children}</OverGlass>
-          </>
+          <LiquidOpaqueSurface enabled={opaque}>
+            {isGlass ? <LiquidSurfaceBackdrop refract={refract} radius="auto" size="medium" bezel={16} /> : null}
+            <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
+          </LiquidOpaqueSurface>
         ),
+        ...liquidOpaqueSurfaceProps(opaque),
       },
       props
     ),

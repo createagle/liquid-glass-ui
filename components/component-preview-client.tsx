@@ -254,7 +254,7 @@ export function ComponentPreviewClient({
             onValueChange={(next) => setTab(next as PreviewTab)}
             className="gap-0"
           >
-            <TabsList
+            <TabsList glass={false}
               aria-label="预览与代码切换"
               className="h-8 rounded-full! md:h-8 md:rounded-full! [&_[data-slot=tabs-indicator]]:rounded-full! [&_[data-slot=tabs-liquid-droplet]]:rounded-full!"
             >
@@ -299,7 +299,7 @@ export function ComponentPreviewClient({
                   onValueChange={(next) => handleSelectDevice(next as DeviceMode)}
                   className="gap-0"
                 >
-                  <TabsList
+                  <TabsList glass={false}
                     aria-label="设备视口切换"
                     className="h-8 rounded-full! md:h-8 md:rounded-full! [&_[data-slot=tabs-indicator]]:rounded-full! [&_[data-slot=tabs-liquid-droplet]]:rounded-full!"
                   >
@@ -323,7 +323,7 @@ export function ComponentPreviewClient({
 
               <div className="inline-flex h-8 items-center gap-0.5 rounded-full border border-border/80 bg-background/80 p-0.5">
                 {previewUrl ? (
-                  <Button
+                  <Button glass={false}
                     variant="ghost"
                     size="icon-xs"
                     nativeButton={false}
@@ -341,7 +341,7 @@ export function ComponentPreviewClient({
                     <ExternalLinkIcon className="size-3.5" />
                   </Button>
                 ) : null}
-                <Button
+                <Button glass={false}
                   variant="ghost"
                   size="icon-xs"
                   aria-label="刷新预览"
@@ -354,7 +354,7 @@ export function ComponentPreviewClient({
               </div>
             </>
           ) : (
-            <Button
+            <Button glass={false}
               variant="secondary"
               size="xs"
               onClick={handleCopyCode}

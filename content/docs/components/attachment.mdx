@@ -13,7 +13,7 @@ keywords:
 
 完全兼容 shadcn/ui 标准 JSX API（`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`）：
 
-- **默认液态玻璃**：附件卡片默认挂载液态玻璃底板，随「玻璃通透度」变化；传入 `glass={false}` 改用实体卡片（深色 `#1C1C1E`）。
+- **默认液态玻璃**：附件卡片默认挂载液态玻璃底板，随「玻璃通透度」变化；传入 `glass={false}` 为 100% 不透明卡片（色调端配色）。
 - **Over-Glass 自动切换**：放进消息输入框（`InputGroup`）、玻璃 Card 或 Dialog 内时，自动改为 Over-Glass 平涂底色，内部的移除按钮同步切换。
 - **状态**：`uploading` / `processing` 时标题带流光动画，`error` 时使用系统红色描边与说明文字，`idle` 为虚线边框的「添加附件」占位。
 - **双端圆角与字号**：移动端 14px 圆角、15px 字号 ↔ 桌面端 10px 圆角、13px 字号；缩略图使用 iOS / macOS `Bordered` 系统填充色。
@@ -80,7 +80,8 @@ export function Example() {
 | `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | 附件状态 |
 | `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | 卡片密度 |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 横向文件条或纵向缩略图卡片 |
-| `glass` | `boolean` | `true` | 默认渲染为液态玻璃；传入 `false` 改用实体样式；位于玻璃表面上时自动失效 |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）；位于玻璃表面上时自动改为 Over-Glass |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
 
 ### AttachmentMedia

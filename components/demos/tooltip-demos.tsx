@@ -20,19 +20,19 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-export function TooltipLiquidHeroDemo() {
+export function TooltipLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <TooltipProvider delay={150}>
       <div className="flex flex-wrap items-center justify-center gap-2.5">
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button glass variant="secondary" size="icon">
+              <Button glass={glass} variant="secondary" size="icon">
                 <BoldIcon className="size-4" />
               </Button>
             }
           />
-          <TooltipContent>
+          <TooltipContent glass={glass}>
             <span>加粗</span>
             <Kbd>⌘B</Kbd>
           </TooltipContent>
@@ -40,12 +40,12 @@ export function TooltipLiquidHeroDemo() {
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button glass variant="secondary" size="icon">
+              <Button glass={glass} variant="secondary" size="icon">
                 <ItalicIcon className="size-4" />
               </Button>
             }
           />
-          <TooltipContent>
+          <TooltipContent glass={glass}>
             <span>斜体</span>
             <Kbd>⌘I</Kbd>
           </TooltipContent>
@@ -53,12 +53,12 @@ export function TooltipLiquidHeroDemo() {
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button glass variant="secondary" size="icon">
+              <Button glass={glass} variant="secondary" size="icon">
                 <UnderlineIcon className="size-4" />
               </Button>
             }
           />
-          <TooltipContent>
+          <TooltipContent glass={glass}>
             <span>下划线</span>
             <Kbd>⌘U</Kbd>
           </TooltipContent>
@@ -66,19 +66,19 @@ export function TooltipLiquidHeroDemo() {
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button glass variant="secondary" size="icon">
+              <Button glass={glass} variant="secondary" size="icon">
                 <ShareIcon className="size-4" />
               </Button>
             }
           />
-          <TooltipContent>共享当前文档</TooltipContent>
+          <TooltipContent glass={glass}>共享当前文档</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>
   );
 }
 
-export function TooltipPlacementsDemo() {
+export function TooltipPlacementsDemo({ glass = true }: { glass?: boolean }) {
   const sides = [
     { side: 'top' as const, label: '上方（Top）' },
     { side: 'bottom' as const, label: '下方（Bottom）' },
@@ -93,12 +93,12 @@ export function TooltipPlacementsDemo() {
           <Tooltip key={side}>
             <TooltipTrigger
               render={
-                <Button glass variant="secondary" size="sm">
+                <Button glass={glass} variant="secondary" size="sm">
                   {label}
                 </Button>
               }
             />
-            <TooltipContent side={side}>
+            <TooltipContent glass={glass} side={side}>
               来自{label}的液态玻璃提示
             </TooltipContent>
           </Tooltip>
@@ -108,20 +108,20 @@ export function TooltipPlacementsDemo() {
   );
 }
 
-export function TooltipShortcutDemo() {
+export function TooltipShortcutDemo({ glass = true }: { glass?: boolean }) {
   return (
     <TooltipProvider delay={120}>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button glass variant="secondary">
+              <Button glass={glass} variant="secondary">
                 <SearchIcon className="size-4" />
                 聚焦搜索
               </Button>
             }
           />
-          <TooltipContent>
+          <TooltipContent glass={glass}>
             <span>打开 Spotlight 命令面板</span>
             <Kbd>⌘K</Kbd>
           </TooltipContent>
@@ -129,26 +129,13 @@ export function TooltipShortcutDemo() {
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button glass variant="secondary">
-                <CopyIcon className="size-4" />
-                实体对比
-              </Button>
-            }
-          />
-          <TooltipContent glass={false} showArrow>
-            <span>实体高对比提示（glass=false）</span>
-          </TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button glass variant="secondary">
+              <Button glass={glass} variant="secondary">
                 <SparklesIcon className="size-4" />
                 带箭头玻璃
               </Button>
             }
           />
-          <TooltipContent showArrow>带方向箭头的液态玻璃提示</TooltipContent>
+          <TooltipContent glass={glass} showArrow>带方向箭头的液态玻璃提示</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>

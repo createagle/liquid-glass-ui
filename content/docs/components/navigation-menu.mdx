@@ -34,9 +34,9 @@ keywords:
 npx shadcn@latest add @apple-liquid/navigation-menu
 ```
 
-## 激活态与实体样式对比
+## 激活态高亮
 
-支持通过 `active` 标记当前页面（恒定 Apple Blue 柔和胶囊，不随通透度变透），或传入 `glass={false}` 切换为实体导航栏：
+通过 `active` 标记当前页面（恒定 Apple Blue 柔和胶囊，不随通透度变透）：
 
 <ComponentPreview name="navigation-menu-compact" />
 
@@ -87,7 +87,8 @@ export function Example() {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 是否为导航胶囊条与下拉浮层启用 Apple 27 液态玻璃材质 |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 桌面端浮层相对于触发器的对齐方式（移动端自动居中） |
 | `delay` | `number` | `50` | 鼠标悬停触发展开的延迟时间（ms） |
 | `closeDelay` | `number` | `50` | 鼠标移出后延迟收起的时间（ms） |
@@ -96,7 +97,6 @@ export function Example() {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `false` | 当外层 `<NavigationMenu glass={false}>` 关闭整条玻璃时，可让单个触发器独立呈现悬浮液态玻璃胶囊（外层已开启 `glass` 时自动忽略，避免嵌套 Backdrop Root） |
 
 ### `NavigationMenuLink`
 

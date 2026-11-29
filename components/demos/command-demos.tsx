@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/command';
 import { Kbd } from '@/components/ui/kbd';
 
-export function CommandLiquidHeroDemo() {
+export function CommandLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [lastAction, setLastAction] = React.useState<string>(
     '点击触发器或按 ⌘J / Ctrl+J 打开'
@@ -42,7 +42,7 @@ export function CommandLiquidHeroDemo() {
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-3">
       <Button
-        glass
+        glass={glass}
         variant="secondary"
         className="w-full justify-between px-3.5 text-muted-foreground"
         onClick={() => setOpen(true)}
@@ -55,7 +55,7 @@ export function CommandLiquidHeroDemo() {
       </Button>
       <p className="text-center text-xs text-muted-foreground">{lastAction}</p>
 
-      <CommandDialog open={open} onOpenChange={setOpen} shortcut="j">
+      <CommandDialog glass={glass} open={open} onOpenChange={setOpen} shortcut="j">
         <Command>
           <CommandInput placeholder="搜索应用、文档或系统设置…" />
           <CommandList>
@@ -102,13 +102,13 @@ export function CommandLiquidHeroDemo() {
   );
 }
 
-export function CommandDialogDemo() {
+export function CommandDialogDemo({ glass = true }: { glass?: boolean }) {
   const [open, setOpen] = React.useState(false);
   const [selected, setSelected] = React.useState<string | null>(null);
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <Button glass variant="secondary" onClick={() => setOpen(true)}>
+      <Button glass={glass} variant="secondary" onClick={() => setOpen(true)}>
         <SearchIcon className="size-4" />
         <span>打开文件快捷跳转</span>
         <Kbd className="ml-1 hidden md:inline-flex">⇧⌘K</Kbd>
@@ -119,6 +119,7 @@ export function CommandDialogDemo() {
         </span>
       )}
       <CommandDialog
+        glass={glass}
         open={open}
         onOpenChange={setOpen}
         shortcut="shift+k"

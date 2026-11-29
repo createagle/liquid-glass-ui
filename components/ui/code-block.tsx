@@ -14,10 +14,12 @@ import type {
 
 import { Button } from "@/components/ui/button"
 import {
-  LiquidPanelBackdrop,
   liquidPanelGlassClassName,
+  LiquidSurfaceBackdrop,
   OverGlass,
-  useGlassSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidOpaqueSurface,
+  useGlassPanel,
 } from "@/components/ui/liquid-surface"
 
 /* -------------------------------------------------------------------------- */
@@ -271,6 +273,12 @@ export type CodeBlockProps = React.ComponentProps<"div"> &
     glass?: boolean
     /** Placement context; detected automatically inside glass surfaces. */
     surface?: "default" | "over-glass"
+    /**
+     * SVG SDF optical bezel refraction on the glass panel (same as `Card`).
+     * Pass `refract={false}` for a lightweight frost-only panel.
+     * @default true
+     */
+    refract?: boolean
   }
 
 function CodeBlock({
@@ -279,10 +287,11 @@ function CodeBlock({
   size = "default",
   glass,
   surface: surfaceProp,
+  refract = true,
   children,
   ...props
 }: CodeBlockProps) {
-  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+  const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
 
   return (
     <div
@@ -303,10 +312,20 @@ function CodeBlock({
           "bg-[color-mix(in_srgb,var(--apple-red)_6%,transparent)]",
         className
       )}
+      {...liquidOpaqueSurfaceProps(opaque)}
       {...props}
     >
-      {isGlass ? <LiquidPanelBackdrop size="medium" /> : null}
-      <OverGlass enabled={isGlass}>{children}</OverGlass>
+      <LiquidOpaqueSurface enabled={opaque}>
+        {isGlass ? (
+          <LiquidSurfaceBackdrop
+            refract={refract}
+            radius="auto"
+            bezel={14}
+            size="medium"
+          />
+        ) : null}
+        <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
+      </LiquidOpaqueSurface>
     </div>
   )
 }

@@ -39,7 +39,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Switch } from '@/components/ui/switch';
 
-export function SidebarLiquidHeroDemo() {
+export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [activeItem, setActiveItem] = React.useState('recents');
   const [query, setQuery] = React.useState('');
   const [tagsOpen, setTagsOpen] = React.useState(true);
@@ -60,7 +60,7 @@ export function SidebarLiquidHeroDemo() {
   return (
     <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/30">
       <SidebarProvider className="h-full min-h-0">
-        <Sidebar
+        <Sidebar glass={glass}
           variant="floating"
           collapsible="icon"
           className="absolute"
@@ -258,7 +258,7 @@ export function SidebarLiquidHeroDemo() {
           </SidebarFooter>
         </Sidebar>
 
-        <SidebarInset className="m-2.5 ml-0 rounded-[22px] max-md:ml-2.5">
+        <SidebarInset glass={glass} className="m-2.5 ml-0 rounded-[22px] max-md:ml-2.5">
           <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-3.5 dark:border-white/[0.08]">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
@@ -266,7 +266,7 @@ export function SidebarLiquidHeroDemo() {
                 当前视图：{activeItem}
               </span>
             </div>
-            <Badge variant="secondary">⌘B 折叠</Badge>
+            <Badge glass={glass} variant="secondary">⌘B 折叠</Badge>
           </header>
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
             <p className="text-[14px] font-semibold text-foreground">
@@ -282,7 +282,7 @@ export function SidebarLiquidHeroDemo() {
   );
 }
 
-export function SidebarInsetDemo() {
+export function SidebarInsetDemo({ glass = true }: { glass?: boolean }) {
   const [mailbox, setMailbox] = React.useState('inbox');
 
   const boxes = [
@@ -294,7 +294,7 @@ export function SidebarInsetDemo() {
   return (
     <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/25">
       <SidebarProvider className="h-full min-h-0">
-        <Sidebar
+        <Sidebar glass={glass}
           variant="inset"
           collapsible="offcanvas"
           className="absolute"
@@ -332,7 +332,7 @@ export function SidebarInsetDemo() {
           </SidebarContent>
         </Sidebar>
 
-        <SidebarInset>
+        <SidebarInset glass={glass}>
           <header className="flex h-12 shrink-0 items-center gap-2 border-b border-black/[0.06] px-3.5 dark:border-white/[0.08]">
             <SidebarTrigger />
             <span className="text-[13px] font-semibold">
@@ -365,27 +365,27 @@ export function SidebarInsetDemo() {
   );
 }
 
-export function SidebarRightDemo() {
+export function SidebarRightDemo({ glass = true }: { glass?: boolean }) {
   const [snapGrid, setSnapGrid] = React.useState(true);
   const [livePreview, setLivePreview] = React.useState(true);
 
   return (
     <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/25">
       <SidebarProvider className="h-full min-h-0">
-        <SidebarInset className="m-2.5 mr-0 rounded-[22px] max-md:mr-2.5">
+        <SidebarInset glass={glass} className="m-2.5 mr-0 rounded-[22px] max-md:mr-2.5">
           <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-4 dark:border-white/[0.08]">
             <span className="text-[13px] font-semibold">画布编辑区</span>
             <SidebarTrigger />
           </header>
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-            <Badge>右侧检查器（side=&quot;right&quot;）</Badge>
+            <Badge glass={glass}>右侧检查器（side=&quot;right&quot;）</Badge>
             <p className="max-w-xs text-[12px] text-muted-foreground">
               内部挂载独立玻璃背景层，确保内置 Switch 光学折射水滴不受嵌套 Backdrop Root 截断。
             </p>
           </div>
         </SidebarInset>
 
-        <Sidebar
+        <Sidebar glass={glass}
           side="right"
           variant="floating"
           collapsible="offcanvas"
@@ -403,11 +403,11 @@ export function SidebarRightDemo() {
               <SidebarGroupContent className="flex flex-col gap-2 px-2">
                 <div className="flex items-center justify-between rounded-xl bg-black/[0.04] px-3 py-2.5 dark:bg-white/[0.07]">
                   <span className="text-[13px] font-medium">对齐像素网格</span>
-                  <Switch checked={snapGrid} onCheckedChange={setSnapGrid} />
+                  <Switch glass={glass} checked={snapGrid} onCheckedChange={setSnapGrid} />
                 </div>
                 <div className="flex items-center justify-between rounded-xl bg-black/[0.04] px-3 py-2.5 dark:bg-white/[0.07]">
                   <span className="text-[13px] font-medium">实时玻璃预览</span>
-                  <Switch
+                  <Switch glass={glass}
                     checked={livePreview}
                     onCheckedChange={setLivePreview}
                   />

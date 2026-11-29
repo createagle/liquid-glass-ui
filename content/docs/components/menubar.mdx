@@ -33,9 +33,9 @@ keywords:
 npx shadcn@latest add @apple-liquid/menubar
 ```
 
-## 液态玻璃 vs 实体对比
+## 文本格式菜单栏
 
-默认开启 `glass` 悬浮液态玻璃材质；需要嵌入普通实体工具栏时，可传入 `glass={false}`：
+单选菜单项（字体）与普通菜单项组合的紧凑菜单栏：
 
 <ComponentPreview name="menubar-compact" />
 
@@ -86,7 +86,8 @@ export function Example() {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 是否启用 Apple 27 悬浮液态玻璃菜单栏材质 |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 菜单栏排列方向 |
 | `loopFocus` | `boolean` | `true` | 键盘方向键到达首尾时是否循环焦点 |
 | `disabled` | `boolean` | `false` | 禁用整个菜单栏交互 |
@@ -95,12 +96,13 @@ export function Example() {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `false` | 当外层 `<Menubar glass={false}>` 关闭整条玻璃时，可让单个触发器独立呈现悬浮液态玻璃胶囊（外层已开启 `glass` 时自动忽略，避免嵌套 Backdrop Root） |
 
 ### `MenubarContent`
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `title` | `React.ReactNode` | — | 移动端底部 Drawer 顶部居中的菜单标题 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 仅桌面端：相对触发器的对齐方式 |
 | `sideOffset` | `number` | `8` | 仅桌面端：菜单与菜单栏之间的间距（px） |

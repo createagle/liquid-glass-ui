@@ -10,8 +10,8 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
   LiquidSurfaceBackdrop,
-  useControlLayer,
   useOverGlass,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 const MotionTogglePrimitive = motion.create(TogglePrimitive)
@@ -85,11 +85,17 @@ export interface ToggleProps
     VariantProps<typeof toggleVariants> {
   /**
    * Renders the toggle as an Apple Liquid Glass `Regular - Small` control.
-   * Defaults to `true` on the control layer (`Toolbar` / `<ControlLayer>`)
-   * and `false` in the content layer. When pressed, an accent wash tints the
-   * glass. Disabled automatically on an Over-Glass surface (no glass on glass).
+   * When pressed, an accent wash tints the glass. Disabled automatically on
+   * an Over-Glass surface (no glass on glass).
+   * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /**
    * Placement context from the Apple 27 UI Kits. Detected automatically from
    * the enclosing glass surface; pass it explicitly to override.
@@ -104,19 +110,19 @@ function Toggle({
   variant = "default",
   size = "default",
   glass: glassProp,
+  refract = true,
   surface: surfaceProp,
   disableMotion = false,
   disabled,
   children,
   ...props
 }: ToggleProps) {
+  const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
   const prefersReducedMotion = useReducedMotion()
   const onGlass = useOverGlass()
-  const onControlLayer = useControlLayer()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "content")
-  // Placement decides the material: glass on the control layer (Toolbar)
-  const useGlass = (glassProp ?? onControlLayer) && surface !== "over-glass"
+  const useGlass = glass && surface !== "over-glass"
   const shouldAnimate = !disableMotion && !prefersReducedMotion && !disabled
   // Icon-only toggles render as squares / circles (toolbar symbol buttons)
   const iconOnly = React.Children.toArray(children).every(
@@ -153,7 +159,7 @@ function Toggle({
       transition={isMobile ? LIQUID_SPRINGS.iosPress : LIQUID_SPRINGS.macosPress}
       {...props}
     >
-      {useGlass ? <LiquidSurfaceBackdrop size="small" /> : null}
+      {useGlass ? <LiquidSurfaceBackdrop refract={refract} size="small" /> : null}
       {children}
     </MotionTogglePrimitive>
   )

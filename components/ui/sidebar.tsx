@@ -22,9 +22,11 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import {
-  LiquidPanelBackdrop,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
   OverGlass,
+  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -286,26 +288,41 @@ export interface SidebarProps extends React.ComponentProps<"div"> {
   collapsible?: "offcanvas" | "icon" | "none"
   /**
    * Renders the Apple 27 translucent Liquid Glass sidebar surface (`LiquidSurfaceBackdrop` on floating).
+   * `glass={false}` renders the same surface opaque (Tinted-end colors at 100% opacity).
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function SidebarGlassLayer({
   glass,
+  refract,
   variant,
 }: {
   glass: boolean
+  refract: boolean
   variant: "sidebar" | "floating" | "inset"
 }) {
-  if (!glass) return null
-
-  if (variant === "floating") {
-    return <LiquidSurfaceBackdrop radius={22} bezel={20} size="large" />
-  }
-
   return (
-    <LiquidPanelBackdrop size="large" data-slot="sidebar-glass-backdrop" />
+    <LiquidOpaqueSurface enabled={!glass}>
+      {variant === "floating" ? (
+        <LiquidSurfaceBackdrop refract={refract} radius={22} bezel={20} size="large" />
+      ) : (
+        <LiquidSurfaceBackdrop
+          refract={refract}
+          radius="auto"
+          bezel={20}
+          size="large"
+          data-slot="sidebar-glass-backdrop"
+        />
+      )}
+    </LiquidOpaqueSurface>
   )
 }
 
@@ -313,12 +330,14 @@ function Sidebar({
   side = "left",
   variant = "sidebar",
   collapsible = "offcanvas",
-  glass = true,
+  glass: glassProp,
+  refract = true,
   className,
   children,
   dir,
   ...props
 }: SidebarProps) {
+  const glass = useInheritedGlass(glassProp)
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
   const instanceCtx = React.useMemo(
     () => ({ side, collapsible }),
@@ -332,14 +351,14 @@ function Sidebar({
           data-slot="sidebar"
           data-glass={glass ? "true" : "false"}
           className={cn(
-            "relative isolate flex h-full w-(--sidebar-width) flex-col overflow-hidden text-sidebar-foreground",
-            glass ? "bg-transparent" : "bg-sidebar",
+            "relative isolate flex h-full w-(--sidebar-width) flex-col overflow-hidden bg-transparent text-sidebar-foreground",
             className
           )}
+          {...liquidOpaqueSurfaceProps(!glass)}
           {...props}
         >
-          <SidebarGlassLayer glass={glass} variant={variant} />
-          <OverGlass enabled={glass}>{children}</OverGlass>
+          <SidebarGlassLayer glass={glass} refract={refract} variant={variant} />
+          <OverGlass opaque={!glass}>{children}</OverGlass>
         </div>
       </SidebarInstanceContext.Provider>
     )
@@ -355,11 +374,9 @@ function Sidebar({
             data-slot="sidebar"
             data-mobile="true"
             glass={glass}
+            refract={refract}
             showCloseButton={false}
-            className={cn(
-              "w-(--sidebar-width) p-0 text-sidebar-foreground",
-              !glass && "bg-sidebar"
-            )}
+            className="w-(--sidebar-width) p-0 text-sidebar-foreground"
             style={
               {
                 "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
@@ -372,7 +389,7 @@ function Sidebar({
               <SheetDescription>Displays the mobile sidebar.</SheetDescription>
             </SheetHeader>
             <div className="flex h-full w-full flex-col">
-              <OverGlass enabled={glass}>{children}</OverGlass>
+              <OverGlass opaque={!glass}>{children}</OverGlass>
             </div>
           </SheetContent>
         </Sheet>
@@ -420,19 +437,16 @@ function Sidebar({
           <div
             data-sidebar="sidebar"
             data-slot="sidebar-inner"
+            {...liquidOpaqueSurfaceProps(!glass)}
             className={cn(
-              "relative isolate flex size-full flex-col overflow-hidden",
-              glass ? "bg-transparent" : "bg-sidebar",
+              "relative isolate flex size-full flex-col overflow-hidden bg-transparent",
               "group-data-[variant=floating]:rounded-[22px]",
-              glass &&
-                "group-data-[variant=floating]:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:group-data-[variant=floating]:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
-              !glass &&
-                "group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm",
+              "group-data-[variant=floating]:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:group-data-[variant=floating]:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
               "group-data-[variant=inset]:rounded-[18px] group-data-[variant=inset]:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:group-data-[variant=inset]:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]"
             )}
           >
-            <SidebarGlassLayer glass={glass} variant={variant} />
-            <OverGlass enabled={glass}>{children}</OverGlass>
+            <SidebarGlassLayer glass={glass} refract={refract} variant={variant} />
+            <OverGlass opaque={!glass}>{children}</OverGlass>
           </div>
         </div>
       </div>
@@ -498,34 +512,43 @@ export interface SidebarInsetProps extends React.ComponentProps<"main"> {
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function SidebarInset({
-  glass = true,
+  glass: glassProp,
+  refract = true,
   className,
   children,
   ...props
 }: SidebarInsetProps) {
+  const glass = useInheritedGlass(glassProp)
   return (
     <main
       data-slot="sidebar-inset"
       data-glass={glass ? "true" : "false"}
       className={cn(
         "relative flex w-full flex-1 flex-col",
-        glass ? "isolate bg-transparent" : "bg-background",
+        "isolate bg-transparent",
         "md:peer-data-[variant=inset]:m-2.5 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-[20px]",
         "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2.5",
-        glass
-          ? // Same elevation as the floating glass Sidebar panel, shown whenever the
-            // inset sits beside a floating / inset sidebar (either side).
-            "group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]"
-          : "md:peer-data-[variant=inset]:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:md:peer-data-[variant=inset]:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.1)]",
+        // Same elevation as the floating glass Sidebar panel, shown whenever the
+        // inset sits beside a floating / inset sidebar (either side).
+        "group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]",
         className
       )}
+      {...liquidOpaqueSurfaceProps(!glass)}
       {...props}
     >
-      {glass && <LiquidSurfaceBackdrop radius="auto" bezel={20} size="large" />}
-      <OverGlass enabled={glass}>{children}</OverGlass>
+      <LiquidOpaqueSurface enabled={!glass}>
+        <LiquidSurfaceBackdrop refract={refract} radius="auto" bezel={20} size="large" />
+      </LiquidOpaqueSurface>
+      <OverGlass opaque={!glass}>{children}</OverGlass>
     </main>
   )
 }

@@ -138,8 +138,15 @@ function buildLiquidFoundationItem() {
       'Apple macOS 27 & iOS 27 system color tokens, @liqui-design/glass refraction tokens, and Motion spring physics.',
     dependencies: ['@liqui-design/glass', 'motion'],
     files,
-    css: buildAccentPresetCss(),
-    cssVars: {
+    css: {
+      ...buildAccentPresetCss(),
+      ...buildTintScopeCss(LIQUID_CSS_VARS),
+    },
+    cssVars: LIQUID_CSS_VARS,
+  };
+}
+
+const LIQUID_CSS_VARS = {
       light: {
         'apple-accent': '#0088ff',
         'apple-accent-pressed': '#0078f0',
@@ -148,17 +155,17 @@ function buildLiquidFoundationItem() {
         'apple-green': '#34c759',
         'apple-red': '#ff383c',
         'apple-red-pressed': '#e5292d',
-        'apple-fill-bordered-mac': 'rgba(0, 0, 0, 0.08)',
-        'apple-fill-bordered-mac-hover': 'rgba(0, 0, 0, 0.12)',
-        'apple-fill-bordered-mac-pressed': 'rgba(0, 0, 0, 0.16)',
-        'apple-fill-bordered-ios': 'rgba(118, 118, 128, 0.12)',
-        'apple-fill-bordered-ios-pressed': 'rgba(118, 118, 128, 0.22)',
+        'apple-fill-bordered-mac': 'color-mix(in srgb, rgb(0 0 0) 8%, var(--background))',
+        'apple-fill-bordered-mac-hover': 'color-mix(in srgb, rgb(0 0 0) 12%, var(--background))',
+        'apple-fill-bordered-mac-pressed': 'color-mix(in srgb, rgb(0 0 0) 16%, var(--background))',
+        'apple-fill-bordered-ios': 'color-mix(in srgb, rgb(118 118 128) 12%, var(--background))',
+        'apple-fill-bordered-ios-pressed': 'color-mix(in srgb, rgb(118 118 128) 22%, var(--background))',
         'apple-fill-over-glass': 'rgba(0, 0, 0, 0.12)',
         'apple-fill-over-glass-pressed': 'rgba(0, 0, 0, 0.2)',
-        'apple-fill-destructive-ios': 'rgba(255, 56, 60, 0.14)',
-        'apple-fill-destructive-ios-pressed': 'rgba(255, 56, 60, 0.22)',
-        'apple-fill-destructive-mac': 'rgba(245, 47, 50, 0.23)',
-        'apple-fill-destructive-mac-pressed': 'rgba(245, 47, 50, 0.31)',
+        'apple-fill-destructive-ios': 'color-mix(in srgb, rgb(255 56 60) 14%, var(--background))',
+        'apple-fill-destructive-ios-pressed': 'color-mix(in srgb, rgb(255 56 60) 22%, var(--background))',
+        'apple-fill-destructive-mac': 'color-mix(in srgb, rgb(245 47 50) 23%, var(--background))',
+        'apple-fill-destructive-mac-pressed': 'color-mix(in srgb, rgb(245 47 50) 31%, var(--background))',
         'apple-label-destructive-mac': '#f52f32',
         'chart-1': '#0088ff',
         'chart-2': '#34c759',
@@ -204,17 +211,17 @@ function buildLiquidFoundationItem() {
         'apple-green': '#30d158',
         'apple-red': '#ff4245',
         'apple-red-pressed': '#ff5a5d',
-        'apple-fill-bordered-mac': 'rgba(255, 255, 255, 0.08)',
-        'apple-fill-bordered-mac-hover': 'rgba(255, 255, 255, 0.13)',
-        'apple-fill-bordered-mac-pressed': 'rgba(255, 255, 255, 0.18)',
-        'apple-fill-bordered-ios': 'rgba(120, 120, 128, 0.28)',
-        'apple-fill-bordered-ios-pressed': 'rgba(120, 120, 128, 0.38)',
+        'apple-fill-bordered-mac': 'color-mix(in srgb, rgb(255 255 255) 8%, var(--background))',
+        'apple-fill-bordered-mac-hover': 'color-mix(in srgb, rgb(255 255 255) 13%, var(--background))',
+        'apple-fill-bordered-mac-pressed': 'color-mix(in srgb, rgb(255 255 255) 18%, var(--background))',
+        'apple-fill-bordered-ios': 'color-mix(in srgb, rgb(120 120 128) 28%, var(--background))',
+        'apple-fill-bordered-ios-pressed': 'color-mix(in srgb, rgb(120 120 128) 38%, var(--background))',
         'apple-fill-over-glass': 'rgba(255, 255, 255, 0.15)',
         'apple-fill-over-glass-pressed': 'rgba(255, 255, 255, 0.24)',
-        'apple-fill-destructive-ios': 'rgba(255, 66, 69, 0.14)',
-        'apple-fill-destructive-ios-pressed': 'rgba(255, 66, 69, 0.22)',
-        'apple-fill-destructive-mac': 'rgba(255, 71, 71, 0.25)',
-        'apple-fill-destructive-mac-pressed': 'rgba(255, 71, 71, 0.33)',
+        'apple-fill-destructive-ios': 'color-mix(in srgb, rgb(255 66 69) 14%, var(--background))',
+        'apple-fill-destructive-ios-pressed': 'color-mix(in srgb, rgb(255 66 69) 22%, var(--background))',
+        'apple-fill-destructive-mac': 'color-mix(in srgb, rgb(255 71 71) 25%, var(--background))',
+        'apple-fill-destructive-mac-pressed': 'color-mix(in srgb, rgb(255 71 71) 33%, var(--background))',
         'apple-label-destructive-mac': '#ff4747',
         'chart-1': '#0091ff',
         'chart-2': '#30d158',
@@ -251,6 +258,35 @@ function buildLiquidFoundationItem() {
         'lq-danger-text': '#ff6467',
         'lq-scrim': 'rgba(0, 0, 6, 0.48)',
       },
+};
+
+/**
+ * `LiquidGlassProvider syncToRoot={false}` and opaque surfaces (`glass={false}`,
+ * `data-liquid-glass-opaque`) change the tint tokens on an inner element.
+ * Custom properties derived from it are computed where they are declared, so
+ * the scope re-declares every tint-derived token (the same rules as
+ * `[data-liquid-glass-scope]` in `app/global.css`).
+ */
+function buildTintScopeCss(cssVars) {
+  const isDerived = ([key, value]) =>
+    key !== 'liquid-glass-tint' &&
+    typeof value === 'string' &&
+    /var\(--(liquid-glass-tint|liquid-glass-ease|liquid-surface-[a-z-]*alpha|apple-accent)/.test(value);
+  const pick = (vars) =>
+    Object.fromEntries(
+      Object.entries(vars)
+        .filter(isDerived)
+        .map(([key, value]) => [`--${key}`, value])
+    );
+  return {
+    '[data-liquid-glass-scope]': pick(cssVars.light),
+    '.dark [data-liquid-glass-scope], [data-liquid-glass-scope].dark': pick(cssVars.dark),
+    // `glass={false}` surfaces: Tinted-end colors at 100% opacity (after the scope rules)
+    '[data-liquid-glass-scope][data-liquid-glass-opaque]': {
+      '--liquid-glass-tint': '1',
+      '--liquid-surface-alpha': '1',
+      '--liquid-surface-menu-alpha': '1',
+      '--liquid-surface-sheet-alpha': '1',
     },
   };
 }

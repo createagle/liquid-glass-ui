@@ -14,7 +14,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 
-export function CalendarLiquidHeroDemo() {
+export function CalendarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [date, setDate] = React.useState<Date | undefined>(
     () => new Date(2026, 10, 18)
   );
@@ -30,7 +30,7 @@ export function CalendarLiquidHeroDemo() {
 
   return (
     <div className="flex flex-col items-center gap-3.5">
-      <Calendar
+      <Calendar glass={glass}
         mode="single"
         locale={zhCN}
         defaultMonth={new Date(2026, 10, 1)}
@@ -44,7 +44,7 @@ export function CalendarLiquidHeroDemo() {
   );
 }
 
-export function CalendarRangeDemo() {
+export function CalendarRangeDemo({ glass = true }: { glass?: boolean }) {
   const isMobile = useIsMobile();
   const [range, setRange] = React.useState<DateRange | undefined>(() => ({
     from: new Date(2026, 10, 10),
@@ -60,7 +60,7 @@ export function CalendarRangeDemo() {
 
   return (
     <div className="flex flex-col items-center gap-3.5">
-      <Calendar
+      <Calendar glass={glass}
         mode="range"
         locale={zhCN}
         defaultMonth={new Date(2026, 10, 1)}
@@ -75,14 +75,14 @@ export function CalendarRangeDemo() {
   );
 }
 
-export function CalendarDropdownDemo() {
+export function CalendarDropdownDemo({ glass = true }: { glass?: boolean }) {
   const [date, setDate] = React.useState<Date | undefined>(
     () => new Date(2026, 5, 12)
   );
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <Calendar
+      <Calendar glass={glass}
         mode="single"
         locale={zhCN}
         captionLayout="dropdown"
@@ -96,7 +96,7 @@ export function CalendarDropdownDemo() {
   );
 }
 
-export function CalendarDatePickerDemo() {
+export function CalendarDatePickerDemo({ glass = true }: { glass?: boolean }) {
   const [date, setDate] = React.useState<Date | undefined>(
     () => new Date(2026, 10, 28)
   );
@@ -115,13 +115,13 @@ export function CalendarDatePickerDemo() {
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
-            <Button variant="secondary" glass className="min-w-56 justify-start">
+            <Button variant="secondary" glass={glass} className="min-w-56 justify-start">
               <CalendarIcon className="size-4 text-(--apple-blue)" />
               <span>{label}</span>
             </Button>
           }
         />
-        <PopoverContent
+        <PopoverContent glass={glass}
           align="center"
           mobileTitle="选择日程日期"
           className="w-auto p-3.5"

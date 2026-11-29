@@ -50,12 +50,15 @@ npx shadcn@latest add @apple-liquid/command
 | `onOpenChange` | `(open: boolean) => void` | — | 打开/关闭状态变更回调 |
 | `title` | `string` | `'命令面板'` | 移动端底部抽屉居中标题（桌面端作为无障碍标题） |
 | `showCloseButton` | `boolean` | `false` | 桌面端是否显示右上角关闭按钮 |
+| `glass` | `boolean` | `true` | 弹窗（桌面端）/ 底部抽屉（移动端）的液态玻璃材质；`false` 为 100% 不透明版本。内部的 `<Command>` 不需要再传 `glass` |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 
 ### `Command`
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 是否启用 Apple 27 液态玻璃折射背景（在 `<CommandDialog>` 内自动复用外层折射） |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）（在 `<CommandDialog>` 内由外层弹窗提供表面） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `mobileDrawer` | `boolean` | `true` | 独立使用时，移动端（`< 768px`）是否自动收折为搜索条并在底部 Drawer 中展开 |
 | `mobileTriggerPlaceholder` | `string` | `'搜索命令或应用…'` | 移动端收折搜索条的占位文案 |
 | `mobileTitle` | `React.ReactNode` | `'命令面板'` | 移动端底部抽屉的居中标题 |

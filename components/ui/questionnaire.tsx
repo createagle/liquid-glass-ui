@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   liquidCompactPanelGlassClassName,
-  LiquidPanelBackdrop,
+  LiquidSurfaceBackdrop,
   useGlassSurface,
 } from "@/components/ui/liquid-surface"
 
@@ -121,6 +121,7 @@ function QuestionnaireChoice({
   children,
   className,
   glass,
+  refract = true,
   surface: surfaceProp,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Choice> & {
@@ -130,6 +131,12 @@ function QuestionnaireChoice({
    * @default true
    */
   glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
 }) {
@@ -159,7 +166,7 @@ function QuestionnaireChoice({
       )}
       {...props}
     >
-      {isGlass ? <LiquidPanelBackdrop size="menu" /> : null}
+      {isGlass ? <LiquidSurfaceBackdrop refract={refract} radius="auto" bezel={12} size="menu" /> : null}
       <QuestionnairePrimitive.ChoiceInput
         data-slot="questionnaire-choice-input"
         className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
@@ -220,8 +227,12 @@ function QuestionnaireChoiceDescription({
 /** Free-text answer, rendered with the library's Liquid Glass `Input`. */
 function QuestionnaireInput({
   className,
+  glass,
   ...props
-}: React.ComponentProps<typeof QuestionnairePrimitive.Input>) {
+}: React.ComponentProps<typeof QuestionnairePrimitive.Input> & {
+  /** Liquid Glass field (same as `Input`); `false` gives the opaque field. */
+  glass?: boolean
+}) {
   return (
     <div
       data-slot="questionnaire-input-wrapper"
@@ -230,7 +241,7 @@ function QuestionnaireInput({
       <QuestionnairePrimitive.Input
         data-slot="questionnaire-input"
         className={cn("w-full", className)}
-        render={<Input />}
+        render={<Input glass={glass} />}
         {...props}
       />
     </div>
@@ -271,7 +282,7 @@ function QuestionnaireActions({
 
 type QuestionnaireButtonProps = Pick<
   React.ComponentProps<typeof Button>,
-  "size" | "variant"
+  "size" | "variant" | "glass"
 >
 
 // Navigation buttons render the library `Button` (Apple press motion, Over-Glass
@@ -283,6 +294,7 @@ function QuestionnairePrevious({
   className,
   size = "default",
   variant = "outline",
+  glass,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
   QuestionnaireButtonProps) {
@@ -294,7 +306,7 @@ function QuestionnairePrevious({
         "col-start-1 row-start-1 justify-self-start",
         className
       )}
-      render={<Button variant={variant} size={size} />}
+      render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
       {children ?? "Previous"}
@@ -307,6 +319,7 @@ function QuestionnaireSkip({
   className,
   size = "default",
   variant = "ghost",
+  glass,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
   QuestionnaireButtonProps) {
@@ -318,7 +331,7 @@ function QuestionnaireSkip({
         "col-start-2 row-start-1 justify-self-end",
         className
       )}
-      render={<Button variant={variant} size={size} />}
+      render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
       {children ?? "Skip"}
@@ -331,6 +344,7 @@ function QuestionnaireNext({
   className,
   size = "default",
   variant = "default",
+  glass,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Next> &
   QuestionnaireButtonProps) {
@@ -342,7 +356,7 @@ function QuestionnaireNext({
         "col-start-3 row-start-1 justify-self-end",
         className
       )}
-      render={<Button variant={variant} size={size} />}
+      render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
       {children ?? "Next"}
@@ -355,6 +369,7 @@ function QuestionnaireSubmit({
   className,
   size = "default",
   variant = "default",
+  glass,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
   QuestionnaireButtonProps) {
@@ -366,7 +381,7 @@ function QuestionnaireSubmit({
         "col-start-3 row-start-1 justify-self-end",
         className
       )}
-      render={<Button variant={variant} size={size} />}
+      render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
       {children ?? "Submit"}

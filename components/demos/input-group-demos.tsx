@@ -27,12 +27,12 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-export function InputGroupLiquidHeroDemo() {
+export function InputGroupLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [query, setQuery] = React.useState('Liquid Glass');
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
-      <InputGroup>
+      <InputGroup glass={glass}>
         <InputGroupAddon>
           <SearchIcon />
         </InputGroupAddon>
@@ -55,7 +55,7 @@ export function InputGroupLiquidHeroDemo() {
           )}
         </InputGroupAddon>
       </InputGroup>
-      <InputGroup>
+      <InputGroup glass={glass}>
         <InputGroupAddon>
           <LockIcon />
         </InputGroupAddon>
@@ -70,10 +70,10 @@ export function InputGroupLiquidHeroDemo() {
   );
 }
 
-export function InputGroupAddonsDemo() {
+export function InputGroupAddonsDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
-      <InputGroup glass={false}>
+      <InputGroup glass={glass}>
         <InputGroupAddon>
           <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
@@ -82,7 +82,7 @@ export function InputGroupAddonsDemo() {
           <GlobeIcon />
         </InputGroupAddon>
       </InputGroup>
-      <InputGroup glass={false}>
+      <InputGroup glass={glass}>
         <InputGroupAddon>
           <SearchIcon />
         </InputGroupAddon>
@@ -91,22 +91,22 @@ export function InputGroupAddonsDemo() {
           <Kbd>⌘K</Kbd>
         </InputGroupAddon>
       </InputGroup>
-      <InputGroup glass={false} size="sm">
+      <InputGroup glass={glass} size="sm">
         <InputGroupInput placeholder="0.00" inputMode="decimal" />
         <InputGroupAddon align="inline-end">
           <InputGroupText>CNY</InputGroupText>
         </InputGroupAddon>
       </InputGroup>
-      <InputGroup glass={false}>
+      <InputGroup glass={glass}>
         <InputGroupInput placeholder="无效输入" aria-invalid defaultValue="hello@" />
       </InputGroup>
     </div>
   );
 }
 
-export function InputGroupTextareaDemo() {
+export function InputGroupTextareaDemo({ glass = true }: { glass?: boolean }) {
   return (
-    <InputGroup className="w-full max-w-md">
+    <InputGroup glass={glass} className="w-full max-w-md">
       <InputGroupTextarea placeholder="给 Siri 发消息…" rows={3} />
       <InputGroupAddon align="block-end" className="justify-between">
         <InputGroupText>Return 换行，⌘ Return 发送</InputGroupText>
@@ -123,9 +123,9 @@ export function InputGroupTextareaDemo() {
   );
 }
 
-export function InputGroupOverGlassDemo() {
+export function InputGroupOverGlassDemo({ glass = true }: { glass?: boolean }) {
   return (
-    <Card className="w-full max-w-sm">
+    <Card glass={glass} className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>查找</CardTitle>
         <CardDescription>位于玻璃卡片上时自动切换为 Over-Glass 平涂输入框</CardDescription>

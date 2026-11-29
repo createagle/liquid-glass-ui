@@ -6,7 +6,13 @@ import { cn } from "cn"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
-import { LiquidSurfaceBackdrop, OverGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  OverGlass,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
@@ -45,11 +51,26 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = "default",
+  glass: glassProp,
+  refract = true,
   children,
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
   size?: "default" | "sm"
+  /**
+   * Apple 27 Liquid Glass surface. `false` renders the same surface opaque
+   * (Tinted-end colors at 100% opacity, no refraction).
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }) {
+  const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
 
   return (
@@ -61,7 +82,7 @@ function AlertDialogContent({
         className={cn(
           // Mobile iOS 27 Centered Liquid Glass Alert (300px, r=34px, p=14px)
           // Desktop macOS 27 Centered Liquid Glass Alert (340px/300px, r=26px, p=20px)
-          "group/alert-dialog-content fixed top-1/2 left-1/2 isolate z-50 grid w-[min(calc(100%-2.5rem),300px)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[34px] bg-transparent p-3.5 text-neutral-900 outline-none",
+          "group/alert-dialog-content fixed top-1/2 left-1/2 isolate z-50 grid w-[min(calc(100%-2.5rem),300px)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[34px] p-3.5 text-neutral-900 outline-none",
           "md:gap-5 md:rounded-[26px] md:p-5",
           "data-[size=sm]:md:w-[300px] data-[size=default]:md:w-[340px]",
           "shadow-[0_24px_60px_-12px_rgba(0,0,0,0.24),0_4px_16px_-4px_rgba(0,0,0,0.09),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.94),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
@@ -69,15 +90,17 @@ function AlertDialogContent({
           "transition-[transform,opacity] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           "data-starting-style:scale-[0.92] data-starting-style:opacity-0",
           "data-ending-style:scale-[0.95] data-ending-style:opacity-0",
+          "bg-transparent",
           className
         )}
+        data-glass={glass ? "true" : "false"}
+        {...liquidOpaqueSurfaceProps(!glass)}
         {...props}
       >
-        <LiquidSurfaceBackdrop
-          radius={isMobile ? 34 : 26}
-          bezel={isMobile ? 24 : 22}
-        />
-        <OverGlass>{children}</OverGlass>
+        <LiquidOpaqueSurface enabled={!glass}>
+        <LiquidSurfaceBackdrop refract={refract} radius={isMobile ? 34 : 26} bezel={isMobile ? 24 : 22} />
+        <OverGlass opaque={!glass}>{children}</OverGlass>
+        </LiquidOpaqueSurface>
       </AlertDialogPrimitive.Popup>
     </AlertDialogPortal>
   )
@@ -224,7 +247,6 @@ function AlertDialogCancel({
       render={
         <Button
           variant={variant}
-          surface="over-glass"
           size={size}
           glass={glass}
           disableMotion={disableMotion}

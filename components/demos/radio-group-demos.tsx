@@ -22,11 +22,11 @@ const AIRDROP_OPTIONS = [
   },
 ] as const;
 
-export function RadioGroupLiquidHeroDemo() {
+export function RadioGroupLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [mode, setMode] = React.useState('contacts');
 
   return (
-    <Card className="w-full max-w-sm p-4 gap-0">
+    <Card glass={glass} className="w-full max-w-sm p-4 gap-0">
       <div className="pb-2.5">
         <p className="text-[15px] font-semibold text-foreground md:text-[13.5px]">
           隔空投送接收权限
@@ -36,7 +36,7 @@ export function RadioGroupLiquidHeroDemo() {
         </p>
       </div>
 
-      <RadioGroup
+      <RadioGroup glass={glass}
         value={mode}
         onValueChange={(value) => setMode(String(value))}
         className="gap-0 divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-black/[0.04] dark:divide-white/[0.08] dark:bg-white/[0.06]"
@@ -62,12 +62,12 @@ export function RadioGroupLiquidHeroDemo() {
   );
 }
 
-export function RadioGroupSizesDemo() {
+export function RadioGroupSizesDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-start justify-center gap-8">
       <div className="flex flex-col gap-2">
         <span className="text-xs font-medium text-muted-foreground">Small</span>
-        <RadioGroup size="sm" defaultValue="s1">
+        <RadioGroup glass={glass} size="sm" defaultValue="s1">
           <label className="flex cursor-pointer items-center gap-2">
             <RadioGroupItem value="s1" />
             <span className="text-xs text-foreground">紧凑间距</span>
@@ -81,7 +81,7 @@ export function RadioGroupSizesDemo() {
 
       <div className="flex flex-col gap-2">
         <span className="text-xs font-medium text-muted-foreground">Default</span>
-        <RadioGroup size="default" defaultValue="d1">
+        <RadioGroup glass={glass} size="default" defaultValue="d1">
           <label className="flex cursor-pointer items-center gap-2.5">
             <RadioGroupItem value="d1" />
             <span className="text-sm text-foreground">标准模式</span>
@@ -95,7 +95,7 @@ export function RadioGroupSizesDemo() {
 
       <div className="flex flex-col gap-2">
         <span className="text-xs font-medium text-muted-foreground">Large</span>
-        <RadioGroup size="lg" defaultValue="l1">
+        <RadioGroup glass={glass} size="lg" defaultValue="l1">
           <label className="flex cursor-pointer items-center gap-2.5">
             <RadioGroupItem value="l1" />
             <span className="text-sm text-foreground">高刷 120Hz</span>
@@ -110,34 +110,3 @@ export function RadioGroupSizesDemo() {
   );
 }
 
-export function RadioGroupGlassDemo() {
-  const [quality, setQuality] = React.useState('lossless');
-
-  return (
-    <RadioGroup
-      glass
-      value={quality}
-      onValueChange={(value) => setQuality(String(value))}
-      className="max-w-xs gap-3"
-    >
-      <label className="flex cursor-pointer items-center gap-3">
-        <RadioGroupItem value="aac" />
-        <span className="text-sm font-medium text-foreground">
-          高质量（AAC 256 kbps）
-        </span>
-      </label>
-      <label className="flex cursor-pointer items-center gap-3">
-        <RadioGroupItem value="lossless" />
-        <span className="text-sm font-medium text-foreground">
-          无损压缩（ALAC 24-bit / 48 kHz）
-        </span>
-      </label>
-      <label className="flex cursor-pointer items-center gap-3">
-        <RadioGroupItem value="hi-res" />
-        <span className="text-sm font-medium text-foreground">
-          高解析度无损（ALAC 24-bit / 192 kHz）
-        </span>
-      </label>
-    </RadioGroup>
-  );
-}

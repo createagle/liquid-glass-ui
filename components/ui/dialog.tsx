@@ -7,7 +7,13 @@ import { XIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
-import { LiquidSurfaceBackdrop, OverGlass } from "@/components/ui/liquid-surface"
+import {
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  OverGlass,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 import {
   Drawer,
   DrawerClose,
@@ -164,14 +170,29 @@ export interface DialogContentProps extends DialogPrimitive.Popup.Props {
    * Defaults to `true` on desktop and `false` on mobile (where swipe-down & backdrop dismiss are native).
    */
   showCloseButton?: boolean
+  /**
+   * Apple 27 Liquid Glass surface. `false` renders the same surface opaque
+   * (Tinted-end colors at 100% opacity, no refraction).
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
+   * `refract={false}` keeps the same glass frost-only.
+   * @default true
+   */
+  refract?: boolean
 }
 
 function DialogContent({
   className,
   children,
   showCloseButton,
+  glass: glassProp,
+  refract = true,
   ...props
 }: DialogContentProps) {
+  const glass = useInheritedGlass(glassProp)
   const { isMobile } = useDialogContext()
   const shouldShowCloseButton = showCloseButton ?? !isMobile
 
@@ -179,7 +200,8 @@ function DialogContent({
     return (
       <DrawerContent
         data-slot="dialog-content"
-        backdrop={<LiquidSurfaceBackdrop radius={32} bezel={24} openBottom />}
+        glass={glass}
+        backdrop={<LiquidSurfaceBackdrop refract={refract} radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, flush left/right/bottom, true optical bezel refraction)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -220,18 +242,22 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           // Apple macOS 27 Centered Liquid Glass Dialog (r=26px, true optical bezel refraction)
-          "fixed top-1/2 left-1/2 isolate z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[26px] bg-transparent p-5 text-[13.5px] text-neutral-900 outline-none md:max-w-md",
+          "fixed top-1/2 left-1/2 isolate z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[26px] p-5 text-[13.5px] text-neutral-900 outline-none md:max-w-md",
           "shadow-[0_24px_60px_-12px_rgba(0,0,0,0.22),0_4px_16px_-4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
           "dark:text-white dark:shadow-[0_28px_68px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
           "transition-[transform,opacity] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           "data-starting-style:scale-[0.94] data-starting-style:opacity-0",
           "data-ending-style:scale-[0.96] data-ending-style:opacity-0",
+          "bg-transparent",
           className
         )}
+        data-glass={glass ? "true" : "false"}
+        {...liquidOpaqueSurfaceProps(!glass)}
         {...props}
       >
-        <LiquidSurfaceBackdrop radius={26} bezel={22} />
-        <OverGlass>{children}</OverGlass>
+        <LiquidOpaqueSurface enabled={!glass}>
+        <LiquidSurfaceBackdrop refract={refract} radius={26} bezel={22} />
+        <OverGlass opaque={!glass}>{children}</OverGlass>
         {shouldShowCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
@@ -247,6 +273,7 @@ function DialogContent({
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
+        </LiquidOpaqueSurface>
       </DialogPrimitive.Popup>
     </DialogPortal>
   )
@@ -304,7 +331,7 @@ function DialogFooter({
         {children}
         {showCloseButton && (
           <DrawerClose
-            render={<Button variant="secondary" surface="over-glass" />}
+            render={<Button variant="secondary" />}
           >
             关闭
           </DrawerClose>
@@ -325,7 +352,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close
-          render={<Button variant="secondary" surface="over-glass" />}
+          render={<Button variant="secondary" />}
         >
           关闭
         </DialogPrimitive.Close>

@@ -156,6 +156,38 @@ export function getLiquidGlassMaterial(
 const OverGlassContext = React.createContext(false)
 
 /**
+ * Material inherited by glass-capable descendants that leave `glass` unset:
+ * `true` (glass) at the root and on glass surfaces, `false` inside an opaque
+ * (`glass={false}`) surface or group. It only ever turns the default *off*:
+ * a sub-part or an overlay opened from an opaque surface renders opaque too.
+ */
+const SurfaceGlassContext = React.createContext(true)
+
+/** Sets the material inherited by descendants that leave `glass` unset. */
+function LiquidMaterial({
+  glass,
+  children,
+}: {
+  glass: boolean
+  children?: React.ReactNode
+}) {
+  return (
+    <SurfaceGlassContext.Provider value={glass}>
+      {children}
+    </SurfaceGlassContext.Provider>
+  )
+}
+
+/**
+ * Resolves a component's `glass` prop: an explicit value wins, otherwise the
+ * material of the enclosing surface (glass outside any surface).
+ */
+function useInheritedGlass(glass?: boolean | null) {
+  const inherited = React.useContext(SurfaceGlassContext)
+  return glass ?? inherited
+}
+
+/**
  * Marks its subtree as sitting on a Liquid Glass surface ("Over-Glass" in the
  * Apple 27 UI Kits). Glass surfaces (Dialog, Popover, Sheet, Drawer, glass Card,
  * Toast, ...) wrap their content in it, so controls inside automatically switch
@@ -164,52 +196,25 @@ const OverGlassContext = React.createContext(false)
  */
 function OverGlass({
   enabled = true,
+  opaque = false,
   children,
 }: {
   enabled?: boolean
+  /** The surface renders opaque (`glass={false}`): descendants inherit it. */
+  opaque?: boolean
   children?: React.ReactNode
 }) {
   if (!enabled) return <>{children}</>
   return (
-    <OverGlassContext.Provider value={true}>{children}</OverGlassContext.Provider>
+    <OverGlassContext.Provider value={true}>
+      <LiquidMaterial glass={!opaque}>{children}</LiquidMaterial>
+    </OverGlassContext.Provider>
   )
 }
 
 /** `true` when rendered inside a Liquid Glass surface (`<OverGlass>`). */
 function useOverGlass() {
   return React.useContext(OverGlassContext)
-}
-
-/* -------------------------------------------------------------------------- */
-/* Control layer context                                                      */
-/* -------------------------------------------------------------------------- */
-
-const ControlLayerContext = React.createContext(false)
-
-/**
- * Marks its subtree as the Liquid Glass *control layer* (toolbars, navigation
- * bars, floating controls). Like SwiftUI's `.toolbar`, controls inside default
- * to glass (`Button`, `Toggle`, `ToggleGroup`) without passing `glass`; in the
- * content layer they keep the kit's `Bordered` styles. Pass `enabled={false}`
- * to return a subtree (e.g. a field's accessories) to the content layer.
- */
-function ControlLayer({
-  enabled = true,
-  children,
-}: {
-  enabled?: boolean
-  children?: React.ReactNode
-}) {
-  return (
-    <ControlLayerContext.Provider value={enabled}>
-      {children}
-    </ControlLayerContext.Provider>
-  )
-}
-
-/** `true` when rendered on the control layer (`<ControlLayer>` / `Toolbar`). */
-function useControlLayer() {
-  return React.useContext(ControlLayerContext)
 }
 
 /* -------------------------------------------------------------------------- */
@@ -514,7 +519,7 @@ export function useLiquidRefraction(
 
 /**
  * Shared optics for `small` control glass (glass `Button`, `SelectTrigger`,
- * `Input`, `Textarea`, `Toggle`, `ToolbarGroup`): a sculpted cubic bevel plus
+ * `Input`, `Textarea`, `Toggle`, `ButtonGroup glass`): a sculpted cubic bevel plus
  * a magnifying dome across the whole control so the softly diffused backdrop
  * bends unmistakably at Clear and calms down toward Tinted.
  */
@@ -565,6 +570,11 @@ export const liquidControlGlassClassName = cn(
  * `--liquid-blur-*` tokens that mirror `getLiquidGlassMaterial()`'s blur. For
  * glass that has no SDF lens (frost-only panels, bars, badges).
  */
+/** Inline `backdrop-filter` of the frost-only kernel glass (`refract={false}`). */
+function liquidFrostFilter(size: LiquidGlassSize) {
+  return `blur(var(--liquid-blur-${size})) saturate(var(--liquid-saturate))`
+}
+
 export const liquidFrostClassName: Record<LiquidGlassSize, string> = {
   small:
     "[backdrop-filter:blur(var(--liquid-blur-small))_saturate(var(--liquid-saturate))]",
@@ -627,13 +637,16 @@ export interface LiquidFieldRefraction<T extends HTMLElement> {
  */
 export function useLiquidFieldRefraction<T extends HTMLElement>(
   enabled: boolean,
-  forwardedRef?: React.Ref<T>
+  forwardedRef?: React.Ref<T>,
+  /** SDF edge refraction; `false` keeps the same glass frost-only. */
+  refract = true
 ): LiquidFieldRefraction<T> {
   const [node, setNode] = React.useState<T | null>(null)
-  const { filter, material, backdropFilter } = useLiquidRefraction(node, {
-    ...CONTROL_REFRACTION,
-    enabled,
-  })
+  const { filter, material, backdropFilter: lensFilter } = useLiquidRefraction(
+    node,
+    { ...CONTROL_REFRACTION, enabled: enabled && refract }
+  )
+  const backdropFilter = refract ? lensFilter : liquidFrostFilter("small")
 
   const ref = React.useCallback(
     (element: T | null) => {
@@ -657,7 +670,7 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
           ["--lq-glass-fill" as string]: material.fillOpacity,
         }
       : undefined,
-    portal: filter ? createPortal(filter, document.body) : null,
+    portal: filter && refract ? createPortal(filter, document.body) : null,
   }
 }
 
@@ -696,6 +709,12 @@ export interface LiquidSurfaceBackdropProps
    * @default false
    */
   openBottom?: boolean
+  /**
+   * SVG SDF bezel refraction. `false` keeps the same material (color, blur,
+   * fill) frost-only: no lens, no SVG filter.
+   * @default true
+   */
+  refract?: boolean
 }
 
 /**
@@ -718,6 +737,7 @@ export function LiquidSurfaceBackdrop({
   refraction = 1,
   dispersion = 0,
   openBottom = false,
+  refract = true,
   className,
   style,
   ...props
@@ -725,6 +745,8 @@ export function LiquidSurfaceBackdrop({
   const size: LiquidGlassSize =
     sizeProp ?? (tone === "menu" ? "menu" : "large")
   const isControl = size === "small"
+  // `glass={false}` surfaces: an opaque fill, so refraction / frost would be invisible
+  const opaque = useOpaqueSurface()
   const [node, setNode] = React.useState<HTMLDivElement | null>(null)
   const { filter, material, backdropFilter } = useLiquidRefraction(node, {
     ...(isControl
@@ -736,7 +758,9 @@ export function LiquidSurfaceBackdrop({
     refraction,
     dispersion,
     openBottom,
+    enabled: !opaque && refract,
   })
+  const glassFilter = refract ? backdropFilter : liquidFrostFilter(size)
 
   return (
     <div
@@ -744,6 +768,8 @@ export function LiquidSurfaceBackdrop({
       aria-hidden="true"
       data-slot="liquid-surface-backdrop"
       data-size={size}
+      data-opaque={opaque ? "" : undefined}
+      data-refract={!opaque && refract ? "" : undefined}
       className={cn(
         "pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]",
         openBottom && "rounded-b-none",
@@ -755,16 +781,17 @@ export function LiquidSurfaceBackdrop({
         className
       )}
       style={{
-        backdropFilter,
-        WebkitBackdropFilter: backdropFilter,
+        ...(opaque
+          ? null
+          : { backdropFilter: glassFilter, WebkitBackdropFilter: glassFilter }),
         ...(isControl
-          ? { ["--lq-glass-fill" as string]: material.fillOpacity }
+          ? { ["--lq-glass-fill" as string]: opaque ? 1 : material.fillOpacity }
           : null),
         ...style,
       }}
       {...props}
     >
-      {filter}
+      {opaque || !refract ? null : filter}
     </div>
   )
 }
@@ -782,13 +809,75 @@ function useGlassSurface(
   surfaceProp?: "default" | "over-glass"
 ) {
   const onGlass = useOverGlass()
+  const resolvedGlass = useInheritedGlass(glass)
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
-  return { surface, isGlass: surface !== "over-glass" && (glass ?? true) }
+  return { surface, isGlass: surface !== "over-glass" && resolvedGlass }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Opaque surfaces (`glass={false}`)                                          */
+/* -------------------------------------------------------------------------- */
+
+const OpaqueSurfaceContext = React.createContext(false)
+
+/**
+ * Host attributes for a surface rendered with `glass={false}`: the same
+ * material colors as the Tinted end of the transparency slider at 100%
+ * opacity. `[data-liquid-glass-scope]` re-derives the `--liquid-*` tokens on
+ * the host and `[data-liquid-glass-opaque]` pins their alpha at `1`. Pair with
+ * `<LiquidOpaqueSurface>` around the host's children so backdrops drop their
+ * (now invisible) refraction and frost.
+ */
+function liquidOpaqueSurfaceProps(opaque: boolean) {
+  return opaque
+    ? ({
+        "data-liquid-glass-scope": "",
+        "data-liquid-glass-opaque": "",
+      } as const)
+    : {}
+}
+
+/** Backdrops in its subtree render as opaque fills (no refraction / frost). */
+function LiquidOpaqueSurface({
+  enabled = true,
+  children,
+}: {
+  enabled?: boolean
+  children?: React.ReactNode
+}) {
+  if (!enabled) return <>{children}</>
+  return (
+    <OpaqueSurfaceContext.Provider value={true}>
+      {children}
+    </OpaqueSurfaceContext.Provider>
+  )
+}
+
+/** `true` inside an opaque (`glass={false}`) surface. */
+function useOpaqueSurface() {
+  return React.useContext(OpaqueSurfaceContext)
+}
+
+/**
+ * Material of a *surface* (panels, overlays, bars): glass unless it sits on
+ * another glass surface (Over-Glass). `glass={false}` keeps the surface (and
+ * its Over-Glass content) but renders it opaque (`opaque`): the Tinted-end
+ * colors at 100% opacity, independent of the transparency slider.
+ */
+function useGlassPanel(
+  glass: boolean | undefined,
+  surfaceProp?: "default" | "over-glass"
+) {
+  const onGlass = useOverGlass()
+  const resolvedGlass = useInheritedGlass(glass)
+  const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
+  const isGlass = surface !== "over-glass"
+  return { surface, isGlass, opaque: isGlass && !resolvedGlass }
 }
 
 /**
  * Host classes for a glass content panel (same rim and lift as `Card`). The
- * host also needs `relative isolate` and a `<LiquidPanelBackdrop />` child.
+ * host also needs `relative isolate` and a `<LiquidSurfaceBackdrop />` child.
  */
 const liquidPanelGlassClassName =
   "bg-transparent shadow-[0_14px_38px_-10px_rgba(0,0,0,0.16),0_2px_10px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.88)] dark:shadow-[0_18px_44px_-10px_rgba(0,0,0,0.58),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]"
@@ -797,13 +886,14 @@ const liquidPanelGlassClassName =
  * Host classes for a compact glass panel (chat bubbles, attachment chips):
  * the panel hairline + top catch light with the control-sized lift, so small
  * panels do not carry a card's deep drop shadow. Pair with `relative isolate`
- * and a `<LiquidPanelBackdrop size="menu" />` child.
+ * and a `<LiquidSurfaceBackdrop size="menu" />` child.
  */
 const liquidCompactPanelGlassClassName = cn("bg-transparent", liquidControlRim)
 
 /**
- * The frost-only glass layer of content panels (Card, Calendar, Accordion,
- * Alert, Table, Empty, Item, Sidebar, Tabs bars): an independent `-z-10`
+ * A frost-only glass layer. Components use `<LiquidSurfaceBackdrop
+ * refract={false}>` instead (same material, one layer for both modes); kept
+ * for custom surfaces. An independent `-z-10`
  * sibling, so the host never becomes a Backdrop Root and nested `LiquidLens`
  * controls keep refracting. It is the kernel material without the SDF lens:
  * the same surface color as `<LiquidSurfaceBackdrop size>` and the kernel blur
@@ -817,17 +907,19 @@ function LiquidPanelBackdrop({
   /** Material size class. @default "medium" */
   size?: LiquidGlassSize
 }) {
+  const opaque = useOpaqueSurface()
   return (
     <span
       aria-hidden="true"
       data-slot="liquid-panel-backdrop"
       data-size={size}
+      data-opaque={opaque ? "" : undefined}
       className={cn(
         "pointer-events-none absolute inset-0 -z-10 rounded-[inherit]",
         size === "small" || size === "menu"
           ? "bg-(--liquid-surface-menu)"
           : "bg-(--liquid-surface-sheet)",
-        liquidFrostClassName[size],
+        !opaque && liquidFrostClassName[size],
         className
       )}
       {...props}
@@ -836,12 +928,16 @@ function LiquidPanelBackdrop({
 }
 
 export {
-  ControlLayer,
   liquidCompactPanelGlassClassName,
   LiquidPanelBackdrop,
   liquidPanelGlassClassName,
+  LiquidMaterial,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   OverGlass,
-  useControlLayer,
+  useGlassPanel,
   useGlassSurface,
+  useInheritedGlass,
+  useOpaqueSurface,
   useOverGlass,
 }

@@ -110,7 +110,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | `side` | `'left' \| 'right'` | `'left'` | 侧边栏停靠方向 |
 | `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | 布局形态（停靠边栏 / 悬浮玻璃面板 / 内嵌分栏） |
 | `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | 收起模式（滑出隐藏 / 缩为图标列 / 不可折叠） |
-| `glass` | `boolean` | `true` | 是否启用 Apple 27 液态玻璃表面 |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 
 ### `SidebarInset`
 
@@ -118,7 +119,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 是否启用与侧边栏一致的液态玻璃表面；传入 `false` 时回退为不透明 `bg-background` |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 
 ### `SidebarMenuSub`
 

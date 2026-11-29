@@ -31,12 +31,6 @@ keywords:
 npx shadcn@latest add @apple-liquid/textarea
 ```
 
-## 液态玻璃与实体对比（Glass vs Solid）
-
-默认即为液态玻璃材质并实时联动左侧边栏「玻璃通透度」滑块，传入 `glass={false}` 可随时取消：
-
-<ComponentPreview name="textarea-glass" />
-
 ## 尺寸、校验与禁用态
 
 支持 `sm` / `default` / `lg` 尺寸阶梯、`aria-invalid` Apple Red 错误环与 `disabled` 禁用态：
@@ -58,5 +52,6 @@ export function Example() {
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 尺寸与圆角阶梯（含自适应最小高度） |
-| `glass` | `boolean` | `true` | 默认开启液态玻璃表面（含边缘光学折射）并响应全局 `--liquid-glass-tint`；传入 `false` 切换为实体文本框 |
+| `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `surface` | `'default' \| 'over-glass'` | 自动检测 | 所处表面语境；在玻璃表面内自动为 `'over-glass'`（关闭玻璃、切换半透明凹槽），传入可强制覆盖 |

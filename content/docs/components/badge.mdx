@@ -36,12 +36,6 @@ npx shadcn@latest add @apple-liquid/badge
 
 <ComponentPreview name="badge-sizes" />
 
-## 液态玻璃 vs 实体对比
-
-上方为默认 `glass={true}` 液态玻璃胶囊，下方为传入 `glass={false}` 后的实体效果：
-
-<ComponentPreview name="badge-glass-compare" />
-
 ## 使用方式
 
 ```tsx
@@ -64,5 +58,5 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | shadcn 标准 6 种语义变体（`default` 与 `link` 自动联动全局主题强调色） |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 胶囊尺寸阶梯 |
-| `glass` | `boolean` | `true` | 默认开启液态玻璃质感；传入 `false` 切回实体表面 |
+| `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
 | `render` | `ReactElement` | — | Base UI 多态渲染，例如 `render={<a href="..." />}` |

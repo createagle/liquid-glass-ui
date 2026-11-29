@@ -33,9 +33,9 @@ const FAQ = [
   },
 ];
 
-export function AccordionLiquidHeroDemo() {
+export function AccordionLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
-    <Accordion defaultValue={['glass']} className="max-w-md">
+    <Accordion glass={glass} defaultValue={['glass']} className="max-w-md">
       {FAQ.map((item) => (
         <AccordionItem key={item.value} value={item.value}>
           <AccordionTrigger>{item.title}</AccordionTrigger>
@@ -46,9 +46,9 @@ export function AccordionLiquidHeroDemo() {
   );
 }
 
-export function AccordionMultipleDemo() {
+export function AccordionMultipleDemo({ glass = true }: { glass?: boolean }) {
   return (
-    <Accordion multiple defaultValue={['tint', 'install']} className="max-w-md">
+    <Accordion glass={glass} multiple defaultValue={['tint', 'install']} className="max-w-md">
       {FAQ.map((item) => (
         <AccordionItem key={item.value} value={item.value}>
           <AccordionTrigger>{item.title}</AccordionTrigger>
@@ -59,18 +59,10 @@ export function AccordionMultipleDemo() {
   );
 }
 
-export function AccordionPlainDemo() {
+export function AccordionPlainDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
-      <Accordion glass={false}>
-        {FAQ.map((item) => (
-          <AccordionItem key={item.value} value={item.value}>
-            <AccordionTrigger>{item.title}</AccordionTrigger>
-            <AccordionContent>{item.body}</AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-      <Card className="w-full">
+      <Card glass={glass} className="w-full">
         <CardContent>
           <Accordion defaultValue={['tint']}>
             {FAQ.map((item) => (

@@ -20,7 +20,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 
-export function FieldLiquidHeroDemo() {
+export function FieldLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
+  const uid = React.useId();
   return (
     <form
       className="w-full max-w-md"
@@ -31,13 +32,13 @@ export function FieldLiquidHeroDemo() {
         <FieldDescription>用于登录 iCloud、App Store 与所有 Apple 服务。</FieldDescription>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="field-name">姓名</FieldLabel>
-            <Input id="field-name" placeholder="Tim Apple" autoComplete="name" />
+            <FieldLabel htmlFor={`${uid}-field-name`}>姓名</FieldLabel>
+            <Input glass={glass} id={`${uid}-field-name`} placeholder="Tim Apple" autoComplete="name" />
           </Field>
           <Field data-invalid="true">
-            <FieldLabel htmlFor="field-email">电子邮件</FieldLabel>
-            <Input
-              id="field-email"
+            <FieldLabel htmlFor={`${uid}-field-email`}>电子邮件</FieldLabel>
+            <Input glass={glass}
+              id={`${uid}-field-email`}
               type="email"
               defaultValue="tim@"
               aria-invalid
@@ -47,22 +48,22 @@ export function FieldLiquidHeroDemo() {
           <FieldSeparator>偏好设置</FieldSeparator>
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldLabel htmlFor="field-sync">iCloud 同步</FieldLabel>
+              <FieldLabel htmlFor={`${uid}-field-sync`}>iCloud 同步</FieldLabel>
               <FieldDescription>在所有设备间同步照片与文稿。</FieldDescription>
             </FieldContent>
-            <Switch id="field-sync" defaultChecked />
+            <Switch glass={glass} id={`${uid}-field-sync`} defaultChecked />
           </Field>
           <Field orientation="horizontal">
-            <Checkbox id="field-news" defaultChecked />
-            <FieldLabel htmlFor="field-news" className="font-normal">
+            <Checkbox glass={glass} id={`${uid}-field-news`} defaultChecked />
+            <FieldLabel htmlFor={`${uid}-field-news`} className="font-normal">
               接收 Apple 新闻与优惠
             </FieldLabel>
           </Field>
           <Field orientation="horizontal" className="justify-end">
-            <Button variant="secondary" type="button">
+            <Button glass={glass} variant="secondary" type="button">
               取消
             </Button>
-            <Button type="submit">继续</Button>
+            <Button glass={glass} type="submit">继续</Button>
           </Field>
         </FieldGroup>
       </FieldSet>
@@ -70,11 +71,11 @@ export function FieldLiquidHeroDemo() {
   );
 }
 
-export function FieldChoiceCardDemo() {
+export function FieldChoiceCardDemo({ glass = true }: { glass?: boolean }) {
   return (
     <FieldSet className="w-full max-w-md">
       <FieldLegend variant="label">iCloud+ 存储方案</FieldLegend>
-      <RadioGroup defaultValue="200">
+      <RadioGroup glass={glass} defaultValue="200">
         {[
           { value: '50', title: '50 GB', desc: '适合个人照片与文稿' },
           { value: '200', title: '200 GB', desc: '可与最多 5 位家人共享' },
@@ -96,15 +97,16 @@ export function FieldChoiceCardDemo() {
 }
 
 export function LabelDemo() {
+  const uid = React.useId();
   return (
     <div className="flex w-full max-w-xs flex-col gap-5">
       <div className="flex items-center gap-2.5">
-        <Checkbox id="label-terms" />
-        <Label htmlFor="label-terms">我已阅读并同意条款</Label>
+        <Checkbox id={`${uid}-label-terms`} />
+        <Label htmlFor={`${uid}-label-terms`}>我已阅读并同意条款</Label>
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="label-device">设备名称</Label>
-        <Input id="label-device" defaultValue="我的 MacBook Pro" />
+        <Label htmlFor={`${uid}-label-device`}>设备名称</Label>
+        <Input id={`${uid}-label-device`} defaultValue="我的 MacBook Pro" />
       </div>
     </div>
   );
