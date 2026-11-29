@@ -165,22 +165,50 @@ export function PreviewScene({ preset }: { preset: BackdropPreset }) {
   }
 
   if (preset === 'editorial') {
+    const editorialLines = [
+      'LIQUID GLASS · REFRACTION · 27 · OPTICAL LENS · MACOS & IOS',
+      'SQUIRCLE SDF · REAL DISPLACEMENT · SPECULAR RIM · BACKDROP BLUR',
+      'APPLE DESIGN SYSTEM · CLEAR TO TINTED · ADAPTIVE TRANSLUCENCY',
+      'CHROMATIC DISPERSION · EDGE BEZEL · CONTINUOUS CURVATURE · UI',
+      'LIQUID GLASS · REFRACTION · 27 · OPTICAL LENS · MACOS & IOS',
+      'SQUIRCLE SDF · REAL DISPLACEMENT · SPECULAR RIM · BACKDROP BLUR',
+      'APPLE DESIGN SYSTEM · CLEAR TO TINTED · ADAPTIVE TRANSLUCENCY',
+      'CHROMATIC DISPERSION · EDGE BEZEL · CONTINUOUS CURVATURE · UI',
+      'LIQUID GLASS · REFRACTION · 27 · OPTICAL LENS · MACOS & IOS',
+      'SQUIRCLE SDF · REAL DISPLACEMENT · SPECULAR RIM · BACKDROP BLUR',
+    ];
+
     return (
       <div className="pointer-events-none absolute inset-0 overflow-hidden bg-gradient-to-br from-sky-50 via-white to-rose-50 dark:from-slate-950 dark:via-neutral-950 dark:to-indigo-950">
         <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(0,136,255,0.14)_0px,rgba(0,136,255,0.14)_2px,transparent_2px,transparent_28px),repeating-linear-gradient(0deg,rgba(255,56,60,0.1)_0px,rgba(255,56,60,0.1)_2px,transparent_2px,transparent_28px)]" />
-        <div className="absolute inset-0 flex flex-col justify-between p-5 font-semibold tracking-tight text-neutral-900/18 select-none dark:text-white/18">
-          <p className="text-4xl leading-none sm:text-5xl">
-            LIQUID GLASS · REFRACTION · 27
-          </p>
-          <p className="text-right text-3xl leading-none sm:text-4xl">
-            OPTICAL LENS · MACOS &amp; IOS
-          </p>
-          <p className="text-4xl leading-none sm:text-5xl">
-            SQUIRCLE SDF · REAL DISPLACEMENT
-          </p>
-        </div>
         <div className="absolute top-6 left-10 size-28 rounded-full bg-gradient-to-tr from-sky-400 to-cyan-300 opacity-80" />
         <div className="absolute right-12 bottom-6 size-32 rounded-full bg-gradient-to-tr from-rose-500 to-amber-300 opacity-75" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 flex flex-col justify-between gap-2.5 p-4 font-semibold tracking-tight text-neutral-900/22 select-none dark:text-white/22"
+        >
+          {editorialLines.map((line, index) => (
+            <div key={index} className="flex flex-col gap-1">
+              <p
+                className={cn(
+                  'whitespace-nowrap leading-none',
+                  index % 3 === 0
+                    ? 'text-3xl sm:text-4xl'
+                    : index % 3 === 1
+                      ? 'text-right text-2xl sm:text-3xl text-neutral-900/26 dark:text-white/26'
+                      : 'text-xl sm:text-2xl tracking-wide'
+                )}
+              >
+                {line}
+              </p>
+              <p className="truncate font-mono text-[11px] font-medium tracking-widest text-neutral-900/24 uppercase dark:text-white/24">
+                {index % 2 === 0
+                  ? '液态玻璃 · 光学折射 · macOS 27 & iOS 27 · 连续曲率圆角 · 自适应通透度 · 边缘高光 · 实时位移映射 · Apple Liquid UI'
+                  : 'blur(6px–30px) · saturate(180%) · refractionGain(0.4–1.6) · SDF Bezel · Over-Glass · Dynamic Tint 0.0 → 1.0'}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -197,9 +225,17 @@ export function PreviewScene({ preset }: { preset: BackdropPreset }) {
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[linear-gradient(135deg,#dbeafe_0%,#fce7f3_48%,#e0f2fe_100%)] dark:bg-[linear-gradient(135deg,#0f172a_0%,#1e1b4b_50%,#082f49_100%)]">
-      <div className="absolute -top-10 left-[6%] h-44 w-72 rotate-[-14deg] rounded-full bg-gradient-to-r from-[#0088ff] via-[#38bdf8] to-[#2dd4bf] opacity-85 blur-md" />
-      <div className="absolute top-[22%] right-[5%] h-40 w-72 rotate-[18deg] rounded-full bg-gradient-to-r from-[#ff383c] via-[#f472b6] to-[#fb923c] opacity-80 blur-md" />
-      <div className="absolute -bottom-12 left-[28%] h-40 w-80 rotate-[-6deg] rounded-full bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] opacity-75 blur-md" />
+      <div className="absolute -top-10 left-[4%] h-44 w-72 rotate-[-14deg] rounded-full bg-gradient-to-r from-[#0088ff] via-[#38bdf8] to-[#2dd4bf] opacity-85 blur-md" />
+      <div className="absolute top-[18%] right-[4%] h-40 w-72 rotate-[18deg] rounded-full bg-gradient-to-r from-[#ff383c] via-[#f472b6] to-[#fb923c] opacity-80 blur-md" />
+      <div className="absolute -bottom-12 left-[26%] h-40 w-80 rotate-[-6deg] rounded-full bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] opacity-75 blur-md" />
+      <div className="absolute top-[8%] left-[38%] h-20 w-44 rotate-[11deg] rounded-full bg-gradient-to-r from-[#facc15] via-[#fb923c] to-[#f43f5e] opacity-85 blur-[3px]" />
+      <div className="absolute top-[42%] -left-8 h-24 w-52 rotate-[24deg] rounded-full bg-gradient-to-r from-[#10b981] via-[#22d3ee] to-[#3b82f6] opacity-80 blur-[3px]" />
+      <div className="absolute top-[46%] left-[32%] h-18 w-48 rotate-[-16deg] rounded-full bg-gradient-to-r from-[#ec4899] via-[#f97316] to-[#fde047] opacity-80 blur-[2px]" />
+      <div className="absolute top-[54%] right-[14%] h-22 w-48 rotate-[-22deg] rounded-full bg-gradient-to-r from-[#8b5cf6] via-[#38bdf8] to-[#34d399] opacity-85 blur-[3px]" />
+      <div className="absolute bottom-[14%] left-[8%] h-16 w-40 rotate-[-10deg] rounded-full bg-gradient-to-r from-[#fb7185] via-[#c084fc] to-[#60a5fa] opacity-85 blur-[2px]" />
+      <div className="absolute right-[6%] -bottom-6 h-24 w-52 rotate-[14deg] rounded-full bg-gradient-to-r from-[#14b8a6] via-[#a3e635] to-[#facc15] opacity-80 blur-[3px]" />
+      <div className="absolute top-[28%] left-[18%] h-12 w-28 rotate-[32deg] rounded-full bg-gradient-to-r from-[#06b6d4] to-[#6366f1] opacity-85 blur-[1.5px]" />
+      <div className="absolute bottom-[28%] right-[30%] h-12 w-32 rotate-[19deg] rounded-full bg-gradient-to-r from-[#f43f5e] to-[#fbbf24] opacity-85 blur-[1.5px]" />
       <div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.28)_0px,rgba(255,255,255,0.28)_2px,transparent_2px,transparent_36px)] dark:bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.1)_0px,rgba(255,255,255,0.1)_2px,transparent_2px,transparent_36px)]" />
     </div>
   );

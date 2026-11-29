@@ -741,9 +741,13 @@ function TabsList({
       )}
       {...props}
     >
-      {/* Low-blur sibling glass backdrop so background edges survive for the droplet to refract */}
+      {/* Control-height sibling glass backdrop so background edges survive for the droplet to refract */}
       {isGlassSurface ? (
-        <LiquidPanelBackdrop data-slot="tabs-glass-backdrop" className="z-0" />
+        <LiquidPanelBackdrop
+          size="small"
+          data-slot="tabs-glass-backdrop"
+          className="z-0"
+        />
       ) : null}
 
       {/* Resting active pill at z-0 behind tab labels */}

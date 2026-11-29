@@ -80,6 +80,23 @@ export const MENISCUS: LensSurface = {
   normalize: "max",
 }
 
+/**
+ * Sculpted cubic glass bevel (`1 - (1 - t)^3`, C²-smooth into the flat slab)
+ * for controls, triggers, cards and floating overlays: sustains strong Snell
+ * deflection across the whole curved bezel rather than collapsing right behind
+ * the hairline rim.
+ */
+export const BEVEL: LensSurface = {
+  id: "bevel",
+  height: (t) => {
+    const inv = 1 - Math.max(0, Math.min(1, t))
+    return 1 - inv * inv * inv
+  },
+  relief: 1.4,
+  slab: 6.0,
+  normalize: "max",
+}
+
 /* -------------------------------------------------------------------------- */
 /* Vector Snell Profile                                                       */
 /* -------------------------------------------------------------------------- */
@@ -309,7 +326,10 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
   const safeW = Math.max(2, width)
   const safeH = Math.max(2, height)
   const clampedR = Math.min(radius, safeW / 2, openBottom ? safeH : safeH / 2)
-  const clampedB = Math.max(1, Math.min(bezel, Math.min(safeW, safeH) / 2))
+  const clampedB =
+    clampedR > 0
+      ? Math.max(1, Math.min(bezel, clampedR, Math.min(safeW, safeH) / 2))
+      : 0
 
   const key =
     `${surface.id}|${safeW.toFixed(1)}x${safeH.toFixed(1)}r${clampedR.toFixed(1)}` +
@@ -356,7 +376,7 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
       const sq = lx * lx + ly * ly
       if (sq > outerSq) continue
 
-      const inBand = sq >= innerSq
+      const inBand = B > 0 && sq > 0 && sq >= innerSq
       if (!inBand && dome === 0) continue
 
       const dist = Math.sqrt(sq) || 1e-6
@@ -367,14 +387,19 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
 
       let sx = 0
       let sy = 0
+      let bezelWeight = 0
       if (inBand) {
+        const u = Math.max(0, Math.min(1, depth / B))
         const idx = Math.max(
           0,
-          Math.min(PROFILE_SIZE - 1, Math.floor((depth / B) * PROFILE_SIZE))
+          Math.min(PROFILE_SIZE - 1, Math.floor(u * PROFILE_SIZE))
         )
         const mag = shift[idx] ?? 0
         sx = nx * mag
         sy = ny * mag
+        // Smooth bezel focus mask packed into the unused B channel so LensFilter
+        // can keep the curved glass rim crisper than the frosted interior
+        bezelWeight = (1 - smootherstep(u)) * aa
       }
       if (dome !== 0) {
         sx += dome * domeShift((px - halfW) / halfW)
@@ -386,7 +411,7 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
       const i = (y * W + x) * 4
       disp.data[i] = Math.round(128 - sx * 127 * aa)
       disp.data[i + 1] = Math.round(128 - sy * 127 * aa)
-      disp.data[i + 2] = 0
+      disp.data[i + 2] = Math.round(bezelWeight * 255)
       disp.data[i + 3] = 255
 
       if (!inBand) continue
@@ -437,6 +462,14 @@ export interface LensFilterProps {
   height: number
   scale: number
   blur: number
+  /**
+   * Optional lighter blur (`stdDeviation`, px) applied along the curved bezel
+   * rim (masked by the displacement map's B channel) so edge refraction stays
+   * vividly defined while the flat interior remains softly frosted.
+   */
+  rimBlur?: number
+  /** Strength (`0..1`) of the crisper bezel blend. Ignored when `<= 0`. */
+  rimFocus?: number
   specularOpacity: number
   specularSaturation: number
   colouredRimOpacity?: number
@@ -484,6 +517,8 @@ export function LensFilter({
   height,
   scale,
   blur,
+  rimBlur,
+  rimFocus = 0,
   specularOpacity,
   specularSaturation,
   colouredRimOpacity = 1,
@@ -499,6 +534,8 @@ export function LensFilter({
     dispersion > 0 ? [1 - dispersion, 1, 1 + dispersion] : [1]
   const toned = toneLift > 0 || toneRoll > 0
   const base = toned ? "toned" : "bent"
+  const dualRim =
+    rimBlur !== undefined && rimFocus > 0.01 && blur > rimBlur + 0.1
 
   React.useImperativeHandle(
     scaleRef,
@@ -520,14 +557,18 @@ export function LensFilter({
     : blur > 0
       ? "softened"
       : "SourceGraphic"
+  const rimSource =
+    rimBlur !== undefined && rimBlur > 0 ? "softRim" : "SourceGraphic"
 
-  const renderPass = (k: number, i: number, result: string) => (
+  const renderPass = (k: number, i: number, result: string, source = inputSource) => (
     <feDisplacementMap
       key={result}
       ref={(node) => {
-        passes.current[i] = node
+        if (source === inputSource) {
+          passes.current[i] = node
+        }
       }}
-      in={inputSource}
+      in={source}
       in2="map"
       scale={scale * k}
       xChannelSelector="R"
@@ -548,7 +589,17 @@ export function LensFilter({
             <feGaussianBlur
               in="SourceGraphic"
               stdDeviation={blur}
+              edgeMode="duplicate"
               result="softened"
+            />
+          ) : null}
+
+          {dualRim && rimBlur > 0 ? (
+            <feGaussianBlur
+              in="SourceGraphic"
+              stdDeviation={rimBlur}
+              edgeMode="duplicate"
+              result="softRim"
             />
           ) : null}
 
@@ -625,12 +676,36 @@ export function LensFilter({
                 in="rgb"
                 in2="bentG"
                 operator="in"
-                result="bent"
+                result={dualRim ? "bodyBent" : "bent"}
               />
             </>
           ) : (
-            renderPass(1, 0, "bent")
+            renderPass(1, 0, dualRim ? "bodyBent" : "bent")
           )}
+
+          {dualRim ? (
+            <>
+              {renderPass(1, 0, "rimBent", rimSource)}
+              <feColorMatrix
+                in="map"
+                type="matrix"
+                values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 ${rimFocus} 0 0`}
+                result="bezelMask"
+              />
+              <feComposite
+                in="rimBent"
+                in2="bezelMask"
+                operator="in"
+                result="maskedRim"
+              />
+              <feComposite
+                in="maskedRim"
+                in2="bodyBent"
+                operator="over"
+                result="bent"
+              />
+            </>
+          ) : null}
 
           {toned ? (
             <feComponentTransfer in="bent" result="toned">

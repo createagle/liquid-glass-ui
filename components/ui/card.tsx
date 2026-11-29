@@ -30,7 +30,8 @@ export interface CardProps extends React.ComponentProps<"div"> {
   surface?: "default" | "over-glass"
   /**
    * Enables true SVG SDF optical bezel refraction (`<LiquidSurfaceBackdrop>`) on the glass card.
-   * @default false
+   * Pass `refract={false}` for a lightweight frost-only `<LiquidPanelBackdrop>`.
+   * @default true
    */
   refract?: boolean
 }
@@ -40,14 +41,13 @@ function Card({
   size = "default",
   glass,
   surface: surfaceProp,
-  refract = false,
+  refract = true,
   children,
   ...props
 }: CardProps) {
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
   const isGlass = surface !== "over-glass" && (glass ?? true)
-  const radiusPx = size === "sm" ? 18 : 24
 
   return (
     <div
@@ -71,7 +71,7 @@ function Card({
     >
       {isGlass ? (
         refract ? (
-          <LiquidSurfaceBackdrop radius={radiusPx} bezel={20} size="medium" />
+          <LiquidSurfaceBackdrop radius="auto" bezel={24} size="medium" />
         ) : (
           <LiquidPanelBackdrop data-slot="card-glass-backdrop" />
         )

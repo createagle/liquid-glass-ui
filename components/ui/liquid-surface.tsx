@@ -6,8 +6,8 @@ import { cn } from "cn"
 
 import { useLiquidGlass } from "@/components/ui/liquid-glass-provider"
 import {
+  BEVEL,
   buildLensMaps,
-  CONVEX,
   decodeLensMaps,
   isLensMapsReady,
   LENS_LIGHT_ANGLE,
@@ -47,28 +47,44 @@ const GLASS_SPECS: Record<LiquidGlassSize, { blur: number; distortion: number }>
 /**
  * Backdrop blur (CSS `stdDeviation`, px) at Clear and at Tinted.
  *
- * Like Apple's own Clear <-> Tinted setting, the tint mainly dials *opacity*
- * (the fill wash), not blur: the glass stays lightly frosted across the whole
- * range so the backdrop keeps reading through it — just lighter and lower
- * contrast — until the fill covers it near Tinted. Controls stay nearly
- * crystal clear like the Tabs / Slider lenses.
+ * Calibrated to Apple macOS 27 / iOS 27 Liquid Glass: even at Clear (`tint = 0`),
+ * controls and overlays diffuse underlying text softly rather than reading as a
+ * razor-sharp windowpane, while scaling smoothly with surface thickness from
+ * `small` (Sketch radius 6) up to `large` (Sketch radius 30).
  */
 // Mirrored as CSS tokens `--liquid-blur-{small,menu,medium,large}` (app/global.css,
 // scripts/sync-registry.mjs) for frost-only surfaces; keep both in sync.
 const GLASS_BLUR: Record<LiquidGlassSize, { clear: number; tinted: number }> = {
-  small: { clear: 0.5, tinted: 2 },
-  menu: { clear: 1, tinted: 4.5 },
-  medium: { clear: 1, tinted: 5 },
-  large: { clear: 1, tinted: 6 },
+  small: { clear: 1.1, tinted: 2.7 },
+  menu: { clear: 1.6, tinted: 4 },
+  medium: { clear: 1.8, tinted: 4.6 },
+  large: { clear: 2.2, tinted: 5.4 },
+}
+
+const GLASS_RIM_BLUR_CLEAR: Record<LiquidGlassSize, number> = {
+  small: 0.3,
+  menu: 0.4,
+  medium: 0.5,
+  large: 0.6,
 }
 
 export interface LiquidGlassMaterial {
-  /** Gaussian blur (CSS `stdDeviation`, px) baked into the refraction filter. */
+  /** Interior Gaussian blur (CSS `stdDeviation`, px) baked into the refraction filter. */
   blurPx: number
   /**
-   * Refraction gain: `1.6` at Clear -> `1` at Regular -> `0.4` at Tinted.
-   * Like Apple's native glass, the lens reads strongest when the glass is
-   * clearest and fades out as the tint frosts it over.
+   * Lighter optical blur (`stdDeviation`, px) along the sculpted curved bezel
+   * rim so edge refraction stays vividly legible while the body stays frosted.
+   */
+  rimBlurPx: number
+  /**
+   * Strength (`0..1`) of the crisper refracted bezel rim (`0.95` at Clear ->
+   * `0.37` at Regular -> `0` at Tinted).
+   */
+  rimFocus: number
+  /**
+   * Refraction gain: `2.5` at Clear -> `1` at Regular -> `0.2` at Tinted.
+   * Non-linearly amplified toward Clear so sliding left noticeably boosts the
+   * optical glass bending just like Apple's native Liquid Glass.
    */
   refractionGain: number
   /** Peak bezel displacement per px of bezel width (panels). */
@@ -81,7 +97,7 @@ export interface LiquidGlassMaterial {
    * Opacity of the control fill layer (`small` only), applied to the opaque
    * `--lq-control-from` / `--lq-control-to` base colors. It follows the same
    * curve as the menu surface token (`--liquid-surface-menu-alpha`:
-   * `0.16 + 0.78 * ease`), so a glass control and the popover it opens are
+   * `0.18 + 0.76 * ease`), so a glass control and the popover it opens are
    * equally opaque at every tint. Panels use `--liquid-surface-*`.
    */
   fillOpacity: number
@@ -103,27 +119,33 @@ export function getLiquidGlassMaterial(
 ): LiquidGlassMaterial {
   const t = clamp01(tint)
   const spec = GLASS_SPECS[size]
-  // Sketch blur radius -> CSS stdDeviation (radius / 2)
-  // Perceptual ease-in, shared with the CSS `--liquid-glass-ease` token: the
-  // fill (opacity) grows slowly at first and covers the backdrop near Tinted,
-  // so the transition spreads across the whole slider
-  const ease = 0.3 * t + 0.7 * t * t
+  // Perceptual ease-in, shared with the CSS `--liquid-glass-ease` token:
+  // keeps Clear airy and shifts the balanced frosted veil to Regular (0.5)
+  const ease = 0.1 * t + 0.9 * t * t
   const { clear, tinted } = GLASS_BLUR[size]
   const blurPx = clear + (tinted - clear) * t
+  // Curved bezel stays optically crisper at Clear so bent light bands pop,
+  // then dissolves into uniform frost as the slider approaches Tinted
+  const rimClear = GLASS_RIM_BLUR_CLEAR[size]
+  const rimBlurPx = rimClear + (tinted - rimClear) * t
+  const rimFocus = 0.95 * Math.pow(1 - t, 1.35)
 
-  // Clear shows the most bend, Tinted frosts it away
-  const refractionGain = 1.6 - 1.2 * t
-  const displacementPerBezel = spec.distortion * 3 * refractionGain
+  // Clear shows strong liquid bending (2.5x), Regular = 1.0x, Tinted = 0.2x
+  const inv = 1 - t
+  const refractionGain = 0.2 + 0.9 * inv + 1.4 * inv * inv
+  const displacementPerBezel = spec.distortion * 4 * refractionGain
 
   return {
     blurPx: round(blurPx, 1),
+    rimBlurPx: round(rimBlurPx, 1),
+    rimFocus: round(rimFocus, 3),
     refractionGain: round(refractionGain, 3),
     displacementPerBezel: round(displacementPerBezel, 3),
-    specularOpacity: round(0.5 - t * 0.25),
-    colouredRimOpacity: round(0.6 - t * 0.45),
+    specularOpacity: round(0.68 - t * 0.42),
+    colouredRimOpacity: round(0.85 - t * 0.65),
     // Control body wash: the menu surface curve (single ease, never applied
     // twice), so controls and overlays share one opacity at every tint
-    fillOpacity: round(0.16 + 0.78 * ease, 3),
+    fillOpacity: round(0.18 + 0.76 * ease, 3),
   }
 }
 
@@ -248,6 +270,8 @@ interface FilterParams {
   key: string
   scale: number
   blur: number
+  rimBlur: number
+  rimFocus: number
   specularOpacity: number
   colouredRimOpacity: number
   dispersion: number
@@ -383,8 +407,10 @@ export function useLiquidRefraction(
     : 0
   const clampedBezel = box
     ? bezelRatio
-      ? Math.max(2, bezelRatio * clampedR)
-      : Math.max(6, Math.min(bezel, Math.min(box.w, box.h) / 3))
+      ? Math.max(2, Math.min(bezelRatio * clampedR, clampedR))
+      : clampedR > 0
+        ? Math.max(4, Math.min(bezel, clampedR, Math.min(box.w, box.h) / 3))
+        : 0
     : bezel
 
   const maps = React.useMemo(() => {
@@ -394,7 +420,7 @@ export function useLiquidRefraction(
       height: box.h,
       radius: clampedR,
       bezel: clampedBezel,
-      surface: CONVEX,
+      surface: BEVEL,
       curvature,
       lightAngle: LENS_LIGHT_ANGLE,
       openBottom,
@@ -438,9 +464,11 @@ export function useLiquidRefraction(
     tint < 0.85 ? round(dispersion * (1 - tint * 0.65), 3) : 0
 
   const { params: buffered, active } = useFilterDoubleBuffer({
-    key: `${scalePx}|${material.blurPx}|${material.specularOpacity}|${material.colouredRimOpacity}|${activeDispersion}`,
+    key: `${scalePx}|${material.blurPx}|${material.rimBlurPx}|${material.rimFocus}|${material.specularOpacity}|${material.colouredRimOpacity}|${activeDispersion}`,
     scale: scalePx,
     blur: material.blurPx,
+    rimBlur: material.rimBlurPx,
+    rimFocus: material.rimFocus,
     specularOpacity: material.specularOpacity,
     colouredRimOpacity: material.colouredRimOpacity,
     dispersion: activeDispersion,
@@ -459,6 +487,8 @@ export function useLiquidRefraction(
             height={box.h}
             scale={p.scale}
             blur={p.blur}
+            rimBlur={p.rimBlur}
+            rimFocus={p.rimFocus}
             specularOpacity={p.specularOpacity}
             specularSaturation={5}
             colouredRimOpacity={p.colouredRimOpacity}
@@ -469,11 +499,11 @@ export function useLiquidRefraction(
     ) : null
 
   const refracting = filter !== null
-  // Same saturation boost on every tier; frosted fallback doubles the blur to
-  // stand in for the missing lens on Safari / Firefox
+  // Same saturation on every tier; frosted fallback adds slight extra blur
+  // to stand in for the missing lens on Safari / Firefox
   const backdropFilter = refracting
-    ? `url(#${filterId}) saturate(var(--liquid-saturate, 1.75))`
-    : `blur(${Math.max(material.blurPx * 2, 6)}px) saturate(var(--liquid-saturate, 1.75))`
+    ? `url(#${filterId}) saturate(var(--liquid-saturate, 0.94))`
+    : `blur(${round(material.blurPx * 1.25, 1)}px) saturate(var(--liquid-saturate, 0.94))`
 
   return { filterId, refracting, filter, material, backdropFilter }
 }
@@ -483,20 +513,28 @@ export function useLiquidRefraction(
 /* -------------------------------------------------------------------------- */
 
 /**
- * Shared optics for `small` control glass, matching the Tabs / Slider lenses:
- * a radius-proportional rim, a gentle magnifying dome across the whole control
- * and a peak displacement relative to its height (`0.67h` at Clear ->
- * `0.42h` Regular -> `0.17h` Tinted), with crisp 2x maps.
+ * Shared optics for `small` control glass (glass `Button`, `SelectTrigger`,
+ * `Input`, `Textarea`, `Toggle`, `ToolbarGroup`): a sculpted cubic bevel plus
+ * a magnifying dome across the whole control so the softly diffused backdrop
+ * bends unmistakably at Clear and calms down toward Tinted.
  */
 const CONTROL_REFRACTION: LiquidRefractionOptions = {
   size: "small",
   radius: "auto",
-  bezelRatio: 0.48,
-  curvature: 0.18,
-  peakRatio: 0.42,
+  bezelRatio: 0.6,
+  curvature: 0.28,
+  peakRatio: 0.38,
+  heightRatio: 0.95,
   // 1px steps keep the thin rim aligned with the control edge
   quantize: 1,
   dpr: 2,
+}
+
+/** Gentle whole-surface lens dome per overlay size class. */
+const PANEL_CURVATURE: Record<Exclude<LiquidGlassSize, "small">, number> = {
+  menu: 0.11,
+  medium: 0.09,
+  large: 0.07,
 }
 
 /**
@@ -518,7 +556,7 @@ const liquidControlRim =
 
 export const liquidControlGlassClassName = cn(
   liquidControlBaseVars,
-  "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--lq-control-from)_calc(var(--lq-glass-fill,0.41)*100%),transparent),color-mix(in_srgb,var(--lq-control-to)_calc(var(--lq-glass-fill,0.41)*100%),transparent))]",
+  "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--lq-control-from)_calc(var(--lq-glass-fill,0.39)*100%),transparent),color-mix(in_srgb,var(--lq-control-to)_calc(var(--lq-glass-fill,0.39)*100%),transparent))]",
   liquidControlRim
 )
 
@@ -547,14 +585,14 @@ export const liquidFrostClassName: Record<LiquidGlassSize, string> = {
  */
 export const liquidControlSurfaceClassName = cn(
   liquidControlBaseVars,
-  "bg-[color-mix(in_srgb,var(--lq-control-from)_calc(var(--liquid-surface-menu-alpha,0.41)*100%),transparent)]",
+  "bg-[color-mix(in_srgb,var(--lq-control-from)_calc(var(--liquid-surface-menu-alpha,0.39)*100%),transparent)]",
   liquidControlRim,
   liquidFrostClassName.small
 )
 
 /** Hover state for `liquidControlSurfaceClassName`: 10% more fill. */
 export const liquidControlSurfaceHoverClassName =
-  "hover:bg-[color-mix(in_srgb,var(--lq-control-from)_calc(min(1,var(--liquid-surface-menu-alpha,0.41)+0.1)*100%),transparent)]"
+  "hover:bg-[color-mix(in_srgb,var(--lq-control-from)_calc(min(1,var(--liquid-surface-menu-alpha,0.39)+0.1)*100%),transparent)]"
 
 /**
  * Surface classes for glass text fields: control glass plus hover / focus washes
@@ -689,7 +727,9 @@ export function LiquidSurfaceBackdrop({
   const isControl = size === "small"
   const [node, setNode] = React.useState<HTMLDivElement | null>(null)
   const { filter, material, backdropFilter } = useLiquidRefraction(node, {
-    ...(isControl ? CONTROL_REFRACTION : { size, dpr: 1 }),
+    ...(isControl
+      ? CONTROL_REFRACTION
+      : { size, curvature: PANEL_CURVATURE[size], dpr: 1 }),
     ...(radius !== undefined ? { radius } : isControl ? {} : { radius: 26 }),
     // An explicit bezel width replaces the radius-proportional control rim
     ...(bezel !== undefined ? { bezel, bezelRatio: undefined } : {}),
@@ -767,7 +807,7 @@ function LiquidPanelBackdrop({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & {
   /** Material size class. @default "medium" */
-  size?: Exclude<LiquidGlassSize, "small">
+  size?: LiquidGlassSize
 }) {
   return (
     <span
@@ -776,7 +816,7 @@ function LiquidPanelBackdrop({
       data-size={size}
       className={cn(
         "pointer-events-none absolute inset-0 -z-10 rounded-[inherit]",
-        size === "menu"
+        size === "small" || size === "menu"
           ? "bg-(--liquid-surface-menu)"
           : "bg-(--liquid-surface-sheet)",
         liquidFrostClassName[size],

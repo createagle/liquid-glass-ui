@@ -66,12 +66,7 @@ function Menubar({
         {...props}
       >
         {glass ? (
-          <LiquidSurfaceBackdrop
-            radius={999}
-            bezel={12}
-            refraction={0.8}
-            size="menu"
-          />
+          <LiquidSurfaceBackdrop size="small" className="shadow-none" />
         ) : null}
         {children}
       </MenubarPrimitive>

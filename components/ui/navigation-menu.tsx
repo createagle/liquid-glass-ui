@@ -280,12 +280,7 @@ function NavigationMenuList({
         {...(props as React.ComponentProps<"ul">)}
       >
         {glass ? (
-          <LiquidSurfaceBackdrop
-            radius={999}
-            bezel={12}
-            refraction={0.8}
-            size="menu"
-          />
+          <LiquidSurfaceBackdrop size="small" className="shadow-none" />
         ) : null}
         {children}
       </ul>
@@ -299,12 +294,7 @@ function NavigationMenuList({
       {...props}
     >
       {glass ? (
-        <LiquidSurfaceBackdrop
-          radius={999}
-          bezel={12}
-          refraction={0.8}
-          size="menu"
-        />
+        <LiquidSurfaceBackdrop size="small" className="shadow-none" />
       ) : null}
       {children}
     </NavigationMenuPrimitive.List>
