@@ -89,11 +89,12 @@ html > body[data-scroll-locked] {
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* Apple 27 system colors: Blue / Green / Orange / Purple / Cyan */
+  --chart-1: #0088ff;
+  --chart-2: #34c759;
+  --chart-3: #ff8d28;
+  --chart-4: #cb30e0;
+  --chart-5: #00c0e8;
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -268,11 +269,11 @@ html > body[data-scroll-locked] {
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --chart-1: #0091ff;
+  --chart-2: #30d158;
+  --chart-3: #ff9230;
+  --chart-4: #db34f2;
+  --chart-5: #3cd3fe;
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);

@@ -1,38 +1,55 @@
+"use client"
+
 import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+import {
+  liquidCompactPanelGlassClassName,
+  LiquidPanelBackdrop,
+  OverGlass,
+  useOverGlass,
+} from "@/components/ui/liquid-surface"
+
+/* -------------------------------------------------------------------------- */
+/* Group                                                                      */
+/* -------------------------------------------------------------------------- */
+
+/** Consecutive bubbles from one sender, stacked tight like Apple Messages. */
 function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="bubble-group"
-      className={cn("flex min-w-0 flex-col gap-2", className)}
+      // Full row width so each bubble's max-width resolves against the row
+      className={cn("flex w-full min-w-0 flex-col gap-1 md:gap-0.5", className)}
       {...props}
     />
   )
 }
 
+/* -------------------------------------------------------------------------- */
+/* Bubble                                                                     */
+/* -------------------------------------------------------------------------- */
+
 const bubbleVariants = cva(
-  "group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full",
+  [
+    "group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 md:max-w-[72%]",
+    "group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full",
+    // Leave room for tapback reactions that hang off the bubble edge
+    "has-[>[data-slot=bubble-reactions][data-side=bottom]]:mb-4 has-[>[data-slot=bubble-reactions][data-side=top]]:mt-4",
+  ].join(" "),
   {
     variants: {
       variant: {
-        default:
-          "*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80",
-        secondary:
-          "*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
-        muted:
-          "*:data-[slot=bubble-content]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]",
-        tinted:
-          "*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] *:data-[slot=bubble-content]:text-foreground dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)] dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]",
-        outline:
-          "*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-input/30",
-        ghost:
-          "border-none *:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted/50",
-        destructive:
-          "*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-destructive dark:*:data-[slot=bubble-content]:bg-destructive/20 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/20 dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30",
+        default: "",
+        secondary: "",
+        muted: "",
+        tinted: "",
+        outline: "",
+        ghost: "",
+        destructive: "",
       },
     },
     defaultVariants: {
@@ -41,38 +58,151 @@ const bubbleVariants = cva(
   }
 )
 
+type BubbleVariant = NonNullable<VariantProps<typeof bubbleVariants>["variant"]>
+
+/** Variants that have a neutral fill and can turn into Liquid Glass. */
+const GLASS_CAPABLE: ReadonlySet<BubbleVariant> = new Set([
+  "secondary",
+  "muted",
+  "outline",
+])
+
+interface BubbleContextValue {
+  variant: BubbleVariant
+  surface: "default" | "glass" | "over-glass"
+}
+
+const BubbleContext = React.createContext<BubbleContextValue>({
+  variant: "default",
+  surface: "default",
+})
+
+export type BubbleProps = React.ComponentProps<"div"> &
+  VariantProps<typeof bubbleVariants> & {
+    align?: "start" | "end"
+    /**
+     * Renders the neutral bubbles (`secondary` / `muted` / `outline`) as Apple
+     * Liquid Glass (responds to the global glass tint), for conversations over
+     * a wallpaper or imagery. Like Apple Messages, bubbles are solid by
+     * default. `default` / `tinted` / `destructive` keep their color fills.
+     * @default false
+     */
+    glass?: boolean
+    /**
+     * Placement context; detected automatically inside glass surfaces, where
+     * neutral bubbles switch to the flat Over-Glass fill.
+     */
+    surface?: "default" | "over-glass"
+  }
+
 function Bubble({
   variant = "default",
   align = "start",
+  glass = false,
+  surface: surfaceProp,
   className,
   ...props
-}: React.ComponentProps<"div"> &
-  VariantProps<typeof bubbleVariants> & {
-    align?: "start" | "end"
-  }) {
+}: BubbleProps) {
+  const onGlass = useOverGlass()
+  const resolvedVariant: BubbleVariant = variant ?? "default"
+  const overGlass = (surfaceProp ?? (onGlass ? "over-glass" : "default")) === "over-glass"
+  const neutral = GLASS_CAPABLE.has(resolvedVariant)
+
+  const surface: BubbleContextValue["surface"] =
+    neutral && overGlass ? "over-glass" : neutral && glass ? "glass" : "default"
+
+  const context = React.useMemo(
+    () => ({ variant: resolvedVariant, surface }),
+    [resolvedVariant, surface]
+  )
+
   return (
-    <div
-      data-slot="bubble"
-      data-variant={variant}
-      data-align={align}
-      className={cn(bubbleVariants({ variant }), className)}
-      {...props}
-    />
+    <BubbleContext.Provider value={context}>
+      <div
+        data-slot="bubble"
+        data-variant={resolvedVariant}
+        data-align={align}
+        data-surface={surface}
+        className={cn(bubbleVariants({ variant: resolvedVariant }), className)}
+        {...props}
+      />
+    </BubbleContext.Provider>
   )
 }
+
+/* -------------------------------------------------------------------------- */
+/* Content                                                                    */
+/* -------------------------------------------------------------------------- */
+
+// Apple Messages bubble: iOS 27 `Body` 17/22 in an 18px capsule ->
+// macOS 27 13/18 in a 14px capsule
+const bubbleContentBase = [
+  "relative w-fit max-w-full min-w-0 overflow-hidden rounded-[18px] border border-transparent px-3 py-[7px] text-[17px] leading-[22px] tracking-[-0.43px] wrap-break-word",
+  "md:rounded-[14px] md:px-2.5 md:py-[5px] md:text-[13px] md:leading-[18px] md:tracking-normal",
+  "group-data-[align=end]/bubble:self-end",
+  "[button]:text-left [button,a]:cursor-pointer [button,a]:transition-[background-color,filter] [button,a]:duration-150 [button,a]:outline-none [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-(--apple-blue)/40",
+].join(" ")
+
+const bubbleContentVariants: Record<BubbleVariant, string> = {
+  // Sent message: solid accent (iMessage blue follows the accent color)
+  default:
+    "bg-(--apple-accent) text-white [button,a]:hover:bg-(--apple-accent-pressed) [button,a]:active:brightness-95",
+  // Received message: iOS 27 / macOS 27 Messages gray
+  secondary:
+    "bg-[#e9e9eb] text-foreground [button,a]:hover:bg-[#dedee0] dark:bg-[#262629] dark:[button,a]:hover:bg-[#303033]",
+  muted:
+    "bg-(--apple-fill-bordered-ios) text-foreground [button,a]:hover:bg-(--apple-fill-bordered-ios-pressed) md:bg-(--apple-fill-bordered-mac) md:[button,a]:hover:bg-(--apple-fill-bordered-mac-hover)",
+  tinted:
+    "bg-[color-mix(in_srgb,var(--apple-accent)_14%,transparent)] text-foreground [button,a]:hover:bg-[color-mix(in_srgb,var(--apple-accent)_20%,transparent)] dark:bg-[color-mix(in_srgb,var(--apple-accent)_26%,transparent)] dark:[button,a]:hover:bg-[color-mix(in_srgb,var(--apple-accent)_32%,transparent)]",
+  outline:
+    "border-black/[0.1] bg-transparent text-foreground [button,a]:hover:bg-black/[0.04] dark:border-white/[0.14] dark:[button,a]:hover:bg-white/[0.06]",
+  ghost:
+    "rounded-none bg-transparent p-0 text-foreground md:rounded-none md:p-0 [button,a]:hover:bg-black/[0.04] dark:[button,a]:hover:bg-white/[0.06]",
+  destructive:
+    "bg-(--apple-fill-destructive-ios) text-(--apple-red) [button,a]:hover:bg-(--apple-fill-destructive-ios-pressed) md:bg-(--apple-fill-destructive-mac) md:text-(--apple-label-destructive-mac) md:[button,a]:hover:bg-(--apple-fill-destructive-mac-pressed)",
+}
+
+const bubbleContentGlass = [
+  "isolate text-foreground",
+  liquidCompactPanelGlassClassName,
+  // Hover wash between the glass layer and the text
+  "[button,a]:after:pointer-events-none [button,a]:after:absolute [button,a]:after:inset-0 [button,a]:after:-z-5 [button,a]:after:rounded-[inherit] [button,a]:after:transition-colors [button,a]:hover:after:bg-black/[0.04] dark:[button,a]:hover:after:bg-white/[0.06]",
+].join(" ")
+
+const bubbleContentOverGlass =
+  "border-transparent bg-(--apple-fill-over-glass) text-foreground [button,a]:hover:bg-(--apple-fill-over-glass-pressed)"
 
 function BubbleContent({
   className,
   render,
+  children,
   ...props
 }: useRender.ComponentProps<"div">) {
+  const { variant, surface } = React.useContext(BubbleContext)
+  const isGlass = surface === "glass"
+
   return useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
         className: cn(
-          "w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-left [button,a]:transition-colors [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-ring/50",
+          bubbleContentBase,
+          surface === "glass"
+            ? [
+                bubbleContentGlass,
+                variant === "outline" &&
+                  "border-black/[0.08] dark:border-white/[0.12]",
+              ]
+            : surface === "over-glass"
+              ? bubbleContentOverGlass
+              : bubbleContentVariants[variant],
           className
+        ),
+        children: (
+          <>
+            {isGlass ? <LiquidPanelBackdrop size="menu" /> : null}
+            <OverGlass enabled={isGlass}>{children}</OverGlass>
+          </>
         ),
       },
       props
@@ -84,8 +214,18 @@ function BubbleContent({
   })
 }
 
+/* -------------------------------------------------------------------------- */
+/* Reactions                                                                  */
+/* -------------------------------------------------------------------------- */
+
+// Apple Messages tapback: a small elevated pill hanging off the bubble corner,
+// kept solid so it reads on top of any bubble color
 const bubbleReactionsVariants = cva(
-  "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-card has-[button]:p-0",
+  [
+    "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-0.5 rounded-full px-2 py-0.5 text-[15px] leading-5 md:px-1.5 md:text-[13px] md:leading-[18px]",
+    "bg-white text-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-[#3a3a3c] dark:shadow-[0_2px_10px_-2px_rgba(0,0,0,0.6),0_0_0_0.5px_rgba(255,255,255,0.12)]",
+    "has-[button]:p-0.5",
+  ].join(" "),
   {
     variants: {
       side: {
@@ -93,8 +233,8 @@ const bubbleReactionsVariants = cva(
         bottom: "bottom-0 translate-y-3/4",
       },
       align: {
-        start: "left-3",
-        end: "right-3",
+        start: "left-3 md:left-2.5",
+        end: "right-3 md:right-2.5",
       },
     },
     defaultVariants: {

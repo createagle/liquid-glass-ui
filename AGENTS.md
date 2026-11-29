@@ -133,17 +133,20 @@ pnpm start           # 启动静态产物预览服务 (serve out)
   - `liquid-glass`（基础样式 & Token 包） + `lib/liquid-motion.ts`
   - `components/ui/liquid-glass-provider.tsx`（`LiquidGlassProvider` + `useLiquidGlass` + `LiquidGlassTintSlider`）
   - `components/ui/liquid-lens.tsx`（清洁无脏边 SDF 光学水滴透镜）
-- **已完成改造并文档化的组件（51 个，P1 核心组件与 P2 主体组件完成）**：
+- **已完成改造并文档化的组件（63 个，P1 / P2 全部完成，Registry 100% 覆盖）**：
   - **基础与表单**：`button`、`button-group`、`toggle`、`toggle-group`、`input`、`input-group`、`input-otp`、`textarea`、`checkbox`、`radio-group`、`switch`、`slider`、`select`、`combobox`、`calendar`、`field`、`label`
   - **浮层与弹窗**：`dialog`、`alert-dialog`、`drawer`、`sheet`、`popover`、`dropdown-menu`、`context-menu`、`command`
   - **导航与布局**：`tabs`、`menubar`、`navigation-menu`、`sidebar`、`breadcrumb`、`pagination`、`accordion`、`collapsible`、`scroll-area`、`resizable`、`separator`、`carousel`
   - **反馈与展示**：`card`、`badge`、`toast`、`tooltip`、`hover-card`、`alert`、`avatar`、`progress`、`spinner`、`skeleton`、`table`、`item`、`empty`、`kbd`
+  - **聊天与消息**：`bubble`、`message`、`attachment`、`message-scroller`（`Bubble` 默认实色、`glass` 可选；`Attachment` 默认玻璃；紧凑玻璃统一用 `liquidCompactPanelGlassClassName` + `<LiquidPanelBackdrop size="menu" />`）
+  - **开发者与数据展示**：`code-block`（默认玻璃）、`marker`、`trace`、`questionnaire`（选项走 `Bordered` / Over-Glass 填充，文字题复用 `Input`、导航复用 `Button`）、`chart`（`--chart-1~5` 为 Apple 系统色，Tooltip 用 `menu` 档玻璃）
+  - **工具型**：`aspect-ratio`、`direction`（仅补文档与 Demo，无材质）
 
 ### 待完成目标（推荐推进优先级）
 - **P1 剩余（核心导航与系统布局组件）**：
   - ✅ 已全部完成（`sidebar`、`menubar`、`navigation-menu`、`calendar`）
 - **P2（其余全量 shadcn 组件与收尾）**：
-  - 剩余：`aspect-ratio`、`chart`、`direction` 等工具型组件，以及 `attachment`、`bubble`、`code-block`、`marker`、`message`、`message-scroller`、`questionnaire`、`trace` 等扩展组件的风格统一与文档补齐，最终实现整套 `apple-liquid-ui` Registry 100% 覆盖并发布可用。
+  - ✅ 已全部完成，`components/ui/` 中所有组件均已完成 Apple 27 风格改造并有中文文档与 Demo
 
 ---
 

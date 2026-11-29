@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
@@ -5,16 +7,28 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import {
+  liquidCompactPanelGlassClassName,
+  LiquidPanelBackdrop,
+  OverGlass,
+  useGlassSurface,
+} from "@/components/ui/liquid-surface"
 
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border bg-card text-card-foreground transition-colors focus-within:ring-1 focus-within:ring-ring/50 has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed",
+  [
+    "group/attachment relative isolate flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-[14px] border text-foreground transition-[background-color,border-color,box-shadow] duration-150 md:rounded-[10px]",
+    "focus-within:ring-3 focus-within:ring-(--apple-blue)/40",
+    // Hover / press wash for clickable chips, between the glass layer and the content
+    "after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-150",
+    "has-[>a,>button]:hover:after:bg-black/[0.04] has-[>a,>button]:active:after:bg-black/[0.07] dark:has-[>a,>button]:hover:after:bg-white/[0.06] dark:has-[>a,>button]:active:after:bg-white/[0.09]",
+  ].join(" "),
   {
     variants: {
       size: {
         default:
-          "gap-2 text-sm has-data-[slot=attachment-content]:px-2.5 has-data-[slot=attachment-content]:py-2 has-data-[slot=attachment-media]:p-2",
-        sm: "gap-2.5 text-xs has-data-[slot=attachment-content]:px-2 has-data-[slot=attachment-content]:py-1.5 has-data-[slot=attachment-media]:p-1.5",
-        xs: "gap-1.5 rounded-lg text-xs has-data-[slot=attachment-content]:px-1.5 has-data-[slot=attachment-content]:py-1 has-data-[slot=attachment-media]:p-1",
+          "gap-2.5 text-[15px] has-data-[slot=attachment-content]:px-2.5 has-data-[slot=attachment-content]:py-2 has-data-[slot=attachment-media]:p-2 md:gap-2 md:text-[13px]",
+        sm: "gap-2 text-[13px] has-data-[slot=attachment-content]:px-2 has-data-[slot=attachment-content]:py-1.5 has-data-[slot=attachment-media]:p-1.5 md:text-[12px]",
+        xs: "gap-1.5 rounded-[11px] text-[12px] has-data-[slot=attachment-content]:px-1.5 has-data-[slot=attachment-content]:py-1 has-data-[slot=attachment-media]:p-1 md:rounded-[8px] md:text-[11px]",
       },
       orientation: {
         horizontal: "min-w-40 items-center",
@@ -24,30 +38,69 @@ const attachmentVariants = cva(
   }
 )
 
+export type AttachmentProps = React.ComponentProps<"div"> &
+  VariantProps<typeof attachmentVariants> & {
+    state?: "idle" | "uploading" | "processing" | "error" | "done"
+    /**
+     * Renders the chip on an Apple Liquid Glass panel (responds to the global
+     * glass tint). Pass `glass={false}` for the solid card style. Inside a
+     * glass surface (message composer `InputGroup`, Card, Dialog, ...) the chip
+     * switches to the flat Over-Glass fill automatically.
+     * @default true
+     */
+    glass?: boolean
+    /** Placement context; detected automatically inside glass surfaces. */
+    surface?: "default" | "over-glass"
+  }
+
 function Attachment({
   className,
   state = "done",
   size = "default",
   orientation = "horizontal",
+  glass,
+  surface: surfaceProp,
+  children,
   ...props
-}: React.ComponentProps<"div"> &
-  VariantProps<typeof attachmentVariants> & {
-    state?: "idle" | "uploading" | "processing" | "error" | "done"
-  }) {
+}: AttachmentProps) {
+  const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
+
   return (
     <div
       data-slot="attachment"
       data-state={state}
       data-size={size}
       data-orientation={orientation}
-      className={cn(attachmentVariants({ size, orientation }), className)}
+      data-surface={isGlass ? "glass" : surface}
+      className={cn(
+        attachmentVariants({ size, orientation }),
+        isGlass
+          ? [
+              liquidCompactPanelGlassClassName,
+              "border-black/[0.06] dark:border-white/[0.1]",
+            ]
+          : surface === "over-glass"
+            ? "border-transparent bg-(--apple-fill-over-glass)"
+            : "border-black/[0.08] bg-white dark:border-white/[0.1] dark:bg-[#1c1c1e]",
+        "data-[state=error]:border-(--apple-red)/35 data-[state=idle]:border-dashed data-[state=idle]:border-black/[0.2] dark:data-[state=idle]:border-white/[0.24]",
+        className
+      )}
       {...props}
-    />
+    >
+      {isGlass ? <LiquidPanelBackdrop size="menu" /> : null}
+      <OverGlass enabled={isGlass}>{children}</OverGlass>
+    </div>
   )
 }
 
 const attachmentMediaVariants = cva(
-  "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-foreground group-data-[orientation=vertical]/attachment:w-full group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 group-data-[size=xs]/attachment:rounded-md group-data-[state=error]/attachment:bg-destructive/10 group-data-[state=error]/attachment:text-destructive group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6! [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5",
+  [
+    "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-(--apple-fill-bordered-ios) text-foreground/70 md:w-9 md:rounded-[7px] md:bg-(--apple-fill-bordered-mac)",
+    "group-data-[orientation=vertical]/attachment:w-full group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 group-data-[size=xs]/attachment:rounded-[7px] md:group-data-[size=xs]/attachment:rounded-[5px]",
+    "group-data-[state=error]/attachment:bg-(--apple-fill-destructive-ios) group-data-[state=error]/attachment:text-(--apple-red)",
+    "group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6!",
+    "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4 group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5",
+  ].join(" "),
   {
     variants: {
       variant: {
@@ -117,8 +170,7 @@ function AttachmentDescription({
     <span
       data-slot="attachment-description"
       className={cn(
-        "mt-0.5 block min-w-0 truncate text-xs text-muted-foreground group-data-[state=error]/attachment:text-destructive/80",
-        "max-w-full",
+        "mt-0.5 block max-w-full min-w-0 truncate text-[13px] text-muted-foreground group-data-[state=error]/attachment:text-(--apple-red) md:text-[11px]",
         className
       )}
       {...props}
@@ -153,7 +205,7 @@ function AttachmentAction({
       data-slot="attachment-action"
       variant={variant ?? "ghost"}
       size={size}
-      className={cn(className)}
+      className={cn("rounded-full", className)}
       {...props}
     />
   )
@@ -170,7 +222,10 @@ function AttachmentTrigger({
     props: mergeProps<"button">(
       {
         type: render ? type : (type ?? "button"),
-        className: cn("absolute inset-0 z-10 outline-none", className),
+        className: cn(
+          "absolute inset-0 z-10 cursor-pointer rounded-[inherit] outline-none",
+          className
+        ),
       },
       props
     ),
@@ -186,7 +241,7 @@ function AttachmentGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="attachment-group"
       className={cn(
-        "flex min-w-0 scroll-fade-x snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start",
+        "flex min-w-0 scroll-fade-x snap-x snap-mandatory scroll-px-1 no-scrollbar gap-2.5 overflow-x-auto overscroll-x-contain py-1 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start md:gap-2",
         className
       )}
       {...props}

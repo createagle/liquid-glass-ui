@@ -35,7 +35,8 @@ const inputGroupVariants = cva(
     "has-[[data-slot=input-group-control]:focus-visible]:border-(--apple-blue)/85 has-[[data-slot=input-group-control]:focus-visible]:ring-[3.5px] has-[[data-slot=input-group-control]:focus-visible]:ring-(--apple-blue)/30",
     // Validation error
     "has-[[data-slot][aria-invalid=true]]:border-(--apple-red)/80 has-[[data-slot][aria-invalid=true]]:ring-[3px] has-[[data-slot][aria-invalid=true]]:ring-(--apple-red)/22",
-    "has-disabled:pointer-events-none has-disabled:opacity-45",
+    // Only a disabled field disables the group (a disabled send button must not)
+    "has-[[data-slot=input-group-control]:disabled]:pointer-events-none has-[[data-slot=input-group-control]:disabled]:opacity-45",
     // Multi-line layouts (textarea, block addons) become a rounded well
     "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto",
     "has-[>[data-align=block-end]]:rounded-[18px] has-[>[data-align=block-start]]:rounded-[18px] has-[>textarea]:rounded-[18px]",

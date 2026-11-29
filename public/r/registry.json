@@ -105,6 +105,11 @@
           "apple-fill-destructive-mac": "rgba(245, 47, 50, 0.23)",
           "apple-fill-destructive-mac-pressed": "rgba(245, 47, 50, 0.31)",
           "apple-label-destructive-mac": "#f52f32",
+          "chart-1": "#0088ff",
+          "chart-2": "#34c759",
+          "chart-3": "#ff8d28",
+          "chart-4": "#cb30e0",
+          "chart-5": "#00c0e8",
           "liquid-glass-tint": "0.5",
           "liquid-glass-ease": "calc(0.1 * var(--liquid-glass-tint, 0.5) + 0.9 * var(--liquid-glass-tint, 0.5) * var(--liquid-glass-tint, 0.5))",
           "liquid-surface-alpha": "calc(0.14 + var(--liquid-glass-ease) * 0.8)",
@@ -155,6 +160,11 @@
           "apple-fill-destructive-mac": "rgba(255, 71, 71, 0.25)",
           "apple-fill-destructive-mac-pressed": "rgba(255, 71, 71, 0.33)",
           "apple-label-destructive-mac": "#ff4747",
+          "chart-1": "#0091ff",
+          "chart-2": "#30d158",
+          "chart-3": "#ff9230",
+          "chart-4": "#db34f2",
+          "chart-5": "#3cd3fe",
           "liquid-glass-ease": "calc(0.1 * var(--liquid-glass-tint, 0.5) + 0.9 * var(--liquid-glass-tint, 0.5) * var(--liquid-glass-tint, 0.5))",
           "liquid-surface-alpha": "calc(0.14 + var(--liquid-glass-ease) * 0.8)",
           "liquid-surface-menu-alpha": "calc(0.18 + var(--liquid-glass-ease) * 0.76)",
@@ -283,7 +293,9 @@
         "cn"
       ],
       "registryDependencies": [
-        "@apple-liquid/button"
+        "@apple-liquid/button",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -361,6 +373,10 @@
         "@base-ui/react",
         "class-variance-authority",
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -486,6 +502,10 @@
       "dependencies": [
         "cn",
         "recharts"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -524,10 +544,13 @@
       "dependencies": [
         "class-variance-authority",
         "cn",
-        "lucide-react"
+        "lucide-react",
+        "shiki"
       ],
       "registryDependencies": [
-        "@apple-liquid/button"
+        "@apple-liquid/button",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -965,6 +988,9 @@
         "@base-ui/react",
         "class-variance-authority",
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass"
       ]
     },
     {
@@ -1130,7 +1156,10 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "@apple-liquid/button"
+        "@apple-liquid/button",
+        "@apple-liquid/input",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -1564,7 +1593,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "@apple-liquid/collapsible"
+        "@apple-liquid/collapsible",
+        "@apple-liquid/liquid-glass"
       ]
     }
   ]

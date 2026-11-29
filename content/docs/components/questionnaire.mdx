@@ -1,0 +1,102 @@
+---
+title: Questionnaire 问卷
+description: 一次一题的分步问卷：Apple 风格单选 / 多选选项卡片、键盘字母快捷键、液态玻璃输入框与上一题 / 跳过 / 下一题导航。
+keywords:
+  - Questionnaire
+  - 问卷
+  - 调查
+  - 表单
+  - 单选
+  - 多选
+  - 分步
+  - 快捷键
+---
+
+基于 `@shadcn/react/questionnaire` 无样式原语，完全兼容 shadcn/ui 标准 JSX API（`Questionnaire` / `QuestionnaireProgress` / `QuestionnaireItem` / `QuestionnaireTitle` / `QuestionnaireDescription` / `QuestionnaireChoices` / `QuestionnaireChoice` / `QuestionnaireInput` / `QuestionnaireError` / `QuestionnaireActions` 及四个导航按钮）：
+
+- **一次一题**：只显示当前题目，`QuestionnaireProgress` 显示进度，必答题未作答时「下一题」不可前进并显示错误提示。
+- **选项卡片**：默认是液态玻璃单元格，随「玻璃通透度」变化；放进玻璃 Card 等表面时自动改为 Over-Glass 平涂，传入 `glass={false}` 改用 iOS / macOS `Bordered` 系统填充。选中时为强调色浅底加 1.5px 强调色描边，悬停与选中状态叠在玻璃之上，不会随通透度变淡；指示器与本库 `Checkbox` / `RadioGroup` 一致：单选为圆形白点，多选为圆角方形对勾，选中态在浅色 / 深色下都保持实色强调色。
+- **键盘快捷键**：根节点传入 `shortcuts="letters"` 或 `"numbers"` 后，选项右侧显示 A / B / C 键帽，按键即可选择。
+- **复用本库控件**：文字题直接渲染液态玻璃 `Input`，导航按钮渲染本库 `Button`（带 Apple 按压动效）；放进玻璃 Card 等表面时，选项、输入框和按钮都会自动切换为 Over-Glass 样式。
+- **双端排版**：题目为 iOS `Title 3` 20px ↔ macOS 15px，选项 17px ↔ 13px，移动端选项最小高度 52px。
+
+<ComponentPreview name="questionnaire-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/questionnaire
+```
+
+## 放在玻璃卡片中
+
+<ComponentPreview name="questionnaire-card" />
+
+## 使用方式
+
+```tsx
+import {
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoices,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSubmit,
+  QuestionnaireTitle,
+} from '@/components/ui/questionnaire';
+
+export function Example() {
+  return (
+    <Questionnaire shortcuts="letters" onSubmit={(event) => event.preventDefault()}>
+      <QuestionnaireProgress />
+      <QuestionnaireItem name="platform" required>
+        <QuestionnaireTitle>你主要在哪个平台使用？</QuestionnaireTitle>
+        <QuestionnaireChoices>
+          <QuestionnaireChoice value="macos">macOS</QuestionnaireChoice>
+          <QuestionnaireChoice value="ios">iOS</QuestionnaireChoice>
+        </QuestionnaireChoices>
+      </QuestionnaireItem>
+      <QuestionnaireActions>
+        <QuestionnairePrevious>上一题</QuestionnairePrevious>
+        <QuestionnaireNext>下一题</QuestionnaireNext>
+        <QuestionnaireSubmit>提交</QuestionnaireSubmit>
+      </QuestionnaireActions>
+    </Questionnaire>
+  );
+}
+```
+
+`QuestionnaireProgress` 默认显示英文「Question 1 of 3」，可以用 `render` 读取进度状态自定义文案，例如 `render={(props, state) => <div {...props}>第 {state.current} / {state.total} 题</div>}`。
+
+## Props API
+
+### Questionnaire
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `shortcuts` | `'letters' \| 'numbers'` | — | 为选项开启字母或数字键盘快捷键 |
+| `defaultItem` / `item` | `string` | — | 初始 / 受控的当前题目 `name` |
+| `onItemChange` | `(item: string) => void` | — | 切换题目时回调 |
+| `onSubmit` | `FormEventHandler` | — | 提交整份问卷（原生 `<form>` 事件） |
+
+### QuestionnaireItem
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | — | 题目字段名（必填） |
+| `multiple` | `boolean` | `false` | 多选题（复选框） |
+| `required` | `boolean` | `false` | 必答题 |
+
+### QuestionnaireChoice
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | 选项值（必填） |
+| `disabled` | `boolean` | `false` | 禁用该选项 |
+| `glass` | `boolean` | `true` | 默认渲染为液态玻璃单元格；传入 `false` 改用 `Bordered` 填充；位于玻璃表面上时自动失效 |
+| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
+
+导航按钮（`QuestionnairePrevious` / `QuestionnaireSkip` / `QuestionnaireNext` / `QuestionnaireSubmit`）都支持 `Button` 的 `variant` 与 `size`，默认分别为 `outline` / `ghost` / `default` / `default`。

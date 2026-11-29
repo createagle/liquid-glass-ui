@@ -1,0 +1,48 @@
+---
+title: Marker 标记
+description: 对话与列表中的时间、事件与分组标记：次要说明文字、可选细分隔线与底边线，链接使用强调色。
+keywords:
+  - Marker
+  - 标记
+  - 时间戳
+  - 分隔
+  - 事件
+  - 分组标题
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`Marker` / `MarkerIcon` / `MarkerContent`，`Marker` 支持 `render` 多态渲染）。适合 Apple「信息」App 中的「今天 14:32」时间戳、「某某加入了对话」系统事件，以及列表的分组标题：
+
+- **双端排版**：次要说明文字，移动端 13px ↔ 桌面端 11px，图标 16px ↔ 14px。
+- **变体**：`default` 为纯文字行；`separator` 两侧带系统分隔线、文字居中；`border` 底部带一条分隔线，适合作为分组标题。
+- **链接与强调**：内部链接使用强调色（悬停显示下划线），`<strong>` 用主文字色突出人名等信息。
+
+<ComponentPreview name="marker-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/marker
+```
+
+## 使用方式
+
+```tsx
+import { Marker, MarkerContent } from '@/components/ui/marker';
+
+export function Example() {
+  return (
+    <Marker variant="separator">
+      <MarkerContent>今天 14:32</MarkerContent>
+    </Marker>
+  );
+}
+```
+
+## Props API
+
+### Marker
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'separator' \| 'border'` | `'default'` | 纯文字、两侧分隔线或底边线 |
+| `render` | `ReactElement \| function` | — | 渲染为其他元素（如 `<li>`、`<a>`） |

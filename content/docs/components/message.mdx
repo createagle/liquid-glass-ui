@@ -1,0 +1,82 @@
+---
+title: Message 消息
+description: 聊天消息行布局：头像、发送者名称、气泡与送达状态，按 Apple Messages 群聊的间距与字号排版。
+keywords:
+  - Message
+  - 消息
+  - 聊天
+  - 群聊
+  - 头像
+  - 已读
+  - 送达
+  - iMessage
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`），负责消息行的布局，与 [Bubble 消息气泡](/docs/components/bubble) 搭配使用：
+
+- **群聊排版**：发送者名称（`MessageHeader`）与送达状态（`MessageFooter`）使用 iOS 12px ↔ macOS 11px 的次要文字，水平内边距与气泡文字对齐。
+- **头像**：`MessageAvatar` 为 iOS 28px ↔ macOS 24px 圆形，默认使用联系人灰色渐变底，可直接放姓名缩写，或放入 `Avatar` 组件；有 `MessageFooter` 时自动上移，与最后一个气泡对齐。
+- **对齐**：`Message align="end"` 时整行反向排列，内部气泡与状态文字自动靠右。
+
+<ComponentPreview name="message-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/message
+```
+
+## 使用方式
+
+```tsx
+import { Bubble, BubbleContent } from '@/components/ui/bubble';
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageGroup,
+  MessageHeader,
+} from '@/components/ui/message';
+
+export function Example() {
+  return (
+    <MessageGroup>
+      <Message>
+        <MessageAvatar>林</MessageAvatar>
+        <MessageContent>
+          <MessageHeader>林晓</MessageHeader>
+          <Bubble variant="secondary">
+            <BubbleContent>设计稿更新了</BubbleContent>
+          </Bubble>
+        </MessageContent>
+      </Message>
+      <Message align="end">
+        <MessageContent>
+          <Bubble variant="default">
+            <BubbleContent>收到</BubbleContent>
+          </Bubble>
+          <MessageFooter>已读 14:32</MessageFooter>
+        </MessageContent>
+      </Message>
+    </MessageGroup>
+  );
+}
+```
+
+## 双端差异
+
+| 项目 | 移动端（`< 768px`，iOS 27） | 桌面端（`>= 768px`，macOS 27） |
+| :--- | :--- | :--- |
+| 头像尺寸 | 28px | 24px |
+| 名称 / 状态字号 | 12px | 11px |
+| 头像与气泡间距 | 8px | 6px |
+| 消息之间间距 | 12px | 10px |
+
+## Props API
+
+### Message
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` 时头像在右、气泡与状态文字靠右（自己发送的消息） |
