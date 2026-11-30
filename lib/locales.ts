@@ -430,6 +430,20 @@ export const COMPONENT_LOCALES: Record<
     },
     spinner: { loading: '加载中' },
     toast: { close: '关闭通知' },
+    tree: {
+      title: '请选择',
+      empty: '暂无选项',
+      clear: '清除',
+      back: '返回',
+      done: '完成',
+    },
+    colorPicker: {
+      trigger: '选择颜色',
+      title: '颜色',
+      placeholder: '如 #0088FF',
+      clear: '清除颜色',
+      presets: '预设颜色',
+    },
     dataTable: {
       sort: '排序',
       asc: '升序',
@@ -551,6 +565,20 @@ export const COMPONENT_LOCALES: Record<
     },
     spinner: { loading: '読み込み中' },
     toast: { close: '通知を閉じる' },
+    tree: {
+      title: '選択してください',
+      empty: '項目がありません',
+      clear: 'クリア',
+      back: '戻る',
+      done: '完了',
+    },
+    colorPicker: {
+      trigger: '色を選択',
+      title: 'カラー',
+      placeholder: '例: #0088FF',
+      clear: '色をクリア',
+      presets: 'プリセットカラー',
+    },
     dataTable: {
       sort: '並び替え',
       asc: '昇順',
@@ -672,6 +700,20 @@ export const COMPONENT_LOCALES: Record<
     },
     spinner: { loading: '로딩 중' },
     toast: { close: '알림 닫기' },
+    tree: {
+      title: '선택하세요',
+      empty: '항목이 없습니다',
+      clear: '지우기',
+      back: '뒤로',
+      done: '완료',
+    },
+    colorPicker: {
+      trigger: '색상 선택',
+      title: '색상',
+      placeholder: '예: #0088FF',
+      clear: '색상 지우기',
+      presets: '기본 색상',
+    },
     dataTable: {
       sort: '정렬',
       asc: '오름차순',

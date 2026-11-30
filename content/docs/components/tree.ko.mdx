@@ -1,0 +1,105 @@
+---
+title: Tree 트리
+description: "macOS 27 아웃라인 뷰 스타일의 트리: 펼치기/접기, 단일 선택, 부모·자식 연동 체크를 지원합니다. TreeSelect는 데스크톱에서 Liquid Glass 메뉴를, 모바일에서 iOS 27 하단 Drawer를 엽니다."
+keywords:
+  - Tree
+  - 트리
+  - 트리 뷰
+  - TreeSelect
+  - 아웃라인 뷰
+  - 체크박스
+  - 계층
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+계층 데이터를 위한 두 컴포넌트입니다. 기본으로 `{ id, label | name, children }` 구조를 읽고, 다른 구조는 `getId` / `getChildren` / `renderLabel`로 맞춥니다.
+
+- **`Tree`**: 펼치기/접기(높이 애니메이션, '동작 줄이기' 준수), 단일 선택, 부모·자식 연동과 중간 상태가 있는 체크. 행 높이는 데스크톱 `28px / 13px`(macOS 27 Outline View), 모바일 `44pt / 16pt`. 키보드: `↑ ↓` 이동, `← →` 접기/펼치기(접힌 행에서 ←는 부모로 이동), `Home / End`, `Enter / Space` 선택·체크.
+- **`TreeSelect`**: 트리에서 노드 하나를 고릅니다. 트리거는 `SelectTrigger`와 동일하며, 데스크톱(`>= 768px`)은 `14px` Liquid Glass 메뉴, 모바일(`< 768px`)은 iOS 27 하단 Drawer를 엽니다.
+- **모바일 (`< 768px` · iOS 27)**: 둘 다 '파일' 앱이나 GitHub 모바일처럼 단계별로 들어가는 내비게이션으로 바뀝니다. 한 페이지에 한 단계(Inset Grouped 카드)만 보이고, 자식이 있는 행은 오른쪽에 `›`가 있어 누르면 다음 단계가 밀려 들어오며, 왼쪽 위 '뒤로'로 돌아갑니다. 열 때는 선택된 노드가 있는 단계에서 시작합니다. 단일 선택에서는 선택 가능한 행 앞에 라디오 버튼이 있어, 라디오로 그 자리에서 노드를 고르고(부모 포함) 부모 행을 누르면 다음 단계로 들어갑니다. 리프 노드는 행 어디를 눌러도 선택됩니다. `expandedIds`는 데스크톱 아웃라인에만 적용됩니다.
+
+## 내비게이션 트리
+
+`showSelectedCheck={false}`는 선택된 행 전체를 강조합니다(Sidebar 활성 항목과 동일). `getSelectable`로 폴더를 선택 불가로 만들면 클릭 시 펼치기만 합니다. `renderIcon`은 펼침 상태를 받습니다:
+
+<ComponentPreview name="tree-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (checkbox, popover, select, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/tree
+
+# 또는 URL로 직접 설치
+npx shadcn@latest add https://your-domain.com/r/tree.json
+```
+
+## 체크
+
+`checkable`로 다중 선택을 켭니다. 부모를 체크하면 비활성이 아닌 자식이 모두 체크되고, 자식이 모두 체크되면 부모도 체크되며 그 외에는 중간 상태가 됩니다. 비활성 자식은 상태를 유지하며, 이때 부모를 다시 누르면 나머지가 해제됩니다. `checkStrictly`로 연동을 끕니다:
+
+<ComponentPreview name="tree-checkable" />
+
+## TreeSelect
+
+제어/비제어 `value`, `allowClear`, `size="sm"`, `disabled`, `name` / `required`를 통한 폼 제출(hidden input)을 지원합니다. `title`은 모바일 Drawer 제목입니다.
+
+`multiple`을 켜면 `Tree`와 같은 부모·자식 연동 체크(`checkStrictly`로 해제)로 바뀌고 `value`는 `string[]`이 됩니다. 트리거에는 최상위 선택 항목(부모가 모두 체크되면 하위 전체를 대표)만 첫 항목 + `+N`으로 표시합니다. 데스크톱 메뉴는 체크하는 동안 열려 있고, 모바일 Drawer에는 '완료' 버튼이 붙으며, `name`은 id마다 hidden input을 제출합니다:
+
+<ComponentPreview name="tree-select" />
+
+## 사용 방법
+
+```tsx
+import { Tree, TreeSelect } from '@/components/ui/tree';
+
+const data = [
+  { id: 'eng', name: '엔지니어링', children: [{ id: 'web', name: 'Web' }, { id: 'ios', name: 'iOS' }] },
+];
+
+export function Example() {
+  const [team, setTeam] = React.useState<string | null>(null);
+  return (
+    <>
+      <Tree data={data} checkable />
+      <TreeSelect data={data} value={team} onValueChange={setTeam} title="팀" allowClear />
+    </>
+  );
+}
+```
+
+## Props API
+
+### `Tree`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `data` | `T[]` | — | 루트 노드 |
+| `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | id와 자식 노드 읽기 |
+| `renderLabel` / `renderIcon` | `(node) => ReactNode` | `node.label ?? node.name` | 행 내용 / 앞쪽 아이콘 |
+| `getDisabled` / `getSelectable` | `(node) => boolean` | — | 행 비활성 / 선택 불가 |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 펼침 상태(데스크톱 아웃라인 전용, 모바일은 단계별 이동) |
+| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` | — | 단일 선택 |
+| `showSelectedCheck` | `boolean` | `true` | 데스크톱은 오른쪽 체크 표시, 모바일은 앞쪽 라디오; `false`면 행 전체 강조 |
+| `checkable` / `checkedIds` / `onCheckedChange` | `boolean` / `string[]` | `false` / `[]` | 체크 |
+| `checkStrictly` | `boolean` | `false` | 부모·자식 연동 없음 |
+| `glass` | `boolean` | 상속 | 체크박스 재질 |
+| `disableMotion` | `boolean` | `false` | 펼치기 애니메이션 끄기 |
+
+### `TreeSelect`
+
+`Tree`와 같은 데이터 속성에 더해:
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `multiple` | `boolean` | `false` | 체크박스 다중 선택 |
+| `value` / `defaultValue` / `onValueChange` | `string \| null` (`multiple`이면 `string[]`) | `null` / `[]` | 선택한 노드 id |
+| `checkStrictly` | `boolean` | `false` | 다중 선택에서 부모·자식 연동 없음 |
+| `placeholder` / `title` | `ReactNode` | `'선택하세요'` | 트리거 문구 / 모바일 Drawer 제목 |
+| `emptyText` | `ReactNode` | `'항목이 없습니다'` | `data`가 비었을 때 |
+| `allowClear` | `boolean` | `false` | 지우기 버튼 |
+| `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger`와 같은 크기 |
+| `glass` / `refract` | `boolean` | `true` | 유리 재질 / 가장자리 굴절; `glass={false}`면 100% 불투명 |
+| `name` / `required` / `disabled` | — | — | 폼 연동 |

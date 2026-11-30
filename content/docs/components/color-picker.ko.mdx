@@ -1,0 +1,90 @@
+---
+title: Color Picker 색상 선택기
+description: "Apple 27 컬러 웰 스타일의 16진수 색상 입력: 스와치 버튼을 누르면 데스크톱에서는 Liquid Glass 패널(스펙트럼, 색조 막대, 시스템 색상)이, 모바일에서는 iOS 27 하단 Drawer가 열립니다."
+keywords:
+  - Color Picker
+  - ColorPicker
+  - 색상 선택기
+  - 컬러 피커
+  - 컬러 웰
+  - 스와치
+  - Hex
+  - react-colorful
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`ColorPicker`는 세 부분으로 된 폼 필드입니다: 둥근 **스와치 버튼**(현재 색상, 미설정 시 빨간 사선), **16진수 `Input`**, **지우기 버튼**. 스와치는 `Popover`로 패널을 열기 때문에 자동으로 전환됩니다:
+
+- **데스크톱 (`>= 768px` · macOS 27)**: 플로팅 Liquid Glass 팝오버, `10px` 스펙트럼, 캡슐형 색조 막대, `26px` 스와치.
+- **모바일 (`< 768px` · iOS 27)**: 가장자리까지 닿는 하단 Drawer, 더 큰 스펙트럼, `28pt` 손잡이, `36pt` 스와치.
+
+스펙트럼은 [`react-colorful`](https://github.com/omgovich/react-colorful)(2.8 KB)을 Apple 컬러 웰에 맞게 다듬은 것입니다. 스와치 기본값은 Apple 27 시스템 색상입니다.
+
+## 실시간 미리보기
+
+<ComponentPreview name="color-picker-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (button, input, popover, react-colorful, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/color-picker
+
+# 또는 URL로 직접 설치
+npx shadcn@latest add https://your-domain.com/r/color-picker.json
+```
+
+## 인라인 패널
+
+`ColorPickerPanel`은 스펙트럼과 스와치만 있어 인스펙터나 편집기 메뉴에 넣기 좋습니다:
+
+<ComponentPreview name="color-picker-panel" />
+
+## 크기, 프리셋, 상태
+
+`size="sm"`은 작은 `Input`과 맞춰집니다. `presets`로 스와치를 바꿉니다(`[]`이면 숨김). `readOnly`는 색상을 그대로 보여 주되 패널을 열지 않고, `disabled`는 전체를 흐리게 합니다. `#abc`는 포커스를 벗어나면 `#AABBCC`로 확장됩니다:
+
+<ComponentPreview name="color-picker-states" />
+
+## 사용 방법
+
+```tsx
+import { ColorPicker, ColorPickerPanel } from '@/components/ui/color-picker';
+
+export function Example() {
+  const [color, setColor] = React.useState('#0088FF');
+  return (
+    <>
+      <ColorPicker name="tagColor" title="태그 색상" value={color} onValueChange={setColor} />
+      <ColorPickerPanel value={color} onValueChange={setColor} />
+    </>
+  );
+}
+```
+
+## Props API
+
+### `ColorPicker`
+
+그 밖의 속성(`id`, `name`, `aria-*` 등)은 16진수 `Input`에 전달됩니다.
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | 16진수 색상; 빈 문자열은 미설정 |
+| `title` | `ReactNode` | `'색상'` | 패널 제목(모바일 Drawer) |
+| `presets` | `readonly string[]` | Apple 27 시스템 색상 | 스와치; `[]`이면 숨김 |
+| `allowClear` | `boolean` | `true` | 지우기 버튼 |
+| `size` | `'default' \| 'sm'` | `'default'` | 모바일 `44px / 36px` ↔ 데스크톱 `34px / 28px` |
+| `glass` / `refract` | `boolean` | `true` | 유리 재질 / 가장자리 굴절; `glass={false}`면 불투명 |
+| `disabled` / `readOnly` | `boolean` | `false` | 비활성 / 읽기 전용 |
+| `inputClassName` | `string` | — | 입력 필드 클래스(`className`은 바깥쪽) |
+
+### `ColorPickerPanel`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | 16진수 색상 |
+| `presets` | `readonly string[]` | Apple 27 시스템 색상 | 스와치 |
+| `disabled` | `boolean` | `false` | 패널 비활성 |

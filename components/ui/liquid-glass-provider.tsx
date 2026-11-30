@@ -161,6 +161,13 @@ export interface LiquidGlassLocales {
     previous?: string
     next?: string
   }
+  colorPicker?: {
+    trigger?: string
+    title?: string
+    placeholder?: string
+    clear?: string
+    presets?: string
+  }
   codeBlock?: {
     copy?: string
     copied?: string
@@ -237,6 +244,13 @@ export interface LiquidGlassLocales {
   }
   toast?: {
     close?: string
+  }
+  tree?: {
+    title?: string
+    empty?: string
+    clear?: string
+    back?: string
+    done?: string
   }
   dataTable?: {
     sort?: string

@@ -1,0 +1,90 @@
+---
+title: Color Picker カラーピッカー
+description: Apple 27 カラーウェル風の 16 進カラー入力。スウォッチボタンでデスクトップは Liquid Glass パネル（スペクトラム、色相バー、システムカラー）、モバイルは iOS 27 ボトム Drawer を開きます。
+keywords:
+  - Color Picker
+  - ColorPicker
+  - カラーピッカー
+  - カラーウェル
+  - 色選択
+  - スウォッチ
+  - Hex
+  - react-colorful
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`ColorPicker` は 3 つの部品からなるフォームフィールドです：丸い**スウォッチボタン**（現在の色、未設定時は赤い斜線）、**16 進 `Input`**、**クリアボタン**。スウォッチは `Popover` でパネルを開くため、自動で切り替わります：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：フローティング Liquid Glass ポップオーバー、角丸 `10px` のスペクトラム、カプセル型の色相バー、`26px` スウォッチ。
+- **モバイル（`< 768px` · iOS 27）**：端まで広がるボトム Drawer、大きめのスペクトラム、`28pt` ノブ、`36pt` スウォッチ。
+
+スペクトラムは [`react-colorful`](https://github.com/omgovich/react-colorful)（2.8 KB）を Apple のカラーウェル風に調整したものです。スウォッチの既定値は Apple 27 システムカラーです。
+
+## ライブプレビュー
+
+<ComponentPreview name="color-picker-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（button、input、popover、react-colorful、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/color-picker
+
+# または URL から直接インストール
+npx shadcn@latest add https://your-domain.com/r/color-picker.json
+```
+
+## インラインパネル
+
+`ColorPickerPanel` はスペクトラムとスウォッチのみ。インスペクターやエディターのメニューに：
+
+<ComponentPreview name="color-picker-panel" />
+
+## サイズ・プリセット・状態
+
+`size="sm"` は小さい `Input` に揃います。`presets` でスウォッチを置換（`[]` で非表示）。`readOnly` は色を表示したままパネルを開かず、`disabled` は全体を淡色化。`#abc` はフォーカスを外すと `#AABBCC` に展開されます：
+
+<ComponentPreview name="color-picker-states" />
+
+## 使い方
+
+```tsx
+import { ColorPicker, ColorPickerPanel } from '@/components/ui/color-picker';
+
+export function Example() {
+  const [color, setColor] = React.useState('#0088FF');
+  return (
+    <>
+      <ColorPicker name="tagColor" title="タグの色" value={color} onValueChange={setColor} />
+      <ColorPickerPanel value={color} onValueChange={setColor} />
+    </>
+  );
+}
+```
+
+## Props API
+
+### `ColorPicker`
+
+その他のプロパティ（`id`、`name`、`aria-*` など）は 16 進 `Input` に渡ります。
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | 16 進カラー；空文字は未設定 |
+| `title` | `ReactNode` | `'カラー'` | パネルの見出し（モバイル Drawer） |
+| `presets` | `readonly string[]` | Apple 27 システムカラー | スウォッチ；`[]` で非表示 |
+| `allowClear` | `boolean` | `true` | クリアボタン |
+| `size` | `'default' \| 'sm'` | `'default'` | モバイル `44px / 36px` ↔ デスクトップ `34px / 28px` |
+| `glass` / `refract` | `boolean` | `true` | ガラス素材／エッジ屈折；`glass={false}` で不透明 |
+| `disabled` / `readOnly` | `boolean` | `false` | 無効／読み取り専用 |
+| `inputClassName` | `string` | — | 入力欄のクラス（`className` は外側） |
+
+### `ColorPickerPanel`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | 16 進カラー |
+| `presets` | `readonly string[]` | Apple 27 システムカラー | スウォッチ |
+| `disabled` | `boolean` | `false` | パネルを無効化 |

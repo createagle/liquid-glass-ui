@@ -1,0 +1,95 @@
+---
+title: Color Picker 颜色选择器
+description: Apple 27 取色器风格的十六进制颜色输入：点击色块，桌面端弹出液态玻璃面板（色谱、色相条与系统色色板），移动端切换为 iOS 27 底部 Drawer。
+keywords:
+  - Color Picker
+  - ColorPicker
+  - 颜色选择器
+  - 取色器
+  - 调色板
+  - 色板
+  - 十六进制
+  - Hex
+  - react-colorful
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`ColorPicker` 是一个表单字段，由三部分组成：圆形**色块按钮**（显示当前颜色，未设置时显示红色斜线）、**十六进制 `Input`** 和**清空按钮**。色块通过 `Popover` 打开取色面板，因此自动适配双端：
+
+- **桌面端（`>= 768px` · macOS 27）**：悬浮液态玻璃气泡，`10px` 圆角色谱、胶囊色相条与 `26px` 色板。
+- **移动端（`< 768px` · iOS 27）**：统一规范的贴边底部 Drawer，更大的色谱、`28pt` 拖柄与 `36pt` 色板，便于手指操作。
+
+色谱基于 [`react-colorful`](https://github.com/omgovich/react-colorful)（2.8 KB），按 Apple 取色器重新调整了样式。色板默认是 Apple 27 系统色（红、橙、黄、绿、薄荷、青、蓝绿、蓝、靛、紫、粉、棕）。
+
+## 实时预览
+
+<ComponentPreview name="color-picker-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash
+# 通过 @apple-liquid 命名空间安装（自动关联 button、input、popover、react-colorful 与 liquid-glass）
+npx shadcn@latest add @apple-liquid/color-picker
+
+# 或直接通过 URL 安装
+npx shadcn@latest add https://your-domain.com/r/color-picker.json
+```
+
+## 内嵌面板
+
+`ColorPickerPanel` 只包含色谱与色板，适合放在检查器或编辑器菜单里（需要保留自身选区的场景）：
+
+<ComponentPreview name="color-picker-panel" />
+
+## 尺寸、预设与状态
+
+`size="sm"` 与小号 `Input` 对齐；`presets` 替换色板（传 `[]` 隐藏）。`readOnly` 时色块保持原色但不会打开面板；`disabled` 整体变暗。输入 `#abc` 失焦后自动补全为 `#AABBCC`：
+
+<ComponentPreview name="color-picker-states" />
+
+## 使用方式
+
+```tsx
+import { ColorPicker, ColorPickerPanel } from '@/components/ui/color-picker';
+
+export function Example() {
+  const [color, setColor] = React.useState('#0088FF');
+
+  return (
+    <>
+      <ColorPicker name="tagColor" title="标签颜色" value={color} onValueChange={setColor} />
+      <ColorPickerPanel value={color} onValueChange={setColor} />
+    </>
+  );
+}
+```
+
+## Props API
+
+### `ColorPicker`
+
+其余属性（`id`、`name`、`aria-*`、`onBlur` 等）落在十六进制 `Input` 上，可以像普通输入框一样放进 `Field`。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | 十六进制颜色，空字符串表示未设置 |
+| `title` | `ReactNode` | `'颜色'` | 面板标题（移动端 Drawer 标题） |
+| `presets` | `readonly string[]` | Apple 27 系统色 | 色板；`[]` 隐藏 |
+| `allowClear` | `boolean` | `true` | 有颜色时显示清空按钮 |
+| `size` | `'default' \| 'sm'` | `'default'` | 移动端 `44px / 36px` ↔ 桌面端 `34px / 28px` |
+| `glass` | `boolean` | `true` | 色块按钮与输入框材质；`false` 为不透明 Bordered |
+| `refract` | `boolean` | `true` | 玻璃边缘 SDF 折射 |
+| `disabled` / `readOnly` | `boolean` | `false` | 禁用整体变暗；只读显示颜色但不可修改 |
+| `inputClassName` | `string` | — | 输入框类名（`className` 作用于外层） |
+
+### `ColorPickerPanel`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | 十六进制颜色 |
+| `presets` | `readonly string[]` | Apple 27 系统色 | 色板 |
+| `disabled` | `boolean` | `false` | 变暗并锁定面板 |
+
+同时导出默认色板常量 `COLOR_PICKER_PRESETS`。

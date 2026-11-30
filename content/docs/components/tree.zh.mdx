@@ -1,0 +1,129 @@
+---
+title: Tree 树
+description: macOS 27 大纲视图（Outline View）风格的树，支持展开收起、单选与父子联动勾选；配套 TreeSelect 在桌面端弹出液态玻璃菜单、移动端切换为 iOS 27 底部 Drawer。
+keywords:
+  - Tree
+  - 树
+  - 树形控件
+  - 树形选择
+  - TreeSelect
+  - 大纲视图
+  - 勾选
+  - 半选
+  - 级联
+  - 层级
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+两个处理层级数据的组件，默认直接读取 `{ id, label | name, children }` 结构（其他结构用 `getId` / `getChildren` / `renderLabel` 适配）：
+
+- **`Tree`**：可展开收起的大纲列表（高度动画，遵循「减少动态效果」），支持单选，以及父子联动、带半选态的勾选。桌面端行高 `28px / 13px`（macOS 27 Outline View），移动端 `44pt / 16pt`（iOS 27 触控尺寸）。完整键盘操作：`↑ ↓` 移动，`← →` 收起 / 展开（在已收起的行上按 ← 跳到父级），`Home / End`，`Enter / 空格` 选中或勾选。
+- **`TreeSelect`**：从树里选一个节点。触发器与 `SelectTrigger` 完全一致（玻璃胶囊、Bordered 或 Over-Glass）。桌面端（`>= 768px`）弹出 `14px` 圆角液态玻璃菜单，行高亮与 macOS 菜单项一致；移动端（`< 768px`）弹出统一规范的 iOS 27 底部 Drawer。
+- **移动端（`< 768px` · iOS 27）**：两者都切换为逐级进入的导航，和「文件」App、GitHub 手机端一样——每页只显示一层（Inset Grouped 卡片），有子项的行右侧带 `›`，点击后滑入下一层，左上角「返回」退回上一层；打开时直接定位到选中项所在的层级。单选模式下，每个可选的行前面有一个单选圆点：点圆点直接选中该节点（父节点也一样），点父节点的行则进入下一层；叶子节点点整行即可选中。`expandedIds` 只作用于桌面端大纲。
+
+## 导航树
+
+`showSelectedCheck={false}` 让选中行整行高亮（与 Sidebar 激活项一致）；`getSelectable` 让文件夹不可选，点击只切换展开；`renderIcon` 能拿到展开状态，文件夹可以切换图标：
+
+<ComponentPreview name="tree-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash
+# 通过 @apple-liquid 命名空间安装（自动关联 checkbox、popover、select 与 liquid-glass）
+npx shadcn@latest add @apple-liquid/tree
+
+# 或直接通过 URL 安装
+npx shadcn@latest add https://your-domain.com/r/tree.json
+```
+
+## 勾选
+
+`checkable` 开启多选。勾选父级会带上所有未禁用的子级；子级全部勾上时父级自动勾上，否则显示半选。禁用的子级保持原状，此时再点一次父级会取消其余子级。`checkStrictly` 关闭父子联动。`checkedIds` 只包含「全选」的节点：
+
+<ComponentPreview name="tree-checkable" />
+
+## TreeSelect 树形选择
+
+支持受控 / 非受控 `value`、`allowClear` 清空、`size="sm"`、`disabled`，并可通过 `name` / `required` 参与原生表单提交（隐藏 input）。`title` 传字段名，作为移动端 Drawer 的标题。
+
+`multiple` 开启多选，改为与 `Tree` 相同的父子联动勾选（`checkStrictly` 关闭联动），`value` 变为 `string[]`。触发器只显示最上层的已选项（父级全选时代表整棵子树），即第一项加 `+N` 计数。桌面端勾选时菜单保持打开；移动端 Drawer 底部有「完成」按钮；`name` 会为每个 id 提交一个隐藏 input：
+
+<ComponentPreview name="tree-select" />
+
+## 使用方式
+
+```tsx
+import { Tree, TreeSelect } from '@/components/ui/tree';
+
+const data = [
+  {
+    id: 'eng',
+    name: '工程部',
+    children: [
+      { id: 'web', name: 'Web 组' },
+      { id: 'ios', name: 'iOS 组' },
+    ],
+  },
+];
+
+export function Example() {
+  const [checked, setChecked] = React.useState<string[]>([]);
+  const [team, setTeam] = React.useState<string | null>(null);
+
+  return (
+    <>
+      <Tree data={data} checkable checkedIds={checked} onCheckedChange={setChecked} />
+      <TreeSelect
+        data={data}
+        value={team}
+        onValueChange={setTeam}
+        placeholder="请选择小组"
+        title="小组"
+        allowClear
+      />
+    </>
+  );
+}
+```
+
+## Props API
+
+### `Tree`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `data` | `T[]` | — | 根节点 |
+| `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | 读取节点 id 与子节点 |
+| `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | 行内容 |
+| `renderIcon` | `(node, { expanded }) => ReactNode` | — | 行首图标（默认强调色） |
+| `getDisabled` / `getSelectable` | `(node) => boolean` | — | 禁用某行 / 让节点不可选 |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 展开状态（桌面端大纲；移动端为逐级进入） |
+| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 单选；传入任意一个即开启 |
+| `showSelectedCheck` | `boolean` | `true` | 桌面端选中行右侧打勾、移动端行首单选圆点；`false` 改为整行高亮 |
+| `checkable` | `boolean` | `false` | 开启勾选 |
+| `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | 全选的节点 |
+| `checkStrictly` | `boolean` | `false` | 父子勾选互不联动 |
+| `glass` | `boolean` | 继承 | 勾选框材质 |
+| `disableMotion` | `boolean` | `false` | 关闭展开收起动画 |
+
+### `TreeSelect`
+
+与 `Tree` 一样接收 `data`、`getId`、`getChildren`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`disableMotion`，另有：
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `multiple` | `boolean` | `false` | 开启多选（勾选框） |
+| `value` / `defaultValue` / `onValueChange` | `string \| null`（`multiple` 时为 `string[]`） | `null` / `[]` | 选中节点 id，清空时为 `null` / `[]` |
+| `checkStrictly` | `boolean` | `false` | 多选时父子勾选互不联动 |
+| `placeholder` | `ReactNode` | `'请选择'` | 未选择时触发器上的文字 |
+| `title` | `ReactNode` | `'请选择'` | 移动端 Drawer 标题 |
+| `emptyText` | `ReactNode` | `'暂无选项'` | `data` 为空时显示 |
+| `allowClear` | `boolean` | `false` | 触发器上的清空按钮 |
+| `size` | `'default' \| 'sm'` | `'default'` | 与 `SelectTrigger` 相同的尺寸阶梯 |
+| `glass` | `boolean` | `true` | 玻璃触发器与菜单；`false` 两者均 100% 不透明 |
+| `refract` | `boolean` | `true` | 玻璃边缘 SDF 折射 |
+| `name` / `required` / `disabled` | — | — | 表单集成（隐藏 input） |
+| `contentClassName` | `string` | — | 桌面菜单 / 移动端 Drawer 的类名 |

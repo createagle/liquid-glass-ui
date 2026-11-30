@@ -1,0 +1,1362 @@
+"use client"
+
+import * as React from "react"
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
+import { cva, type VariantProps } from "class-variance-authority"
+import { cn } from "cn"
+import {
+  CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ChevronsUpDownIcon,
+  XIcon,
+} from "lucide-react"
+import {
+  AnimatePresence,
+  motion,
+  useIsPresent,
+  useReducedMotion,
+} from "motion/react"
+
+import { useIsMobile } from "@/hooks/use-mobile"
+import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  LiquidMaterial,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
+  LiquidSurfaceBackdrop,
+  useInheritedGlass,
+  useOverGlass,
+} from "@/components/ui/liquid-surface"
+import {
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
+  usePopoverIsMobile,
+} from "@/components/ui/popover"
+import { selectTriggerVariants } from "@/components/ui/select"
+
+/* -------------------------------------------------------------------------- */
+/*                                    Tree                                    */
+/* -------------------------------------------------------------------------- */
+
+type TreeNodeMeta<T> = {
+  id: string
+  node: T
+  parentId: string | null
+  childrenIds: string[]
+  disabled: boolean
+}
+
+/**
+ * Where the rows are drawn. A standalone tree uses the macOS Outline View
+ * look (soft hover); inside `TreeSelect`'s desktop menu the rows switch to
+ * the Menu Item highlight so they match `SelectItem`.
+ */
+type TreeAppearance = "list" | "menu"
+
+const TreeAppearanceContext = React.createContext<TreeAppearance>("list")
+
+export interface TreeProps<T> {
+  data: T[]
+  /** Node id. Defaults to `node.id`. */
+  getId?: (node: T) => string
+  /** Child nodes. Defaults to `node.children`. */
+  getChildren?: (node: T) => T[] | undefined
+  getDisabled?: (node: T) => boolean
+  /**
+   * Whether a node can be selected in single-select mode; clicking a node that
+   * can't be selected only toggles it open. Every node is selectable by default.
+   */
+  getSelectable?: (node: T) => boolean
+  /** Row content. Defaults to `node.label ?? node.name ?? id`. */
+  renderLabel?: (node: T) => React.ReactNode
+  /** Leading icon of a row, drawn after the disclosure chevron. */
+  renderIcon?: (node: T, state: { expanded: boolean }) => React.ReactNode
+  /** Expanded nodes (controlled). */
+  expandedIds?: string[]
+  /** Initially expanded nodes; `"all"` (default) expands every node. */
+  defaultExpandedIds?: string[] | "all"
+  onExpandedChange?: (ids: string[]) => void
+  /** Selected node in single-select mode (controlled). */
+  selectedId?: string | null
+  defaultSelectedId?: string | null
+  onSelect?: (id: string, node: T) => void
+  /**
+   * Trailing checkmark on the selected row (Apple menus keep the check on the
+   * right). Pass `false` for navigation trees, where the selected row is
+   * highlighted as a whole like a Sidebar item.
+   * @default true
+   */
+  showSelectedCheck?: boolean
+  /** Turns on checkboxes (multi-select). */
+  checkable?: boolean
+  /**
+   * Checked nodes (controlled). Only fully checked nodes are listed; the
+   * indeterminate state of their ancestors is derived.
+   */
+  checkedIds?: string[]
+  defaultCheckedIds?: string[]
+  onCheckedChange?: (ids: string[]) => void
+  /**
+   * Checks parents and children independently. By default checking a parent
+   * checks all its children, and a parent becomes checked once all its
+   * children are.
+   */
+  checkStrictly?: boolean
+  /**
+   * Material of the row checkboxes. Unset, it is inherited from the surface
+   * the tree sits on (glass on a page, opaque inside a `glass={false}` Card).
+   */
+  glass?: boolean
+  /** Disables the expand / collapse height animation. */
+  disableMotion?: boolean
+  className?: string
+  "aria-label"?: string
+  "aria-labelledby"?: string
+}
+
+function useControllableState<V>(
+  value: V | undefined,
+  defaultValue: V,
+  onChange?: (value: V) => void
+) {
+  const [internal, setInternal] = React.useState(defaultValue)
+  const isControlled = value !== undefined
+  const state = isControlled ? value : internal
+  const setState = (next: V) => {
+    if (!isControlled) setInternal(next)
+    onChange?.(next)
+  }
+  return [state, setState] as const
+}
+
+const defaultGetId = (node: unknown) =>
+  String((node as { id: string | number }).id)
+const defaultGetChildren = (node: unknown) =>
+  (node as { children?: unknown[] }).children
+const defaultRenderLabel = (node: unknown) => {
+  const record = node as { label?: React.ReactNode; name?: React.ReactNode }
+  return record.label ?? record.name ?? defaultGetId(node)
+}
+
+const treeRowAppearance: Record<TreeAppearance, string> = {
+  // macOS 27 Outline View / iOS 27 list row: soft hover and press wash
+  list: [
+    "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
+    "md:hover:bg-black/[0.045] dark:md:hover:bg-white/[0.07] md:active:bg-black/[0.07] dark:md:active:bg-white/[0.11]",
+    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+  ].join(" "),
+  // macOS 27 Menu Item: accent highlight with white label (same as SelectItem)
+  menu: [
+    "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
+    "md:hover:bg-(--apple-blue) md:hover:text-white md:focus-visible:bg-(--apple-blue) md:focus-visible:text-white",
+    "md:active:bg-(--apple-blue) md:hover:data-selected:text-white md:focus-visible:data-selected:text-white",
+    "max-md:focus-visible:ring-3 max-md:focus-visible:ring-(--apple-blue)/40",
+  ].join(" "),
+}
+
+/** Children of an expanded row; height-animates in and out. */
+function TreeGroup({
+  animate,
+  children,
+}: {
+  animate: boolean
+  children: React.ReactNode
+}) {
+  // While collapsing, the group stays mounted until its exit animation ends;
+  // `data-exiting` keeps its rows out of arrow-key navigation meanwhile.
+  const isPresent = useIsPresent()
+  return (
+    <motion.ul
+      role="group"
+      data-exiting={isPresent ? undefined : ""}
+      className="flex flex-col gap-px overflow-hidden pt-px"
+      initial={animate ? { height: 0, opacity: 0 } : false}
+      animate={{ height: "auto", opacity: 1 }}
+      exit={animate ? { height: 0, opacity: 0 } : { opacity: 0 }}
+      transition={
+        animate ? { duration: 0.24, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }
+      }
+    >
+      {children}
+    </motion.ul>
+  )
+}
+
+const drillVariants = {
+  // iOS navigation push: the new level slides in from the trailing edge while
+  // the old one drifts 30% toward the leading edge and fades; pop reverses it.
+  enter: (direction: 1 | -1) =>
+    direction > 0 ? { x: "100%", opacity: 1 } : { x: "-30%", opacity: 0 },
+  center: { x: 0, opacity: 1 },
+  exit: (direction: 1 | -1) =>
+    direction > 0 ? { x: "-30%", opacity: 0 } : { x: "100%", opacity: 1 },
+}
+
+/** One level of the mobile drill-down view. */
+function TreeDrillLevel({
+  animate,
+  direction,
+  children,
+  ref,
+}: {
+  animate: boolean
+  direction: 1 | -1
+  children: React.ReactNode
+  ref?: React.Ref<HTMLDivElement>
+}) {
+  // The leaving level stays mounted until its slide ends; `data-exiting`
+  // keeps its rows out of arrow-key navigation meanwhile.
+  const isPresent = useIsPresent()
+  return (
+    <motion.div
+      ref={ref}
+      data-slot="tree-drill-level"
+      data-exiting={isPresent ? undefined : ""}
+      custom={direction}
+      variants={drillVariants}
+      initial={animate ? "enter" : false}
+      animate="center"
+      exit={animate ? "exit" : undefined}
+      transition={
+        animate ? { duration: 0.38, ease: [0.32, 0.72, 0, 1] } : { duration: 0 }
+      }
+      className="flex w-full flex-col gap-3"
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+/**
+ * Apple 27 outline list: expand / collapse, single selection (click a row)
+ * and checkboxes (multi-select with parent / child cascading and an
+ * indeterminate state).
+ * Keyboard: ↑ ↓ move focus, ← → collapse / expand, Home / End jump, Enter or
+ * Space selects / checks.
+ */
+function Tree<T>({
+  data,
+  getId = defaultGetId,
+  getChildren = defaultGetChildren as (node: T) => T[] | undefined,
+  getDisabled,
+  getSelectable,
+  renderLabel = defaultRenderLabel,
+  renderIcon,
+  expandedIds,
+  defaultExpandedIds = "all",
+  onExpandedChange,
+  selectedId,
+  defaultSelectedId,
+  onSelect,
+  showSelectedCheck = true,
+  checkable = false,
+  checkedIds,
+  defaultCheckedIds,
+  onCheckedChange,
+  checkStrictly = false,
+  glass: glassProp,
+  disableMotion = false,
+  className,
+  ...ariaProps
+}: TreeProps<T>) {
+  const appearance = React.useContext(TreeAppearanceContext)
+  const glass = useInheritedGlass(glassProp)
+  const prefersReducedMotion = useReducedMotion()
+  const animate = !disableMotion && !prefersReducedMotion
+  const isMobile = useIsMobile()
+  const locales = useLiquidGlassLocales()
+  const rootRef = React.useRef<HTMLElement>(null)
+
+  // Flatten into id → meta: cascading checks, indeterminate and expansion all look nodes up.
+  const metaMap = React.useMemo(() => {
+    const map = new Map<string, TreeNodeMeta<T>>()
+    const walk = (nodes: T[], parentId: string | null) => {
+      nodes.forEach((node) => {
+        const id = getId(node)
+        const children = getChildren(node) ?? []
+        map.set(id, {
+          id,
+          node,
+          parentId,
+          childrenIds: children.map(getId),
+          disabled: getDisabled?.(node) ?? false,
+        })
+        walk(children, id)
+      })
+    }
+    walk(data, null)
+    return map
+  }, [data, getId, getChildren, getDisabled])
+
+  const allExpandableIds = React.useMemo(
+    () =>
+      [...metaMap.values()]
+        .filter((meta) => meta.childrenIds.length > 0)
+        .map((meta) => meta.id),
+    [metaMap]
+  )
+  const expandable = allExpandableIds.length > 0
+
+  // The internal state may stay `"all"` so data that arrives later is still
+  // fully expanded; callbacks only ever receive arrays.
+  const [expandedState, setExpandedState] = useControllableState<
+    string[] | "all"
+  >(
+    expandedIds,
+    defaultExpandedIds,
+    onExpandedChange as ((ids: string[] | "all") => void) | undefined
+  )
+  const isExpanded = (id: string) =>
+    expandedState === "all"
+      ? (metaMap.get(id)?.childrenIds.length ?? 0) > 0
+      : expandedState.includes(id)
+  const toggleExpand = (id: string) => {
+    const current = expandedState === "all" ? allExpandableIds : expandedState
+    setExpandedState(
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id]
+    )
+  }
+
+  const [selected, setSelected] = useControllableState<string | null>(
+    selectedId,
+    defaultSelectedId ?? null
+  )
+  const selectionEnabled =
+    selectedId !== undefined || defaultSelectedId !== undefined || !!onSelect
+
+  const [checked, setChecked] = useControllableState<string[]>(
+    checkedIds,
+    defaultCheckedIds ?? [],
+    onCheckedChange
+  )
+  const checkedSet = React.useMemo(() => new Set(checked), [checked])
+
+  // Indeterminate: not checked itself, but has a checked descendant.
+  const indeterminateSet = React.useMemo(() => {
+    const result = new Set<string>()
+    if (checkStrictly) return result
+    checkedSet.forEach((id) => {
+      let parentId = metaMap.get(id)?.parentId ?? null
+      while (parentId) {
+        if (!checkedSet.has(parentId)) result.add(parentId)
+        parentId = metaMap.get(parentId)?.parentId ?? null
+      }
+    })
+    return result
+  }, [checkedSet, metaMap, checkStrictly])
+
+  const descendantsOf = (id: string): string[] =>
+    (metaMap.get(id)?.childrenIds ?? []).flatMap((childId) => [
+      childId,
+      ...descendantsOf(childId),
+    ])
+
+  const toggleCheck = (id: string) => {
+    const set = new Set(checkedSet)
+    if (checkStrictly) {
+      if (set.has(id)) set.delete(id)
+      else set.add(id)
+    } else {
+      // Disabled descendants keep their state, so a parent may never become
+      // fully checked; once every enabled descendant is checked, the next
+      // click unchecks them instead of being a no-op.
+      const enabledDescendants = descendantsOf(id).filter(
+        (item) => !metaMap.get(item)?.disabled
+      )
+      const nextChecked = !(
+        set.has(id) ||
+        (enabledDescendants.length > 0 &&
+          enabledDescendants.every((item) => set.has(item)))
+      )
+      ;[id, ...enabledDescendants].forEach((item) => {
+        if (nextChecked) set.add(item)
+        else set.delete(item)
+      })
+      // A parent is checked only when all of its children are: resync the
+      // subtree bottom-up, then every ancestor.
+      const syncFromChildren = (nodeId: string) => {
+        const meta = metaMap.get(nodeId)
+        if (!meta || meta.childrenIds.length === 0) return
+        if (meta.childrenIds.every((childId) => set.has(childId))) {
+          set.add(nodeId)
+        } else {
+          set.delete(nodeId)
+        }
+      }
+      const syncSubtree = (nodeId: string) => {
+        metaMap.get(nodeId)?.childrenIds.forEach(syncSubtree)
+        syncFromChildren(nodeId)
+      }
+      syncSubtree(id)
+      let parentId = metaMap.get(id)?.parentId ?? null
+      while (parentId) {
+        syncFromChildren(parentId)
+        parentId = metaMap.get(parentId)?.parentId ?? null
+      }
+    }
+    setChecked([...set])
+  }
+
+  const activateRow = (id: string, node: T) => {
+    if (checkable) {
+      toggleCheck(id)
+      return
+    }
+    if (selectionEnabled && (getSelectable?.(node) ?? true)) {
+      setSelected(id)
+      onSelect?.(id, node)
+      return
+    }
+    if ((metaMap.get(id)?.childrenIds.length ?? 0) > 0) toggleExpand(id)
+  }
+
+  /* ------------------------ iOS 27 drill-down state ----------------------- */
+
+  // Mobile shows one level at a time; `drillPath` lists the ids of the
+  // opened parents from the root down. It starts at the level that holds the
+  // selected node, so reopening a TreeSelect lands where the user left off.
+  const [drillPath, setDrillPath] = React.useState<string[]>(() => {
+    const path: string[] = []
+    if (!selectionEnabled || !selected) return path
+    let parentId = metaMap.get(selected)?.parentId ?? null
+    while (parentId) {
+      path.unshift(parentId)
+      parentId = metaMap.get(parentId)?.parentId ?? null
+    }
+    return path
+  })
+  const [drillDirection, setDrillDirection] = React.useState<1 | -1>(1)
+  const focusAfterDrill = React.useRef(false)
+  // Drop any part of the path that no longer exists (data changed).
+  const levelPath: string[] = []
+  for (const id of drillPath) {
+    const meta = metaMap.get(id)
+    if (!meta || meta.childrenIds.length === 0) break
+    if (meta.parentId !== (levelPath[levelPath.length - 1] ?? null)) break
+    levelPath.push(id)
+  }
+  const levelParent = levelPath.length
+    ? metaMap.get(levelPath[levelPath.length - 1])
+    : undefined
+  const levelKey = levelParent?.id ?? "\u0000root"
+  const pushLevel = (id: string, viaKeyboard = false) => {
+    focusAfterDrill.current = viaKeyboard
+    setDrillDirection(1)
+    setDrillPath([...levelPath, id])
+  }
+  const popLevel = (viaKeyboard = false) => {
+    if (levelPath.length === 0) return
+    focusAfterDrill.current = viaKeyboard
+    setDrillDirection(-1)
+    setDrillPath(levelPath.slice(0, -1))
+  }
+  React.useEffect(() => {
+    if (!focusAfterDrill.current) return
+    focusAfterDrill.current = false
+    rootRef.current
+      ?.querySelector<HTMLElement>(
+        '[data-slot="tree-row"]:not([data-disabled]):not([data-exiting] *)'
+      )
+      ?.focus()
+  }, [levelKey])
+
+  // Roving tabindex: one row in the tree is tabbable — the last focused one,
+  // else the selected one, else the first row.
+  const visibleIds: string[] = []
+  const collectVisible = (nodes: T[]) => {
+    nodes.forEach((node) => {
+      const id = getId(node)
+      if (!metaMap.get(id)?.disabled) visibleIds.push(id)
+      if (isExpanded(id)) collectVisible(getChildren(node) ?? [])
+    })
+  }
+  if (isMobile) {
+    const levelNodes = levelParent
+      ? (getChildren(levelParent.node) ?? [])
+      : data
+    levelNodes.forEach((node) => {
+      const id = getId(node)
+      if (!metaMap.get(id)?.disabled) visibleIds.push(id)
+    })
+  } else {
+    collectVisible(data)
+  }
+  const [focusedId, setFocusedId] = React.useState<string | null>(null)
+  const tabStopId =
+    [focusedId, selectionEnabled ? selected : null].find(
+      (id): id is string => !!id && visibleIds.includes(id)
+    ) ?? visibleIds[0]
+
+  const focusRow = (
+    target: "next" | "prev" | "first" | "last",
+    from: HTMLElement
+  ) => {
+    const rows = Array.from(
+      rootRef.current?.querySelectorAll<HTMLElement>(
+        '[data-slot="tree-row"]:not([data-disabled]):not([data-exiting] *)'
+      ) ?? []
+    )
+    const index = rows.indexOf(from)
+    const next =
+      target === "first"
+        ? rows[0]
+        : target === "last"
+          ? rows[rows.length - 1]
+          : rows[index + (target === "next" ? 1 : -1)]
+    next?.focus()
+  }
+
+  const onRowKeyDown = (
+    event: React.KeyboardEvent<HTMLDivElement>,
+    id: string,
+    node: T
+  ) => {
+    const meta = metaMap.get(id)
+    const hasChildren = (meta?.childrenIds.length ?? 0) > 0
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault()
+        focusRow("next", event.currentTarget)
+        break
+      case "ArrowUp":
+        event.preventDefault()
+        focusRow("prev", event.currentTarget)
+        break
+      case "Home":
+        event.preventDefault()
+        focusRow("first", event.currentTarget)
+        break
+      case "End":
+        event.preventDefault()
+        focusRow("last", event.currentTarget)
+        break
+      case "ArrowRight":
+        if (hasChildren && !isExpanded(id)) {
+          event.preventDefault()
+          toggleExpand(id)
+        }
+        break
+      case "ArrowLeft":
+        if (hasChildren && isExpanded(id)) {
+          event.preventDefault()
+          toggleExpand(id)
+        } else if (meta?.parentId) {
+          // Already collapsed (or a leaf): jump to the parent row, like Finder.
+          event.preventDefault()
+          rootRef.current
+            ?.querySelector<HTMLElement>(
+              `[data-slot="tree-row"][data-id="${CSS.escape(meta.parentId)}"]`
+            )
+            ?.focus()
+        }
+        break
+      case "Enter":
+      case " ":
+        event.preventDefault()
+        activateRow(id, node)
+        break
+    }
+  }
+
+  const renderNodes = (nodes: T[], depth: number): React.ReactNode =>
+    nodes.map((node) => {
+      const id = getId(node)
+      const children = getChildren(node) ?? []
+      const hasChildren = children.length > 0
+      const expanded = hasChildren && isExpanded(id)
+      const disabled = getDisabled?.(node) ?? false
+      const isSelected = selectionEnabled && selected === id
+      const isChecked = checkedSet.has(id)
+      const isIndeterminate = !isChecked && indeterminateSet.has(id)
+      const showCheck = isSelected && showSelectedCheck
+      const icon = renderIcon?.(node, { expanded })
+
+      return (
+        <li key={id} role="none">
+          <div
+            data-slot="tree-row"
+            data-id={id}
+            role="treeitem"
+            aria-level={depth + 1}
+            aria-expanded={hasChildren ? expanded : undefined}
+            aria-selected={selectionEnabled ? isSelected : undefined}
+            aria-checked={
+              checkable ? (isIndeterminate ? "mixed" : isChecked) : undefined
+            }
+            aria-disabled={disabled || undefined}
+            data-selected={isSelected ? "" : undefined}
+            data-disabled={disabled ? "" : undefined}
+            tabIndex={id === tabStopId ? 0 : -1}
+            className={cn(
+              // Apple iOS 27 list row (44pt touch target, 16pt) ↔ macOS 27 Outline View row (28px, 13px)
+              "group/tree-row relative flex min-h-11 w-full cursor-default items-center gap-1.5 rounded-[10px] pr-2.5 pl-1.5 text-[16px] text-foreground outline-none select-none",
+              "transition-colors duration-100 motion-reduce:transition-none",
+              "md:min-h-7 md:rounded-[7px] md:pr-2 md:pl-1 md:text-[13px]",
+              "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+              treeRowAppearance[appearance],
+              isSelected &&
+                (showSelectedCheck
+                  ? "font-medium text-(--apple-blue)"
+                  : // Navigation tree: whole-row highlight, same as an active Sidebar item
+                    "bg-(--apple-blue)/14 font-semibold text-(--apple-blue) md:hover:bg-(--apple-blue)/18 dark:bg-(--apple-blue)/22 dark:md:hover:bg-(--apple-blue)/26"),
+              "data-disabled:pointer-events-none data-disabled:opacity-40"
+            )}
+            onClick={() => activateRow(id, node)}
+            onFocus={(event) => {
+              if (event.target === event.currentTarget) setFocusedId(id)
+            }}
+            onKeyDown={(event) => onRowKeyDown(event, id, node)}
+          >
+            {/* Top level has no indent spacer, otherwise it would cost an extra gap.
+                Each level indents by `--tree-indent`, 6px of which is the gap. */}
+            {depth > 0 && (
+              <span
+                aria-hidden
+                className="shrink-0"
+                style={{ width: `calc(${depth} * var(--tree-indent) - 6px)` }}
+              />
+            )}
+            {/* A flat list has no chevron column; otherwise leaves keep the empty
+                column so their labels line up with expandable siblings. */}
+            {expandable && (
+              <span
+                aria-hidden
+                className={cn(
+                  "relative flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors md:size-5",
+                  hasChildren &&
+                    "after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] md:after:-inset-0.5",
+                  appearance === "menu" &&
+                    "md:group-hover/tree-row:bg-transparent md:group-hover/tree-row:text-white/85 md:group-focus-visible/tree-row:text-white/85"
+                )}
+                onClick={(event) => {
+                  if (!hasChildren) return
+                  event.stopPropagation()
+                  toggleExpand(id)
+                }}
+              >
+                {hasChildren && (
+                  <ChevronRightIcon
+                    className={cn(
+                      "size-[18px] stroke-[2.25] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:size-3.5",
+                      expanded && "rotate-90"
+                    )}
+                  />
+                )}
+              </span>
+            )}
+            {checkable && (
+              <span
+                className="flex shrink-0 items-center px-0.5"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <Checkbox
+                  size="sm"
+                  glass={glass}
+                  checked={isChecked}
+                  indeterminate={isIndeterminate}
+                  disabled={disabled}
+                  tabIndex={-1}
+                  onCheckedChange={() => toggleCheck(id)}
+                />
+              </span>
+            )}
+            {icon != null && icon !== false && (
+              <span
+                data-slot="tree-icon"
+                className={cn(
+                  "flex shrink-0 items-center text-(--apple-blue) [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4",
+                  appearance === "menu" &&
+                    "md:group-hover/tree-row:text-white md:group-focus-visible/tree-row:text-white"
+                )}
+              >
+                {icon}
+              </span>
+            )}
+            <span className="min-w-0 flex-1 truncate py-2 md:py-1">
+              {renderLabel(node)}
+            </span>
+            {showCheck && (
+              <CheckIcon
+                data-slot="tree-check"
+                className="size-[18px] stroke-[2.25] text-(--apple-blue) md:size-3.5 md:group-hover/tree-row:text-current md:group-focus-visible/tree-row:text-current"
+              />
+            )}
+          </div>
+          <AnimatePresence initial={false}>
+            {expanded && (
+              <TreeGroup key="group" animate={animate}>
+                {renderNodes(children, depth + 1)}
+              </TreeGroup>
+            )}
+          </AnimatePresence>
+        </li>
+      )
+    })
+
+  if (isMobile) {
+    const levelNodes = levelParent
+      ? (getChildren(levelParent.node) ?? [])
+      : data
+    const levelDepth = levelPath.length
+    // Single-select pickers put a radio in front of every selectable row:
+    // the radio picks the node right where it is listed (parents included),
+    // while tapping a parent row opens its level. Rows that can't be selected
+    // keep an empty radio column so the labels stay aligned.
+    const showRadios = !checkable && selectionEnabled && showSelectedCheck
+    const isNodeSelectable = (node: T) => getSelectable?.(node) ?? true
+    const radioColumn = showRadios && levelNodes.some(isNodeSelectable)
+
+    const drillRowClassName = cn(
+      // Apple iOS 27 inset grouped list row (50pt, 16pt), same as Select / DropdownMenu on mobile
+      "group/tree-row flex min-h-[50px] w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-[16px] text-foreground outline-none select-none",
+      "transition-colors active:bg-black/[0.06] dark:active:bg-white/[0.1]",
+      "focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08]",
+      "data-disabled:pointer-events-none data-disabled:opacity-40",
+      "[&_svg]:pointer-events-none [&_svg]:shrink-0"
+    )
+    const drillCardClassName =
+      "overflow-hidden rounded-2xl bg-black/[0.04] divide-y divide-black/[0.06] dark:bg-white/[0.07] dark:divide-white/[0.08]"
+
+    const renderDrillIcon = (node: T, expanded: boolean) => {
+      const icon = renderIcon?.(node, { expanded })
+      return icon != null && icon !== false ? (
+        <span
+          data-slot="tree-icon"
+          className="flex shrink-0 items-center text-(--apple-blue) [&_svg:not([class*='size-'])]:size-5"
+        >
+          {icon}
+        </span>
+      ) : null
+    }
+
+    const onDrillKeyDown = (
+      event: React.KeyboardEvent<HTMLDivElement>,
+      id: string,
+      node: T
+    ) => {
+      const hasChildren = (metaMap.get(id)?.childrenIds.length ?? 0) > 0
+      switch (event.key) {
+        case "ArrowDown":
+          event.preventDefault()
+          focusRow("next", event.currentTarget)
+          break
+        case "ArrowUp":
+          event.preventDefault()
+          focusRow("prev", event.currentTarget)
+          break
+        case "Home":
+          event.preventDefault()
+          focusRow("first", event.currentTarget)
+          break
+        case "End":
+          event.preventDefault()
+          focusRow("last", event.currentTarget)
+          break
+        case "ArrowRight":
+          if (hasChildren) {
+            event.preventDefault()
+            pushLevel(id, true)
+          }
+          break
+        case "ArrowLeft":
+        case "Backspace":
+          if (levelPath.length > 0) {
+            event.preventDefault()
+            popLevel(true)
+          }
+          break
+        case " ":
+          // Space toggles the radio (selects a parent without opening it)
+          event.preventDefault()
+          if (showRadios && hasChildren && isNodeSelectable(node)) {
+            activateRow(id, node)
+          } else if (hasChildren) {
+            pushLevel(id, true)
+          } else {
+            activateRow(id, node)
+          }
+          break
+        case "Enter":
+          event.preventDefault()
+          if (hasChildren) pushLevel(id, true)
+          else activateRow(id, node)
+          break
+      }
+    }
+
+    return (
+      <div
+        ref={rootRef as React.RefObject<HTMLDivElement>}
+        role="tree"
+        aria-multiselectable={checkable || undefined}
+        data-slot="tree"
+        data-layout="drill"
+        className={cn("relative overflow-hidden", className)}
+        {...ariaProps}
+      >
+        <AnimatePresence
+          initial={false}
+          mode="popLayout"
+          custom={drillDirection}
+        >
+          <TreeDrillLevel
+            key={levelKey}
+            animate={animate}
+            direction={drillDirection}
+          >
+            {levelParent ? (
+              // iOS 27 navigation bar: back button + title of the opened parent
+              <div
+                data-slot="tree-drill-header"
+                className="relative flex min-h-11 items-center justify-center px-20"
+              >
+                <button
+                  type="button"
+                  data-slot="tree-drill-back"
+                  onClick={() => popLevel()}
+                  className="absolute top-1/2 left-0 inline-flex h-8 -translate-y-1/2 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 active:opacity-60"
+                >
+                  <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25]" />
+                  <span>{locales?.tree?.back ?? "Back"}</span>
+                </button>
+                <span className="truncate text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground">
+                  {renderLabel(levelParent.node)}
+                </span>
+              </div>
+            ) : null}
+
+            {levelNodes.length > 0 ? (
+              <div role="group" className={drillCardClassName}>
+                {levelNodes.map((node) => {
+                  const id = getId(node)
+                  const hasChildren = (getChildren(node) ?? []).length > 0
+                  const disabled = getDisabled?.(node) ?? false
+                  const isSelected = selectionEnabled && selected === id
+                  const isChecked = checkedSet.has(id)
+                  const isIndeterminate = !isChecked && indeterminateSet.has(id)
+                  return (
+                    <div
+                      key={id}
+                      data-slot="tree-row"
+                      data-id={id}
+                      role="treeitem"
+                      aria-level={levelDepth + 1}
+                      aria-haspopup={hasChildren ? "tree" : undefined}
+                      aria-selected={selectionEnabled ? isSelected : undefined}
+                      aria-checked={
+                        checkable
+                          ? isIndeterminate
+                            ? "mixed"
+                            : isChecked
+                          : undefined
+                      }
+                      aria-disabled={disabled || undefined}
+                      data-selected={isSelected ? "" : undefined}
+                      data-disabled={disabled ? "" : undefined}
+                      tabIndex={id === tabStopId ? 0 : -1}
+                      className={cn(
+                        drillRowClassName,
+                        isSelected &&
+                          (showRadios
+                            ? "font-medium"
+                            : // Navigation tree: accent label, like an active Sidebar item
+                              "font-semibold text-(--apple-blue)")
+                      )}
+                      onClick={() =>
+                        hasChildren ? pushLevel(id) : activateRow(id, node)
+                      }
+                      onFocus={(event) => {
+                        if (event.target === event.currentTarget)
+                          setFocusedId(id)
+                      }}
+                      onKeyDown={(event) => onDrillKeyDown(event, id, node)}
+                    >
+                      {checkable ? (
+                        <span
+                          className="-my-2 -ml-1 flex shrink-0 items-center self-stretch py-2 pr-1 pl-1"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <Checkbox
+                            glass={glass}
+                            checked={isChecked}
+                            indeterminate={isIndeterminate}
+                            disabled={disabled}
+                            tabIndex={-1}
+                            onCheckedChange={() => toggleCheck(id)}
+                          />
+                        </span>
+                      ) : null}
+                      {radioColumn ? (
+                        <span
+                          data-slot="tree-radio"
+                          className="-my-2 -ml-1 flex shrink-0 items-center self-stretch py-2 pr-1 pl-1"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          {isNodeSelectable(node) ? (
+                            <RadioGroup
+                              value={isSelected ? id : null}
+                              onValueChange={() => activateRow(id, node)}
+                              glass={glass}
+                              className="contents"
+                            >
+                              <RadioGroupItem
+                                value={id}
+                                disabled={disabled}
+                                tabIndex={-1}
+                                aria-label={
+                                  typeof renderLabel(node) === "string"
+                                    ? (renderLabel(node) as string)
+                                    : undefined
+                                }
+                              />
+                            </RadioGroup>
+                          ) : (
+                            <span aria-hidden className="size-[22px]" />
+                          )}
+                        </span>
+                      ) : null}
+                      {renderDrillIcon(node, false)}
+                      <span className="min-w-0 flex-1 truncate">
+                        {renderLabel(node)}
+                      </span>
+                      {hasChildren ? (
+                        <ChevronRightIcon className="size-[18px] text-foreground/40" />
+                      ) : null}
+                    </div>
+                  )
+                })}
+              </div>
+            ) : null}
+          </TreeDrillLevel>
+        </AnimatePresence>
+      </div>
+    )
+  }
+
+  return (
+    <ul
+      ref={rootRef as React.RefObject<HTMLUListElement>}
+      role="tree"
+      aria-multiselectable={checkable || undefined}
+      data-slot="tree"
+      className={cn(
+        "flex flex-col gap-px [--tree-indent:22px] md:[--tree-indent:18px]",
+        className
+      )}
+      {...ariaProps}
+    >
+      {renderNodes(data, 0)}
+    </ul>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                 TreeSelect                                 */
+/* -------------------------------------------------------------------------- */
+
+interface TreeSelectBaseProps<T>
+  extends
+    Pick<
+      TreeProps<T>,
+      | "data"
+      | "getId"
+      | "getChildren"
+      | "getDisabled"
+      | "getSelectable"
+      | "renderLabel"
+      | "renderIcon"
+      | "defaultExpandedIds"
+      | "disableMotion"
+    >,
+    Pick<VariantProps<typeof selectTriggerVariants>, "size"> {
+  /**
+   * Multiple mode only: parents and children are checked independently
+   * (no cascading), same as `Tree`'s `checkStrictly`.
+   */
+  checkStrictly?: boolean
+  /** Trigger text while nothing is selected. */
+  placeholder?: React.ReactNode
+  /** Title of the iOS 27 bottom Drawer on mobile; pass the field label. */
+  title?: React.ReactNode
+  /** Shown when `data` is empty. */
+  emptyText?: React.ReactNode
+  /** Shows a clear button on the trigger once something is selected. */
+  allowClear?: boolean
+  disabled?: boolean
+  /** Form field name; the value is submitted through a hidden input. */
+  name?: string
+  required?: boolean
+  /**
+   * Trigger material and popup surface, same as `Select`: `true` is the shared
+   * Liquid Glass control + glass menu, `false` the opaque Bordered trigger and
+   * an opaque menu. Unset, it is inherited from the surrounding surface.
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * SVG SDF edge refraction of the Liquid Glass.
+   * @default true
+   */
+  refract?: boolean
+  id?: string
+  className?: string
+  /** Extra classes for the desktop menu / mobile Drawer. */
+  contentClassName?: string
+  onBlur?: React.FocusEventHandler<HTMLButtonElement>
+  "aria-label"?: string
+  "aria-labelledby"?: string
+  "aria-describedby"?: string
+  "aria-invalid"?: boolean | "true" | "false"
+}
+
+export interface TreeSelectSingleProps {
+  multiple?: false
+  /** Id of the selected node; `null` means nothing is selected. */
+  value?: string | null
+  defaultValue?: string | null
+  /** Receives the selected id, or `null` when cleared. */
+  onValueChange?: (value: string | null) => void
+}
+
+export interface TreeSelectMultipleProps {
+  /** Checkboxes with parent / child cascading instead of a single pick. */
+  multiple: true
+  /** Fully checked node ids (parents included when all their children are). */
+  value?: string[]
+  defaultValue?: string[]
+  onValueChange?: (value: string[]) => void
+}
+
+export type TreeSelectProps<T> = TreeSelectBaseProps<T> &
+  (TreeSelectSingleProps | TreeSelectMultipleProps)
+
+/**
+ * Chooses the popup by the enclosing `<Popover>`'s own mode, so the content can
+ * never be a desktop `Popover.Portal` inside the mobile Drawer root (or the
+ * reverse) while the viewport crosses the breakpoint.
+ */
+function TreeSelectPopup({
+  mobile,
+  desktop,
+}: {
+  mobile: React.ReactNode
+  desktop: React.ReactNode
+}) {
+  return <>{usePopoverIsMobile() ? mobile : desktop}</>
+}
+
+/**
+ * Picks one node — or several with `multiple` — from a tree. The trigger looks
+ * exactly like `SelectTrigger`; desktop opens a macOS 27 Liquid Glass menu,
+ * mobile an iOS 27 bottom Drawer with drill-down navigation.
+ */
+function TreeSelect<T>({
+  data,
+  getId = defaultGetId,
+  getChildren = defaultGetChildren as (node: T) => T[] | undefined,
+  getDisabled,
+  getSelectable,
+  renderLabel = defaultRenderLabel,
+  renderIcon,
+  defaultExpandedIds = "all",
+  disableMotion = false,
+  multiple = false,
+  value: valueProp,
+  defaultValue: defaultValueProp,
+  onValueChange: onValueChangeProp,
+  checkStrictly = false,
+  placeholder,
+  title,
+  emptyText,
+  allowClear = false,
+  disabled = false,
+  name,
+  required,
+  size = "default",
+  glass: glassProp,
+  refract = true,
+  id,
+  className,
+  contentClassName,
+  onBlur,
+  ...ariaProps
+}: TreeSelectProps<T>) {
+  const isMobile = useIsMobile()
+  const locales = useLiquidGlassLocales()
+  const glass = useInheritedGlass(glassProp)
+  const onGlass = useOverGlass()
+  const prefersReducedMotion = useReducedMotion()
+  const [open, setOpen] = React.useState(false)
+  // One state per mode; the props of the other mode are ignored.
+  const [value, setValue] = useControllableState<string | null>(
+    multiple ? undefined : (valueProp as string | null | undefined),
+    multiple ? null : ((defaultValueProp as string | null | undefined) ?? null),
+    multiple
+      ? undefined
+      : (onValueChangeProp as ((value: string | null) => void) | undefined)
+  )
+  const [values, setValues] = useControllableState<string[]>(
+    multiple ? (valueProp as string[] | undefined) : undefined,
+    multiple ? ((defaultValueProp as string[] | undefined) ?? []) : [],
+    multiple
+      ? (onValueChangeProp as ((value: string[]) => void) | undefined)
+      : undefined
+  )
+  const scrollRef = React.useRef<HTMLDivElement>(null)
+
+  // Nodes shown on the trigger, in tree order. In multiple mode a fully checked
+  // parent stands for its whole subtree, so its children aren't listed again.
+  const displayNodes = React.useMemo(() => {
+    const result: T[] = []
+    const checked = multiple ? new Set(values) : null
+    const walk = (nodes: T[]) => {
+      for (const node of nodes) {
+        const id = getId(node)
+        const hit = checked ? checked.has(id) : id === value
+        if (hit) result.push(node)
+        if (!hit || (checked && checkStrictly)) walk(getChildren(node) ?? [])
+      }
+    }
+    if (multiple ? values.length > 0 : value) walk(data)
+    return result
+  }, [data, value, values, multiple, checkStrictly, getId, getChildren])
+  const firstNode = displayNodes[0]
+  const hasValue = displayNodes.length > 0
+
+  // Bring the selected row into view each time the list opens.
+  React.useEffect(() => {
+    if (!open) return
+    const frame = requestAnimationFrame(() => {
+      scrollRef.current
+        ?.querySelector<HTMLElement>(
+          '[data-slot="tree-row"][data-selected], [data-slot="tree-row"][aria-checked="true"]'
+        )
+        ?.scrollIntoView({ block: "nearest" })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [open])
+
+  const variant = onGlass ? "over-glass" : glass ? "glass" : "default"
+  const shouldAnimate = !disableMotion && !prefersReducedMotion && !disabled
+  const placeholderText = placeholder ?? locales?.tree?.title ?? "Select"
+
+  const tree =
+    data.length > 0 ? (
+      <Tree
+        data={data}
+        getId={getId}
+        getChildren={getChildren}
+        getDisabled={getDisabled}
+        getSelectable={getSelectable}
+        renderLabel={renderLabel}
+        renderIcon={renderIcon}
+        defaultExpandedIds={defaultExpandedIds}
+        disableMotion={disableMotion}
+        aria-label={typeof title === "string" ? title : undefined}
+        {...(multiple
+          ? {
+              checkable: true,
+              checkStrictly,
+              checkedIds: values,
+              onCheckedChange: setValues,
+            }
+          : {
+              selectedId: value || null,
+              onSelect: (nextId: string) => {
+                setValue(nextId)
+                setOpen(false)
+              },
+            })}
+      />
+    ) : (
+      <div className="px-3 py-6 text-center text-[15px] text-muted-foreground md:text-[13px]">
+        {emptyText ?? locales?.tree?.empty ?? "No options"}
+      </div>
+    )
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      {name && multiple
+        ? values.map((item) => (
+            <input
+              key={item}
+              type="hidden"
+              name={name}
+              value={item}
+              disabled={disabled}
+            />
+          ))
+        : null}
+      {name && !multiple ? (
+        <input
+          type="hidden"
+          name={name}
+          value={value ?? ""}
+          required={required}
+          disabled={disabled}
+        />
+      ) : null}
+      <PopoverTrigger
+        disabled={disabled}
+        render={
+          <motion.button
+            type="button"
+            id={id}
+            data-slot="tree-select-trigger"
+            data-variant={variant}
+            data-size={size ?? "default"}
+            data-placeholder={!hasValue ? "" : undefined}
+            onBlur={onBlur}
+            whileTap={
+              shouldAnimate
+                ? {
+                    scale: isMobile
+                      ? LIQUID_PRESS_SCALE.ios
+                      : LIQUID_PRESS_SCALE.macos,
+                  }
+                : undefined
+            }
+            transition={
+              isMobile ? LIQUID_SPRINGS.iosPress : LIQUID_SPRINGS.macosPress
+            }
+            className={cn(selectTriggerVariants({ variant, size }), className)}
+            {...ariaProps}
+          />
+        }
+      >
+        {variant === "glass" ? (
+          <LiquidSurfaceBackdrop refract={refract} size="small" />
+        ) : null}
+        <span
+          data-slot="tree-select-value"
+          className="flex min-w-0 flex-1 items-center gap-2 truncate text-left"
+        >
+          {firstNode ? (
+            <>
+              {renderIcon?.(firstNode, { expanded: false })}
+              <span className="truncate">{renderLabel(firstNode)}</span>
+              {displayNodes.length > 1 ? (
+                // Multiple mode: "+N" for the other picks, like Mail's recipient field
+                <span
+                  data-slot="tree-select-count"
+                  className="shrink-0 rounded-full bg-black/[0.07] px-1.5 text-[12px] leading-[18px] font-semibold text-muted-foreground tabular-nums md:text-[11px] md:leading-4 dark:bg-white/[0.12]"
+                >
+                  +{displayNodes.length - 1}
+                </span>
+              ) : null}
+            </>
+          ) : (
+            placeholderText
+          )}
+        </span>
+        {allowClear && hasValue && !disabled ? (
+          <span
+            role="button"
+            tabIndex={-1}
+            aria-label={locales?.tree?.clear ?? "Clear"}
+            data-slot="tree-select-clear"
+            className="relative -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] md:size-4"
+            onPointerDown={(event) => {
+              event.stopPropagation()
+              event.preventDefault()
+            }}
+            onClick={(event) => {
+              event.stopPropagation()
+              event.preventDefault()
+              if (multiple) setValues([])
+              else setValue(null)
+            }}
+          >
+            <XIcon className="size-3.5 md:size-3" />
+          </span>
+        ) : null}
+        <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
+      </PopoverTrigger>
+
+      <TreeSelectPopup
+        mobile={
+          <PopoverContent
+            glass={glass}
+            refract={refract}
+            mobileTitle={title ?? locales?.tree?.title ?? "Select"}
+            className={contentClassName}
+          >
+            {/* Mobile Tree is the iOS 27 drill-down list: one level per page with a back button */}
+            <div ref={scrollRef} data-slot="tree-select-content">
+              {data.length > 0 ? (
+                tree
+              ) : (
+                <div className="rounded-2xl bg-black/[0.04] dark:bg-white/[0.07]">
+                  {tree}
+                </div>
+              )}
+            </div>
+            {multiple ? (
+              <PopoverClose
+                render={<Button variant="default" className="w-full" />}
+              >
+                {locales?.tree?.done ?? "Done"}
+              </PopoverClose>
+            ) : null}
+          </PopoverContent>
+        }
+        desktop={
+          <PopoverPrimitive.Portal>
+            <PopoverPrimitive.Positioner
+              side="bottom"
+              align="start"
+              sideOffset={6}
+              className="isolate z-50 outline-none"
+            >
+              <PopoverPrimitive.Popup
+                data-slot="tree-select-content"
+                data-glass={glass ? "true" : "false"}
+                {...liquidOpaqueSurfaceProps(!glass)}
+                className={cn(
+                  // Apple macOS 27 Liquid Glass floating menu (r=14px), same surface as SelectContent
+                  "relative isolate z-50 flex max-h-[min(var(--available-height),20rem)] w-(--anchor-width) min-w-56 origin-(--transform-origin) flex-col overflow-hidden rounded-[14px] text-neutral-900 outline-none",
+                  "shadow-[0_18px_44px_-10px_rgba(0,0,0,0.18),0_4px_12px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
+                  "dark:text-white dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.58),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.2)]",
+                  "transition-[transform,opacity] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                  "data-starting-style:scale-[0.96] data-starting-style:opacity-0 data-ending-style:scale-[0.97] data-ending-style:opacity-0",
+                  "bg-transparent",
+                  contentClassName
+                )}
+              >
+                <LiquidOpaqueSurface enabled={!glass}>
+                  <LiquidSurfaceBackdrop
+                    refract={refract}
+                    radius={14}
+                    bezel={14}
+                    size="menu"
+                  />
+                  <div
+                    ref={scrollRef}
+                    className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-1.5"
+                  >
+                    <LiquidMaterial glass={glass}>
+                      <TreeAppearanceContext.Provider value="menu">
+                        {tree}
+                      </TreeAppearanceContext.Provider>
+                    </LiquidMaterial>
+                  </div>
+                </LiquidOpaqueSurface>
+              </PopoverPrimitive.Popup>
+            </PopoverPrimitive.Positioner>
+          </PopoverPrimitive.Portal>
+        }
+      />
+    </Popover>
+  )
+}
+
+export { Tree, TreeSelect }

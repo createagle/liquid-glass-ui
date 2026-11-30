@@ -1,0 +1,105 @@
+---
+title: Tree ツリー
+description: macOS 27 アウトラインビュー風のツリー。展開／折りたたみ、単一選択、親子連動チェックに対応。TreeSelect はデスクトップで Liquid Glass メニュー、モバイルで iOS 27 ボトム Drawer を開きます。
+keywords:
+  - Tree
+  - ツリー
+  - ツリービュー
+  - TreeSelect
+  - アウトラインビュー
+  - チェックボックス
+  - 階層
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+階層データ向けの 2 つのコンポーネントです。既定で `{ id, label | name, children }` を読み取り、それ以外の形は `getId` / `getChildren` / `renderLabel` で対応します。
+
+- **`Tree`**：展開／折りたたみ（高さアニメーション、「視差効果を減らす」に追従）、単一選択、親子連動と中間状態つきのチェック。行の高さはデスクトップ `28px / 13px`（macOS 27 Outline View）、モバイル `44pt / 16pt`。キーボード：`↑ ↓` 移動、`← →` 折りたたみ／展開（折りたたみ済みの行で ← は親へ移動）、`Home / End`、`Enter / Space` で選択・チェック。
+- **`TreeSelect`**：ツリーから 1 ノードを選択。トリガーは `SelectTrigger` と同一。デスクトップ（`>= 768px`）は角丸 `14px` の Liquid Glass メニュー、モバイル（`< 768px`）は iOS 27 ボトム Drawer。
+- **モバイル（`< 768px` · iOS 27）**：どちらも「ファイル」App や GitHub モバイルと同じ階層ナビゲーションに切り替わります。1 ページに 1 階層（Inset Grouped カード）、子を持つ行は右端に `›` があり、タップでスライドして次の階層へ、左上の「戻る」で前の階層へ。開いたときは選択中のノードがある階層を表示します。単一選択では選択可能な行の先頭にラジオボタンがあり、ラジオでその場で選択（親も同様）、親の行をタップすると次の階層へ進みます。葉ノードは行のどこをタップしても選択されます。`expandedIds` はデスクトップのアウトラインにのみ適用されます。
+
+## ナビゲーションツリー
+
+`showSelectedCheck={false}` で選択行を行全体でハイライト（Sidebar のアクティブ項目と同じ）。`getSelectable` でフォルダーを選択不可にし、クリックは展開のみ。`renderIcon` は展開状態を受け取ります：
+
+<ComponentPreview name="tree-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（checkbox、popover、select、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/tree
+
+# または URL から直接インストール
+npx shadcn@latest add https://your-domain.com/r/tree.json
+```
+
+## チェック
+
+`checkable` で複数選択。親をチェックすると無効でない子がすべてチェックされ、子がすべてそろうと親もチェック、それ以外は中間状態になります。無効な子は状態を保ち、その場合は親をもう一度クリックすると残りが外れます。`checkStrictly` で連動を解除：
+
+<ComponentPreview name="tree-checkable" />
+
+## TreeSelect
+
+制御／非制御の `value`、`allowClear`、`size="sm"`、`disabled`、`name` / `required` によるフォーム送信（hidden input）に対応。`title` はモバイル Drawer の見出しです。
+
+`multiple` で複数選択になり、`Tree` と同じ親子連動チェック（`checkStrictly` で解除）、`value` は `string[]` になります。トリガーには最上位の選択項目（親が全選択なら子孫全体を代表）を先頭 1 件 + `+N` で表示。デスクトップではチェック中もメニューが開いたまま、モバイル Drawer には「完了」ボタンが付き、`name` は id ごとに hidden input を送信します：
+
+<ComponentPreview name="tree-select" />
+
+## 使い方
+
+```tsx
+import { Tree, TreeSelect } from '@/components/ui/tree';
+
+const data = [
+  { id: 'eng', name: 'エンジニアリング', children: [{ id: 'web', name: 'Web' }, { id: 'ios', name: 'iOS' }] },
+];
+
+export function Example() {
+  const [team, setTeam] = React.useState<string | null>(null);
+  return (
+    <>
+      <Tree data={data} checkable />
+      <TreeSelect data={data} value={team} onValueChange={setTeam} title="チーム" allowClear />
+    </>
+  );
+}
+```
+
+## Props API
+
+### `Tree`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `data` | `T[]` | — | ルートノード |
+| `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | id と子ノードの取得 |
+| `renderLabel` / `renderIcon` | `(node) => ReactNode` | `node.label ?? node.name` | 行の内容／先頭アイコン |
+| `getDisabled` / `getSelectable` | `(node) => boolean` | — | 行の無効化／選択不可 |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 展開状態（デスクトップのみ。モバイルは階層ナビゲーション） |
+| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` | — | 単一選択 |
+| `showSelectedCheck` | `boolean` | `true` | デスクトップは右側のチェックマーク、モバイルは先頭のラジオ；`false` で行全体ハイライト |
+| `checkable` / `checkedIds` / `onCheckedChange` | `boolean` / `string[]` | `false` / `[]` | チェック |
+| `checkStrictly` | `boolean` | `false` | 親子連動なし |
+| `glass` | `boolean` | 継承 | チェックボックスの素材 |
+| `disableMotion` | `boolean` | `false` | 展開アニメーションを無効化 |
+
+### `TreeSelect`
+
+`Tree` と共通のデータ系プロパティに加えて：
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `multiple` | `boolean` | `false` | チェックボックスによる複数選択 |
+| `value` / `defaultValue` / `onValueChange` | `string \| null`（`multiple` では `string[]`） | `null` / `[]` | 選択ノード id |
+| `checkStrictly` | `boolean` | `false` | 複数選択で親子連動なし |
+| `placeholder` / `title` | `ReactNode` | `'選択してください'` | トリガー文言／モバイル Drawer の見出し |
+| `emptyText` | `ReactNode` | `'項目がありません'` | `data` が空のとき |
+| `allowClear` | `boolean` | `false` | クリアボタン |
+| `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger` と同じサイズ |
+| `glass` / `refract` | `boolean` | `true` | ガラス素材／エッジ屈折；`glass={false}` で 100% 不透明 |
+| `name` / `required` / `disabled` | — | — | フォーム連携 |

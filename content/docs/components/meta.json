@@ -20,6 +20,7 @@
     "checkbox",
     "code-block",
     "collapsible",
+    "color-picker",
     "combobox",
     "command",
     "context-menu",
@@ -63,6 +64,7 @@
     "toggle",
     "toggle-group",
     "tooltip",
-    "trace"
+    "trace",
+    "tree"
   ]
 }

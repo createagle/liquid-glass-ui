@@ -34,6 +34,15 @@ function usePopoverContext() {
   return React.useContext(PopoverContext)
 }
 
+/**
+ * Whether the enclosing `<Popover>` renders as the mobile bottom Drawer.
+ * Read this instead of a separate `useIsMobile()` when building custom popover
+ * content, so the content never disagrees with the root it is rendered in.
+ */
+function usePopoverIsMobile() {
+  return usePopoverContext().isMobile
+}
+
 function Popover({
   open: controlledOpen,
   defaultOpen = false,
@@ -371,4 +380,5 @@ export {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
+  usePopoverIsMobile,
 }

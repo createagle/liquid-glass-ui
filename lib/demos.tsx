@@ -25,6 +25,16 @@ import {
   SelectVariantsDemo,
 } from '@/components/demos/select-demos';
 import {
+  TreeCheckableDemo,
+  TreeLiquidHeroDemo,
+  TreeSelectDemo,
+} from '@/components/demos/tree-demos';
+import {
+  ColorPickerLiquidHeroDemo,
+  ColorPickerPanelDemo,
+  ColorPickerStatesDemo,
+} from '@/components/demos/color-picker-demos';
+import {
   LiquidGlassScopedCompareDemo,
   LiquidGlassSettingsDemo,
 } from '@/components/demos/liquid-glass-demos';
@@ -359,6 +369,62 @@ export const DEMO_REGISTRY = {
     glassCompare: true,
     mobileHeight: 520,
     tabletHeight: 400,
+  },
+  'tree-liquid-hero': {
+    title: '文件树（导航选中）',
+    component: TreeLiquidHeroDemo,
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeLiquidHeroDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @apple-liquid/tree',
+    mobileHeight: 620,
+    tabletHeight: 520,
+  },
+  'tree-checkable': {
+    title: '勾选（父子联动与半选）',
+    component: TreeCheckableDemo,
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeCheckableDemo',
+    glassCompare: true,
+    mobileHeight: 620,
+    tabletHeight: 520,
+  },
+  'tree-select': {
+    title: '树形选择器（TreeSelect）',
+    component: TreeSelectDemo,
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeSelectDemo',
+    glassCompare: true,
+    mobileHeight: 720,
+    tabletHeight: 620,
+  },
+  'color-picker-liquid-hero': {
+    title: '颜色输入（色块 + 十六进制）',
+    component: ColorPickerLiquidHeroDemo,
+    filePath: 'components/demos/color-picker-demos.tsx',
+    exportName: 'ColorPickerLiquidHeroDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @apple-liquid/color-picker',
+    mobileHeight: 640,
+    tabletHeight: 460,
+  },
+  'color-picker-panel': {
+    title: '内嵌取色面板',
+    component: ColorPickerPanelDemo,
+    filePath: 'components/demos/color-picker-demos.tsx',
+    exportName: 'ColorPickerPanelDemo',
+    glassCompare: true,
+    mobileHeight: 620,
+    tabletHeight: 520,
+  },
+  'color-picker-states': {
+    title: '尺寸、预设与状态',
+    component: ColorPickerStatesDemo,
+    filePath: 'components/demos/color-picker-demos.tsx',
+    exportName: 'ColorPickerStatesDemo',
+    glassCompare: true,
+    mobileHeight: 600,
+    tabletHeight: 480,
   },
   'liquid-glass-settings': {
     title: 'Apple 系统同款通透度调节（透明 ↔ 色调）',

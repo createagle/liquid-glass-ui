@@ -404,7 +404,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "@apple-liquid/liquid-glass"
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider"
       ]
     },
     {
@@ -535,7 +536,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "@apple-liquid/button"
+        "@apple-liquid/button",
+        "@apple-liquid/liquid-glass-provider"
       ]
     },
     {
@@ -601,6 +603,7 @@
       "registryDependencies": [
         "@apple-liquid/button",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -618,6 +621,31 @@
       "dependencies": [
         "@base-ui/react",
         "cn"
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "Color Picker component from apple-liquid-ui.",
+      "files": [
+        {
+          "path": "components/ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react",
+        "react-colorful"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/button",
+        "@apple-liquid/input",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
+        "@apple-liquid/liquid-surface",
+        "@apple-liquid/popover"
       ]
     },
     {
@@ -645,6 +673,7 @@
         "@apple-liquid/drawer",
         "@apple-liquid/input-group",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -672,6 +701,7 @@
         "@apple-liquid/dialog",
         "@apple-liquid/drawer",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -699,6 +729,7 @@
       "registryDependencies": [
         "@apple-liquid/drawer",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -711,10 +742,6 @@
         {
           "path": "components/ui/dialog.tsx",
           "type": "registry:ui"
-        },
-        {
-          "path": "hooks/use-mobile.ts",
-          "type": "registry:hook"
         }
       ],
       "dependencies": [
@@ -724,8 +751,8 @@
       ],
       "registryDependencies": [
         "@apple-liquid/button",
-        "@apple-liquid/drawer",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -787,6 +814,7 @@
       "registryDependencies": [
         "@apple-liquid/drawer",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -1089,7 +1117,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "@apple-liquid/button"
+        "@apple-liquid/button",
+        "@apple-liquid/liquid-glass-provider"
       ]
     },
     {
@@ -1131,6 +1160,7 @@
       "registryDependencies": [
         "@apple-liquid/drawer",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -1150,7 +1180,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
-        "@apple-liquid/button"
+        "@apple-liquid/button",
+        "@apple-liquid/liquid-glass-provider"
       ]
     },
     {
@@ -1217,6 +1248,7 @@
         "@apple-liquid/button",
         "@apple-liquid/input",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -1305,6 +1337,7 @@
       "registryDependencies": [
         "@apple-liquid/drawer",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -1342,6 +1375,7 @@
       ],
       "registryDependencies": [
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -1371,6 +1405,7 @@
         "@apple-liquid/dropdown-menu",
         "@apple-liquid/input",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface",
         "@apple-liquid/separator",
         "@apple-liquid/sheet",
@@ -1436,6 +1471,9 @@
       ],
       "dependencies": [
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass-provider"
       ]
     },
     {
@@ -1550,6 +1588,7 @@
       "registryDependencies": [
         "@apple-liquid/button",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface"
       ]
     },
@@ -1646,10 +1685,43 @@
       ]
     },
     {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Tree component from apple-liquid-ui.",
+      "files": [
+        {
+          "path": "components/ui/tree.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "cn",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/button",
+        "@apple-liquid/checkbox",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
+        "@apple-liquid/liquid-surface",
+        "@apple-liquid/popover",
+        "@apple-liquid/radio-group",
+        "@apple-liquid/select"
+      ]
+    },
+    {
       "name": "data-table",
       "type": "registry:block",
       "title": "Data Table",
-      "description": "Apple Liquid Glass data table on TanStack Table v9: server-side pagination / sorting / filters (text, select, date range), column visibility, row selection and tree rows, with URL query helpers.",
+      "description": "Apple Liquid Glass data table on TanStack Table v9: server-side pagination / sorting / filters (text, select, date range), column visibility, row selection and tree rows.",
       "files": [
         {
           "path": "components/blocks/data-table/data-table-column-header.tsx",
@@ -1694,11 +1766,6 @@
           "path": "components/blocks/data-table/messages.ts",
           "type": "registry:component",
           "target": "@components/blocks/data-table/messages.ts"
-        },
-        {
-          "path": "components/blocks/data-table/query-state.ts",
-          "type": "registry:component",
-          "target": "@components/blocks/data-table/query-state.ts"
         }
       ],
       "categories": [
@@ -1722,6 +1789,7 @@
         "@apple-liquid/input",
         "@apple-liquid/item",
         "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface",
         "@apple-liquid/popover",
         "@apple-liquid/select",
