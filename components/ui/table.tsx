@@ -131,12 +131,14 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   )
 }
 
+// Checkboxes are inline-flex: on the text baseline an empty (unchecked) box sits higher than a
+// checked one, so the row height jumps when toggling. `align-middle` keeps rows stable.
 function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-3 text-left align-middle text-[13px] font-semibold whitespace-nowrap text-muted-foreground md:h-8 md:px-2.5 md:text-[11.5px] [&:has([role=checkbox])]:pr-0",
+        "h-10 px-3 text-left align-middle text-[13px] font-semibold whitespace-nowrap text-muted-foreground md:h-8 md:px-2.5 md:text-[11.5px] [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:align-middle",
         className
       )}
       {...props}
@@ -149,7 +151,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-3 py-2.5 align-middle whitespace-nowrap md:px-2.5 md:py-1.5 [&:has([role=checkbox])]:pr-0",
+        "px-3 py-2.5 align-middle whitespace-nowrap md:px-2.5 md:py-1.5 [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:align-middle",
         className
       )}
       {...props}
