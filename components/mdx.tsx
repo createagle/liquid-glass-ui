@@ -1,6 +1,7 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import { ComponentPreview } from '@/components/component-preview';
+import { FilePreviewFormatMatrix } from '@/components/file-preview-format-matrix';
 import { Button } from '@/components/ui/button';
 import {
   ButtonAllVariantsDemo,
@@ -26,6 +27,7 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     ComponentPreview,
+    FilePreviewFormatMatrix,
     Button,
     ButtonLiquidHeroDemo,
     ButtonAllVariantsDemo,

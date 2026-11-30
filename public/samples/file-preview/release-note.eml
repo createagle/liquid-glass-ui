@@ -1,0 +1,21 @@
+From: Design Systems <design@apple-liquid.ui>
+To: Engineering Team <eng@apple-liquid.ui>
+Subject: Apple Liquid UI · FilePreview Block Release Notes
+Date: Mon, 30 Nov 2026 10:30:00 +0800
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Hi team,
+
+The FilePreview block is now live in the Apple Liquid UI registry.
+
+Highlights:
+- Supports PDF, Office (Word / Excel / PowerPoint / CSV), OFD, EPUB, XPS
+- Media: PNG, SVG, MP4 video, WAV audio
+- Engineering & Data: draw.io, XMind, CAD DXF, 3D STL, GIS GeoJSON, SQLite, WOFF2 fonts
+- Archives & Mail: ZIP archives and RFC 5322 EML messages
+
+Every format engine loads on demand via dynamic import, keeping initial pages fast and compatible with static export.
+
+Best regards,
+Apple Liquid UI Team

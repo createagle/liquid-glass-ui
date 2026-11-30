@@ -215,7 +215,7 @@ export function FilePreview({
       onError={props.onError}
     >
       <React.Suspense fallback={<PreviewLoading messages={props.messages} />}>
-        <Viewer {...props} />
+        <Viewer {...props} refract={refract} />
       </React.Suspense>
     </PreviewBoundary>
   )

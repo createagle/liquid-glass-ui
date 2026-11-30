@@ -10,7 +10,28 @@ import { animate, motion, useMotionValue, useReducedMotion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const CONTEXT_MENU_MESSAGES: Record<
+  LiquidGlassLocale,
+  { back: string; title: string }
+> = {
+  en: { back: "Back", title: "Context menu" },
+  "zh-CN": { back: "返回", title: "上下文菜单" },
+  "zh-TW": { back: "返回", title: "內容選單" },
+  ja: { back: "戻る", title: "コンテキストメニュー" },
+  ko: { back: "뒤로", title: "컨텍스트 메뉴" },
+  es: { back: "Atrás", title: "Menú contextual" },
+  fr: { back: "Retour", title: "Menu contextuel" },
+  de: { back: "Zurück", title: "Kontextmenü" },
+  pt: { back: "Voltar", title: "Menu de contexto" },
+  ru: { back: "Назад", title: "Контекстное меню" },
+  it: { back: "Indietro", title: "Menu contestuale" },
+  ar: { back: "رجوع", title: "قائمة السياق" },
+}
 import {
   LiquidMaterial,
   LiquidOpaqueSurface,
@@ -471,7 +492,7 @@ function ContextMenuContent({
     rootOpacity.set(1)
   }, [activeSub, isMobile, navDirection, navStep, prefersReducedMotion, rootOpacity, rootX])
 
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(CONTEXT_MENU_MESSAGES)
 
   if (isMobile) {
     return (
@@ -511,7 +532,7 @@ function ContextMenuContent({
                   className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none active:opacity-60"
                 >
                   <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25]" />
-                  <span>{locales?.contextMenu?.back ?? "Back"}</span>
+                  <span>{t.back}</span>
                 </button>
               }
             >
@@ -538,9 +559,7 @@ function ContextMenuContent({
             </DrawerHeader>
           </motion.div>
         ) : (
-          <DrawerTitle className="sr-only">
-            {locales?.contextMenu?.title ?? "Context menu"}
-          </DrawerTitle>
+          <DrawerTitle className="sr-only">{t.title}</DrawerTitle>
         )}
 
         <div

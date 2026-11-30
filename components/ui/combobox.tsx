@@ -7,7 +7,38 @@ import { CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+interface ComboboxMessages {
+  searchPlaceholder: string
+  selectPlaceholder: string
+  multiplePlaceholder: string
+  addMorePlaceholder: string
+  mobileTitleSingle: string
+  mobileTitleMultiple: string
+  clearSelection: string
+  clearSearch: string
+  removeTag: string
+  done: string
+}
+
+const COMBOBOX_MESSAGES: Record<LiquidGlassLocale, ComboboxMessages> = {
+  en: { searchPlaceholder: "Search options…", selectPlaceholder: "Select…", multiplePlaceholder: "Tap to select…", addMorePlaceholder: "Add…", mobileTitleSingle: "Search & select", mobileTitleMultiple: "Select items", clearSelection: "Clear selection", clearSearch: "Clear search", removeTag: "Remove tag", done: "Done" },
+  "zh-CN": { searchPlaceholder: "搜索选项…", selectPlaceholder: "请选择…", multiplePlaceholder: "点击选择…", addMorePlaceholder: "添加…", mobileTitleSingle: "搜索并选择", mobileTitleMultiple: "选择多项", clearSelection: "清除已选", clearSearch: "清空搜索", removeTag: "移除标签", done: "完成" },
+  "zh-TW": { searchPlaceholder: "搜尋選項…", selectPlaceholder: "請選擇…", multiplePlaceholder: "點擊選擇…", addMorePlaceholder: "新增…", mobileTitleSingle: "搜尋並選擇", mobileTitleMultiple: "選擇多項", clearSelection: "清除已選", clearSearch: "清除搜尋", removeTag: "移除標籤", done: "完成" },
+  ja: { searchPlaceholder: "選択肢を検索…", selectPlaceholder: "選択してください…", multiplePlaceholder: "タップして選択…", addMorePlaceholder: "追加…", mobileTitleSingle: "検索して選択", mobileTitleMultiple: "複数選択", clearSelection: "選択をクリア", clearSearch: "検索をクリア", removeTag: "タグを削除", done: "完了" },
+  ko: { searchPlaceholder: "옵션 검색…", selectPlaceholder: "선택하세요…", multiplePlaceholder: "탭하여 선택…", addMorePlaceholder: "추가…", mobileTitleSingle: "검색 및 선택", mobileTitleMultiple: "다중 선택", clearSelection: "선택 지우기", clearSearch: "검색어 지우기", removeTag: "태그 제거", done: "완료" },
+  es: { searchPlaceholder: "Buscar opciones…", selectPlaceholder: "Seleccionar…", multiplePlaceholder: "Toca para seleccionar…", addMorePlaceholder: "Añadir…", mobileTitleSingle: "Buscar y seleccionar", mobileTitleMultiple: "Seleccionar elementos", clearSelection: "Borrar selección", clearSearch: "Borrar búsqueda", removeTag: "Eliminar etiqueta", done: "Listo" },
+  fr: { searchPlaceholder: "Rechercher…", selectPlaceholder: "Sélectionner…", multiplePlaceholder: "Appuyer pour choisir…", addMorePlaceholder: "Ajouter…", mobileTitleSingle: "Rechercher et choisir", mobileTitleMultiple: "Sélectionner", clearSelection: "Effacer la sélection", clearSearch: "Effacer la recherche", removeTag: "Supprimer l’étiquette", done: "Terminé" },
+  de: { searchPlaceholder: "Optionen suchen…", selectPlaceholder: "Auswählen…", multiplePlaceholder: "Zum Auswählen tippen…", addMorePlaceholder: "Hinzufügen…", mobileTitleSingle: "Suchen & auswählen", mobileTitleMultiple: "Elemente auswählen", clearSelection: "Auswahl löschen", clearSearch: "Suche löschen", removeTag: "Tag entfernen", done: "Fertig" },
+  pt: { searchPlaceholder: "Pesquisar opções…", selectPlaceholder: "Selecionar…", multiplePlaceholder: "Toque para selecionar…", addMorePlaceholder: "Adicionar…", mobileTitleSingle: "Pesquisar e selecionar", mobileTitleMultiple: "Selecionar itens", clearSelection: "Limpar seleção", clearSearch: "Limpar pesquisa", removeTag: "Remover etiqueta", done: "Concluir" },
+  ru: { searchPlaceholder: "Поиск вариантов…", selectPlaceholder: "Выберите…", multiplePlaceholder: "Нажмите для выбора…", addMorePlaceholder: "Добавить…", mobileTitleSingle: "Поиск и выбор", mobileTitleMultiple: "Выбор элементов", clearSelection: "Очистить выбор", clearSearch: "Очистить поиск", removeTag: "Удалить тег", done: "Готово" },
+  it: { searchPlaceholder: "Cerca opzioni…", selectPlaceholder: "Seleziona…", multiplePlaceholder: "Tocca per selezionare…", addMorePlaceholder: "Aggiungi…", mobileTitleSingle: "Cerca e seleziona", mobileTitleMultiple: "Seleziona elementi", clearSelection: "Cancella selezione", clearSearch: "Cancella ricerca", removeTag: "Rimuovi tag", done: "Fine" },
+  ar: { searchPlaceholder: "ابحث في الخيارات…", selectPlaceholder: "اختر…", multiplePlaceholder: "انقر للاختيار…", addMorePlaceholder: "إضافة…", mobileTitleSingle: "البحث والاختيار", mobileTitleMultiple: "تحديد عناصر", clearSelection: "مسح التحديد", clearSearch: "مسح البحث", removeTag: "إزالة الوسم", done: "تم" },
+}
 import {
   Drawer,
   DrawerClose,
@@ -329,7 +360,7 @@ function ComboboxTrigger({
 
 function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   const ctx = useComboboxMobile()
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     return (
@@ -338,7 +369,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
         type="button"
         variant="ghost"
         size="icon-xs"
-        aria-label={locales?.combobox?.clearSelection ?? "Clear selection"}
+        aria-label={t.clearSelection}
         data-slot="combobox-clear"
         className={cn("size-6 rounded-full p-0", className)}
         onClick={(e) => {
@@ -409,7 +440,7 @@ function ComboboxInput({
     }
   }, [ctx, placeholder])
 
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     const hasValue =
@@ -421,7 +452,7 @@ function ComboboxInput({
       ? Array.isArray(ctx.value)
         ? ctx.value.map(getItemSearchText).join("、")
         : getItemSearchText(ctx.value)
-      : (placeholder ?? locales?.combobox?.selectPlaceholder ?? "Select…")
+      : (placeholder ?? t.selectPlaceholder)
 
     return (
       <>
@@ -553,7 +584,7 @@ function ComboboxContent({
 }: ComboboxContentProps) {
   const glass = useInheritedGlass(glassProp)
   const ctx = useComboboxMobile()
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     return (
@@ -573,9 +604,7 @@ function ComboboxContent({
         <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">
           <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
             {mobileTitle ??
-              (ctx.multiple
-                ? (locales?.combobox?.mobileTitleMultiple ?? "Select items")
-                : (locales?.combobox?.mobileTitleSingle ?? "Search & select"))}
+              (ctx.multiple ? t.mobileTitleMultiple : t.mobileTitleSingle)}
           </DrawerTitle>
         </DrawerHeader>
 
@@ -587,17 +616,13 @@ function ComboboxContent({
               type="text"
               value={ctx.search}
               onChange={(e) => ctx.setSearch(e.target.value)}
-              placeholder={
-                ctx.placeholder ||
-                locales?.combobox?.searchPlaceholder ||
-                "Search options…"
-              }
+              placeholder={ctx.placeholder || t.searchPlaceholder}
               className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-foreground caret-(--apple-blue) outline-none placeholder:text-muted-foreground/80"
             />
             {ctx.search && (
               <button
                 type="button"
-                aria-label={locales?.combobox?.clearSearch ?? "Clear search"}
+                aria-label={t.clearSearch}
                 onClick={() => ctx.setSearch("")}
                 className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-black/[0.12] text-foreground/75 dark:bg-white/[0.18] dark:text-white/80"
               >
@@ -622,11 +647,7 @@ function ComboboxContent({
         {ctx.multiple && (
           <DrawerFooter className="px-4 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             <DrawerClose
-              render={
-                <Button variant="default">
-                  {locales?.combobox?.done ?? "Done"}
-                </Button>
-              }
+              render={<Button variant="default">{t.done}</Button>}
             />
           </DrawerFooter>
         )}
@@ -1099,7 +1120,7 @@ function ComboboxChip({
 }) {
   const ctx = useComboboxMobile()
 
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     return (
@@ -1115,7 +1136,7 @@ function ComboboxChip({
         {showRemove && (
           <button
             type="button"
-            aria-label={locales?.combobox?.removeTag ?? "Remove tag"}
+            aria-label={t.removeTag}
             data-slot="combobox-chip-remove"
             onClick={(e) => {
               e.stopPropagation()
@@ -1168,7 +1189,7 @@ function ComboboxChipsInput({
     }
   }, [ctx, placeholder])
 
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     const isEmpty = !Array.isArray(ctx.value) || ctx.value.length === 0
@@ -1180,9 +1201,7 @@ function ComboboxChipsInput({
           className
         )}
       >
-        {isEmpty
-          ? placeholder || locales?.combobox?.multiplePlaceholder || "Tap to select…"
-          : (locales?.combobox?.addMorePlaceholder ?? "Add…")}
+        {isEmpty ? placeholder || t.multiplePlaceholder : t.addMorePlaceholder}
       </span>
     )
   }

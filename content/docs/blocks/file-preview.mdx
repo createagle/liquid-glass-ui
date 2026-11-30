@@ -22,6 +22,12 @@ keywords:
 
 <ComponentPreview name="file-preview-demo" />
 
+## Supported formats
+
+Built on `@open-file-viewer/core` with 6 major format families and 110+ extensions — every format parser loads lazily on demand:
+
+<FilePreviewFormatMatrix locale="en" />
+
 ## Installation (Shadcn Registry)
 
 ```bash
@@ -108,7 +114,7 @@ Two assets come from jsDelivr by default so that nothing has to be copied into `
 | `viewerLocale` | `'zh-CN' \| 'en-US'` | from `<html lang>` | Language of the viewer's own panels |
 | `bare` | `boolean` | `false` | Borderless and filling its parent (inside `PreviewDialog`) |
 | `glass` / `refract` | `boolean` | `true` | Liquid Glass surface (`medium` material, like `Card`) and toolbar; `glass={false}` is 100% opaque. Document pages stay white |
-| `messages` | `Partial<FilePreviewMessages>` | English | Texts; also via `<LiquidGlassProvider locales={{ filePreview }}>` |
+| `messages` | `Partial<FilePreviewMessages>` | Follows `locale` | Per-instance copy overrides; language resolves automatically from `<LiquidGlassProvider locale={lang}>` |
 
 ### `PreviewDialog`
 

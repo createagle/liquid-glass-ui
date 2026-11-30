@@ -9,7 +9,36 @@ import { CheckIcon, PanelLeftIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+interface SidebarMessages {
+  title: string
+  toggle: string
+  expandDragAriaLabel: string
+  resizeAriaLabel: string
+  expandDragTitle: string
+  resizeTitle: string
+  railAriaLabel: string
+  railTitle: string
+}
+
+const SIDEBAR_MESSAGES: Record<LiquidGlassLocale, SidebarMessages> = {
+  en: { title: "Sidebar", toggle: "Toggle Sidebar", expandDragAriaLabel: "Drag to expand sidebar", resizeAriaLabel: "Resize sidebar", expandDragTitle: "Drag to expand sidebar, double-click to reset", resizeTitle: "Drag to resize, double-click to reset", railAriaLabel: "Resize or toggle sidebar", railTitle: "Drag to resize, click to toggle, double-click to reset" },
+  "zh-CN": { title: "侧边栏", toggle: "切换侧边栏", expandDragAriaLabel: "拖动展开侧边栏", resizeAriaLabel: "调整侧边栏宽度", expandDragTitle: "拖动展开侧边栏，双击重置展开", resizeTitle: "拖动调整宽度，双击重置", railAriaLabel: "调整侧边栏宽度或切换折叠", railTitle: "拖动调整宽度，点击切换折叠，双击重置" },
+  "zh-TW": { title: "側邊欄", toggle: "切換側邊欄", expandDragAriaLabel: "拖曳展開側邊欄", resizeAriaLabel: "調整側邊欄寬度", expandDragTitle: "拖曳展開側邊欄，雙擊重設", resizeTitle: "拖曳調整寬度，雙擊重設", railAriaLabel: "調整側邊欄寬度或切換折疊", railTitle: "拖曳調整寬度，點擊切換折疊，雙擊重設" },
+  ja: { title: "サイドバー", toggle: "サイドバーを切り替え", expandDragAriaLabel: "ドラッグしてサイドバーを展開", resizeAriaLabel: "サイドバーの幅を調整", expandDragTitle: "ドラッグして展開、ダブルクリックでリセット", resizeTitle: "ドラッグして幅を調整、ダブルクリックでリセット", railAriaLabel: "サイドバーの幅調整または折りたたみ切り替え", railTitle: "ドラッグで幅調整、クリックで切り替え、ダブルクリックでリセット" },
+  ko: { title: "사이드바", toggle: "사이드바 전환", expandDragAriaLabel: "드래그하여 사이드바 펼치기", resizeAriaLabel: "사이드바 너비 조절", expandDragTitle: "드래그하여 펼치기, 더블 클릭하여 초기화", resizeTitle: "드래그하여 너비 조절, 더블 클릭하여 초기화", railAriaLabel: "사이드바 너비 조절 또는 접기 전환", railTitle: "드래그로 너비 조절, 클릭으로 전환, 더블 클릭으로 초기화" },
+  es: { title: "Barra lateral", toggle: "Alternar barra lateral", expandDragAriaLabel: "Arrastra para expandir la barra lateral", resizeAriaLabel: "Cambiar ancho de la barra lateral", expandDragTitle: "Arrastra para expandir, doble clic para restablecer", resizeTitle: "Arrastra para redimensionar, doble clic para restablecer", railAriaLabel: "Redimensionar o alternar barra lateral", railTitle: "Arrastra para redimensionar, clic para alternar, doble clic para restablecer" },
+  fr: { title: "Barre latérale", toggle: "Basculer la barre latérale", expandDragAriaLabel: "Glisser pour déployer la barre latérale", resizeAriaLabel: "Redimensionner la barre latérale", expandDragTitle: "Glisser pour déployer, double-clic pour réinitialiser", resizeTitle: "Glisser pour redimensionner, double-clic pour réinitialiser", railAriaLabel: "Redimensionner ou basculer la barre latérale", railTitle: "Glisser pour redimensionner, cliquer pour basculer, double-clic pour réinitialiser" },
+  de: { title: "Seitenleiste", toggle: "Seitenleiste umschalten", expandDragAriaLabel: "Ziehen zum Erweitern der Seitenleiste", resizeAriaLabel: "Breite der Seitenleiste anpassen", expandDragTitle: "Ziehen zum Erweitern, Doppelklick zum Zurücksetzen", resizeTitle: "Ziehen zum Anpassen, Doppelklick zum Zurücksetzen", railAriaLabel: "Seitenleiste anpassen oder umschalten", railTitle: "Ziehen zum Anpassen, Klick zum Umschalten, Doppelklick zum Zurücksetzen" },
+  pt: { title: "Barra lateral", toggle: "Alternar barra lateral", expandDragAriaLabel: "Arraste para expandir a barra lateral", resizeAriaLabel: "Redimensionar barra lateral", expandDragTitle: "Arraste para expandir, clique duplo para redefinir", resizeTitle: "Arraste para redimensionar, clique duplo para redefinir", railAriaLabel: "Redimensionar ou alternar barra lateral", railTitle: "Arraste para redimensionar, clique para alternar, clique duplo para redefinir" },
+  ru: { title: "Боковая панель", toggle: "Переключить боковую панель", expandDragAriaLabel: "Потяните, чтобы развернуть панель", resizeAriaLabel: "Изменить ширину боковой панели", expandDragTitle: "Потяните, чтобы развернуть, двойной клик — сброс", resizeTitle: "Потяните для изменения ширины, двойной клик — сброс", railAriaLabel: "Изменить ширину или свернуть панель", railTitle: "Потяните для ширины, клик — свернуть, двойной клик — сброс" },
+  it: { title: "Barra laterale", toggle: "Attiva/disattiva barra laterale", expandDragAriaLabel: "Trascina per espandere la barra laterale", resizeAriaLabel: "Ridimensiona barra laterale", expandDragTitle: "Trascina per espandere, doppio clic per ripristinare", resizeTitle: "Trascina per ridimensionare, doppio clic per ripristinare", railAriaLabel: "Ridimensiona o comprimi barra laterale", railTitle: "Trascina per ridimensionare, clic per comprimere, doppio clic per ripristinare" },
+  ar: { title: "الشريط الجانبي", toggle: "تبديل الشريط الجانبي", expandDragAriaLabel: "اسحب لتوسيع الشريط الجانبي", resizeAriaLabel: "تغيير عرض الشريط الجانبي", expandDragTitle: "اسحب للتوسيع، انقر مرتين لإعادة الضبط", resizeTitle: "اسحب لتغيير العرض، انقر مرتين لإعادة الضبط", railAriaLabel: "تغيير عرض الشريط الجانبي أو طيه", railTitle: "اسحب لتغيير العرض، انقر للتبديل، انقر مرتين لإعادة الضبط" },
+}
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -622,28 +651,20 @@ function SidebarResizeHandle({
     }
   }
 
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(SIDEBAR_MESSAGES)
 
   return (
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label={
-        isCollapsed
-          ? (locales?.sidebar?.expandDragAriaLabel ?? "Drag to expand sidebar")
-          : (locales?.sidebar?.resizeAriaLabel ?? "Resize sidebar")
-      }
+      aria-label={isCollapsed ? t.expandDragAriaLabel : t.resizeAriaLabel}
       aria-valuemin={minWidth}
       aria-valuemax={maxWidth}
       aria-valuenow={Math.round(
         sidebarWidth ?? defaultWidth ?? SIDEBAR_WIDTH_DEFAULT_PX
       )}
       tabIndex={0}
-      title={
-        isCollapsed
-          ? (locales?.sidebar?.expandDragTitle ?? "Drag to expand sidebar, double-click to reset")
-          : (locales?.sidebar?.resizeTitle ?? "Drag to resize, double-click to reset")
-      }
+      title={isCollapsed ? t.expandDragTitle : t.resizeTitle}
       data-slot="sidebar-resize-handle"
       data-sidebar="resize-handle"
       data-resizing={isResizing ? "true" : undefined}
@@ -702,7 +723,7 @@ function Sidebar({
   ...props
 }: SidebarProps) {
   const glass = useInheritedGlass(glassProp)
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(SIDEBAR_MESSAGES)
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
   const instanceCtx = React.useMemo(
     () => ({ side, collapsible }),
@@ -754,10 +775,8 @@ function Sidebar({
             side={side}
           >
             <SheetHeader className="sr-only">
-              <SheetTitle>{locales?.sidebar?.title ?? "Sidebar"}</SheetTitle>
-              <SheetDescription>
-                {locales?.sidebar?.title ?? "Sidebar"}
-              </SheetDescription>
+              <SheetTitle>{t.title}</SheetTitle>
+              <SheetDescription>{t.title}</SheetDescription>
             </SheetHeader>
             <div className="flex h-full w-full flex-col">
               <OverGlass opaque={!glass}>{children}</OverGlass>
@@ -834,7 +853,7 @@ function SidebarTrigger({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar()
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(SIDEBAR_MESSAGES)
 
   return (
     <Button
@@ -850,7 +869,7 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon />
-      <span className="sr-only">{locales?.sidebar?.toggle ?? "Toggle Sidebar"}</span>
+      <span className="sr-only">{t.toggle}</span>
     </Button>
   )
 }
@@ -957,14 +976,14 @@ function SidebarRail({
     window.addEventListener("pointercancel", cleanup)
   }
 
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(SIDEBAR_MESSAGES)
 
   return (
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
       data-resizing={isResizing ? "true" : undefined}
-      aria-label={locales?.sidebar?.railAriaLabel ?? "Resize or toggle sidebar"}
+      aria-label={t.railAriaLabel}
       tabIndex={-1}
       onPointerDown={handlePointerDown}
       onClick={(event) => {
@@ -979,9 +998,7 @@ function SidebarRail({
         onDoubleClick?.(event)
         setSidebarWidth(defaultWidth ?? null)
       }}
-      title={
-        locales?.sidebar?.railTitle ?? "Drag to resize, click to toggle, double-click to reset"
-      }
+      title={t.railTitle}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] after:rounded-full hover:after:bg-(--apple-blue)/45 data-[resizing=true]:after:bg-(--apple-blue) sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "cursor-col-resize",

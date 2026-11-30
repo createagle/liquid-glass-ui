@@ -1896,7 +1896,8 @@
         "@apple-liquid/liquid-glass",
         "@apple-liquid/liquid-glass-provider",
         "@apple-liquid/liquid-surface",
-        "@apple-liquid/spinner"
+        "@apple-liquid/spinner",
+        "@apple-liquid/tabs"
       ]
     },
     {

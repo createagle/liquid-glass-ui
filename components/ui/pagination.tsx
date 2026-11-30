@@ -4,15 +4,36 @@ import * as React from "react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 
+const PAGINATION_MESSAGES: Record<
+  LiquidGlassLocale,
+  { label: string; previous: string; next: string; morePages: string }
+> = {
+  en: { label: "Pagination", previous: "Previous", next: "Next", morePages: "More pages" },
+  "zh-CN": { label: "分页", previous: "上一页", next: "下一页", morePages: "更多页" },
+  "zh-TW": { label: "分頁", previous: "上一頁", next: "下一頁", morePages: "更多頁" },
+  ja: { label: "ページネーション", previous: "前へ", next: "次へ", morePages: "その他のページ" },
+  ko: { label: "페이지네이션", previous: "이전", next: "다음", morePages: "더 많은 페이지" },
+  es: { label: "Paginación", previous: "Anterior", next: "Siguiente", morePages: "Más páginas" },
+  fr: { label: "Pagination", previous: "Précédent", next: "Suivant", morePages: "Plus de pages" },
+  de: { label: "Seitennummerierung", previous: "Zurück", next: "Weiter", morePages: "Weitere Seiten" },
+  pt: { label: "Paginação", previous: "Anterior", next: "Próximo", morePages: "Mais páginas" },
+  ru: { label: "Навигация по страницам", previous: "Назад", next: "Далее", morePages: "Ещё страницы" },
+  it: { label: "Paginazione", previous: "Precedente", next: "Successivo", morePages: "Altre pagine" },
+  ar: { label: "ترقيم الصفحات", previous: "السابق", next: "التالي", morePages: "المزيد من الصفحات" },
+}
+
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(PAGINATION_MESSAGES)
   return (
     <nav
       role="navigation"
-      aria-label={locales?.pagination?.label ?? "Pagination"}
+      aria-label={t.label}
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -77,8 +98,8 @@ function PaginationPrevious({
   text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-  const locales = useLiquidGlassLocales()
-  const label = text ?? locales?.pagination?.previous ?? "Previous"
+  const t = useLiquidGlassTranslation(PAGINATION_MESSAGES)
+  const label = text ?? t.previous
   return (
     <PaginationLink
       aria-label={label}
@@ -97,8 +118,8 @@ function PaginationNext({
   text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-  const locales = useLiquidGlassLocales()
-  const label = text ?? locales?.pagination?.next ?? "Next"
+  const t = useLiquidGlassTranslation(PAGINATION_MESSAGES)
+  const label = text ?? t.next
   return (
     <PaginationLink
       aria-label={label}
@@ -116,7 +137,7 @@ function PaginationEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(PAGINATION_MESSAGES)
   return (
     <span
       aria-hidden
@@ -129,7 +150,7 @@ function PaginationEllipsis({
     >
       <MoreHorizontalIcon
       />
-      <span className="sr-only">{locales?.pagination?.morePages ?? "More pages"}</span>
+      <span className="sr-only">{t.morePages}</span>
     </span>
   )
 }

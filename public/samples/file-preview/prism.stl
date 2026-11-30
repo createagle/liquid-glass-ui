@@ -1,0 +1,58 @@
+solid LiquidPrism
+  facet normal 0.63117 0.63117 0.45083
+    outer loop
+      vertex 1.00000 0.00000 0.00000
+      vertex 0.00000 1.00000 0.00000
+      vertex 0.00000 0.00000 1.40000
+    endloop
+  endfacet
+  facet normal 0.63117 0.63117 -0.45083
+    outer loop
+      vertex 0.00000 1.00000 0.00000
+      vertex 1.00000 0.00000 0.00000
+      vertex 0.00000 0.00000 -1.40000
+    endloop
+  endfacet
+  facet normal -0.63117 0.63117 0.45083
+    outer loop
+      vertex 0.00000 1.00000 0.00000
+      vertex -1.00000 0.00000 0.00000
+      vertex 0.00000 0.00000 1.40000
+    endloop
+  endfacet
+  facet normal -0.63117 0.63117 -0.45083
+    outer loop
+      vertex -1.00000 0.00000 0.00000
+      vertex 0.00000 1.00000 0.00000
+      vertex 0.00000 0.00000 -1.40000
+    endloop
+  endfacet
+  facet normal -0.63117 -0.63117 0.45083
+    outer loop
+      vertex -1.00000 0.00000 0.00000
+      vertex 0.00000 -1.00000 0.00000
+      vertex 0.00000 0.00000 1.40000
+    endloop
+  endfacet
+  facet normal -0.63117 -0.63117 -0.45083
+    outer loop
+      vertex 0.00000 -1.00000 0.00000
+      vertex -1.00000 0.00000 0.00000
+      vertex 0.00000 0.00000 -1.40000
+    endloop
+  endfacet
+  facet normal 0.63117 -0.63117 0.45083
+    outer loop
+      vertex 0.00000 -1.00000 0.00000
+      vertex 1.00000 0.00000 0.00000
+      vertex 0.00000 0.00000 1.40000
+    endloop
+  endfacet
+  facet normal 0.63117 -0.63117 -0.45083
+    outer loop
+      vertex 1.00000 0.00000 0.00000
+      vertex 0.00000 -1.00000 0.00000
+      vertex 0.00000 0.00000 -1.40000
+    endloop
+  endfacet
+endsolid LiquidPrism

@@ -6,7 +6,28 @@ import { cn } from "cn"
 import { Maximize2Icon, Minimize2Icon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const DIALOG_MESSAGES: Record<
+  LiquidGlassLocale,
+  { close: string; maximize: string; restore: string }
+> = {
+  en: { close: "Close", maximize: "Maximize", restore: "Restore" },
+  "zh-CN": { close: "关闭", maximize: "最大化", restore: "还原" },
+  "zh-TW": { close: "關閉", maximize: "最大化", restore: "還原" },
+  ja: { close: "閉じる", maximize: "最大化", restore: "元に戻す" },
+  ko: { close: "닫기", maximize: "최대화", restore: "원래 크기로" },
+  es: { close: "Cerrar", maximize: "Maximizar", restore: "Restaurar" },
+  fr: { close: "Fermer", maximize: "Agrandir", restore: "Restaurer" },
+  de: { close: "Schließen", maximize: "Maximieren", restore: "Wiederherstellen" },
+  pt: { close: "Fechar", maximize: "Maximizar", restore: "Restaurar" },
+  ru: { close: "Закрыть", maximize: "Развернуть", restore: "Восстановить" },
+  it: { close: "Chiudi", maximize: "Ingrandisci", restore: "Ripristina" },
+  ar: { close: "إغلاق", maximize: "تكبير", restore: "استعادة" },
+}
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -128,10 +149,10 @@ function DialogContent({
   ...props
 }: DialogContentProps) {
   const glass = useInheritedGlass(glassProp)
-  const locales = useLiquidGlassLocales()
-  const closeLabel = locales?.dialog?.close ?? "Close"
-  const maximizeLabel = locales?.dialog?.maximize ?? "Maximize"
-  const restoreLabel = locales?.dialog?.restore ?? "Restore"
+  const t = useLiquidGlassTranslation(DIALOG_MESSAGES)
+  const closeLabel = t.close
+  const maximizeLabel = t.maximize
+  const restoreLabel = t.restore
 
   const isMaximizedControlled = controlledMaximized !== undefined
   const [uncontrolledMaximized, setUncontrolledMaximized] =
@@ -324,8 +345,8 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
 }) {
-  const locales = useLiquidGlassLocales()
-  const closeLabel = locales?.dialog?.close ?? "Close"
+  const t = useLiquidGlassTranslation(DIALOG_MESSAGES)
+  const closeLabel = t.close
 
   return (
     <div

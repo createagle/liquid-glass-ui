@@ -37,7 +37,7 @@ npx shadcn@latest add @apple-liquid/liquid-glass-provider
 npx shadcn@latest add https://your-domain.com/r/liquid-glass-provider.json
 ```
 
-> `<LiquidGlassProvider>` でラップしなくても、デフォルトの CSS トークン（`--liquid-glass-tint: 0.75`）によりすべてのコンポーネントが正常に描画されます。ラップすることでランタイム切り替え、`localStorage` 永続化、`locales` による多言語化が有効になります。
+> `<LiquidGlassProvider>` でラップしなくても、デフォルトの CSS トークン（`--liquid-glass-tint: 0.75`）によりすべてのコンポーネントが正常に描画されます。ラップすることでランタイム切り替え、`localStorage` 永続化、`locale` による組み込み多言語対応が有効になります。
 
 ## プロジェクトでの使い方
 
@@ -55,7 +55,7 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body>
-        <LiquidGlassProvider defaultTint="regular">
+        <LiquidGlassProvider defaultTint="regular" locale="ja">
           {children}
         </LiquidGlassProvider>
       </body>
@@ -110,7 +110,9 @@ export function AppearanceSettings() {
 | `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | 初期透過度（`0` クリア、`1` ティント） |
 | `tint` | `number` | — | 制御モードでの透過度値（`0`〜`1`） |
 | `onTintChange` | `(tint: number) => void` | — | 透過度変更時のコールバック |
-| `locales` | `LiquidGlassLocales` | `undefined` | 各コンポーネントへそのまま渡される多言語コピーオブジェクト。未指定のキーは各コンポーネントのデフォルト値を使用 |
+| `locale` | `LiquidGlassLocaleInput` | — | 制御モードの言語コードまたは BCP 47 タグ（`en`・`zh-CN`・`zh-TW`・`ja`・`ko`・`es`・`fr`・`de`・`pt`・`ru`・`it`・`ar` 内蔵）。各コンポーネントが内部で翻訳を自動解決 |
+| `defaultLocale` | `LiquidGlassLocaleInput` | `'en'` | 非制御モードでの初期言語 |
+| `onLocaleChange` | `(locale: LiquidGlassLocale) => void` | — | 言語変更時のコールバック |
 | `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 保存キー。`false` で永続化を無効化 |
 | `syncToRoot` | `boolean` | `true` | `true` で `:root` に反映し Portal オーバーレイと同期、`false` で現在のサブツリーのみに限定 |
 
@@ -123,7 +125,8 @@ export function AppearanceSettings() {
 | `preset` | `'clear' \| 'regular' \| 'tinted' \| 'custom'` | 現在一致しているプリセット名 |
 | `setPreset` | `(preset: LiquidGlassPreset) => void` | 指定プリセットへ即座に切り替え |
 | `resetTint` | `() => void` | `defaultTint` に戻す |
-| `locales` | `LiquidGlassLocales \| undefined` | Provider に渡された `locales`（`useLiquidGlassLocales()` でも取得可能） |
+| `locale` | `LiquidGlassLocale` | 現在の正規化済み言語（`useLiquidGlassLocale()` でも取得可能） |
+| `setLocale` | `(next: LiquidGlassLocaleInput) => void` | ランタイムで UI 言語を切り替え |
 
 ### `LiquidGlassTintSlider`
 

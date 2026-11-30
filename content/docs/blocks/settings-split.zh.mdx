@@ -71,7 +71,7 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | 拖动范围 |
 | `linkComponent` | `ElementType` | `'a'` | 渲染带 `href` 的项（如 Next.js `Link`） |
 | `glass` / `refract` | `boolean` | `true` | 玻璃导航与标签；`glass={false}` 为 100% 不透明 |
-| `messages` | `Partial<SettingsSplitMessages>` | 英文 | 拖动条文案；也可用 `<LiquidGlassProvider locales={{ settingsSplit }}>` |
+| `messages` | `Partial<SettingsSplitMessages>` | 跟随 `locale` | 拖动条文案覆盖；全局语言由 `<LiquidGlassProvider locale={lang}>` 自动内置解析 |
 
 ### `SettingsTabs`
 

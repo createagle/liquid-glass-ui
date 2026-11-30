@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net" version="24.7.0">
+  <diagram id="liquid-arch" name="Architecture">
+    <mxGraphModel dx="800" dy="460" grid="1" gridSize="10" page="1" pageWidth="820" pageHeight="420">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="FilePreview Block" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0088ff;strokeColor=#0066cc;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="160" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="Liquid Glass Toolbar" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f4ff;strokeColor=#0088ff;fontColor=#1d1d1f;" vertex="1" parent="1">
+          <mxGeometry x="280" y="50" width="180" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="Lazy Format Plugins" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f3e8ff;strokeColor=#6155f5;fontColor=#1d1d1f;" vertex="1" parent="1">
+          <mxGeometry x="280" y="143" width="180" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="Line Tabs Portal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e8f9ee;strokeColor=#34c759;fontColor=#1d1d1f;" vertex="1" parent="1">
+          <mxGeometry x="280" y="236" width="180" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="Browser Viewport" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff4e6;strokeColor=#ff8d28;fontColor=#1d1d1f;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="140" width="170" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;" edge="1" parent="1" source="2" target="3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;" edge="1" parent="1" source="2" target="4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;" edge="1" parent="1" source="2" target="5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;" edge="1" parent="1" source="3" target="6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;" edge="1" parent="1" source="4" target="6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;" edge="1" parent="1" source="5" target="6"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

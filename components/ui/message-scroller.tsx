@@ -10,8 +10,29 @@ import {
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
 import { ArrowDownIcon } from "lucide-react"
+
+const MESSAGE_SCROLLER_MESSAGES: Record<
+  LiquidGlassLocale,
+  { scrollToEnd: string; scrollToStart: string }
+> = {
+  en: { scrollToEnd: "Scroll to end", scrollToStart: "Scroll to start" },
+  "zh-CN": { scrollToEnd: "滚动到底部", scrollToStart: "滚动到顶部" },
+  "zh-TW": { scrollToEnd: "捲動到底部", scrollToStart: "捲動到頂部" },
+  ja: { scrollToEnd: "最下部へスクロール", scrollToStart: "最上部へスクロール" },
+  ko: { scrollToEnd: "맨 아래로 스크롤", scrollToStart: "맨 위로 스크롤" },
+  es: { scrollToEnd: "Ir al final", scrollToStart: "Ir al inicio" },
+  fr: { scrollToEnd: "Aller en bas", scrollToStart: "Aller en haut" },
+  de: { scrollToEnd: "Nach unten scrollen", scrollToStart: "Nach oben scrollen" },
+  pt: { scrollToEnd: "Rolar para o fim", scrollToStart: "Rolar para o início" },
+  ru: { scrollToEnd: "Прокрутить вниз", scrollToStart: "Прокрутить вверх" },
+  it: { scrollToEnd: "Scorri in fondo", scrollToStart: "Scorri in cima" },
+  ar: { scrollToEnd: "التمرير إلى الأسفل", scrollToStart: "التمرير إلى الأعلى" },
+}
 
 function MessageScrollerProvider(
   props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>
@@ -98,7 +119,7 @@ function MessageScrollerButton({
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size" | "glass">) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(MESSAGE_SCROLLER_MESSAGES)
   return (
     <MessageScrollerPrimitive.Button
       data-slot="message-scroller-button"
@@ -120,9 +141,7 @@ function MessageScrollerButton({
         <>
           <ArrowDownIcon />
           <span className="sr-only">
-            {direction === "end"
-              ? (locales?.messageScroller?.scrollToEnd ?? "Scroll to end")
-              : (locales?.messageScroller?.scrollToStart ?? "Scroll to start")}
+            {direction === "end" ? t.scrollToEnd : t.scrollToStart}
           </span>
         </>
       )}

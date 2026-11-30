@@ -90,4 +90,4 @@ export function OrdersFilters({
 | `alwaysVisible` | `number` | `0` | 收起时仍显示的行数 |
 | `defaultExpanded` | `boolean` | `false` | 初始展开 |
 | `glass` / `refract` | `boolean` | `true` | 玻璃面板 / 边缘 SDF 折射；`glass={false}` 为 100% 不透明 |
-| `messages` | `Partial<FilterPanelMessages>` | 英文 | 覆盖文案；也可通过 `<LiquidGlassProvider locales={{ filterPanel }}>` 提供 |
+| `messages` | `Partial<FilterPanelMessages>` | 跟随 `locale` | 单实例覆盖文案；全局语言由 `<LiquidGlassProvider locale={lang}>` 自动内置解析 |

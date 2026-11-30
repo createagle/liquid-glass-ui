@@ -7,7 +7,28 @@ import { HexColorPicker } from "react-colorful"
 
 import { Button } from "@/components/ui/button"
 import { Input, type InputProps } from "@/components/ui/input"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const COLOR_PICKER_MESSAGES: Record<
+  LiquidGlassLocale,
+  { trigger: string; title: string; placeholder: string; clear: string; presets: string }
+> = {
+  en: { trigger: "Choose color", title: "Color", placeholder: "e.g. #0088FF", clear: "Clear color", presets: "Preset colors" },
+  "zh-CN": { trigger: "选择颜色", title: "颜色", placeholder: "如 #0088FF", clear: "清除颜色", presets: "预设颜色" },
+  "zh-TW": { trigger: "選擇顏色", title: "顏色", placeholder: "如 #0088FF", clear: "清除顏色", presets: "預設顏色" },
+  ja: { trigger: "色を選択", title: "カラー", placeholder: "例: #0088FF", clear: "色をクリア", presets: "プリセットカラー" },
+  ko: { trigger: "색상 선택", title: "색상", placeholder: "예: #0088FF", clear: "색상 지우기", presets: "기본 색상" },
+  es: { trigger: "Elegir color", title: "Color", placeholder: "p. ej. #0088FF", clear: "Borrar color", presets: "Colores predefinidos" },
+  fr: { trigger: "Choisir une couleur", title: "Couleur", placeholder: "ex. #0088FF", clear: "Effacer la couleur", presets: "Couleurs prédéfinies" },
+  de: { trigger: "Farbe wählen", title: "Farbe", placeholder: "z. B. #0088FF", clear: "Farbe löschen", presets: "Voreingestellte Farben" },
+  pt: { trigger: "Escolher cor", title: "Cor", placeholder: "ex. #0088FF", clear: "Limpar cor", presets: "Cores predefinidas" },
+  ru: { trigger: "Выбрать цвет", title: "Цвет", placeholder: "напр. #0088FF", clear: "Очистить цвет", presets: "Готовые цвета" },
+  it: { trigger: "Scegli colore", title: "Colore", placeholder: "es. #0088FF", clear: "Cancella colore", presets: "Colori predefiniti" },
+  ar: { trigger: "اختر لونًا", title: "اللون", placeholder: "مثال #0088FF", clear: "مسح اللون", presets: "الألوان الجاهزة" },
+}
 import { useInheritedGlass } from "@/components/ui/liquid-surface"
 import {
   Popover,
@@ -88,7 +109,7 @@ function ColorPickerPanel({
   className,
   ...props
 }: ColorPickerPanelProps) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(COLOR_PICKER_MESSAGES)
   const [value, setValue] = useControllableColor(
     valueProp,
     defaultValue,
@@ -127,7 +148,7 @@ function ColorPickerPanel({
       {presets.length > 0 ? (
         <div
           role="group"
-          aria-label={locales?.colorPicker?.presets ?? "Preset colors"}
+          aria-label={t.presets}
           className="grid grid-cols-6 justify-items-center gap-x-2 gap-y-3 md:gap-y-2.5"
         >
           {presets.map((preset) => {
@@ -204,7 +225,7 @@ function ColorPicker({
   inputClassName,
   ...props
 }: ColorPickerProps) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(COLOR_PICKER_MESSAGES)
   const glass = useInheritedGlass(glassProp)
   const [value, setValue] = useControllableColor(
     valueProp,
@@ -233,7 +254,7 @@ function ColorPicker({
               size={size === "sm" ? "icon-sm" : "icon"}
               glass={glass}
               refract={refract}
-              aria-label={locales?.colorPicker?.trigger ?? "Choose color"}
+              aria-label={t.trigger}
               data-slot="color-picker-trigger"
               className={cn(
                 "shrink-0 rounded-full p-[5px]",
@@ -258,9 +279,7 @@ function ColorPicker({
         </PopoverTrigger>
         <PopoverContent align="start" className="w-72">
           <PopoverHeader>
-            <PopoverTitle>
-              {title ?? locales?.colorPicker?.title ?? "Color"}
-            </PopoverTitle>
+            <PopoverTitle>{title ?? t.title}</PopoverTitle>
           </PopoverHeader>
           <ColorPickerPanel
             value={value}
@@ -278,9 +297,7 @@ function ColorPicker({
         refract={refract}
         disabled={disabled}
         readOnly={readOnly}
-        placeholder={
-          placeholder ?? locales?.colorPicker?.placeholder ?? "e.g. #0088FF"
-        }
+        placeholder={placeholder ?? t.placeholder}
         maxLength={7}
         autoComplete="off"
         spellCheck={false}
@@ -301,7 +318,7 @@ function ColorPicker({
           size={size === "sm" ? "icon-xs" : "icon-sm"}
           glass={false}
           className="shrink-0 rounded-full text-muted-foreground"
-          aria-label={locales?.colorPicker?.clear ?? "Clear color"}
+          aria-label={t.clear}
           data-slot="color-picker-clear"
           onClick={() => setValue("")}
         >

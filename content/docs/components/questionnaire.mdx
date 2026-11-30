@@ -68,7 +68,7 @@ export function Example() {
 }
 ```
 
-`QuestionnaireProgress` displays `"Question 1 of 3"` by default and can be customized via `<LiquidGlassProvider locales={...}>` or its `render` prop, e.g. `render={(props, state) => <div {...props}>Step {state.current} / {state.total}</div>}`.
+`QuestionnaireProgress` displays `"Question 1 of 3"` by default and can be customized via its `render` prop, e.g. `render={(props, state) => <div {...props}>Step {state.current} / {state.total}</div>}`. Navigation buttons follow `<LiquidGlassProvider locale={lang}>`.
 
 ## Props API
 

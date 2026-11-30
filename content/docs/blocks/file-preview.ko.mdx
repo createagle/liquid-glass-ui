@@ -22,6 +22,12 @@ keywords:
 
 <ComponentPreview name="file-preview-demo" />
 
+## 지원 파일 형식
+
+`@open-file-viewer/core` 기반으로 6개 카테고리, 110개 이상의 확장자를 지원하며 모든 형식 파서는 필요할 때만 동적으로 불러옵니다.
+
+<FilePreviewFormatMatrix locale="ko" />
+
 ## 설치 (Shadcn Registry)
 
 ```bash
@@ -108,7 +114,7 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `viewerLocale` | `'zh-CN' \| 'en-US'` | `<html lang>` 기준 | 뷰어 내장 패널의 언어 |
 | `bare` | `boolean` | `false` | 테두리 없이 부모를 가득 채움(`PreviewDialog` 안에서 사용) |
 | `glass` / `refract` | `boolean` | `true` | Liquid Glass 표면(`Card`와 같은 `medium`)과 도구 막대. `glass={false}`면 100% 불투명. 문서 페이지는 흰색 유지 |
-| `messages` | `Partial<FilePreviewMessages>` | 영어 | 문구. `<LiquidGlassProvider locales={{ filePreview }}>`로도 지정 가능 |
+| `messages` | `Partial<FilePreviewMessages>` | `locale` 따름 | 문구 재정의. 언어는 `<LiquidGlassProvider locale={lang}>`에서 자동 해결 |
 
 ### `PreviewDialog`
 

@@ -12,7 +12,7 @@ shadcn/ui 標準 JSX API（`Pagination` / `PaginationContent` / `PaginationItem`
 
 - **ページカプセル**：現在ページは `default`（テーマアクセント塗り＋白太字）、他ページは `ghost` ボタンになります。
 - **タッチ領域**：`Button` の `icon` サイズを継承し、モバイル 44px ↔ デスクトップ 32px です。
-- **ローカライズ対応**：`text` プロパティまたは `<LiquidGlassProvider locales={...}>` で「前へ / 次へ」ラベルをカスタマイズできます。
+- **組み込み多言語対応**：`<LiquidGlassProvider locale={lang}>` に応じて「前へ / 次へ」ラベルを自動解決し、`text` プロパティでも個別に上書きできます。
 
 <ComponentPreview name="pagination-demo" />
 

@@ -14,7 +14,25 @@ import { motion, useReducedMotion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const SELECT_MESSAGES: Record<LiquidGlassLocale, { title: string }> = {
+  en: { title: "Select" },
+  "zh-CN": { title: "请选择" },
+  "zh-TW": { title: "請選擇" },
+  ja: { title: "選択してください" },
+  ko: { title: "선택하세요" },
+  es: { title: "Seleccionar" },
+  fr: { title: "Sélectionner" },
+  de: { title: "Auswählen" },
+  pt: { title: "Selecionar" },
+  ru: { title: "Выбрать" },
+  it: { title: "Seleziona" },
+  ar: { title: "اختر" },
+}
 import {
   LiquidMaterial,
   LiquidOpaqueSurface,
@@ -545,7 +563,7 @@ function SelectContent({
 }: SelectContentProps) {
   const glass = useInheritedGlass(glassProp)
   const { isMobile } = useSelectContext()
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(SELECT_MESSAGES)
 
   if (isMobile) {
     return (
@@ -566,7 +584,7 @@ function SelectContent({
       >
         <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">
           <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
-            {title ?? locales?.select?.title ?? "Select"}
+            {title ?? t.title}
           </DrawerTitle>
         </DrawerHeader>
 

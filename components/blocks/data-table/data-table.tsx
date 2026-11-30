@@ -27,7 +27,7 @@ import {
   LiquidMaterial,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import { useLiquidGlassTranslation } from "@/components/ui/liquid-glass-provider"
 import { Spinner } from "@/components/ui/spinner"
 import {
   Table,
@@ -49,6 +49,7 @@ import {
   type DataTableQuery,
 } from "./features"
 import {
+  DATA_TABLE_MESSAGES,
   DataTableMessagesProvider,
   type DataTableMessagesInput,
 } from "./messages"
@@ -142,7 +143,7 @@ export function DataTable<TData extends RowData>({
 }: DataTableProps<TData>) {
   "use no memo"
   const glass = useInheritedGlass(glassProp)
-  const providerLocales = useLiquidGlassLocales()?.dataTable
+  const providerLocales = useLiquidGlassTranslation(DATA_TABLE_MESSAGES)
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>({})
   const [expanded, setExpanded] = React.useState<ExpandedState>(true)

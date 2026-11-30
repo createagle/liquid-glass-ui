@@ -3,6 +3,7 @@
 import "@open-file-viewer/core/style.css"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import {
   createViewer,
   type PreviewCommand,
@@ -32,6 +33,8 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group"
+import { useLiquidGlassLocale } from "@/components/ui/liquid-glass-provider"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 import {
   isSafePreviewSource,
@@ -429,6 +432,28 @@ const VIEWER_THEME_CSS = `
   mask: var(--fp-icon) center / contain no-repeat;
 }
 ${ARCHIVE_ICON_CSS}
+/* Native sheet / XMind tablists are bridged to our Tabs component via portals. */
+[data-slot="file-preview"] :is(.ofv-tabs, .ofv-xmind-tabs)[data-fp-tabs-replaced] {
+  display: none !important;
+}
+[data-slot="file-preview"] .ofv-tabs[data-fp-tabs-replaced] + .ofv-sheet > h3:first-child {
+  display: none;
+}
+[data-slot="file-preview"] [data-slot="file-preview-tabs-host"][data-kind="sheet"] {
+  min-width: 0;
+  margin-bottom: 12px;
+}
+[data-slot="file-preview"] [data-slot="file-preview-tabs-host"][data-kind="xmind"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+[data-slot="file-preview"] .ofv-root.ofv-theme-dark .ofv-sheet .ofv-table-scroll {
+  --ofv-border: rgba(255, 255, 255, 0.12);
+  --ofv-text-muted: #98989d;
+  background: transparent;
+  color: var(--ofv-text);
+  color-scheme: dark;
+}
 [data-slot="file-preview"] .ofv-pdf-viewer,
 [data-slot="file-preview"] .ofv-pdf { background: var(--ofv-bg); }
 `
@@ -453,15 +478,62 @@ function useDocumentTheme(): "light" | "dark" {
 }
 
 function useViewerLocale(locale?: "zh-CN" | "en-US") {
+  const providerLocale = useLiquidGlassLocale()
   return React.useMemo(() => {
     if (locale) return locale
-    const lang =
-      typeof document !== "undefined" ? document.documentElement.lang : ""
-    return lang.toLowerCase().startsWith("zh") ? "zh-CN" : "en-US"
-  }, [locale])
+    if (providerLocale === "zh-CN" || providerLocale === "zh-TW") return "zh-CN"
+    return "en-US"
+  }, [locale, providerLocale])
 }
 
 const PREVIEW_TIMEOUT_MS = 120_000
+
+interface ViewerTabItem {
+  value: string
+  label: string
+  title: string
+  disabled: boolean
+  button: HTMLButtonElement
+}
+
+interface ViewerTabGroup {
+  id: string
+  kind: "sheet" | "xmind"
+  container: HTMLDivElement
+  items: ViewerTabItem[]
+  activeValue: string
+}
+
+function areTabGroupsEqual(a: ViewerTabGroup[], b: ViewerTabGroup[]) {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    const ga = a[i]
+    const gb = b[i]
+    if (
+      ga.id !== gb.id ||
+      ga.kind !== gb.kind ||
+      ga.container !== gb.container ||
+      ga.activeValue !== gb.activeValue ||
+      ga.items.length !== gb.items.length
+    ) {
+      return false
+    }
+    for (let j = 0; j < ga.items.length; j++) {
+      const ia = ga.items[j]
+      const ib = gb.items[j]
+      if (
+        ia.value !== ib.value ||
+        ia.label !== ib.label ||
+        ia.title !== ib.title ||
+        ia.disabled !== ib.disabled ||
+        ia.button !== ib.button
+      ) {
+        return false
+      }
+    }
+  }
+  return true
+}
 
 export default function Viewer({
   source,
@@ -474,6 +546,7 @@ export default function Viewer({
   viewerLocale,
   messages,
   glass,
+  refract,
 }: FilePreviewProps) {
   const text = useFilePreviewMessages(messages)
   // The viewer's own texts (code view), from the same locale source as ours.
@@ -492,6 +565,7 @@ export default function Viewer({
   const locale = useViewerLocale(viewerLocale)
   const hostRef = React.useRef<HTMLDivElement>(null)
   const [ctx, setCtx] = React.useState<PreviewToolbarRenderContext | null>(null)
+  const [tabGroups, setTabGroups] = React.useState<ViewerTabGroup[]>([])
   const [failure, setFailure] = React.useState<string | null>(null)
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
@@ -587,9 +661,99 @@ export default function Viewer({
       }
     }
     host.addEventListener("scroll", onScroll, { capture: true, passive: true })
+
+    // Bridge native sheet / XMind tablists (`.ofv-tabs`, `.ofv-xmind-tabs`) to
+    // our React `<Tabs>` via sibling portal hosts, keeping the native buttons
+    // intact (hidden) so clicking them drives open-file-viewer's own handlers.
+    const trackedTablists = new Map<
+      HTMLElement,
+      { id: string; container: HTMLDivElement; kind: "sheet" | "xmind" }
+    >()
+    let nextTabGroupId = 0
+
+    const syncTabGroups = () => {
+      if (disposed) return
+      const found = new Set(
+        host.querySelectorAll<HTMLElement>(".ofv-tabs, .ofv-xmind-tabs")
+      )
+
+      for (const [tablist, entry] of trackedTablists) {
+        if (!found.has(tablist) || !tablist.isConnected) {
+          entry.container.remove()
+          trackedTablists.delete(tablist)
+        }
+      }
+
+      const nextGroups: ViewerTabGroup[] = []
+      for (const tablist of found) {
+        const buttons = Array.from(
+          tablist.querySelectorAll<HTMLButtonElement>('button[role="tab"]')
+        )
+        if (buttons.length === 0) {
+          const stale = trackedTablists.get(tablist)
+          if (stale) {
+            stale.container.remove()
+            delete tablist.dataset.fpTabsReplaced
+            tablist.removeAttribute("aria-hidden")
+            trackedTablists.delete(tablist)
+          }
+          continue
+        }
+
+        let entry = trackedTablists.get(tablist)
+        if (!entry) {
+          const kind = tablist.classList.contains("ofv-xmind-tabs")
+            ? "xmind"
+            : "sheet"
+          const container = document.createElement("div")
+          container.dataset.slot = "file-preview-tabs-host"
+          container.dataset.kind = kind
+          tablist.before(container)
+          tablist.dataset.fpTabsReplaced = "true"
+          tablist.setAttribute("aria-hidden", "true")
+          entry = { id: `fp-tabs-${++nextTabGroupId}`, container, kind }
+          trackedTablists.set(tablist, entry)
+        } else if (entry.container.parentElement !== tablist.parentElement) {
+          tablist.before(entry.container)
+        }
+
+        const items: ViewerTabItem[] = buttons.map((button, index) => ({
+          value: String(index),
+          label: button.textContent?.trim() || String(index + 1),
+          title: button.title || button.textContent?.trim() || "",
+          disabled: button.disabled,
+          button,
+        }))
+        const activeIndex = buttons.findIndex(
+          (button) =>
+            button.getAttribute("aria-selected") === "true" ||
+            button.classList.contains("is-active")
+        )
+        nextGroups.push({
+          id: entry.id,
+          kind: entry.kind,
+          container: entry.container,
+          items,
+          activeValue: String(activeIndex >= 0 ? activeIndex : 0),
+        })
+      }
+
+      setTabGroups((prev) =>
+        areTabGroupsEqual(prev, nextGroups) ? prev : nextGroups
+      )
+    }
+
     // Decorate what the library draws: the code view's buttons show icons only,
-    // so give them their label as a tooltip; tag archive icons with a file kind.
-    const titles = new MutationObserver(() => {
+    // so give them their label as a tooltip; tag archive icons with a file kind;
+    // bridge native tablists to our Tabs component.
+    const observer = new MutationObserver((records) => {
+      const relevant = records.some((record) => {
+        const node = record.target
+        const el = node instanceof HTMLElement ? node : node.parentElement
+        return !el?.closest('[data-slot="file-preview-tabs-host"]')
+      })
+      if (!relevant) return
+
       host
         .querySelectorAll<HTMLButtonElement>(".ofv-code-action:not([title])")
         .forEach((button) => {
@@ -606,12 +770,27 @@ export default function Viewer({
             name.endsWith("/") || icon.textContent === "\u{1F4C1}"
           icon.dataset.kind = fileKind(name, isFolder)
         })
+      syncTabGroups()
     })
-    titles.observe(host, { childList: true, subtree: true })
+    observer.observe(host, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["aria-selected", "class"],
+    })
+    syncTabGroups()
+
     return () => {
       disposed = true
       host.removeEventListener("scroll", onScroll, { capture: true })
-      titles.disconnect()
+      observer.disconnect()
+      for (const [tablist, entry] of trackedTablists) {
+        entry.container.remove()
+        delete tablist.dataset.fpTabsReplaced
+        tablist.removeAttribute("aria-hidden")
+      }
+      trackedTablists.clear()
+      setTabGroups([])
       clearTimeout(timerRef.current)
       viewer.destroy()
       setCtx(null)
@@ -645,6 +824,57 @@ export default function Viewer({
       </style>
       <FilePreviewToolbar ctx={ctx} text={text} glass={glass} />
       <div ref={hostRef} className="min-h-0 flex-1" />
+      {tabGroups.map((group) =>
+        group.container.isConnected
+          ? createPortal(
+              <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <Tabs
+                  value={group.activeValue}
+                  onValueChange={(value) => {
+                    if (value === null || value === undefined) return
+                    const nextValue = String(value)
+                    const item = group.items.find(
+                      (entry) => entry.value === nextValue
+                    )
+                    if (!item || group.activeValue === nextValue) return
+                    setTabGroups((prev) =>
+                      prev.map((entry) =>
+                        entry.id === group.id
+                          ? { ...entry, activeValue: nextValue }
+                          : entry
+                      )
+                    )
+                    item.button.click()
+                  }}
+                >
+                  <TabsList
+                    glass={glass}
+                    refract={refract}
+                    variant="line"
+                    className={cn(
+                      "min-w-full justify-start",
+                      group.kind === "xmind" && "border-b-0"
+                    )}
+                  >
+                    {group.items.map((item) => (
+                      <TabsTrigger
+                        key={item.value}
+                        value={item.value}
+                        title={item.title}
+                        disabled={item.disabled}
+                        className="flex-none"
+                      >
+                        {item.label}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </Tabs>
+              </div>,
+              group.container,
+              group.id
+            )
+          : null
+      )}
     </>
   )
 }

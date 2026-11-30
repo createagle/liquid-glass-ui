@@ -13,7 +13,28 @@ import type {
 } from "shiki"
 
 import { Button } from "@/components/ui/button"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const CODE_BLOCK_MESSAGES: Record<
+  LiquidGlassLocale,
+  { copy: string; copied: string; enableWrap: string; disableWrap: string }
+> = {
+  en: { copy: "Copy", copied: "Copied", enableWrap: "Enable word wrap", disableWrap: "Disable word wrap" },
+  "zh-CN": { copy: "复制代码", copied: "已复制", enableWrap: "自动换行", disableWrap: "关闭自动换行" },
+  "zh-TW": { copy: "複製程式碼", copied: "已複製", enableWrap: "自動換行", disableWrap: "關閉自動換行" },
+  ja: { copy: "コードをコピー", copied: "コピーしました", enableWrap: "折り返しを有効化", disableWrap: "折り返しを無効化" },
+  ko: { copy: "코드 복사", copied: "복사됨", enableWrap: "자동 줄 바꿈 켜기", disableWrap: "자동 줄 바꿈 끄기" },
+  es: { copy: "Copiar", copied: "Copiado", enableWrap: "Activar ajuste de línea", disableWrap: "Desactivar ajuste de línea" },
+  fr: { copy: "Copier", copied: "Copié", enableWrap: "Activer le retour à la ligne", disableWrap: "Désactiver le retour à la ligne" },
+  de: { copy: "Kopieren", copied: "Kopiert", enableWrap: "Zeilenumbruch aktivieren", disableWrap: "Zeilenumbruch deaktivieren" },
+  pt: { copy: "Copiar", copied: "Copiado", enableWrap: "Ativar quebra de linha", disableWrap: "Desativar quebra de linha" },
+  ru: { copy: "Копировать", copied: "Скопировано", enableWrap: "Включить перенос строк", disableWrap: "Выключить перенос строк" },
+  it: { copy: "Copia", copied: "Copiato", enableWrap: "Attiva a capo automatico", disableWrap: "Disattiva a capo automatico" },
+  ar: { copy: "نسخ", copied: "تم النسخ", enableWrap: "تفعيل التفاف النص", disableWrap: "تعطيل التفاف النص" },
+}
 import {
   liquidPanelGlassClassName,
   LiquidSurfaceBackdrop,
@@ -440,11 +461,9 @@ function CodeBlockWrapButton({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { wrap, toggleWrap } = React.useContext(CodeBlockContext)
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(CODE_BLOCK_MESSAGES)
   const wrapped = Boolean(wrap)
-  const wrapLabel = wrapped
-    ? (locales?.codeBlock?.disableWrap ?? "Disable word wrap")
-    : (locales?.codeBlock?.enableWrap ?? "Enable word wrap")
+  const wrapLabel = wrapped ? t.disableWrap : t.enableWrap
 
   return (
     <Button
@@ -480,7 +499,7 @@ function CodeBlockCopyButton({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button> & { value: string }) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(CODE_BLOCK_MESSAGES)
   const [copied, setCopied] = React.useState(false)
 
   React.useEffect(() => {
@@ -492,10 +511,8 @@ function CodeBlockCopyButton({
     return () => clearTimeout(timeout)
   }, [copied])
 
-  const copiedText = locales?.codeBlock?.copied ?? "Copied"
-  const copyLabel = copied
-    ? copiedText
-    : (locales?.codeBlock?.copy ?? "Copy")
+  const copiedText = t.copied
+  const copyLabel = copied ? copiedText : t.copy
 
   return (
     <>

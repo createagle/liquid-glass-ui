@@ -10,7 +10,8 @@ keywords:
   - Tinted
   - Liquid Glass
   - Provider
-  - locales
+  - locale
+  - i18n
 ---
 
 Modeled after **Appearance → Liquid Glass** in Apple iOS / macOS System Settings, we provide a standalone **`LiquidGlassProvider`**, the `useLiquidGlass()` hook, and a ready-to-use **`LiquidGlassTintSlider`** control installable via the shadcn Registry.
@@ -36,7 +37,7 @@ npx shadcn@latest add @apple-liquid/liquid-glass-provider
 npx shadcn@latest add https://your-domain.com/r/liquid-glass-provider.json
 ```
 
-> All components render normally even **without** wrapping `<LiquidGlassProvider>` via the default CSS token (`--liquid-glass-tint: 0.75`). Wrapping with the provider unlocks runtime global switching, `localStorage` persistence, and custom `locales`.
+> All components render normally even **without** wrapping `<LiquidGlassProvider>` via the default CSS token (`--liquid-glass-tint: 0.75`). Wrapping with the provider unlocks runtime global switching, `localStorage` persistence, and built-in multi-language localization via `locale`.
 
 ## Usage in Your Project
 
@@ -54,7 +55,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <LiquidGlassProvider defaultTint="regular">
+        <LiquidGlassProvider defaultTint="regular" locale="en">
           {children}
         </LiquidGlassProvider>
       </body>
@@ -111,7 +112,9 @@ To set a local opacity on a specific card or panel without affecting the rest of
 | `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | Initial opacity (`0` Clear, `1` Tinted) |
 | `tint` | `number` | — | Controlled opacity value (`0`–`1`) |
 | `onTintChange` | `(tint: number) => void` | — | Callback fired when opacity changes |
-| `locales` | `LiquidGlassLocales` | `undefined` | Optional localized UI copy passed through to components; missing keys fall back to each component's English default |
+| `locale` | `LiquidGlassLocaleInput` | — | Controlled UI language or BCP 47 tag (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`, `it`, `ar`); each component resolves its own built-in translations |
+| `defaultLocale` | `LiquidGlassLocaleInput` | `'en'` | Initial UI language when uncontrolled |
+| `onLocaleChange` | `(locale: LiquidGlassLocale) => void` | — | Callback fired when the locale changes |
 | `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` persistence key; pass `false` to disable |
 | `syncToRoot` | `boolean` | `true` | Writes to `:root` so portaled overlays stay in sync; set `false` to scope to the local subtree |
 
@@ -124,7 +127,8 @@ To set a local opacity on a specific card or panel without affecting the rest of
 | `preset` | `'clear' \| 'regular' \| 'tinted' \| 'custom'` | Active preset name |
 | `setPreset` | `(preset: LiquidGlassPreset) => void` | Jump directly to a named preset |
 | `resetTint` | `() => void` | Reset back to `defaultTint` |
-| `locales` | `LiquidGlassLocales \| undefined` | Optional `locales` passed to the provider (also readable via `useLiquidGlassLocales()`) |
+| `locale` | `LiquidGlassLocale` | Active normalized locale (also readable via `useLiquidGlassLocale()`) |
+| `setLocale` | `(next: LiquidGlassLocaleInput) => void` | Switch UI language at runtime |
 
 ### `LiquidGlassTintSlider`
 

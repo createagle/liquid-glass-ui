@@ -135,7 +135,7 @@ export function Orders({ data, total, loading, query, onQueryChange }: {
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 树形表的子行 |
 | `showPageOptions` | `boolean` | `true` | 是否显示每页条数与翻页控件 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 「每页条数」选项 |
-| `messages` | `Partial<DataTableMessages>` | 继承 `LiquidGlassProvider`（默认中文） | 单表覆盖界面文案；全局多语言可直接通过 `<LiquidGlassProvider locales={...}>` 统一配置 |
+| `messages` | `Partial<DataTableMessages>` | 跟随 `LiquidGlassProvider` 的 `locale` | 单表覆盖界面文案；全局多语言通过 `<LiquidGlassProvider locale={lang}>` 自动内置切换 |
 | `glass` | `boolean` | `true` | 表格面板与工具栏的液态玻璃材质；`false` 为 100% 不透明，未传时继承所在表面 |
 | `refract` | `boolean` | `true` | 表格面板的 SDF 边缘折射 |
 | `className` | `string` | — | 根容器类名 |

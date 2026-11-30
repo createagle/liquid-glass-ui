@@ -23,6 +23,12 @@ keywords:
 
 <ComponentPreview name="file-preview-demo" />
 
+## 支持的文件格式
+
+基于 `@open-file-viewer/core` 覆盖 6 大类别、110+ 种常见与专业附件扩展名，每种格式解析器均按需懒加载：
+
+<FilePreviewFormatMatrix locale="zh" />
+
 ## 安装（Shadcn Registry）
 
 ```bash
@@ -109,7 +115,7 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `viewerLocale` | `'zh-CN' \| 'en-US'` | 取自 `<html lang>` | 预览器内置面板的语言 |
 | `bare` | `boolean` | `false` | 无边框并填满父元素（用于 `PreviewDialog` 内） |
 | `glass` / `refract` | `boolean` | `true` | 液态玻璃表面（与 `Card` 同为 `medium` 档）与工具栏；`glass={false}` 为 100% 不透明，文档页面本身保持白色 |
-| `messages` | `Partial<FilePreviewMessages>` | 英文 | 文案；也可用 `<LiquidGlassProvider locales={{ filePreview }}>` |
+| `messages` | `Partial<FilePreviewMessages>` | 跟随 `locale` | 单实例覆盖文案；全局语言由 `<LiquidGlassProvider locale={lang}>` 自动内置解析 |
 
 ### `PreviewDialog`
 

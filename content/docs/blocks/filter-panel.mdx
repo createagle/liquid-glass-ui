@@ -87,4 +87,4 @@ Pairs naturally with the [Data Table](/docs/blocks/data-table) block: both keep 
 | `alwaysVisible` | `number` | `0` | Rows that stay visible while collapsed |
 | `defaultExpanded` | `boolean` | `false` | Start expanded |
 | `glass` / `refract` | `boolean` | `true` | Glass panel / SDF edge refraction; `glass={false}` is 100% opaque |
-| `messages` | `Partial<FilterPanelMessages>` | English | Overrides the copy; `<LiquidGlassProvider locales={{ filterPanel }}>` works too |
+| `messages` | `Partial<FilterPanelMessages>` | Follows `locale` | Per-instance copy overrides; language resolves automatically from `<LiquidGlassProvider locale={lang}>` |

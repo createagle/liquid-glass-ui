@@ -7,8 +7,29 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 
 import { Button } from "@/components/ui/button"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+
+const CAROUSEL_MESSAGES: Record<
+  LiquidGlassLocale,
+  { previous: string; next: string }
+> = {
+  en: { previous: "Previous slide", next: "Next slide" },
+  "zh-CN": { previous: "上一张", next: "下一张" },
+  "zh-TW": { previous: "上一張", next: "下一張" },
+  ja: { previous: "前のスライド", next: "次のスライド" },
+  ko: { previous: "이전 슬라이드", next: "다음 슬라이드" },
+  es: { previous: "Diapositiva anterior", next: "Siguiente diapositiva" },
+  fr: { previous: "Diapositive précédente", next: "Diapositive suivante" },
+  de: { previous: "Vorherige Folie", next: "Nächste Folie" },
+  pt: { previous: "Slide anterior", next: "Próximo slide" },
+  ru: { previous: "Предыдущий слайд", next: "Следующий слайд" },
+  it: { previous: "Diapositiva precedente", next: "Diapositiva successiva" },
+  ar: { previous: "الشريحة السابقة", next: "الشريحة التالية" },
+}
 
 type CarouselApi = UseEmblaCarouselType[1]
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>
@@ -180,7 +201,7 @@ function CarouselPrevious({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(CAROUSEL_MESSAGES)
 
   return (
     <Button
@@ -200,7 +221,7 @@ function CarouselPrevious({
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="sr-only">{locales?.carousel?.previous ?? "Previous slide"}</span>
+      <span className="sr-only">{t.previous}</span>
     </Button>
   )
 }
@@ -213,7 +234,7 @@ function CarouselNext({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(CAROUSEL_MESSAGES)
 
   return (
     <Button
@@ -233,7 +254,7 @@ function CarouselNext({
       {...props}
     >
       <ChevronRightIcon />
-      <span className="sr-only">{locales?.carousel?.next ?? "Next slide"}</span>
+      <span className="sr-only">{t.next}</span>
     </Button>
   )
 }

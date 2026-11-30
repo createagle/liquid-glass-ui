@@ -13,7 +13,10 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
@@ -38,7 +41,7 @@ export interface FilterPanelRow {
 /** Strings for single choice and search, arrays for multiple choice; empty means "no filter". */
 export type FilterPanelValues = Record<string, string | string[] | undefined>
 
-/** All user-facing text. Override via `<LiquidGlassProvider locales={{ filterPanel }}>` or the `messages` prop. */
+/** All user-facing text. Resolves automatically from `<LiquidGlassProvider locale={...}>`; override via `messages`. */
 export interface FilterPanelMessages {
   search: string
   clearSearch: string
@@ -50,16 +53,26 @@ export interface FilterPanelMessages {
   active: (count: number) => string
 }
 
-export const FILTER_PANEL_MESSAGES_EN: FilterPanelMessages = {
-  search: "Search",
-  clearSearch: "Clear search",
-  expand: "More filters",
-  collapse: "Fewer filters",
-  reset: "Reset",
-  resetCount: (count) => `Reset (${count})`,
-  apply: "Search",
-  active: (count) => `${count} filters on`,
+export const FILTER_PANEL_MESSAGES: Record<
+  LiquidGlassLocale,
+  FilterPanelMessages
+> = {
+  en: { search: "Search", clearSearch: "Clear search", expand: "More filters", collapse: "Fewer filters", reset: "Reset", resetCount: (count) => `Reset (${count})`, apply: "Search", active: (count) => `${count} filters on` },
+  "zh-CN": { search: "搜索", clearSearch: "清空搜索", expand: "更多筛选", collapse: "收起筛选", reset: "重置", resetCount: (count) => `重置（${count}）`, apply: "查询", active: (count) => `已选 ${count} 项` },
+  "zh-TW": { search: "搜尋", clearSearch: "清除搜尋", expand: "更多篩選", collapse: "收合篩選", reset: "重設", resetCount: (count) => `重設（${count}）`, apply: "查詢", active: (count) => `已選 ${count} 項` },
+  ja: { search: "検索", clearSearch: "検索をクリア", expand: "その他のフィルタ", collapse: "フィルタを閉じる", reset: "リセット", resetCount: (count) => `リセット（${count}）`, apply: "検索", active: (count) => `${count} 件のフィルタ` },
+  ko: { search: "검색", clearSearch: "검색 지우기", expand: "필터 더 보기", collapse: "필터 접기", reset: "초기화", resetCount: (count) => `초기화(${count})`, apply: "검색", active: (count) => `필터 ${count}개 적용됨` },
+  es: { search: "Buscar", clearSearch: "Borrar búsqueda", expand: "Más filtros", collapse: "Menos filtros", reset: "Restablecer", resetCount: (count) => `Restablecer (${count})`, apply: "Buscar", active: (count) => `${count} filtros activos` },
+  fr: { search: "Rechercher", clearSearch: "Effacer la recherche", expand: "Plus de filtres", collapse: "Moins de filtres", reset: "Réinitialiser", resetCount: (count) => `Réinitialiser (${count})`, apply: "Rechercher", active: (count) => `${count} filtres actifs` },
+  de: { search: "Suchen", clearSearch: "Suche löschen", expand: "Mehr Filter", collapse: "Weniger Filter", reset: "Zurücksetzen", resetCount: (count) => `Zurücksetzen (${count})`, apply: "Suchen", active: (count) => `${count} Filter aktiv` },
+  pt: { search: "Pesquisar", clearSearch: "Limpar pesquisa", expand: "Mais filtros", collapse: "Menos filtros", reset: "Redefinir", resetCount: (count) => `Redefinir (${count})`, apply: "Pesquisar", active: (count) => `${count} filtros ativos` },
+  ru: { search: "Поиск", clearSearch: "Очистить поиск", expand: "Ещё фильтры", collapse: "Скрыть фильтры", reset: "Сбросить", resetCount: (count) => `Сбросить (${count})`, apply: "Найти", active: (count) => `Фильтров: ${count}` },
+  it: { search: "Cerca", clearSearch: "Cancella ricerca", expand: "Più filtri", collapse: "Meno filtri", reset: "Ripristina", resetCount: (count) => `Ripristina (${count})`, apply: "Cerca", active: (count) => `${count} filtri attivi` },
+  ar: { search: "بحث", clearSearch: "مسح البحث", expand: "المزيد من الفلاتر", collapse: "إخفاء الفلاتر", reset: "إعادة ضبط", resetCount: (count) => `إعادة ضبط (${count})`, apply: "بحث", active: (count) => `${count} فلاتر نشطة` },
 }
+
+export const FILTER_PANEL_MESSAGES_EN: FilterPanelMessages =
+  FILTER_PANEL_MESSAGES.en
 
 export interface FilterPanelProps {
   /** The applied filters, usually parsed from the URL; the draft resets whenever they change. */
@@ -130,9 +143,8 @@ export function FilterPanel({
   messages: messagesProp,
   className,
 }: FilterPanelProps) {
-  const providerMessages = useLiquidGlassLocales()?.filterPanel
+  const providerMessages = useLiquidGlassTranslation(FILTER_PANEL_MESSAGES)
   const text: FilterPanelMessages = {
-    ...FILTER_PANEL_MESSAGES_EN,
     ...providerMessages,
     ...messagesProp,
   }

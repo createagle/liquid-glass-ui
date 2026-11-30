@@ -23,7 +23,33 @@ import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+interface TreeMessages {
+  title: string
+  empty: string
+  clear: string
+  back: string
+  done: string
+}
+
+const TREE_MESSAGES: Record<LiquidGlassLocale, TreeMessages> = {
+  en: { title: "Select", empty: "No options", clear: "Clear", back: "Back", done: "Done" },
+  "zh-CN": { title: "请选择", empty: "暂无选项", clear: "清除", back: "返回", done: "完成" },
+  "zh-TW": { title: "請選擇", empty: "暫無選項", clear: "清除", back: "返回", done: "完成" },
+  ja: { title: "選択してください", empty: "項目がありません", clear: "クリア", back: "戻る", done: "完了" },
+  ko: { title: "선택하세요", empty: "항목이 없습니다", clear: "지우기", back: "뒤로", done: "완료" },
+  es: { title: "Seleccionar", empty: "Sin opciones", clear: "Borrar", back: "Atrás", done: "Listo" },
+  fr: { title: "Sélectionner", empty: "Aucune option", clear: "Effacer", back: "Retour", done: "Terminé" },
+  de: { title: "Auswählen", empty: "Keine Optionen", clear: "Löschen", back: "Zurück", done: "Fertig" },
+  pt: { title: "Selecionar", empty: "Sem opções", clear: "Limpar", back: "Voltar", done: "Concluir" },
+  ru: { title: "Выбрать", empty: "Нет вариантов", clear: "Очистить", back: "Назад", done: "Готово" },
+  it: { title: "Seleziona", empty: "Nessuna opzione", clear: "Cancella", back: "Indietro", done: "Fine" },
+  ar: { title: "اختر", empty: "لا توجد خيارات", clear: "مسح", back: "رجوع", done: "تم" },
+}
 import {
   LiquidMaterial,
   LiquidOpaqueSurface,
@@ -271,7 +297,7 @@ function Tree<T>({
   const prefersReducedMotion = useReducedMotion()
   const animate = !disableMotion && !prefersReducedMotion
   const isMobile = useIsMobile()
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(TREE_MESSAGES)
   const rootRef = React.useRef<HTMLElement>(null)
 
   // Flatten into id → meta: cascading checks, indeterminate and expansion all look nodes up.
@@ -826,7 +852,7 @@ function Tree<T>({
                   className="absolute top-1/2 left-0 inline-flex h-8 -translate-y-1/2 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 active:opacity-60"
                 >
                   <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25]" />
-                  <span>{locales?.tree?.back ?? "Back"}</span>
+                  <span>{t.back}</span>
                 </button>
                 <span className="truncate text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground">
                   {renderLabel(levelParent.node)}
@@ -1091,7 +1117,7 @@ function TreeSelect<T>({
   ...ariaProps
 }: TreeSelectProps<T>) {
   const isMobile = useIsMobile()
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(TREE_MESSAGES)
   const glass = useInheritedGlass(glassProp)
   const onGlass = useOverGlass()
   const prefersReducedMotion = useReducedMotion()
@@ -1147,7 +1173,7 @@ function TreeSelect<T>({
 
   const variant = onGlass ? "over-glass" : glass ? "glass" : "default"
   const shouldAnimate = !disableMotion && !prefersReducedMotion && !disabled
-  const placeholderText = placeholder ?? locales?.tree?.title ?? "Select"
+  const placeholderText = placeholder ?? t.title
 
   const tree =
     data.length > 0 ? (
@@ -1179,7 +1205,7 @@ function TreeSelect<T>({
       />
     ) : (
       <div className="px-3 py-6 text-center text-[15px] text-muted-foreground md:text-[13px]">
-        {emptyText ?? locales?.tree?.empty ?? "No options"}
+        {emptyText ?? t.empty}
       </div>
     )
 
@@ -1262,7 +1288,7 @@ function TreeSelect<T>({
           <span
             role="button"
             tabIndex={-1}
-            aria-label={locales?.tree?.clear ?? "Clear"}
+            aria-label={t.clear}
             data-slot="tree-select-clear"
             className="relative -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] md:size-4"
             onPointerDown={(event) => {
@@ -1287,7 +1313,7 @@ function TreeSelect<T>({
           <PopoverContent
             glass={glass}
             refract={refract}
-            mobileTitle={title ?? locales?.tree?.title ?? "Select"}
+            mobileTitle={title ?? t.title}
             className={contentClassName}
           >
             {/* Mobile Tree is the iOS 27 drill-down list: one level per page with a back button */}
@@ -1304,7 +1330,7 @@ function TreeSelect<T>({
               <PopoverClose
                 render={<Button variant="default" className="w-full" />}
               >
-                {locales?.tree?.done ?? "Done"}
+                {t.done}
               </PopoverClose>
             ) : null}
           </PopoverContent>

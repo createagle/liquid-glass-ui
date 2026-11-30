@@ -5,7 +5,25 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 import { XIcon } from "lucide-react"
 
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const SHEET_MESSAGES: Record<LiquidGlassLocale, { close: string }> = {
+  en: { close: "Close" },
+  "zh-CN": { close: "关闭" },
+  "zh-TW": { close: "關閉" },
+  ja: { close: "閉じる" },
+  ko: { close: "닫기" },
+  es: { close: "Cerrar" },
+  fr: { close: "Fermer" },
+  de: { close: "Schließen" },
+  pt: { close: "Fechar" },
+  ru: { close: "Закрыть" },
+  it: { close: "Chiudi" },
+  ar: { close: "إغلاق" },
+}
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -79,8 +97,8 @@ function SheetContent({
   ...props
 }: SheetContentProps) {
   const glass = useInheritedGlass(glassProp)
-  const locales = useLiquidGlassLocales()
-  const closeLabel = locales?.sheet?.close ?? "Close"
+  const t = useLiquidGlassTranslation(SHEET_MESSAGES)
+  const closeLabel = t.close
   const isBottom = side === "bottom"
   const backdropRadius = isBottom ? 32 : 26
 

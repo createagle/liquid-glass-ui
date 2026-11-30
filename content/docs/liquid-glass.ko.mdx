@@ -37,7 +37,7 @@ npx shadcn@latest add @apple-liquid/liquid-glass-provider
 npx shadcn@latest add https://your-domain.com/r/liquid-glass-provider.json
 ```
 
-> `<LiquidGlassProvider>`로 감싸지 않아도 기본 CSS 토큰(`--liquid-glass-tint: 0.75`)으로 모든 컴포넌트가 정상 렌더링됩니다. Provider로 감싸면 런타임 전역 전환, `localStorage` 저장 및 `locales` 다국어 주입이 활성화됩니다.
+> `<LiquidGlassProvider>`로 감싸지 않아도 기본 CSS 토큰(`--liquid-glass-tint: 0.75`)으로 모든 컴포넌트가 정상 렌더링됩니다. Provider로 감싸면 런타임 전역 전환, `localStorage` 저장 및 `locale` 기반 내장 다국어가 활성화됩니다.
 
 ## 프로젝트에서 사용하기
 
@@ -55,7 +55,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body>
-        <LiquidGlassProvider defaultTint="regular">
+        <LiquidGlassProvider defaultTint="regular" locale="ko">
           {children}
         </LiquidGlassProvider>
       </body>
@@ -110,7 +110,9 @@ export function AppearanceSettings() {
 | `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | 초기 투명도 (`0` 투명, `1` 틴트) |
 | `tint` | `number` | — | 제어 모드의 투명도 값 (`0`–`1`) |
 | `onTintChange` | `(tint: number) => void` | — | 투명도 변경 콜백 |
-| `locales` | `LiquidGlassLocales` | `undefined` | 각 컴포넌트에 전달되는 선택적 다국어 객체(미지정 키는 컴포넌트 기본값 사용) |
+| `locale` | `LiquidGlassLocaleInput` | — | 제어 모드의 언어 코드 또는 BCP 47 태그(`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`, `it`, `ar` 내장). 각 컴포넌트가 내부에서 번역을 자동 해결 |
+| `defaultLocale` | `LiquidGlassLocaleInput` | `'en'` | 비제어 모드의 초기 언어 |
+| `onLocaleChange` | `(locale: LiquidGlassLocale) => void` | — | 언어 변경 콜백 |
 | `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 저장 키(`false`로 비활성화) |
 | `syncToRoot` | `boolean` | `true` | `true`일 때 `:root`에 기록하여 Portal 오버레이와 동기화, `false`일 때 현재 하위 트리만 적용 |
 
@@ -123,7 +125,8 @@ export function AppearanceSettings() {
 | `preset` | `'clear' \| 'regular' \| 'tinted' \| 'custom'` | 현재 프리셋 이름 |
 | `setPreset` | `(preset: LiquidGlassPreset) => void` | 지정 프리셋으로 즉시 이동 |
 | `resetTint` | `() => void` | `defaultTint`로 복원 |
-| `locales` | `LiquidGlassLocales \| undefined` | Provider에 전달된 `locales` 객체(`useLiquidGlassLocales()`로도 조회 가능) |
+| `locale` | `LiquidGlassLocale` | 현재 정규화된 언어 코드(`useLiquidGlassLocale()`로도 조회 가능) |
+| `setLocale` | `(next: LiquidGlassLocaleInput) => void` | 런타임 UI 언어 전환 |
 
 ### `LiquidGlassTintSlider`
 

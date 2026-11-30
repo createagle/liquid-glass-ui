@@ -56,7 +56,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body>
-        <LiquidGlassProvider defaultTint="regular">
+        <LiquidGlassProvider defaultTint="regular" locale="zh-CN">
           {children}
         </LiquidGlassProvider>
       </body>
@@ -113,7 +113,9 @@ export function AppearanceSettings() {
 | `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | 初始通透度（`0` 为透明，`1` 为色调） |
 | `tint` | `number` | — | 受控模式下的通透度值（`0`～`1`） |
 | `onTintChange` | `(tint: number) => void` | — | 通透度变更回调 |
-| `locales` | `LiquidGlassLocales` | `undefined` | 可选的组件多语言文案对象；Provider 直接透传，各组件按需读取对应字段，未提供时使用各自默认值 |
+| `locale` | `LiquidGlassLocaleInput` | — | 受控语言代码或 BCP 47 标签（内置覆盖 `en`、`zh-CN`、`zh-TW`、`ja`、`ko`、`es`、`fr`、`de`、`pt`、`ru`、`it`、`ar`），各组件在内部自动解析对应多语言文案 |
+| `defaultLocale` | `LiquidGlassLocaleInput` | `'en'` | 非受控模式下的初始语言 |
+| `onLocaleChange` | `(locale: LiquidGlassLocale) => void` | — | 语言变更回调 |
 | `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 持久化键名，传 `false` 关闭持久化 |
 | `syncToRoot` | `boolean` | `true` | `true` 时写入 `:root` 以联动 Portal 浮层（下拉菜单、抽屉、弹窗）；`false` 时仅作用于当前子树 |
 
@@ -126,7 +128,8 @@ export function AppearanceSettings() {
 | `preset` | `'clear' \| 'regular' \| 'tinted' \| 'custom'` | 当前命中的预设名 |
 | `setPreset` | `(preset: LiquidGlassPreset) => void` | 快速跳转到指定预设 |
 | `resetTint` | `() => void` | 恢复为 `defaultTint` |
-| `locales` | `LiquidGlassLocales \| undefined` | Provider 传入的 `locales` 对象（也可通过 `useLiquidGlassLocales()` 单独读取） |
+| `locale` | `LiquidGlassLocale` | 当前规范化后的语言代码（也可通过 `useLiquidGlassLocale()` 单独读取） |
+| `setLocale` | `(next: LiquidGlassLocaleInput) => void` | 运行时切换组件语言 |
 
 ### `LiquidGlassTintSlider`
 

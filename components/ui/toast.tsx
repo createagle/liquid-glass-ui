@@ -13,7 +13,25 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const TOAST_MESSAGES: Record<LiquidGlassLocale, { close: string }> = {
+  en: { close: "Close notification" },
+  "zh-CN": { close: "关闭通知" },
+  "zh-TW": { close: "關閉通知" },
+  ja: { close: "通知を閉じる" },
+  ko: { close: "알림 닫기" },
+  es: { close: "Cerrar notificación" },
+  fr: { close: "Fermer la notification" },
+  de: { close: "Benachrichtigung schließen" },
+  pt: { close: "Fechar notificação" },
+  ru: { close: "Закрыть уведомление" },
+  it: { close: "Chiudi notifica" },
+  ar: { close: "إغلاق الإشعار" },
+}
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -208,11 +226,11 @@ function ToastClose({
   children,
   ...props
 }: ToastPrimitive.Close.Props) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(TOAST_MESSAGES)
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      aria-label={locales?.toast?.close ?? "Close notification"}
+      aria-label={t.close}
       className={cn(
         "relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none",
         "bg-black/[0.06] text-foreground/65 transition-colors hover:bg-black/[0.12] hover:text-foreground",

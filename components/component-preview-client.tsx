@@ -33,6 +33,7 @@ import {
 } from '@/components/preview-settings';
 import {
   LIQUID_GLASS_ACCENT_MESSAGE_TYPE,
+  LIQUID_GLASS_LOCALE_MESSAGE_TYPE,
   LIQUID_GLASS_MESSAGE_TYPE,
   useLiquidGlass,
 } from '@/components/ui/liquid-glass-provider';
@@ -169,10 +170,14 @@ export function ComponentPreviewClient({
         { type: LIQUID_GLASS_ACCENT_MESSAGE_TYPE, accent },
         window.location.origin
       );
+      win.postMessage(
+        { type: LIQUID_GLASS_LOCALE_MESSAGE_TYPE, locale: normalizeLocale(locale) },
+        window.location.origin
+      );
     } catch {
       // Ignore cross-frame messaging errors during unmount
     }
-  }, [accent, backdrop, tint]);
+  }, [accent, backdrop, locale, tint]);
 
   React.useEffect(() => {
     if (isIframeMode) {

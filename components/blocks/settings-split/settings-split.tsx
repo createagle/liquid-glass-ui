@@ -3,7 +3,10 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -38,9 +41,26 @@ export interface SettingsSplitMessages {
   resize: string
 }
 
-export const SETTINGS_SPLIT_MESSAGES_EN: SettingsSplitMessages = {
-  resize: "Drag to resize, click to collapse or expand",
+export const SETTINGS_SPLIT_MESSAGES: Record<
+  LiquidGlassLocale,
+  SettingsSplitMessages
+> = {
+  en: { resize: "Drag to resize, click to collapse or expand" },
+  "zh-CN": { resize: "拖动调整宽度，点击收起或展开" },
+  "zh-TW": { resize: "拖曳調整寬度，點擊收合或展開" },
+  ja: { resize: "ドラッグで幅を調整、クリックで折りたたみ／展開" },
+  ko: { resize: "드래그해 너비 조정, 클릭해 접기/펼치기" },
+  es: { resize: "Arrastra para cambiar el ancho, clic para contraer o expandir" },
+  fr: { resize: "Glisser pour redimensionner, cliquer pour réduire ou développer" },
+  de: { resize: "Ziehen zum Anpassen, Klick zum Ein- oder Ausklappen" },
+  pt: { resize: "Arraste para redimensionar, clique para recolher ou expandir" },
+  ru: { resize: "Потяните для изменения ширины, нажмите для сворачивания" },
+  it: { resize: "Trascina per ridimensionare, clicca per comprimere o espandere" },
+  ar: { resize: "اسحب لتغيير العرض، انقر للطي أو التوسيع" },
 }
+
+export const SETTINGS_SPLIT_MESSAGES_EN: SettingsSplitMessages =
+  SETTINGS_SPLIT_MESSAGES.en
 
 /** Expanded width (px) of the navigation: default, minimum and maximum. */
 export const SETTINGS_NAV_DEFAULT_WIDTH = 256
@@ -134,9 +154,9 @@ export function SettingsSplit({
   className,
   children,
 }: SettingsSplitProps) {
+  const providerMessages = useLiquidGlassTranslation(SETTINGS_SPLIT_MESSAGES)
   const text: SettingsSplitMessages = {
-    ...SETTINGS_SPLIT_MESSAGES_EN,
-    ...useLiquidGlassLocales()?.settingsSplit,
+    ...providerMessages,
     ...messagesProp,
   }
   const clamp = React.useCallback(

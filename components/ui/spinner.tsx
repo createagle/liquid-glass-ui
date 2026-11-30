@@ -3,7 +3,25 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const SPINNER_MESSAGES: Record<LiquidGlassLocale, { loading: string }> = {
+  en: { loading: "Loading" },
+  "zh-CN": { loading: "加载中" },
+  "zh-TW": { loading: "載入中" },
+  ja: { loading: "読み込み中" },
+  ko: { loading: "로딩 중" },
+  es: { loading: "Cargando" },
+  fr: { loading: "Chargement" },
+  de: { loading: "Wird geladen" },
+  pt: { loading: "Carregando" },
+  ru: { loading: "Загрузка" },
+  it: { loading: "Caricamento" },
+  ar: { loading: "جارٍ التحميل" },
+}
 
 const SPOKES = 8
 
@@ -22,7 +40,7 @@ function Spinner({
   "aria-label": ariaLabel,
   ...props
 }: React.ComponentProps<"svg">) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(SPINNER_MESSAGES)
   return (
     <>
       <style href="apple-liquid-spinner" precedence="default">
@@ -31,7 +49,7 @@ function Spinner({
       <svg
         data-slot="spinner"
         role="status"
-        aria-label={ariaLabel ?? locales?.spinner?.loading ?? "Loading"}
+        aria-label={ariaLabel ?? t.loading}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

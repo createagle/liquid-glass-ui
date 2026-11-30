@@ -132,7 +132,7 @@ Pass `getSubRows` to enable hierarchical tree rows (expanded by default, preserv
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor for nested tree rows |
 | `showPageOptions` | `boolean` | `true` | Whether to render page-size selector and pagination buttons |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Available page sizes |
-| `messages` | `Partial<DataTableMessages>` | Inherits `LiquidGlassProvider` (English default) | Per-table copy overrides; configure globally via `<LiquidGlassProvider locales={{ dataTable }}>` |
+| `messages` | `Partial<DataTableMessages>` | Follows `LiquidGlassProvider` `locale` (English default) | Per-table copy overrides; switch language globally via `<LiquidGlassProvider locale={lang}>` |
 | `glass` | `boolean` | `true` | Liquid Glass material for the table and toolbar; `false` renders 100% opaque |
 | `refract` | `boolean` | `true` | SDF edge refraction for the table panel |
 | `className` | `string` | — | Root container class name |

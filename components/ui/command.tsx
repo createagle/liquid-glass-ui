@@ -20,7 +20,28 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const COMMAND_MESSAGES: Record<
+  LiquidGlassLocale,
+  { title: string; description: string; mobileTriggerPlaceholder: string }
+> = {
+  en: { title: "Command Palette", description: "Type a keyword to search or run a command…", mobileTriggerPlaceholder: "Search commands or apps…" },
+  "zh-CN": { title: "命令面板", description: "输入关键词以快速搜索或执行命令…", mobileTriggerPlaceholder: "搜索命令或应用…" },
+  "zh-TW": { title: "命令面板", description: "輸入關鍵字以快速搜尋或執行命令…", mobileTriggerPlaceholder: "搜尋命令或應用…" },
+  ja: { title: "コマンドパレット", description: "キーワードを入力してコマンドを検索または実行…", mobileTriggerPlaceholder: "コマンドやアプリを検索…" },
+  ko: { title: "명령 팔레트", description: "키워드를 입력하여 명령을 검색하거나 실행하세요…", mobileTriggerPlaceholder: "명령 또는 앱 검색…" },
+  es: { title: "Paleta de comandos", description: "Escribe una palabra clave para buscar o ejecutar un comando…", mobileTriggerPlaceholder: "Buscar comandos o aplicaciones…" },
+  fr: { title: "Palette de commandes", description: "Saisissez un mot-clé pour rechercher ou exécuter une commande…", mobileTriggerPlaceholder: "Rechercher des commandes ou apps…" },
+  de: { title: "Befehlspalette", description: "Suchbegriff eingeben, um Befehle zu suchen oder auszuführen…", mobileTriggerPlaceholder: "Befehle oder Apps suchen…" },
+  pt: { title: "Paleta de comandos", description: "Digite uma palavra-chave para pesquisar ou executar um comando…", mobileTriggerPlaceholder: "Pesquisar comandos ou apps…" },
+  ru: { title: "Палитра команд", description: "Введите ключевое слово для поиска или запуска команды…", mobileTriggerPlaceholder: "Поиск команд или приложений…" },
+  it: { title: "Riquadro comandi", description: "Digita una parola chiave per cercare o eseguire un comando…", mobileTriggerPlaceholder: "Cerca comandi o app…" },
+  ar: { title: "لوحة الأوامر", description: "اكتب كلمة للبحث عن أمر أو تنفيذه…", mobileTriggerPlaceholder: "البحث عن الأوامر أو التطبيقات…" },
+}
 import {
   liquidFieldGlassClassName,
   LiquidOpaqueSurface,
@@ -90,12 +111,10 @@ function Command({
   ...props
 }: CommandProps) {
   const glass = useInheritedGlass(glassProp)
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(COMMAND_MESSAGES)
   const resolvedTriggerPlaceholder =
-    mobileTriggerPlaceholder ??
-    locales?.command?.mobileTriggerPlaceholder ??
-    "Search commands or apps…"
-  const resolvedMobileTitle = mobileTitle ?? locales?.command?.title ?? "Command Palette"
+    mobileTriggerPlaceholder ?? t.mobileTriggerPlaceholder
+  const resolvedMobileTitle = mobileTitle ?? t.title
   const isMobile = useIsMobile()
   const parentCtx = useCommandContext()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
@@ -253,12 +272,9 @@ function CommandDialog({
   children: React.ReactNode
 }) {
   const isMobile = useIsMobile()
-  const locales = useLiquidGlassLocales()
-  const resolvedTitle = title ?? locales?.command?.title ?? "Command Palette"
-  const resolvedDescription =
-    description ??
-    locales?.command?.description ??
-    "Type a keyword to search or run a command…"
+  const t = useLiquidGlassTranslation(COMMAND_MESSAGES)
+  const resolvedTitle = title ?? t.title
+  const resolvedDescription = description ?? t.description
   const isControlled = open !== undefined
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const currentOpen = isControlled ? Boolean(open) : uncontrolledOpen

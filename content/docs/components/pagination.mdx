@@ -11,7 +11,7 @@ Fully compatible with the standard shadcn/ui JSX API (`Pagination` / `Pagination
 
 - **Page pills**: Active page renders with `default` (solid theme accent with bold white digits), while other pages use `ghost` borderless buttons.
 - **Touch targets**: Inherits `Button`'s `icon` sizing—44px on mobile ↔ 32px on desktop.
-- **Localizable labels**: Defaults to `Previous` / `Next` and supports customization via the `text` prop or `<LiquidGlassProvider locales={...}>`.
+- **Built-in i18n**: Resolves `Previous` / `Next` labels automatically from `<LiquidGlassProvider locale={lang}>` (12 mainstream languages), or override with the `text` prop.
 
 <ComponentPreview name="pagination-demo" />
 

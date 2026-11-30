@@ -13,7 +13,7 @@ Fully compatible with the standard shadcn/ui JSX API (`<Spinner className="size-
 
 - **Native activity indicator**: Eight rounded spokes stepping cleanly around the dial, matching Apple 27 `Progress Indicators / Indeterminate Spinner`.
 - **Responsive size & color**: Defaults to 20px (iOS `Regular`) on mobile ↔ 16px on desktop, overridable via `size-*`; inherits `currentColor` to match button labels automatically.
-- **Accessibility**: Includes `role="status"` and localizable `aria-label` (defaults to `"Loading"`, customizable via `<LiquidGlassProvider locales={...}>`); slows rotation under Reduced Motion.
+- **Accessibility**: Includes `role="status"` and localized `aria-label` resolved automatically from `<LiquidGlassProvider locale={lang}>`; slows rotation under Reduced Motion.
 
 <ComponentPreview name="spinner-demo" />
 

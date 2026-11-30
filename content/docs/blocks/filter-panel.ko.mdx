@@ -54,4 +54,4 @@ import { FilterPanel } from '@/components/blocks/filter-panel';
 | `alwaysVisible` | `number` | `0` | 접힌 상태에서도 보이는 행 수 |
 | `defaultExpanded` | `boolean` | `false` | 펼친 상태로 시작 |
 | `glass` / `refract` | `boolean` | `true` | 유리 패널 / 가장자리 굴절; `glass={false}`면 불투명 |
-| `messages` | `Partial<FilterPanelMessages>` | 영어 | 문구 재정의(`<LiquidGlassProvider locales={{ filterPanel }}>`도 가능) |
+| `messages` | `Partial<FilterPanelMessages>` | `locale` 따름 | 문구 재정의(언어는 `<LiquidGlassProvider locale={lang}>`에서 자동 해결) |

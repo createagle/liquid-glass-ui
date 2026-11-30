@@ -22,7 +22,41 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+interface IconPickerMessages {
+  placeholder: string
+  label: string
+  searchPlaceholder: string
+  collection: string
+  allCollections: string
+  searchTitle: string
+  searchDescription: string
+  loadFailedTitle: string
+  loadFailedDescription: string
+  retry: string
+  emptyTitle: string
+  emptyDescription: string
+  clear: string
+}
+
+const ICON_PICKER_MESSAGES: Record<LiquidGlassLocale, IconPickerMessages> = {
+  en: { placeholder: "Choose an icon", label: "Icon", searchPlaceholder: "Search icons", collection: "Icon set", allCollections: "All sets", searchTitle: "Search Iconify", searchDescription: "Type a keyword to search 200k+ open-source icons.", loadFailedTitle: "Couldn’t load icons", loadFailedDescription: "The Iconify API is unreachable. Check your connection and try again.", retry: "Retry", emptyTitle: "No matching icons", emptyDescription: "Try another keyword or search all sets.", clear: "Clear" },
+  "zh-CN": { placeholder: "请选择图标", label: "图标", searchPlaceholder: "搜索图标", collection: "图标集", allCollections: "全部图标集", searchTitle: "搜索 Iconify 图标", searchDescription: "输入关键词，在 20 万+ 开源图标里搜索。", loadFailedTitle: "加载失败", loadFailedDescription: "连不上 Iconify，检查网络后重试。", retry: "重试", emptyTitle: "没有匹配的图标", emptyDescription: "换个关键词，或者在全部图标集里搜。", clear: "清除" },
+  "zh-TW": { placeholder: "請選擇圖示", label: "圖示", searchPlaceholder: "搜尋圖示", collection: "圖示集", allCollections: "全部圖示集", searchTitle: "搜尋 Iconify 圖示", searchDescription: "輸入關鍵字，在 20 萬+ 開源圖示中搜尋。", loadFailedTitle: "載入失敗", loadFailedDescription: "無法連線到 Iconify，請檢查網路後重試。", retry: "重試", emptyTitle: "沒有符合的圖示", emptyDescription: "換個關鍵字，或在全部圖示集中搜尋。", clear: "清除" },
+  ja: { placeholder: "アイコンを選択", label: "アイコン", searchPlaceholder: "アイコンを検索", collection: "アイコンセット", allCollections: "すべてのセット", searchTitle: "Iconify を検索", searchDescription: "キーワードを入力して 20 万以上のオープンソースアイコンから検索します。", loadFailedTitle: "読み込めませんでした", loadFailedDescription: "Iconify に接続できません。ネットワークを確認して再試行してください。", retry: "再試行", emptyTitle: "一致するアイコンがありません", emptyDescription: "別のキーワードを試すか、すべてのセットで検索してください。", clear: "クリア" },
+  ko: { placeholder: "아이콘 선택", label: "아이콘", searchPlaceholder: "아이콘 검색", collection: "아이콘 세트", allCollections: "모든 세트", searchTitle: "Iconify 검색", searchDescription: "키워드를 입력해 20만 개 이상의 오픈 소스 아이콘에서 검색합니다.", loadFailedTitle: "불러오지 못했습니다", loadFailedDescription: "Iconify에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도하세요.", retry: "다시 시도", emptyTitle: "일치하는 아이콘이 없습니다", emptyDescription: "다른 키워드를 입력하거나 모든 세트에서 검색하세요.", clear: "지우기" },
+  es: { placeholder: "Elegir un icono", label: "Icono", searchPlaceholder: "Buscar iconos", collection: "Colección", allCollections: "Todas", searchTitle: "Buscar en Iconify", searchDescription: "Escribe una palabra clave para buscar entre más de 200 mil iconos.", loadFailedTitle: "No se pudieron cargar los iconos", loadFailedDescription: "No se puede conectar con Iconify. Comprueba tu conexión e inténtalo de nuevo.", retry: "Reintentar", emptyTitle: "No hay iconos coincidentes", emptyDescription: "Prueba otra palabra clave o busca en todas las colecciones.", clear: "Borrar" },
+  fr: { placeholder: "Choisir une icône", label: "Icône", searchPlaceholder: "Rechercher des icônes", collection: "Pack d’icônes", allCollections: "Tous les packs", searchTitle: "Rechercher sur Iconify", searchDescription: "Saisissez un mot-clé pour chercher parmi plus de 200 000 icônes.", loadFailedTitle: "Impossible de charger les icônes", loadFailedDescription: "L’API Iconify est inaccessible. Vérifiez votre connexion et réessayez.", retry: "Réessayer", emptyTitle: "Aucune icône correspondante", emptyDescription: "Essayez un autre mot-clé ou recherchez dans tous les packs.", clear: "Effacer" },
+  de: { placeholder: "Symbol auswählen", label: "Symbol", searchPlaceholder: "Symbole suchen", collection: "Symbolpaket", allCollections: "Alle Pakete", searchTitle: "Iconify durchsuchen", searchDescription: "Gib einen Suchbegriff ein, um über 200.000 Open-Source-Symbole zu durchsuchen.", loadFailedTitle: "Symbole konnten nicht geladen werden", loadFailedDescription: "Die Iconify-API ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.", retry: "Erneut versuchen", emptyTitle: "Keine passenden Symbole", emptyDescription: "Probiere einen anderen Begriff oder durchsuche alle Pakete.", clear: "Löschen" },
+  pt: { placeholder: "Escolher ícone", label: "Ícone", searchPlaceholder: "Pesquisar ícones", collection: "Conjunto", allCollections: "Todos os conjuntos", searchTitle: "Pesquisar no Iconify", searchDescription: "Digite uma palavra-chave para pesquisar mais de 200 mil ícones.", loadFailedTitle: "Não foi possível carregar os ícones", loadFailedDescription: "A API do Iconify está indisponível. Verifique sua conexão e tente novamente.", retry: "Tentar novamente", emptyTitle: "Nenhum ícone encontrado", emptyDescription: "Tente outra palavra-chave ou pesquise em todos os conjuntos.", clear: "Limpar" },
+  ru: { placeholder: "Выберите значок", label: "Значок", searchPlaceholder: "Поиск значков", collection: "Набор значков", allCollections: "Все наборы", searchTitle: "Поиск в Iconify", searchDescription: "Введите ключевое слово для поиска среди 200 000+ значков.", loadFailedTitle: "Не удалось загрузить значки", loadFailedDescription: "API Iconify недоступен. Проверьте подключение и повторите попытку.", retry: "Повторить", emptyTitle: "Значки не найдены", emptyDescription: "Попробуйте другой запрос или поиск по всем наборам.", clear: "Очистить" },
+  it: { placeholder: "Scegli un’icona", label: "Icona", searchPlaceholder: "Cerca icone", collection: "Set di icone", allCollections: "Tutti i set", searchTitle: "Cerca su Iconify", searchDescription: "Digita una parola chiave per cercare tra oltre 200.000 icone.", loadFailedTitle: "Impossibile caricare le icone", loadFailedDescription: "L’API Iconify non è raggiungibile. Controlla la connessione e riprova.", retry: "Riprova", emptyTitle: "Nessuna icona trovata", emptyDescription: "Prova un’altra parola chiave o cerca in tutti i set.", clear: "Cancella" },
+  ar: { placeholder: "اختر أيقونة", label: "أيقونة", searchPlaceholder: "البحث عن الأيقونات", collection: "مجموعة الأيقونات", allCollections: "كل المجموعات", searchTitle: "البحث في Iconify", searchDescription: "اكتب كلمة للبحث في أكثر من 200 ألف أيقونة مفتوحة المصدر.", loadFailedTitle: "تعذر تحميل الأيقونات", loadFailedDescription: "تعذر الوصول إلى Iconify. تحقق من الاتصال وحاول مرة أخرى.", retry: "إعادة المحاولة", emptyTitle: "لا توجد أيقونات مطابقة", emptyDescription: "جرّب كلمة أخرى أو ابحث في جميع المجموعات.", clear: "مسح" },
+}
 import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
@@ -327,7 +361,7 @@ function IconPickerPanel({
   defaultPrefix,
 }: IconPickerPanelProps) {
   const mobile = usePopoverIsMobile()
-  const t = useLiquidGlassLocales()?.iconPicker
+  const t = useLiquidGlassTranslation(ICON_PICKER_MESSAGES)
   const [query, setQuery] = React.useState("")
   const [prefix, setPrefix] = React.useState(defaultPrefix)
   const keyword = useDebouncedValue(query.trim(), 300)
@@ -340,7 +374,7 @@ function IconPickerPanel({
     () => fetchIcons(keyword, prefix)
   )
 
-  const allLabel = t?.allCollections ?? "All sets"
+  const allLabel = t.allCollections
   const selectItems = React.useMemo(() => {
     const record: Record<string, React.ReactNode> = {
       [ALL_COLLECTIONS]: allLabel,
@@ -370,7 +404,7 @@ function IconPickerPanel({
             // The phone keyboard would cover half the sheet: only focus on desktop.
             autoFocus={!mobile}
             enterKeyHint="search"
-            placeholder={t?.searchPlaceholder ?? "Search icons"}
+            placeholder={t.searchPlaceholder}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -388,11 +422,11 @@ function IconPickerPanel({
           <SelectTrigger
             size="sm"
             className="w-32 shrink-0"
-            aria-label={t?.collection ?? "Icon set"}
+            aria-label={t.collection}
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent title={t?.collection ?? "Icon set"}>
+          <SelectContent title={t.collection}>
             <SelectGroup>
               <SelectItem value={ALL_COLLECTIONS}>{allLabel}</SelectItem>
             </SelectGroup>
@@ -416,25 +450,19 @@ function IconPickerPanel({
             <EmptyMedia variant="icon">
               <SearchIcon />
             </EmptyMedia>
-            <EmptyTitle>{t?.searchTitle ?? "Search Iconify"}</EmptyTitle>
-            <EmptyDescription>
-              {t?.searchDescription ??
-                "Type a keyword to search 200k+ open-source icons."}
-            </EmptyDescription>
+            <EmptyTitle>{t.searchTitle}</EmptyTitle>
+            <EmptyDescription>{t.searchDescription}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : icons.error && !icons.data ? (
         <Empty className={cn(emptyBox, "rounded-none p-4")}>
           <EmptyHeader>
-            <EmptyTitle>{t?.loadFailedTitle ?? "Couldn’t load icons"}</EmptyTitle>
-            <EmptyDescription>
-              {t?.loadFailedDescription ??
-                "The Iconify API is unreachable. Check your connection and try again."}
-            </EmptyDescription>
+            <EmptyTitle>{t.loadFailedTitle}</EmptyTitle>
+            <EmptyDescription>{t.loadFailedDescription}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button variant="secondary" size="sm" onClick={icons.retry}>
-              {t?.retry ?? "Retry"}
+              {t.retry}
             </Button>
           </EmptyContent>
         </Empty>
@@ -457,10 +485,8 @@ function IconPickerPanel({
       ) : icons.data.length === 0 ? (
         <Empty className={cn(emptyBox, "rounded-none p-4")}>
           <EmptyHeader>
-            <EmptyTitle>{t?.emptyTitle ?? "No matching icons"}</EmptyTitle>
-            <EmptyDescription>
-              {t?.emptyDescription ?? "Try another keyword or search all sets."}
-            </EmptyDescription>
+            <EmptyTitle>{t.emptyTitle}</EmptyTitle>
+            <EmptyDescription>{t.emptyDescription}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
@@ -480,7 +506,7 @@ function IconPickerPanel({
             <span className="truncate font-mono">{value}</span>
           </span>
           <Button variant="ghost" size="xs" onClick={() => onSelect("")}>
-            {t?.clear ?? "Clear"}
+            {t.clear}
           </Button>
         </div>
       ) : null}
@@ -544,7 +570,7 @@ function IconPicker({
   className,
   ...triggerProps
 }: IconPickerProps) {
-  const t = useLiquidGlassLocales()?.iconPicker
+  const t = useLiquidGlassTranslation(ICON_PICKER_MESSAGES)
   const isMobile = useIsMobile()
   const glass = useInheritedGlass(glassProp)
   const onGlass = useOverGlass()
@@ -598,14 +624,14 @@ function IconPicker({
             <DynamicIcon name={value} className="size-[18px] shrink-0 md:size-4" />
           ) : null}
           <span className="truncate">
-            {value || placeholder || t?.placeholder || "Choose an icon"}
+            {value || placeholder || t.placeholder}
           </span>
         </span>
         {value && !disabled ? (
           <span
             role="button"
             tabIndex={-1}
-            aria-label={t?.clear ?? "Clear"}
+            aria-label={t.clear}
             data-slot="icon-picker-clear"
             className="relative -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground md:size-4 dark:hover:bg-white/[0.1]"
             onPointerDown={(event) => {
@@ -627,7 +653,7 @@ function IconPicker({
         align="start"
         glass={glass}
         refract={refract}
-        mobileTitle={title ?? t?.label ?? "Icon"}
+        mobileTitle={title ?? t.label}
         className="w-80 gap-0 overflow-hidden p-0"
       >
         <IconPickerPanel

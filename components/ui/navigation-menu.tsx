@@ -10,7 +10,25 @@ import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const NAVIGATION_MENU_MESSAGES: Record<LiquidGlassLocale, { title: string }> = {
+  en: { title: "Navigation menu" },
+  "zh-CN": { title: "导航菜单" },
+  "zh-TW": { title: "導覽選單" },
+  ja: { title: "ナビゲーションメニュー" },
+  ko: { title: "내비게이션 메뉴" },
+  es: { title: "Menú de navegación" },
+  fr: { title: "Menu de navigation" },
+  de: { title: "Navigationsmenü" },
+  pt: { title: "Menu de navegação" },
+  ru: { title: "Меню навигации" },
+  it: { title: "Menu di navigazione" },
+  ar: { title: "قائمة التنقل" },
+}
 import {
   Drawer,
   DrawerContent,
@@ -151,7 +169,7 @@ function NavigationMenu({
   const closeMenu = React.useCallback(() => {
     emitValueChange(null)
   }, [emitValueChange])
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(NAVIGATION_MENU_MESSAGES)
 
   const ctx = React.useMemo<NavigationMenuContextValue>(
     () => ({
@@ -227,7 +245,7 @@ function NavigationMenu({
                   </DrawerHeader>
                 ) : (
                   <DrawerTitle className="sr-only">
-                    {locales?.navigationMenu?.title ?? "Navigation menu"}
+                    {t.title}
                   </DrawerTitle>
                 )}
                 <div

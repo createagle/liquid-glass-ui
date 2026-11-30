@@ -6,7 +6,28 @@ import { cn } from "cn"
 import { CheckIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
+} from "@/components/ui/liquid-glass-provider"
+
+const QUESTIONNAIRE_MESSAGES: Record<
+  LiquidGlassLocale,
+  { previous: string; skip: string; next: string; submit: string }
+> = {
+  en: { previous: "Previous", skip: "Skip", next: "Next", submit: "Submit" },
+  "zh-CN": { previous: "上一步", skip: "跳过", next: "下一步", submit: "提交" },
+  "zh-TW": { previous: "上一步", skip: "略過", next: "下一步", submit: "提交" },
+  ja: { previous: "戻る", skip: "スキップ", next: "次へ", submit: "送信" },
+  ko: { previous: "이전", skip: "건너뛰기", next: "다음", submit: "제출" },
+  es: { previous: "Anterior", skip: "Omitir", next: "Siguiente", submit: "Enviar" },
+  fr: { previous: "Précédent", skip: "Ignorer", next: "Suivant", submit: "Envoyer" },
+  de: { previous: "Zurück", skip: "Überspringen", next: "Weiter", submit: "Absenden" },
+  pt: { previous: "Anterior", skip: "Pular", next: "Próximo", submit: "Enviar" },
+  ru: { previous: "Назад", skip: "Пропустить", next: "Далее", submit: "Отправить" },
+  it: { previous: "Precedente", skip: "Salta", next: "Avanti", submit: "Invia" },
+  ar: { previous: "السابق", skip: "تخطي", next: "التالي", submit: "إرسال" },
+}
 import { Input } from "@/components/ui/input"
 import {
   liquidCompactPanelGlassClassName,
@@ -299,7 +320,7 @@ function QuestionnairePrevious({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
   QuestionnaireButtonProps) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(QUESTIONNAIRE_MESSAGES)
   return (
     <QuestionnairePrimitive.Previous
       data-slot="questionnaire-previous"
@@ -311,7 +332,7 @@ function QuestionnairePrevious({
       render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
-      {children ?? locales?.questionnaire?.previous ?? "Previous"}
+      {children ?? t.previous}
     </QuestionnairePrimitive.Previous>
   )
 }
@@ -325,7 +346,7 @@ function QuestionnaireSkip({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
   QuestionnaireButtonProps) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(QUESTIONNAIRE_MESSAGES)
   return (
     <QuestionnairePrimitive.Skip
       data-slot="questionnaire-skip"
@@ -337,7 +358,7 @@ function QuestionnaireSkip({
       render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
-      {children ?? locales?.questionnaire?.skip ?? "Skip"}
+      {children ?? t.skip}
     </QuestionnairePrimitive.Skip>
   )
 }
@@ -351,7 +372,7 @@ function QuestionnaireNext({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Next> &
   QuestionnaireButtonProps) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(QUESTIONNAIRE_MESSAGES)
   return (
     <QuestionnairePrimitive.Next
       data-slot="questionnaire-next"
@@ -363,7 +384,7 @@ function QuestionnaireNext({
       render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
-      {children ?? locales?.questionnaire?.next ?? "Next"}
+      {children ?? t.next}
     </QuestionnairePrimitive.Next>
   )
 }
@@ -377,7 +398,7 @@ function QuestionnaireSubmit({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
   QuestionnaireButtonProps) {
-  const locales = useLiquidGlassLocales()
+  const t = useLiquidGlassTranslation(QUESTIONNAIRE_MESSAGES)
   return (
     <QuestionnairePrimitive.Submit
       data-slot="questionnaire-submit"
@@ -389,7 +410,7 @@ function QuestionnaireSubmit({
       render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
-      {children ?? locales?.questionnaire?.submit ?? "Submit"}
+      {children ?? t.submit}
     </QuestionnairePrimitive.Submit>
   )
 }
