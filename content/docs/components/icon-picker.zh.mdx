@@ -1,0 +1,73 @@
+---
+title: IconPicker 图标选择器
+description: 从 Iconify 20 万+ 开源图标里按关键词搜索或按图标集浏览挑选图标；触发器与 Select 一致，桌面端弹出液态玻璃气泡、移动端为 iOS 27 底部 Drawer。DynamicIcon 可按名字渲染任意图标。
+keywords:
+  - IconPicker
+  - DynamicIcon
+  - 图标选择器
+  - 图标
+  - 图标库
+  - Iconify
+  - Lucide
+  - 图标搜索
+  - Liquid Glass
+---
+
+一个文件导出两个组件：
+
+- **`DynamicIcon`**：按名字渲染任意 Iconify 图标（`"mdi:home"`，或不带前缀的 Lucide 名称如 `"BookOpen"` / `"book-open"`）。图标数据在首次使用时从 Iconify API 获取并缓存，数据库里存的图标名直接就能显示，不必把整套图标打进包里；加载期间显示同尺寸的脉冲占位，布局不跳动。
+- **`IconPicker`**：表单控件。触发器与 `SelectTrigger` 完全一致（玻璃胶囊、Bordered 或 Over-Glass），带清除按钮。面板包含搜索框（300ms 防抖）、图标集 `Select`（200+ 套，按分类分组）与虚拟滚动网格——只渲染可见的几行，7000 个图标的图标集也能顺滑滚动。
+  - **桌面端（`>= 768px` · macOS 27）**：液态玻璃气泡，8 列 32px 单元格。
+  - **移动端（`< 768px` · iOS 27）**：统一规范的底部 Drawer，7 列 44pt 单元格；搜索框不自动聚焦，避免键盘挡住面板。
+
+请求在页面内缓存并在多个选择器之间共享；请求失败时显示「重试」。
+
+<ComponentPreview name="icon-picker-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/icon-picker
+```
+
+会同时安装 `@iconify/react` 以及 `popover`、`select`、`input-group`、`empty`、`skeleton`、`spinner`。
+
+## DynamicIcon 按名字渲染
+
+<ComponentPreview name="dynamic-icon" />
+
+## 使用方式
+
+```tsx
+import { DynamicIcon, IconPicker } from '@/components/ui/icon-picker';
+
+export function Example() {
+  const [icon, setIcon] = React.useState('lucide:sparkles');
+  return (
+    <>
+      <IconPicker name="icon" title="菜单图标" value={icon} onValueChange={setIcon} />
+      <DynamicIcon name={icon} className="size-5" />
+    </>
+  );
+}
+```
+
+## Props API
+
+### `IconPicker`
+
+其余属性（`id`、`aria-*`、`onBlur`、`disabled` 等）落在触发按钮上，可直接放进 `Field`。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | Iconify 全名，清除时为 `''` |
+| `defaultPrefix` | `string` | `'lucide'` | 搜索框为空时浏览的图标集 |
+| `title` | `ReactNode` | `'图标'` | 移动端 Drawer 标题 |
+| `placeholder` | `string` | `'请选择图标'` | 未选择时触发器上的文字 |
+| `size` | `'default' \| 'sm'` | `'default'` | 与 `SelectTrigger` 相同的尺寸阶梯 |
+| `glass` / `refract` | `boolean` | `true` | 玻璃触发器与气泡；`glass={false}` 为 100% 不透明 |
+| `name` | `string` | — | 通过隐藏 input 参与表单提交 |
+
+### `DynamicIcon`
+
+接收 `@iconify/react` 的 `Icon` 除 `icon` 外的所有属性，另加 `name`（Iconify 全名或不带前缀的 Lucide 名称）。

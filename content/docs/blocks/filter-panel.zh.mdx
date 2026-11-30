@@ -1,0 +1,93 @@
+---
+title: FilterPanel 筛选面板
+description: 列表页顶部的可展开液态玻璃筛选区：搜索框 + 按行排列的单选 / 多选标签，改动先存草稿，点「查询」才生效，「重置」一键清空。
+keywords:
+  - FilterPanel
+  - 筛选面板
+  - 筛选
+  - 过滤
+  - 搜索
+  - 查询
+  - 标签
+  - 列表页
+  - 区块
+  - Block
+---
+
+`FilterPanel` 是一个区块（`registry:block`），放在列表页顶部，与业务无关：把地址栏参数解析成 `values` 传进来，`onApply` 交回的结果再写回地址栏即可。
+
+- **先存草稿**：点选标签、输入搜索词只改草稿，点「查询」（或在搜索框回车）才生效；「重置」清空后立即生效。`values` 在别处变化（前进后退）时，草稿跟着重置。
+- **可展开**：前 `alwaysVisible` 行常驻，其余收进「更多筛选」，收起时按钮上显示被折叠的已生效条件数。
+- **Apple 27 标签**：选项是 `ToggleGroupItem variant="outline"` 胶囊——未选为 Bordered 填充，选中为实色强调色；单选行再点一次已选项即取消。
+- **液态玻璃**：面板是一张玻璃 `Card`（内部搜索框与标签自动切为 Over-Glass）；`glass={false}` 时 100% 不透明。
+- **双端响应式**：桌面端两列网格对齐（标题列取最长标题的宽度）；手机端标题放在标签上方，标签为 34pt 触控尺寸。
+
+<ComponentPreview name="filter-panel-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/filter-panel
+```
+
+源码装到 `components/blocks/filter-panel/`，同时自动安装 `card`、`input-group`、`toggle-group`、`badge`、`skeleton`。
+
+## 使用方式
+
+```tsx
+'use client';
+
+import { FilterPanel, type FilterPanelValues } from '@/components/blocks/filter-panel';
+
+export function OrdersFilters({
+  values,
+  onApply,
+}: {
+  values: FilterPanelValues;
+  onApply: (values: FilterPanelValues) => void;
+}) {
+  return (
+    <FilterPanel
+      values={values}
+      onApply={onApply}
+      searchKey="q"
+      searchPlaceholder="订单号或客户"
+      alwaysVisible={1}
+      rows={[
+        {
+          key: 'status',
+          label: '订单状态',
+          options: [
+            { value: 'paid', label: '已付款' },
+            { value: 'shipped', label: '已发货' },
+          ],
+        },
+        {
+          key: 'region',
+          label: '地区',
+          multiple: true,
+          options: [
+            { value: 'east', label: '华东' },
+            { value: 'west', label: '西部' },
+          ],
+        },
+      ]}
+    />
+  );
+}
+```
+
+与 [DataTable 数据表](/zh/docs/blocks/data-table) 区块天然搭配：两者的状态都放在地址栏里。
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `values` | `Record<string, string \| string[] \| undefined>` | — | 已生效的条件（通常来自地址栏） |
+| `onApply` | `(values) => void` | — | 点「查询」、回车或「重置」时交回去掉空值后的整份条件 |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `searchKey` / `searchPlaceholder` | `string` | — | 搜索框对应的键，不传则不显示搜索框 |
+| `alwaysVisible` | `number` | `0` | 收起时仍显示的行数 |
+| `defaultExpanded` | `boolean` | `false` | 初始展开 |
+| `glass` / `refract` | `boolean` | `true` | 玻璃面板 / 边缘 SDF 折射；`glass={false}` 为 100% 不透明 |
+| `messages` | `Partial<FilterPanelMessages>` | 英文 | 覆盖文案；也可通过 `<LiquidGlassProvider locales={{ filterPanel }}>` 提供 |

@@ -1,0 +1,40 @@
+---
+title: SettingsSplit 設定スプリット
+description: 「システム設定」風の 2 ペインレイアウト。幅を変えられ折りたためる Liquid Glass ナビゲーション（iOS のカラーアイコンタイル）とコンテンツを並べ、モバイルでは iOS 27 セグメントタブに切り替わります。
+keywords:
+  - SettingsSplit
+  - SettingsTabs
+  - 設定
+  - スプリットビュー
+  - ナビゲーション
+  - ブロック
+  - Block
+---
+
+`SettingsSplit` は設定ページ向けのブロック（`registry:block`）です。
+
+- **iPad / Mac（`>= 768px`）**：フローティング `Sidebar` と同じ `large` ガラスのナビゲーション（カラーアイコンタイル + 名前 + 説明）とコンテンツを同じ高さで並べます。
+- **リサイズハンドル**：`Sidebar` と同じ操作。`minWidth`〜`maxWidth` でドラッグ、最小幅からさらに 32px でアイコンのみに折りたたみ、クリックで切り替え、キーボードの `← →` にも対応。折りたたみ時は名前をツールチップで表示し、`badge` はオレンジの点になります。
+- **モバイル（`< 768px`）**：コンテンツ上部の `SettingsTabs`（iOS 27 セグメントカプセル、横スクロール対応）に切り替わります。
+- **フレームワーク非依存**：`href` 付きの項目は `linkComponent`（Next.js の `Link` など）で描画。幅と折りたたみ状態は制御・コールバックに対応し、cookie に保存できます。
+
+<ComponentPreview name="settings-split-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/settings-split
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | — | ナビゲーションのアクセシブル名 |
+| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | アイコンのみに折りたたみ |
+| `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | 展開時の幅（ドラッグ終了時に通知） |
+| `minWidth` / `maxWidth` | `number` | `232` / `360` | ドラッグ範囲 |
+| `linkComponent` | `ElementType` | `'a'` | `href` 付き項目の描画 |
+| `glass` / `refract` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
+| `messages` | `Partial<SettingsSplitMessages>` | 英語 | ハンドルの文言 |

@@ -34,6 +34,13 @@ import {
   ColorPickerPanelDemo,
   ColorPickerStatesDemo,
 } from '@/components/demos/color-picker-demos';
+import { FilterPanelDemo } from '@/components/demos/filter-panel-demos';
+import { SettingsSplitDemo } from '@/components/demos/settings-split-demos';
+import { FilePreviewDemo, PreviewDialogDemo } from '@/components/demos/file-preview-demos';
+import {
+  DynamicIconDemo,
+  IconPickerLiquidHeroDemo,
+} from '@/components/demos/icon-picker-demos';
 import {
   LiquidGlassScopedCompareDemo,
   LiquidGlassSettingsDemo,
@@ -425,6 +432,67 @@ export const DEMO_REGISTRY = {
     glassCompare: true,
     mobileHeight: 600,
     tabletHeight: 480,
+  },
+  'filter-panel-demo': {
+    title: '订单筛选面板',
+    component: FilterPanelDemo,
+    filePath: 'components/demos/filter-panel-demos.tsx',
+    exportName: 'FilterPanelDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @apple-liquid/filter-panel',
+    mobileHeight: 760,
+    tabletHeight: 520,
+  },
+  'settings-split-demo': {
+    title: '系统设置式分栏',
+    component: SettingsSplitDemo,
+    filePath: 'components/demos/settings-split-demos.tsx',
+    exportName: 'SettingsSplitDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @apple-liquid/settings-split',
+    mobileHeight: 720,
+    tabletHeight: 520,
+  },
+  'file-preview-demo': {
+    title: '在页面中预览文件',
+    component: FilePreviewDemo,
+    filePath: 'components/demos/file-preview-demos.tsx',
+    exportName: 'FilePreviewDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @apple-liquid/file-preview',
+    mobileHeight: 720,
+    tabletHeight: 720,
+  },
+  'preview-dialog-demo': {
+    title: '在弹窗中预览文件',
+    component: PreviewDialogDemo,
+    filePath: 'components/demos/file-preview-demos.tsx',
+    exportName: 'PreviewDialogDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @apple-liquid/file-preview',
+    mobileHeight: 560,
+    tabletHeight: 480,
+  },
+  'icon-picker-liquid-hero': {
+    title: '图标选择器',
+    component: IconPickerLiquidHeroDemo,
+    filePath: 'components/demos/icon-picker-demos.tsx',
+    exportName: 'IconPickerLiquidHeroDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @apple-liquid/icon-picker',
+    mobileHeight: 720,
+    tabletHeight: 560,
+  },
+  'dynamic-icon': {
+    title: '按名字渲染任意图标',
+    component: DynamicIconDemo,
+    filePath: 'components/demos/icon-picker-demos.tsx',
+    exportName: 'DynamicIconDemo',
+    mobileHeight: 420,
+    tabletHeight: 300,
   },
   'liquid-glass-settings': {
     title: 'Apple 系统同款通透度调节（透明 ↔ 色调）',

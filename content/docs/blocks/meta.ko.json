@@ -1,6 +1,9 @@
 {
   "title": "블록",
   "pages": [
-    "data-table"
+    "data-table",
+    "file-preview",
+    "filter-panel",
+    "settings-split"
   ]
 }

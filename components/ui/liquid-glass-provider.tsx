@@ -252,6 +252,68 @@ export interface LiquidGlassLocales {
     back?: string
     done?: string
   }
+  iconPicker?: {
+    placeholder?: string
+    label?: string
+    searchPlaceholder?: string
+    collection?: string
+    allCollections?: string
+    searchTitle?: string
+    searchDescription?: string
+    loadFailedTitle?: string
+    loadFailedDescription?: string
+    retry?: string
+    emptyTitle?: string
+    emptyDescription?: string
+    clear?: string
+  }
+  /** Copy of the `filter-panel` block. */
+  filterPanel?: {
+    search?: string
+    clearSearch?: string
+    expand?: string
+    collapse?: string
+    reset?: string
+    resetCount?: (count: number) => string
+    apply?: string
+    active?: (count: number) => string
+  }
+  /** Copy of the `settings-split` block. */
+  settingsSplit?: {
+    resize?: string
+  }
+  /** Copy of the `file-preview` block. */
+  filePreview?: {
+    loading?: string
+    failed?: string
+    download?: string
+    timeout?: string
+    requestFailed?: string
+    unsupported?: string
+    toolbar?: string
+    previous?: string
+    next?: string
+    zoomOut?: string
+    zoomIn?: string
+    zoomReset?: string
+    rotateLeft?: string
+    rotateRight?: string
+    downloadFile?: string
+    print?: string
+    search?: string
+    matches?: (count: number) => string
+    maximize?: string
+    restore?: string
+    close?: string
+    codePlainText?: string
+    codeLineCount?: string
+    codeWrap?: string
+    codeCopy?: string
+    codeCopied?: string
+    codeCopyFailed?: string
+    codeTruncated?: string
+    codeHighlightSkipped?: string
+  }
   dataTable?: {
     sort?: string
     asc?: string

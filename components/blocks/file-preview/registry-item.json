@@ -1,0 +1,17 @@
+{
+  "title": "File Preview",
+  "description": "Apple Liquid Glass file viewer on open-file-viewer: images, video, audio, PDF, Office, OFD, EPUB, XPS, archives, e-mail, drawings, XMind, CAD, 3D models, GIS and code, with a glass toolbar and an all-viewer preview dialog. Every format library loads on demand.",
+  "categories": [
+    "media",
+    "data"
+  ],
+  "dependencies": [
+    "@open-file-viewer/core@0.1.33",
+    "pdfjs-dist@6.2.108",
+    "@mlightcad/cad-simple-viewer@1.5.9",
+    "@mlightcad/data-model@1.12.3",
+    "@mlightcad/libredwg-web@0.7.4",
+    "lodash-es@4.17.21"
+  ],
+  "docs": "Import from \"@/components/blocks/file-preview\". The viewer and every format library are dynamic imports, so pages stay light until a file is shown; static export works as is. Cross-origin files need CORS on the file host. Alias \"@napi-rs/canvas\" to \"./components/blocks/file-preview/browser-canvas.ts\" in next.config turbopack.resolveAlias (pdfjs-dist installs that native addon)."
+}

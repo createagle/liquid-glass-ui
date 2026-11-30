@@ -1,0 +1,58 @@
+---
+title: FilterPanel フィルタパネル
+description: 一覧ページ上部の折りたたみ式 Liquid Glass フィルタ。検索欄と単一／複数選択チップの行で構成され、「検索」で下書きを適用、「リセット」で一括クリア。
+keywords:
+  - FilterPanel
+  - フィルタ
+  - 絞り込み
+  - 検索
+  - チップ
+  - 一覧ページ
+  - ブロック
+  - Block
+---
+
+`FilterPanel` は一覧ページ上部に置くブロック（`registry:block`）です。業務ロジックを持たず、URL のクエリを `values` に変換して渡し、`onApply` の結果を URL に書き戻すだけで使えます。
+
+- **下書き方式**：チップの選択や検索語の入力は下書きのみ変更し、「検索」（または検索欄で Enter）で適用。「リセット」は即座にクリアして適用します。
+- **折りたたみ**：先頭 `alwaysVisible` 行は常に表示、残りは「その他のフィルタ」に収納し、ボタンに隠れた適用中の件数を表示します。
+- **Apple 27 チップ**：`ToggleGroupItem variant="outline"` のカプセル。未選択は Bordered、選択時はアクセントの塗り。単一選択行は選択中をもう一度タップで解除。
+- **Liquid Glass**：パネルはガラスの `Card`（中の検索欄とチップは Over-Glass に自動切替）。`glass={false}` で 100% 不透明。
+- **レスポンシブ**：デスクトップは 2 列グリッドで揃え、モバイルはラベルをチップの上に配置（34pt タッチターゲット）。
+
+<ComponentPreview name="filter-panel-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/filter-panel
+```
+
+## 使い方
+
+```tsx
+import { FilterPanel } from '@/components/blocks/filter-panel';
+
+<FilterPanel
+  values={values}
+  onApply={setValues}
+  searchKey="q"
+  rows={[
+    { key: 'status', label: 'ステータス', options: [{ value: 'paid', label: '支払済み' }] },
+    { key: 'region', label: '地域', multiple: true, options: [{ value: 'east', label: '東日本' }] },
+  ]}
+/>;
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `values` | `Record<string, string \| string[] \| undefined>` | — | 適用中の条件（通常は URL から） |
+| `onApply` | `(values) => void` | — | 検索・Enter・リセット時に空値を除いた条件を返す |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `searchKey` / `searchPlaceholder` | `string` | — | 検索欄のキー（省略で非表示） |
+| `alwaysVisible` | `number` | `0` | 折りたたみ時も表示する行数 |
+| `defaultExpanded` | `boolean` | `false` | 初期状態で展開 |
+| `glass` / `refract` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
+| `messages` | `Partial<FilterPanelMessages>` | 英語 | 文言の上書き（`<LiquidGlassProvider locales={{ filterPanel }}>` も可） |

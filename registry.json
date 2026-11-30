@@ -883,6 +883,40 @@
       ]
     },
     {
+      "name": "icon-picker",
+      "type": "registry:ui",
+      "title": "Icon Picker",
+      "description": "Icon Picker component from apple-liquid-ui.",
+      "files": [
+        {
+          "path": "components/ui/icon-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "dependencies": [
+        "@iconify/react",
+        "cn",
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/button",
+        "@apple-liquid/empty",
+        "@apple-liquid/input-group",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
+        "@apple-liquid/liquid-surface",
+        "@apple-liquid/popover",
+        "@apple-liquid/select",
+        "@apple-liquid/skeleton",
+        "@apple-liquid/spinner"
+      ]
+    },
+    {
       "name": "input-group",
       "type": "registry:ui",
       "title": "Input Group",
@@ -1795,6 +1829,143 @@
         "@apple-liquid/select",
         "@apple-liquid/spinner",
         "@apple-liquid/table"
+      ]
+    },
+    {
+      "name": "file-preview",
+      "type": "registry:block",
+      "title": "File Preview",
+      "description": "Apple Liquid Glass file viewer on open-file-viewer: images, video, audio, PDF, Office, OFD, EPUB, XPS, archives, e-mail, drawings, XMind, CAD, 3D models, GIS and code, with a glass toolbar and an all-viewer preview dialog. Every format library loads on demand.",
+      "files": [
+        {
+          "path": "components/blocks/file-preview/browser-canvas.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/file-preview/browser-canvas.ts"
+        },
+        {
+          "path": "components/blocks/file-preview/file-preview.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/file-preview/file-preview.tsx"
+        },
+        {
+          "path": "components/blocks/file-preview/index.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/file-preview/index.ts"
+        },
+        {
+          "path": "components/blocks/file-preview/messages.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/file-preview/messages.ts"
+        },
+        {
+          "path": "components/blocks/file-preview/plugin-names.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/file-preview/plugin-names.ts"
+        },
+        {
+          "path": "components/blocks/file-preview/plugins.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/file-preview/plugins.ts"
+        },
+        {
+          "path": "components/blocks/file-preview/viewer.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/file-preview/viewer.tsx"
+        }
+      ],
+      "categories": [
+        "media",
+        "data"
+      ],
+      "docs": "Import from \"@/components/blocks/file-preview\". The viewer and every format library are dynamic imports, so pages stay light until a file is shown; static export works as is. Cross-origin files need CORS on the file host. Alias \"@napi-rs/canvas\" to \"./components/blocks/file-preview/browser-canvas.ts\" in next.config turbopack.resolveAlias (pdfjs-dist installs that native addon).",
+      "dependencies": [
+        "@mlightcad/cad-simple-viewer@1.5.9",
+        "@mlightcad/data-model@1.12.3",
+        "@mlightcad/libredwg-web@0.7.4",
+        "@open-file-viewer/core@0.1.33",
+        "cn",
+        "lodash-es@4.17.21",
+        "lucide-react",
+        "pdfjs-dist@6.2.108"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/button",
+        "@apple-liquid/button-group",
+        "@apple-liquid/dialog",
+        "@apple-liquid/input-group",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
+        "@apple-liquid/liquid-surface",
+        "@apple-liquid/spinner"
+      ]
+    },
+    {
+      "name": "filter-panel",
+      "type": "registry:block",
+      "title": "Filter Panel",
+      "description": "Collapsible Apple Liquid Glass filter area: a search field plus rows of single / multiple choice chips, applied as a draft on Search and reset in one tap.",
+      "files": [
+        {
+          "path": "components/blocks/filter-panel/filter-panel.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/filter-panel/filter-panel.tsx"
+        },
+        {
+          "path": "components/blocks/filter-panel/index.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/filter-panel/index.ts"
+        }
+      ],
+      "categories": [
+        "form",
+        "data"
+      ],
+      "docs": "Import from \"@/components/blocks/filter-panel\". Parse your URL query into `values` and write `onApply`'s result back; pairs with the data-table block.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/badge",
+        "@apple-liquid/button",
+        "@apple-liquid/card",
+        "@apple-liquid/input-group",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
+        "@apple-liquid/skeleton",
+        "@apple-liquid/toggle-group"
+      ]
+    },
+    {
+      "name": "settings-split",
+      "type": "registry:block",
+      "title": "Settings Split",
+      "description": "System Settings-style two-pane layout: a resizable, collapsible Liquid Glass navigation of icon tiles beside your content, switching to iOS 27 segmented tabs on phones.",
+      "files": [
+        {
+          "path": "components/blocks/settings-split/index.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/settings-split/index.ts"
+        },
+        {
+          "path": "components/blocks/settings-split/settings-split.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/settings-split/settings-split.tsx"
+        }
+      ],
+      "categories": [
+        "layout",
+        "navigation"
+      ],
+      "docs": "Import from \"@/components/blocks/settings-split\". Persist `onWidthChange` / `onCollapsedChange` yourself (cookie or localStorage) and pass `linkComponent={Link}` for client-side routing.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-glass-provider",
+        "@apple-liquid/liquid-surface",
+        "@apple-liquid/tooltip"
       ]
     }
   ]

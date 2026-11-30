@@ -1,6 +1,9 @@
 {
   "title": "ブロック",
   "pages": [
-    "data-table"
+    "data-table",
+    "file-preview",
+    "filter-panel",
+    "settings-split"
   ]
 }

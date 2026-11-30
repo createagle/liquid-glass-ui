@@ -1,0 +1,78 @@
+---
+title: SettingsSplit 设置分栏
+description: 仿「系统设置」的左右分栏：左侧是可拖动调宽、可收起的液态玻璃导航（iOS 彩色图标块），右侧放内容；手机端切换为 iOS 27 分段标签。
+keywords:
+  - SettingsSplit
+  - SettingsTabs
+  - 设置分栏
+  - 设置页
+  - 偏好设置
+  - 分栏
+  - 导航
+  - 拖动调宽
+  - 区块
+  - Block
+---
+
+`SettingsSplit` 是一个区块（`registry:block`），用于设置 / 偏好类页面：
+
+- **iPad / Mac（`>= 768px`）**：左侧是悬浮液态玻璃导航（与悬浮 `Sidebar` 同为 `large` 档玻璃），每一项仿 iOS「设置」：彩色图标块 + 名称 + 说明；右侧放内容，两栏等高。选中项与 Sidebar 激活项同色。
+- **拖动条**：两栏之间 12px 的拖动条交互与 `Sidebar` 一致：在 `minWidth` 与 `maxWidth` 之间拖动调宽；比最小宽度再往回拖 32px 收起为只剩图标块，收起时往外拖同样距离展开；只点不拖为展开 / 收起；键盘 `← →` 也可调节。收起后名称以 Tooltip 显示，`badge` 变为橙色圆点。
+- **手机端（`< 768px`）**：导航变为内容上方的 `SettingsTabs`——iOS 27 分段胶囊，放不下时整条横向滑动，并保持当前标签可见。
+- **与框架无关**：带 `href` 的项通过 `linkComponent` 渲染（传 Next.js 的 `Link`）；宽度与收起状态可受控，也会通过回调交回，方便存进 cookie，服务端渲染时不跳动。
+
+<ComponentPreview name="settings-split-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/settings-split
+```
+
+## 使用方式
+
+```tsx
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { BellIcon, UserRoundIcon } from 'lucide-react';
+import { SettingsSplit } from '@/components/blocks/settings-split';
+
+export function SettingsLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <SettingsSplit
+      label="设置"
+      linkComponent={Link}
+      onWidthChange={(width) => (document.cookie = `settings_nav_width=${width}; path=/`)}
+      onCollapsedChange={(collapsed) => (document.cookie = `settings_nav_collapsed=${collapsed}; path=/`)}
+      items={[
+        { key: 'account', title: '账户', subtitle: '姓名与邮箱', icon: UserRoundIcon, tile: 'bg-(--apple-blue)', href: '/settings/account', active: pathname === '/settings/account' },
+        { key: 'notifications', title: '通知', icon: BellIcon, tile: 'bg-[#ff383c]', href: '/settings/notifications', active: pathname === '/settings/notifications' },
+      ]}
+    >
+      {children}
+    </SettingsSplit>
+  );
+}
+```
+
+## Props API
+
+### `SettingsSplit`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | — | 导航的无障碍名称 |
+| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | 收起为只显示图标块 |
+| `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | 展开宽度；`onWidthChange` 在拖动结束时触发 |
+| `minWidth` / `maxWidth` | `number` | `232` / `360` | 拖动范围 |
+| `linkComponent` | `ElementType` | `'a'` | 渲染带 `href` 的项（如 Next.js `Link`） |
+| `glass` / `refract` | `boolean` | `true` | 玻璃导航与标签；`glass={false}` 为 100% 不透明 |
+| `messages` | `Partial<SettingsSplitMessages>` | 英文 | 拖动条文案；也可用 `<LiquidGlassProvider locales={{ settingsSplit }}>` |
+
+### `SettingsTabs`
+
+手机端由 `SettingsSplit` 自动渲染；自定义布局时也可单独使用，接收 `label`、`items`、`linkComponent`、`glass`、`refract`、`className`。

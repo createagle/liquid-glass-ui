@@ -1,0 +1,121 @@
+---
+title: FilePreview ファイルプレビュー
+description: 画像・動画・PDF・Office・アーカイブ・メール・CAD・3D モデル・地図・コードなど、ほぼすべてのファイルをブラウザでプレビュー。Liquid Glass ツールバーと全面プレビューダイアログ付きで、各形式のライブラリは必要なときだけ動的に読み込まれます。
+keywords:
+  - FilePreview
+  - PreviewDialog
+  - ファイルプレビュー
+  - 添付ファイル
+  - PDF
+  - Word
+  - Excel
+  - ブロック
+---
+
+`FilePreview` は [open-file-viewer](https://www.npmjs.com/package/@open-file-viewer/core) をベースにしたブロック（`registry:block`）です。
+
+- **対応形式**：画像（HEIC・PSD・TIFF を含む）、動画（HLS を含む）、音声、PDF、Word / Excel / PowerPoint、OFD、EPUB、XPS、アーカイブ（ZIP など）、メール（`.eml` / `.msg`）、図面（draw.io・Visio・EMF）、XMind、CAD（DWG / DXF）、3D モデル、GIS データ（GeoJSON・KML・GPX）、Markdown とソースコード。それ以外や読み込みに失敗したファイルはダウンロードカードを表示します。
+- **すべて動的インポート**：ビューア本体は `React.lazy` のチャンクで、最初にプレビューを描画したときに取得されます。各形式のライブラリ（pdf.js、mammoth、PPTX レンダラー、CAD エンジン…）はさらに個別の `import()` で、その形式のファイルを開いたときだけ読み込まれます。PDF しか表示しないページが Office や CAD のコードを取得することはありません。`output: 'export'` の静的エクスポートでもそのまま動作します（動的インポートはビルド時に静的チャンクへ分割されます）。
+- **Liquid Glass の表面**：インライン表示ではビューアが `Card` と同じガラスパネル（`medium`）になり、文書のページは白のまま周囲にガラスが透けます。`glass={false}` で 100% 不透明。
+- **Liquid Glass ツールバー**：前へ / 次へ、ズーム、回転、一致数付きテキスト検索、ダウンロードと印刷。ビューアの状態から描画され、形式が対応しない操作は非表示になります。
+- **`PreviewDialog`**：ダイアログ全体がビューアです。最大化と閉じるはツールバーの最後のボタンで、最大化はビューポート全体に広がり、全画面 API のない iPhone でも動作します。
+
+<ComponentPreview name="file-preview-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/file-preview
+```
+
+### Next.js の設定
+
+pdfjs-dist は `@napi-rs/canvas`（Node のネイティブアドオン）をオプション依存としてインストールし、EMF / WMF 変換器が Node 専用のフォールバックとしてこれをインポートします。ブラウザのバンドルに含まれないよう、ブロック同梱のスタブを指すエイリアスを設定してください。
+
+```js title="next.config.mjs"
+const config = {
+  turbopack: {
+    resolveAlias: {
+      '@napi-rs/canvas': './components/blocks/file-preview/browser-canvas.ts',
+    },
+  },
+};
+```
+
+webpack の場合は `webpack: (config) => { config.resolve.alias['@napi-rs/canvas'] = false; return config; }` を使います。Vite など他のバンドラーにも同じエイリアスが必要です。
+
+## ダイアログでプレビュー
+
+<ComponentPreview name="preview-dialog-demo" />
+
+```tsx
+'use client';
+
+import * as React from 'react';
+import { FilePreview, PreviewDialog } from '@/components/blocks/file-preview';
+
+export function Attachment({ url, name, mimeType }: { url: string; name: string; mimeType: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>{name}</button>
+      <PreviewDialog open={open} onOpenChange={setOpen} title={name}>
+        <FilePreview bare source={url} name={name} mimeType={mimeType} />
+      </PreviewDialog>
+    </>
+  );
+}
+```
+
+## ファイルの URL とクロスオリジン
+
+- `source` は `http(s):`、`blob:`、同一オリジンのパスのみ受け付けます。それ以外のスキームはダウンロードリンクとしても描画しません。
+- 別オリジン（オブジェクトストレージや CDN）のファイルは、サイトに対して `Access-Control-Allow-Origin` を返す必要があります。リクエストに失敗するとダウンロードカードを表示して `onError` を呼びます。期限付き署名 URL には `PreviewDialog` の `notice` で「リンクを更新」操作を置けます。
+- ローカルの `File` は `URL.createObjectURL(file)` で渡します（使用後は revoke してください）。
+
+## 形式を除外する
+
+既定ではすべてのプラグインを登録します。`excludePlugins` で形式を除外でき、除外した形式はダウンロードカードになります。
+
+```tsx
+<FilePreview source={url} name={name} mimeType={mimeType} excludePlugins={['cad', 'model3d', 'gis']} />
+```
+
+プラグイン名：`image`、`video`、`audio`、`pdf`、`office`、`ofd`、`epub`、`xps`、`archive`、`email`、`drawing`、`xmind`、`cad`、`model3d`、`gis`、`asset`、`text`、`fallback`。
+
+除外したプラグインのライブラリは読み込まれませんが、プラグイン自体のコードはビューアのチャンクに残ります。完全に制御したい場合は open-file-viewer のプラグインファクトリでリストを組み立てて `plugins` に渡してください。新しい配列はビューアを作り直すため、**モジュールのトップレベルで一度だけ**作成します。
+
+## 外部ホストのアセット
+
+`public/` へのコピーを不要にするため、次の 2 つは既定で jsDelivr から読み込みます。
+
+- **pdf.js ワーカー**：`pdfjs-dist@<バージョン>/build/pdf.worker.mjs`。
+- **CAD（LibreDWG WASM + ワーカー）**：`@mlightcad/libredwg-web@0.7.4`。`cadAssets={{ wasmBaseUrl, workerModuleUrl }}` で自己ホストに切り替えられます。
+
+## Props API
+
+### `FilePreview`
+
+| プロパティ | 型 | 既定値 | 説明 |
+| :--- | :--- | :--- | :--- |
+| `source` | `string` | — | `http(s):`、`blob:` または同一オリジンのパス |
+| `name` | `string` | — | ファイル名。ダウンロードカードに表示し、形式の判定にも使用 |
+| `mimeType` | `string` | — | ファイルの MIME タイプ |
+| `onError` | `(error: Error) => void` | — | 読み込み失敗、120 秒のタイムアウト、非対応形式 |
+| `excludePlugins` | `FilePreviewPluginName[]` | `[]` | 除外する形式 |
+| `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | CAD プラグインの LibreDWG アセット |
+| `plugins` | `PreviewPlugin[]` | すべて | プラグインリストを置き換え（上級者向け） |
+| `viewerLocale` | `'zh-CN' \| 'en-US'` | `<html lang>` から | ビューア内蔵パネルの言語 |
+| `bare` | `boolean` | `false` | 枠なしで親要素いっぱいに表示（`PreviewDialog` 内用） |
+| `glass` / `refract` | `boolean` | `true` | Liquid Glass の表面（`Card` と同じ `medium`）とツールバー。`glass={false}` で 100% 不透明。文書のページは白のまま |
+| `messages` | `Partial<FilePreviewMessages>` | 英語 | 文言。`<LiquidGlassProvider locales={{ filePreview }}>` でも指定可 |
+
+### `PreviewDialog`
+
+| プロパティ | 型 | 既定値 | 説明 |
+| :--- | :--- | :--- | :--- |
+| `open` / `onOpenChange` | `boolean` / `(open) => void` | — | 開閉状態（制御） |
+| `title` | `ReactNode` | — | スクリーンリーダー専用 |
+| `notice` | `ReactNode` | — | ビューアの下に表示（「リンクを更新」など） |
+| `glass` / `refract` | `boolean` | `true` | ガラスのダイアログ。`glass={false}` で 100% 不透明 |
+| `children` | `ReactNode` | — | 通常は `<FilePreview bare … />` |

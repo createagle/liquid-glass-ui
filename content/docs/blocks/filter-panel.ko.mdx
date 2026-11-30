@@ -1,0 +1,57 @@
+---
+title: FilterPanel 필터 패널
+description: "목록 페이지 상단의 접이식 Liquid Glass 필터: 검색 필드와 단일/다중 선택 칩 행으로 구성되며, '검색'을 눌러야 초안이 적용되고 '초기화'로 한 번에 지웁니다."
+keywords:
+  - FilterPanel
+  - 필터
+  - 검색
+  - 칩
+  - 목록 페이지
+  - 블록
+  - Block
+---
+
+`FilterPanel`은 목록 페이지 상단에 두는 블록(`registry:block`)입니다. 업무 로직이 없으므로 URL 쿼리를 `values`로 변환해 넘기고, `onApply` 결과를 다시 URL에 쓰면 됩니다.
+
+- **초안 방식**: 칩 선택과 검색어 입력은 초안만 바꾸며, '검색'(또는 검색 필드에서 Enter)으로 적용합니다. '초기화'는 즉시 지우고 적용합니다.
+- **접기**: 앞쪽 `alwaysVisible` 행은 항상 보이고 나머지는 '필터 더 보기'에 접히며, 버튼에 숨겨진 적용 필터 수가 표시됩니다.
+- **Apple 27 칩**: `ToggleGroupItem variant="outline"` 캡슐로, 미선택은 Bordered, 선택 시 강조색 채움입니다. 단일 선택 행은 선택된 칩을 다시 누르면 해제됩니다.
+- **Liquid Glass**: 패널은 유리 `Card`이며(내부 검색 필드와 칩은 Over-Glass로 자동 전환) `glass={false}`면 100% 불투명입니다.
+- **반응형**: 데스크톱은 2열 그리드로 정렬하고, 모바일은 라벨을 칩 위에 둡니다(34pt 터치 영역).
+
+<ComponentPreview name="filter-panel-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/filter-panel
+```
+
+## 사용 방법
+
+```tsx
+import { FilterPanel } from '@/components/blocks/filter-panel';
+
+<FilterPanel
+  values={values}
+  onApply={setValues}
+  searchKey="q"
+  rows={[
+    { key: 'status', label: '상태', options: [{ value: 'paid', label: '결제 완료' }] },
+    { key: 'region', label: '지역', multiple: true, options: [{ value: 'east', label: '동부' }] },
+  ]}
+/>;
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `values` | `Record<string, string \| string[] \| undefined>` | — | 적용된 조건(보통 URL에서) |
+| `onApply` | `(values) => void` | — | 검색·Enter·초기화 시 빈 값을 뺀 조건 전체를 반환 |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `searchKey` / `searchPlaceholder` | `string` | — | 검색 필드 키(생략 시 숨김) |
+| `alwaysVisible` | `number` | `0` | 접힌 상태에서도 보이는 행 수 |
+| `defaultExpanded` | `boolean` | `false` | 펼친 상태로 시작 |
+| `glass` / `refract` | `boolean` | `true` | 유리 패널 / 가장자리 굴절; `glass={false}`면 불투명 |
+| `messages` | `Partial<FilterPanelMessages>` | 영어 | 문구 재정의(`<LiquidGlassProvider locales={{ filterPanel }}>`도 가능) |

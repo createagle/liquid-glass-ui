@@ -1,0 +1,6 @@
+{
+  "title": "Settings Split",
+  "description": "System Settings-style two-pane layout: a resizable, collapsible Liquid Glass navigation of icon tiles beside your content, switching to iOS 27 segmented tabs on phones.",
+  "categories": ["layout", "navigation"],
+  "docs": "Import from \"@/components/blocks/settings-split\". Persist `onWidthChange` / `onCollapsedChange` yourself (cookie or localStorage) and pass `linkComponent={Link}` for client-side routing."
+}

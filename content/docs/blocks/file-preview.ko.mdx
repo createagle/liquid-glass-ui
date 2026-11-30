@@ -1,0 +1,121 @@
+---
+title: FilePreview 파일 미리보기
+description: 이미지, 동영상, PDF, Office, 압축 파일, 이메일, CAD, 3D 모델, 지도, 코드 등 거의 모든 파일을 브라우저에서 미리 봅니다. Liquid Glass 도구 막대와 전체 미리보기 대화상자를 제공하며, 형식별 라이브러리는 필요할 때만 동적으로 불러옵니다.
+keywords:
+  - FilePreview
+  - PreviewDialog
+  - 파일 미리보기
+  - 첨부 파일
+  - PDF
+  - Word
+  - Excel
+  - 블록
+---
+
+`FilePreview`는 [open-file-viewer](https://www.npmjs.com/package/@open-file-viewer/core) 기반 블록(`registry:block`)입니다.
+
+- **지원 형식**: 이미지(HEIC, PSD, TIFF 포함), 동영상(HLS 포함), 오디오, PDF, Word / Excel / PowerPoint, OFD, EPUB, XPS, 압축 파일(ZIP 등), 이메일(`.eml` / `.msg`), 도면(draw.io, Visio, EMF), XMind, CAD(DWG / DXF), 3D 모델, GIS 데이터(GeoJSON, KML, GPX), Markdown과 소스 코드. 그 밖의 형식이나 불러오지 못한 파일은 다운로드 카드를 표시합니다.
+- **전부 동적 임포트**: 뷰어 자체가 `React.lazy` 청크로, 처음 미리보기를 렌더링할 때 받아옵니다. 형식별 라이브러리(pdf.js, mammoth, PPTX 렌더러, CAD 엔진…)는 다시 각각의 `import()`로, 해당 형식의 파일을 열 때만 불러옵니다. PDF만 보여 주는 페이지는 Office나 CAD 코드를 내려받지 않습니다. `output: 'export'` 정적 내보내기에서도 그대로 동작합니다(동적 임포트는 빌드 시 정적 청크로 분리됩니다).
+- **Liquid Glass 표면**: 인라인에서는 뷰어가 `Card`와 같은 글래스 패널(`medium`)이 되며, 문서 페이지는 흰색을 유지하고 주변으로 글래스가 비칩니다. `glass={false}`면 100% 불투명.
+- **Liquid Glass 도구 막대**: 이전 / 다음, 확대/축소, 회전, 일치 수가 표시되는 텍스트 검색, 다운로드와 인쇄. 뷰어 상태로 그려지며 형식이 지원하지 않는 동작은 숨겨집니다.
+- **`PreviewDialog`**: 대화상자 전체가 뷰어입니다. 최대화와 닫기는 도구 막대의 마지막 버튼이며, 최대화는 뷰포트 전체를 채우고 전체 화면 API가 없는 iPhone에서도 동작합니다.
+
+<ComponentPreview name="file-preview-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/file-preview
+```
+
+### Next.js 설정
+
+pdfjs-dist는 `@napi-rs/canvas`(Node 네이티브 애드온)를 선택적 의존성으로 설치하고, EMF / WMF 변환기가 이를 Node 전용 대체 경로로 임포트합니다. 브라우저 번들에 포함되지 않도록 블록에 포함된 스텁을 가리키는 별칭을 설정하세요.
+
+```js title="next.config.mjs"
+const config = {
+  turbopack: {
+    resolveAlias: {
+      '@napi-rs/canvas': './components/blocks/file-preview/browser-canvas.ts',
+    },
+  },
+};
+```
+
+webpack을 쓴다면 `webpack: (config) => { config.resolve.alias['@napi-rs/canvas'] = false; return config; }`를 사용하세요. Vite 등 다른 번들러에도 같은 별칭이 필요합니다.
+
+## 대화상자에서 미리보기
+
+<ComponentPreview name="preview-dialog-demo" />
+
+```tsx
+'use client';
+
+import * as React from 'react';
+import { FilePreview, PreviewDialog } from '@/components/blocks/file-preview';
+
+export function Attachment({ url, name, mimeType }: { url: string; name: string; mimeType: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>{name}</button>
+      <PreviewDialog open={open} onOpenChange={setOpen} title={name}>
+        <FilePreview bare source={url} name={name} mimeType={mimeType} />
+      </PreviewDialog>
+    </>
+  );
+}
+```
+
+## 파일 주소와 교차 출처
+
+- `source`는 `http(s):`, `blob:`, 동일 출처 경로만 받습니다. 그 밖의 스킴은 다운로드 링크로도 렌더링하지 않습니다.
+- 다른 출처(오브젝트 스토리지, CDN)의 파일은 사이트에 대해 `Access-Control-Allow-Origin`을 반환해야 합니다. 요청이 실패하면 다운로드 카드를 표시하고 `onError`를 호출합니다. 만료되는 서명 URL에는 `PreviewDialog`의 `notice`로 "링크 새로 고침" 동작을 둘 수 있습니다.
+- 로컬 `File`은 `URL.createObjectURL(file)`로 전달합니다(사용 후 revoke 하세요).
+
+## 형식 제외하기
+
+기본적으로 모든 플러그인을 등록합니다. `excludePlugins`로 형식을 제외하면 해당 형식은 다운로드 카드로 표시됩니다.
+
+```tsx
+<FilePreview source={url} name={name} mimeType={mimeType} excludePlugins={['cad', 'model3d', 'gis']} />
+```
+
+플러그인 이름: `image`, `video`, `audio`, `pdf`, `office`, `ofd`, `epub`, `xps`, `archive`, `email`, `drawing`, `xmind`, `cad`, `model3d`, `gis`, `asset`, `text`, `fallback`.
+
+제외한 플러그인은 라이브러리를 불러오지 않지만, 플러그인 코드 자체는 뷰어 청크에 남습니다. 완전히 제어하려면 open-file-viewer의 플러그인 팩토리로 목록을 구성해 `plugins`에 전달하세요. 새 배열은 뷰어를 다시 만들므로 **모듈 최상위에서 한 번만** 만듭니다.
+
+## 외부 호스팅 자산
+
+`public/`에 파일을 복사하지 않도록 다음 두 가지는 기본적으로 jsDelivr에서 불러옵니다.
+
+- **pdf.js 워커**: `pdfjs-dist@<버전>/build/pdf.worker.mjs`.
+- **CAD(LibreDWG WASM + 워커)**: `@mlightcad/libredwg-web@0.7.4`. `cadAssets={{ wasmBaseUrl, workerModuleUrl }}`로 자체 호스팅할 수 있습니다.
+
+## Props API
+
+### `FilePreview`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `source` | `string` | — | `http(s):`, `blob:` 또는 동일 출처 경로 |
+| `name` | `string` | — | 파일 이름. 다운로드 카드에 표시되며 형식 판별에도 사용 |
+| `mimeType` | `string` | — | 파일 MIME 타입 |
+| `onError` | `(error: Error) => void` | — | 불러오기 실패, 120초 시간 초과, 지원하지 않는 형식 |
+| `excludePlugins` | `FilePreviewPluginName[]` | `[]` | 제외할 형식 |
+| `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | CAD 플러그인의 LibreDWG 자산 |
+| `plugins` | `PreviewPlugin[]` | 전체 | 플러그인 목록 교체(고급) |
+| `viewerLocale` | `'zh-CN' \| 'en-US'` | `<html lang>` 기준 | 뷰어 내장 패널의 언어 |
+| `bare` | `boolean` | `false` | 테두리 없이 부모를 가득 채움(`PreviewDialog` 안에서 사용) |
+| `glass` / `refract` | `boolean` | `true` | Liquid Glass 표면(`Card`와 같은 `medium`)과 도구 막대. `glass={false}`면 100% 불투명. 문서 페이지는 흰색 유지 |
+| `messages` | `Partial<FilePreviewMessages>` | 영어 | 문구. `<LiquidGlassProvider locales={{ filePreview }}>`로도 지정 가능 |
+
+### `PreviewDialog`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `open` / `onOpenChange` | `boolean` / `(open) => void` | — | 열림 상태(제어) |
+| `title` | `ReactNode` | — | 스크린 리더 전용 |
+| `notice` | `ReactNode` | — | 뷰어 아래에 표시(예: "링크 새로 고침") |
+| `glass` / `refract` | `boolean` | `true` | 글래스 대화상자. `glass={false}`면 100% 불투명 |
+| `children` | `ReactNode` | — | 보통 `<FilePreview bare … />` |

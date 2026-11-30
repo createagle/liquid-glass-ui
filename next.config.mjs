@@ -13,6 +13,12 @@ const config = {
   images: {
     unoptimized: true,
   },
+  turbopack: {
+    resolveAlias: {
+      // File preview: keep pdfjs-dist's optional native canvas out of the bundle.
+      '@napi-rs/canvas': './components/blocks/file-preview/browser-canvas.ts',
+    },
+  },
 };
 
 export default withMDX(config);

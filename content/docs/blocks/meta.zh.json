@@ -1,6 +1,9 @@
 {
   "title": "区块",
   "pages": [
-    "data-table"
+    "data-table",
+    "file-preview",
+    "filter-panel",
+    "settings-split"
   ]
 }

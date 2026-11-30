@@ -1,0 +1,39 @@
+---
+title: IconPicker アイコンピッカー
+description: Iconify の 20 万以上のアイコンからキーワード検索またはセット閲覧で選択。トリガーは Select と同じで、デスクトップは Liquid Glass ポップオーバー、モバイルは iOS 27 ボトム Drawer。DynamicIcon は名前で任意のアイコンを描画します。
+keywords:
+  - IconPicker
+  - DynamicIcon
+  - アイコン
+  - アイコンピッカー
+  - Iconify
+  - Lucide
+  - Liquid Glass
+---
+
+- **`DynamicIcon`**：名前で Iconify アイコンを描画（`"mdi:home"`、またはプレフィックスなしの Lucide 名 `"BookOpen"`）。初回使用時に Iconify API から取得してキャッシュし、読み込み中は同サイズのプレースホルダーを表示します。
+- **`IconPicker`**：フォームコントロール。トリガーは `SelectTrigger` と同一でクリアボタン付き。パネルは検索欄（300ms デバウンス）、アイコンセット `Select`（200 以上、カテゴリ別）、表示行のみ描画する仮想スクロールグリッドで構成。デスクトップは 8 列 32px、モバイルは底部 Drawer で 7 列 44pt（キーボードが隠さないよう自動フォーカスなし）。
+
+<ComponentPreview name="icon-picker-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/icon-picker
+```
+
+## DynamicIcon
+
+<ComponentPreview name="dynamic-icon" />
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | Iconify のフルネーム。クリア時は `''` |
+| `defaultPrefix` | `string` | `'lucide'` | 検索欄が空のときに表示するセット |
+| `title` | `ReactNode` | `'アイコン'` | モバイル Drawer の見出し |
+| `placeholder` | `string` | `'アイコンを選択'` | 未選択時のトリガー文言 |
+| `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger` と同じサイズ |
+| `glass` / `refract` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
+| `name` | `string` | — | hidden input でフォーム送信 |
