@@ -1122,6 +1122,7 @@ export const DEMO_REGISTRY = {
     component: SkeletonDemo,
     filePath: 'components/demos/feedback-demos.tsx',
     exportName: 'SkeletonDemo',
+    glassCompare: true,
     installCommand: 'npx shadcn@latest add @apple-liquid/skeleton',
     mobileHeight: 420,
     tabletHeight: 380,

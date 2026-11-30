@@ -68,7 +68,7 @@ export function SpinnerDemo() {
   );
 }
 
-export function SkeletonDemo() {
+export function SkeletonDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
       <div className="flex items-center gap-3">
@@ -78,7 +78,7 @@ export function SkeletonDemo() {
           <Skeleton className="h-3.5 w-1/2" />
         </div>
       </div>
-      <Card className="w-full">
+      <Card glass={glass} className="w-full">
         <CardHeader>
           <CardTitle>正在载入相簿…</CardTitle>
         </CardHeader>
