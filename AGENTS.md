@@ -68,6 +68,7 @@
   - 头部标题与描述文字**水平居中**，**默认不渲染右上角关闭按钮**（由下滑手势、点击遮罩或底部按钮关闭）；
   - 分组列表（Inset Grouped List）的**分组标题（Label）直接以纯文字形式置于圆角卡片外部上方**，禁止将分组标题包进背景框内，仅将列表项包在半透明圆角卡片容器中。
 - **触发器（Trigger）材质规则**：打开浮层的触发器（`DialogTrigger` / `PopoverTrigger` / `DropdownMenuTrigger` / `SheetTrigger` / `DrawerTrigger` / `HoverCardTrigger` / `TooltipTrigger` 等 `render={<Button glass … />}`、打开 Command / 发送 Toast 的按钮、`SelectTrigger`、Command 移动端搜索栏）**单独展示时用 `glass`，位于玻璃表面上时自动为 Over-Glass**（由 `useOverGlass()` 处理，Demo 中写 `glass` 即可）。浮层内部的普通操作按钮（取消 / 确认等）不写 `glass`。
+- **悬停类浮层的触屏交互**：Base UI 的 `PreviewCard` / `Tooltip` 悬停逻辑为 `mouseOnly`，手指点按不会打开。`HoverCardTrigger` / `TooltipTrigger` 统一接入 `hooks/use-touch-press.ts`（`useTouchPress` + `withTouchPress`，按 `pointerType` 区分触屏，不按视口宽度），通过 Root 内部创建的 `createHandle()` 调用 `open(triggerId)` / `close()`：HoverCard 轻点切换（`<a href>` 触发器轻点保持跳转）、长按（`450ms`）弹出；Tooltip 轻点执行原动作、长按显示并在松手 `1.5s` 后隐藏；长按后吞掉随后的 click 并屏蔽系统长按菜单。新增仅靠悬停打开的组件时必须同样提供触屏入口。
 - **Motion 动效与无障碍**：使用 `lib/liquid-motion.ts` 中的 `LIQUID_SPRINGS` 与 `LIQUID_PRESS_SCALE`，并始终配合 `useReducedMotion()` 与 `disableMotion` prop。
 
 ### 2.5 纯静态导出与 Registry 兼容性

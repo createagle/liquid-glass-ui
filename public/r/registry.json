@@ -840,6 +840,10 @@
         {
           "path": "components/ui/hover-card.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "hooks/use-touch-press.ts",
+          "type": "registry:hook"
         }
       ],
       "dependencies": [
@@ -1603,6 +1607,10 @@
         {
           "path": "components/ui/tooltip.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "hooks/use-touch-press.ts",
+          "type": "registry:hook"
         }
       ],
       "dependencies": [

@@ -5,6 +5,12 @@ import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 import { cn } from "cn"
 
 import {
+  touchPressTriggerClassName,
+  useTouchPress,
+  withTouchPress,
+} from "@/hooks/use-touch-press"
+
+import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
@@ -24,12 +30,76 @@ function TooltipProvider({
   )
 }
 
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+type TooltipHandle = ReturnType<typeof TooltipPrimitive.createHandle>
+
+/** Handle shared by the root and its triggers so a touch long press can show the tooltip. */
+const TooltipHandleContext = React.createContext<TooltipHandle | null>(null)
+
+/** How long a tooltip revealed by a long press stays up after the finger lifts. */
+const TOUCH_TOOLTIP_LINGER = 1500
+
+function Tooltip({ handle: handleProp, ...props }: TooltipPrimitive.Root.Props) {
+  const [ownHandle] = React.useState(() => TooltipPrimitive.createHandle())
+  const handle = (handleProp as TooltipHandle | undefined) ?? ownHandle
+  return (
+    <TooltipHandleContext.Provider value={handle}>
+      <TooltipPrimitive.Root data-slot="tooltip" handle={handle} {...props} />
+    </TooltipHandleContext.Provider>
+  )
 }
 
-function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
+/**
+ * Hover / keyboard focus shows the tooltip with a mouse (macOS). Touch screens have no hover, so
+ * with a finger (iOS) a tap keeps running the trigger's own action, and a long press reveals the
+ * tooltip (without firing that action), which hides again shortly after the finger lifts.
+ */
+function TooltipTrigger({
+  handle: handleProp,
+  id: idProp,
+  className,
+  ...props
+}: TooltipPrimitive.Trigger.Props) {
+  const contextHandle = React.useContext(TooltipHandleContext)
+  const handle = (handleProp as TooltipHandle | undefined) ?? contextHandle ?? undefined
+  const generatedId = React.useId()
+  const id = idProp ?? generatedId
+  const lingerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const clearLinger = React.useCallback(() => {
+    if (lingerTimer.current !== null) {
+      clearTimeout(lingerTimer.current)
+      lingerTimer.current = null
+    }
+  }, [])
+  React.useEffect(() => clearLinger, [clearLinger])
+
+  const touchProps = useTouchPress({
+    onLongPress() {
+      clearLinger()
+      handle?.open(id)
+    },
+    onLongPressEnd() {
+      clearLinger()
+      lingerTimer.current = setTimeout(() => {
+        lingerTimer.current = null
+        handle?.close()
+      }, TOUCH_TOOLTIP_LINGER)
+    },
+  })
+
+  return (
+    <TooltipPrimitive.Trigger
+      data-slot="tooltip-trigger"
+      id={id}
+      handle={handle}
+      className={
+        typeof className === "function"
+          ? (state) => cn(touchPressTriggerClassName, className(state))
+          : cn(touchPressTriggerClassName, className)
+      }
+      {...withTouchPress(touchProps, props)}
+    />
+  )
 }
 
 export interface TooltipContentProps
