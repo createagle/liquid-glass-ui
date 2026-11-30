@@ -3,6 +3,16 @@ import path from 'node:path';
 
 const ROOT_DIR = process.cwd();
 const UI_DIR = path.resolve(ROOT_DIR, 'components', 'ui');
+/**
+ * Multi-file components (DataTable, editors...). Each `components/blocks/<name>/`
+ * directory becomes one `registry:block` item; files install to
+ * `@components/blocks/<name>/...` so absolute imports stay identical between this
+ * repo and consumer projects. Optional `registry-item.json` in the directory
+ * overrides title / description / categories / docs and pins dependency versions.
+ */
+const BLOCKS_DIR = path.resolve(ROOT_DIR, 'components', 'blocks');
+const BLOCK_META_FILE = 'registry-item.json';
+const BLOCK_SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.css']);
 const OUTPUT_PATH = path.resolve(ROOT_DIR, 'registry.json');
 
 const REGISTRY_NAME = 'apple-liquid-ui';
@@ -291,24 +301,25 @@ function buildTintScopeCss(cssVars) {
   };
 }
 
-function buildRegistryItem(uiFileName) {
-  const safeName = path.basename(uiFileName);
-  const componentName = safeName.replace(/\.tsx$/, '');
-  const entryAbsPath = assertWithinRoot(path.join(UI_DIR, safeName));
-
+/**
+ * Walks imports shared by single-file UI items and multi-file blocks: collects npm
+ * dependencies, registry dependencies (`@/components/ui/*`, `@/components/blocks/*`)
+ * and local hook / lib files. `onRelativeImport` lets blocks validate `./` imports.
+ */
+function createImportWalker({ selfName, onRelativeImport }) {
   const dependencies = new Set();
   const registryDependencies = new Set();
   const files = new Map();
   const visited = new Set();
   let usesLiquidFoundation = false;
 
-  function walkFile(absPath, fileType) {
+  function walkFile(absPath, fileType, extra = {}) {
     const normalized = assertWithinRoot(absPath);
     if (visited.has(normalized)) return;
     visited.add(normalized);
 
     const relPath = toPosixRelative(normalized);
-    files.set(relPath, { path: relPath, type: fileType });
+    files.set(relPath, { path: relPath, type: fileType, ...extra });
 
     const code = fs.readFileSync(normalized, 'utf8');
     if (
@@ -319,12 +330,25 @@ function buildRegistryItem(uiFileName) {
     ) {
       usesLiquidFoundation = true;
     }
+    if (normalized.endsWith('.css')) return;
 
     for (const specifier of extractImports(code)) {
       if (specifier.startsWith('@/components/ui/')) {
         const depName = path.basename(specifier.replace(/^@\/components\/ui\//, ''));
-        if (depName && depName !== componentName) {
+        if (depName && depName !== selfName) {
           registryDependencies.add(formatRegistryDep(depName));
+        }
+        continue;
+      }
+
+      if (specifier.startsWith('@/components/blocks/')) {
+        const depName = specifier.replace(/^@\/components\/blocks\//, '').split('/')[0];
+        if (depName && depName !== selfName) {
+          registryDependencies.add(formatRegistryDep(depName));
+        } else {
+          throw new Error(
+            `${relPath}: import files of the same block with relative paths, not "${specifier}"`
+          );
         }
         continue;
       }
@@ -352,11 +376,12 @@ function buildRegistryItem(uiFileName) {
         continue;
       }
 
-      if (
-        specifier.startsWith('.') ||
-        specifier.startsWith('@/') ||
-        specifier.startsWith('node:')
-      ) {
+      if (specifier.startsWith('.')) {
+        onRelativeImport?.(normalized, specifier);
+        continue;
+      }
+
+      if (specifier.startsWith('@/') || specifier.startsWith('node:')) {
         continue;
       }
 
@@ -367,10 +392,101 @@ function buildRegistryItem(uiFileName) {
     }
   }
 
-  walkFile(entryAbsPath, 'registry:ui');
+  return {
+    walkFile,
+    dependencies,
+    registryDependencies,
+    files,
+    usesLiquidFoundation: () => usesLiquidFoundation,
+  };
+}
 
-  if (usesLiquidFoundation) {
-    registryDependencies.add(formatRegistryDep('liquid-glass'));
+function listBlockSourceFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...listBlockSourceFiles(abs));
+    } else if (
+      entry.name !== BLOCK_META_FILE &&
+      BLOCK_SOURCE_EXTENSIONS.has(path.extname(entry.name))
+    ) {
+      out.push(abs);
+    }
+  }
+  return out.sort((a, b) => a.localeCompare(b));
+}
+
+/** Applies `name@version` pins from `registry-item.json` over detected packages. */
+function applyDependencyPins(detected, pins = []) {
+  const byName = new Map([...detected].map((name) => [name, name]));
+  for (const pinned of pins) {
+    const name = pinned.startsWith('@')
+      ? `@${pinned.slice(1).split('@')[0]}`
+      : pinned.split('@')[0];
+    byName.set(name, pinned);
+  }
+  return Array.from(byName.values()).sort();
+}
+
+function buildBlockItem(blockName) {
+  const blockDir = assertWithinRoot(path.join(BLOCKS_DIR, blockName));
+  const metaPath = path.join(blockDir, BLOCK_META_FILE);
+  const meta = fs.existsSync(metaPath) ? JSON.parse(fs.readFileSync(metaPath, 'utf8')) : {};
+
+  const walker = createImportWalker({
+    selfName: blockName,
+    onRelativeImport(fromFile, specifier) {
+      const target = path.resolve(path.dirname(fromFile), specifier);
+      if (target !== blockDir && !target.startsWith(blockDir + path.sep)) {
+        throw new Error(
+          `${toPosixRelative(fromFile)}: relative import "${specifier}" leaves the block directory`
+        );
+      }
+    },
+  });
+
+  for (const abs of listBlockSourceFiles(blockDir)) {
+    const inner = path.relative(blockDir, abs).split(path.sep).join('/');
+    walker.walkFile(
+      abs,
+      abs.endsWith('.css') ? 'registry:file' : 'registry:component',
+      { target: `@components/blocks/${blockName}/${inner}` }
+    );
+  }
+
+  if (walker.usesLiquidFoundation()) {
+    walker.registryDependencies.add(formatRegistryDep('liquid-glass'));
+  }
+
+  const item = {
+    name: blockName,
+    type: 'registry:block',
+    title: meta.title ?? toTitle(blockName),
+    description: meta.description ?? `${toTitle(blockName)} block from ${REGISTRY_NAME}.`,
+    files: Array.from(walker.files.values()),
+  };
+  if (meta.categories) item.categories = meta.categories;
+  if (meta.docs) item.docs = meta.docs;
+
+  const dependencies = applyDependencyPins(walker.dependencies, meta.dependencies);
+  if (dependencies.length > 0) item.dependencies = dependencies;
+  if (walker.registryDependencies.size > 0) {
+    item.registryDependencies = Array.from(walker.registryDependencies).sort();
+  }
+  return item;
+}
+
+function buildRegistryItem(uiFileName) {
+  const safeName = path.basename(uiFileName);
+  const componentName = safeName.replace(/\.tsx$/, '');
+  const entryAbsPath = assertWithinRoot(path.join(UI_DIR, safeName));
+
+  const walker = createImportWalker({ selfName: componentName });
+  walker.walkFile(entryAbsPath, 'registry:ui');
+
+  if (walker.usesLiquidFoundation()) {
+    walker.registryDependencies.add(formatRegistryDep('liquid-glass'));
   }
 
   const item = {
@@ -378,14 +494,14 @@ function buildRegistryItem(uiFileName) {
     type: 'registry:ui',
     title: toTitle(componentName),
     description: `${toTitle(componentName)} component from ${REGISTRY_NAME}.`,
-    files: Array.from(files.values()),
+    files: Array.from(walker.files.values()),
   };
 
-  if (dependencies.size > 0) {
-    item.dependencies = Array.from(dependencies).sort();
+  if (walker.dependencies.size > 0) {
+    item.dependencies = Array.from(walker.dependencies).sort();
   }
-  if (registryDependencies.size > 0) {
-    item.registryDependencies = Array.from(registryDependencies).sort();
+  if (walker.registryDependencies.size > 0) {
+    item.registryDependencies = Array.from(walker.registryDependencies).sort();
   }
 
   return item;
@@ -398,7 +514,19 @@ function main() {
     .filter((file) => file.endsWith('.tsx'))
     .sort((a, b) => a.localeCompare(b));
 
-  const items = [buildLiquidFoundationItem(), ...uiFiles.map((file) => buildRegistryItem(file))];
+  const blockNames = fs.existsSync(BLOCKS_DIR)
+    ? fs
+        .readdirSync(BLOCKS_DIR, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+        .sort((a, b) => a.localeCompare(b))
+    : [];
+
+  const items = [
+    buildLiquidFoundationItem(),
+    ...uiFiles.map((file) => buildRegistryItem(file)),
+    ...blockNames.map((name) => buildBlockItem(name)),
+  ];
 
   const registry = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',

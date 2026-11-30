@@ -112,7 +112,14 @@ function GlassCompareStage({ entry }: { entry: DemoRegistryEntry }) {
   }
 
   return (
-    <div className="grid min-h-full w-full grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] content-center items-center gap-x-8 gap-y-10 p-5">
+    <div
+      className={cn(
+        'grid min-h-full w-full content-center items-center gap-x-8 gap-y-10 p-5',
+        entry.glassCompareLayout === 'stack'
+          ? 'grid-cols-1'
+          : 'grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]'
+      )}
+    >
       {GLASS_VARIANTS.map(({ glass, label }) => (
         <section
           key={label}

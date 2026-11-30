@@ -1,0 +1,341 @@
+"use client"
+
+import * as React from "react"
+import {
+  flexRender,
+  functionalUpdate,
+  useTable,
+  type ColumnFiltersState,
+  type ColumnVisibilityState,
+  type ExpandedState,
+  type PaginationState,
+  type RowData,
+  type RowSelectionState,
+  type SortingState,
+} from "@tanstack/react-table"
+import { DatabaseIcon } from "lucide-react"
+import { cn } from "cn"
+
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
+import {
+  LiquidMaterial,
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
+import { Spinner } from "@/components/ui/spinner"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+
+import { DataTableColumnHeader } from "./data-table-column-header"
+import { DataTablePagination } from "./data-table-pagination"
+import { DataTableToolbar } from "./data-table-toolbar"
+import {
+  dataTableFeatures,
+  type DataFilterOption,
+  type DataFilterOptions,
+  type DataTableColumnDef,
+  type DataTableQuery,
+} from "./features"
+import {
+  DataTableMessagesProvider,
+  resolveDataTableMessages,
+  type DataTableMessagesInput,
+} from "./messages"
+
+// 兜底值放在模块里：每次渲染新建一个空数组，表格会以为数据变了而重算。
+const DEFAULT_PAGINATION: PaginationState = { pageIndex: 0, pageSize: 10 }
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 30, 50] as const
+const NO_SORTING: SortingState = []
+const NO_FILTERS: ColumnFiltersState = []
+const NO_SELECTION: RowSelectionState = {}
+
+function toFilterMap(filters: ColumnFiltersState) {
+  return Object.fromEntries(filters.map((filter) => [filter.id, filter.value]))
+}
+
+export interface DataTableProps<TData extends RowData> {
+  columns: DataTableColumnDef<TData>[]
+  data: TData[]
+  /** 总条数（所有页），分页器靠它算页数。 */
+  total: number
+  getRowId: (row: TData) => string
+  loading?: boolean
+  /**
+   * 分页、排序、筛选由页面掌管（一般存在地址栏里），表格只负责展示；
+   * 用户改了什么，通过 onChange 交还给页面。
+   */
+  pagination?: PaginationState
+  sorting?: SortingState
+  columnFilters?: ColumnFiltersState
+  onChange?: (query: DataTableQuery) => void
+  /** 传了才能勾选行。选中状态也由页面掌管，翻页后仍然保留。 */
+  rowSelection?: RowSelectionState
+  onRowSelectionChange?: (selection: RowSelectionState) => void
+  filterOptions?: DataFilterOptions<TData>
+  /** 工具栏右侧的额外按钮，比如「新增」。 */
+  extraBars?: React.ReactNode
+  refresh?: () => void
+  /** 树形表：从这里取子行，默认全部展开。 */
+  getSubRows?: (row: TData) => TData[] | undefined
+  /** 不分页的表（比如树形表）隐藏分页控件，只留总数。 */
+  showPageOptions?: boolean
+  /** 「每页条数」下拉的选项。 */
+  pageSizeOptions?: readonly number[]
+  /** 覆盖界面文案（默认中文，英文可传 `DATA_TABLE_MESSAGES_EN`）。 */
+  messages?: DataTableMessagesInput
+  /**
+   * 表格面板与工具栏按钮的 Liquid Glass 材质；`false` 为 100% 不透明。
+   * 未传时继承所在表面的材质。
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * 表格面板的 SDF 边缘折射；`false` 保留同色同模糊的毛玻璃。
+   * @default true
+   */
+  refract?: boolean
+  className?: string
+}
+
+/**
+ * 后台列表通用的表格：工具栏（筛选、查询、操作按钮）+ 液态玻璃表格 + 分页。
+ *
+ * 父级给定高度（`flex flex-col` + 确定高度）时撑满父级、表体自己滚动且表头吸顶；
+ * 不给高度时随内容自然撑开。
+ *
+ * 退出 React Compiler（"use no memo"）：表格的状态藏在实例方法后面
+ * （row.getIsSelected() 之类），编译器看不到，自动记忆化会把界面卡在旧状态。
+ */
+export function DataTable<TData extends RowData>({
+  columns,
+  data,
+  total,
+  getRowId,
+  loading = false,
+  pagination = DEFAULT_PAGINATION,
+  sorting = NO_SORTING,
+  columnFilters = NO_FILTERS,
+  onChange,
+  rowSelection,
+  onRowSelectionChange,
+  filterOptions,
+  extraBars,
+  refresh,
+  getSubRows,
+  showPageOptions = true,
+  pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
+  messages: messagesProp,
+  glass: glassProp,
+  refract = true,
+  className,
+}: DataTableProps<TData>) {
+  "use no memo"
+  const glass = useInheritedGlass(glassProp)
+  const messages = React.useMemo(
+    () => resolveDataTableMessages(messagesProp),
+    [messagesProp]
+  )
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<ColumnVisibilityState>({})
+  const [expanded, setExpanded] = React.useState<ExpandedState>(true)
+  const selectable = !!onRowSelectionChange
+  const selection = rowSelection ?? NO_SELECTION
+
+  // 筛选先改草稿，点「查询」才交给页面；页面的条件变了（查询、刷新地址栏）草稿跟着重置。
+  const appliedKey = JSON.stringify(columnFilters)
+  const [draft, setDraft] = React.useState({
+    key: appliedKey,
+    filters: columnFilters,
+  })
+  const draftFilters = draft.key === appliedKey ? draft.filters : columnFilters
+  if (draft.key !== appliedKey) {
+    setDraft({ key: appliedKey, filters: columnFilters })
+  }
+
+  const emit = (next: Partial<DataTableQuery>) =>
+    onChange?.({
+      pagination,
+      sorting,
+      filters: toFilterMap(columnFilters),
+      ...next,
+    })
+
+  const search = () => {
+    const filters = toFilterMap(draftFilters)
+    // 条件没变就是想重新拉一次数据。
+    if (JSON.stringify(draftFilters) === appliedKey) refresh?.()
+    // 条件变了回到第一页，不然可能停在一页已经不存在的地方。
+    else emit({ filters, pagination: { ...pagination, pageIndex: 0 } })
+  }
+
+  const table = useTable({
+    features: dataTableFeatures,
+    columns,
+    data,
+    getRowId: (row) => getRowId(row),
+    getSubRows,
+    state: {
+      pagination,
+      sorting,
+      columnFilters: draftFilters,
+      rowSelection: selection,
+      columnVisibility,
+      expanded,
+    },
+    onPaginationChange: (updater) =>
+      emit({ pagination: functionalUpdate(updater, pagination) }),
+    onSortingChange: (updater) =>
+      emit({ sorting: functionalUpdate(updater, sorting) }),
+    onColumnFiltersChange: (updater) =>
+      setDraft({
+        key: appliedKey,
+        filters: functionalUpdate(updater, draftFilters),
+      }),
+    onRowSelectionChange: (updater) =>
+      onRowSelectionChange?.(functionalUpdate(updater, selection)),
+    onColumnVisibilityChange: setColumnVisibility,
+    onExpandedChange: setExpanded,
+    // 默认会在数据变化时把展开状态重置成全收起；树形表要保持默认全部展开，
+    // 翻页、刷新后也保留用户手动收起的行。
+    autoResetExpanded: false,
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    rowCount: total,
+    enableMultiSort: true,
+    enableRowSelection: selectable,
+  })
+
+  const totalSize = table.getTotalSize()
+  const rows = table.getRowModel().rows
+  const options = filterOptions as
+    | Record<string, DataFilterOption | undefined>
+    | undefined
+
+  return (
+    <DataTableMessagesProvider value={messages}>
+      <LiquidMaterial glass={glass}>
+        <div
+          data-slot="data-table"
+          className={cn("flex min-h-0 flex-1 flex-col gap-3", className)}
+        >
+          <DataTableToolbar
+            table={table}
+            draftFilters={draftFilters}
+            filterOptions={filterOptions}
+            onSearch={search}
+            extraBars={extraBars}
+            refresh={refresh}
+            loading={loading}
+          />
+
+          {/* 行少时贴着内容收起，行多时被压缩、由表格容器自己滚动。 */}
+          <div className="relative flex min-h-0 flex-col" aria-busy={loading}>
+            <Table
+              glass={glass}
+              refract={refract}
+              containerClassName="min-h-0 flex-1 overflow-y-auto"
+              className="table-fixed"
+              style={{ minWidth: totalSize }}
+            >
+              <TableHeader className="[&_tr]:border-0">
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                    {headerGroup.headers.map((header) => (
+                      <TableHead
+                        key={header.id}
+                        colSpan={header.colSpan}
+                        // 表体滚动时表头停在顶上；分隔线画成内阴影，边框跟着滚会断。
+                        // 底色与表格面板同色（--liquid-surface-sheet），不透明模式下为实色。
+                        className="sticky top-0 z-10 bg-(--liquid-surface-sheet) shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12)] dark:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14)]"
+                        style={{
+                          width: `${(header.getSize() / totalSize) * 100}%`,
+                        }}
+                      >
+                        {header.isPlaceholder ? null : (
+                          <DataTableColumnHeader
+                            header={header}
+                            filterOption={options?.[header.column.id]}
+                          />
+                        )}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {rows.length > 0 ? (
+                  rows.map((row) => (
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() ? "selected" : undefined}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id} className="truncate">
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell
+                      colSpan={table.getVisibleLeafColumns().length}
+                      className="h-48 p-0"
+                    >
+                      {!loading && (
+                        // 表格可能比视口宽，空状态钉在可见区域中间。
+                        <Empty className="sticky left-1/2 w-max -translate-x-1/2 border-0 p-6">
+                          <EmptyHeader>
+                            <EmptyMedia variant="icon">
+                              <DatabaseIcon />
+                            </EmptyMedia>
+                            <EmptyTitle>{messages.empty}</EmptyTitle>
+                            <EmptyDescription>
+                              {messages.emptyDescription}
+                            </EmptyDescription>
+                          </EmptyHeader>
+                        </Empty>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+            {loading && (
+              <div className="absolute inset-0 z-20 grid place-items-center rounded-[22px] bg-white/35 md:rounded-[14px] dark:bg-black/30">
+                <Spinner className="size-6" />
+              </div>
+            )}
+          </div>
+
+          <DataTablePagination
+            table={table}
+            pagination={pagination}
+            pageSizeOptions={pageSizeOptions}
+            showPageOptions={showPageOptions}
+            selectedCount={
+              selectable
+                ? Object.values(selection).filter(Boolean).length
+                : undefined
+            }
+          />
+        </div>
+      </LiquidMaterial>
+    </DataTableMessagesProvider>
+  )
+}

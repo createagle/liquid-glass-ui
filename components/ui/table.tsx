@@ -28,6 +28,11 @@ export interface TableProps extends React.ComponentProps<"table"> {
   refract?: boolean
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
+  /**
+   * Classes for the scroll container around `<table>` (e.g. `min-h-0 flex-1 overflow-y-auto`
+   * for a fixed-height table whose body scrolls under a sticky header).
+   */
+  containerClassName?: string
 }
 
 function Table({
@@ -35,13 +40,17 @@ function Table({
   glass,
   refract = true,
   surface: surfaceProp,
+  containerClassName,
   children,
   ...props
 }: TableProps) {
   const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
 
   const table = (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      data-slot="table-container"
+      className={cn("relative w-full overflow-x-auto", containerClassName)}
+    >
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-[15px] md:text-[13px]", className)}
@@ -61,7 +70,7 @@ function Table({
       data-glass="true"
       data-surface={surface}
       className={cn(
-        "relative isolate w-full rounded-[22px] px-2 py-1.5 md:rounded-[14px] md:px-1.5 md:py-1",
+        "relative isolate flex min-h-0 w-full flex-col rounded-[22px] px-2 py-1.5 md:rounded-[14px] md:px-1.5 md:py-1",
         liquidPanelGlassClassName
       )}
       {...liquidOpaqueSurfaceProps(opaque)}

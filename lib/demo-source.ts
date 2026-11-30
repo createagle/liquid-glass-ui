@@ -11,6 +11,21 @@ export interface DemoMeta {
 }
 
 export const DEMO_META: Record<string, DemoMeta> = {
+  'data-table-demo': {
+    title: '订单管理数据表',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableDemo',
+    installCommand: 'npx shadcn@latest add @apple-liquid/data-table',
+    mobileHeight: 1220,
+    tabletHeight: 1200,
+  },
+  'data-table-tree': {
+    title: '树形文件表',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableTreeDemo',
+    mobileHeight: 900,
+    tabletHeight: 820,
+  },
   'button-liquid-hero': {
     title: '液态玻璃折射按钮',
     filePath: 'components/demos/button-demos.tsx',

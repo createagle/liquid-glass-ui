@@ -1391,6 +1391,9 @@
       ],
       "dependencies": [
         "cn"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/liquid-surface"
       ]
     },
     {
@@ -1640,6 +1643,90 @@
       "registryDependencies": [
         "@apple-liquid/collapsible",
         "@apple-liquid/liquid-glass"
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data Table",
+      "description": "Apple Liquid Glass data table on TanStack Table v9: server-side pagination / sorting / filters (text, select, date range), column visibility, row selection and tree rows, with URL query helpers.",
+      "files": [
+        {
+          "path": "components/blocks/data-table/data-table-column-header.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/data-table-column-header.tsx"
+        },
+        {
+          "path": "components/blocks/data-table/data-table-filter.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/data-table-filter.tsx"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "components/blocks/data-table/data-table-pagination.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/data-table-pagination.tsx"
+        },
+        {
+          "path": "components/blocks/data-table/data-table-toolbar.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/data-table-toolbar.tsx"
+        },
+        {
+          "path": "components/blocks/data-table/data-table.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/data-table.tsx"
+        },
+        {
+          "path": "components/blocks/data-table/features.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/features.ts"
+        },
+        {
+          "path": "components/blocks/data-table/index.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/index.ts"
+        },
+        {
+          "path": "components/blocks/data-table/messages.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/messages.ts"
+        },
+        {
+          "path": "components/blocks/data-table/query-state.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/query-state.ts"
+        }
+      ],
+      "categories": [
+        "table",
+        "data"
+      ],
+      "docs": "Import from \"@/components/blocks/data-table\". Pagination, sorting and filters are controlled by your page (e.g. URL query) and handed back through onChange.",
+      "dependencies": [
+        "@tanstack/react-table@^9.3.1",
+        "cn",
+        "date-fns",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@apple-liquid/badge",
+        "@apple-liquid/button",
+        "@apple-liquid/button-group",
+        "@apple-liquid/calendar",
+        "@apple-liquid/dropdown-menu",
+        "@apple-liquid/empty",
+        "@apple-liquid/input",
+        "@apple-liquid/item",
+        "@apple-liquid/liquid-glass",
+        "@apple-liquid/liquid-surface",
+        "@apple-liquid/popover",
+        "@apple-liquid/select",
+        "@apple-liquid/spinner",
+        "@apple-liquid/table"
       ]
     }
   ]

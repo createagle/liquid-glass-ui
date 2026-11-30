@@ -52,7 +52,7 @@
   - **材质继承（只关不开）**：组件的 `glass` 一律用 `useInheritedGlass(glassProp)` 解析——显式传入优先，未传时取所在表面的材质（任何表面之外为 `true`）。`glass={false}` 的表面 / 组合（Card、Dialog、Popover、菜单、Menubar、NavigationMenu、Sidebar、Calendar、ButtonGroup、InputGroup、ToggleGroup、Bubble 等）内部的组件，以及**从中打开的浮层**（Calendar 年月下拉、子菜单、Menubar 菜单、Sidebar 折叠子菜单与 Tooltip、表单里的 Select 弹出层……）都会自动不透明；玻璃表面里则保持玻璃。表面用 `<OverGlass opaque={...}>`（自带材质）或 `<LiquidMaterial glass={...}>`（仅材质，不触发 Over-Glass）向下提供，**新建表面 / 组合组件必须提供其中之一**。它只会把默认值从玻璃关成不透明，不会把任何东西变成玻璃，与「禁止放进容器就自动变玻璃」不冲突。
   - **组件内部的子部件**：材质归属于父组件的子部件（`ToggleGroupItem`、`InputGroupButton`、Calendar 日期按钮与年月下拉触发器、Combobox 清除 / 移除标签按钮、Pagination 链接）在内部固定 `glass={false}`，不对外暴露 `glass`。组件内部自带的浮层（Calendar 年月下拉、`DropdownMenuSubContent`、`CommandDialog` 等）不写死 `glass`，交给材质继承。独立控件（`MessageScrollerButton`、`SidebarTrigger`、Questionnaire 导航按钮与输入框）则透传 `glass`（未传时同样走继承）。**`Button` 等默认已是玻璃，组件内部新增使用时必须想清楚它属于哪一类。**
   - **文档站外壳**（`components/component-preview-client.tsx`、`preview-settings.tsx`、`search.tsx` 等）里的 `Button` / `TabsList` 显式传 `glass={false}`，保持原有观感。
-  - **Demo 规范**：带 `glass` 的组件，其每个 Demo 都接收 `glass` 参数（`export function XDemo({ glass = true }: { glass?: boolean })`），并把它传给示例中直接摆在页面上的组件（已在表面或组合里的组件会自动继承，不用传）；在 `lib/demos.tsx` 中标记 `glassCompare: true` 后，预览器（`components/preview-frame-stage.tsx`）会并排渲染 `<Demo glass />` 与 `<Demo glass={false} />`。**不要再单独写「玻璃 vs 实体」对比示例**，示例里也不要再放一份写死 `glass={false}` 的对比元素；示例内的 `id` 用 `React.useId()` 生成，避免两份重复。
+  - **Demo 规范**：带 `glass` 的组件，其每个 Demo 都接收 `glass` 参数（`export function XDemo({ glass = true }: { glass?: boolean })`），并把它传给示例中直接摆在页面上的组件（已在表面或组合里的组件会自动继承，不用传）；在 `lib/demos.tsx` 中标记 `glassCompare: true` 后，预览器（`components/preview-frame-stage.tsx`）会并排渲染 `<Demo glass />` 与 `<Demo glass={false} />`。宽 Demo（如数据表）再加 `glassCompareLayout: 'stack'` 改为上下堆叠。**不要再单独写「玻璃 vs 实体」对比示例**，示例里也不要再放一份写死 `glass={false}` 的对比元素；示例内的 `id` 用 `React.useId()` 生成，避免两份重复。
 - **Over-Glass 自动切换（玻璃上不叠玻璃）**：玻璃表面必须用 `<OverGlass enabled={isGlass}>` 包裹其内容；`Button`（`glass` 失效）、`Input`、`Textarea`、`ComboboxInput`、`Card`、`Calendar` 通过 `useOverGlass()` 自动从玻璃切换为设计稿 `Over-Glass` 平涂样式（`Bordered` 浅色 `rgba(0,0,0,.12)` / 深色 `rgba(255,255,255,.12~.15)`，`Prominent` 为实色强调色）；显式 `surface` prop 可覆盖。新增玻璃表面组件时同样要提供 `<OverGlass>`。
 - **零侵入兜底**：即使外部项目不使用 `<LiquidGlassProvider>`，组件也必须通过默认 CSS Token（`0.75`）正常渲染。
 - **重要细节：激活态指示器与选区底色必须恒定**！如 `Tabs` 的激活胶囊指示器（浅色纯白 `bg-white`、深色固定炭灰）**不能**随 `--liquid-glass-tint` 变透，否则在 `tint = 0`（透明）时壁纸杂色会透进激活胶囊中降低可读性。
@@ -73,6 +73,7 @@
 
 ### 2.5 纯静态导出与 Registry 兼容性
 - `next.config.mjs` 启用了 `output: 'export'`。所有动态路由（如 `/preview/[name]`、`/docs/[[...slug]]`）必须实现 `generateStaticParams()`，切勿引入服务端 runtime API、动态 cookies/headers 或数据库依赖。
+- 区块（`components/blocks/*`）同样只能依赖 npm 包、`hooks/*`、`lib/*`、`components/ui/*` 与其他区块，文档放在 `content/docs/blocks/`。
 - 不要随意在 `components/ui/` 中引用文档站专用组件（`components/ui/*` 只应依赖 npm 包、`hooks/*`、`lib/utils`、`lib/liquid-motion` 或其他 `components/ui/*`），确保 `scripts/sync-registry.mjs` 能干净打包为独立可用的 shadcn Registry 项。
 
 ---
@@ -82,6 +83,7 @@
 | 路径 | 说明 |
 | :--- | :--- |
 | `components/ui/` | 组件库核心源码（全量 65 个组件及基础文件，`scripts/sync-registry.mjs` 自动扫描源） |
+| `components/blocks/<name>/` | 多文件区块（如 `data-table`）：整个目录由 `scripts/sync-registry.mjs` 打成一个 `registry:block`，文件安装到用户项目的 `@components/blocks/<name>/…`；目录内只用相对路径互相引用（脚本会拒绝 `@/components/blocks/<自身>` 与越出目录的相对导入），可选 `registry-item.json` 覆盖标题 / 描述 / 分类 / 安装提示并锁定依赖版本（如 `@tanstack/react-table@^9.3.1`）；文案用 `messages` 参数（默认中文）而不是 i18n 框架 |
 | `components/ui/liquid-glass-provider.tsx` | 全局/局部 Liquid Glass 通透度 `LiquidGlassProvider`、`useLiquidGlass` 与 `LiquidGlassTintSlider` |
 | `components/ui/liquid-lens.tsx` | 零脏边/零灰化圆角 SDF 光学凸透镜折射水滴组件（含安全单通道 Alpha SVG 滤镜） |
 | `components/ui/liquid-surface.tsx` | 大面积浮层容器通用光学折射基座（`LiquidSurfaceBackdrop`，边缘 SDF 折射 + 中心平整 + 联动 `--liquid-glass-tint`） |

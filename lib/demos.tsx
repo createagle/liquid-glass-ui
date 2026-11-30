@@ -8,6 +8,10 @@ import {
   ButtonSizesDemo,
 } from '@/components/demos/button-demos';
 import {
+  DataTableDemo,
+  DataTableTreeDemo,
+} from '@/components/demos/data-table-demos';
+import {
   TabsFloatingTabBarDemo,
   TabsLineDemo,
   TabsLiquidHeroDemo,
@@ -229,6 +233,11 @@ export interface DemoRegistryEntry {
    * default Liquid Glass and with `glass={false}` (100% opaque).
    */
   glassCompare?: boolean;
+  /**
+   * `glassCompare` layout: `grid` (default) puts the two versions side by side when there is
+   * room; `stack` always stacks them, for wide demos such as data tables.
+   */
+  glassCompareLayout?: 'grid' | 'stack';
 }
 
 export const DEMO_REGISTRY = {
@@ -1191,6 +1200,27 @@ export const DEMO_REGISTRY = {
     installCommand: 'npx shadcn@latest add @apple-liquid/pagination',
     mobileHeight: 180,
     tabletHeight: 160,
+  },
+  'data-table-demo': {
+    title: '订单管理数据表',
+    component: DataTableDemo,
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @apple-liquid/data-table',
+    mobileHeight: 1220,
+    tabletHeight: 1200,
+  },
+  'data-table-tree': {
+    title: '树形文件表',
+    component: DataTableTreeDemo,
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableTreeDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    mobileHeight: 900,
+    tabletHeight: 820,
   },
   'table-demo': {
     title: '文件列表表格',
