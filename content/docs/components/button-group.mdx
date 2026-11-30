@@ -1,44 +1,43 @@
 ---
-title: ButtonGroup 按钮组
-description: 默认把多个按钮合并为 Apple 27 工具栏的共享液态玻璃胶囊；glass={false} 时首尾全圆角、中间直边拼接为 Bordered 分段行。
+title: ButtonGroup
+description: Merges multiple buttons into a shared Apple 27 toolbar Liquid Glass capsule by default, or joins them into a pill-ended Bordered segmented row when glass={false}.
 keywords:
   - ButtonGroup
-  - 按钮组
-  - 组合按钮
-  - 工具栏
-  - 玻璃胶囊
+  - Toolbar
+  - Segmented Buttons
+  - Glass Capsule
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`，支持 `orientation`）：
+Fully compatible with the standard shadcn/ui JSX API (`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`, supporting `orientation`):
 
-- **胶囊拼接**：横向时首尾按钮保持全圆角、中间为直边；纵向时首尾为 18px ↔ 12px 圆角。
-- **文字前缀**：`ButtonGroupText` 使用 Bordered 中性填充胶囊。
-- **共享玻璃胶囊**（默认）：对应 iOS 27 `Toolbars / Buttons` 按钮组与 macOS 27 工具栏按钮组，整组渲染为一块 `Regular - Small` 液态玻璃胶囊，组内按钮内缩 4px（iOS）/ 2px（macOS），胶囊高度与单个玻璃按钮一致；组内按钮自动切换为 Over-Glass 样式，推荐使用 `variant="ghost"`。位于玻璃表面上时胶囊自动去掉。
+- **Segmented pill joining**: Outer buttons keep full pill radii horizontally while inner edges meet cleanly; vertically, outer buttons use 18px ↔ 12px radii.
+- **Text prefix**: `ButtonGroupText` renders a neutral Bordered capsule.
+- **Shared glass capsule (default)**: Matches iOS 27 `Toolbars / Buttons` and macOS 27 toolbar groups—the entire group shares one `Regular - Small` Liquid Glass capsule with 4px (iOS) / 2px (macOS) inner inset matching single glass button height. Child buttons automatically switch to Over-Glass (best paired with `variant="ghost"`). The capsule automatically disables when placed on an existing glass surface.
 
 <ComponentPreview name="button-group-demo" />
 
-## 共享玻璃胶囊
+## Shared Glass Capsule
 
 <ComponentPreview name="button-group-glass" />
 
 ```tsx
-<ButtonGroup glass aria-label="文稿操作">
-  <Button size="icon" variant="ghost" aria-label="共享">
+<ButtonGroup glass aria-label="Document actions">
+  <Button size="icon" variant="ghost" aria-label="Share">
     <ShareIcon />
   </Button>
-  <Button size="icon" variant="ghost" aria-label="编辑">
+  <Button size="icon" variant="ghost" aria-label="Edit">
     <PencilIcon />
   </Button>
 </ButtonGroup>
 ```
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/button-group
 ```
 
-## 使用方式
+## Usage
 
 ```tsx
 import { Button } from '@/components/ui/button';
@@ -47,8 +46,8 @@ import { ButtonGroup } from '@/components/ui/button-group';
 export function Example() {
   return (
     <ButtonGroup glass={false}>
-      <Button variant="secondary">归档</Button>
-      <Button variant="secondary">共享</Button>
+      <Button variant="secondary">Archive</Button>
+      <Button variant="secondary">Share</Button>
     </ButtonGroup>
   );
 }
@@ -58,8 +57,8 @@ export function Example() {
 
 ### ButtonGroup
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向 |
-| `glass` | `boolean` | `true` | 合并为一块共享液态玻璃胶囊（工具栏按钮组），组内按钮自动为 Over-Glass；`false` 时按钮首尾相接为 Bordered 分段行（组内未显式传 `glass` 的 `Button` 自动继承为不透明）；位于玻璃表面上时自动失效 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout direction |
+| `glass` | `boolean` | `true` | Merges into a single shared Liquid Glass toolbar capsule with Over-Glass child buttons; `false` joins buttons into a Bordered segmented row (child buttons inherit opaque rendering unless overridden). Automatically disabled on glass surfaces |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |

@@ -1,50 +1,48 @@
 ---
-title: Popover 气泡卡片
-description: 响应式 Apple Liquid Glass 气泡卡片：桌面端呈现 macOS 27 20px 圆角液态玻璃悬浮面板，移动端自动切换为可下滑关闭的 iOS 27 底部液态玻璃 Sheet。
+title: Popover
+description: Responsive Apple Liquid Glass popover displaying a 20px-radius floating macOS 27 Liquid Glass panel on desktop, and automatically switching to a swipe-to-dismiss iOS 27 bottom Liquid Glass Sheet on mobile.
 keywords:
   - Popover
-  - 气泡卡片
-  - 浮层面板
-  - 弹出框
+  - Floating Panel
   - Sheet
-  - 底部抽屉
+  - Bottom Drawer
   - macOS 27
   - iOS 27
-  - 响应式组件
+  - Responsive
   - Liquid Glass
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`），遵循 Apple 27 官方人机交互规范，通过 `useIsMobile()`（`768px`）自动完成双端形态切换：
+Fully compatible with the standard shadcn/ui JSX API (`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`), following Apple 27 HIG via `useIsMobile()` (`768px`):
 
-- **桌面端（`>= 768px` · macOS 27）**：基于 `@base-ui/react/popover` 锚定在触发元素四周，采用 macOS 27 官方 `20px` 圆角与 `<LiquidSurfaceBackdrop tone="menu" />` 真实边缘折射基座，内部嵌套 `Switch`、`Slider` 等 `LiquidLens` 控件不会产生 Backdrop Root 冲突。
-- **移动端（`< 768px` · iOS 27）**：对应官方 UI Kit 中“Popover 仅用于宽屏，紧凑屏自适应 Sheet”的规范，自动切换为贴边 `32px` 顶圆角液态玻璃底部 `Drawer`，支持手势下滑关闭与安全区适配。
+- **Desktop (`>= 768px` · macOS 27)**: Powered by `@base-ui/react/popover`, anchored around the trigger with a `20px` radius and `<LiquidSurfaceBackdrop tone="menu" />` edge refraction so nested `Switch` and `Slider` `LiquidLens` controls refract cleanly without Backdrop Root conflicts.
+- **Mobile (`< 768px` · iOS 27)**: Matches Apple's "Popovers adapt to Sheets in compact width" guideline, automatically switching to a `32px` top-radius bottom Liquid Glass `Drawer` with swipe-to-dismiss and safe-area padding.
 
-## 响应式实时预览
+## Responsive Live Preview
 
-在液态玻璃气泡内直接组合 `Slider` 与 `Switch`；点击预览栏右上角切换 **桌面 / 平板 / 移动端**，并拖动左侧「玻璃通透度」观察透明 ↔ 色调的实时光学折射变化：
+Combines `Slider` and `Switch` directly inside a Liquid Glass popover; toggle **Desktop / Tablet / Mobile** top-right and adjust the left Glass Tint slider to inspect optical refraction:
 
 <ComponentPreview name="popover-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 drawer、liquid-surface、use-mobile 与 liquid-glass）
+# Install via the configured @apple-liquid namespace (includes drawer, liquid-surface, use-mobile, and liquid-glass)
 npx shadcn@latest add @apple-liquid/popover
 ```
 
-## 多方向锚定（Placement）
+## Multi-Side Placement
 
-支持 `side="top" | "bottom" | "left" | "right"` 与 `align="start" | "center" | "end"`，桌面端根据空间自动避让边界，移动端则统一收口为底部液态玻璃抽屉：
+Supports `side="top" | "bottom" | "left" | "right"` and `align="start" | "center" | "end"` with automatic viewport collision avoidance on desktop and bottom Drawer adaptation on mobile:
 
 <ComponentPreview name="popover-alignment" />
 
-## 紧凑参数表单
+## Compact Settings Form
 
-适合工具栏或检查器中的轻量参数设置，搭配 `PopoverClose` 可在点击“取消 / 完成”后直接关闭浮层：
+Ideal for toolbar or inspector controls, paired with `PopoverClose` to dismiss after applying changes:
 
 <ComponentPreview name="popover-quick-form" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import { Button } from '@/components/ui/button';
@@ -61,15 +59,15 @@ import {
 export function Example() {
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="secondary">打开设置</Button>} />
+      <PopoverTrigger render={<Button variant="secondary">Open Settings</Button>} />
       <PopoverContent>
         <PopoverHeader>
-          <PopoverTitle>快速设置</PopoverTitle>
-          <PopoverDescription>调整当前视图的显示参数。</PopoverDescription>
+          <PopoverTitle>Quick Settings</PopoverTitle>
+          <PopoverDescription>Adjust display options for the current view.</PopoverDescription>
         </PopoverHeader>
         <div className="flex justify-end gap-2">
           <PopoverClose render={<Button size="sm" variant="default" />}>
-            完成
+            Done
           </PopoverClose>
         </div>
       </PopoverContent>
@@ -82,13 +80,13 @@ export function Example() {
 
 ### `PopoverContent`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 桌面端气泡相对触发器的弹出方向 |
-| `sideOffset` | `number` | `8` | 桌面端气泡与触发器之间的间距（px） |
-| `align` | `'start' \| 'center' \| 'end'` | `'center'` | 桌面端气泡沿锚点轴线的对齐方式 |
-| `alignOffset` | `number` | `0` | 桌面端对齐偏移量（px） |
-| `mobileTitle` | `React.ReactNode` | — | 当内容中未包含 `<PopoverTitle>` 时，可选为移动端底部抽屉补充居中标题 |
-| `className` | `string` | — | 自定义面板宽度或间距（桌面端默认 `w-80`，移动端自动全宽贴边） |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Desktop popup side relative to trigger |
+| `sideOffset` | `number` | `8` | Desktop distance in px from trigger |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Desktop alignment along anchor axis |
+| `alignOffset` | `number` | `0` | Desktop alignment offset in px |
+| `mobileTitle` | `React.ReactNode` | — | Optional centered mobile Drawer title when `<PopoverTitle>` is not present |
+| `className` | `string` | — | Customize panel width or spacing (defaults to `w-80` on desktop, full width on mobile) |

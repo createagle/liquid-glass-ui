@@ -1,0 +1,59 @@
+---
+title: Item リスト項目
+description: iOS 設定行に着想を得た Apple 27 リストセル：アイコン・タイトル・説明・アクションコントロールを組み合わせ、muted バリアントは Inset Grouped 背景、リンク行は押下フィードバックを備えます。
+keywords:
+  - Item
+  - リスト項目
+  - 設定行
+  - List Cell
+---
+
+shadcn/ui 標準 JSX API（`Item` / `ItemMedia` / `ItemContent` / `ItemTitle` / `ItemDescription` / `ItemActions` / `ItemGroup` / `ItemSeparator`、`Item` の `render` リンク対応）に完全互換です：
+
+- **設定行タイポグラフィ**：タイトルはモバイル 17px（iOS `Body`）↔ デスクトップ 13px、説明はセカンダリ文字。
+- **バリアント**：`default` 透明、`outline` 細枠線、`muted` Inset Grouped 背景。
+- **アイコン＆インタラクション**：`ItemMedia variant="icon"` はアクセントカラーを使用。`<a>` として描画するとホバー・押下フィードバックが付きます。
+- **デフォルト Liquid Glass**：`outline` と `muted` はデフォルトで Liquid Glass セルとして描画されます。`glass={false}` で 100% 不透明、`default` は常に透明です。
+
+<ComponentPreview name="item-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/item
+```
+
+## 使い方
+
+```tsx
+import { CloudIcon } from 'lucide-react';
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from '@/components/ui/item';
+
+export function Example() {
+  return (
+    <Item variant="muted">
+      <ItemMedia variant="icon">
+        <CloudIcon />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>iCloud Drive</ItemTitle>
+        <ItemDescription>124 GB 使用済み</ItemDescription>
+      </ItemContent>
+    </Item>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明。ガラス表面上では自動 Over-Glass |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |

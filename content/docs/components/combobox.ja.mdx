@@ -1,0 +1,66 @@
+---
+title: Combobox 検索付きセレクト
+description: レスポンシブ Apple Liquid Glass 検索付きセレクト：デスクトップは macOS 27 カプセルガラス検索欄＋フローティングメニュー、モバイルは検索欄とグループリスト内蔵の iOS 27 ボトム Liquid Glass Drawer へ自動切替します。
+keywords:
+  - Combobox
+  - 検索付きセレクト
+  - オートコンプリート
+  - Chips
+  - Drawer
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react` Combobox と `Drawer` を基盤とし、`useIsMobile()`（`768px`）により `Select` と一貫したクロスプラットフォーム体験を提供します：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：フルカプセルの Liquid Glass 入力欄（`Input` と `useLiquidFieldRefraction` を共有）＋ `<LiquidSurfaceBackdrop tone="menu" />` ドロップダウン（Apple Blue ハイライト・右チェックマーク）。
+- **モバイル（`< 768px` · iOS 27）**：タップすると上部 `32px` 角丸のボトム Liquid Glass `Drawer` が開き、カプセル検索バーと Inset Grouped リストを表示します（単一選択はタップで閉じ、複数選択は下部「完了」ボタン付き）。
+
+## 単一選択・検索付きドロップダウン
+
+キーワード入力でリアルタイム絞り込みが可能。右上の **デスクトップ / モバイル** でフローティングメニュー ↔ ボトム Drawer を比較できます：
+
+<ComponentPreview name="combobox-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（drawer、button、input-group、liquid-surface、use-mobile、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/combobox
+```
+
+## 複数選択チップ（Multiple Chips）
+
+`multiple` に `<ComboboxChips>` と `useComboboxAnchor()` を組み合わせると、デスクトップではインライン入力・Backspace 削除、モバイルでは複数選択ボトム Drawer になります：
+
+<ComponentPreview name="combobox-multiple" />
+
+## グループ検索（Grouped）
+
+`<ComboboxGroup>`・`<ComboboxLabel>`・`<ComboboxCollection>` で分類でき、モバイルでは iOS 27 Inset Grouped カードとして描画されます：
+
+<ComponentPreview name="combobox-grouped" />
+
+## Props API
+
+### `ComboboxInput`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid Glass 質感。`false` で 100% 不透明 Bordered。ガラス表面上では自動 Over-Glass |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | `'default'` | ガラスカード内で手動上書きする場合に `'over-glass'` を指定 |
+| `showTrigger` | `boolean` | `true` | 右側に展開矢印ボタンを表示 |
+| `showClear` | `boolean` | `false` | 値があるときにクリアボタンを表示 |
+
+### `ComboboxContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `mobileTitle` | `React.ReactNode` | `'検索して選択'` / `'項目を選択'` | モバイルボトム Drawer の中央タイトル |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | デスクトップ展開方向 |
+| `sideOffset` | `number` | `8` | デスクトップメニューと入力欄の間隔（px） |
+| `anchor` | `React.RefObject<HTMLElement \| null>` | — | デスクトップ複数選択時に `<ComboboxChips>` を幅・位置アンカーとして指定 |

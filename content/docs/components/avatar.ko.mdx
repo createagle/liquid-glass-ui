@@ -1,0 +1,41 @@
+---
+title: Avatar 아바타
+description: "Apple 27 연락처 아바타: 사진과 배경이 섞이지 않도록 돕는 0.5px 내부 테두리, iOS 연락처 스타일 그레이 그라데이션 이니셜, 모바일 40px ↔ 데스크톱 32px 크기, 상태 배지 및 아바타 그룹을 지원합니다."
+keywords:
+  - Avatar
+  - 아바타
+  - 연락처
+  - AvatarGroup
+  - macOS 27
+  - iOS 27
+---
+
+표준 shadcn/ui JSX API(`Avatar` / `AvatarImage` / `AvatarFallback` / `AvatarBadge` / `AvatarGroup` / `AvatarGroupCount`)와 완벽히 호환됩니다:
+
+- **0.5px 내부 테두리**: 밝은 사진이 배경과 겹쳐 보이지 않도록 라이트/다크 모드에 맞춰 윤곽을 유지합니다.
+- **연락처 이니셜**: `AvatarFallback`은 iOS 연락처의 회색 그라데이션 배경과 흰색 굵은 이니셜을 표시합니다.
+- **반응형 크기**: `sm` 28px ↔ 24px, `default` 40px ↔ 32px, `lg` 56px ↔ 40px(모바일 ↔ 데스크톱).
+- **상태 배지**: `AvatarBadge`는 기본적으로 Apple Green과 배경색 테두리를 사용합니다.
+
+<ComponentPreview name="avatar-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/avatar
+```
+
+## 사용 방법
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
+export function Example() {
+  return (
+    <Avatar>
+      <AvatarImage src="/avatar.png" alt="아바타" />
+      <AvatarFallback>TC</AvatarFallback>
+    </Avatar>
+  );
+}
+```

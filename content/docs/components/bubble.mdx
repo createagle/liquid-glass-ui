@@ -1,44 +1,42 @@
 ---
-title: Bubble 消息气泡
-description: Apple Messages 风格的聊天气泡：发送消息使用强调色实色、收到消息使用系统灰，可选液态玻璃气泡与 Tapback 回应徽标。
+title: Bubble
+description: Apple Messages-style chat bubbles with solid accent fill for sent messages, system gray for received messages, optional Liquid Glass bubbles, and Tapback reaction badges.
 keywords:
   - Bubble
-  - 气泡
-  - 消息气泡
-  - 聊天
+  - Chat Bubble
+  - Messages
   - iMessage
-  - 信息
   - Tapback
-  - 回应
+  - Reactions
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`，`BubbleContent` 支持 `render` 多态渲染为按钮或链接），按 Apple iOS 27 / macOS 27「信息」App 的气泡规格重做：
+Fully compatible with the standard shadcn/ui JSX API (`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`, with polymorphic `render` on `BubbleContent` for buttons or links), crafted after Apple iOS 27 / macOS 27 Messages:
 
-- **双端排版**：移动端 iOS 27 `Body` 17/22、18px 圆角胶囊 ↔ 桌面端 macOS 27 13/18、14px 圆角；连续气泡用 `BubbleGroup` 紧密堆叠（4px ↔ 2px）。
-- **语义配色**：`default` 为发送消息（跟随主题强调色，默认 iMessage 蓝），`secondary` 为收到消息（浅色 `#E9E9EB` / 深色 `#262629`），其余变体沿用 shadcn 语义并映射到 Apple 系统填充色。
-- **Tapback 回应**：`BubbleReactions` 是挂在气泡角上的实色浮起胶囊，气泡会自动为它预留上下间距。
-- **可选液态玻璃**：与「信息」App 一致，气泡默认是实色；放在壁纸或图片上时传入 `glass`，中性气泡（`secondary` / `muted` / `outline`）会变成随「玻璃通透度」变化的液态玻璃，发送气泡保持实色强调色以保证可读性。
-- **Over-Glass 自动切换**：放在玻璃表面（玻璃 Card、Dialog、Sheet 等）内时，中性气泡自动改为设计稿 Over-Glass 平涂底色，不会玻璃叠玻璃。
+- **Responsive typography**: iOS 27 `Body` 17/22 with 18px radius on mobile ↔ macOS 27 13/18 with 14px radius on desktop; consecutive bubbles stack tightly via `BubbleGroup` (4px ↔ 2px).
+- **Semantic colors**: `default` for sent messages (follows the theme accent, defaulting to iMessage Blue), `secondary` for received messages (`#E9E9EB` light / `#262629` dark), and remaining shadcn variants mapped to Apple system fills.
+- **Tapback reactions**: `BubbleReactions` renders an elevated solid reaction pill anchored to a bubble corner, with automatic vertical clearance.
+- **Optional Liquid Glass**: Matches Messages with solid bubbles by default or translucent Liquid Glass on neutral bubbles (`secondary` / `muted` / `outline`) when `glass` is enabled over wallpapers or photos; sent bubbles stay solid accent for legibility.
+- **Automatic Over-Glass switching**: Inside glass surfaces (glass Card, Dialog, Sheet, etc.), neutral bubbles automatically switch to Over-Glass flat fills to prevent glass-on-glass stacking.
 
 <ComponentPreview name="bubble-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/bubble
 ```
 
-## 全部变体
+## All Variants
 
 <ComponentPreview name="bubble-variants" />
 
-## 液态玻璃气泡
+## Liquid Glass Bubbles
 
-在左侧边栏切换预览背景并拖动「玻璃通透度」，可以看到玻璃气泡从透明到色调的连续变化。
+Switch the preview backdrop and drag the Glass Tint slider in the left sidebar to observe the continuous shift from clear to tinted glass:
 
 <ComponentPreview name="bubble-glass" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import {
@@ -52,10 +50,10 @@ export function Example() {
   return (
     <BubbleGroup>
       <Bubble variant="secondary">
-        <BubbleContent>周末一起去看展吗？</BubbleContent>
+        <BubbleContent>Want to visit the exhibition this weekend?</BubbleContent>
       </Bubble>
       <Bubble variant="default" align="end">
-        <BubbleContent>好呀！</BubbleContent>
+        <BubbleContent>Count me in!</BubbleContent>
         <BubbleReactions side="bottom" align="start">❤️</BubbleReactions>
       </Bubble>
     </BubbleGroup>
@@ -63,31 +61,31 @@ export function Example() {
 }
 ```
 
-## 双端差异
+## Platform Differences
 
-| 项目 | 移动端（`< 768px`，iOS 27） | 桌面端（`>= 768px`，macOS 27） |
+| Property | Mobile (`< 768px`, iOS 27) | Desktop (`>= 768px`, macOS 27) |
 | :--- | :--- | :--- |
-| 字号 / 行高 | 17px / 22px | 13px / 18px |
-| 圆角 | 18px | 14px |
-| 内边距 | 12px × 7px | 10px × 5px |
-| 连续气泡间距 | 4px | 2px |
-| 最大宽度 | 80% | 72% |
+| Font size / line height | 17px / 22px | 13px / 18px |
+| Border radius | 18px | 14px |
+| Padding | 12px × 7px | 10px × 5px |
+| Consecutive bubble gap | 4px | 2px |
+| Max width | 80% | 72% |
 
 ## Props API
 
 ### Bubble
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | 气泡语义样式；`default` 为发送消息、`secondary` 为收到消息 |
-| `align` | `'start' \| 'end'` | `'start'` | 气泡对齐方向，放在 `Message align="end"` 内时自动靠右 |
-| `glass` | `boolean` | `true` | 中性气泡（`secondary` / `muted` / `outline`）渲染为液态玻璃；`false` 为 Apple 信息的实色气泡（100% 不透明）。`default` / `tinted` / `destructive` 保持各自的颜色填充 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面；位于玻璃表面内时自动为 `'over-glass'` |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | Bubble semantic style; `default` for sent, `secondary` for received |
+| `align` | `'start' \| 'end'` | `'start'` | Horizontal alignment; automatically right-aligned inside `Message align="end"` |
+| `glass` | `boolean` | `true` | Renders neutral bubbles (`secondary` / `muted` / `outline`) in Liquid Glass; `false` renders 100% opaque Apple Messages bubbles. `default` / `tinted` / `destructive` retain their color fills |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override surface context; automatically `'over-glass'` inside glass containers |
 
 ### BubbleReactions
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `side` | `'top' \| 'bottom'` | `'bottom'` | 回应徽标挂在气泡的上边还是下边 |
-| `align` | `'start' \| 'end'` | `'end'` | 回应徽标靠左还是靠右 |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | Whether the reaction badge attaches to the top or bottom edge |
+| `align` | `'start' \| 'end'` | `'end'` | Whether the reaction badge aligns to the leading or trailing side |

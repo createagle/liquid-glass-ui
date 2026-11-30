@@ -1,0 +1,102 @@
+---
+title: AlertDialog 警告ダイアログ
+description: レスポンシブ Apple Liquid Glass 警告確認ダイアログ：デスクトップは macOS 27 の 26px 角丸コンパクト設計とカプセルボタン、モバイルは iOS 27 の 34px 大角丸中央アラートと 48px カプセルボタンを再現します。
+keywords:
+  - AlertDialog
+  - Alert
+  - 警告ダイアログ
+  - 確認ダイアログ
+  - 削除確認
+  - macOS 27
+  - iOS 27
+  - レスポンシブ
+  - Liquid Glass
+---
+
+Apple 公式の macOS 27 / iOS 27 Sketch UI Kit に準拠し、`@base-ui/react/alert-dialog` 上に構築された強い割り込み確認ダイアログです（外側タップでの誤閉じを防ぎ、明示的な選択を促します）。Tailwind ネイティブの `md:` ブレークポイントで両プラットフォームに対応します：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：`26px` 角丸、`340px`（`size="sm"` は `300px`）の Liquid Glass アラート。左揃えタイトル（`15px`）・説明（`13.5px`）と、下部 `36px` カプセルボタン（2 ボタン時は等幅横並び、3 つ以上は自動で縦積み）。
+- **モバイル（`< 768px` · iOS 27）**：中央フローティングの `34px` 大角丸 Liquid Glass アラート。中央揃えの `17px` タイトル・説明と、iOS 27 象徴の **`48px` 全幅カプセルボタン** を縦に配置します。
+
+## レスポンシブライブプレビュー
+
+デフォルトは macOS 27 形態です。プレビュー右上の **モバイルアイコン** から iOS 27 の `34px` 角丸と `48px` カプセルボタンを比較でき、サイドバーの「ガラス透過度」で透明感の変化を確認できます：
+
+<ComponentPreview name="alert-dialog-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（button と liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/alert-dialog
+
+# または URL から直接インストール
+npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
+```
+
+## 破壊的操作の確認（Destructive）
+
+`<AlertDialogAction>` に `variant="destructive"` を渡すと、macOS 27 同等の薄赤背景・赤文字の危険確認ボタンになり、`size="sm"` と `<AlertDialogMedia>` で不可逆な操作を明確に示せます：
+
+<ComponentPreview name="alert-dialog-destructive" />
+
+## 複数ボタンの縦積み（Stacked）
+
+`<AlertDialogFooter>` 内に **3 つ以上** のボタンが含まれる場合、2 列横並びから縦積みレイアウトへ自動切替します（Apple 27 Sketch `Stacked` 仕様準拠）：
+
+<ComponentPreview name="alert-dialog-stacked" />
+
+## 使い方
+
+```tsx
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+
+export function Example() {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant="destructive">バックアップを削除</Button>} />
+      <AlertDialogContent size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>このバックアップを完全に削除しますか？</AlertDialogTitle>
+          <AlertDialogDescription>
+            削除すると履歴スナップショットは復元できません。この操作は取り消せません。
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>保持</AlertDialogCancel>
+          <AlertDialogAction variant="destructive">削除</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+```
+
+## Props API
+
+### `AlertDialogContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で屈折なしの軽量フロストガラス |
+| `size` | `'default' \| 'sm'` | `'default'` | デスクトップ幅：`default` は `340px`、`sm` は `300px` |
+
+### `AlertDialogAction` / `AlertDialogCancel`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `ButtonProps['variant']` | Action: `'default'` / Cancel: `'secondary'` | `'default'`・`'destructive'`・`'secondary'` など全 Button バリアントに対応 |
+| `glass` | `boolean` | `true` | `Button` と同じ：ダイアログ内では自動的に Over-Glass 塗りになります |
+| `disableMotion` | `boolean` | `false` | 押下スプリングアニメーションを無効化します |

@@ -1,0 +1,49 @@
+---
+title: Direction 文字方向
+description: 为阿拉伯语、希伯来语等从右到左（RTL）界面提供文字方向上下文，让 Slider、Switch 等组件自动镜像。
+keywords:
+  - Direction
+  - 文字方向
+  - RTL
+  - LTR
+  - 从右到左
+  - 国际化
+  - 多语言
+---
+
+完全兼容 shadcn/ui 标准 API，直接导出 `@base-ui/react` 的 `DirectionProvider` 与 `useDirection()`。在外层包裹 `DirectionProvider`（并给容器设置相同的 `dir`）后，基于 Base UI 的组件会按方向镜像交互：例如 `Slider` 从右侧开始填充、键盘方向键反转，`Switch` 等组件的布局随 `dir` 一起翻转。本库组件的间距与位置大多使用逻辑属性（`ms-*` / `me-*` / `start-*` / `end-*`），在 RTL 下也能正确对齐。
+
+<ComponentPreview name="direction-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/direction
+```
+
+## 使用方式
+
+```tsx
+import { DirectionProvider } from '@/components/ui/direction';
+import { Slider } from '@/components/ui/slider';
+
+export function Example() {
+  return (
+    <DirectionProvider direction="rtl">
+      <div dir="rtl">
+        <Slider defaultValue={60} aria-label="المستوى" />
+      </div>
+    </DirectionProvider>
+  );
+}
+```
+
+## Props API
+
+### DirectionProvider
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'ltr' \| 'rtl'` | `'ltr'` | 子树的文字方向 |
+
+`useDirection()` 返回当前的文字方向，供自定义组件读取。

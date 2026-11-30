@@ -25,6 +25,8 @@ import { toJsx, type ToJsxOptions } from 'fumadocs-core/utils/hast-to-jsx';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { cn } from 'cn';
 
+import { localizeHref, normalizeLocale } from '@/lib/i18n';
+import { SITE_MESSAGES } from '@/lib/locales';
 import { withBasePath } from '@/lib/shared';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
@@ -39,23 +41,25 @@ import {
   CommandShortcut,
 } from '@/components/ui/command';
 
-const QUICK_LINKS = [
+const QUICK_LINK_ITEMS = [
   {
-    title: '快速开始',
-    url: '/docs',
+    key: 'quickStart' as const,
+    path: '/docs',
     icon: RocketIcon,
   },
   {
-    title: 'Liquid Glass 通透度',
-    url: '/docs/liquid-glass',
+    key: 'liquidGlass' as const,
+    path: '/docs/liquid-glass',
     icon: SparklesIcon,
   },
   {
-    title: '组件总览',
-    url: '/docs/components',
+    key: 'componentsOverview' as const,
+    path: '/docs/components',
     icon: LayoutGridIcon,
   },
 ] as const;
+
+const EMPTY_ITEMS: SearchResultItem[] = [];
 
 type CustomTagProps = {
   tagName?: string;
@@ -376,10 +380,21 @@ export default function DefaultSearchDialog({
 }: SharedProps) {
   const router = useRouter();
   const { locale } = useI18n();
+  const currentLocale = normalizeLocale(locale);
+  const t = SITE_MESSAGES[currentLocale].search;
+  const quickLinks = React.useMemo(
+    () =>
+      QUICK_LINK_ITEMS.map((item) => ({
+        title: t[item.key],
+        url: localizeHref(item.path, currentLocale),
+        icon: item.icon,
+      })),
+    [currentLocale, t]
+  );
   const [selectedValue, setSelectedValue] = React.useState('');
   const search = useStaticSearch({
     from: withBasePath('/api/search'),
-    locale,
+    locale: currentLocale,
     delayMs: 50,
   });
 
@@ -404,22 +419,22 @@ export default function DefaultSearchDialog({
 
   const hasQuery = search.search.trim().length > 0;
   const activeQuery = search.data?.query ?? search.search;
-  const items = search.data?.items ?? [];
+  const items = search.data?.items ?? EMPTY_ITEMS;
   const sections = React.useMemo(
     () => groupSearchItemsByPage(items),
     [items]
   );
+  const firstSelectableValue = React.useMemo(
+    () => (hasQuery ? getFirstSelectableValue(items) : quickLinks[0].url),
+    [hasQuery, items, quickLinks]
+  );
 
   React.useEffect(() => {
-    if (!hasQuery) {
-      setSelectedValue(QUICK_LINKS[0].url);
-      return;
+    if (!open) return;
+    if (firstSelectableValue) {
+      setSelectedValue(firstSelectableValue);
     }
-    const first = getFirstSelectableValue(items);
-    if (first) {
-      setSelectedValue(first);
-    }
-  }, [activeQuery, hasQuery, items]);
+  }, [open, activeQuery, hasQuery, firstSelectableValue]);
 
   const inputEndAdornment = (
     <div className="flex shrink-0 items-center gap-1.5">
@@ -429,7 +444,7 @@ export default function DefaultSearchDialog({
       {hasQuery && (
         <button
           type="button"
-          aria-label="清空搜索关键词"
+          aria-label={t.clearAriaLabel}
           onClick={() => search.onSearchChange('')}
           className="inline-flex size-5 items-center justify-center rounded-full bg-black/[0.08] text-muted-foreground transition-colors hover:bg-black/[0.14] hover:text-foreground dark:bg-white/[0.14] dark:hover:bg-white/[0.22]"
         >
@@ -447,8 +462,8 @@ export default function DefaultSearchDialog({
       // Capture-phase ⌘K / Ctrl+K toggle: cmdk's built-in vim bindings treat Ctrl+K as "previous item"
       // and call preventDefault(), which makes Fumadocs' own hotkey ignore it while the dialog is open.
       shortcut="k"
-      title="搜索文档"
-      description="搜索组件名称、中文关键词或文档内容"
+      title={t.dialogTitle}
+      description={t.dialogDescription}
       className="md:max-w-[640px]"
     >
       <Command
@@ -459,18 +474,19 @@ export default function DefaultSearchDialog({
         <CommandInput
           value={search.search}
           onValueChange={search.onSearchChange}
-          placeholder="搜索组件、属性或文档内容…"
+          placeholder={t.placeholder}
           endAdornment={inputEndAdornment}
         />
         <CommandList className="max-h-[62dvh] md:max-h-[460px]">
           {!hasQuery ? (
-            <CommandGroup heading="快速跳转">
-              {QUICK_LINKS.map((item) => {
+            <CommandGroup heading={t.quickLinksHeading}>
+              {quickLinks.map((item) => {
                 const Icon = item.icon;
                 return (
                   <CommandItem
                     key={item.url}
                     value={item.url}
+                    selectionTone="subtle"
                     onSelect={() => handleSelectUrl(item.url)}
                   >
                     <Icon />
@@ -513,12 +529,12 @@ export default function DefaultSearchDialog({
           ) : search.isLoading && !search.data ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
               <Loader2Icon className="size-4 animate-spin" />
-              <span>正在检索文档…</span>
+              <span>{t.loading}</span>
             </div>
           ) : search.error ? (
-            <CommandEmpty>检索失败，请稍后重试</CommandEmpty>
+            <CommandEmpty>{t.error}</CommandEmpty>
           ) : (
-            <CommandEmpty>未找到与“{search.search}”相关的文档</CommandEmpty>
+            <CommandEmpty>{t.empty(search.search)}</CommandEmpty>
           )}
         </CommandList>
       </Command>
@@ -528,6 +544,8 @@ export default function DefaultSearchDialog({
 
 export function SidebarSearchTrigger() {
   const { setOpenSearch, enabled } = useSearchContext();
+  const { locale } = useI18n();
+  const t = SITE_MESSAGES[normalizeLocale(locale)].search;
   if (!enabled) return null;
 
   return (
@@ -540,7 +558,9 @@ export function SidebarSearchTrigger() {
     >
       <span className="inline-flex items-center gap-2 truncate">
         <SearchIcon className="size-3.5 shrink-0 opacity-75" />
-        <span className="truncate text-[13px] font-normal">搜索文档…</span>
+        <span className="truncate text-[13px] font-normal">
+          {t.triggerPlaceholder}
+        </span>
       </span>
       <Kbd className="ml-auto shrink-0 border-0 bg-black/[0.06] text-[11px] dark:bg-white/[0.1]">
         ⌘K
@@ -551,6 +571,8 @@ export function SidebarSearchTrigger() {
 
 export function MobileSearchTrigger() {
   const { setOpenSearch, enabled } = useSearchContext();
+  const { locale } = useI18n();
+  const t = SITE_MESSAGES[normalizeLocale(locale)].search;
   if (!enabled) return null;
 
   return (
@@ -558,7 +580,7 @@ export function MobileSearchTrigger() {
       type="button"
       variant="ghost"
       size="icon-sm"
-      aria-label="搜索文档"
+      aria-label={t.triggerAriaLabel}
       onClick={() => setOpenSearch(true)}
       className="text-muted-foreground"
     >

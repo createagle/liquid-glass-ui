@@ -10,6 +10,7 @@ import { cn } from "cn"
 import { ChevronDownIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   Drawer,
   DrawerContent,
@@ -150,6 +151,7 @@ function NavigationMenu({
   const closeMenu = React.useCallback(() => {
     emitValueChange(null)
   }, [emitValueChange])
+  const locales = useLiquidGlassLocales()
 
   const ctx = React.useMemo<NavigationMenuContextValue>(
     () => ({
@@ -224,7 +226,9 @@ function NavigationMenu({
                     </DrawerTitle>
                   </DrawerHeader>
                 ) : (
-                  <DrawerTitle className="sr-only">导航菜单</DrawerTitle>
+                  <DrawerTitle className="sr-only">
+                    {locales?.navigationMenu?.title ?? "Navigation menu"}
+                  </DrawerTitle>
                 )}
                 <div
                   ref={setDrawerSlotEl}

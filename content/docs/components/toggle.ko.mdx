@@ -1,0 +1,71 @@
+---
+title: Toggle 토글 버튼
+description: "macOS 27 툴바와 iOS 27 터치 규격에 맞춘 토글 버튼: 눌림 시 강조색 채움, 독립적인 glass 재질, Over-Glass 자동 전환을 지원합니다."
+keywords:
+  - Toggle
+  - 토글 버튼
+  - 툴바
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`<Toggle pressed onPressedChange defaultPressed>`)와 완벽히 호환되며 `default` / `outline` 변형을 Apple 27 규격으로 통일했습니다:
+
+- **눌림 상태**: `Segmented Controls / On` 규격의 테마 강조색 채움 + 흰색 아이콘.
+- **독립 `glass` 재질**: 기본적으로 `Regular - Small` Liquid Glass 툴바 버튼으로 렌더링됩니다.
+- **Over-Glass 자동 전환**: 유리 표면(Card, Popover, Sheet 등) 위에서는 자동으로 Over-Glass 플랫 스타일로 전환됩니다.
+
+## Liquid Glass 툴바
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/toggle
+```
+
+## 변형 및 크기
+
+<ComponentPreview name="toggle-variants" />
+
+## 반응형 크기 비교
+
+| 크기 | 모바일 (iOS 27) | 데스크톱 (macOS 27) |
+| :--- | :--- | :--- |
+| `sm` | 34px | 24px (Regular 툴바) |
+| `default` | 44px (HIG 최소 터치 영역) | 28px (Large) |
+| `lg` | 48px (Toolbar 48pt) | 36px (XL) |
+
+## Over-Glass 표면 적응
+
+<ComponentPreview name="toggle-over-glass" />
+
+## 사용 방법
+
+```tsx
+import { BoldIcon } from 'lucide-react';
+import { Toggle } from '@/components/ui/toggle';
+
+export function Example() {
+  return (
+    <Toggle glass aria-label="굵게">
+      <BoldIcon />
+    </Toggle>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'outline'` | `'default'` | `default` 테두리 없는 툴바 버튼, `outline` Bordered 중립 채움 |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 반응형 크기 단계 |
+| `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'content' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
+| `pressed` / `defaultPressed` | `boolean` | — | 제어 / 비제어 눌림 상태 |
+| `onPressedChange` | `(pressed: boolean) => void` | — | 눌림 상태 변경 콜백 |
+| `disableMotion` | `boolean` | `false` | 눌림 스프링 애니메이션 비활성화(`prefers-reduced-motion` 자동 준수) |

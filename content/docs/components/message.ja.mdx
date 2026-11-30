@@ -1,0 +1,81 @@
+---
+title: Message メッセージ
+description: チャットメッセージ行レイアウト：アバター・送信者名・バブル・配信ステータスを Apple Messages のグループチャット仕様で整理します。
+keywords:
+  - Message
+  - メッセージ
+  - チャット
+  - グループチャット
+  - アバター
+  - 既読
+  - iMessage
+---
+
+shadcn/ui 標準 JSX API（`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`）に完全互換で、[Bubble メッセージバブル](/ja/docs/components/bubble) と組み合わせて使用します：
+
+- **グループチャット組版**：送信者名（`MessageHeader`）と配信ステータス（`MessageFooter`）は iOS 12px ↔ macOS 11px のセカンダリ文字でバブル内文字に揃います。
+- **アバター**：`MessageAvatar` は iOS 28px ↔ macOS 24px の円形で、イニシャルまたは `Avatar` をそのまま配置できます。`MessageFooter` がある場合は最後のバブル位置に自動調整されます。
+- **揃え方向**：`Message align="end"` で行全体を右揃え（自分の送信メッセージ）にします。
+
+<ComponentPreview name="message-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/message
+```
+
+## 使い方
+
+```tsx
+import { Bubble, BubbleContent } from '@/components/ui/bubble';
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageGroup,
+  MessageHeader,
+} from '@/components/ui/message';
+
+export function Example() {
+  return (
+    <MessageGroup>
+      <Message>
+        <MessageAvatar>林</MessageAvatar>
+        <MessageContent>
+          <MessageHeader>林 暁</MessageHeader>
+          <Bubble variant="secondary">
+            <BubbleContent>デザイン仕様書を更新しました</BubbleContent>
+          </Bubble>
+        </MessageContent>
+      </Message>
+      <Message align="end">
+        <MessageContent>
+          <Bubble variant="default">
+            <BubbleContent>了解しました</BubbleContent>
+          </Bubble>
+          <MessageFooter>既読 14:32</MessageFooter>
+        </MessageContent>
+      </Message>
+    </MessageGroup>
+  );
+}
+```
+
+## プラットフォーム間の差異
+
+| 項目 | モバイル（`< 768px`、iOS 27） | デスクトップ（`>= 768px`、macOS 27） |
+| :--- | :--- | :--- |
+| アバターサイズ | 28px | 24px |
+| 名前 / ステータス文字サイズ | 12px | 11px |
+| アバターとバブルの間隔 | 8px | 6px |
+| メッセージ間隔 | 12px | 10px |
+
+## Props API
+
+### Message
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` でアバター・バブル・ステータスを右寄せ配置 |

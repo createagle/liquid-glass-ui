@@ -1,0 +1,97 @@
+---
+title: NavigationMenu 내비게이션 메뉴
+description: "반응형 Apple Liquid Glass 플로팅 캡슐 내비게이션 바: 데스크톱에서는 크기 자동 적응 Liquid Glass 팝오버와 방향 슬라이드 전환을, 모바일에서는 iOS 27 하단 Drawer로 자동 전환합니다."
+keywords:
+  - NavigationMenu
+  - 내비게이션 메뉴
+  - 상단 내비게이션
+  - Mega Menu
+  - Drawer
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/navigation-menu`와 `Drawer` 기반으로 표준 shadcn/ui JSX API(`<NavigationMenu>` / `<NavigationMenuList>` / `<NavigationMenuItem>` / `<NavigationMenuTrigger>` / `<NavigationMenuContent>` / `<NavigationMenuLink>`)와 완벽히 호환됩니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: `<NavigationMenuList>`가 풀 캡슐 `<LiquidSurfaceBackdrop />` 바를 렌더링하며 항목 전환 시 `22px` 팝오버가 콘텐츠 크기에 맞춰 부드럽게 변형됩니다.
+- **모바일(`< 768px` · iOS 27)**: `<NavigationMenuTrigger>` 탭 시 상단 `32px` 둥근 모서리의 하단 Liquid Glass Drawer가 열리며, 직접 링크 `<NavigationMenuLink>`는 가벼운 캡슐 탭을 유지합니다.
+
+## 반응형 실시간 미리보기
+
+데스크톱에서 부드러운 크기 전환을 확인하거나 우측 상단의 **모바일 아이콘**으로 iOS 27 하단 Drawer를 체험해 보세요:
+
+<ComponentPreview name="navigation-menu-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (drawer, liquid-surface, use-mobile, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/navigation-menu
+```
+
+## 활성 상태 하이라이트
+
+`active` 속성으로 현재 페이지를 Apple Blue 캡슐로 강조 표시합니다:
+
+<ComponentPreview name="navigation-menu-compact" />
+
+## 사용 방법
+
+```tsx
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from '@/components/ui/navigation-menu';
+
+export function Example() {
+  return (
+    <NavigationMenu>
+      <NavigationMenuList>
+        <NavigationMenuItem>
+          <NavigationMenuTrigger>가이드라인</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <div className="grid w-80 gap-2">
+              <NavigationMenuLink href="/ko/docs">
+                <div className="font-semibold">빠른 시작</div>
+                <p className="text-xs text-muted-foreground">
+                  Apple Liquid Glass 재질과 설치 방법을 살펴보세요.
+                </p>
+              </NavigationMenuLink>
+            </div>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink href="/ko/docs/components" className={navigationMenuTriggerStyle()}>
+            컴포넌트
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  );
+}
+```
+
+## Props API
+
+### `NavigationMenu`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 데스크톱 팝오버 정렬 위치 |
+| `delay` | `number` | `50` | 호버 열림 지연 시간(ms) |
+| `closeDelay` | `number` | `50` | 호버 닫힘 지연 시간(ms) |
+
+### `NavigationMenuLink`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `active` | `boolean` | `false` | 현재 페이지를 Apple Blue 캡슐로 강조 |
+| `closeOnClick` | `boolean` | `false` | 링크 클릭 시 팝오버 자동 닫기 |

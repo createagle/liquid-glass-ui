@@ -7,6 +7,7 @@ import { XIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -193,6 +194,8 @@ function DialogContent({
   ...props
 }: DialogContentProps) {
   const glass = useInheritedGlass(glassProp)
+  const locales = useLiquidGlassLocales()
+  const closeLabel = locales?.dialog?.close ?? "Close"
   const { isMobile } = useDialogContext()
   const shouldShowCloseButton = showCloseButton ?? !isMobile
 
@@ -218,7 +221,7 @@ function DialogContent({
           {shouldShowCloseButton && (
             <DrawerClose
               data-slot="dialog-close"
-              aria-label="关闭"
+              aria-label={closeLabel}
               className={cn(
                 "absolute top-3 right-4 z-10 inline-flex size-8 cursor-pointer items-center justify-center rounded-full",
                 "bg-black/[0.06] text-foreground/75 transition-colors active:bg-black/[0.14]",
@@ -226,7 +229,7 @@ function DialogContent({
               )}
             >
               <XIcon className="size-4" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{closeLabel}</span>
             </DrawerClose>
           )}
           {children}
@@ -261,7 +264,7 @@ function DialogContent({
         {shouldShowCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            aria-label="关闭"
+            aria-label={closeLabel}
             className={cn(
               "absolute top-4 right-4 inline-flex size-7 cursor-pointer items-center justify-center rounded-full outline-none",
               "bg-black/[0.06] text-foreground/70 transition-colors hover:bg-black/[0.11] hover:text-foreground active:bg-black/[0.16]",
@@ -270,7 +273,7 @@ function DialogContent({
             )}
           >
             <XIcon className="size-3.5 stroke-[2.2]" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </DialogPrimitive.Close>
         )}
         </LiquidOpaqueSurface>
@@ -320,6 +323,8 @@ function DialogFooter({
   showCloseButton?: boolean
 }) {
   const { isMobile } = useDialogContext()
+  const locales = useLiquidGlassLocales()
+  const closeLabel = locales?.dialog?.close ?? "Close"
 
   if (isMobile) {
     return (
@@ -333,7 +338,7 @@ function DialogFooter({
           <DrawerClose
             render={<Button variant="secondary" />}
           >
-            关闭
+            {closeLabel}
           </DrawerClose>
         )}
       </DrawerFooter>
@@ -354,7 +359,7 @@ function DialogFooter({
         <DialogPrimitive.Close
           render={<Button variant="secondary" />}
         >
-          关闭
+          {closeLabel}
         </DialogPrimitive.Close>
       )}
     </div>

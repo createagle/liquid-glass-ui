@@ -1,0 +1,98 @@
+---
+title: Button 버튼
+description: Apple macOS 27 및 iOS 27 공식 가이드라인에 맞춰 제작된 반응형 Liquid Glass 버튼입니다. @liqui-design/glass 실제 광학 굴절, Base UI, Motion 스프링 물리를 기반으로 합니다.
+keywords:
+  - Button
+  - 버튼
+  - Liquid Glass
+  - 광학 굴절
+  - macOS 27
+  - iOS 27
+  - Motion
+  - 반응형
+---
+
+**`@liqui-design/glass`**(Chrome / Safari / Firefox를 지원하는 둥근 사각형 SDF 볼록 렌즈 굴절 + 전역 SVG 필터 레지스트리), `@base-ui/react/button`, `motion/react` 기반으로 **Apple macOS 27 UI Kit**와 **Apple iOS 27 UI Kit** 규격을 충실히 구현했습니다.
+
+별도 플랫폼 속성 없이 Tailwind `md:` 브레이크포인트(`768px`)와 `useIsMobile()`로 데스크톱과 모바일 형태가 자동 전환됩니다.
+
+## 반응형 실시간 미리보기
+
+미리보기 상단의 **Preview / Code**로 소스를 확인하고, 우측 **데스크톱 / 태블릿 / 모바일** 버튼으로 macOS 27과 iOS 27 형태를 비교해 보세요. 왼쪽 사이드바 하단에서 전역 배경을 변경할 수 있습니다:
+
+<ComponentPreview name="button-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (@liqui-design/glass, motion, CSS 토큰 자동 설치)
+npx shadcn@latest add @apple-liquid/button
+
+# 또는 URL로 직접 설치
+npx shadcn@latest add https://your-domain.com/r/button.json
+```
+
+## 반응형 규격: macOS 27 vs iOS 27
+
+표준 Tailwind 모바일 우선 브레이크포인트(`< 768px` iOS 27, `md:` 이상 macOS 27)와 `useIsMobile()`을 결합합니다:
+
+| 특성 | macOS 27 (데스크톱 `>= 768px`) | iOS 27 (모바일 `< 768px`) |
+| :--- | :--- | :--- |
+| **모서리 형태** | 모든 크기 기본 풀 캡슐(`rounded-full`), 필요 시 `className`(예: `rounded-md`)으로 덮어쓰기 가능 | 터치에 최적화된 풀 캡슐(`rounded-full`) |
+| **크기 비율** | 컴팩트 데스크톱 밀도(`default`: `32px` / `13.5px`, `icon`: `32px`) | Apple HIG 터치 영역(`default`: `46px` / `17px`, `lg`: `50px`, `icon`: `44px`) |
+| **광학 곡면** | 절제된 데스크톱 베젤(`bezel: 11`, `refraction: 46`) | 풍부한 모바일 액체 곡률(`bezel: 14`, `refraction: 56`) |
+| **Motion 스프링** | 경쾌한 클릭감(`scale: 0.97`, `stiffness: 520`) | 탄력 있는 액체 반동(`scale: 0.935`, `stiffness: 380, damping: 22`) |
+
+## 전체 시각 변형
+
+`variant`는 shadcn/ui 기본 **6가지 시맨틱 변형**(`default` / `secondary` / `outline` / `ghost` / `destructive` / `link`)을 유지하며 독립된 `glass` 속성으로 Liquid Glass를 켜고 끌 수 있습니다:
+
+<ComponentPreview name="button-all-variants" />
+
+**재질은 오직 `glass`로 결정됩니다**: 기본은 Liquid Glass(`default`는 Glass Prominent, 나머지는 Glass), `glass={false}`는 100% 불투명 Bordered 스타일이며 유리 표면 위에서는 자동으로 Over-Glass 플랫 채움으로 전환됩니다. 여러 버튼을 하나의 공유 글래스 캡슐로 묶으려면 [`<ButtonGroup>`](/ko/docs/components/button-group)을 사용하세요.
+
+`destructive`는 Apple 기본 연한 빨강 배경 + 빨강 텍스트를 따르며, `glass`와 함께 쓰면 투명 유리 + 빨강 텍스트로 표시됩니다.
+
+## 크기 단계
+
+동일한 `xs / sm / default / lg` 및 아이콘 버튼이 플랫폼별 규격에 맞춰 자동 스케일링됩니다:
+
+<ComponentPreview name="button-sizes" />
+
+## Over-Glass 표면 적응 (Apple 27 UI Kit)
+
+Apple은 유리 위에 유리를 중첩하지 않습니다. Liquid Glass 표면(Dialog, Popover, Sheet, Drawer, 글래스 Card, Toast, `<OverGlass>`) 안의 버튼은 자동으로 **Over-Glass** 플랫 스타일로 전환됩니다. 강제 지정이 필요하면 `surface="content" | "over-glass"`를 전달하세요:
+
+<ComponentPreview name="button-over-glass" />
+
+## 사용 방법
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-3">
+      <Button glass>시작하기</Button>
+      <Button variant="secondary" glass>자세히 보기</Button>
+      <Button variant="destructive" glass>프로젝트 삭제</Button>
+      <Button variant="secondary" glass glassProps={{ refraction: 1.4, bezel: 14 }}>
+        가장자리 굴절 강화
+      </Button>
+    </div>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | 표준 shadcn 시맨틱 변형 |
+| `glass` | `boolean` | `true` | Liquid Glass `Regular - Small` 재질(전역 투명도 연동). `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절(`Card`와 동일). `false`는 굴절 없는 경량 반투명 유리 |
+| `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | 반응형 크기 단계(모바일 iOS 27, 데스크톱 macOS 27) |
+| `surface` | `'content' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트. 유리 내부에서는 자동으로 `'over-glass'` |
+| `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 광학 미세 조정: 굴절 배율, 베젤 너비(px), 색 분산(기본 `0`). `glass` 활성 시 적용 |
+| `disableMotion` | `boolean` | `false` | Motion 스프링 눌림 애니메이션 비활성화(`prefers-reduced-motion` 자동 준수) |
+| `render` | `React.ReactElement` | — | `@base-ui/react/button`에서 상속된 커스텀 요소 렌더링(예: Next.js `<Link />`) |

@@ -1,12 +1,29 @@
 'use client';
 
 import * as React from 'react';
-import { RotateCcwIcon, SlidersHorizontalIcon } from 'lucide-react';
-import { ThemeSwitch } from 'fumadocs-ui/layouts/shared/slots/theme-switch';
+import { flushSync } from 'react-dom';
+import { useI18n } from 'fumadocs-ui/contexts/i18n';
+import { useTheme } from 'fumadocs-ui/provider/base';
+import { normalizeLocale } from '@/lib/i18n';
+import { SITE_MESSAGES } from '@/lib/locales';
+import {
+  LanguagesIcon,
+  MonitorIcon,
+  MoonIcon,
+  RotateCcwIcon,
+  SunIcon,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { gitConfig } from '@/lib/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   isLiquidGlassAccentPreset,
   LIQUID_GLASS_ACCENTS,
@@ -36,25 +53,25 @@ export const BACKDROP_OPTIONS: ReadonlyArray<{
 }> = [
   {
     value: 'wallpaper',
-    label: '彩色波浪',
+    label: 'Color Waves',
     swatchClass:
       'bg-[linear-gradient(135deg,#0088ff_0%,#f472b6_55%,#fb923c_100%)]',
   },
   {
     value: 'editorial',
-    label: '文字折射线',
+    label: 'Editorial Grid',
     swatchClass:
       'bg-[linear-gradient(135deg,#e0f2fe_0%,#ffffff_50%,#ffe4e6_100%)] ring-1 ring-inset ring-sky-500/35',
   },
   {
     value: 'aurora',
-    label: '深色极光',
+    label: 'Dark Aurora',
     swatchClass:
       'bg-[linear-gradient(135deg,#09090b_0%,#4f46e5_55%,#10b981_100%)]',
   },
   {
     value: 'clean',
-    label: '纯色',
+    label: 'Clean',
     swatchClass: 'bg-background ring-1 ring-inset ring-border',
   },
 ];
@@ -204,7 +221,7 @@ export function PreviewScene({ preset }: { preset: BackdropPreset }) {
               </p>
               <p className="truncate font-mono text-[11px] font-medium tracking-widest text-neutral-900/24 uppercase dark:text-white/24">
                 {index % 2 === 0
-                  ? '液态玻璃 · 光学折射 · macOS 27 & iOS 27 · 连续曲率圆角 · 自适应通透度 · 边缘高光 · 实时位移映射 · Apple Liquid UI'
+                  ? 'Liquid Glass · Optical Refraction · macOS 27 & iOS 27 · Continuous Curvature · Adaptive Tint · Specular Rim · Displacement Map · Apple Liquid UI'
                   : 'blur(6px–30px) · saturate(180%) · refractionGain(0.4–1.6) · SDF Bezel · Over-Glass · Dynamic Tint 0.0 → 1.0'}
               </p>
             </div>
@@ -242,7 +259,20 @@ export function PreviewScene({ preset }: { preset: BackdropPreset }) {
   );
 }
 
-export function GlobalBackdropPicker() {
+const noopSubscribe = () => () => {};
+
+const TOOLBAR_ICON_TRIGGER_CLASS =
+  'size-8 rounded-full text-muted-foreground shadow-none transition-colors hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.09] md:size-8';
+
+export function GlobalBackdropPicker({
+  side = 'top',
+  align = 'start',
+}: {
+  side?: 'top' | 'bottom';
+  align?: 'start' | 'end';
+} = {}) {
+  const { locale } = useI18n();
+  const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
   const { backdrop, setBackdrop } = usePreviewSettings();
   const { tint, accent, resetTint, resetAccent } = useLiquidGlass();
 
@@ -252,12 +282,11 @@ export function GlobalBackdropPicker() {
   const accentSwatchColor = isLiquidGlassAccentPreset(accent)
     ? LIQUID_GLASS_ACCENTS[accent].light
     : accent;
-  const tintPercent = Math.round(tint * 100);
-  const tintBadge =
-    tintPercent <= 10 ? '透明' : tintPercent >= 90 ? '色调' : `${tintPercent}%`;
 
   const isDefault =
-    backdrop === 'wallpaper' && Math.abs(tint - LIQUID_GLASS_DEFAULT_TINT) <= 0.01 && accent === 'blue';
+    backdrop === 'wallpaper' &&
+    Math.abs(tint - LIQUID_GLASS_DEFAULT_TINT) <= 0.01 &&
+    accent === 'blue';
 
   const handleReset = () => {
     setBackdrop('wallpaper');
@@ -266,159 +295,316 @@ export function GlobalBackdropPicker() {
   };
 
   return (
-    <div data-slot="global-backdrop-picker">
-      <Popover>
-        <PopoverTrigger
-          render={
-            <Button glass={false}
-              variant="ghost"
-              size="sm"
-              aria-label="自定义主题与预览外观"
-              className="h-9 w-full justify-between rounded-full border border-black/[0.06] bg-black/[0.035] px-3 text-xs font-medium text-foreground shadow-none transition-colors hover:bg-black/[0.065] dark:border-white/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.1] md:h-9 md:px-3 md:text-xs"
-            />
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            glass={false}
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t.themeTriggerAriaLabel}
+            title={t.themeTitle}
+            className={TOOLBAR_ICON_TRIGGER_CLASS}
+          />
+        }
+      >
+        <span
+          className="flex shrink-0 items-center -space-x-1"
+          aria-hidden="true"
+        >
+          <span
+            className={cn(
+              'size-3 rounded-full ring-1.5 ring-fd-card',
+              activeBackdrop.swatchClass
+            )}
+          />
+          <span
+            className="size-3 rounded-full ring-1.5 ring-fd-card"
+            style={{ backgroundColor: accentSwatchColor }}
+          />
+        </span>
+      </PopoverTrigger>
+
+      <PopoverContent
+        side={side}
+        align={align}
+        sideOffset={8}
+        className="w-[310px] gap-4"
+      >
+        <PopoverHeader
+          trailing={
+            !isDefault ? (
+              <Button
+                glass={false}
+                variant="secondary"
+                size="xs"
+                onClick={handleReset}
+                aria-label={t.resetAriaLabel}
+                title={t.resetTitle}
+                className="shrink-0"
+              >
+                <RotateCcwIcon className="size-3" />
+                <span>{t.reset}</span>
+              </Button>
+            ) : null
           }
         >
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="flex shrink-0 items-center -space-x-1" aria-hidden="true">
-              <span
-                className={cn(
-                  'size-3.5 rounded-full ring-2 ring-fd-card',
-                  activeBackdrop.swatchClass
-                )}
-              />
-              <span
-                className="size-3.5 rounded-full ring-2 ring-fd-card"
-                style={{ backgroundColor: accentSwatchColor }}
-              />
+          <PopoverTitle>{t.themeTitle}</PopoverTitle>
+          <PopoverDescription>{t.themeDescription}</PopoverDescription>
+        </PopoverHeader>
+
+        <LiquidGlassAccentPicker label={t.accentLabel} />
+
+        <LiquidGlassTintSlider label={t.tintLabel} showDescription />
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-foreground">
+              {t.backdropLabel}
             </span>
-            <span className="truncate">主题与外观</span>
-          </span>
-
-          <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-            <span className="font-mono tabular-nums">{tintBadge}</span>
-            <SlidersHorizontalIcon className="size-3.5 opacity-80" />
-          </span>
-        </PopoverTrigger>
-
-        <PopoverContent
-          side="top"
-          align="start"
-          sideOffset={10}
-          className="w-[310px] gap-4"
-        >
-          <PopoverHeader
-            trailing={
-              !isDefault ? (
-                <Button glass={false}
-                  variant="secondary"
-                  size="xs"
-                  onClick={handleReset}
-                  aria-label="重置默认外观"
-                  title="重置默认"
-                  className="shrink-0"
-                >
-                  <RotateCcwIcon className="size-3" />
-                  <span>重置</span>
-                </Button>
-              ) : null
-            }
-          >
-            <PopoverTitle>主题与外观</PopoverTitle>
-            <PopoverDescription>
-              实时调整全站强调色、玻璃通透度与预览壁纸。
-            </PopoverDescription>
-          </PopoverHeader>
-
-          <LiquidGlassAccentPicker label="主题强调色" />
-
-          <LiquidGlassTintSlider label="玻璃通透度" showDescription />
-
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-foreground">
-                预览背景
-              </span>
-              <Badge
-                variant="secondary"
-                glass={false}
-                size="sm"
-                className="text-muted-foreground"
-              >
-                {activeBackdrop.label}
-              </Badge>
-            </div>
-            <div
-              role="radiogroup"
-              aria-label="全局预览背景"
-              className="grid grid-cols-2 gap-1.5"
+            <Badge
+              variant="secondary"
+              glass={false}
+              size="sm"
+              className="text-muted-foreground"
             >
-              {BACKDROP_OPTIONS.map((option) => {
-                const active = backdrop === option.value;
-                return (
-                  <Button glass={false}
-                    key={option.value}
-                    variant="secondary"
-                    size="sm"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setBackdrop(option.value)}
-                    className={cn(
-                      'h-9 w-full justify-start gap-2 rounded-xl px-2.5 text-left text-xs font-medium md:h-9 md:px-2.5 md:text-xs',
-                      active
-                        ? 'text-foreground ring-1 ring-(--apple-blue)/55'
-                        : 'bg-black/[0.035] text-muted-foreground hover:bg-black/[0.06] hover:text-foreground dark:bg-white/[0.05] dark:hover:bg-white/[0.09]'
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'size-4 shrink-0 rounded-full shadow-xs',
-                        option.swatchClass
-                      )}
-                    />
-                    <span className="truncate">{option.label}</span>
-                  </Button>
-                );
-              })}
-            </div>
+              {t.backdrops[activeBackdrop.value]}
+            </Badge>
           </div>
-        </PopoverContent>
-      </Popover>
+          <div
+            role="radiogroup"
+            aria-label={t.backdropGroupAriaLabel}
+            className="grid grid-cols-2 gap-1.5"
+          >
+            {BACKDROP_OPTIONS.map((option) => {
+              const active = backdrop === option.value;
+              return (
+                <Button
+                  glass={false}
+                  key={option.value}
+                  variant="secondary"
+                  size="sm"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setBackdrop(option.value)}
+                  className={cn(
+                    'h-9 w-full justify-start gap-2 rounded-xl px-2.5 text-left text-xs font-medium md:h-9 md:px-2.5 md:text-xs',
+                    active
+                      ? 'text-foreground ring-1 ring-(--apple-blue)/55'
+                      : 'bg-black/[0.035] text-muted-foreground hover:bg-black/[0.06] hover:text-foreground dark:bg-white/[0.05] dark:hover:bg-white/[0.09]'
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'size-4 shrink-0 rounded-full shadow-xs',
+                      option.swatchClass
+                    )}
+                  />
+                  <span className="truncate">{t.backdrops[option.value]}</span>
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function LanguageDropdown({
+  side = 'top',
+  align = 'start',
+}: {
+  side?: 'top' | 'bottom';
+  align?: 'start' | 'end';
+}) {
+  const { locale, locales, onChange } = useI18n();
+  const currentLocale = normalizeLocale(locale);
+  const t = SITE_MESSAGES[currentLocale].preview;
+
+  if (!locales || locales.length === 0) return null;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            glass={false}
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t.languageAriaLabel}
+            title={t.languageTitle}
+            className={TOOLBAR_ICON_TRIGGER_CLASS}
+          />
+        }
+      >
+        <LanguagesIcon className="size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        title={t.languageTitle}
+        side={side}
+        align={align}
+        sideOffset={8}
+        className="min-w-36"
+      >
+        <DropdownMenuRadioGroup
+          value={currentLocale}
+          onValueChange={(next) => {
+            if (typeof next === 'string' && next !== currentLocale) {
+              onChange?.(next);
+            }
+          }}
+        >
+          {locales.map((item) => (
+            <DropdownMenuRadioItem key={item.locale} value={item.locale} closeOnClick>
+              {item.name}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ColorModeDropdown({
+  side = 'top',
+  align = 'end',
+}: {
+  side?: 'top' | 'bottom';
+  align?: 'start' | 'end';
+}) {
+  const { locale } = useI18n();
+  const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const mounted = React.useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+
+  const handleThemeChange = (nextTheme: string) => {
+    if (
+      typeof document !== 'undefined' &&
+      'startViewTransition' in document &&
+      typeof document.startViewTransition === 'function'
+    ) {
+      document.startViewTransition(() => flushSync(() => setTheme(nextTheme)));
+    } else {
+      setTheme(nextTheme);
+    }
+  };
+
+  const activeMode = mounted ? (theme ?? 'system') : 'system';
+  const TriggerIcon = !mounted
+    ? SunIcon
+    : resolvedTheme === 'dark'
+      ? MoonIcon
+      : SunIcon;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            glass={false}
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t.colorModeAriaLabel}
+            title={t.colorModeTitle}
+            className={TOOLBAR_ICON_TRIGGER_CLASS}
+          />
+        }
+      >
+        <TriggerIcon className="size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        title={t.colorModeTitle}
+        side={side}
+        align={align}
+        sideOffset={8}
+        className="min-w-36"
+      >
+        <DropdownMenuRadioGroup
+          value={activeMode}
+          onValueChange={(next) => {
+            if (typeof next === 'string') {
+              handleThemeChange(next);
+            }
+          }}
+        >
+          <DropdownMenuRadioItem value="light" closeOnClick>
+            <SunIcon className="size-4" />
+            <span>{t.colorModeLight}</span>
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="dark" closeOnClick>
+            <MoonIcon className="size-4" />
+            <span>{t.colorModeDark}</span>
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="system" closeOnClick>
+            <MonitorIcon className="size-4" />
+            <span>{t.colorModeSystem}</span>
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function SiteToolbarControls({
+  placement = 'sidebar',
+  className,
+}: {
+  placement?: 'sidebar' | 'header';
+  className?: string;
+}) {
+  const { locale } = useI18n();
+  const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
+  const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+  const isHeader = placement === 'header';
+  const menuSide = isHeader ? 'bottom' : 'top';
+
+  return (
+    <div
+      data-slot="site-toolbar-controls"
+      className={cn(
+        'flex items-center justify-between gap-2',
+        !isHeader &&
+          'w-full md:border-t md:border-black/[0.06] md:pt-2.5 md:dark:border-white/[0.08]',
+        className
+      )}
+    >
+      <Button
+        glass={false}
+        variant="ghost"
+        size="sm"
+        nativeButton={false}
+        aria-label={t.githubAriaLabel}
+        title="GitHub"
+        className="h-8 gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.09] md:h-8 md:px-2.5 md:text-xs"
+        render={
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" />
+        }
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          className="size-4 shrink-0"
+        >
+          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+        </svg>
+        <span>GitHub</span>
+      </Button>
+      <div className="flex items-center gap-1">
+        <LanguageDropdown side={menuSide} align="end" />
+        <GlobalBackdropPicker side={menuSide} align="end" />
+        <ColorModeDropdown side={menuSide} align="end" />
+      </div>
     </div>
   );
 }
 
 export function SidebarFooterControls() {
-  const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
-
-  return (
-    <div
-      data-slot="sidebar-footer-controls"
-      className="flex flex-col gap-2.5 md:border-t md:border-black/[0.06] md:pt-3 md:dark:border-white/[0.08]"
-    >
-      <GlobalBackdropPicker />
-
-      <div className="flex items-center justify-between gap-2 px-0.5">
-        <a
-          href={githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub 仓库"
-          className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-black/[0.05] hover:text-foreground dark:hover:bg-white/[0.08]"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-            className="size-4 shrink-0"
-          >
-            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-          </svg>
-          <span>GitHub</span>
-        </a>
-
-        <ThemeSwitch className="border-black/[0.07] bg-black/[0.04] p-0.5 dark:border-white/[0.09] dark:bg-white/[0.06] [&_svg]:size-6.5 [&_svg]:p-1.5" />
-      </div>
-    </div>
-  );
+  return <SiteToolbarControls placement="sidebar" />;
 }

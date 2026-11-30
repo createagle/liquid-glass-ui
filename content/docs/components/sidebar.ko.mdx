@@ -1,0 +1,131 @@
+---
+title: Sidebar 사이드바
+description: "반응형 Apple Liquid Glass 사이드바: 데스크톱에서는 macOS 27의 22px 둥근 모서리 플로팅 글래스 패널, 아이콘 접기, 드래그 크기 조절을 지원하며 모바일에서는 iOS 27 슬라이드 Sheet로 자동 전환됩니다."
+keywords:
+  - Sidebar
+  - 사이드바
+  - 내비게이션
+  - Floating Sidebar
+  - 단축키 ⌘B
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui의 24개 하위 컴포넌트(`<SidebarProvider>` / `<Sidebar>` / `<SidebarInset>` / `<SidebarHeader>` / `<SidebarContent>` / `<SidebarFooter>` / `<SidebarGroup>` / `<SidebarMenu>` / `<SidebarMenuButton>` / `<SidebarMenuSub>` / `<SidebarTrigger>` / `<SidebarRail>` 등)와 완벽히 호환됩니다:
+
+- **macOS 27 플로팅 Liquid Glass(`variant="floating"`)**: `22px` 모서리와 `<LiquidSurfaceBackdrop />` 가장자리 굴절로 떠 있으며 독립 `-z-10` 레이어 덕분에 내부 컨트롤의 광학 효과를 유지합니다.
+- **드래그 크기 조절 핸들**: 기본적으로 활성화(`resizable`)되어 실시간 폭 조절, 최소 폭 초과 드래그 시 자동 접힘, 접힌 상태에서 당겨 펼치기, 더블 클릭 초기화, 방향키 미세 조정을 지원합니다.
+- **크로스 플랫폼 적응**: 데스크톱은 `⌘B` / `Ctrl+B`로 펼침 ↔ `icon` 접기(중첩 `<SidebarMenuSub>`는 우측 Liquid Glass `DropdownMenu`로 전개), 모바일(`< 768px`)은 슬라이드 `Sheet`로 자동 전환됩니다.
+- **Apple Blue 활성 캡슐**: 어떤 유리 투명도에서도 선택된 항목이 선명하게 강조됩니다.
+
+## 반응형 실시간 미리보기
+
+<ComponentPreview name="sidebar-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (sheet, dropdown-menu, input, button, tooltip, liquid-surface 등 자동 포함)
+npx shadcn@latest add @apple-liquid/sidebar
+```
+
+## 인셋 분할 워크벤치 (Inset)
+
+<ComponentPreview name="sidebar-inset" />
+
+## 우측 속성 인스펙터 (Side Right)
+
+<ComponentPreview name="sidebar-right" />
+
+## 사용 방법
+
+```tsx
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+
+export function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SidebarProvider>
+      <Sidebar variant="floating" collapsible="icon">
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>내비게이션</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton isActive tooltip="홈">
+                    <span>홈</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-12 items-center px-4">
+          <SidebarTrigger />
+        </header>
+        {children}
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+```
+
+## Props API
+
+### `SidebarProvider`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `defaultOpen` | `boolean` | `true` | 비제어 데스크톱 초기 펼침 상태 |
+| `open` | `boolean` | — | 제어되는 펼침 상태 |
+| `onOpenChange` | `(open: boolean) => void` | — | 펼침 상태 변경 콜백(쿠키 동기화) |
+| `defaultWidth` | `number` | `256` | 비제어 초기 너비(px) |
+| `width` | `number` | — | 제어되는 너비(px) |
+| `onWidthChange` | `(width: number) => void` | — | 크기 조절/초기화 콜백 |
+| `minWidth` | `number` | `180` | 드래그 최소 너비(px) |
+| `maxWidth` | `number` | `480` | 드래그 최대 너비(px, 컨테이너 `55%` 상한 적용) |
+
+### `Sidebar`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'left' \| 'right'` | `'left'` | 배치 방향 |
+| `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | 레이아웃 형태 |
+| `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | 접기 모드 |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `resizable` | `boolean` | `true` | 사이드바와 본문 사이 드래그 핸들 표시 여부 |
+
+### `SidebarInset`
+
+메인 콘텐츠 컨테이너(`<main>`). 기본적으로 `large` Liquid Glass 표면을 사용하며 내부 콘텐츠는 자동 Over-Glass가 적용됩니다.
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+
+### `SidebarMenuSub`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `true` | 펼침 상태에서 하위 트리 표시 여부(`icon` 접힘 시 우측 `DropdownMenu` 플라이아웃에도 유지) |
+
+### `SidebarTrigger`
+
+`Button`의 모든 속성을 상속합니다. 비유리 영역에서는 `<SidebarTrigger glass />`를 사용할 수 있으며 `SidebarInset` 내부에서는 자동 Over-Glass가 적용됩니다.

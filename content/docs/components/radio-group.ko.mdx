@@ -1,0 +1,72 @@
+---
+title: RadioGroup 라디오 그룹
+description: "반응형 Apple Liquid Glass 라디오 그룹: 모바일 22px 터치 링 ↔ 데스크톱 16px macOS 27 정밀 라디오 버튼으로 그룹 단위 size / glass 상속과 스프링 내부 점을 지원합니다."
+keywords:
+  - RadioGroup
+  - Radio
+  - 라디오 버튼
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`<RadioGroup>` / `<RadioGroupItem>`)와 완벽히 호환되며 CSS 뷰포트 브레이크포인트(`md:` / `768px`)로 자동 적응합니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: `16×16` 원형 링에 `6px` 흰색 입체 점과 Apple Blue 광택 채움을 제공합니다.
+- **모바일(`< 768px` · iOS 27)**: `22×22` 원형 터치 크기로 자동 확대되어 한 손 조작이 편리합니다.
+- **그룹 단위 속성 상속**: `<RadioGroup>`에 `size`, `glass`, `disableMotion`을 설정하면 모든 하위 `<RadioGroupItem>`이 상속하며 개별 재정의도 가능합니다.
+
+## 반응형 실시간 미리보기
+
+<ComponentPreview name="radio-group-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/radio-group
+```
+
+## 크기 단계 및 비활성화 상태
+
+<ComponentPreview name="radio-group-sizes" />
+
+## 사용 방법
+
+```tsx
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+
+export function Example() {
+  return (
+    <RadioGroup defaultValue="contacts">
+      <label className="flex items-center gap-2.5">
+        <RadioGroupItem value="contacts" />
+        <span className="text-sm">연락처만</span>
+      </label>
+      <label className="flex items-center gap-2.5">
+        <RadioGroupItem value="everyone" />
+        <span className="text-sm">모든 사람</span>
+      </label>
+    </RadioGroup>
+  );
+}
+```
+
+## Props API
+
+### `RadioGroup`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 하위 항목에 전달할 기본 크기(모바일 `18/22/26px` ↔ 데스크톱 `14/16/20px`) |
+| `glass` | `boolean` | `true` | 하위 항목에 전달할 Liquid Glass 스위치. `false`는 100% 불투명 Bordered |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Button`과 동일). `false`는 경량 반투명 유리 |
+| `disableMotion` | `boolean` | `false` | 내부 점 스프링 애니메이션 비활성화 |
+
+### `RadioGroupItem`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `RadioGroup`에서 상속 | 개별 항목 크기 재정의 |
+| `glass` | `boolean` | `RadioGroup`에서 상속 | 개별 항목 유리 재질 재정의 |
+| `refract` | `boolean` | `RadioGroup`에서 상속 | 개별 항목 SDF 굴절 재정의 |
+| `disableMotion` | `boolean` | `RadioGroup`에서 상속 | 개별 항목 모션 재정의 |

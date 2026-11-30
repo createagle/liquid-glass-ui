@@ -1,0 +1,63 @@
+---
+title: HoverCard ホバーカード
+description: macOS 27 の 22px 角丸 Liquid Glass ホバープレビューカード。ユーザー情報・リンク要約・仕様プレビューに最適で、タッチ入力にも自動適応します。
+keywords:
+  - HoverCard
+  - PreviewCard
+  - ホバーカード
+  - 長押しプレビュー
+  - タッチ
+  - macOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/preview-card` を基盤に、`<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` API を維持し、`22px` 角丸と `<LiquidSurfaceBackdrop tone="menu" />` 縁屈折で軽快かつ視認性の高いプレビューを提供します。
+
+## Liquid Glass プロジェクトプレビュー
+
+デスクトップではホバーまたはフォーカス（タッチ端末ではタップまたは長押し）でプレビューを表示できます：
+
+<ComponentPreview name="hover-card-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（liquid-surface と liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/hover-card
+```
+
+## インラインメンバーカード
+
+本文やコメント内で言及されたメンバーのプロフィールを、閲覧を妨げずにプレビューできます：
+
+<ComponentPreview name="hover-card-profile" />
+
+## 配置方向（Placement）
+
+`side` と `align` で展開方向と揃え位置を指定できます：
+
+<ComponentPreview name="hover-card-link-preview" />
+
+## ポインタとタッチの操作差
+
+タッチ画面にはホバーがないため、`HoverCardTrigger` は入力種別（指・スタイラス、iPad を含む）で自動切替します：
+
+| 入力方式 | 開く | 閉じる |
+| :--- | :--- | :--- |
+| マウス / トラックパッド（macOS 27） | ホバーまたはキーボードフォーカス | トリガー・カード外へ移動、または `Esc` |
+| タッチ / スタイラス（iOS 27） | **タップ**で切替、**長押し**（約 0.45 秒）で常に表示 | 再度タップ、またはカード外をタップ |
+
+- トリガーが `<a href>` リンクの場合はタップで通常遷移し、**長押し**でのみプレビューを開きます（iOS のリンクプレビューと同じ挙動）。
+- 長押し後は後続クリックとシステム選択メニューを自動抑制します。
+
+## Props API
+
+### `HoverCardContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 展開方向 |
+| `sideOffset` | `number` | `8` | トリガーとの間隔（px） |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | アンカー軸の揃え位置 |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |

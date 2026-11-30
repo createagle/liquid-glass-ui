@@ -1,0 +1,47 @@
+---
+title: Sheet サイドシート
+description: レスポンシブ Apple Liquid Glass サイド＆ボトムパネル：デスクトップは macOS 27 の 26px 角丸フローティングインスペクタ、モバイルは iOS 27 端寄せ大角丸ドロワーへ自動切替します。
+keywords:
+  - Sheet
+  - サイドシート
+  - インスペクタ
+  - Inspector
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/dialog` ベースで shadcn/ui 標準 JSX API（`<Sheet>` / `<SheetTrigger>` / `<SheetContent>` / `<SheetHeader>` / `<SheetFooter>` / `<SheetTitle>` / `<SheetDescription>` / `<SheetClose>`）に完全互換です：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：四辺に `12px` 余白を残し、`26px` 角丸のフローティング Liquid Glass インスペクタとして表示されます。
+- **モバイル（`< 768px` · iOS 27）**：画面端に密着し `28px` / `32px` 大角丸とセーフエリア余白へ自動切替します。
+
+## レスポンシブライブプレビュー
+
+<ComponentPreview name="sheet-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（liquid-surface と liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/sheet
+```
+
+## 4 方向スライド（Sides）
+
+<ComponentPreview name="sheet-sides" />
+
+## ファイルインスペクタ（Inspector）
+
+<ComponentPreview name="sheet-inspector" />
+
+## Props API
+
+### `SheetContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | パネルのスライド方向 |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `showCloseButton` | `boolean` | `true` | 右上に円形の閉じるボタンを表示 |

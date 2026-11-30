@@ -1,14 +1,18 @@
+"use client"
+
 import * as React from "react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+  const locales = useLiquidGlassLocales()
   return (
     <nav
       role="navigation"
-      aria-label="分页"
+      aria-label={locales?.pagination?.label ?? "Pagination"}
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -70,35 +74,39 @@ function PaginationLink({
 
 function PaginationPrevious({
   className,
-  text = "上一页",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const locales = useLiquidGlassLocales()
+  const label = text ?? locales?.pagination?.previous ?? "Previous"
   return (
     <PaginationLink
-      aria-label="上一页"
+      aria-label={label}
       size="default"
       className={cn("pl-1.5!", className)}
       {...props}
     >
       <ChevronLeftIcon data-icon="inline-start" />
-      <span className="hidden sm:block">{text}</span>
+      <span className="hidden sm:block">{label}</span>
     </PaginationLink>
   )
 }
 
 function PaginationNext({
   className,
-  text = "下一页",
+  text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  const locales = useLiquidGlassLocales()
+  const label = text ?? locales?.pagination?.next ?? "Next"
   return (
     <PaginationLink
-      aria-label="下一页"
+      aria-label={label}
       size="default"
       className={cn("pr-1.5!", className)}
       {...props}
     >
-      <span className="hidden sm:block">{text}</span>
+      <span className="hidden sm:block">{label}</span>
       <ChevronRightIcon data-icon="inline-end" />
     </PaginationLink>
   )
@@ -108,6 +116,7 @@ function PaginationEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
+  const locales = useLiquidGlassLocales()
   return (
     <span
       aria-hidden
@@ -120,7 +129,7 @@ function PaginationEllipsis({
     >
       <MoreHorizontalIcon
       />
-      <span className="sr-only">更多页</span>
+      <span className="sr-only">{locales?.pagination?.morePages ?? "More pages"}</span>
     </span>
   )
 }

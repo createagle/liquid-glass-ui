@@ -1,0 +1,51 @@
+---
+title: InputOTP ワンタイムコード入力
+description: Apple 27 ワンタイムパスコード入力：独立した角丸スロット、アクセントカラーのフォーカスリングとキャレットを備え、モバイル 48×56 ↔ デスクトップ 34×40 です。
+keywords:
+  - InputOTP
+  - 認証コード
+  - ワンタイムパスワード
+  - OTP
+  - 二要素認証
+---
+
+shadcn/ui 標準 JSX API（`InputOTP` / `InputOTPGroup` / `InputOTPSlot` / `InputOTPSeparator`、`input-otp` ベース）に完全互換です：
+
+- **独立スロット**：各桁が独立した角丸スロット（モバイル 48×56 / 12px ↔ デスクトップ 34×40 / 8px）で、`Input` と同じサーフェス体系を共有します。
+- **フォーカスとエラー**：入力中スロットに 3.5px アクセントリングとキャレットを表示し、`aria-invalid` で Apple Red に切り替わります。
+- **デフォルト Liquid Glass**：各スロットが `Regular - Small` ガラス質感を採用。`glass={false}` で 100% 不透明、ガラス表面上では自動 Over-Glass になります。
+
+<ComponentPreview name="input-otp-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/input-otp
+```
+
+## 使い方
+
+```tsx
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
+
+export function Example() {
+  return (
+    <InputOTP maxLength={4}>
+      <InputOTPGroup>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTPGroup>
+    </InputOTP>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid Glass 質感。`false` で 100% 不透明 Bordered。ガラス表面上では自動 Over-Glass |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |

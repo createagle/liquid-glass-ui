@@ -1,28 +1,27 @@
 ---
-title: ScrollArea 滚动区域
-description: macOS 27 / iOS 27 悬浮滚动条：静止时隐藏，滚动或悬停时淡入，悬停时滑块加粗，不占用内容宽度。
+title: ScrollArea
+description: macOS 27 / iOS 27 overlay scrollbars that stay hidden at rest, fade in on scroll or hover, thicken on pointer hover, and never consume content width.
 keywords:
   - ScrollArea
-  - 滚动区域
-  - 滚动条
+  - Scrollbar
   - Overlay Scroller
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`ScrollArea` / `ScrollBar`）：
+Fully compatible with the standard shadcn/ui JSX API (`ScrollArea` / `ScrollBar`):
 
-- **悬浮滚动条**：静止时完全隐藏，滚动或鼠标悬停时淡入，停止后缓慢淡出。
-- **悬停加粗**：滑块平时为细条，悬停时加粗并加深颜色，便于拖动。
-- **不占内容宽度**：滚动条叠在内容之上，与系统悬浮滚动条一致。
+- **Overlay scrollbars**: Completely hidden at rest, fading in on scroll or hover and gently fading out afterward.
+- **Hover thickening**: Slim thumb expands and deepens on hover for easier dragging.
+- **Zero layout shift**: Overlays directly above content without reserving gutter width.
 
 <ComponentPreview name="scroll-area-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/scroll-area
 ```
 
-## 使用方式
+## Usage
 
 ```tsx
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -30,7 +29,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 export function Example() {
   return (
     <ScrollArea className="h-64 w-56">
-      {/* 长内容 */}
+      {/* Long content */}
     </ScrollArea>
   );
 }

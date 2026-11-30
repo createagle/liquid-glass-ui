@@ -1,0 +1,41 @@
+---
+title: AspectRatio 宽高比
+description: 按固定宽高比显示图片、视频或卡片的布局工具组件，基于原生 CSS aspect-ratio，无额外样式。
+keywords:
+  - AspectRatio
+  - 宽高比
+  - 比例
+  - 图片
+  - 视频
+  - 布局
+---
+
+完全兼容 shadcn/ui 标准 JSX API。`AspectRatio` 是纯布局工具：用原生 CSS `aspect-ratio` 让内容按固定比例缩放，本身不带材质与圆角，因此可以直接放进玻璃 Card、Carousel 等组件中。需要 Apple 风格圆角时，自行在 `className` 中加入，例如移动端 `rounded-[18px]` ↔ 桌面端 `md:rounded-[12px]`。
+
+<ComponentPreview name="aspect-ratio-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/aspect-ratio
+```
+
+## 使用方式
+
+```tsx
+import { AspectRatio } from '@/components/ui/aspect-ratio';
+
+export function Example() {
+  return (
+    <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-[18px] md:rounded-[12px]">
+      <img src="/cover.jpg" alt="封面" className="size-full object-cover" />
+    </AspectRatio>
+  );
+}
+```
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `ratio` | `number` | — | 宽高比，例如 `16 / 9`、`1`（必填） |

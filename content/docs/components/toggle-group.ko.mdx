@@ -1,0 +1,80 @@
+---
+title: ToggleGroup 토글 그룹
+description: spacing={0}일 때 Apple 27 세그먼트 컨트롤, glass 적용 시 macOS 27 툴바 Liquid Glass 세그먼트 바로 동작하며 단일/복수 선택, 세로 배치, Over-Glass 자동 전환을 지원합니다.
+keywords:
+  - ToggleGroup
+  - 토글 그룹
+  - 세그먼트 컨트롤
+  - 툴바
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`<ToggleGroup>` + `<ToggleGroupItem value>`, `multiple`, `value` / `defaultValue` / `onValueChange`, `orientation`)와 완벽히 호환됩니다:
+
+- **세그먼트 컨트롤(기본 `spacing={0}`)**: 모든 항목이 하나의 캡슐 배경과 가는 구분선을 공유하며 눌린 항목은 테마 강조색으로 채워집니다.
+- **개별 버튼(`spacing > 0`)**: 각 항목이 독립 `Toggle`로 렌더링되며 `variant="outline"`과 조합할 수 있습니다.
+- **Liquid Glass 툴바(`glass`)**: 전체 그룹을 하나의 `Regular - Small` 유리 캡슐로 렌더링하고 내부 항목은 자동으로 Over-Glass로 전환됩니다.
+
+## Liquid Glass 툴바
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/toggle-group
+```
+
+## 세그먼트 컨트롤
+
+<ComponentPreview name="toggle-group-segmented" />
+
+## 간격 지정 및 세로 배치
+
+<ComponentPreview name="toggle-group-spacing" />
+
+## Over-Glass 표면 적응
+
+<ComponentPreview name="toggle-over-glass" />
+
+## 사용 방법
+
+```tsx
+import { BoldIcon, ItalicIcon } from 'lucide-react';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+
+export function Example() {
+  return (
+    <ToggleGroup glass multiple defaultValue={['bold']}>
+      <ToggleGroupItem value="bold" aria-label="굵게">
+        <BoldIcon />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="italic" aria-label="기울임꼴">
+        <ItalicIcon />
+      </ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+```
+
+## Props API
+
+### ToggleGroup
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `spacing` | `number` | `0` | 항목 간격(`0`일 때 세그먼트 컨트롤) |
+| `glass` | `boolean` | `true` | 공유 Liquid Glass 캡슐. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 해제 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `variant` | `'default' \| 'outline'` | — | 하위 항목에 전달(`spacing > 0`일 때 유효) |
+| `size` | `'sm' \| 'default' \| 'lg'` | — | 하위 항목에 전달할 크기 |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 배치 방향 |
+| `multiple` | `boolean` | `false` | 다중 선택 허용 여부 |
+| `value` / `defaultValue` | `string[]` | — | 제어 / 비제어 눌린 항목 값 |
+| `onValueChange` | `(value: string[]) => void` | — | 눌린 항목 변경 콜백 |
+
+### ToggleGroupItem
+
+[`Toggle`](/ko/docs/components/toggle)의 모든 속성을 상속합니다(`glass`는 상위 그룹이 제어, `value` 필수).

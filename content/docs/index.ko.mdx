@@ -1,0 +1,51 @@
+---
+title: 빠른 시작
+description: shadcn/ui 기반으로 구축된 Apple Liquid Glass 컴포넌트 라이브러리로, 정적 문서 사이트와 shadcn Registry 배포를 지원합니다.
+keywords:
+  - Apple Liquid Glass
+  - 리퀴드 글래스
+  - 반투명 유리
+  - shadcn registry
+  - 설치 가이드
+---
+
+**Apple Liquid UI**에 오신 것을 환영합니다. 이 프로젝트는 **Next.js + Fumadocs + Tailwind CSS v4 + shadcn/ui (`base-nova`)** 기반으로 구축되었으며, 모든 컴포넌트 소스는 `components/ui/`에서 통합 관리되고 정적 shadcn Registry(`/r/*.json`)로 자동 빌드됩니다.
+
+## shadcn Registry로 설치
+
+### 방법 1: Namespace 설정 (권장)
+
+대상 프로젝트의 `components.json`에 `@apple-liquid` 네임스페이스를 등록합니다:
+
+```json
+{
+  "registries": {
+    "@apple-liquid": "https://your-domain.com/r/{name}.json"
+  }
+}
+```
+
+이후 이름으로 원하는 컴포넌트를 바로 설치할 수 있습니다:
+
+```bash
+npx shadcn@latest add @apple-liquid/button
+```
+
+### 방법 2: URL로 직접 설치
+
+```bash
+npx shadcn@latest add https://your-domain.com/r/button.json
+```
+
+## 로컬 개발 및 빌드
+
+```bash
+# 문서 개발 서버 실행
+pnpm dev
+
+# registry.json 동기화 및 public/r/*.json 빌드만 수행
+pnpm registry:build
+
+# 전체 빌드 (Registry 컴파일 + out/ 정적 사이트 내보내기)
+pnpm build
+```

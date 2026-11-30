@@ -1,73 +1,71 @@
 ---
-title: Button 按钮
-description: 参考 Apple macOS 27 与 iOS 27 官方设计规范打造的响应式 Liquid Glass 按钮，基于 @liqui-design/glass 真实光学折射内核、Base UI 与 Motion 弹簧动效实现。
+title: Button
+description: Responsive Liquid Glass button built to Apple macOS 27 and iOS 27 guidelines, powered by @liqui-design/glass real optical refraction, Base UI, and Motion spring physics.
 keywords:
   - Button
-  - 按钮
   - Liquid Glass
-  - 液态玻璃
-  - 光学折射
+  - Optical Refraction
   - macOS 27
   - iOS 27
   - Motion
-  - 弹簧动效
-  - 响应式组件
+  - Spring Animation
+  - Responsive
 ---
 
-基于 **`@liqui-design/glass`**（真实圆角 SDF 凸透镜置换折射 + 全局 SVG 滤镜注册表，支持 Chrome / Safari / Firefox）、`@base-ui/react/button` 与 `motion/react` 构建，严格对照 **Apple macOS 27 UI Kit** 与 **Apple iOS 27 UI Kit** 规范设计。
+Built on **`@liqui-design/glass`** (true rounded-rect SDF convex lens displacement refraction with a global SVG filter registry supporting Chrome, Safari, and Firefox), `@base-ui/react/button`, and `motion/react`, faithfully following the **Apple macOS 27 UI Kit** and **Apple iOS 27 UI Kit**.
 
-无需额外 Provider 或平台参数，组件直接按设备视口宽度（Tailwind `md:` 断点 `768px` 与 `useIsMobile()`）自动切换桌面端与移动端形态。
+No platform prop or wrapper is required—the button automatically adapts between desktop and mobile using Tailwind's `md:` (`768px`) breakpoint and `useIsMobile()`.
 
-## 响应式实时预览
+## Responsive Live Preview
 
-可在预览栏顶部切换 **Preview / Code** 查看完整示例源码，或点击右侧 **桌面 / 平板 / 移动端** 图标直接对比 macOS 27 与 iOS 27 真实设备形态；左侧边栏底部可全局切换预览背景：
+Toggle **Preview / Code** at the top of the preview bar to inspect the source, or switch **Desktop / Tablet / Mobile** on the right to compare macOS 27 and iOS 27 ergonomics. Change the global backdrop at the bottom of the left sidebar:
 
 <ComponentPreview name="button-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动安装 @liqui-design/glass、motion 并写入相关 CSS Token）
+# Install via the configured @apple-liquid namespace (automatically installs @liqui-design/glass, motion, and CSS tokens)
 npx shadcn@latest add @apple-liquid/button
 
-# 或直接通过 URL 安装
+# Or install directly via URL
 npx shadcn@latest add https://your-domain.com/r/button.json
 ```
 
-## 响应式规范：macOS 27 vs iOS 27
+## Responsive Spec: macOS 27 vs iOS 27
 
-采用标准 Tailwind 移动优先断点（`< 768px` 默认 iOS 27，`md:` 及以上自动切换 macOS 27）与 `useIsMobile()` Hook：
+Uses standard mobile-first Tailwind breakpoints (`< 768px` defaults to iOS 27; `md:` and up switches to macOS 27) paired with `useIsMobile()`:
 
-| 特性 | macOS 27（桌面端 `>= 768px`） | iOS 27（移动端 `< 768px`） |
+| Feature | macOS 27 (Desktop `>= 768px`) | iOS 27 (Mobile `< 768px`) |
 | :--- | :--- | :--- |
-| **圆角形态** | 全尺寸统一默认全圆角胶囊（`rounded-full`），需要直角或小圆角时直接通过 Tailwind `className` 覆盖（如 `rounded-md`） | 全尺寸统一全圆角胶囊（`rounded-full`），贴合指尖触控 |
-| **尺寸比例** | 紧凑桌面密度（`default`: `32px` / `13.5px`、`icon`: `32px`） | Apple HIG 触控人体工学（`default`: `46px` / `17px`、`lg`: `50px`、`icon`: `44px`） |
-| **光学曲面** | 适度桌面折边（`bezel: 11`, `refraction: 46`） | 更丰满的移动端液态曲率（`bezel: 14`, `refraction: 56`） |
-| **Motion 弹簧** | 轻快桌面按压（`scale: 0.97`, `stiffness: 520`） | Q 弹液态回弹（`scale: 0.935`, `stiffness: 380, damping: 22`） |
+| **Corner silhouette** | Full pill (`rounded-full`) across all sizes; override via Tailwind `className` (e.g. `rounded-md`) when needed | Full pill (`rounded-full`) across all sizes for touch ergonomics |
+| **Sizing scale** | Compact desktop density (`default`: `32px` / `13.5px`, `icon`: `32px`) | Apple HIG touch targets (`default`: `46px` / `17px`, `lg`: `50px`, `icon`: `44px`) |
+| **Optical curvature** | Balanced desktop bevel (`bezel: 11`, `refraction: 46`) | Fuller mobile liquid curvature (`bezel: 14`, `refraction: 56`) |
+| **Motion spring** | Crisp desktop press (`scale: 0.97`, `stiffness: 520`) | Bouncy liquid rebound (`scale: 0.935`, `stiffness: 380, damping: 22`) |
 
-## 全部视觉变体
+## All Visual Variants
 
-`variant` 严格保持 shadcn/ui 原生 **6 种语义变体**（`default` / `secondary` / `outline` / `ghost` / `destructive` / `link`），并通过正交的 `glass` 属性一键叠加 Apple 液态玻璃折射材质：
+`variant` strictly preserves shadcn/ui's **6 semantic variants** (`default` / `secondary` / `outline` / `ghost` / `destructive` / `link`), while the orthogonal `glass` prop toggles Apple Liquid Glass refraction:
 
 <ComponentPreview name="button-all-variants" />
 
-**材质只由 `glass` 参数决定**：默认是液态玻璃（`default` 对应 Glass Prominent，其余对应 Glass）；传入 `glass={false}` 时为设计稿 Bordered 样式（`default` 为实心强调色，`secondary` 为灰色填充，`ghost` 为无底色），填充 100% 不透明；位于玻璃表面上时自动改为 Over-Glass 平涂。多个按钮合并为一个共享玻璃胶囊（Apple 27 工具栏按钮组）用 [`<ButtonGroup>`](/docs/components/button-group)。
+**Material is controlled solely by `glass`**: enabled by default (`default` maps to Glass Prominent, others to Glass); pass `glass={false}` for the 100% opaque Bordered style (`default` solid accent, `secondary` neutral gray, `ghost` transparent); automatically switches to Over-Glass flat fills on glass surfaces. To merge multiple toolbar buttons into one shared glass capsule, use [`<ButtonGroup>`](/docs/components/button-group).
 
-其中 `destructive` 对照 Apple 原生的浅红底 + 红色文字样式：桌面端取自 macOS 27 Alert 的 Destructive 按钮（浅色 `#F52F32` 23% 底、深色 `#FF4747` 25% 底），移动端取自 iOS 27 Bordered Destructive（14% 红色底）；叠加 `glass` 时对应 iOS 27 Glass / Destructive，即透明玻璃 + 红色文字。
+`destructive` mirrors Apple's soft-red fill with red label: macOS 27 Alert Destructive on desktop (`#F52F32` at 23% light / `#FF4747` at 25% dark) and iOS 27 Bordered Destructive on mobile (14% red fill); with `glass`, it renders iOS 27 Glass / Destructive (clear glass + red text).
 
-## 尺寸阶梯
+## Size Scale
 
-同一套 `xs / sm / default / lg` 与图标按钮，在移动端与桌面端自动按各自平台规范缩放：
+A single `xs / sm / default / lg` and icon button scale adapts automatically to each platform's proportions:
 
 <ComponentPreview name="button-sizes" />
 
-## Over-Glass 表面适配（Apple 27 UI Kit）
+## Over-Glass Surface Adaptation (Apple 27 UI Kit)
 
-Apple 不会在玻璃上再叠一层玻璃：按钮放在 Liquid Glass 表面（Dialog、Popover、Sheet、Drawer、玻璃 Card、Toast 或自定义的 `<OverGlass>` 区域）内时，会自动切换为 Sketch 设计稿中的 **Over-Glass** 平涂样式（`Prominent` 为实色强调色、`Bordered` 为浅/深色半透明填充），此时 `glass` 不生效。单独放在内容区时仍按 `glass` 渲染液态玻璃。如需强制指定，可传入 `surface="content" | "over-glass"`：
+Apple never stacks glass on glass: buttons inside Liquid Glass surfaces (Dialog, Popover, Sheet, Drawer, glass Card, Toast, or a custom `<OverGlass>` container) automatically switch to Sketch's **Over-Glass** flat fills (`Prominent` solid accent, `Bordered` translucent neutral), ignoring `glass`. Override explicitly with `surface="content" | "over-glass"` when needed:
 
 <ComponentPreview name="button-over-glass" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import { Button } from '@/components/ui/button';
@@ -75,11 +73,11 @@ import { Button } from '@/components/ui/button';
 export function Example() {
   return (
     <div className="flex items-center gap-3">
-      <Button glass>立即体验</Button>
-      <Button variant="secondary" glass>了解更多</Button>
-      <Button variant="destructive" glass>删除项目</Button>
+      <Button glass>Get Started</Button>
+      <Button variant="secondary" glass>Learn More</Button>
+      <Button variant="destructive" glass>Delete Project</Button>
       <Button variant="secondary" glass glassProps={{ refraction: 1.4, bezel: 14 }}>
-        加强边缘折射
+        Stronger Edge Refraction
       </Button>
     </div>
   );
@@ -88,13 +86,13 @@ export function Example() {
 
 ## Props API
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | 标准 shadcn 语义变体 |
-| `glass` | `boolean` | `true` | 液态玻璃 `Regular - Small` 控件材质（`default` 为蓝色玻璃，其余为透明玻璃，`destructive` 叠加红色文字；联动全局通透度）；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | 响应式尺寸阶梯（移动端自动匹配 iOS 27，桌面端自动匹配 macOS 27） |
-| `surface` | `'content' \| 'over-glass'` | 自动检测 | 按钮所处表面语境；在玻璃表面内自动为 `'over-glass'`，传入可强制覆盖 |
-| `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 玻璃层光学微调：折射强度倍数、边缘折射带宽度（px）、色散（Apple 设计稿默认 `0`）。仅 `glass` 生效时使用 |
-| `disableMotion` | `boolean` | `false` | 禁用 Motion 弹簧按压动画（自动遵循系统 `prefers-reduced-motion`） |
-| `render` | `React.ReactElement` | — | 继承自 `@base-ui/react/button`，支持自定义渲染元素（如 Next.js `<Link />`） |
+| `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | Standard shadcn semantic variants |
+| `glass` | `boolean` | `true` | Liquid Glass `Regular - Small` control material (`default` tinted glass, others clear glass, `destructive` red label; synced with global tint); `false` renders 100% opaque Bordered equivalent; auto-switches to Over-Glass on glass surfaces |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | Responsive size scale (iOS 27 on mobile, macOS 27 on desktop) |
+| `surface` | `'content' \| 'over-glass'` | Auto-detected | Surface context; automatically `'over-glass'` inside glass surfaces, or pass explicitly to override |
+| `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Optical tuning when `glass` is active: refraction multiplier, edge bezel width (px), chromatic dispersion (default `0`) |
+| `disableMotion` | `boolean` | `false` | Disable Motion press spring animation (respects `prefers-reduced-motion`) |
+| `render` | `React.ReactElement` | — | Inherited from `@base-ui/react/button` for custom elements (e.g. Next.js `<Link />`) |

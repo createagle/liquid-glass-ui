@@ -1,0 +1,51 @@
+---
+title: クイックスタート
+description: shadcn/ui をベースに構築された Apple Liquid Glass コンポーネントライブラリ。静的ドキュメントと shadcn Registry による配布に対応しています。
+keywords:
+  - Apple Liquid Glass
+  - リキッドグラス
+  - すりガラス
+  - shadcn registry
+  - インストールガイド
+---
+
+**Apple Liquid UI** へようこそ。本プロジェクトは **Next.js + Fumadocs + Tailwind CSS v4 + shadcn/ui (`base-nova`)** で構築されており、すべてのコンポーネントソースは `components/ui/` で一元管理され、静的な shadcn Registry（`/r/*.json`）へ自動ビルドされます。
+
+## shadcn Registry からインストール
+
+### 方法 1：Namespace を設定する（推奨）
+
+導入先プロジェクトの `components.json` に `@apple-liquid` 名前空間を登録します：
+
+```json
+{
+  "registries": {
+    "@apple-liquid": "https://your-domain.com/r/{name}.json"
+  }
+}
+```
+
+登録後、コンポーネント名を指定して直接インストールできます：
+
+```bash
+npx shadcn@latest add @apple-liquid/button
+```
+
+### 方法 2：URL から直接インストール
+
+```bash
+npx shadcn@latest add https://your-domain.com/r/button.json
+```
+
+## ローカル開発とビルド
+
+```bash
+# ドキュメント開発サーバーを起動
+pnpm dev
+
+# registry.json の同期と public/r/*.json のビルドのみ実行
+pnpm registry:build
+
+# フルビルド（Registry ビルド + out/ への静的エクスポート）
+pnpm build
+```

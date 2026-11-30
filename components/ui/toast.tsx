@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -207,10 +208,11 @@ function ToastClose({
   children,
   ...props
 }: ToastPrimitive.Close.Props) {
+  const locales = useLiquidGlassLocales()
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      aria-label="关闭通知"
+      aria-label={locales?.toast?.close ?? "Close notification"}
       className={cn(
         "relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none",
         "bg-black/[0.06] text-foreground/65 transition-colors hover:bg-black/[0.12] hover:text-foreground",

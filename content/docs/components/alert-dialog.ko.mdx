@@ -1,0 +1,102 @@
+---
+title: AlertDialog 경고 대화상자
+description: "반응형 Apple Liquid Glass 경고 확인 대화상자: 데스크톱에서는 macOS 27의 26px 둥근 모서리 컴팩트 레이아웃과 캡슐 버튼을, 모바일에서는 iOS 27의 34px 대형 둥근 모서리 중앙 알림과 48px 캡슐 버튼을 구현합니다."
+keywords:
+  - AlertDialog
+  - Alert
+  - 경고 대화상자
+  - 확인창
+  - 삭제 확인
+  - macOS 27
+  - iOS 27
+  - 반응형
+  - Liquid Glass
+---
+
+Apple 공식 macOS 27 및 iOS 27 Sketch UI Kit 규격에 맞춰 `@base-ui/react/alert-dialog` 기반으로 구현한 강한 중단 확인 대화상자입니다(외부 클릭으로 닫히지 않으며 명시적 선택을 요구합니다). Tailwind 네이티브 `md:` 브레이크포인트로 양 플랫폼에 자동 대응합니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: `26px` 둥근 모서리, `340px`(`size="sm"`은 `300px`) Liquid Glass 경고창. 좌측 정렬 제목(`15px`)과 설명(`13.5px`), 하단 `36px` 캡슐 버튼(2개일 때 동일 너비 병렬, 3개 이상일 때 자동 세로 스택).
+- **모바일(`< 768px` · iOS 27)**: 중앙 플로팅 `34px` 대형 둥근 모서리 Liquid Glass 알림창. 가운데 정렬 `17px` 제목·설명과 iOS 27 상징인 **`48px` 전체 너비 캡슐 버튼**을 세로로 쌓아 한 손 조작성을 높입니다.
+
+## 반응형 실시간 미리보기
+
+기본적으로 macOS 27 형태가 표시됩니다. 미리보기 우측 상단의 **모바일 아이콘**으로 iOS 27의 `34px` 둥근 모서리와 `48px` 캡슐 버튼을 비교하고, 사이드바의 유리 투명도 슬라이더로 투명 단계를 확인해 보세요:
+
+<ComponentPreview name="alert-dialog-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# 설정된 @apple-liquid 네임스페이스로 설치 (button, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/alert-dialog
+
+# 또는 URL로 직접 설치
+npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
+```
+
+## 위험 작업 확인 (Destructive)
+
+`<AlertDialogAction>`에 `variant="destructive"`를 전달하면 macOS 27과 동일한 연한 빨강 배경·빨강 글씨의 위험 확인 버튼이 적용되며, `size="sm"` 및 `<AlertDialogMedia>`와 함께 되돌릴 수 없는 작업을 명확히 경고합니다:
+
+<ComponentPreview name="alert-dialog-destructive" />
+
+## 다중 버튼 세로 스택 (Stacked)
+
+`<AlertDialogFooter>` 안에 **3개 이상**의 액션 버튼이 들어가면 2열 병렬에서 세로 스택 레이아웃으로 자동 전환됩니다(Apple 27 Sketch `Stacked` 규격 준수):
+
+<ComponentPreview name="alert-dialog-stacked" />
+
+## 사용 방법
+
+```tsx
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+
+export function Example() {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger render={<Button variant="destructive">백업 삭제</Button>} />
+      <AlertDialogContent size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>이 백업을 영구 삭제하시겠습니까?</AlertDialogTitle>
+          <AlertDialogDescription>
+            삭제하면 과거 스냅샷을 복구할 수 없으며 이 작업은 되돌릴 수 없습니다.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>유지</AlertDialogCancel>
+          <AlertDialogAction variant="destructive">삭제</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+```
+
+## Props API
+
+### `AlertDialogContent`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass 재질. `false`는 100% 불투명 버전 |
+| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절(`Card`와 동일). `false`는 굴절 없는 경량 반투명 유리 |
+| `size` | `'default' \| 'sm'` | `'default'` | 데스크톱 너비: `default`는 `340px`, `sm`은 `300px` |
+
+### `AlertDialogAction` / `AlertDialogCancel`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `ButtonProps['variant']` | Action: `'default'` / Cancel: `'secondary'` | `'default'`, `'destructive'`, `'secondary'` 등 모든 Button 시맨틱 변형 지원 |
+| `glass` | `boolean` | `true` | `Button`과 동일: 대화상자 내부에서는 자동으로 Over-Glass 플랫 채움으로 전환됩니다 |
+| `disableMotion` | `boolean` | `false` | 버튼 눌림 스프링 애니메이션 비활성화 |

@@ -1,0 +1,51 @@
+---
+title: InputOTP 인증 코드 입력
+description: "Apple 27 일회용 인증 코드 입력: 독립된 둥근 슬롯, 강조색 포커스 링 및 커서를 제공하며 모바일 48×56 ↔ 데스크톱 34×40 규격입니다."
+keywords:
+  - InputOTP
+  - 인증 코드
+  - 일회용 비밀번호
+  - OTP
+  - 2단계 인증
+---
+
+표준 shadcn/ui JSX API(`InputOTP` / `InputOTPGroup` / `InputOTPSlot` / `InputOTPSeparator`, `input-otp` 기반)와 완벽히 호환됩니다:
+
+- **독립 입력 칸**: 각 자리가 독립된 둥근 슬롯(모바일 48×56 / 12px ↔ 데스크톱 34×40 / 8px)으로 렌더링되며 `Input`과 동일한 표면 체계를 공유합니다.
+- **포커스 및 유효성**: 활성 칸에 3.5px 강조색 링과 커서가 표시되며 `aria-invalid` 시 Apple Red로 전환됩니다.
+- **기본 Liquid Glass**: 각 슬롯에 `Regular - Small` 유리 재질이 적용되며 `glass={false}`는 100% 불투명, 유리 표면 위에서는 자동 Over-Glass로 전환됩니다.
+
+<ComponentPreview name="input-otp-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/input-otp
+```
+
+## 사용 방법
+
+```tsx
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
+
+export function Example() {
+  return (
+    <InputOTP maxLength={4}>
+      <InputOTPGroup>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTPGroup>
+    </InputOTP>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |

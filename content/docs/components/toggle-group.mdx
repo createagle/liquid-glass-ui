@@ -1,50 +1,48 @@
 ---
-title: ToggleGroup 切换按钮组
-description: spacing={0} 时组合为 Apple 27 分段控制器（共享胶囊底色与细分隔线），glass 时为 macOS 27 工具栏液态玻璃分段按钮组，支持单选 / 多选、纵向排列与 Over-Glass 自动切换。
+title: ToggleGroup
+description: Combines into an Apple 27 Segmented Control at spacing={0} and a macOS 27 toolbar Liquid Glass segmented bar with glass, supporting single/multiple selection, vertical orientation, and automatic Over-Glass switching.
 keywords:
   - ToggleGroup
-  - 切换按钮组
-  - 分段控制器
   - Segmented Control
-  - 工具栏分组
-  - 多选
-  - 单选
+  - Toolbar Group
+  - Multi Select
+  - Single Select
   - macOS 27
   - iOS 27
   - Liquid Glass
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`<ToggleGroup>` + `<ToggleGroupItem value>`，支持 `multiple`、`value` / `defaultValue` / `onValueChange` 与 `orientation`）：
+Fully compatible with the standard shadcn/ui JSX API (`<ToggleGroup>` + `<ToggleGroupItem value>`, supporting `multiple`, `value` / `defaultValue` / `onValueChange`, and `orientation`):
 
-- **分段控制器**（默认 `spacing={0}`）：所有项共享一个胶囊底色（设计稿 `Segmented Controls / Content Area`），项之间用细分隔线隔开，悬停或按下的项两侧分隔线自动隐藏；按下项为强调色实心填充。
-- **独立按钮**（`spacing > 0`）：每一项都是独立的 `Toggle`，可配合 `variant="outline"` 使用。
-- **液态玻璃工具栏**（`glass`）：整组渲染为一块 `Regular - Small` 液态玻璃胶囊，组内各项自动切换为 Over-Glass 样式，按下项与其他切换按钮一致，为主题强调色实心填充加白色图标。
+- **Segmented Control (default `spacing={0}`)**: Items share a single capsule surface (`Segmented Controls / Content Area`) with hairline dividers that automatically hide next to hovered or pressed items; pressed items fill with solid theme accent.
+- **Spaced buttons (`spacing > 0`)**: Renders discrete `Toggle` buttons, compatible with `variant="outline"`.
+- **Liquid Glass toolbar (`glass`)**: Renders the group inside a shared `Regular - Small` Liquid Glass capsule with Over-Glass child items and solid accent pressed states.
 
-## 液态玻璃工具栏
+## Liquid Glass Toolbar
 
 <ComponentPreview name="toggle-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/toggle-group
 ```
 
-## 分段控制器
+## Segmented Control
 
-第一组为受控单选（保持至少选中一项），第二组为 `size="sm"` 的多选文字分段：
+First group is controlled single-select; second group is `size="sm"` multi-select text segments:
 
 <ComponentPreview name="toggle-group-segmented" />
 
-## 独立间距与纵向排列
+## Spaced & Vertical Orientation
 
 <ComponentPreview name="toggle-group-spacing" />
 
-## Over-Glass 表面适配
+## Over-Glass Surface Adaptation
 
 <ComponentPreview name="toggle-over-glass" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import { BoldIcon, ItalicIcon } from 'lucide-react';
@@ -53,10 +51,10 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 export function Example() {
   return (
     <ToggleGroup glass multiple defaultValue={['bold']}>
-      <ToggleGroupItem value="bold" aria-label="粗体">
+      <ToggleGroupItem value="bold" aria-label="Bold">
         <BoldIcon />
       </ToggleGroupItem>
-      <ToggleGroupItem value="italic" aria-label="斜体">
+      <ToggleGroupItem value="italic" aria-label="Italic">
         <ItalicIcon />
       </ToggleGroupItem>
     </ToggleGroup>
@@ -68,18 +66,18 @@ export function Example() {
 
 ### ToggleGroup
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `spacing` | `number` | `0` | 项间距（Tailwind 间距刻度）；`0` 为分段控制器 |
-| `glass` | `boolean` | `true` | 整组渲染为一块液态玻璃胶囊；`false` 为 Bordered 分段控制器（100% 不透明）；位于玻璃表面上时自动失效 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `variant` | `'default' \| 'outline'` | — | 透传给各项（仅 `spacing > 0` 时生效） |
-| `size` | `'sm' \| 'default' \| 'lg'` | — | 透传给各项的尺寸 |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向 |
-| `multiple` | `boolean` | `false` | 是否允许同时按下多项 |
-| `value` / `defaultValue` | `string[]` | — | 受控 / 非受控按下项 |
-| `onValueChange` | `(value: string[]) => void` | — | 按下项变化回调 |
+| `spacing` | `number` | `0` | Gap between items (Tailwind spacing scale); `0` renders a Segmented Control |
+| `glass` | `boolean` | `true` | Renders as a shared Liquid Glass capsule; `false` renders 100% opaque Bordered Segmented Control; auto-disabled on glass surfaces |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `variant` | `'default' \| 'outline'` | — | Forwarded to items (applies when `spacing > 0`) |
+| `size` | `'sm' \| 'default' \| 'lg'` | — | Forwarded item size |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout orientation |
+| `multiple` | `boolean` | `false` | Allow multiple items to be pressed simultaneously |
+| `value` / `defaultValue` | `string[]` | — | Controlled / uncontrolled pressed item values |
+| `onValueChange` | `(value: string[]) => void` | — | Callback fired when pressed items change |
 
 ### ToggleGroupItem
 
-继承 [`Toggle`](/docs/components/toggle) 的全部属性（`glass` 除外，由所在组决定），必填 `value`。
+Inherits all [`Toggle`](/docs/components/toggle) props (except `glass`, which is controlled by the parent group); `value` is required.

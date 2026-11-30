@@ -1,0 +1,91 @@
+---
+title: MessageScroller メッセージスクロール
+description: 最新メッセージへの自動追従と閲覧位置保持を両立するチャットコンテナ。上へスクロールすると Liquid Glass の「最新へ移動」ボタンを表示します。
+keywords:
+  - MessageScroller
+  - スクロール
+  - チャット履歴
+  - 自動スクロール
+  - 最新へ移動
+---
+
+`@shadcn/react/message-scroller` を基盤とし、shadcn/ui 標準 JSX API（`MessageScrollerProvider` / `MessageScroller` / `MessageScrollerViewport` / `MessageScrollerContent` / `MessageScrollerItem` / `MessageScrollerButton`、`useMessageScroller()`）に完全互換です：
+
+- **自動追従**：最下部にいるときは新着メッセージを自動追従し、過去ログ閲覧中はスクロール位置を維持します。
+- **Liquid Glass ジャンプボタン**：`MessageScrollerButton` は円形 Liquid Glass ボタンとして浮遊し、ガラス表面上では自動で Over-Glass に切り替わります。
+- **下部フェード**：ビューポート下端を柔らかくフェードさせます。
+
+下のプレビューで上へスクロールするとジャンプボタンが現れ、メッセージを送信すると自動返信が届きます：
+
+<ComponentPreview name="message-scroller-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/message-scroller
+```
+
+## 使い方
+
+```tsx
+import { Bubble, BubbleContent } from '@/components/ui/bubble';
+import { Message, MessageContent } from '@/components/ui/message';
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from '@/components/ui/message-scroller';
+
+export function Example({ messages }: { messages: { id: string; text: string }[] }) {
+  return (
+    <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+      <MessageScroller className="h-96">
+        <MessageScrollerViewport aria-label="会話履歴">
+          <MessageScrollerContent className="p-3">
+            {messages.map((message) => (
+              <MessageScrollerItem key={message.id} messageId={message.id}>
+                <Message>
+                  <MessageContent>
+                    <Bubble variant="secondary">
+                      <BubbleContent>{message.text}</BubbleContent>
+                    </Bubble>
+                  </MessageContent>
+                </Message>
+              </MessageScrollerItem>
+            ))}
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+        <MessageScrollerButton />
+      </MessageScroller>
+    </MessageScrollerProvider>
+  );
+}
+```
+
+## Props API
+
+### MessageScrollerProvider
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `defaultScrollPosition` | `'start' \| 'end' \| 'last-anchor'` | — | 初回レンダリング時のスクロール位置 |
+| `autoScroll` | `boolean` | — | 最下部固定時に新着メッセージを自動追従 |
+| `scrollEdgeThreshold` | `number` | — | 端と判定するしきい値（px） |
+
+### MessageScrollerItem
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `messageId` | `string` | — | `scrollToMessage()`・可視判定用のメッセージ ID |
+| `scrollAnchor` | `boolean` | `false` | `last-anchor` 位置決めのアンカーとして指定 |
+
+### MessageScrollerButton
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'start' \| 'end'` | `'end'` | 最新または最古メッセージへスクロール |
+| `variant` | `Button['variant']` | `'secondary'` | Liquid Glass `Button` へ透過するバリアント |
+| `size` | `Button['size']` | `'icon-sm'` | `Button` へ透過するサイズ |

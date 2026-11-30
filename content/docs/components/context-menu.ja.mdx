@@ -1,0 +1,114 @@
+---
+title: ContextMenu コンテキストメニュー
+description: レスポンシブ Apple Liquid Glass コンテキストメニュー：デスクトップは右クリックで macOS 27 Liquid Glass メニュー、モバイルは長押し・右クリックでサブメニュー遷移対応の iOS 27 ボトム Drawer を表示します。
+keywords:
+  - ContextMenu
+  - コンテキストメニュー
+  - 右クリックメニュー
+  - 長押しメニュー
+  - サブメニュー
+  - Drawer
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+shadcn/ui 標準 JSX API（`<ContextMenu>` / `<ContextMenuTrigger>` / `<ContextMenuContent>` / `<ContextMenuGroup>` / `<ContextMenuItem>` / `<ContextMenuCheckboxItem>` / `<ContextMenuRadioGroup>` / `<ContextMenuSub>`）に完全互換で、`useIsMobile()`（`768px`）により自動切替します：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：`@base-ui/react/context-menu` ベース。右クリックで `14px` 角丸のフローティング Liquid Glass メニューを開き、`#0069F9` ハイライト・ショートカット・カスケードサブメニューに対応します。
+- **モバイル（`< 768px` · iOS 27）**：システム標準のテキスト選択ポップアップを抑制し、**長押し（450ms、スクロールで自動キャンセル）または右クリック**で上部 `32px` 角丸のボトム Liquid Glass Drawer と `‹ 戻る` サブメニュー遷移を表示します。
+
+## レスポンシブライブプレビュー
+
+デスクトップでは下のカードを**右クリック**、右上の **モバイルアイコン** 切替後は長押しまたは右クリックでボトム Drawer とサブメニュー操作を体験できます：
+
+<ComponentPreview name="context-menu-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/context-menu
+
+# または URL から直接インストール
+npx shadcn@latest add https://your-domain.com/r/context-menu.json
+```
+
+## キャンバスオプション（チェック＆ラジオ）
+
+`ContextMenuCheckboxItem` と `ContextMenuRadioGroup` のチェックマークは右端に統一配置されます：
+
+<ComponentPreview name="context-menu-view-options" />
+
+## 使い方
+
+```tsx
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger,
+} from '@/components/ui/context-menu';
+
+export function Example() {
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger className="flex h-36 w-64 items-center justify-center rounded-2xl border border-dashed text-sm">
+        ここを右クリック（または長押し）
+      </ContextMenuTrigger>
+      <ContextMenuContent title="アクション" className="w-56">
+        <ContextMenuGroup>
+          <ContextMenuLabel>編集</ContextMenuLabel>
+          <ContextMenuItem>
+            コピー
+            <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+          </ContextMenuItem>
+          <ContextMenuItem>
+            名称変更
+            <ContextMenuShortcut>↩</ContextMenuShortcut>
+          </ContextMenuItem>
+        </ContextMenuGroup>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive">
+          削除
+          <ContextMenuShortcut>⌘⌫</ContextMenuShortcut>
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+```
+
+## Props API
+
+### `ContextMenuContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `title` | `React.ReactNode` | — | モバイルボトム Drawer の中央タイトル（サブメニュー遷移時は自動更新） |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | デスクトップのみ：ポインタ基準の展開方向 |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | デスクトップのみ：軸方向の配置 |
+| `sideOffset` | `number` | `2` | デスクトップのみ：アンカーからの距離（px） |
+| `alignOffset` | `number` | `4` | デスクトップのみ：配置軸オフセット（px） |
+
+### `ContextMenuItem`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` で Apple Red の危険操作スタイル |
+| `inset` | `boolean` | `false` | アイコン付き項目と左端を揃えるインデント |
+| `closeOnClick` | `boolean` | `true` | 選択後に自動でメニュー / Drawer を閉じる |
+| `disabled` | `boolean` | `false` | 項目を無効化 |
+
+### `ContextMenuSubContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | デスクトップのみ：サブメニュー展開方向 |
+| `sideOffset` | `number` | `4` | デスクトップのみ：親メニューとの間隔（px） |

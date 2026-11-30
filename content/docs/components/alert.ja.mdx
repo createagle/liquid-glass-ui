@@ -1,0 +1,51 @@
+---
+title: Alert アラート
+description: Apple 27 インライン通知バナー：グループ化された背景と 0.5px 細枠線、アクセント色アイコン、モバイル 18px ↔ デスクトップ 12px 角丸、Apple Red の destructive バリアントを備えます。
+keywords:
+  - Alert
+  - アラート
+  - 警告
+  - バナー
+  - macOS 27
+  - iOS 27
+---
+
+shadcn/ui 標準 JSX API（`Alert` / `AlertTitle` / `AlertDescription` / `AlertAction`、`default` / `destructive` の 2 バリアント）に完全互換です：
+
+- **アイコン**：テーマのアクセントカラーを使用します。
+- **警告バリアント**：`destructive` は Apple Red の淡い背景と赤文字を使用します。
+- **アクションボタン**：`AlertAction` は右端に垂直中央配置され、`Button size="xs"` に最適です。
+- **デフォルト Liquid Glass**：標準で Liquid Glass パネルとして描画され、「ガラス透過度」に連動します（`destructive` はガラス上に淡い赤を重ねます）。`glass={false}` で 100% 不透明表面になります。
+
+<ComponentPreview name="alert-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/alert
+```
+
+## 使い方
+
+```tsx
+import { InfoIcon } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
+export function Example() {
+  return (
+    <Alert>
+      <InfoIcon />
+      <AlertTitle>ソフトウェアアップデートが利用可能です</AlertTitle>
+      <AlertDescription>セキュリティ改善と不具合修正が含まれています。</AlertDescription>
+    </Alert>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版。ガラス表面上では自動的に Over-Glass になります |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で屈折なしの軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動で上書きします |

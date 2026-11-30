@@ -1,6 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { useI18n } from 'fumadocs-ui/contexts/i18n';
+import { normalizeLocale } from '@/lib/i18n';
+import { SITE_MESSAGES } from '@/lib/locales';
 import { LiquiBackdrop } from '@liqui-design/glass';
 import { cn } from '@/lib/utils';
 import {
@@ -80,7 +83,7 @@ export function PreviewFrameStage({ name }: { name: DemoName }) {
 type GlassVariant = 'glass' | 'opaque';
 
 const GLASS_VARIANTS = [
-  { value: 'glass', glass: true, label: '玻璃（默认）' },
+  { value: 'glass', glass: true, label: 'Glass (Default)' },
   { value: 'opaque', glass: false, label: 'glass={false}' },
 ] as const;
 
@@ -137,6 +140,8 @@ function GlassVariantTabs({
   onValueChange: (value: GlassVariant) => void;
   className?: string;
 }) {
+  const { locale } = useI18n();
+  const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
   return (
     <Tabs
       value={value}
@@ -144,7 +149,7 @@ function GlassVariantTabs({
       className={cn('gap-0', className)}
     >
       <TabsList
-        aria-label="切换玻璃与非玻璃样式"
+        aria-label={t.glassToggleAriaLabel}
         className="h-8 min-h-0! p-[3px] md:h-8 md:min-h-0!"
       >
         {GLASS_VARIANTS.map(({ value: tabValue, label }) => (
@@ -156,7 +161,7 @@ function GlassVariantTabs({
               tabValue === 'opaque' && 'font-mono text-[11px] md:text-[11px]'
             )}
           >
-            {label}
+            {tabValue === 'glass' ? t.glassDefault : label}
           </TabsTrigger>
         ))}
       </TabsList>

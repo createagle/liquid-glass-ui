@@ -1,0 +1,62 @@
+---
+title: Badge バッジ
+description: レスポンシブ Apple Liquid Glass カプセルバッジ：shadcn の 6 種のセマンティックバリアントを維持しつつ、デフォルトで Liquid Glass と動的アクセントカラーに連動し、glass={false} で不透明表示に切り替えられます。
+keywords:
+  - Badge
+  - バッジ
+  - タグ
+  - Pill
+  - macOS 27
+  - iOS 27
+  - レスポンシブ
+  - Liquid Glass
+---
+
+shadcn/ui 標準 JSX API（`<Badge>`、`<a>` などへの `render` 多態レンダリング対応）に完全互換で、6 種の標準バリアントを維持しながら Apple Liquid Glass と動的アクセントカラーを標準搭載します：
+
+- **フルカプセル形状**：`rounded-full` に統一し、`sm` / `default` / `lg` の 3 段階サイズを提供します。
+- **デフォルト Liquid Glass**：`glass={true}` が標準で、「ガラス透過度」と「アクセントカラー」にリアルタイム連動します。`glass={false}` を渡せば高コントラストな不透明バッジになります。
+
+## 全セマンティックバリアント
+
+左サイドバーの「アクセントカラー」と「ガラス透過度」を切り替えて、各バリアントの変化を確認できます：
+
+<ComponentPreview name="badge-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/badge
+```
+
+## サイズバリエーション
+
+`sm`、`default`、`lg` の 3 サイズを提供します：
+
+<ComponentPreview name="badge-sizes" />
+
+## 使い方
+
+```tsx
+import { Badge } from '@/components/ui/badge';
+
+export function Example() {
+  return (
+    <div className="flex gap-2">
+      <Badge>Liquid Glass</Badge>
+      <Badge variant="secondary">macOS 27</Badge>
+      <Badge variant="destructive">アップデート必須</Badge>
+    </div>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | shadcn 標準 6 バリアント（`default` と `link` はグローバルアクセントに自動連動） |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | カプセルサイズ |
+| `glass` | `boolean` | `true` | Liquid Glass マテリアル。`false` は Bordered スタイルの 100% 不透明版 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Button` と共通）。`false` で屈折なしの軽量フロストガラス |
+| `render` | `ReactElement` | — | Base UI 多態レンダリング（例：`render={<a href="..." />}`） |

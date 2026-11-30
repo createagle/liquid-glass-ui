@@ -9,6 +9,7 @@ import { CheckIcon, PanelLeftIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -621,18 +622,28 @@ function SidebarResizeHandle({
     }
   }
 
+  const locales = useLiquidGlassLocales()
+
   return (
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label={isCollapsed ? "拖动展开侧边栏" : "调整侧边栏宽度"}
+      aria-label={
+        isCollapsed
+          ? (locales?.sidebar?.expandDragAriaLabel ?? "Drag to expand sidebar")
+          : (locales?.sidebar?.resizeAriaLabel ?? "Resize sidebar")
+      }
       aria-valuemin={minWidth}
       aria-valuemax={maxWidth}
       aria-valuenow={Math.round(
         sidebarWidth ?? defaultWidth ?? SIDEBAR_WIDTH_DEFAULT_PX
       )}
       tabIndex={0}
-      title={isCollapsed ? "拖动展开侧边栏，双击重置展开" : "拖动调整宽度，双击重置"}
+      title={
+        isCollapsed
+          ? (locales?.sidebar?.expandDragTitle ?? "Drag to expand sidebar, double-click to reset")
+          : (locales?.sidebar?.resizeTitle ?? "Drag to resize, double-click to reset")
+      }
       data-slot="sidebar-resize-handle"
       data-sidebar="resize-handle"
       data-resizing={isResizing ? "true" : undefined}
@@ -691,6 +702,7 @@ function Sidebar({
   ...props
 }: SidebarProps) {
   const glass = useInheritedGlass(glassProp)
+  const locales = useLiquidGlassLocales()
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
   const instanceCtx = React.useMemo(
     () => ({ side, collapsible }),
@@ -742,8 +754,10 @@ function Sidebar({
             side={side}
           >
             <SheetHeader className="sr-only">
-              <SheetTitle>Sidebar</SheetTitle>
-              <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+              <SheetTitle>{locales?.sidebar?.title ?? "Sidebar"}</SheetTitle>
+              <SheetDescription>
+                {locales?.sidebar?.title ?? "Sidebar"}
+              </SheetDescription>
             </SheetHeader>
             <div className="flex h-full w-full flex-col">
               <OverGlass opaque={!glass}>{children}</OverGlass>
@@ -820,6 +834,7 @@ function SidebarTrigger({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar()
+  const locales = useLiquidGlassLocales()
 
   return (
     <Button
@@ -835,7 +850,7 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">{locales?.sidebar?.toggle ?? "Toggle Sidebar"}</span>
     </Button>
   )
 }
@@ -942,12 +957,14 @@ function SidebarRail({
     window.addEventListener("pointercancel", cleanup)
   }
 
+  const locales = useLiquidGlassLocales()
+
   return (
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
       data-resizing={isResizing ? "true" : undefined}
-      aria-label="调整侧边栏宽度或切换折叠"
+      aria-label={locales?.sidebar?.railAriaLabel ?? "Resize or toggle sidebar"}
       tabIndex={-1}
       onPointerDown={handlePointerDown}
       onClick={(event) => {
@@ -962,7 +979,9 @@ function SidebarRail({
         onDoubleClick?.(event)
         setSidebarWidth(defaultWidth ?? null)
       }}
-      title="拖动调整宽度，点击切换折叠，双击重置"
+      title={
+        locales?.sidebar?.railTitle ?? "Drag to resize, click to toggle, double-click to reset"
+      }
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] after:rounded-full hover:after:bg-(--apple-blue)/45 data-[resizing=true]:after:bg-(--apple-blue) sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "cursor-col-resize",

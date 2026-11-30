@@ -1,0 +1,71 @@
+---
+title: Card 카드
+description: "반응형 Apple Liquid Glass 컨테이너 카드: 기본적으로 독립 레이어 Liquid Glass를 적용해 내부 Switch/Slider의 물방울 굴절을 보존하며 refract 가장자리 굴절, glass={false} 불투명 모드, 중첩 시 Over-Glass 자동 전환을 지원합니다."
+keywords:
+  - Card
+  - 카드
+  - 컨테이너
+  - Group Box
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`)와 완벽히 호환되며 Apple macOS 27 / iOS 27 규격에 맞춰 제작되었습니다:
+
+- **기본 독립 레이어 Liquid Glass**: 형제 `-z-10` 레이어로 블러를 분리해 Chromium 중첩 Backdrop Root 문제를 피하고 내부 `Switch`, `Slider`, `Tabs`의 광학 굴절을 그대로 유지합니다.
+- **실제 광학 가장자리 굴절**: 기본적으로 `refract={true}`가 활성화되어 `<LiquidSurfaceBackdrop />`로 실시간 SDF 굴절 하이라이트를 제공하며, 긴 목록에서는 `refract={false}`로 경량 반투명 유리로 전환할 수 있습니다.
+- **불투명 및 중첩 Over-Glass 적응**: `glass={false}`는 100% 불투명 카드이며, 다른 유리 표면(글래스 Card, Dialog, Popover 등) 안에 중첩되면 자동으로 Over-Glass(macOS 27 `Group Boxes` 수준)로 전환됩니다. 내부의 `Button`, `Input`, `Textarea`도 자동으로 Over-Glass를 적용합니다.
+
+## 반응형 실시간 미리보기 (중첩 그룹 카드 & Switch)
+
+외부 카드는 `refract` 광학 굴절을 사용하고 내부에는 자동 Over-Glass 컴팩트 카드와 `Switch`가 배치되어 있습니다:
+
+<ComponentPreview name="card-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/card
+```
+
+## 컴팩트 알림 카드 (Small)
+
+`size="sm"`으로 모서리와 여백을 줄여 알림 요약이나 사이드바 위젯에 적합하게 구성합니다:
+
+<ComponentPreview name="card-compact" />
+
+## 사용 방법
+
+```tsx
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+
+export function Example() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>iCloud+ 동기화</CardTitle>
+        <CardDescription>모든 기기에서 문서와 사진을 실시간으로 동기화합니다.</CardDescription>
+      </CardHeader>
+      <CardContent>2 TB 중 128 GB 사용됨</CardContent>
+    </Card>
+  );
+}
+```
+
+## Props API
+
+### `Card`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'default' \| 'sm'` | `'default'` | 밀도 및 모서리 규격(기본 `26px/22px`, `sm`은 `20px/16px`) |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass 재질. `false`는 100% 불투명. 유리 표면 위에서는 자동 Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트. 유리 내부에서는 자동으로 `'over-glass'` |
+| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절. `false`는 굴절 없는 경량 반투명 유리 |

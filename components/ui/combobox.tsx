@@ -7,6 +7,7 @@ import { CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   Drawer,
   DrawerClose,
@@ -136,7 +137,7 @@ function Combobox<Value, Multiple extends boolean | undefined = false>({
   const currentOpen = isOpenControlled ? Boolean(controlledOpen) : uncontrolledOpen
 
   const [search, setSearch] = React.useState("")
-  const [placeholder, setPlaceholder] = React.useState("搜索选项…")
+  const [placeholder, setPlaceholder] = React.useState("")
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -328,6 +329,7 @@ function ComboboxTrigger({
 
 function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   const ctx = useComboboxMobile()
+  const locales = useLiquidGlassLocales()
 
   if (ctx?.isMobile) {
     return (
@@ -336,7 +338,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
         type="button"
         variant="ghost"
         size="icon-xs"
-        aria-label="清除已选"
+        aria-label={locales?.combobox?.clearSelection ?? "Clear selection"}
         data-slot="combobox-clear"
         className={cn("size-6 rounded-full p-0", className)}
         onClick={(e) => {
@@ -407,6 +409,8 @@ function ComboboxInput({
     }
   }, [ctx, placeholder])
 
+  const locales = useLiquidGlassLocales()
+
   if (ctx?.isMobile) {
     const hasValue =
       ctx.value !== null &&
@@ -417,7 +421,7 @@ function ComboboxInput({
       ? Array.isArray(ctx.value)
         ? ctx.value.map(getItemSearchText).join("、")
         : getItemSearchText(ctx.value)
-      : (placeholder ?? "请选择…")
+      : (placeholder ?? locales?.combobox?.selectPlaceholder ?? "Select…")
 
     return (
       <>
@@ -549,6 +553,7 @@ function ComboboxContent({
 }: ComboboxContentProps) {
   const glass = useInheritedGlass(glassProp)
   const ctx = useComboboxMobile()
+  const locales = useLiquidGlassLocales()
 
   if (ctx?.isMobile) {
     return (
@@ -567,7 +572,10 @@ function ComboboxContent({
       >
         <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">
           <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
-            {mobileTitle ?? (ctx.multiple ? "选择多项" : "搜索并选择")}
+            {mobileTitle ??
+              (ctx.multiple
+                ? (locales?.combobox?.mobileTitleMultiple ?? "Select items")
+                : (locales?.combobox?.mobileTitleSingle ?? "Search & select"))}
           </DrawerTitle>
         </DrawerHeader>
 
@@ -579,13 +587,17 @@ function ComboboxContent({
               type="text"
               value={ctx.search}
               onChange={(e) => ctx.setSearch(e.target.value)}
-              placeholder={ctx.placeholder}
+              placeholder={
+                ctx.placeholder ||
+                locales?.combobox?.searchPlaceholder ||
+                "Search options…"
+              }
               className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-foreground caret-(--apple-blue) outline-none placeholder:text-muted-foreground/80"
             />
             {ctx.search && (
               <button
                 type="button"
-                aria-label="清空搜索"
+                aria-label={locales?.combobox?.clearSearch ?? "Clear search"}
                 onClick={() => ctx.setSearch("")}
                 className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-black/[0.12] text-foreground/75 dark:bg-white/[0.18] dark:text-white/80"
               >
@@ -609,7 +621,13 @@ function ComboboxContent({
 
         {ctx.multiple && (
           <DrawerFooter className="px-4 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-            <DrawerClose render={<Button variant="default">完成</Button>} />
+            <DrawerClose
+              render={
+                <Button variant="default">
+                  {locales?.combobox?.done ?? "Done"}
+                </Button>
+              }
+            />
           </DrawerFooter>
         )}
       </DrawerContent>
@@ -1081,6 +1099,8 @@ function ComboboxChip({
 }) {
   const ctx = useComboboxMobile()
 
+  const locales = useLiquidGlassLocales()
+
   if (ctx?.isMobile) {
     return (
       <span
@@ -1095,7 +1115,7 @@ function ComboboxChip({
         {showRemove && (
           <button
             type="button"
-            aria-label="移除标签"
+            aria-label={locales?.combobox?.removeTag ?? "Remove tag"}
             data-slot="combobox-chip-remove"
             onClick={(e) => {
               e.stopPropagation()
@@ -1148,6 +1168,8 @@ function ComboboxChipsInput({
     }
   }, [ctx, placeholder])
 
+  const locales = useLiquidGlassLocales()
+
   if (ctx?.isMobile) {
     const isEmpty = !Array.isArray(ctx.value) || ctx.value.length === 0
     return (
@@ -1158,7 +1180,9 @@ function ComboboxChipsInput({
           className
         )}
       >
-        {isEmpty ? (placeholder || "点击选择…") : "添加…"}
+        {isEmpty
+          ? placeholder || locales?.combobox?.multiplePlaceholder || "Tap to select…"
+          : (locales?.combobox?.addMorePlaceholder ?? "Add…")}
       </span>
     )
   }

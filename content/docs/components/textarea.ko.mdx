@@ -1,0 +1,51 @@
+---
+title: Textarea 여러 줄 텍스트
+description: "반응형 Apple Liquid Glass 여러 줄 입력창: CSS field-sizing-content 자동 높이 확장, 3.5px Apple Blue 포커스 링, default / over-glass / glass 3가지 표면 재질을 지원합니다."
+keywords:
+  - Textarea
+  - 여러 줄 텍스트
+  - 메모
+  - 폼
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`<Textarea>`)와 완벽히 호환되며 `Input`과 일관된 macOS 27 / iOS 27 포커스 규격을 따르고 CSS `field-sizing-content` 자동 확장을 기본 활성화합니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: `13px` 글꼴, `12px` 모서리, `84px` 최소 높이.
+- **모바일(`< 768px` · iOS 27)**: `16px` 확대 방지 글꼴, `16px` 모서리, `96px` 최소 높이.
+- **기본 Liquid Glass**: `--liquid-glass-tint`에 연동되며 `glass={false}`로 불투명 전환, 유리 표면 내부에서는 자동 Over-Glass로 전환됩니다.
+
+## 반응형 실시간 미리보기
+
+<ComponentPreview name="textarea-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/textarea
+```
+
+## 크기, 유효성 검사 및 비활성화 상태
+
+<ComponentPreview name="textarea-states" />
+
+## 사용 방법
+
+```tsx
+import { Textarea } from '@/components/ui/textarea';
+
+export function Example() {
+  return <Textarea placeholder="메모를 입력하세요…" />;
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 크기, 모서리, 최소 높이 단계 |
+| `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트. 유리 내부에서는 자동으로 `'over-glass'` |

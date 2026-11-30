@@ -1,0 +1,81 @@
+---
+title: Message 메시지
+description: 아바타, 발신자 이름, 버블, 전송 상태를 Apple Messages 그룹 채팅 규격으로 배치하는 채팅 메시지 행 레이아웃입니다.
+keywords:
+  - Message
+  - 메시지
+  - 채팅
+  - 그룹 채팅
+  - 아바타
+  - 읽음 표시
+  - iMessage
+---
+
+표준 shadcn/ui JSX API(`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`)와 완벽히 호환되며 [Bubble 메시지 버블](/ko/docs/components/bubble)과 함께 사용합니다:
+
+- **그룹 채팅 타이포그래피**: 발신자 이름(`MessageHeader`)과 전송 상태(`MessageFooter`)는 iOS 12px ↔ macOS 11px 보조 텍스트로 버블 텍스트와 정렬됩니다.
+- **아바타**: `MessageAvatar`는 iOS 28px ↔ macOS 24px 원형으로 이니셜 또는 `Avatar`를 담을 수 있으며 `MessageFooter`가 있으면 마지막 버블에 맞춰 자동 정렬됩니다.
+- **정렬**: `Message align="end"`로 본인이 보낸 메시지를 우측 정렬합니다.
+
+<ComponentPreview name="message-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/message
+```
+
+## 사용 방법
+
+```tsx
+import { Bubble, BubbleContent } from '@/components/ui/bubble';
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+  MessageGroup,
+  MessageHeader,
+} from '@/components/ui/message';
+
+export function Example() {
+  return (
+    <MessageGroup>
+      <Message>
+        <MessageAvatar>김</MessageAvatar>
+        <MessageContent>
+          <MessageHeader>김민수</MessageHeader>
+          <Bubble variant="secondary">
+            <BubbleContent>디자인 시안 업데이트했어요</BubbleContent>
+          </Bubble>
+        </MessageContent>
+      </Message>
+      <Message align="end">
+        <MessageContent>
+          <Bubble variant="default">
+            <BubbleContent>확인했습니다!</BubbleContent>
+          </Bubble>
+          <MessageFooter>읽음 14:32</MessageFooter>
+        </MessageContent>
+      </Message>
+    </MessageGroup>
+  );
+}
+```
+
+## 플랫폼별 차이
+
+| 항목 | 모바일 (`< 768px`, iOS 27) | 데스크톱 (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| 아바타 크기 | 28px | 24px |
+| 이름 / 상태 글자 크기 | 12px | 11px |
+| 아바타-버블 간격 | 8px | 6px |
+| 메시지 간격 | 12px | 10px |
+
+## Props API
+
+### Message
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end`일 때 아바타·버블·상태 텍스트를 우측 정렬 |

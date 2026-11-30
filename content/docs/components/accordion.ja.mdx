@@ -1,0 +1,73 @@
+---
+title: Accordion アコーディオン
+description: Apple 27 展開式リスト：細い区切り線、展開時に 90° 回転する末尾シェブロン、スプリング高さアニメーションを備えます。モバイル 44px タッチ行 ↔ デスクトップ 32px コンパクト行を自動切替し、ガラス Card 内では Inset Grouped スタイルになります。
+keywords:
+  - Accordion
+  - アコーディオン
+  - 折りたたみ
+  - Disclosure
+  - FAQ
+  - macOS 27
+  - iOS 27
+---
+
+shadcn/ui 標準 JSX API（`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`、`multiple`、`value` / `defaultValue`）に完全互換です：
+
+- **展開インジケータ**：末尾の `chevron.right` が展開時に Apple 27 カーブ `cubic-bezier(.32,.72,0,1)` で下向き 90° に回転します。
+- **レスポンシブ行高・文字サイズ**：モバイルは 44px タッチ行・17px 本文（iOS `Body`）↔ デスクトップは 32px コンパクト行・13px。
+- **高さアニメーション**：パネルの高さと不透明度が滑らかに開閉し、「視差効果を減らす」有効時は即時切り替わります。
+- **デフォルト Liquid Glass**：標準で Inset Grouped Liquid Glass パネルとして描画され、「ガラス透過度」に連動します。`glass={false}` で背景なしのプレーンリストになります。ガラス `Card` 内に配置するとガラス二重重ねを防ぐため自動的にプレーンリストへ切り替わります。
+
+## Liquid Glass アコーディオン
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/accordion
+```
+
+## 複数項目の同時展開
+
+<ComponentPreview name="accordion-multiple" />
+
+## ガラスカード内への入れ子
+
+ガラス `Card` 内に配置すると、ガラス同士の重なりを避けるため自動的にプレーンリストになります：
+
+<ComponentPreview name="accordion-plain" />
+
+## 使い方
+
+```tsx
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+
+export function Example() {
+  return (
+    <Accordion defaultValue={['a']}>
+      <AccordionItem value="a">
+        <AccordionTrigger>Liquid Glass とは何ですか？</AccordionTrigger>
+        <AccordionContent>Apple 27 システムの新しいダイナミックマテリアルです。</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版（透過度の影響を受けない）。ガラス表面上では自動的に Over-Glass になります |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で屈折なしの軽量フロストガラスになります |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動で上書きします |
+| `multiple` | `boolean` | `false` | 複数項目の同時展開を許可します |
+| `value` / `defaultValue` | `any[]` | — | 制御 / 非制御の展開項目 |
+| `onValueChange` | `(value: any[]) => void` | — | 展開項目変更時のコールバック |
+| `disabled` | `boolean` | `false` | リスト全体または個別の `AccordionItem` を無効化します |

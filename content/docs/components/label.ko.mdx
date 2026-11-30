@@ -1,0 +1,36 @@
+---
+title: Label 라벨
+description: "Apple 27 폼 라벨: 모바일 15px(iOS Subheadline) ↔ 데스크톱 13px이며 인접 컨트롤의 비활성 상태에 자동 연동됩니다."
+keywords:
+  - Label
+  - 라벨
+  - 폼 라벨
+  - macOS 27
+  - iOS 27
+---
+
+표준 shadcn/ui JSX API(네이티브 `<label>`, `htmlFor` 지원)와 완벽히 호환됩니다. 모바일 15px ↔ 데스크톱 13px로 자동 조정되며 인접 컨트롤(`peer`)이나 그룹이 비활성화되면 자동으로 흐려집니다.
+
+<ComponentPreview name="label-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/label
+```
+
+## 사용 방법
+
+```tsx
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <Checkbox id="terms" />
+      <Label htmlFor="terms">약관에 동의합니다</Label>
+    </div>
+  );
+}
+```

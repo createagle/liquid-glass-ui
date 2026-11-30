@@ -10,6 +10,7 @@ import {
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import { ArrowDownIcon } from "lucide-react"
 
 function MessageScrollerProvider(
@@ -97,6 +98,7 @@ function MessageScrollerButton({
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size" | "glass">) {
+  const locales = useLiquidGlassLocales()
   return (
     <MessageScrollerPrimitive.Button
       data-slot="message-scroller-button"
@@ -118,7 +120,9 @@ function MessageScrollerButton({
         <>
           <ArrowDownIcon />
           <span className="sr-only">
-            {direction === "end" ? "Scroll to end" : "Scroll to start"}
+            {direction === "end"
+              ? (locales?.messageScroller?.scrollToEnd ?? "Scroll to end")
+              : (locales?.messageScroller?.scrollToStart ?? "Scroll to start")}
           </span>
         </>
       )}

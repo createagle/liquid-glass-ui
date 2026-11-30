@@ -1,49 +1,46 @@
 ---
-title: ContextMenu 上下文菜单
-description: 响应式 Apple Liquid Glass 上下文菜单：桌面端右键呼出 macOS 27 液态玻璃菜单，移动端长按或右键呼出可下滑关闭的 iOS 27 底部液态玻璃 Drawer，支持二级子菜单推进与返回。
+title: ContextMenu
+description: Responsive Apple Liquid Glass context menu opening a macOS 27 floating Liquid Glass menu on desktop right-click, and a swipe-to-dismiss iOS 27 bottom Liquid Glass Drawer with submenu drill-down on mobile long-press.
 keywords:
   - ContextMenu
-  - 上下文菜单
-  - 右键菜单
-  - 长按菜单
-  - Menu
-  - 子菜单
-  - 底部抽屉
+  - Right Click Menu
+  - Long Press Menu
+  - Submenu
   - Drawer
   - macOS 27
   - iOS 27
-  - 响应式组件
+  - Responsive
   - Liquid Glass
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`<ContextMenu>` / `<ContextMenuTrigger>` / `<ContextMenuContent>` / `<ContextMenuGroup>` / `<ContextMenuItem>` / `<ContextMenuCheckboxItem>` / `<ContextMenuRadioGroup>` / `<ContextMenuSub>`），通过 `useIsMobile()`（`768px`）自动适配双端交互：
+Fully compatible with the standard shadcn/ui JSX API (`<ContextMenu>` / `<ContextMenuTrigger>` / `<ContextMenuContent>` / `<ContextMenuGroup>` / `<ContextMenuItem>` / `<ContextMenuCheckboxItem>` / `<ContextMenuRadioGroup>` / `<ContextMenuSub>`), adapting automatically via `useIsMobile()` (`768px`):
 
-- **桌面端（`>= 768px` · macOS 27）**：基于 `@base-ui/react/context-menu`，在触发区域内点击**鼠标右键**就近弹出 `14px` 圆角悬浮液态玻璃菜单，具备 `#0069F9` 蓝色悬停高亮、快捷键提示与右侧子菜单。
-- **移动端（`< 768px` · iOS 27）**：内置 `select-none [-webkit-touch-callout:none]` 屏蔽系统原生文本呼出框，**长按触发区域（450ms，滑动自动取消）或右键**即可弹出**顶部 `32px` 大圆角 iOS 27 底部液态玻璃 Drawer**，支持分组卡片列表、下滑手势关闭及二级子菜单 `‹ 返回` 导航。
+- **Desktop (`>= 768px` · macOS 27)**: Powered by `@base-ui/react/context-menu`, right-clicking inside the trigger opens a floating `14px`-radius Liquid Glass menu with `#0069F9` hover highlight, keyboard shortcuts, and cascading submenus.
+- **Mobile (`< 768px` · iOS 27)**: Suppresses native text callouts (`select-none [-webkit-touch-callout:none]`); **long-pressing (450ms, canceled on scroll) or right-clicking** opens a **`32px` top-radius iOS 27 bottom Liquid Glass Drawer** with grouped cards, swipe-to-dismiss, and submenu `‹ Back` navigation.
 
-## 响应式实时预览
+## Responsive Live Preview
 
-在桌面端**右键点击**下方文件卡片；切换右上角 **移动端图标** 后可长按或右键卡片呼出底部液态玻璃 Drawer 并点击「打开方式」体验二级视图与返回交互：
+**Right-click** the file card below on desktop; switch to the **Mobile icon** top-right to long-press or right-click and explore the bottom Liquid Glass Drawer and "Open With" submenu navigation:
 
 <ComponentPreview name="context-menu-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 drawer、liquid-surface、use-mobile 与 liquid-glass）
+# Install via the configured @apple-liquid namespace (includes drawer, liquid-surface, use-mobile, and liquid-glass)
 npx shadcn@latest add @apple-liquid/context-menu
 
-# 或直接通过 URL 安装
+# Or install directly via URL
 npx shadcn@latest add https://your-domain.com/r/context-menu.json
 ```
 
-## 画布选项联动（复选与单选）
+## Canvas Options (Checkbox & Radio)
 
-将 `ContextMenuCheckboxItem` 与 `ContextMenuRadioGroup` 用于画布辅助线与缩放控制，勾选标记统一对齐于菜单右侧：
+Combine `ContextMenuCheckboxItem` and `ContextMenuRadioGroup` for canvas guides and zoom levels, with checkmarks consistently aligned on the right:
 
 <ComponentPreview name="context-menu-view-options" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import {
@@ -61,23 +58,23 @@ export function Example() {
   return (
     <ContextMenu>
       <ContextMenuTrigger className="flex h-36 w-64 items-center justify-center rounded-2xl border border-dashed text-sm">
-        右键点击（或长按）此处
+        Right-click (or long-press) here
       </ContextMenuTrigger>
-      <ContextMenuContent title="操作菜单" className="w-56">
+      <ContextMenuContent title="Actions" className="w-56">
         <ContextMenuGroup>
-          <ContextMenuLabel>编辑</ContextMenuLabel>
+          <ContextMenuLabel>Edit</ContextMenuLabel>
           <ContextMenuItem>
-            拷贝
+            Copy
             <ContextMenuShortcut>⌘C</ContextMenuShortcut>
           </ContextMenuItem>
           <ContextMenuItem>
-            重命名
+            Rename
             <ContextMenuShortcut>↩</ContextMenuShortcut>
           </ContextMenuItem>
         </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuItem variant="destructive">
-          删除
+          Delete
           <ContextMenuShortcut>⌘⌫</ContextMenuShortcut>
         </ContextMenuItem>
       </ContextMenuContent>
@@ -90,28 +87,28 @@ export function Example() {
 
 ### `ContextMenuContent`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `title` | `React.ReactNode` | — | 移动端底部 Drawer 顶部居中的主标题（进入子菜单后自动切换为子菜单标题与返回键） |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | 仅桌面端：相对右键锚点的弹出方向 |
-| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 仅桌面端：沿弹出轴线的对齐方式 |
-| `sideOffset` | `number` | `2` | 仅桌面端：与指针锚点之间的间距（px） |
-| `alignOffset` | `number` | `4` | 仅桌面端：沿对齐方向的偏移量（px） |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `title` | `React.ReactNode` | — | Centered header title for the mobile bottom Drawer (automatically updates to submenu title with back button when drilling down) |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | Desktop only: popup side relative to the pointer anchor |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Desktop only: alignment along the popup axis |
+| `sideOffset` | `number` | `2` | Desktop only: offset in px from the pointer anchor |
+| `alignOffset` | `number` | `4` | Desktop only: offset in px along the alignment axis |
 
 ### `ContextMenuItem`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` 呈现 Apple Red 危险操作语义 |
-| `inset` | `boolean` | `false` | 左侧额外留白以对齐带有前导图标的菜单项 |
-| `closeOnClick` | `boolean` | `true` | 点击后是否自动关闭菜单 / 底部 Drawer |
-| `disabled` | `boolean` | `false` | 禁用菜单项交互 |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` applies Apple Red destructive styling |
+| `inset` | `boolean` | `false` | Adds leading indentation to align with items that have icons |
+| `closeOnClick` | `boolean` | `true` | Automatically close the menu / Drawer after selection |
+| `disabled` | `boolean` | `false` | Disable interaction |
 
 ### `ContextMenuSubContent`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | 仅桌面端：子菜单弹出方向（移动端自动切换为 Drawer 内二级视图与返回键） |
-| `sideOffset` | `number` | `4` | 仅桌面端：与父级菜单之间的间距（px） |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | Desktop only: submenu side (mobile uses in-Drawer drill-down with Back button) |
+| `sideOffset` | `number` | `4` | Desktop only: gap in px from the parent menu |

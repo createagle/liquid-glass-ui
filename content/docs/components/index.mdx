@@ -1,496 +1,433 @@
 ---
-title: 组件总览
-description: 基于 Apple macOS 27 与 iOS 27 规范打造的响应式 Liquid Glass 组件库，按设备尺寸自动切换桌面端与移动端形态并支持 shadcn Registry 安装。
+title: Components
+description: Responsive Liquid Glass component library built on Apple macOS 27 and iOS 27 guidelines, adapting automatically between desktop and mobile with shadcn Registry installation support.
 keywords:
-  - 全部组件
+  - All Components
   - Button
-  - 按钮
   - Tabs
-  - 选项卡
-  - 分段控制器
+  - Segmented Control
   - Select
-  - 选择器
-  - 下拉菜单
-  - 底部抽屉
+  - Dropdown Menu
+  - Bottom Drawer
   - Switch
-  - 开关
   - Slider
-  - 滑块
   - Dialog
-  - 弹窗
   - DropdownMenu
-  - 下拉菜单
   - ContextMenu
-  - 上下文菜单
-  - 右键菜单
   - Popover
-  - 气泡卡片
   - Checkbox
-  - 复选框
   - RadioGroup
-  - 单选框
   - Input
-  - 输入框
   - Textarea
-  - 多行文本框
   - Badge
-  - 徽章
   - Card
-  - 卡片
   - Drawer
-  - 抽屉
   - Sheet
-  - 侧边抽屉
   - Toast
-  - 通知
   - Tooltip
-  - 文字提示
   - HoverCard
-  - 悬浮卡片
   - Command
-  - 命令面板
   - Combobox
-  - 可搜索选择器
   - Menubar
-  - 菜单栏
   - NavigationMenu
-  - 导航菜单
   - Calendar
-  - 日历
   - DatePicker
   - Sidebar
-  - 侧边栏
   - Toggle
-  - 切换按钮
   - ToggleGroup
-  - 切换按钮组
-  - Segmented Control
   - Field
-  - 表单字段
   - Form
   - InputGroup
-  - 输入框组合
-  - 搜索框
+  - Search Bar
   - Label
-  - 标签
   - Progress
-  - 进度条
   - Spinner
-  - 活动指示器
-  - 加载中
+  - Activity Indicator
   - Skeleton
-  - 骨架屏
   - Accordion
-  - 折叠面板
   - Collapsible
-  - 可折叠
   - Avatar
-  - 头像
   - Alert
-  - 提示
   - Breadcrumb
-  - 面包屑
   - Pagination
-  - 分页
   - Table
-  - 表格
   - ScrollArea
-  - 滚动区域
   - Separator
-  - 分隔线
   - Item
-  - 列表项
   - Empty
-  - 空状态
   - InputOTP
-  - 验证码
   - ButtonGroup
-  - 按钮组
   - Kbd
-  - 快捷键
   - Carousel
-  - 轮播
   - Resizable
-  - 可调整分栏
   - Bubble
-  - 消息气泡
   - Message
-  - 消息
   - Attachment
-  - 附件
   - MessageScroller
-  - 对话滚动
   - CodeBlock
-  - 代码块
   - Marker
-  - 标记
   - Trace
-  - 执行追踪
   - Questionnaire
-  - 问卷
   - Chart
-  - 图表
   - AspectRatio
-  - 宽高比
   - Direction
-  - 文字方向
-  - 液态玻璃组件
-  - 响应式
+  - Liquid Glass
+  - Responsive
 ---
 
-当前脚手架已按 `shadcn@latest init --defaults`（`base-nova` / `@base-ui/react` / Tailwind CSS v4）安装全部 63 个基础组件，并统一采用 **Tailwind 原生断点（`md:` / `768px`）+ `useIsMobile()`** 与 **`@liqui-design/glass` + `motion/react`** 实现 Apple Liquid Glass 质感与响应式切换。
+All 63 base components are initialized via `shadcn@latest init --defaults` (`base-nova` / `@base-ui/react` / Tailwind CSS v4) and unified around **native Tailwind breakpoints (`md:` / `768px`) + `useIsMobile()`** and **`@liqui-design/glass` + `motion/react`** for Apple Liquid Glass materials and responsive adaptation.
 
-## 已完成改造
+## Available Components
 
 <Cards>
   <Card
-    title="Accordion 折叠面板"
-    description="细分隔线行、尾部 chevron 旋转与高度弹性动画的 Apple 27 展开式列表，放入玻璃 Card 即为 Inset Grouped 分组。"
+    title="Accordion"
+    description="Apple 27 expandable list with hairline dividers, rotating trailing chevron, and spring height animation; place inside a glass Card for Inset Grouped sections."
     href="/docs/components/accordion"
   />
   <Card
-    title="Alert 行内提示"
-    description="分组表面加细描边的行内提示条，支持操作按钮与 Apple Red 警示变体。"
+    title="Alert"
+    description="Inline banner with grouped surface and hairline stroke, supporting action buttons and an Apple Red destructive variant."
     href="/docs/components/alert"
   />
   <Card
-    title="AlertDialog 警示框"
-    description="严格还原 Apple 27 官方警示框规范：桌面端 26px 圆角紧凑布局，移动端 34px 大圆角与 48px 独立胶囊操作按钮。"
+    title="AlertDialog"
+    description="Faithfully reproduces Apple 27 alert guidelines: compact 26px radius layout on desktop, 34px radius and 48px capsule buttons on mobile."
     href="/docs/components/alert-dialog"
   />
   <Card
-    title="AspectRatio 宽高比"
-    description="按固定宽高比显示图片、视频或卡片的布局工具，基于原生 CSS aspect-ratio。"
+    title="AspectRatio"
+    description="Layout utility for rendering images, videos, or cards at a fixed aspect ratio using native CSS aspect-ratio."
     href="/docs/components/aspect-ratio"
   />
   <Card
-    title="Attachment 附件"
-    description="默认液态玻璃的文件与图片附件卡片，支持上传中、失败与待添加状态，放进消息输入框时自动切换为 Over-Glass。"
+    title="Attachment"
+    description="Default Liquid Glass file and image attachment cards with uploading, error, and pending states; automatically switches to Over-Glass inside message inputs."
     href="/docs/components/attachment"
   />
   <Card
-    title="Avatar 头像"
-    description="0.5px 内描边与 iOS 通讯录风格渐变缩写头像，支持在线徽标与头像组。"
+    title="Avatar"
+    description="0.5px inner stroke and iOS Contacts-style gradient monogram avatars with status badges and avatar groups."
     href="/docs/components/avatar"
   />
   <Card
-    title="Badge 徽章"
-    description="全圆角胶囊液态玻璃徽章，保持 shadcn 6 种语义变体并默认开启 glass 材质与动态主题色联动。"
+    title="Badge"
+    description="Pill-shaped Liquid Glass badges preserving all 6 shadcn semantic variants with glass material enabled by default and dynamic accent tinting."
     href="/docs/components/badge"
   />
   <Card
-    title="Breadcrumb 路径导航"
-    description="仿 Finder 路径栏，链接悬停圆角底色与细 chevron 分隔符。"
+    title="Breadcrumb"
+    description="Finder-style path bar with rounded hover highlight and hairline chevron separators."
     href="/docs/components/breadcrumb"
   />
   <Card
-    title="Bubble 消息气泡"
-    description="Apple Messages 风格聊天气泡：发送为强调色实色、收到为系统灰，支持 Tapback 回应与可选液态玻璃气泡。"
+    title="Bubble"
+    description="Apple Messages-style chat bubbles: solid accent for sent, system gray for received, with Tapback reactions and optional Liquid Glass material."
     href="/docs/components/bubble"
   />
   <Card
-    title="Button 按钮"
-    description="按设备尺寸自动切换 iOS 27 / macOS 27 形态的响应式按钮，保持 shadcn 6 种标准语义变体并支持正交 glass 液态玻璃材质。"
+    title="Button"
+    description="Responsive button adapting between iOS 27 and macOS 27 sizing, preserving all 6 shadcn semantic variants with an orthogonal glass prop."
     href="/docs/components/button"
   />
   <Card
-    title="ButtonGroup 按钮组"
-    description="默认合并为工具栏共享液态玻璃胶囊，glass={false} 时首尾全圆角拼接为分段行，支持文字前缀与纵向排列。"
+    title="ButtonGroup"
+    description="Merges into a shared toolbar Liquid Glass capsule by default; joins into a segmented pill row when glass={false}, with text prefixes and vertical orientation."
     href="/docs/components/button-group"
   />
   <Card
-    title="Calendar 日历"
-    description="支持全圆 Apple Blue 选中胶囊、连续区间柔和底带与年月下拉跳转的液态玻璃日历，可无缝嵌入 Popover 与移动端 Drawer。"
+    title="Calendar"
+    description="Liquid Glass calendar with circular Apple Blue selection pills, soft range bands, and month/year dropdowns; embeds cleanly in Popover and mobile Drawer."
     href="/docs/components/calendar"
   />
   <Card
-    title="Card 卡片"
-    description="默认开启独立层液态玻璃（不截断内部 Switch / Slider 光学折射），支持 refract 边缘折射、glass={false} 不透明模式与 over-glass 嵌套分组卡片。"
+    title="Card"
+    description="Isolated-layer Liquid Glass by default (preserving internal Switch/Slider optical refraction), with refract edge distortion, opaque glass={false}, and over-glass nested sections."
     href="/docs/components/card"
   />
   <Card
-    title="Carousel 轮播"
-    description="前后翻页按钮为液态玻璃圆形按钮的 Embla 轮播。"
+    title="Carousel"
+    description="Embla carousel with circular Liquid Glass previous and next navigation buttons."
     href="/docs/components/carousel"
   />
   <Card
-    title="Chart 图表"
-    description="基于 Recharts 的 Apple 风格图表：系统色调色板、细分隔网格与液态玻璃 Tooltip。"
+    title="Chart"
+    description="Apple-styled Recharts visualizations with system color palettes, hairline gridlines, and Liquid Glass tooltips."
     href="/docs/components/chart"
   />
   <Card
-    title="Checkbox 复选框"
-    description="全端统一圆角方框语义（方框复选、圆圈单选），移动端放大触控热区 ↔ 桌面端 macOS 27 精密比例，支持半选（Indeterminate）、正交 glass 材质与弹簧勾选动效。"
+    title="Checkbox"
+    description="Unified rounded-square semantics across platforms, larger mobile touch targets ↔ macOS 27 precision, with indeterminate state, orthogonal glass, and spring check animation."
     href="/docs/components/checkbox"
   />
   <Card
-    title="CodeBlock 代码块"
-    description="默认液态玻璃的代码视图，支持行号、差异高亮行与一键复制。"
+    title="CodeBlock"
+    description="Default Liquid Glass code viewer supporting line numbers, diff highlighting, and one-click copy."
     href="/docs/components/code-block"
   />
   <Card
-    title="Collapsible 可折叠区域"
-    description="内置 Apple 27 曲线高度动画的无样式展开容器，适用于文件夹树与详细信息区域。"
+    title="Collapsible"
+    description="Unstyled disclosure container with built-in Apple 27 height easing, ideal for folder trees and expandable detail sections."
     href="/docs/components/collapsible"
   />
   <Card
-    title="Combobox 可搜索选择器"
-    description="桌面端呈现全圆角液态玻璃搜索框与 Apple Blue 悬浮下拉菜单，移动端自动切换为内置搜索栏与分组列表的 iOS 27 底部液态玻璃 Drawer。"
+    title="Combobox"
+    description="Pill Liquid Glass search input with Apple Blue dropdown on desktop; automatically switches to an iOS 27 bottom Liquid Glass Drawer with grouped list on mobile."
     href="/docs/components/combobox"
   />
   <Card
-    title="Command 命令面板"
-    description="桌面端呈现 macOS 27 Spotlight 液态玻璃面板，移动端自动切换为可下滑关闭的 iOS 27 底部液态玻璃 Drawer 与 Inset Grouped 分组列表。"
+    title="Command"
+    description="macOS 27 Spotlight Liquid Glass palette on desktop; switches to a swipe-to-dismiss iOS 27 bottom Liquid Glass Drawer with Inset Grouped rows on mobile."
     href="/docs/components/command"
   />
   <Card
-    title="ContextMenu 上下文菜单"
-    description="桌面端右键弹出 macOS 27 液态玻璃菜单，移动端长按自动切换为 iOS 27 底部液态玻璃 Drawer，支持二级子菜单推进与返回。"
+    title="ContextMenu"
+    description="Right-click macOS 27 Liquid Glass menu on desktop; long-press iOS 27 bottom Liquid Glass Drawer on mobile with submenu drill-down and back navigation."
     href="/docs/components/context-menu"
   />
   <Card
-    title="Dialog 对话框"
-    description="桌面端呈现 macOS 27 居中液态玻璃弹窗，移动端自动切换为可下滑关闭的 iOS 27 底部液态玻璃 Sheet。"
+    title="Dialog"
+    description="Centered macOS 27 Liquid Glass modal on desktop; automatically switches to a swipe-to-dismiss iOS 27 bottom Liquid Glass Sheet on mobile."
     href="/docs/components/dialog"
   />
   <Card
-    title="Direction 文字方向"
-    description="为从右到左（RTL）界面提供方向上下文，Slider、Switch 等组件自动镜像。"
+    title="Direction"
+    description="Provides right-to-left (RTL) direction context so Slider, Switch, and directional controls mirror automatically."
     href="/docs/components/direction"
   />
   <Card
-    title="Drawer 抽屉"
-    description="遵循 iOS 27 贴边大圆角液态玻璃规范的手势抽屉，支持四向滑出、多段吸附点与独立层光学折射。"
+    title="Drawer"
+    description="Gesture-driven drawer following iOS 27 edge-hugging rounded Liquid Glass guidelines, with four-way edges, snap points, and isolated optical refraction."
     href="/docs/components/drawer"
   />
   <Card
-    title="DropdownMenu 下拉菜单"
-    description="桌面端呈现 macOS 27 悬浮液态下拉菜单，移动端自动切换为 iOS 27 底部液态玻璃 Drawer 与分组列表，支持二级子菜单返回导航。"
+    title="DropdownMenu"
+    description="Floating macOS 27 Liquid Glass dropdown on desktop; switches to an iOS 27 bottom Liquid Glass Drawer with grouped rows and submenu navigation on mobile."
     href="/docs/components/dropdown-menu"
   />
   <Card
-    title="Empty 空状态"
-    description="类似 ContentUnavailableView 的空状态，带图标块、标题与操作按钮。"
+    title="Empty"
+    description="ContentUnavailableView-inspired empty state with icon tile, title, description, and action buttons."
     href="/docs/components/empty"
   />
   <Card
-    title="Field 表单字段"
-    description="按 Apple 27 表单排版组合标签、控件、说明与错误提示，支持横向 / 响应式布局与 Inset Grouped 选项卡片。"
+    title="Field"
+    description="Apple 27 form typography combining labels, controls, descriptions, and validation errors, with horizontal/responsive layouts and Inset Grouped option cards."
     href="/docs/components/field"
   />
   <Card
-    title="HoverCard 悬浮卡片"
-    description="macOS 27 22px 圆角液态玻璃悬浮预览卡片，适用于用户信息、链接摘要与设计规范快速预览。"
+    title="HoverCard"
+    description="macOS 27 22px-radius Liquid Glass hover preview card for user profiles, link summaries, and quick design-spec previews."
     href="/docs/components/hover-card"
   />
   <Card
-    title="Input 输入框"
-    description="对齐 macOS 27 与 iOS 27 Text Fields 规范，支持 3.5px Apple Blue 聚焦光环、防 Safari 缩放字号以及 glass 与 over-glass 双材质适配。"
+    title="Input"
+    description="Aligned with macOS 27 and iOS 27 Text Fields guidelines, featuring a 3.5px Apple Blue focus ring, anti-zoom Safari sizing, and glass/over-glass surface adaptation."
     href="/docs/components/input"
   />
   <Card
-    title="InputGroup 输入框组合"
-    description="搜索框、地址栏与消息输入框共用一个 Apple 27 胶囊表面，默认液态玻璃材质并支持 Over-Glass 自动切换。"
+    title="InputGroup"
+    description="Unifies search bars, address bars, and message composers inside one Apple 27 capsule surface with default Liquid Glass and automatic Over-Glass switching."
     href="/docs/components/input-group"
   />
   <Card
-    title="InputOTP 验证码输入"
-    description="独立圆角输入格与强调色聚焦光环的验证码输入。"
+    title="InputOTP"
+    description="One-time passcode input with discrete rounded slots and an accent focus ring."
     href="/docs/components/input-otp"
   />
   <Card
-    title="Item 列表单元格"
-    description="类似 iOS 设置行的列表单元格，支持图标、说明与操作控件。"
+    title="Item"
+    description="iOS Settings-style list row cell supporting leading icons, descriptions, and trailing controls."
     href="/docs/components/item"
   />
   <Card
-    title="Kbd 快捷键"
-    description="柔和键帽底色的键盘快捷键字形，适用于菜单与 Tooltip。"
+    title="Kbd"
+    description="Keyboard shortcut keycap glyphs with a subtle keycap fill for menus and tooltips."
     href="/docs/components/kbd"
   />
   <Card
-    title="Label 标签"
-    description="Apple 27 表单标签，移动端 15px ↔ 桌面端 13px，自动响应相邻控件禁用态。"
+    title="Label"
+    description="Apple 27 form label (15px on mobile ↔ 13px on desktop) that automatically reflects adjacent control disabled states."
     href="/docs/components/label"
   />
   <Card
-    title="Marker 标记"
-    description="对话与列表中的时间戳、系统事件与分组标题，可选细分隔线。"
+    title="Marker"
+    description="Timestamps, system events, and section headers for conversations and lists, with optional hairline dividers."
     href="/docs/components/marker"
   />
   <Card
-    title="Menubar 菜单栏"
-    description="桌面端呈现 macOS 27 全圆角悬浮玻璃菜单栏与无缝悬停切换，移动端自动切换为 iOS 27 底部液态玻璃 Drawer 与分组列表。"
+    title="Menubar"
+    description="Floating pill Liquid Glass menubar with seamless hover switching on desktop; switches to an iOS 27 bottom Liquid Glass Drawer on mobile."
     href="/docs/components/menubar"
   />
   <Card
-    title="Message 消息"
-    description="头像、发送者名称、气泡与送达状态的群聊消息行布局，按 iOS 27 ↔ macOS 27 字号与间距排版。"
+    title="Message"
+    description="Group chat message row layout with avatar, sender name, bubble, and delivery status sized for iOS 27 ↔ macOS 27."
     href="/docs/components/message"
   />
   <Card
-    title="MessageScroller 对话滚动容器"
-    description="自动吸附最新消息并保持阅读位置的聊天记录容器，向上翻阅时浮现液态玻璃「回到底部」按钮。"
+    title="MessageScroller"
+    description="Chat history scroll container that auto-pins to the latest message while preserving reading position, revealing a Liquid Glass Jump to Latest button when scrolled up."
     href="/docs/components/message-scroller"
   />
   <Card
-    title="NavigationMenu 导航菜单"
-    description="桌面端呈现悬浮胶囊导航栏与动态自适应玻璃浮层，移动端自动切换为 iOS 27 底部液态玻璃 Drawer。"
+    title="NavigationMenu"
+    description="Floating capsule navigation bar with adaptive glass popovers on desktop; switches to an iOS 27 bottom Liquid Glass Drawer on mobile."
     href="/docs/components/navigation-menu"
   />
   <Card
-    title="Pagination 分页"
-    description="当前页为 Bordered 中性胶囊的分页器，移动端 44px 触控热区。"
+    title="Pagination"
+    description="Paginator with a bordered neutral capsule for the active page and 44px mobile touch targets."
     href="/docs/components/pagination"
   />
   <Card
-    title="Popover 气泡卡片"
-    description="桌面端呈现 macOS 27 20px 圆角液态玻璃悬浮面板，移动端自动切换为可下滑关闭的 iOS 27 底部液态玻璃 Sheet。"
+    title="Popover"
+    description="macOS 27 20px-radius floating Liquid Glass panel on desktop; switches to a swipe-to-dismiss iOS 27 bottom Liquid Glass Sheet on mobile."
     href="/docs/components/popover"
   />
   <Card
-    title="Progress 进度条"
-    description="Apple 27 胶囊线性进度条，强调色实心进度与 0.5px 细描边轨道，支持双档尺寸与不确定进度扫光。"
+    title="Progress"
+    description="Apple 27 capsule linear progress bar with solid accent fill, 0.5px hairline track stroke, dual sizes, and indeterminate shimmer."
     href="/docs/components/progress"
   />
   <Card
-    title="Questionnaire 问卷"
-    description="一次一题的分步问卷：Apple 风格单选 / 多选卡片、字母快捷键与液态玻璃输入框。"
+    title="Questionnaire"
+    description="One-question-at-a-time stepped survey with Apple-styled single/multi-select cards, letter shortcuts, and Liquid Glass text inputs."
     href="/docs/components/questionnaire"
   />
   <Card
-    title="RadioGroup 单选框组"
-    description="移动端 22px 触控圆环 ↔ 桌面端 16px macOS 27 精密单选圆环，支持组级 size / glass 透传与弹性立体内圆点。"
+    title="RadioGroup"
+    description="22px mobile touch rings ↔ 16px macOS 27 precision radio buttons with group-level size/glass inheritance and spring inner dots."
     href="/docs/components/radio-group"
   />
   <Card
-    title="Resizable 可调整分栏"
-    description="macOS 分栏视图风格，分隔线悬停与拖动时高亮为强调色。"
+    title="Resizable"
+    description="macOS Split View-style resizable panes with accent-colored hover and drag dividers."
     href="/docs/components/resizable"
   />
   <Card
-    title="ScrollArea 滚动区域"
-    description="静止隐藏、滚动时淡入、悬停加粗的 Apple 悬浮滚动条。"
+    title="ScrollArea"
+    description="Apple overlay scrollbars that stay hidden at rest, fade in while scrolling, and thicken on hover."
     href="/docs/components/scroll-area"
   />
   <Card
-    title="Select 选择器"
-    description="桌面端展开 macOS 27 液态下拉菜单，移动端自动切换为可下滑关闭的 iOS 27 底部液态玻璃 Drawer 列表。"
+    title="Select"
+    description="macOS 27 Liquid Glass dropdown on desktop; automatically switches to a swipe-to-dismiss iOS 27 bottom Liquid Glass Drawer list on mobile."
     href="/docs/components/select"
   />
   <Card
-    title="Separator 分隔线"
-    description="Apple 27 系统分隔线颜色，支持横向与纵向。"
+    title="Separator"
+    description="Apple 27 system separator color supporting both horizontal and vertical orientations."
     href="/docs/components/separator"
   />
   <Card
-    title="Sheet 侧边抽屉"
-    description="桌面端呈现 macOS 27 悬浮 26px 圆角液态玻璃检查器面板，移动端自动切换为 iOS 27 贴边大圆角抽屉。"
+    title="Sheet"
+    description="Floating 26px-radius macOS 27 Liquid Glass inspector panel on desktop; switches to an edge-hugging rounded iOS 27 drawer on mobile."
     href="/docs/components/sheet"
   />
   <Card
-    title="Sidebar 侧边栏"
-    description="macOS 27 悬浮 22px 圆角液态玻璃侧边栏与图标折叠模式，移动端自动切换为玻璃侧滑 Sheet，支持 ⌘B 快捷键。"
+    title="Sidebar"
+    description="Floating 22px-radius macOS 27 Liquid Glass sidebar with icon collapse mode; switches to a glass slide-over Sheet on mobile with ⌘B shortcut."
     href="/docs/components/sidebar"
   />
   <Card
-    title="Skeleton 占位骨架"
-    description="类似 SwiftUI redacted 的柔和占位块，适用于普通内容与液态玻璃表面。"
+    title="Skeleton"
+    description="SwiftUI redacted-style soft placeholder blocks tuned for both standard and Liquid Glass surfaces."
     href="/docs/components/skeleton"
   />
   <Card
-    title="Slider 滑块"
-    description="macOS 27 / iOS 27 横胶囊液态玻璃滑块，拖动时膨胀为透明折射水滴，支持等距刻度、双滑块区间与控制中心玻璃轨道。"
+    title="Slider"
+    description="macOS 27 / iOS 27 horizontal capsule Liquid Glass slider that expands into a refractive droplet while dragging, with ticks, range thumbs, and Control Center glass tracks."
     href="/docs/components/slider"
   />
   <Card
-    title="Spinner 活动指示器"
-    description="八辐条逐格旋转的 Apple 27 系统活动指示器，移动端 20px ↔ 桌面端 16px，继承文字颜色。"
+    title="Spinner"
+    description="Eight-spoke stepped-rotation Apple 27 system activity indicator (20px mobile ↔ 16px desktop) that inherits current text color."
     href="/docs/components/spinner"
   />
   <Card
-    title="Switch 开关"
-    description="按住或拖动滑块时膨胀为透明液态折射水滴，支持实时轨道色彩渐变、速度拉伸与响应式 iOS / macOS 尺寸与色彩切换。"
+    title="Switch"
+    description="Expands into a transparent refractive droplet on press or drag, with live track color interpolation, velocity stretch, and responsive iOS/macOS sizing."
     href="/docs/components/switch"
   />
   <Card
-    title="Table 表格"
-    description="细分隔线行、强调色选中行与次要文字表头的 Apple 27 列表表格。"
+    title="Table"
+    description="Apple 27 list table with hairline row dividers, accent-tinted selected rows, and secondary header labels."
     href="/docs/components/table"
   />
   <Card
-    title="Tabs 选项卡"
-    description="支持悬浮玻璃胶囊、iOS 27 悬浮 Tab Bar 与分段控制器，按住滑块拖动可体验液态折射透镜放大与速度拉伸。"
+    title="Tabs"
+    description="Supports floating glass pills, iOS 27 floating Tab Bar, and Segmented Control; hold and drag the active thumb to experience liquid lens magnification and velocity stretch."
     href="/docs/components/tabs"
   />
   <Card
-    title="Textarea 多行文本框"
-    description="支持 CSS field-sizing-content 自动增高、Apple Blue 聚焦光环，以及 default / over-glass / glass 三态材质适配。"
+    title="Textarea"
+    description="Supports CSS field-sizing-content auto-growth, Apple Blue focus ring, and default / over-glass / glass surface variants."
     href="/docs/components/textarea"
   />
   <Card
-    title="Toast 轻提示通知"
-    description="macOS 27 右上角与 iOS 27 顶部居中液态玻璃通知横幅，支持多条堆叠展开、手势滑动关闭与语义状态图标。"
+    title="Toast"
+    description="macOS 27 top-right and iOS 27 top-center Liquid Glass notification banners with stacked expansion, swipe dismissal, and semantic status icons."
     href="/docs/components/toast"
   />
   <Card
-    title="Toggle 切换按钮"
-    description="对齐 macOS 27 工具栏与 iOS 27 Toolbar 触控尺寸，按下态为强调色实心填充，支持正交 glass 液态玻璃材质与 Over-Glass 自动切换。"
+    title="Toggle"
+    description="Aligned with macOS 27 toolbar and iOS 27 touch sizing, solid accent pressed state, orthogonal glass material, and automatic Over-Glass adaptation."
     href="/docs/components/toggle"
   />
   <Card
-    title="ToggleGroup 切换按钮组"
-    description="spacing={0} 组合为 Apple 27 分段控制器，glass 时为 macOS 27 工具栏液态玻璃分段按钮组，支持单选 / 多选与纵向排列。"
+    title="ToggleGroup"
+    description="Combines into an Apple 27 Segmented Control at spacing={0} and a macOS 27 toolbar Liquid Glass segmented bar with glass, supporting single/multiple and vertical layouts."
     href="/docs/components/toggle-group"
   />
   <Card
-    title="Tooltip 文字提示"
-    description="macOS 27 悬浮液态玻璃提示胶囊，支持快捷键徽标、四向锚定，glass={false} 为 100% 不透明提示。"
+    title="Tooltip"
+    description="Floating macOS 27 Liquid Glass tooltip pill with shortcut badges and four-side anchoring; glass={false} renders a 100% opaque tooltip."
     href="/docs/components/tooltip"
   />
   <Card
-    title="Trace 执行追踪"
-    description="AI 或任务执行步骤列表：运行中流光、失败红色，可折叠查看详情。"
+    title="Trace"
+    description="AI or task execution step list with running shimmer, destructive red error state, and collapsible detail panels."
     href="/docs/components/trace"
   />
 </Cards>
 
-## 液态玻璃快速体验（Tabs）
+## Quick Liquid Glass Preview (Tabs)
 
-点击切换或**按住激活胶囊左右拖动**，直观体验液态透镜掠过文字时的放大弯曲折射；右上角可一键切换 **桌面 / 平板 / 移动端** 设备效果或查看完整源码，左侧边栏底部支持全局切换预览背景：
+Click to switch or **press and drag the active capsule horizontally** to see the liquid lens magnify and refract the underlying labels. Use the top-right controls to toggle **Desktop / Tablet / Mobile** viewports or inspect the source code, and switch the global preview backdrop at the bottom of the left sidebar:
 
 <ComponentPreview name="tabs-liquid-hero" />
 
-## Registry 产物
+## Registry Outputs
 
-执行 `pnpm registry:build` 后，基础样式包 `liquid-glass` 与所有 `components/ui/*.tsx` 会自动同步到根目录 `registry.json`，并编译为 `public/r/<name>.json`（静态导出时位于 `out/r/<name>.json`）。
+Running `pnpm registry:build` syncs the base `liquid-glass` style package and all `components/ui/*.tsx` files into the root `registry.json` and compiles them into `public/r/<name>.json` (or `out/r/<name>.json` in static export builds).
 
-- `public/r/registry.json`：完整组件目录清单
-- `public/r/liquid-glass.json`：Apple 系统色、`@liqui-design/glass` Token 与 Motion 弹簧预设
-- `public/r/button.json`：响应式 Liquid Glass Button
-- `public/r/tabs.json`：响应式 Liquid Glass Tabs（自动关联 `@apple-liquid/liquid-lens`）
-- `public/r/select.json`：响应式 Select（自动关联 `@apple-liquid/drawer`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/switch.json`：响应式 Liquid Glass Switch（自动关联 `@apple-liquid/liquid-lens`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/slider.json`：响应式 Liquid Glass Slider（自动关联 `@apple-liquid/liquid-lens`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/dialog.json`：响应式 Liquid Glass Dialog（自动关联 `@apple-liquid/drawer`、`@apple-liquid/button`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/alert-dialog.json`：响应式 Liquid Glass AlertDialog（自动关联 `@apple-liquid/button` 与 `@apple-liquid/liquid-glass`）
-- `public/r/dropdown-menu.json`：响应式 Liquid Glass DropdownMenu（自动关联 `@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/context-menu.json`：响应式 Liquid Glass ContextMenu（自动关联 `@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/popover.json`：响应式 Liquid Glass Popover（自动关联 `@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/checkbox.json`：响应式 Liquid Glass Checkbox（自动关联 `lib/liquid-motion.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/radio-group.json`：响应式 Liquid Glass RadioGroup（自动关联 `lib/liquid-motion.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/input.json`：响应式 Liquid Glass Input（自动关联 `@apple-liquid/liquid-glass`）
-- `public/r/textarea.json`：响应式 Liquid Glass Textarea（自动关联 `@apple-liquid/liquid-glass`）
-- `public/r/card.json`：响应式 Liquid Glass Card（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/badge.json`：响应式 Liquid Glass Badge（自动关联 `@apple-liquid/liquid-glass`）
-- `public/r/drawer.json`：响应式 Liquid Glass Drawer（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/sheet.json`：响应式 Liquid Glass Sheet（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/toast.json`：响应式 Liquid Glass Toast（自动关联 `@apple-liquid/button`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/tooltip.json`：Liquid Glass Tooltip（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/hover-card.json`：Liquid Glass HoverCard（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/command.json`：Spotlight 风格 Liquid Glass Command（自动关联 `@apple-liquid/dialog`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/combobox.json`：响应式 Liquid Glass Combobox（自动关联 `@apple-liquid/button`、`@apple-liquid/input-group`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/menubar.json`：响应式 Liquid Glass Menubar（自动关联 `@apple-liquid/dropdown-menu`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/navigation-menu.json`：响应式 Liquid Glass NavigationMenu（自动关联 `@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/calendar.json`：响应式 Liquid Glass Calendar（自动关联 `@apple-liquid/button`、`@apple-liquid/select`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/sidebar.json`：响应式 Liquid Glass Sidebar（自动关联 `@apple-liquid/sheet`、`@apple-liquid/input`、`@apple-liquid/button`、`@apple-liquid/tooltip`、`@apple-liquid/liquid-surface` 等）
+- `public/r/registry.json`: Full component catalog manifest
+- `public/r/liquid-glass.json`: Apple system colors, `@liqui-design/glass` tokens, and Motion spring presets
+- `public/r/button.json`: Responsive Liquid Glass Button
+- `public/r/tabs.json`: Responsive Liquid Glass Tabs (includes `@apple-liquid/liquid-lens`)
+- `public/r/select.json`: Responsive Select (includes `@apple-liquid/drawer`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
+- `public/r/switch.json`: Responsive Liquid Glass Switch (includes `@apple-liquid/liquid-lens`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
+- `public/r/slider.json`: Responsive Liquid Glass Slider (includes `@apple-liquid/liquid-lens`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
+- `public/r/dialog.json`: Responsive Liquid Glass Dialog (includes `@apple-liquid/drawer`, `@apple-liquid/button`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
+- `public/r/alert-dialog.json`: Responsive Liquid Glass AlertDialog (includes `@apple-liquid/button` and `@apple-liquid/liquid-glass`)
+- `public/r/dropdown-menu.json`: Responsive Liquid Glass DropdownMenu (includes `@apple-liquid/drawer`, `@apple-liquid/liquid-surface`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
+- `public/r/context-menu.json`: Responsive Liquid Glass ContextMenu (includes `@apple-liquid/drawer`, `@apple-liquid/liquid-surface`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
+- `public/r/popover.json`: Responsive Liquid Glass Popover (includes `@apple-liquid/drawer`, `@apple-liquid/liquid-surface`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
+- `public/r/checkbox.json`: Responsive Liquid Glass Checkbox (includes `lib/liquid-motion.ts` and `@apple-liquid/liquid-glass`)
+- `public/r/radio-group.json`: Responsive Liquid Glass RadioGroup (includes `lib/liquid-motion.ts` and `@apple-liquid/liquid-glass`)
+- `public/r/input.json`: Responsive Liquid Glass Input (includes `@apple-liquid/liquid-glass`)
+- `public/r/textarea.json`: Responsive Liquid Glass Textarea (includes `@apple-liquid/liquid-glass`)
+- `public/r/card.json`: Responsive Liquid Glass Card (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
+- `public/r/badge.json`: Responsive Liquid Glass Badge (includes `@apple-liquid/liquid-glass`)
+- `public/r/drawer.json`: Responsive Liquid Glass Drawer (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
+- `public/r/sheet.json`: Responsive Liquid Glass Sheet (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
+- `public/r/toast.json`: Responsive Liquid Glass Toast (includes `@apple-liquid/button`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
+- `public/r/tooltip.json`: Liquid Glass Tooltip (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
+- `public/r/hover-card.json`: Liquid Glass HoverCard (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
+- `public/r/command.json`: Spotlight-style Liquid Glass Command (includes `@apple-liquid/dialog`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
+- `public/r/combobox.json`: Responsive Liquid Glass Combobox (includes `@apple-liquid/button`, `@apple-liquid/input-group`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
+- `public/r/menubar.json`: Responsive Liquid Glass Menubar (includes `@apple-liquid/dropdown-menu`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
+- `public/r/navigation-menu.json`: Responsive Liquid Glass NavigationMenu (includes `@apple-liquid/drawer`, `@apple-liquid/liquid-surface`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
+- `public/r/calendar.json`: Responsive Liquid Glass Calendar (includes `@apple-liquid/button`, `@apple-liquid/select`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
+- `public/r/sidebar.json`: Responsive Liquid Glass Sidebar (includes `@apple-liquid/sheet`, `@apple-liquid/input`, `@apple-liquid/button`, `@apple-liquid/tooltip`, `@apple-liquid/liquid-surface`, etc.)

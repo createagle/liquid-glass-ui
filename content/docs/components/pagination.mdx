@@ -1,28 +1,27 @@
 ---
-title: Pagination 分页
-description: 基于 Apple 27 Button 的分页器：当前页使用主题强调色胶囊，其余为无边框按钮，移动端 44px 触控热区 ↔ 桌面端 32px。
+title: Pagination
+description: Apple 27 Button-based paginator with an accent capsule for the active page, ghost buttons for other pages, and 44px mobile ↔ 32px desktop touch targets.
 keywords:
   - Pagination
-  - 分页
-  - 翻页
-  - 页码
+  - Page Numbers
+  - Navigation
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`）：
+Fully compatible with the standard shadcn/ui JSX API (`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`):
 
-- **页码胶囊**：当前页使用 `default`（主题强调色填充 + 白色加粗数字，自动联动全局主题色），其余页为 `ghost` 无边框按钮。
-- **触控热区**：页码按钮沿用 `Button` 的 `icon` 尺寸，移动端 44px ↔ 桌面端 32px。
-- **中文默认文案**：上一页 / 下一页，可通过 `text` 属性自定义。
+- **Page pills**: Active page renders with `default` (solid theme accent with bold white digits), while other pages use `ghost` borderless buttons.
+- **Touch targets**: Inherits `Button`'s `icon` sizing—44px on mobile ↔ 32px on desktop.
+- **Localizable labels**: Defaults to `Previous` / `Next` and supports customization via the `text` prop or `<LiquidGlassProvider locales={...}>`.
 
 <ComponentPreview name="pagination-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/pagination
 ```
 
-## 使用方式
+## Usage
 
 ```tsx
 import {

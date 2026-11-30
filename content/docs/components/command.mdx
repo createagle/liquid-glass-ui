@@ -1,41 +1,40 @@
 ---
-title: Command 命令面板
-description: 响应式 macOS 27 Spotlight 风格液态玻璃命令面板：桌面端支持触发器与自定义快捷键唤起居中液态浮窗，移动端自动切换为可下滑关闭的 iOS 27 底部液态玻璃 Drawer 与分组列表。
+title: Command
+description: Responsive macOS 27 Spotlight-style Liquid Glass command palette supporting custom keyboard shortcuts on desktop, and automatically adapting to a swipe-to-dismiss iOS 27 bottom Liquid Glass Drawer with grouped rows on mobile.
 keywords:
   - Command
-  - 命令面板
+  - Command Palette
   - Spotlight
-  - 快捷搜索
-  - 快捷键
+  - Quick Search
+  - Shortcuts
   - Drawer
-  - 底部抽屉
   - cmdk
   - macOS 27
   - iOS 27
   - Liquid Glass
 ---
 
-基于 `cmdk`、`<Dialog>` 与 `<Drawer>` 构建，完全兼容 shadcn/ui 标准 JSX API（`<Command>` / `<CommandDialog>` / `<CommandInput>` / `<CommandList>` / `<CommandGroup>` / `<CommandItem>` / `<CommandShortcut>` / `<CommandSeparator>`）：
+Built on `cmdk`, `<Dialog>`, and `<Drawer>`, fully compatible with the standard shadcn/ui JSX API (`<Command>` / `<CommandDialog>` / `<CommandInput>` / `<CommandList>` / `<CommandGroup>` / `<CommandItem>` / `<CommandShortcut>` / `<CommandSeparator>`):
 
-- **桌面端（`>= 768px` · macOS 27）**：点击触发器或按下自定义 `shortcut`（如 `⌘J` / `Ctrl+J`、`⇧⌘K`）唤起 Spotlight 居中液态玻璃浮窗；选中项使用 Apple Blue（`--apple-blue`）高亮与反白快捷键提示。
-- **移动端（`< 768px` · iOS 27）**：无论是 `<CommandDialog>` 还是独立 `<Command>`（默认 `mobileDrawer={true}`），均自动弹出贴边 `32px` 顶圆角液态玻璃底部 `Drawer`，内置胶囊搜索栏与 Inset Grouped 卡片分组列表，点选命令后自动收起。
+- **Desktop (`>= 768px` · macOS 27)**: Opens a centered Spotlight-style Liquid Glass palette via trigger or custom `shortcut` (such as `⌘J` / `Ctrl+J`, `⇧⌘K`), with Apple Blue (`--apple-blue`) item highlights and inverted shortcut keycaps.
+- **Mobile (`< 768px` · iOS 27)**: Both `<CommandDialog>` and standalone `<Command>` (with default `mobileDrawer={true}`) open a `32px` top-radius bottom Liquid Glass `Drawer` with a capsule search bar and Inset Grouped rows that dismiss upon selection.
 
-## 响应式液态玻璃命令面板（⌘J）
+## Responsive Liquid Glass Command Palette (⌘J)
 
-PC 端与移动端均通过搜索触发器唤起，并传入 `shortcut="j"` 支持 `⌘J` / `Ctrl+J` 快捷切换（避开左侧导航栏的 `⌘K` 以及浏览器原生保留的地址栏快捷键 `⌘L`）；切换预览栏右上角 **桌面 / 移动端** 可对比居中弹窗 ↔ 底部抽屉：
+Triggered via the search button or `shortcut="j"` (`⌘J` / `Ctrl+J`, avoiding global `⌘K` and browser-reserved `⌘L`); switch **Desktop / Mobile** in the top-right to compare the centered modal and bottom drawer:
 
 <ComponentPreview name="command-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 dialog、drawer、liquid-surface、use-mobile 与 liquid-glass）
+# Install via the configured @apple-liquid namespace (includes dialog, drawer, liquid-surface, use-mobile, and liquid-glass)
 npx shadcn@latest add @apple-liquid/command
 ```
 
-## 组合键快捷键（shortcut="shift+k"）
+## Modifier Shortcuts (`shortcut="shift+k"`)
 
-`shortcut` 支持单键（如 `'j'`）及带修饰键的组合（如 `'shift+k'` 表示 `⇧⌘K / Ctrl+Shift+K`，`'alt+k'` 表示 `⌥⌘K`），同一页面多个命令面板可各自绑定不同快捷键互不冲突：
+`shortcut` supports single keys (e.g. `'j'`) and modifier combos (e.g. `'shift+k'` for `⇧⌘K / Ctrl+Shift+K`, `'alt+k'` for `⌥⌘K`), allowing multiple command palettes on the same page without conflicts:
 
 <ComponentPreview name="command-dialog" />
 
@@ -43,22 +42,22 @@ npx shadcn@latest add @apple-liquid/command
 
 ### `CommandDialog`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `shortcut` | `string \| false` | — | 可选全局 `⌘ / Ctrl + <key>` 快捷键（支持 `'j'`、`'shift+k'`、`'alt+k'` 等；不传或传 `false` 则不绑定；注意避免浏览器原生强制拦截的 `⌘L` / `⌘T` / `⌘W`） |
-| `open` | `boolean` | — | 受控打开状态 |
-| `onOpenChange` | `(open: boolean) => void` | — | 打开/关闭状态变更回调 |
-| `title` | `string` | `'命令面板'` | 移动端底部抽屉居中标题（桌面端作为无障碍标题） |
-| `showCloseButton` | `boolean` | `false` | 桌面端是否显示右上角关闭按钮 |
-| `glass` | `boolean` | `true` | 弹窗（桌面端）/ 底部抽屉（移动端）的液态玻璃材质；`false` 为 100% 不透明版本。内部的 `<Command>` 不需要再传 `glass` |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+| `shortcut` | `string \| false` | — | Optional global `⌘ / Ctrl + <key>` shortcut (`'j'`, `'shift+k'`, `'alt+k'`, etc.; omit or pass `false` to disable; avoid browser-reserved `⌘L` / `⌘T` / `⌘W`) |
+| `open` | `boolean` | — | Controlled open state |
+| `onOpenChange` | `(open: boolean) => void` | — | Open/close state callback |
+| `title` | `string` | `'Command Palette'` | Centered mobile bottom drawer title (accessible title on desktop) |
+| `showCloseButton` | `boolean` | `false` | Show top-right close button on desktop |
+| `glass` | `boolean` | `true` | Liquid Glass material for the desktop dialog / mobile drawer; `false` renders 100% opaque. Inner `<Command>` inherits the surface |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
 
 ### `Command`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）（在 `<CommandDialog>` 内由外层弹窗提供表面） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `mobileDrawer` | `boolean` | `true` | 独立使用时，移动端（`< 768px`）是否自动收折为搜索条并在底部 Drawer 中展开 |
-| `mobileTriggerPlaceholder` | `string` | `'搜索命令或应用…'` | 移动端收折搜索条的占位文案 |
-| `mobileTitle` | `React.ReactNode` | `'命令面板'` | 移动端底部抽屉的居中标题 |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders 100% opaque (provided by outer dialog inside `<CommandDialog>`) |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `mobileDrawer` | `boolean` | `true` | When used standalone, collapses into a search trigger on mobile (`< 768px`) that opens a bottom Drawer |
+| `mobileTriggerPlaceholder` | `string` | `'Search commands or apps…'` | Placeholder copy for the collapsed mobile search trigger |
+| `mobileTitle` | `React.ReactNode` | `'Command Palette'` | Centered title for the mobile bottom drawer |

@@ -1,0 +1,148 @@
+---
+title: DataTable データテーブル
+description: TanStack Table v9 ベースの管理画面向けリストブロック。サーバーサイドのページネーション・並び替え・フィルター（テキスト、選択、日付範囲）、表示列切り替え、行選択、ツリー行を Apple 27 Liquid Glass で提供します。
+keywords:
+  - DataTable
+  - データテーブル
+  - 管理画面テーブル
+  - ページネーション
+  - 並び替え
+  - フィルター
+  - ツリーテーブル
+  - TanStack Table
+  - ブロック
+---
+
+`DataTable` は管理画面の一覧ページでよく使われる「ツールバー + テーブル + ページネーション」をまとめたマルチファイルブロック（`registry:block`）です：
+
+- **サーバーサイドモード**：ページネーション・並び替え・フィルターの状態はページ側で管理し、ユーザー操作は `onChange` 経由でページへ返します。
+- **下書きフィルター**：列ヘッダーのフィルターやツールバーのフィルターパネルでは下書きのみ更新し、「検索」ボタン押下時にまとめて適用します（条件未変更時の「検索」は `refresh` を実行）。
+- **Liquid Glass**：テーブルは `medium` ガラスパネル内に配置され、ページ送りボタンは共有ガラスカプセル（`ButtonGroup`）として統一されます。`glass={false}` を指定するとブロック全体が 100% 不透明になります。
+- **固定高さスクロール**：親要素に高さを指定すると自動で高さを満たし、ヘッダー固定のままボディのみスクロールします。
+
+下部のプレビューでは Liquid Glass（`glass`）と 100% 不透明（`glass={false}`）を比較できます：
+
+<ComponentPreview name="data-table-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/data-table
+```
+
+ソースは `components/blocks/data-table/` に配置され、依存する `table`・`popover`・`select`・`calendar` 等と `@tanstack/react-table@^9` が自動インストールされます。
+
+## 基本的な使い方
+
+```tsx
+'use client';
+
+import * as React from 'react';
+import {
+  DataTable,
+  type DataFilterOptions,
+  type DataTableColumnDef,
+  type DataTableQuery,
+} from '@/components/blocks/data-table';
+
+interface Order {
+  id: string;
+  customer: string;
+  status: 'paid' | 'pending';
+}
+
+const columns: DataTableColumnDef<Order>[] = [
+  { accessorKey: 'id', header: '注文番号', size: 120, enableSorting: false },
+  { accessorKey: 'customer', header: '顧客', size: 140, meta: { title: '顧客' } },
+  { accessorKey: 'status', header: 'ステータス', size: 100, meta: { title: 'ステータス' } },
+];
+
+const filterOptions: DataFilterOptions<Order> = {
+  customer: { type: 'input', title: '顧客', placeholder: '顧客名を入力' },
+  status: {
+    type: 'select',
+    title: 'ステータス',
+    options: [
+      { value: 'paid', label: '支払済' },
+      { value: 'pending', label: '未払い' },
+    ],
+  },
+};
+
+export function Orders({ data, total, loading, query, onQueryChange }: {
+  data: Order[];
+  total: number;
+  loading: boolean;
+  query: DataTableQuery;
+  onQueryChange: (query: DataTableQuery) => void;
+}) {
+  return (
+    <div className="flex h-[calc(100dvh-8rem)] flex-col">
+      <DataTable
+        columns={columns}
+        data={data}
+        total={total}
+        getRowId={(row) => row.id}
+        loading={loading}
+        pagination={query.pagination}
+        sorting={query.sorting}
+        columnFilters={Object.entries(query.filters).map(([id, value]) => ({ id, value }))}
+        onChange={onQueryChange}
+        filterOptions={filterOptions}
+      />
+    </div>
+  );
+}
+```
+
+## URL クエリとの同期
+
+`DataTable` は特定のルーターやクエリ形式に依存せず、`pagination` / `sorting` / `columnFilters` と `onChange(query)` のみで連携します。`useSearchParams` や `nuqs` など、プロジェクトの規約に合わせて `DataTableQuery` と URL を相互変換してください。
+
+## ツリーテーブル
+
+`getSubRows` を渡すと階層ツリーテーブルになります（初期状態は全展開）。ページネーション不要な場合は `showPageOptions={false}` で総件数のみ表示できます。
+
+<ComponentPreview name="data-table-tree" />
+
+## レスポンシブ仕様
+
+| | デスクトップ（macOS 27、`≥ 768px`） | モバイル（iOS 27、`< 768px`） |
+| :--- | :--- | :--- |
+| フィルター / 並び替え / 表示列 | ボタン横にアンカー表示されるガラス浮層 | ボトム Liquid Glass ドロワーに自動切替 |
+| 日付範囲 | 2 ヶ月カレンダー | 1 ヶ月カレンダー |
+| ツールバーボタン | アイコン + ラベル | アイコンのみ（`aria-label` 付き） |
+| 最初 / 最後のページ | 表示（`≥ 1024px`） | 非表示（前へ / 次へのみ） |
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `columns` | `DataTableColumnDef<TData>[]` | — | 列定義。`meta.title` は表示列メニュー名、`size` は幅比率 |
+| `data` | `TData[]` | — | 現在ページのデータ |
+| `total` | `number` | — | 全ページの総件数 |
+| `getRowId` | `(row) => string` | — | ページ跨ぎ選択を保持するための行 ID |
+| `loading` | `boolean` | `false` | ローディングオーバーレイを表示し更新アイコンを回転 |
+| `pagination` / `sorting` / `columnFilters` | TanStack 状態 | 1 ページ目・10 件 / なし / なし | ページ側が管理する適用済み条件 |
+| `onChange` | `(query: DataTableQuery) => void` | — | ページ変更・並び替え・「検索」時に発火（フィルター変更時は先頭ページへ戻す） |
+| `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | `onRowSelectionChange` 指定で行選択を有効化 |
+| `filterOptions` | `DataFilterOptions<TData>` | — | 列 ID ごとのフィルター定義（`input` / `select` / `dateRange`） |
+| `extraBars` | `ReactNode` | — | ツールバー右側の追加アクション |
+| `refresh` | `() => void` | — | 更新ボタンを表示（条件未変更時の検索でも呼び出し） |
+| `getSubRows` | `(row) => TData[] \| undefined` | — | ツリー行の子要素取得関数 |
+| `showPageOptions` | `boolean` | `true` | 件数切替とページ送りボタンを表示するか |
+| `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 表示件数の選択肢 |
+| `messages` | `Partial<DataTableMessages>` | `LiquidGlassProvider` を継承（既定は英語） | 単体テーブルの文言上書き。全体設定は `<LiquidGlassProvider locales={{ dataTable }}>` を使用 |
+| `glass` | `boolean` | `true` | Liquid Glass 材質（`false` で 100% 不透明） |
+| `refract` | `boolean` | `true` | テーブルパネルの SDF エッジ屈折 |
+| `className` | `string` | — | ルートコンテナのクラス名 |
+
+### `DataFilterOption`
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `type` | `'input' \| 'select' \| 'dateRange'` | テキスト部分一致 / 単一選択 / 日付範囲（`{ from?: Date; to?: Date }`） |
+| `title` | `ReactNode` | フィルター項目名 |
+| `description` | `string` | ポップオーバー見出し下の説明文 |
+| `placeholder` | `string` | 入力欄・セレクトのプレースホルダー |
+| `options` | `{ label; value }[]` | `select` の選択肢一覧 |

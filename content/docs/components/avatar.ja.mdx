@@ -1,0 +1,41 @@
+---
+title: Avatar アバター
+description: Apple 27 連絡先アバター：写真と背景の同化を防ぐ 0.5px 内枠線、iOS 連絡先風グレーグラデーションのイニシャル表示、モバイル 40px ↔ デスクトップ 32px、オンラインバッジ、アバターグループに対応します。
+keywords:
+  - Avatar
+  - アバター
+  - 連絡先
+  - AvatarGroup
+  - macOS 27
+  - iOS 27
+---
+
+shadcn/ui 標準 JSX API（`Avatar` / `AvatarImage` / `AvatarFallback` / `AvatarBadge` / `AvatarGroup` / `AvatarGroupCount`）に完全互換です：
+
+- **0.5px 内枠線**：明るい写真が背景に溶け込むのを防ぎ、ライト・ダーク両モードに適応します。
+- **連絡先イニシャル**：`AvatarFallback` は iOS 連絡先のグレーグラデーション背景と白い太字イニシャルを描画します。
+- **レスポンシブサイズ**：`sm` 28px ↔ 24px、`default` 40px ↔ 32px、`lg` 56px ↔ 40px（モバイル ↔ デスクトップ）。
+- **オンラインバッジ**：`AvatarBadge` はデフォルトで Apple Green に背景色の枠線を付けます。
+
+<ComponentPreview name="avatar-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/avatar
+```
+
+## 使い方
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
+export function Example() {
+  return (
+    <Avatar>
+      <AvatarImage src="/avatar.png" alt="アバター" />
+      <AvatarFallback>TC</AvatarFallback>
+    </Avatar>
+  );
+}
+```

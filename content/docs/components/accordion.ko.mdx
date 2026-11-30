@@ -1,0 +1,73 @@
+---
+title: Accordion 아코디언
+description: "Apple 27 확장형 리스트: 가는 구분선, 펼칠 때 90° 회전하는 우측 셰브론, 스프링 높이 애니메이션을 제공합니다. 모바일 44px 터치 행 ↔ 데스크톱 32px 컴팩트 행으로 자동 전환되며 글래스 Card 안에서는 Inset Grouped 스타일이 됩니다."
+keywords:
+  - Accordion
+  - 아코디언
+  - 접기 펼치기
+  - Disclosure
+  - FAQ
+  - macOS 27
+  - iOS 27
+---
+
+표준 shadcn/ui JSX API(`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`, `multiple`, `value` / `defaultValue`)와 완벽히 호환됩니다:
+
+- **펼침 표시기**: 우측의 `chevron.right` 아이콘이 Apple 27 커브 `cubic-bezier(.32,.72,0,1)`로 아래쪽 90° 회전합니다.
+- **반응형 행 높이 및 글자 크기**: 모바일 44px 터치 행 · 17px 본문(iOS `Body`) ↔ 데스크톱 32px 컴팩트 행 · 13px.
+- **높이 애니메이션**: 패널이 부드럽게 열리고 닫히며, 동작 줄이기 설정 시 즉시 전환됩니다.
+- **기본 Liquid Glass**: 기본적으로 Inset Grouped Liquid Glass 패널로 렌더링되며 전역 유리 투명도에 연동됩니다. `glass={false}`를 전달하면 배경 없는 일반 리스트가 됩니다. 글래스 `Card` 내부에 배치하면 유리 중첩을 방지하기 위해 자동으로 일반 리스트로 전환됩니다.
+
+## Liquid Glass 아코디언
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/accordion
+```
+
+## 여러 항목 동시 펼치기
+
+<ComponentPreview name="accordion-multiple" />
+
+## 글래스 카드 내부 중첩
+
+글래스 `Card` 안에 배치하면 유리 중첩을 피하기 위해 자동으로 일반 리스트로 전환됩니다:
+
+<ComponentPreview name="accordion-plain" />
+
+## 사용 방법
+
+```tsx
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+
+export function Example() {
+  return (
+    <Accordion defaultValue={['a']}>
+      <AccordionItem value="a">
+        <AccordionTrigger>Liquid Glass란 무엇인가요?</AccordionTrigger>
+        <AccordionContent>Apple 27 시스템의 새로운 다이내믹 머티리얼입니다.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass 재질. `false`는 100% 불투명 표면(투명도 영향 없음). 유리 표면 위에서는 자동으로 Over-Glass로 전환됩니다 |
+| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절(`Card`와 동일). `false`는 굴절 없는 경량 반투명 유리로 렌더링합니다 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트를 수동으로 덮어씁니다 |
+| `multiple` | `boolean` | `false` | 여러 항목을 동시에 펼칠 수 있는지 여부 |
+| `value` / `defaultValue` | `any[]` | — | 제어 / 비제어 펼쳐진 항목 값 |
+| `onValueChange` | `(value: any[]) => void` | — | 펼쳐진 항목 변경 콜백 |
+| `disabled` | `boolean` | `false` | 전체 리스트 또는 개별 `AccordionItem` 비활성화 |

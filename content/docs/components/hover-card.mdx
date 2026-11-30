@@ -1,65 +1,64 @@
 ---
-title: HoverCard 悬浮卡片
-description: macOS 27 22px 圆角液态玻璃悬浮预览卡片，适用于用户信息、链接摘要与设计规范快速预览。
+title: HoverCard
+description: macOS 27 22px-radius Liquid Glass hover preview card for user profiles, link summaries, and quick design-spec previews with automatic touch-input adaptation.
 keywords:
   - HoverCard
   - PreviewCard
-  - 悬浮卡片
-  - 悬停预览
-  - 长按预览
-  - 触屏
+  - Hover Preview
+  - Long Press Preview
+  - Touch
   - macOS 27
   - Liquid Glass
 ---
 
-基于 `@base-ui/react/preview-card` 实现，完整保留 `<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` 组合式 API，采用 `22px` 圆角与 `<LiquidSurfaceBackdrop tone="menu" />` 边缘折射基座，提供轻盈且高可读性的内容预览浮层。
+Built on `@base-ui/react/preview-card`, preserving the `<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` compositional API with a `22px` corner radius and `<LiquidSurfaceBackdrop tone="menu" />` edge refraction for lightweight, legible previews.
 
-## 液态玻璃项目预览
+## Liquid Glass Project Preview
 
-将指针悬停或键盘聚焦在触发按钮上查看悬浮预览卡片（手机上轻点或长按），并可拖动左侧「玻璃通透度」观察背景文字折射效果：
+Hover or focus the trigger button on desktop (tap or long-press on touch devices) to preview the card, and adjust the left Glass Tint slider to see background text refraction:
 
 <ComponentPreview name="hover-card-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 liquid-surface 与 liquid-glass）
+# Install via the configured @apple-liquid namespace (includes liquid-surface and liquid-glass)
 npx shadcn@latest add @apple-liquid/hover-card
 ```
 
-## 行内协作者卡片
+## Inline Collaborator Card
 
-适合在正文、评论或文档引用中为提及的团队成员或实体提供不打断阅读的悬浮资料卡：
+Display unobtrusive profile previews for mentioned teammates or entities inside prose, comments, or documentation:
 
 <ComponentPreview name="hover-card-profile" />
 
-## 侧向预览（Placement）
+## Placement
 
-支持通过 `side` 与 `align` 指定悬浮卡片的展开方向与偏移量：
+Customize expansion side and alignment using `side` and `align`:
 
 <ComponentPreview name="hover-card-link-preview" />
 
-## 双端交互差异
+## Pointer vs. Touch Interaction
 
-触屏没有悬停，因此 `HoverCardTrigger` 会按输入方式切换交互（按手指 / 触控笔判断，与视口宽度无关，iPad 同样适用）：
+Because touch screens have no hover state, `HoverCardTrigger` adapts by pointer type (finger/stylus, regardless of viewport width—works seamlessly on iPad too):
 
-| 输入方式 | 打开 | 关闭 |
+| Input Type | Open | Close |
 | :--- | :--- | :--- |
-| 鼠标 / 触控板（macOS 27） | 悬停或键盘聚焦，延迟后弹出 | 移出触发器与卡片，或按 `Esc` |
-| 手指 / 触控笔（iOS 27） | **轻点**切换显示；**长按**（约 0.45 秒）始终弹出预览 | 再次轻点触发器，或轻点卡片外任意处 |
+| Mouse / Trackpad (macOS 27) | Hover or keyboard focus after a short delay | Move pointer away from trigger & card, or press `Esc` |
+| Touch / Stylus (iOS 27) | **Tap** to toggle; **long-press** (~0.45s) always opens preview | Tap trigger again, or tap anywhere outside the card |
 
-- 触发器是真实链接（`<a href>`）时，轻点保持原有跳转，只有**长按**才弹出预览，与 iOS 链接预览一致。
-- 长按弹出后会吞掉随后的点击（不会误触跳转或按钮动作），并屏蔽系统长按菜单与文字选择。
-- 卡片仍锚定在触发器附近，空间不足时自动翻转方向；`onOpenChange` 在手势打开 / 关闭时照常触发。
+- When the trigger is a real link (`<a href>`), tapping navigates normally while **long-pressing** opens the preview, matching iOS link previews.
+- Opening via long-press suppresses the trailing click event and blocks native callouts/text selection.
+- The card stays anchored near the trigger, flips automatically when constrained, and fires `onOpenChange` normally.
 
 ## Props API
 
 ### `HoverCardContent`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 悬浮卡片弹出方向 |
-| `sideOffset` | `number` | `8` | 卡片与触发器之间的间距（px） |
-| `align` | `'start' \| 'center' \| 'end'` | `'center'` | 沿锚点轴线的对齐方式 |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Popup side |
+| `sideOffset` | `number` | `8` | Distance in px between card and trigger |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alignment along the anchor axis |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |

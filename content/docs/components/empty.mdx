@@ -1,29 +1,28 @@
 ---
-title: Empty 空状态
-description: Apple 27 空状态（类似 ContentUnavailableView）：圆角图标块、大号标题、次要说明与操作按钮，移动端 20px 标题 ↔ 桌面端 15px。
+title: Empty
+description: Apple 27 empty state inspired by ContentUnavailableView, featuring a rounded icon tile, prominent title, secondary description, and action slot (20px mobile ↔ 15px desktop title).
 keywords:
   - Empty
-  - 空状态
-  - 无数据
   - Empty State
+  - No Data
   - ContentUnavailableView
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`Empty` / `EmptyHeader` / `EmptyMedia` / `EmptyTitle` / `EmptyDescription` / `EmptyContent`）：
+Fully compatible with the standard shadcn/ui JSX API (`Empty` / `EmptyHeader` / `EmptyMedia` / `EmptyTitle` / `EmptyDescription` / `EmptyContent`):
 
-- **ContentUnavailableView 风格**：圆角图标块加大号半粗体标题与次要说明。
-- **双端字号**：标题移动端 20px ↔ 桌面端 15px，说明移动端 15px ↔ 桌面端 13px。
-- **默认液态玻璃**：默认渲染为液态玻璃面板；传入 `glass={false}` 改为透明背景，可再加 `border` 显示虚线边框。
+- **ContentUnavailableView style**: Rounded icon tile paired with a semibold title and muted description.
+- **Responsive typography**: Title scales 20px on mobile ↔ 15px on desktop; description scales 15px ↔ 13px.
+- **Default Liquid Glass**: Renders as a Liquid Glass panel by default; pass `glass={false}` for a transparent surface (optionally add `border` for a dashed outline).
 
 <ComponentPreview name="empty-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/empty
 ```
 
-## 使用方式
+## Usage
 
 ```tsx
 import { InboxIcon } from 'lucide-react';
@@ -42,8 +41,8 @@ export function Example() {
         <EmptyMedia variant="icon">
           <InboxIcon />
         </EmptyMedia>
-        <EmptyTitle>没有邮件</EmptyTitle>
-        <EmptyDescription>新邮件会显示在这里。</EmptyDescription>
+        <EmptyTitle>No Mail</EmptyTitle>
+        <EmptyDescription>New messages will appear here.</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
@@ -52,8 +51,8 @@ export function Example() {
 
 ## Props API
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）；位于玻璃表面上时自动改为 Over-Glass |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque / unbacked variant. Auto-switches to Over-Glass on glass surfaces |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override the hosting surface context |

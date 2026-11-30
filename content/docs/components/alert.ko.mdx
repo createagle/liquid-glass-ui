@@ -1,0 +1,51 @@
+---
+title: Alert 인라인 알림
+description: "Apple 27 인라인 알림 배너: 그룹 표면과 0.5px 가는 테두리, 강조색 아이콘, 모바일 18px ↔ 데스크톱 12px 둥근 모서리, Apple Red 연한 배경의 destructive 변형을 제공합니다."
+keywords:
+  - Alert
+  - 알림
+  - 경고
+  - 배너
+  - macOS 27
+  - iOS 27
+---
+
+표준 shadcn/ui JSX API(`Alert` / `AlertTitle` / `AlertDescription` / `AlertAction`, `default` / `destructive` 변형 유지)와 완벽히 호환됩니다:
+
+- **아이콘**: 현재 테마 강조색을 사용합니다.
+- **경고 변형**: `destructive`는 Apple Red 연한 배경과 빨간색 텍스트를 사용합니다.
+- **액션 버튼**: `AlertAction`은 우측 세로 중앙에 배치되어 `Button size="xs"`에 적합합니다.
+- **기본 Liquid Glass**: 기본적으로 Liquid Glass 패널로 렌더링되며 유리 투명도에 연동됩니다(`destructive`는 유리 위에 연한 빨강을 중첩). `glass={false}`는 100% 불투명 표면입니다.
+
+<ComponentPreview name="alert-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/alert
+```
+
+## 사용 방법
+
+```tsx
+import { InfoIcon } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+
+export function Example() {
+  return (
+    <Alert>
+      <InfoIcon />
+      <AlertTitle>소프트웨어 업데이트 사용 가능</AlertTitle>
+      <AlertDescription>보안 개선 사항 및 버그 수정이 포함되어 있습니다.</AlertDescription>
+    </Alert>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass 재질. `false`는 100% 불투명 표면. 유리 표면 위에서는 자동으로 Over-Glass로 전환됩니다 |
+| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절(`Card`와 동일). `false`는 굴절 없는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트를 수동으로 덮어씁니다 |

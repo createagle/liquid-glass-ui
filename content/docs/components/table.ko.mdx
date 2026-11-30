@@ -1,0 +1,64 @@
+---
+title: Table 테이블
+description: "Apple 27 Finder 스타일 리스트 테이블: 가는 행 구분선, 부드러운 호버 배경, 강조색 선택 행, 세미볼드 보조 텍스트 헤더(모바일 15px ↔ 데스크톱 13px)를 제공합니다."
+keywords:
+  - Table
+  - 테이블
+  - 데이터 테이블
+  - Finder 목록
+---
+
+표준 shadcn/ui JSX API(`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`)와 완벽히 호환됩니다:
+
+- **Finder 목록 스타일**: 행 사이 가는 구분선과 은은한 호버 배경.
+- **선택된 행**: `TableRow`에 `data-state="selected"`를 설정하면 연한 테마 강조색 배경이 적용됩니다.
+- **헤더**: 작은 세미볼드 보조 텍스트(모바일 13px ↔ 데스크톱 11.5px).
+- **기본 Liquid Glass**: 기본적으로 둥근 Liquid Glass 패널로 감싸지며(가로 스크롤 컨테이너 바깥에 배경 레이어 유지) `glass={false}`로 배경 없는 테이블로 전환할 수 있습니다.
+
+<ComponentPreview name="table-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/table
+```
+
+## 사용 방법
+
+```tsx
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+
+export function Example() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>이름</TableHead>
+          <TableHead>크기</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow data-state="selected">
+          <TableCell>Liquid Glass.sketch</TableCell>
+          <TableCell>128 MB</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 투명도 연동 Liquid Glass. `false`는 배경 없는 불투명 버전. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |

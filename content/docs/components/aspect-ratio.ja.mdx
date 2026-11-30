@@ -1,0 +1,41 @@
+---
+title: AspectRatio アスペクト比
+description: ネイティブ CSS aspect-ratio に基づき、画像・動画・カードを固定比率で表示するアンスタイルのレイアウトユーティリティ。
+keywords:
+  - AspectRatio
+  - アスペクト比
+  - 比率
+  - 画像
+  - 動画
+  - レイアウト
+---
+
+shadcn/ui 標準 JSX API に完全互換です。`AspectRatio` はネイティブ CSS `aspect-ratio` で比率を保つ純粋なレイアウトユーティリティであり、独自の材質や角丸を持たないため、ガラス Card や Carousel 内にそのまま配置できます。Apple 風の角丸が必要な場合は、`className` にモバイル `rounded-[18px]` ↔ デスクトップ `md:rounded-[12px]` などを指定してください。
+
+<ComponentPreview name="aspect-ratio-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/aspect-ratio
+```
+
+## 使い方
+
+```tsx
+import { AspectRatio } from '@/components/ui/aspect-ratio';
+
+export function Example() {
+  return (
+    <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-[18px] md:rounded-[12px]">
+      <img src="/cover.jpg" alt="カバー画像" className="size-full object-cover" />
+    </AspectRatio>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `ratio` | `number` | — | 縦横比（例：`16 / 9`、`1`、必須） |

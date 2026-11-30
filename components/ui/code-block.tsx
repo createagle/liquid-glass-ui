@@ -13,6 +13,7 @@ import type {
 } from "shiki"
 
 import { Button } from "@/components/ui/button"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   liquidPanelGlassClassName,
   LiquidSurfaceBackdrop,
@@ -439,7 +440,11 @@ function CodeBlockWrapButton({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { wrap, toggleWrap } = React.useContext(CodeBlockContext)
+  const locales = useLiquidGlassLocales()
   const wrapped = Boolean(wrap)
+  const wrapLabel = wrapped
+    ? (locales?.codeBlock?.disableWrap ?? "Disable word wrap")
+    : (locales?.codeBlock?.enableWrap ?? "Enable word wrap")
 
   return (
     <Button
@@ -448,8 +453,8 @@ function CodeBlockWrapButton({
       variant={variant}
       size={size}
       aria-pressed={wrapped}
-      aria-label={wrapped ? "Disable word wrap" : "Enable word wrap"}
-      title={wrapped ? "关闭自动换行" : "自动换行"}
+      aria-label={wrapLabel}
+      title={wrapLabel}
       className={cn(
         "rounded-full text-muted-foreground data-wrapped:bg-(--apple-blue)/14 data-wrapped:text-(--apple-blue)! data-wrapped:ring-1 data-wrapped:ring-(--apple-blue)/30 dark:data-wrapped:bg-(--apple-blue)/22",
         className
@@ -475,6 +480,7 @@ function CodeBlockCopyButton({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button> & { value: string }) {
+  const locales = useLiquidGlassLocales()
   const [copied, setCopied] = React.useState(false)
 
   React.useEffect(() => {
@@ -486,6 +492,11 @@ function CodeBlockCopyButton({
     return () => clearTimeout(timeout)
   }, [copied])
 
+  const copiedText = locales?.codeBlock?.copied ?? "Copied"
+  const copyLabel = copied
+    ? copiedText
+    : (locales?.codeBlock?.copy ?? "Copy")
+
   return (
     <>
       <Button
@@ -493,8 +504,8 @@ function CodeBlockCopyButton({
         data-copied={copied || undefined}
         variant={variant}
         size={size}
-        aria-label={copied ? "Copied" : "Copy"}
-        title={copied ? "已复制" : "复制代码"}
+        aria-label={copyLabel}
+        title={copyLabel}
         className={cn(
           "rounded-full text-muted-foreground data-copied:text-(--apple-green)",
           className
@@ -511,7 +522,7 @@ function CodeBlockCopyButton({
         {copied ? <CheckIcon /> : <CopyIcon />}
       </Button>
       <span aria-live="polite" className="sr-only">
-        {copied ? "Copied" : ""}
+        {copied ? copiedText : ""}
       </span>
     </>
   )

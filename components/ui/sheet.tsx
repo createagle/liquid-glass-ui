@@ -5,6 +5,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 import { XIcon } from "lucide-react"
 
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -78,6 +79,8 @@ function SheetContent({
   ...props
 }: SheetContentProps) {
   const glass = useInheritedGlass(glassProp)
+  const locales = useLiquidGlassLocales()
+  const closeLabel = locales?.sheet?.close ?? "Close"
   const isBottom = side === "bottom"
   const backdropRadius = isBottom ? 32 : 26
 
@@ -128,7 +131,7 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
-            aria-label="关闭"
+            aria-label={closeLabel}
             className={cn(
               "absolute top-4 right-4 z-10 inline-flex size-8 cursor-pointer items-center justify-center rounded-full outline-none md:size-7",
               "bg-black/[0.06] text-foreground/70 transition-colors hover:bg-black/[0.11] hover:text-foreground active:bg-black/[0.16]",
@@ -137,7 +140,7 @@ function SheetContent({
             )}
           >
             <XIcon className="size-4 stroke-[2.2] md:size-3.5" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

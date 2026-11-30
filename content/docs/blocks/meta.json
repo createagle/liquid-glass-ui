@@ -1,4 +1,6 @@
 {
-  "title": "区块",
-  "pages": ["data-table"]
+  "title": "Blocks",
+  "pages": [
+    "data-table"
+  ]
 }

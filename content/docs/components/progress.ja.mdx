@@ -1,0 +1,50 @@
+---
+title: Progress プログレスバー
+description: Apple 27 Progress Indicators のリニアプログレスバーを再現：0.5px 枠線付きカプセルトラック、アクセント塗りつぶし、sm / default の 2 サイズ、不確定シマーに対応します。
+keywords:
+  - Progress
+  - プログレスバー
+  - 進捗
+  - ローディング
+  - Indeterminate
+  - macOS 27
+  - iOS 27
+---
+
+shadcn/ui 標準 JSX API（`Progress` / `ProgressLabel` / `ProgressValue` / `ProgressTrack` / `ProgressIndicator`）に完全互換で、`Progress Indicators / Linear / Determinate` 仕様を再現します：
+
+- **カプセルトラック**：0.5px 細枠線付きトラックとアクセントカラー塗りつぶし（`0%` 時は円点として表示）。
+- **レスポンシブ太さ**：`sm` モバイル 4px ↔ デスクトップ 6px、`default` モバイル 6px ↔ デスクトップ 10px。
+- **不確定状態**：`value={null}` で横シマーアニメーションを表示します（「視差効果を減らす」では減速）。
+
+<ComponentPreview name="progress-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/progress
+```
+
+## 使い方
+
+```tsx
+import { Progress, ProgressLabel, ProgressValue } from '@/components/ui/progress';
+
+export function Example() {
+  return (
+    <Progress value={60}>
+      <ProgressLabel>ダウンロード中</ProgressLabel>
+      <ProgressValue />
+    </Progress>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `number \| null` | — | 現在の進捗値（`null` で不確定状態） |
+| `size` | `'sm' \| 'default'` | `'default'` | トラックの太さ |
+| `min` / `max` | `number` | `0` / `100` | 値の範囲 |
+| `format` | `Intl.NumberFormatOptions` | — | `ProgressValue` の数値フォーマット |

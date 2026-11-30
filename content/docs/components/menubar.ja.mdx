@@ -1,0 +1,100 @@
+---
+title: Menubar メニューバー
+description: レスポンシブ Apple Liquid Glass メニューバー：デスクトップは macOS 27 カプセル型フローティングガラスバーとシームレスなホバー切替、モバイルは iOS 27 ボトム Drawer へ自動切替します。
+keywords:
+  - Menubar
+  - メニューバー
+  - トップメニュー
+  - macOS メニューバー
+  - サブメニュー
+  - ショートカット
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/menubar` と `DropdownMenu` を基盤とし、shadcn/ui 標準 JSX API（`<Menubar>` / `<MenubarMenu>` / `<MenubarTrigger>` / `<MenubarContent>` / `<MenubarGroup>` / `<MenubarItem>` / `<MenubarCheckboxItem>` / `<MenubarRadioGroup>` / `<MenubarSub>`）に完全互換です：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：カプセル型 Liquid Glass バー（`<LiquidSurfaceBackdrop />`）で、展開中トリガーは Apple Blue に強調され隣接メニューへホバーでシームレスに移動できます。
+- **モバイル（`< 768px` · iOS 27）**：メニューをタップすると上部 `32px` 角丸のボトム Liquid Glass Drawer が開き、Inset Grouped 見出しと `‹ 戻る` サブメニュー遷移に対応します。
+
+## レスポンシブライブプレビュー
+
+デスクトップで 1 つ開いて左右へホバー移動したり、右上の **モバイルアイコン** でボトム Drawer を体験できます：
+
+<ComponentPreview name="menubar-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（dropdown-menu、liquid-surface、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/menubar
+```
+
+## テキスト書式メニューバー
+
+<ComponentPreview name="menubar-compact" />
+
+## 使い方
+
+```tsx
+import {
+  Menubar,
+  MenubarContent,
+  MenubarGroup,
+  MenubarItem,
+  MenubarLabel,
+  MenubarMenu,
+  MenubarSeparator,
+  MenubarShortcut,
+  MenubarTrigger,
+} from '@/components/ui/menubar';
+
+export function Example() {
+  return (
+    <Menubar>
+      <MenubarMenu>
+        <MenubarTrigger>ファイル</MenubarTrigger>
+        <MenubarContent title="ファイル">
+          <MenubarGroup>
+            <MenubarLabel>書類</MenubarLabel>
+            <MenubarItem>
+              新規書類
+              <MenubarShortcut>⌘N</MenubarShortcut>
+            </MenubarItem>
+            <MenubarItem>
+              保存
+              <MenubarShortcut>⌘S</MenubarShortcut>
+            </MenubarItem>
+          </MenubarGroup>
+          <MenubarSeparator />
+          <MenubarItem>プリント…</MenubarItem>
+        </MenubarContent>
+      </MenubarMenu>
+    </Menubar>
+  );
+}
+```
+
+## Props API
+
+### `Menubar`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 並び方向 |
+| `loopFocus` | `boolean` | `true` | 矢印キー移動時に先頭・末尾をループ |
+| `disabled` | `boolean` | `false` | メニューバー全体を無効化 |
+
+### `MenubarContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `title` | `React.ReactNode` | — | モバイルボトム Drawer の中央タイトル |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | デスクトップのみ：揃え位置 |
+| `sideOffset` | `number` | `8` | デスクトップのみ：バーとの間隔（px） |
+| `alignOffset` | `number` | `-4` | デスクトップのみ：軸オフセット（px） |

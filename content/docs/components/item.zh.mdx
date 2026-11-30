@@ -1,0 +1,60 @@
+---
+title: Item 列表单元格
+description: Apple 27 列表单元格（类似 iOS 设置行）：图标、标题、说明与操作控件组合，muted 变体为 Inset Grouped 分组底，链接行带按压反馈。
+keywords:
+  - Item
+  - 列表项
+  - 单元格
+  - 设置行
+  - List Cell
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`Item` / `ItemMedia` / `ItemContent` / `ItemTitle` / `ItemDescription` / `ItemActions` / `ItemGroup` / `ItemSeparator`，`Item` 支持 `render` 多态渲染为链接）：
+
+- **设置行排版**：标题移动端 17px（iOS `Body`）↔ 桌面端 13px，说明为次要文字。
+- **变体**：`default` 透明、`outline` 细描边、`muted` 为 Inset Grouped 分组底色。
+- **图标**：`ItemMedia variant="icon"` 使用主题强调色；渲染为 `<a>` 时带悬停与按压反馈。
+- **默认液态玻璃**：`outline` 与 `muted` 变体默认渲染为液态玻璃单元格，传入 `glass={false}` 为 100% 不透明（色调端配色）；`default` 变体始终是透明行。
+
+<ComponentPreview name="item-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/item
+```
+
+## 使用方式
+
+```tsx
+import { CloudIcon } from 'lucide-react';
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from '@/components/ui/item';
+
+export function Example() {
+  return (
+    <Item variant="muted">
+      <ItemMedia variant="icon">
+        <CloudIcon />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>iCloud 云盘</ItemTitle>
+        <ItemDescription>已使用 124 GB</ItemDescription>
+      </ItemContent>
+    </Item>
+  );
+}
+```
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）；位于玻璃表面上时自动改为 Over-Glass |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |

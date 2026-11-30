@@ -1,33 +1,31 @@
 ---
-title: MessageScroller 对话滚动容器
-description: 聊天记录滚动容器：自动吸附到最新消息、保持阅读位置，并在向上翻阅时浮现液态玻璃「回到底部」按钮。
+title: MessageScroller
+description: Chat history scroll container that auto-pins to the latest message while preserving reading position, revealing a floating Liquid Glass Jump to Latest button when scrolled up.
 keywords:
   - MessageScroller
-  - 滚动
-  - 对话
-  - 聊天记录
-  - 回到底部
-  - 自动滚动
-  - 消息列表
+  - Scroll
+  - Chat History
+  - Auto Scroll
+  - Jump to Latest
 ---
 
-基于 `@shadcn/react/message-scroller` 无样式原语，完全兼容 shadcn/ui 标准 JSX API（`MessageScrollerProvider` / `MessageScroller` / `MessageScrollerViewport` / `MessageScrollerContent` / `MessageScrollerItem` / `MessageScrollerButton`，以及 `useMessageScroller()` 等 Hook）：
+Built on `@shadcn/react/message-scroller` primitives and fully compatible with the standard shadcn/ui JSX API (`MessageScrollerProvider` / `MessageScroller` / `MessageScrollerViewport` / `MessageScrollerContent` / `MessageScrollerItem` / `MessageScrollerButton`, plus `useMessageScroller()`):
 
-- **自动吸附**：停在底部时新消息自动滚入视野，向上翻阅时保持当前阅读位置，不会被新消息打断。
-- **液态玻璃回到底部按钮**：`MessageScrollerButton` 属于浮在内容之上的控件层，默认渲染为液态玻璃圆形按钮，按 Apple 的缓动曲线缩放与淡入淡出；整个对话放在玻璃表面上时自动改为 Over-Glass 样式；开启「减弱动态效果」时去掉过渡动画。
-- **底部渐隐**：视口底部边缘柔和渐隐，滚动条使用系统细滚动条，自动滚动期间隐藏。
+- **Auto-pinning**: Automatically follows incoming messages while anchored at the bottom, and preserves reading position without interruption when scrolling up.
+- **Liquid Glass Jump button**: `MessageScrollerButton` floats above content as a circular Liquid Glass button with Apple easing scale/fade transitions, automatically switching to Over-Glass on glass surfaces and disabling motion under Reduced Motion.
+- **Bottom edge fade**: Softly fades the bottom viewport edge with subtle scrollbars hidden during auto-scroll.
 
-在下方预览中向上滚动对话，底部会出现「回到底部」按钮；输入消息并按 Enter 发送，会收到一条自动回复。
+Scroll up in the preview below to reveal the Jump to Latest button, or type a message and press Enter to receive an automated reply:
 
 <ComponentPreview name="message-scroller-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/message-scroller
 ```
 
-## 使用方式
+## Usage
 
 ```tsx
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
@@ -45,7 +43,7 @@ export function Example({ messages }: { messages: { id: string; text: string }[]
   return (
     <MessageScrollerProvider autoScroll defaultScrollPosition="end">
       <MessageScroller className="h-96">
-        <MessageScrollerViewport aria-label="对话记录">
+        <MessageScrollerViewport aria-label="Conversation">
           <MessageScrollerContent className="p-3">
             {messages.map((message) => (
               <MessageScrollerItem key={message.id} messageId={message.id}>
@@ -71,23 +69,23 @@ export function Example({ messages }: { messages: { id: string; text: string }[]
 
 ### MessageScrollerProvider
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `defaultScrollPosition` | `'start' \| 'end' \| 'last-anchor'` | — | 首次渲染时的滚动位置 |
-| `autoScroll` | `boolean` | — | 停在底部时是否自动跟随新消息 |
-| `scrollEdgeThreshold` | `number` | — | 距边缘多少像素内视为「在底部 / 顶部」 |
+| `defaultScrollPosition` | `'start' \| 'end' \| 'last-anchor'` | — | Initial scroll position on mount |
+| `autoScroll` | `boolean` | — | Auto-follow new messages when anchored at bottom |
+| `scrollEdgeThreshold` | `number` | — | Distance in px from edge considered "at bottom / top" |
 
 ### MessageScrollerItem
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `messageId` | `string` | — | 消息 ID，供 `scrollToMessage()` 与可见性追踪使用 |
-| `scrollAnchor` | `boolean` | `false` | 作为 `last-anchor` 滚动定位的锚点 |
+| `messageId` | `string` | — | Message ID for `scrollToMessage()` and visibility tracking |
+| `scrollAnchor` | `boolean` | `false` | Marks item as anchor for `last-anchor` scroll positioning |
 
 ### MessageScrollerButton
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `direction` | `'start' \| 'end'` | `'end'` | 滚动到最新消息或最早消息 |
-| `variant` | `Button['variant']` | `'secondary'` | 透传给液态玻璃 `Button` 的语义变体 |
-| `size` | `Button['size']` | `'icon-sm'` | 透传给 `Button` 的尺寸 |
+| `direction` | `'start' \| 'end'` | `'end'` | Scroll to newest or oldest message |
+| `variant` | `Button['variant']` | `'secondary'` | Forwarded to the Liquid Glass `Button` |
+| `size` | `Button['size']` | `'icon-sm'` | Forwarded to `Button` |

@@ -1,0 +1,31 @@
+---
+title: Separator 구분선
+description: Apple 27 시스템 구분선 색상(라이트 rgba(0,0,0,.1) / 다크 rgba(255,255,255,.12))으로 일반 표면과 Liquid Glass 위 모두에서 정갈하게 구분합니다.
+keywords:
+  - Separator
+  - 구분선
+  - Divider
+---
+
+표준 shadcn/ui JSX API(`<Separator orientation="vertical" />`)와 완벽히 호환됩니다:
+
+- **시스템 구분선 색상**: 라이트 `rgba(0,0,0,.1)`, 다크 `rgba(255,255,255,.12)`.
+- **양방향**: `horizontal`과 `vertical` 방향을 모두 지원합니다.
+
+<ComponentPreview name="separator-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/separator
+```
+
+## 사용 방법
+
+```tsx
+import { Separator } from '@/components/ui/separator';
+
+export function Example() {
+  return <Separator className="my-4" />;
+}
+```

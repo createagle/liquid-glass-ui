@@ -1,52 +1,50 @@
 ---
-title: InputGroup 输入框组合
-description: 对齐 Apple 27 Text Fields 规范的带附件输入框：搜索框、地址栏与消息输入框共用一个胶囊表面，默认液态玻璃材质，玻璃表面上自动切换为 Over-Glass 平涂样式。
+title: InputGroup
+description: Apple 27 Text Fields-compliant composite input uniting search bars, address bars, and message composers in one capsule surface with default Liquid Glass and automatic Over-Glass switching.
 keywords:
   - InputGroup
-  - 输入框组合
-  - 搜索框
   - Search Field
-  - 地址栏
-  - 前缀
-  - 后缀
-  - 附件
+  - Address Bar
+  - Prefix
+  - Suffix
+  - Addon
   - macOS 27
   - iOS 27
   - Liquid Glass
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`InputGroup` / `InputGroupAddon` / `InputGroupInput` / `InputGroupTextarea` / `InputGroupButton` / `InputGroupText`）：
+Fully compatible with the standard shadcn/ui JSX API (`InputGroup` / `InputGroupAddon` / `InputGroupInput` / `InputGroupTextarea` / `InputGroupButton` / `InputGroupText`):
 
-- **统一胶囊表面**：由 `InputGroup` 渲染输入框表面，尺寸与 `Input` 完全一致（移动端 44px ↔ 桌面端 34px），内部输入控件透明，图标、文字与按钮都在同一个胶囊内。
-- **默认液态玻璃**：与玻璃 `Input` / `Button` 使用同一 `Regular - Small` 材质和 SDF 折射；传入 `glass={false}` 为 100% 不透明的白色输入框。
-- **Over-Glass 自动切换**：放在玻璃表面上时改用 Over-Glass 平涂样式，组内的 `InputGroupButton` 也随之切换。
-- **多行布局**：包含 `InputGroupTextarea` 或 `block-start` / `block-end` 附件时自动变为圆角矩形（移动端 18px ↔ 桌面端 12px）。
+- **Unified capsule surface**: `InputGroup` renders the outer surface matching `Input` heights (44px mobile ↔ 34px desktop) while inner controls stay transparent inside the same pill.
+- **Default Liquid Glass**: Shares `Regular - Small` material and SDF refraction with glass `Input` / `Button`; pass `glass={false}` for a 100% opaque white input.
+- **Automatic Over-Glass switching**: Switches to Over-Glass flat fill when nested on a glass surface, propagating automatically to child `InputGroupButton`s.
+- **Multiline layout**: Automatically switches to a rounded rectangle (18px mobile ↔ 12px desktop) when containing `InputGroupTextarea` or `block-start` / `block-end` addons.
 
-## 液态玻璃搜索框与地址栏
+## Liquid Glass Search & Address Bar
 
 <ComponentPreview name="input-group-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/input-group
 ```
 
-## 前后缀附件
+## Prefix & Suffix Addons
 
-依次为文字前缀、快捷键后缀、`size="sm"` 单位后缀与校验错误态（均为 `glass={false}`）：
+Text prefix, keyboard shortcut suffix, `size="sm"` unit suffix, and invalid state (all with `glass={false}`):
 
 <ComponentPreview name="input-group-addons" />
 
-## 多行输入与底部操作栏
+## Multiline Composer & Footer Actions
 
 <ComponentPreview name="input-group-textarea" />
 
-## Over-Glass 表面适配
+## Over-Glass Surface Adaptation
 
 <ComponentPreview name="input-group-over-glass" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import { SearchIcon } from 'lucide-react';
@@ -62,7 +60,7 @@ export function Example() {
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>
-      <InputGroupInput placeholder="搜索" />
+      <InputGroupInput placeholder="Search" />
     </InputGroup>
   );
 }
@@ -72,22 +70,22 @@ export function Example() {
 
 ### InputGroup
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 输入框高度，自动同步给 `InputGroupInput` |
-| `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Input height, synced automatically to `InputGroupInput` |
+| `glass` | `boolean` | `true` | Liquid Glass control material; `false` renders 100% opaque Bordered equivalent; auto-switches to Over-Glass on glass surfaces |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override the hosting surface context |
 
 ### InputGroupAddon
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | 附件位置；点击附件空白处会聚焦输入框 |
+| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | Addon placement; clicking empty addon space focuses the input |
 
 ### InputGroupButton
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'` | `'xs'` | 沿用 `Button` 尺寸阶梯 |
-| `variant` | `Button['variant']` | `'ghost'` | 按钮语义变体 |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'` | `'xs'` | Follows `Button` size scale |
+| `variant` | `Button['variant']` | `'ghost'` | Semantic button variant |

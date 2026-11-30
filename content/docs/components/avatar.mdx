@@ -1,32 +1,31 @@
 ---
-title: Avatar 头像
-description: Apple 27 联系人头像：0.5px 内描边防止照片与背景融合，缺省时显示 iOS 通讯录风格灰色渐变姓名缩写，移动端 40px ↔ 桌面端 32px，支持在线徽标与头像组。
+title: Avatar
+description: Apple 27 contact avatar with a 0.5px inner stroke to separate photos from light backgrounds, iOS Contacts-style gray gradient monogram fallbacks, 40px mobile ↔ 32px desktop sizing, status badges, and avatar groups.
 keywords:
   - Avatar
-  - 头像
-  - 联系人
-  - 头像组
+  - Contact
   - AvatarGroup
+  - Monogram
   - macOS 27
   - iOS 27
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`Avatar` / `AvatarImage` / `AvatarFallback` / `AvatarBadge` / `AvatarGroup` / `AvatarGroupCount`）：
+Fully compatible with the standard shadcn/ui JSX API (`Avatar` / `AvatarImage` / `AvatarFallback` / `AvatarBadge` / `AvatarGroup` / `AvatarGroupCount`):
 
-- **0.5px 内描边**：避免浅色照片与背景融为一体，深浅色模式各自适配。
-- **通讯录缩写**：`AvatarFallback` 使用 iOS 通讯录的灰色渐变底与白色粗体缩写。
-- **双端尺寸**：`sm` 28px ↔ 24px、`default` 40px ↔ 32px、`lg` 56px ↔ 40px（移动端 ↔ 桌面端）。
-- **在线徽标**：`AvatarBadge` 默认使用 Apple Green 并带背景色描边。
+- **0.5px inner stroke**: Prevents light photos from blending into the background, adapting cleanly to both light and dark modes.
+- **Contacts monogram**: `AvatarFallback` renders iOS Contacts' signature gray gradient fill with bold white initials.
+- **Responsive sizes**: `sm` 28px ↔ 24px, `default` 40px ↔ 32px, `lg` 56px ↔ 40px (mobile ↔ desktop).
+- **Status badge**: `AvatarBadge` defaults to Apple Green with a background-matched ring.
 
 <ComponentPreview name="avatar-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/avatar
 ```
 
-## 使用方式
+## Usage
 
 ```tsx
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -34,7 +33,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 export function Example() {
   return (
     <Avatar>
-      <AvatarImage src="/avatar.png" alt="头像" />
+      <AvatarImage src="/avatar.png" alt="Avatar" />
       <AvatarFallback>TC</AvatarFallback>
     </Avatar>
   );

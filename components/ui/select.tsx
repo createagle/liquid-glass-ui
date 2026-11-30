@@ -14,6 +14,7 @@ import { motion, useReducedMotion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidMaterial,
   LiquidOpaqueSurface,
@@ -544,6 +545,7 @@ function SelectContent({
 }: SelectContentProps) {
   const glass = useInheritedGlass(glassProp)
   const { isMobile } = useSelectContext()
+  const locales = useLiquidGlassLocales()
 
   if (isMobile) {
     return (
@@ -564,7 +566,7 @@ function SelectContent({
       >
         <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">
           <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
-            {title ?? "请选择"}
+            {title ?? locales?.select?.title ?? "Select"}
           </DrawerTitle>
         </DrawerHeader>
 

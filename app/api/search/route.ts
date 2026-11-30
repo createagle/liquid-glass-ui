@@ -32,8 +32,13 @@ function normalizeContent(raw: string): string | null {
 }
 
 export const { staticGET: GET } = createFromSource(source, {
-  // Zero-config multilingual tokenizer supporting Chinese, English, and mixed queries.
-  language: 'multilingual',
+  // Zero-config multilingual tokenizer supporting English, Chinese, Japanese, Korean, and mixed queries.
+  localeMap: {
+    en: { language: 'multilingual' },
+    zh: { language: 'multilingual' },
+    ja: { language: 'multilingual' },
+    ko: { language: 'multilingual' },
+  },
   buildIndex(page) {
     const keywordsText = page.data.keywords?.join(' ').trim();
     const cleanedContents = page.data.structuredData.contents.flatMap((entry) => {

@@ -1649,7 +1649,7 @@
       "name": "data-table",
       "type": "registry:block",
       "title": "Data Table",
-      "description": "Apple Liquid Glass data table on TanStack Table v9: server-side pagination / sorting / filters (text, select, date range), column visibility, row selection and tree rows, with URL query helpers.",
+      "description": "Apple Liquid Glass data table on TanStack Table v9: server-side pagination / sorting / filters (text, select, date range), column visibility, row selection and tree rows.",
       "files": [
         {
           "path": "components/blocks/data-table/data-table-column-header.tsx",
@@ -1694,11 +1694,6 @@
           "path": "components/blocks/data-table/messages.ts",
           "type": "registry:component",
           "target": "@components/blocks/data-table/messages.ts"
-        },
-        {
-          "path": "components/blocks/data-table/query-state.ts",
-          "type": "registry:component",
-          "target": "@components/blocks/data-table/query-state.ts"
         }
       ],
       "categories": [

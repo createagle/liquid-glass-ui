@@ -1,42 +1,41 @@
 ---
-title: Chart 图表
-description: 基于 Recharts 的 Apple 风格图表：系统色调色板、细分隔网格、液态玻璃 Tooltip 与圆点图例。
+title: Chart
+description: Apple-styled Recharts data visualizations featuring system color palettes, hairline gridlines, Liquid Glass tooltips, and dot legends.
 keywords:
   - Chart
-  - 图表
-  - 柱状图
-  - 面积图
-  - 折线图
-  - 环形图
-  - 饼图
+  - Bar Chart
+  - Area Chart
+  - Line Chart
+  - Donut Chart
+  - Pie Chart
   - Recharts
-  - 数据可视化
+  - Data Visualization
 ---
 
-完全兼容 shadcn/ui 标准 Chart API（`ChartContainer` / `ChartTooltip` / `ChartTooltipContent` / `ChartLegend` / `ChartLegendContent` / `ChartStyle` 与 `ChartConfig`），图表本身直接使用 Recharts 组件：
+Fully compatible with the standard shadcn/ui Chart API (`ChartContainer` / `ChartTooltip` / `ChartTooltipContent` / `ChartLegend` / `ChartLegendContent` / `ChartStyle` and `ChartConfig`), rendering charts directly with Recharts primitives:
 
-- **Apple 系统色调色板**：`--chart-1` ~ `--chart-5` 依次为系统蓝、绿、橙、紫、青，浅色与深色分别对应 iOS 27 / macOS 27 的系统色，随 `liquid-glass` 基础包一起安装。
-- **液态玻璃 Tooltip**：提示框与菜单使用同一套 `menu` 档玻璃材质，随「玻璃通透度」变化，标题加粗、数值使用等宽数字，指示器为圆点或圆角竖线。
-- **克制的坐标轴**：刻度文字为次要标签（移动端 12px ↔ 桌面端 11px），网格与参考线使用系统分隔线颜色，悬停光标为极淡的底色。
-- **圆点图例**：`ChartLegendContent` 使用圆形色点与次要文字，空间不足时自动换行。
+- **Apple system palette**: `--chart-1` through `--chart-5` map to system Blue, Green, Orange, Purple, and Cyan with light/dark iOS 27 and macOS 27 values bundled in `liquid-glass`.
+- **Liquid Glass Tooltip**: Shares the `menu` glass tier reacting to the global glass tint, with bold headings, tabular numerals, and dot or rounded-line indicators.
+- **Restrained axes**: Secondary label ticks (12px mobile ↔ 11px desktop), system separator gridlines, and a subtle hover cursor.
+- **Dot legends**: `ChartLegendContent` uses circular color dots and secondary text that wraps automatically when constrained.
 
 <ComponentPreview name="chart-bar-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/chart
 ```
 
-## 面积图
+## Area Chart
 
 <ComponentPreview name="chart-area-demo" />
 
-## 环形图
+## Donut Chart
 
 <ComponentPreview name="chart-donut-demo" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
@@ -48,12 +47,12 @@ import {
 } from '@/components/ui/chart';
 
 const data = [
-  { month: '6月', desktop: 186 },
-  { month: '7月', desktop: 305 },
+  { month: 'Jun', desktop: 186 },
+  { month: 'Jul', desktop: 305 },
 ];
 
 const config = {
-  desktop: { label: '桌面端', color: 'var(--chart-1)' },
+  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
 } satisfies ChartConfig;
 
 export function Example() {
@@ -74,25 +73,25 @@ export function Example() {
 
 ### ChartContainer
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `config` | `ChartConfig` | — | 每个数据键的 `label`、`icon` 与 `color`（或按 `light` / `dark` 分别配置的 `theme`），会生成 `--color-<key>` 变量 |
-| `initialDimension` | `{ width: number; height: number }` | `320 × 200` | 首次测量前的初始尺寸 |
+| `config` | `ChartConfig` | — | Defines `label`, `icon`, and `color` (or `theme` for `light`/`dark`) per data key, generating `--color-<key>` CSS variables |
+| `initialDimension` | `{ width: number; height: number }` | `320 × 200` | Fallback dimensions prior to initial layout measurement |
 
 ### ChartTooltipContent
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `indicator` | `'dot' \| 'line' \| 'dashed'` | `'dot'` | 指示器样式 |
-| `hideLabel` | `boolean` | `false` | 隐藏标题行 |
-| `hideIndicator` | `boolean` | `false` | 隐藏指示器 |
-| `nameKey` / `labelKey` | `string` | — | 从数据中读取名称 / 标题所用的键 |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `indicator` | `'dot' \| 'line' \| 'dashed'` | `'dot'` | Series indicator style |
+| `hideLabel` | `boolean` | `false` | Hide the tooltip title row |
+| `hideIndicator` | `boolean` | `false` | Hide series color indicators |
+| `nameKey` / `labelKey` | `string` | — | Data keys used for series name and tooltip label |
 
 ### ChartLegendContent
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `hideIcon` | `boolean` | `false` | 隐藏 `config` 中配置的图标，改用圆点 |
-| `nameKey` | `string` | — | 从数据中读取图例名称所用的键 |
+| `hideIcon` | `boolean` | `false` | Hide custom icons from `config` and show color dots instead |
+| `nameKey` | `string` | — | Data key used for legend item labels |

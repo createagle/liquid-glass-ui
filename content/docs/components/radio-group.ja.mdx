@@ -1,0 +1,72 @@
+---
+title: RadioGroup ラジオグループ
+description: レスポンシブ Apple Liquid Glass ラジオボタン：モバイル 22px タッチリング ↔ デスクトップ 16px macOS 27 精密ラジオボタン。グループ単位の size / glass 継承とスプリング内円に対応します。
+keywords:
+  - RadioGroup
+  - Radio
+  - ラジオボタン
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+shadcn/ui 標準 JSX API（`<RadioGroup>` / `<RadioGroupItem>`）に完全互換で、CSS ブレークポイント（`md:` / `768px`）により自動適応します：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：`16×16` 円形リングに `6px` 白色立体ドットと Apple Blue 光沢背景。
+- **モバイル（`< 768px` · iOS 27）**：`22×22` へ自動拡大し、片手操作しやすいタップ領域を確保します。
+- **グループ継承**：`<RadioGroup>` に指定した `size` / `glass` / `disableMotion` が全子要素に継承され、個別上書きも可能です。
+
+## レスポンシブライブプレビュー
+
+<ComponentPreview name="radio-group-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/radio-group
+```
+
+## サイズと無効状態
+
+<ComponentPreview name="radio-group-sizes" />
+
+## 使い方
+
+```tsx
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+
+export function Example() {
+  return (
+    <RadioGroup defaultValue="contacts">
+      <label className="flex items-center gap-2.5">
+        <RadioGroupItem value="contacts" />
+        <span className="text-sm">連絡先のみ</span>
+      </label>
+      <label className="flex items-center gap-2.5">
+        <RadioGroupItem value="everyone" />
+        <span className="text-sm">すべての人</span>
+      </label>
+    </RadioGroup>
+  );
+}
+```
+
+## Props API
+
+### `RadioGroup`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 子要素へ継承するサイズ（モバイル `18/22/26px` ↔ デスクトップ `14/16/20px`） |
+| `glass` | `boolean` | `true` | 子要素へ継承する Liquid Glass 切替。`false` で 100% 不透明 Bordered |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Button` と共通）。`false` で軽量フロストガラス |
+| `disableMotion` | `boolean` | `false` | 選択ドットのスプリングアニメーションを無効化 |
+
+### `RadioGroupItem`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `RadioGroup` から継承 | 個別サイズ上書き |
+| `glass` | `boolean` | `RadioGroup` から継承 | 個別ガラス設定上書き |
+| `refract` | `boolean` | `RadioGroup` から継承 | 個別屈折設定上書き |
+| `disableMotion` | `boolean` | `RadioGroup` から継承 | 個別モーション設定上書き |

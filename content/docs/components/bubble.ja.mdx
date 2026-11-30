@@ -1,0 +1,92 @@
+---
+title: Bubble メッセージバブル
+description: Apple Messages 風のチャットバブル：送信はアクセントカラー実色、受信はシステムグレー。任意の Liquid Glass バブルと Tapback リアクションバッジに対応します。
+keywords:
+  - Bubble
+  - バブル
+  - メッセージバブル
+  - チャット
+  - iMessage
+  - Tapback
+  - リアクション
+---
+
+shadcn/ui 標準 JSX API（`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`、`BubbleContent` はボタンやリンクへの `render` 多態レンダリング対応）に完全互換で、Apple iOS 27 / macOS 27「メッセージ」の仕様に合わせて再設計しています：
+
+- **レスポンシブ設計**：モバイルは iOS 27 `Body` 17/22・18px 角丸 ↔ デスクトップは macOS 27 13/18・14px 角丸。連続バブルは `BubbleGroup` で緊密に配置されます（4px ↔ 2px）。
+- **セマンティックカラー**：`default` は送信（テーマアクセント連動、デフォルト iMessage ブルー）、`secondary` は受信（ライト `#E9E9EB` / ダーク `#262629`）、その他も Apple システムカラーにマッピングされます。
+- **Tapback リアクション**：`BubbleReactions` はバブルの角に浮かぶ実色カプセルで、上下の余白を自動確保します。
+- **Liquid Glass 対応**：壁紙や写真上で `glass` を有効にすると、ニュートラル系バブル（`secondary` / `muted` / `outline`）が「ガラス透過度」に連動する Liquid Glass になります。送信バブルは視認性のため実色アクセントを維持します。
+- **Over-Glass 自動切替**：ガラス表面（ガラス Card、Dialog、Sheet など）内では自動的に Over-Glass 平塗りへ切り替わり、ガラスの二重重ねを防ぎます。
+
+<ComponentPreview name="bubble-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/bubble
+```
+
+## 全バリアント
+
+<ComponentPreview name="bubble-variants" />
+
+## Liquid Glass バブル
+
+左サイドバーでプレビュー背景を切り替え、「ガラス透過度」をドラッグして透明から色調までの連続変化を確認できます：
+
+<ComponentPreview name="bubble-glass" />
+
+## 使い方
+
+```tsx
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+} from '@/components/ui/bubble';
+
+export function Example() {
+  return (
+    <BubbleGroup>
+      <Bubble variant="secondary">
+        <BubbleContent>週末に展示を見に行きませんか？</BubbleContent>
+      </Bubble>
+      <Bubble variant="default" align="end">
+        <BubbleContent>ぜひ行きましょう！</BubbleContent>
+        <BubbleReactions side="bottom" align="start">❤️</BubbleReactions>
+      </Bubble>
+    </BubbleGroup>
+  );
+}
+```
+
+## プラットフォーム間の差異
+
+| 項目 | モバイル（`< 768px`、iOS 27） | デスクトップ（`>= 768px`、macOS 27） |
+| :--- | :--- | :--- |
+| 文字サイズ / 行高 | 17px / 22px | 13px / 18px |
+| 角丸 | 18px | 14px |
+| パディング | 12px × 7px | 10px × 5px |
+| 連続バブル間隔 | 4px | 2px |
+| 最大幅 | 80% | 72% |
+
+## Props API
+
+### Bubble
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | バブルのスタイル。`default` が送信、`secondary` が受信 |
+| `align` | `'start' \| 'end'` | `'start'` | 配置方向。`Message align="end"` 内では自動で右揃え |
+| `glass` | `boolean` | `true` | ニュートラル系（`secondary` / `muted` / `outline`）を Liquid Glass で描画。`false` で 100% 不透明。`default` / `tinted` / `destructive` は色塗りを維持 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で屈折なしの軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き。ガラス内では自動で `'over-glass'` |
+
+### BubbleReactions
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | リアクションバッジをバブルの上辺・下辺のどちらに付けるか |
+| `align` | `'start' \| 'end'` | `'end'` | リアクションバッジを左寄せ・右寄せのどちらにするか |

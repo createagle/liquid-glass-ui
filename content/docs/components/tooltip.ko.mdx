@@ -1,0 +1,55 @@
+---
+title: Tooltip 툴팁
+description: "macOS 27 플로팅 Liquid Glass 툴팁 캡슐: 단축키 배지, 4방향 앵커, 터치 길게 누르기 대응, glass={false} 불투명 모드를 지원합니다."
+keywords:
+  - Tooltip
+  - 툴팁
+  - 길게 누르기 힌트
+  - 터치
+  - 단축키
+  - macOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/tooltip` 기반으로 macOS 27 미니멀 플로팅 Liquid Glass 캡슐(기본 화살표 없음, `showArrow` 선택 가능)과 `<LiquidSurfaceBackdrop tone="menu" />` 전역 유리 투명도 연동을 제공합니다.
+
+## 툴바 단축키 툴팁
+
+<ComponentPreview name="tooltip-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (liquid-surface, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/tooltip
+```
+
+## 방향 배치 (Placements)
+
+<ComponentPreview name="tooltip-placements" />
+
+## 방향 화살표
+
+<ComponentPreview name="tooltip-shortcut" />
+
+## 포인터 vs 터치 인터랙션 차이
+
+| 입력 방식 | 표시 | 숨김 |
+| :--- | :--- | :--- |
+| 마우스 / 트랙패드 (macOS 27) | 호버 또는 키보드 포커스 | 트리거에서 벗어나거나 `Esc` |
+| 터치 / 스타일러스 (iOS 27) | **길게 누르기**(약 0.45초) | 손을 뗀 후 약 1.5초 뒤 자동 숨김 또는 외부 탭 |
+
+- 터치 기기에서는 **탭** 시 버튼의 기본 동작이 즉시 실행되고 **길게 누르기**에서만 툴팁이 표시됩니다.
+- 아이콘 전용 버튼에는 반드시 `aria-label`을 함께 지정하세요.
+
+## Props API
+
+### `TooltipContent`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 툴팁 팝업 방향 |
+| `sideOffset` | `number` | `7` | 트리거와의 간격(px) |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `showArrow` | `boolean` | `false` | 방향 화살표 표시 여부 |

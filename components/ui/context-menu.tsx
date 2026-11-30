@@ -10,6 +10,7 @@ import { animate, motion, useMotionValue, useReducedMotion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidMaterial,
   LiquidOpaqueSurface,
@@ -470,6 +471,8 @@ function ContextMenuContent({
     rootOpacity.set(1)
   }, [activeSub, isMobile, navDirection, navStep, prefersReducedMotion, rootOpacity, rootX])
 
+  const locales = useLiquidGlassLocales()
+
   if (isMobile) {
     return (
       <DrawerContent
@@ -508,7 +511,7 @@ function ContextMenuContent({
                   className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none active:opacity-60"
                 >
                   <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25]" />
-                  <span>返回</span>
+                  <span>{locales?.contextMenu?.back ?? "Back"}</span>
                 </button>
               }
             >
@@ -535,7 +538,9 @@ function ContextMenuContent({
             </DrawerHeader>
           </motion.div>
         ) : (
-          <DrawerTitle className="sr-only">上下文菜单</DrawerTitle>
+          <DrawerTitle className="sr-only">
+            {locales?.contextMenu?.title ?? "Context menu"}
+          </DrawerTitle>
         )}
 
         <div

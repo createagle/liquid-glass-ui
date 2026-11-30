@@ -1,0 +1,96 @@
+---
+title: Chart チャート
+description: Recharts ベースの Apple スタイルチャート：システムカラーパレット、細いグリッド線、Liquid Glass Tooltip、ドット凡例を備えます。
+keywords:
+  - Chart
+  - チャート
+  - 棒グラフ
+  - 面グラフ
+  - ドーナツチャート
+  - Recharts
+  - データ可視化
+---
+
+shadcn/ui 標準 Chart API（`ChartContainer` / `ChartTooltip` / `ChartTooltipContent` / `ChartLegend` / `ChartLegendContent` / `ChartStyle`、`ChartConfig`）に完全互換で、グラフ本体は Recharts コンポーネントをそのまま使用できます：
+
+- **Apple システムカラーパレット**：`--chart-1` 〜 `--chart-5` はシステムブルー、グリーン、オレンジ、パープル、シアンに対応し、`liquid-glass` パッケージと一緒にライト・ダーク両モードが導入されます。
+- **Liquid Glass Tooltip**：メニューと同じ `menu` ガラス層を採用し「ガラス透過度」に連動。太字タイトル、等幅数字、ドットまたは角丸ラインのインジケータを備えます。
+- **控えめな軸表現**：セカンダリ文字の目盛り（モバイル 12px ↔ デスクトップ 11px）、システム区切り線のグリッド、淡いホバーカーソル。
+- **ドット凡例**：`ChartLegendContent` は円形カラードットとセカンダリ文字で、幅に応じて自動折り返しされます。
+
+<ComponentPreview name="chart-bar-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/chart
+```
+
+## 面グラフ
+
+<ComponentPreview name="chart-area-demo" />
+
+## ドーナツグラフ
+
+<ComponentPreview name="chart-donut-demo" />
+
+## 使い方
+
+```tsx
+import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
+
+const data = [
+  { month: '6月', desktop: 186 },
+  { month: '7月', desktop: 305 },
+];
+
+const config = {
+  desktop: { label: 'デスクトップ', color: 'var(--chart-1)' },
+} satisfies ChartConfig;
+
+export function Example() {
+  return (
+    <ChartContainer config={config} className="h-56 w-full">
+      <BarChart data={data}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <ChartTooltip content={<ChartTooltipContent />} />
+        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={6} />
+      </BarChart>
+    </ChartContainer>
+  );
+}
+```
+
+## Props API
+
+### ChartContainer
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `config` | `ChartConfig` | — | 各データキーの `label`・`icon`・`color`（または `light`/`dark` 別 `theme`）を定義し、`--color-<key>` 変数を生成します |
+| `initialDimension` | `{ width: number; height: number }` | `320 × 200` | 初回計測前の初期サイズ |
+
+### ChartTooltipContent
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で屈折なしの軽量フロストガラス |
+| `indicator` | `'dot' \| 'line' \| 'dashed'` | `'dot'` | インジケータ形状 |
+| `hideLabel` | `boolean` | `false` | タイトル行を非表示にします |
+| `hideIndicator` | `boolean` | `false` | インジケータを非表示にします |
+| `nameKey` / `labelKey` | `string` | — | データから名称・見出しを読み取るキー |
+
+### ChartLegendContent
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `hideIcon` | `boolean` | `false` | `config` のアイコンを非表示にしてドット表示にします |
+| `nameKey` | `string` | — | 凡例名を読み取るキー |

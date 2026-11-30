@@ -1,0 +1,42 @@
+---
+title: Spinner 활동 표시기
+description: "Apple 27 Indeterminate Spinner를 구현: 8개의 둥근 살이 단계적으로 회전하며 모바일 20px ↔ 데스크톱 16px 크기로 현재 텍스트 색상을 상속해 버튼 내부에도 자연스럽게 어우러집니다."
+keywords:
+  - Spinner
+  - 활동 표시기
+  - 로딩
+  - Loading
+  - Activity Indicator
+  - macOS 27
+  - iOS 27
+---
+
+표준 shadcn/ui JSX API(`<Spinner className="size-6" />`)와 완벽히 호환됩니다:
+
+- **시스템 인디케이터**: 8개의 둥근 살이 단계적으로 회전하며 `Progress Indicators / Indeterminate Spinner` 규격의 리듬을 재현합니다.
+- **크기 및 색상**: 모바일 20px(iOS `Regular`) ↔ 데스크톱 16px(`size-*`로 재정의 가능), `currentColor`를 상속해 버튼 텍스트 색상을 자동으로 따릅니다.
+- **접근성**: `role="status"`와 다국어 지원 `aria-label`을 제공하며 동작 줄이기 활성화 시 회전 속도를 절반으로 줄입니다.
+
+<ComponentPreview name="spinner-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/spinner
+```
+
+## 사용 방법
+
+```tsx
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+
+export function Example() {
+  return (
+    <Button disabled>
+      <Spinner className="text-current" />
+      제출 중…
+    </Button>
+  );
+}
+```

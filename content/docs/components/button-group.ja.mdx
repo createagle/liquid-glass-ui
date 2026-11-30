@@ -1,0 +1,64 @@
+---
+title: ButtonGroup ボタングループ
+description: デフォルトで複数のボタンを Apple 27 ツールバーの共有 Liquid Glass カプセルに統合し、glass={false} では両端丸みの Bordered セグメント行として連結します。
+keywords:
+  - ButtonGroup
+  - ボタングループ
+  - ツールバー
+  - ガラスカプセル
+---
+
+shadcn/ui 標準 JSX API（`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`、`orientation` 対応）に完全互換です：
+
+- **カプセル連結**：横並びでは両端がフルカプセル・内側が直線連結になり、縦並びでは両端が 18px ↔ 12px 角丸になります。
+- **テキスト接頭辞**：`ButtonGroupText` は Bordered ニュートラル塗りのカプセルを描画します。
+- **共有ガラスカプセル（デフォルト）**：iOS 27 `Toolbars / Buttons` と macOS 27 ツールバーグループに準拠し、グループ全体を 1 つの `Regular - Small` Liquid Glass カプセルとして描画します（内側余白は iOS 4px / macOS 2px）。子ボタンは自動的に Over-Glass へ切り替わるため、`variant="ghost"` との併用がおすすめです。既存のガラス表面上ではカプセルは自動解除されます。
+
+<ComponentPreview name="button-group-demo" />
+
+## 共有ガラスカプセル
+
+<ComponentPreview name="button-group-glass" />
+
+```tsx
+<ButtonGroup glass aria-label="ドキュメント操作">
+  <Button size="icon" variant="ghost" aria-label="共有">
+    <ShareIcon />
+  </Button>
+  <Button size="icon" variant="ghost" aria-label="編集">
+    <PencilIcon />
+  </Button>
+</ButtonGroup>
+```
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/button-group
+```
+
+## 使い方
+
+```tsx
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
+
+export function Example() {
+  return (
+    <ButtonGroup glass={false}>
+      <Button variant="secondary">アーカイブ</Button>
+      <Button variant="secondary">共有</Button>
+    </ButtonGroup>
+  );
+}
+```
+
+## Props
+
+### ButtonGroup
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 並び方向 |
+| `glass` | `boolean` | `true` | 共有 Liquid Glass カプセルとして統合し子ボタンを Over-Glass 化。`false` で Bordered セグメント行（子 `Button` も自動で不透明を継承）。ガラス表面上では自動無効化 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で屈折なしの軽量フロストガラス |

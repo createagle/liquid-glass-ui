@@ -1,0 +1,67 @@
+---
+title: Slider 슬라이더
+description: "Apple iOS 27 및 macOS 27에서 영감을 받은 Liquid Glass 슬라이더: 드래그 시 가로 캡슐 엄지가 투명한 광학 굴절 물방울로 팽창하며 눈금, 이중 범위 선택, 제어 센터 글래스 트랙을 지원합니다."
+keywords:
+  - Slider
+  - 슬라이더
+  - 볼륨 바
+  - 밝기 바
+  - Liquid Glass
+  - 광학 굴절
+  - 눈금
+  - Motion
+---
+
+`@base-ui/react/slider`, `LiquidLens`, `motion/react` 기반으로 **Apple macOS 27**과 **iOS 27** Liquid Glass 슬라이더의 비율과 드래그 굴절 효과를 구현했습니다:
+
+- **드래그 물방울 굴절**: 캡슐 엄지를 누르거나 드래그하면 투명한 광학 렌즈(`LiquidLens`)로 팽창해 아래 파란 트랙과 눈금을 굴절시키며 손을 떼면 부드럽게 복원됩니다.
+- **눈금 및 범위 선택**: 단일 값, 이중 엄지 범위(Range), macOS 시스템 설정 스타일의 등간격 눈금(`ticks`)을 지원합니다.
+- **반응형 규격**: `< 768px`(iOS 27)과 `>= 768px`(macOS 27)에 맞춰 트랙 두께와 엄지 크기를 자동 전환합니다.
+
+## Liquid Glass 굴절 슬라이더
+
+<ComponentPreview name="slider-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/slider
+```
+
+## macOS 눈금 스냅 (Ticks)
+
+<ComponentPreview name="slider-ticks" />
+
+## 이중 엄지 범위 (Range)
+
+<ComponentPreview name="slider-range" />
+
+## 제어 센터 글래스 트랙 (Glass)
+
+<ComponentPreview name="slider-control-center" />
+
+## 사용 방법
+
+```tsx
+import { Slider } from '@/components/ui/slider';
+
+export function Example() {
+  return <Slider defaultValue={60} min={0} max={100} />;
+}
+```
+
+## Props API
+
+### `Slider`
+
+`@base-ui/react/slider` `Slider.Root`의 모든 표준 속성과 함께 아래 속성을 확장합니다:
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 반투명 Liquid Glass 트랙과 드래그 물방울 렌즈 엄지. `false`는 100% 불투명 회색 트랙과 흰색 엄지 |
+| `refract` | `boolean` | `true` | 글래스 트랙의 SDF 광학 굴절(`TabsList`와 동일). `false`는 경량 반투명 유리 |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 반응형 크기 단계 |
+| `ticks` | `boolean \| number` | `false` | macOS 스타일 등간격 눈금 표시(개수 지정 가능) |
+| `refraction` | `number` | `1` | 드래그 시 스넬 굴절 배율 |
+| `dispersion` | `number` | `0.055` | 물방울 가장자리 RGB 색 분산 강도(`0`으로 끄기) |
+| `disableMotion` | `boolean` | `false` | 액체 렌즈 굴절 및 스프링 모션 비활성화(`prefers-reduced-motion` 자동 준수) |

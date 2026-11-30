@@ -36,7 +36,7 @@ export function DataTableColumnHeader<TData extends RowData>({
   filterOption?: DataFilterOption
 }) {
   "use no memo"
-  const messages = useDataTableMessages()
+  const { local, provider } = useDataTableMessages()
   const column = header.column
   const sorted = column.getIsSorted()
   const SortIcon =
@@ -45,6 +45,9 @@ export function DataTableColumnHeader<TData extends RowData>({
       : sorted === "asc"
         ? ArrowUpIcon
         : ChevronsUpDownIcon
+
+  const filterLabel = local?.filter ?? provider?.filter ?? "Filter"
+  const sortLabel = local?.sort ?? provider?.sort ?? "Sort"
 
   return (
     <div className="flex min-w-0 items-center gap-0.5">
@@ -60,7 +63,7 @@ export function DataTableColumnHeader<TData extends RowData>({
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={messages.filter}
+              aria-label={filterLabel}
               className={cn(
                 headerActionClassName,
                 column.getIsFiltered() && headerActionActiveClassName
@@ -79,7 +82,7 @@ export function DataTableColumnHeader<TData extends RowData>({
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label={messages.sort}
+                aria-label={sortLabel}
                 className={cn(
                   headerActionClassName,
                   sorted && headerActionActiveClassName
@@ -89,19 +92,19 @@ export function DataTableColumnHeader<TData extends RowData>({
           >
             <SortIcon className="size-3.5" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="md:min-w-36" title={messages.sort}>
+          <DropdownMenuContent align="start" className="md:min-w-36" title={sortLabel}>
             <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
               <ArrowUpIcon />
-              {messages.asc}
+              {local?.asc ?? provider?.asc ?? "Ascending"}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
               <ArrowDownIcon />
-              {messages.desc}
+              {local?.desc ?? provider?.desc ?? "Descending"}
             </DropdownMenuItem>
             {sorted && (
               <DropdownMenuItem onClick={() => column.clearSorting()}>
                 <XIcon />
-                {messages.clearSort}
+                {local?.clearSort ?? provider?.clearSort ?? "Clear sorting"}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

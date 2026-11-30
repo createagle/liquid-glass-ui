@@ -1,0 +1,121 @@
+---
+title: DropdownMenu 드롭다운 메뉴
+description: "반응형 Apple Liquid Glass 드롭다운 메뉴: 데스크톱에서는 #0069F9 하이라이트의 macOS 27 플로팅 메뉴를, 모바일에서는 하위 메뉴 탐색과 뒤로 가기를 지원하는 iOS 27 하단 Drawer로 자동 전환합니다."
+keywords:
+  - DropdownMenu
+  - 드롭다운 메뉴
+  - 메뉴
+  - 하위 메뉴
+  - Drawer
+  - 단축키
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`<DropdownMenu>` / `<DropdownMenuTrigger>` / `<DropdownMenuContent>` / `<DropdownMenuGroup>` / `<DropdownMenuItem>` / `<DropdownMenuCheckboxItem>` / `<DropdownMenuRadioGroup>` / `<DropdownMenuSub>`)와 완벽히 호환되며 `useIsMobile()`(`768px`)로 자동 전환됩니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: `@base-ui/react/menu` 기반 `14px` 둥근 모서리 플로팅 Liquid Glass 메뉴. `28px` 행 높이, `#0069F9` 하이라이트, 우측 체크 표시(`✓`), 단축키, 계단식 하위 메뉴를 제공합니다.
+- **모바일(`< 768px` · iOS 27)**: `@base-ui/react/drawer` 기반 **상단 `32px` 둥근 모서리 하단 Liquid Glass Drawer**로 자동 전환되어 스와이프 닫기, Inset Grouped 목록, `‹ 뒤로` 하위 메뉴 네비게이션을 지원합니다.
+
+## 반응형 실시간 미리보기
+
+우측 상단의 **모바일 아이콘**으로 iOS 27 하단 Drawer와 하위 메뉴 네비게이션을 체험하고, 왼쪽 사이드바의 유리 투명도를 조절해 보세요:
+
+<ComponentPreview name="dropdown-menu-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (drawer, liquid-surface, use-mobile, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/dropdown-menu
+
+# 또는 URL로 직접 설치
+npx shadcn@latest add https://your-domain.com/r/dropdown-menu.json
+```
+
+## 체크박스 항목 (Checkbox Items)
+
+Apple 27 규격에 따라 체크 표시는 **우측**에 통일 배치되며, 모바일에서는 연속 선택이 편하도록 Drawer가 열린 상태를 유지합니다:
+
+<ComponentPreview name="dropdown-menu-checkboxes" />
+
+## 라디오 그룹 (Radio Group)
+
+`DropdownMenuRadioGroup`과 `DropdownMenuRadioItem`으로 상호 배타적 선택을 구성합니다:
+
+<ComponentPreview name="dropdown-menu-radio-group" />
+
+## 사용 방법
+
+```tsx
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+
+export function Example() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="secondary">작업 메뉴</Button>} />
+      <DropdownMenuContent title="파일 작업" className="w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>파일</DropdownMenuLabel>
+          <DropdownMenuItem>
+            이름 변경
+            <DropdownMenuShortcut>⌘E</DropdownMenuShortcut>
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            복제
+            <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive">
+          휴지통으로 이동
+          <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+```
+
+> **팁**: Base UI는 데스크톱 스크린 리더와 모바일 그룹 카드 헤더 연동을 위해 `DropdownMenuLabel`을 반드시 `<DropdownMenuGroup>` 내부에 배치하도록 요구합니다.
+
+## Props API
+
+### `DropdownMenuContent`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `title` | `React.ReactNode` | — | 모바일 하단 Drawer 상단 중앙 제목(하위 메뉴 진입 시 자동 갱신) |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 데스크톱 전용: 트리거 기준 팝업 방향 |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 데스크톱 전용: 팝업 축 정렬 |
+| `sideOffset` | `number` | `6` | 데스크톱 전용: 트리거와의 간격(px) |
+| `alignOffset` | `number` | `0` | 데스크톱 전용: 정렬 축 오프셋(px) |
+
+### `DropdownMenuItem`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` 시 Apple Red 위험 작업 스타일 |
+| `inset` | `boolean` | `false` | 아이콘이 있는 항목과 좌측 정렬을 맞추는 들여쓰기 |
+| `closeOnClick` | `boolean` | `true` | 클릭 시 메뉴 / Drawer 자동 닫기 |
+| `disabled` | `boolean` | `false` | 항목 비활성화 |
+
+### `DropdownMenuSubContent`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | 데스크톱 전용: 하위 메뉴 방향 |
+| `sideOffset` | `number` | `4` | 데스크톱 전용: 상위 메뉴와의 간격(px) |

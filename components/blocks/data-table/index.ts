@@ -6,6 +6,7 @@ export type {
   DataTableColumnMeta,
   DataTableInstance,
   DataTableQuery,
+  DateRangeValue,
 } from "./features"
 export {
   DATA_TABLE_MESSAGES_EN,
@@ -13,4 +14,3 @@ export {
   type DataTableMessages,
   type DataTableMessagesInput,
 } from "./messages"
-export * from "./query-state"

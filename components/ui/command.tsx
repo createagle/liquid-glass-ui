@@ -20,6 +20,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
   liquidFieldGlassClassName,
   LiquidOpaqueSurface,
@@ -83,12 +84,18 @@ function Command({
   glass: glassProp,
   refract = true,
   mobileDrawer = true,
-  mobileTriggerPlaceholder = "搜索命令或应用…",
-  mobileTitle = "命令面板",
+  mobileTriggerPlaceholder,
+  mobileTitle,
   children,
   ...props
 }: CommandProps) {
   const glass = useInheritedGlass(glassProp)
+  const locales = useLiquidGlassLocales()
+  const resolvedTriggerPlaceholder =
+    mobileTriggerPlaceholder ??
+    locales?.command?.mobileTriggerPlaceholder ??
+    "Search commands or apps…"
+  const resolvedMobileTitle = mobileTitle ?? locales?.command?.title ?? "Command Palette"
   const isMobile = useIsMobile()
   const parentCtx = useCommandContext()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
@@ -138,7 +145,7 @@ function Command({
           )}
         >
           <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
-          <span className="flex-1 truncate">{mobileTriggerPlaceholder}</span>
+          <span className="flex-1 truncate">{resolvedTriggerPlaceholder}</span>
           <ChevronUpIcon className="size-4 shrink-0 text-muted-foreground/70" />
         </DrawerTrigger>
         {glassTrigger ? refraction.portal : null}
@@ -156,7 +163,7 @@ function Command({
         >
           <DrawerHeader className="items-center px-5 pt-3 pb-1 text-center">
             <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
-              {mobileTitle}
+              {resolvedMobileTitle}
             </DrawerTitle>
           </DrawerHeader>
           <CommandContext.Provider value={mobileSheetCtx}>
@@ -209,8 +216,8 @@ function Command({
 }
 
 function CommandDialog({
-  title = "命令面板",
-  description = "输入关键词以快速搜索或执行命令…",
+  title,
+  description,
   children,
   className,
   showCloseButton = false,
@@ -246,6 +253,12 @@ function CommandDialog({
   children: React.ReactNode
 }) {
   const isMobile = useIsMobile()
+  const locales = useLiquidGlassLocales()
+  const resolvedTitle = title ?? locales?.command?.title ?? "Command Palette"
+  const resolvedDescription =
+    description ??
+    locales?.command?.description ??
+    "Type a keyword to search or run a command…"
   const isControlled = open !== undefined
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const currentOpen = isControlled ? Boolean(open) : uncontrolledOpen
@@ -330,7 +343,7 @@ function CommandDialog({
           >
             <DrawerHeader className="items-center px-5 pt-3 pb-1 text-center">
               <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em] text-foreground">
-                {title}
+                {resolvedTitle}
               </DrawerTitle>
             </DrawerHeader>
             {children}
@@ -357,8 +370,8 @@ function CommandDialog({
           showCloseButton={showCloseButton}
         >
           <DialogHeader className="sr-only">
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            <DialogTitle>{resolvedTitle}</DialogTitle>
+            <DialogDescription>{resolvedDescription}</DialogDescription>
           </DialogHeader>
           {children}
         </DialogContent>
@@ -544,10 +557,12 @@ function CommandItem({
                     "data-selected:bg-black/[0.065] data-selected:text-foreground",
                     "dark:data-selected:bg-white/[0.11] dark:data-selected:text-white",
                     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-muted-foreground",
+                    "data-selected:**:data-[slot=command-shortcut]:text-foreground/75 dark:data-selected:**:data-[slot=command-shortcut]:text-white/75",
                   ]
                 : [
                     "data-selected:bg-(--apple-blue) data-selected:text-white",
                     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-muted-foreground data-selected:[&_svg]:text-white",
+                    "data-selected:**:data-[slot=command-shortcut]:text-white/85",
                   ],
             ],
         className
@@ -572,7 +587,7 @@ function CommandShortcut({
       className={cn(
         isMobileSheet
           ? "ml-auto font-mono text-[12px] tracking-wider text-muted-foreground/75"
-          : "ml-auto font-mono text-[11px] tracking-wider text-muted-foreground/80 group-data-selected/command-item:text-white/85",
+          : "ml-auto font-mono text-[11px] tracking-wider text-muted-foreground/80",
         className
       )}
       {...props}

@@ -1,0 +1,433 @@
+---
+title: コンポーネント一覧
+description: Apple macOS 27 および iOS 27 ガイドラインに基づいたレスポンシブ Liquid Glass コンポーネントライブラリ。画面サイズに応じてデスクトップとモバイル形態を自動切り替えし、shadcn Registry からの導入に対応します。
+keywords:
+  - コンポーネント一覧
+  - Button
+  - ボタン
+  - Tabs
+  - タブ
+  - セグメントコントロール
+  - Select
+  - セレクト
+  - Switch
+  - スイッチ
+  - Slider
+  - スライダー
+  - Dialog
+  - ダイアログ
+  - DropdownMenu
+  - ContextMenu
+  - Popover
+  - Checkbox
+  - RadioGroup
+  - Input
+  - Textarea
+  - Badge
+  - Card
+  - Drawer
+  - Sheet
+  - Toast
+  - Tooltip
+  - HoverCard
+  - Command
+  - Combobox
+  - Menubar
+  - NavigationMenu
+  - Calendar
+  - Sidebar
+  - Toggle
+  - ToggleGroup
+  - Field
+  - InputGroup
+  - Label
+  - Progress
+  - Spinner
+  - Skeleton
+  - Accordion
+  - Collapsible
+  - Avatar
+  - Alert
+  - Breadcrumb
+  - Pagination
+  - Table
+  - ScrollArea
+  - Separator
+  - Item
+  - Empty
+  - InputOTP
+  - ButtonGroup
+  - Kbd
+  - Carousel
+  - Resizable
+  - Bubble
+  - Message
+  - Attachment
+  - MessageScroller
+  - CodeBlock
+  - Marker
+  - Trace
+  - Questionnaire
+  - Chart
+  - AspectRatio
+  - Direction
+  - Liquid Glass
+  - レスポンシブ
+---
+
+全 63 個のベースコンポーネントは `shadcn@latest init --defaults`（`base-nova` / `@base-ui/react` / Tailwind CSS v4）で構築されており、**Tailwind ネイティブブレークポイント（`md:` / `768px`）+ `useIsMobile()`** と **`@liqui-design/glass` + `motion/react`** により Apple Liquid Glass の質感とレスポンシブ切り替えを統一実現しています。
+
+## 提供コンポーネント
+
+<Cards>
+  <Card
+    title="Accordion アコーディオン"
+    description="細い区切り線、末尾シェブロンの回転、スプリング高さアニメーションを備えた Apple 27 展開リスト。ガラス Card 内に入れると Inset Grouped になります。"
+    href="/ja/docs/components/accordion"
+  />
+  <Card
+    title="Alert アラート"
+    description="グループ化された背景と細い枠線を持つインライン通知バナー。アクションボタンと Apple Red の警告バリアントに対応。"
+    href="/ja/docs/components/alert"
+  />
+  <Card
+    title="AlertDialog 警告ダイアログ"
+    description="Apple 27 警告ダイアログ仕様を忠実に再現：デスクトップは 26px 角丸のコンパクト設計、モバイルは 34px 角丸と 48px カプセルボタン。"
+    href="/ja/docs/components/alert-dialog"
+  />
+  <Card
+    title="AspectRatio アスペクト比"
+    description="ネイティブ CSS aspect-ratio により、画像・動画・カードを固定比率で表示するレイアウトユーティリティ。"
+    href="/ja/docs/components/aspect-ratio"
+  />
+  <Card
+    title="Attachment 添付ファイル"
+    description="デフォルトで Liquid Glass 仕様のファイル・画像添付カード。アップロード中・エラー・待機状態に対応し、メッセージ入力欄内では自動的に Over-Glass へ切り替わります。"
+    href="/ja/docs/components/attachment"
+  />
+  <Card
+    title="Avatar アバター"
+    description="0.5px 内枠線と iOS 連絡先風グラデーション頭文字アバター。オンラインバッジとアバターグループに対応。"
+    href="/ja/docs/components/avatar"
+  />
+  <Card
+    title="Badge バッジ"
+    description="カプセル型の Liquid Glass バッジ。shadcn の 6 種のセマンティックバリアントを維持しつつ、デフォルトで glass と動的アクセントカラーに対応。"
+    href="/ja/docs/components/badge"
+  />
+  <Card
+    title="Breadcrumb パンくずリスト"
+    description="Finder のパスバーに着想を得たナビゲーション。ホバー時の角丸背景と細いシェブロン区切り。"
+    href="/ja/docs/components/breadcrumb"
+  />
+  <Card
+    title="Bubble メッセージバブル"
+    description="Apple Messages 風のチャットバブル：送信はアクセントカラー塗りつぶし、受信はシステムグレー。Tapback リアクションと任意の Liquid Glass に対応。"
+    href="/ja/docs/components/bubble"
+  />
+  <Card
+    title="Button ボタン"
+    description="画面サイズに応じて iOS 27 / macOS 27 形態を自動切り替えするレスポンシブボタン。6 種の標準バリアントと独立した glass マテリアルに対応。"
+    href="/ja/docs/components/button"
+  />
+  <Card
+    title="ButtonGroup ボタングループ"
+    description="デフォルトで共有 Liquid Glass カプセルへ統合。glass={false} では両端丸みのセグメント行になり、テキスト接頭辞と縦並びに対応。"
+    href="/ja/docs/components/button-group"
+  />
+  <Card
+    title="Calendar カレンダー"
+    description="正円 Apple Blue 選択ピル、柔らかな範囲ハイライト、年月ドロップダウンを備えた Liquid Glass カレンダー。Popover やモバイル Drawer に自然に収まります。"
+    href="/ja/docs/components/calendar"
+  />
+  <Card
+    title="Card カード"
+    description="デフォルトで独立レイヤー Liquid Glass（内部の Switch / Slider の光学屈折を妨げない設計）。refract 縁屈折、glass={false} 不透明モード、over-glass 入れ子に対応。"
+    href="/ja/docs/components/card"
+  />
+  <Card
+    title="Carousel カルーセル"
+    description="前後のナビゲーションに円形 Liquid Glass ボタンを採用した Embla カルーセル。"
+    href="/ja/docs/components/carousel"
+  />
+  <Card
+    title="Chart チャート"
+    description="Recharts ベースの Apple スタイルグラフ：システムカラーパレット、細いグリッド線、Liquid Glass Tooltip。"
+    href="/ja/docs/components/chart"
+  />
+  <Card
+    title="Checkbox チェックボックス"
+    description="全プラットフォームで角丸四角を統一（複数選択＝四角、単一選択＝丸）。モバイルの大タッチ領域 ↔ macOS 27 精密サイズ、不確定状態、glass、スプリング演出に対応。"
+    href="/ja/docs/components/checkbox"
+  />
+  <Card
+    title="CodeBlock コードブロック"
+    description="デフォルトで Liquid Glass のコードビュー。行番号、差分ハイライト行、ワンクリックコピーに対応。"
+    href="/ja/docs/components/code-block"
+  />
+  <Card
+    title="Collapsible 折りたたみ領域"
+    description="Apple 27 イージングの高さアニメーションを内蔵したアンスタイル展開コンテナ。フォルダツリーや詳細領域に最適。"
+    href="/ja/docs/components/collapsible"
+  />
+  <Card
+    title="Combobox 検索付きセレクト"
+    description="デスクトップはカプセル型 Liquid Glass 検索欄と Apple Blue ドロップダウン、モバイルは検索欄とグループリスト内蔵の iOS 27 ボトム Drawer へ自動切替。"
+    href="/ja/docs/components/combobox"
+  />
+  <Card
+    title="Command コマンドパレット"
+    description="デスクトップは macOS 27 Spotlight 風 Liquid Glass パネル、モバイルはスワイプで閉じられる iOS 27 ボトム Drawer と Inset Grouped リストへ自動切替。"
+    href="/ja/docs/components/command"
+  />
+  <Card
+    title="ContextMenu コンテキストメニュー"
+    description="デスクトップは右クリックで macOS 27 Liquid Glass メニュー、モバイルは長押しで iOS 27 ボトム Drawer へ自動切替。サブメニュー遷移と戻る操作に対応。"
+    href="/ja/docs/components/context-menu"
+  />
+  <Card
+    title="Dialog ダイアログ"
+    description="デスクトップは macOS 27 中央配置の Liquid Glass モーダル、モバイルはスワイプで閉じられる iOS 27 ボトム Liquid Glass Sheet へ自動切替。"
+    href="/ja/docs/components/dialog"
+  />
+  <Card
+    title="Direction テキスト方向"
+    description="右から左（RTL）レイアウトの方向コンテキストを提供し、Slider や Switch などを自動反転します。"
+    href="/ja/docs/components/direction"
+  />
+  <Card
+    title="Drawer ドロワー"
+    description="iOS 27 の端寄せ大角丸 Liquid Glass 仕様に準拠したジェスチャードロワー。4 方向スライド、スナップポイント、独立レイヤー屈折に対応。"
+    href="/ja/docs/components/drawer"
+  />
+  <Card
+    title="DropdownMenu ドロップダウンメニュー"
+    description="デスクトップは macOS 27 フローティング Liquid Glass メニュー、モバイルは iOS 27 ボトム Drawer とグループリストへ自動切替。サブメニュー戻り操作に対応。"
+    href="/ja/docs/components/dropdown-menu"
+  />
+  <Card
+    title="Empty 空状態"
+    description="ContentUnavailableView に着想を得た空状態コンポーネント。アイコンブロック、タイトル、アクションボタンを備えます。"
+    href="/ja/docs/components/empty"
+  />
+  <Card
+    title="Field フォームフィールド"
+    description="Apple 27 フォームタイポグラフィでラベル・入力・説明・エラーを整理。横並び・レスポンシブ配置や Inset Grouped 選択カードに対応。"
+    href="/ja/docs/components/field"
+  />
+  <Card
+    title="HoverCard ホバーカード"
+    description="macOS 27 の 22px 角丸 Liquid Glass ホバープレビューカード。ユーザー情報やリンク要約、仕様プレビューに最適。"
+    href="/ja/docs/components/hover-card"
+  />
+  <Card
+    title="Input テキスト入力"
+    description="macOS 27 / iOS 27 Text Fields 仕様に準拠。3.5px Apple Blue フォーカスリング、Safari ズーム防止サイズ、glass / over-glass 材質に対応。"
+    href="/ja/docs/components/input"
+  />
+  <Card
+    title="InputGroup 入力グループ"
+    description="検索バー・アドレスバー・メッセージ入力欄を 1 つの Apple 27 カプセル面に統合。デフォルトで Liquid Glass、Over-Glass 自動切替に対応。"
+    href="/ja/docs/components/input-group"
+  />
+  <Card
+    title="InputOTP ワンタイムコード入力"
+    description="独立した角丸スロットとアクセントカラーのフォーカスリングを備えた認証コード入力。"
+    href="/ja/docs/components/input-otp"
+  />
+  <Card
+    title="Item リスト項目"
+    description="iOS 設定アプリ風のリストセル。アイコン、説明文、末尾コントロールの配置に対応。"
+    href="/ja/docs/components/item"
+  />
+  <Card
+    title="Kbd キーボードショートカット"
+    description="柔らかなキートップ背景を持つショートカット表記。メニューや Tooltip に最適。"
+    href="/ja/docs/components/kbd"
+  />
+  <Card
+    title="Label ラベル"
+    description="Apple 27 フォームラベル（モバイル 15px ↔ デスクトップ 13px）。隣接コントロールの無効状態に自動連動。"
+    href="/ja/docs/components/label"
+  />
+  <Card
+    title="Marker マーカー"
+    description="会話やリスト内のタイムスタンプ、システムイベント、セクション見出し。任意の細い区切り線付き。"
+    href="/ja/docs/components/marker"
+  />
+  <Card
+    title="Menubar メニューバー"
+    description="デスクトップは macOS 27 カプセル型フローティングガラスメニューバーとシームレスなホバー切替、モバイルは iOS 27 ボトム Drawer へ自動切替。"
+    href="/ja/docs/components/menubar"
+  />
+  <Card
+    title="Message メッセージ"
+    description="アバター、送信者名、バブル、配信ステータスを備えたグループチャット行レイアウト。iOS 27 ↔ macOS 27 の文字サイズと余白に準拠。"
+    href="/ja/docs/components/message"
+  />
+  <Card
+    title="MessageScroller メッセージスクロール"
+    description="最新メッセージへの自動追従と閲覧位置保持を両立するチャットコンテナ。上へスクロールすると Liquid Glass の「最新へ移動」ボタンを表示。"
+    href="/ja/docs/components/message-scroller"
+  />
+  <Card
+    title="NavigationMenu ナビゲーションメニュー"
+    description="デスクトップはフローティングカプセルバーと動的ガラスポップオーバー、モバイルは iOS 27 ボトム Liquid Glass Drawer へ自動切替。"
+    href="/ja/docs/components/navigation-menu"
+  />
+  <Card
+    title="Pagination ページネーション"
+    description="現在ページをニュートラル枠線カプセルで示すページャー。モバイルでは 44px タッチ領域を確保。"
+    href="/ja/docs/components/pagination"
+  />
+  <Card
+    title="Popover ポップオーバー"
+    description="デスクトップは macOS 27 の 20px 角丸 Liquid Glass パネル、モバイルはスワイプで閉じられる iOS 27 ボトム Liquid Glass Sheet へ自動切替。"
+    href="/ja/docs/components/popover"
+  />
+  <Card
+    title="Progress プログレスバー"
+    description="Apple 27 カプセル型リニアプログレスバー。アクセント塗りつぶしと 0.5px 枠線トラック、2 サイズ、不確定シマーに対応。"
+    href="/ja/docs/components/progress"
+  />
+  <Card
+    title="Questionnaire アンケート"
+    description="1 問ずつ進むステップ形式のアンケート：Apple 風単一・複数選択カード、アルファベットショートカット、Liquid Glass 入力欄。"
+    href="/ja/docs/components/questionnaire"
+  />
+  <Card
+    title="RadioGroup ラジオグループ"
+    description="モバイル 22px タッチリング ↔ デスクトップ 16px macOS 27 精密ラジオボタン。グループ単位の size / glass 継承とスプリング内円に対応。"
+    href="/ja/docs/components/radio-group"
+  />
+  <Card
+    title="Resizable リサイズ分割"
+    description="macOS Split View 風の分割ペイン。ホバー・ドラッグ時に区切り線がアクセントカラーで強調表示されます。"
+    href="/ja/docs/components/resizable"
+  />
+  <Card
+    title="ScrollArea スクロール領域"
+    description="静止時は非表示、スクロール時にフェードイン、ホバー時に太くなる Apple オーバーレイスクロールバー。"
+    href="/ja/docs/components/scroll-area"
+  />
+  <Card
+    title="Select セレクト"
+    description="デスクトップは macOS 27 Liquid Glass ドロップダウン、モバイルはスワイプで閉じられる iOS 27 ボトム Liquid Glass Drawer リストへ自動切替。"
+    href="/ja/docs/components/select"
+  />
+  <Card
+    title="Separator 区切り線"
+    description="Apple 27 システム区切り線カラーを採用。横方向・縦方向の両方に対応。"
+    href="/ja/docs/components/separator"
+  />
+  <Card
+    title="Sheet サイドシート"
+    description="デスクトップは macOS 27 の 26px 角丸フローティング Liquid Glass インスペクタ、モバイルは iOS 27 端寄せ大角丸ドロワーへ自動切替。"
+    href="/ja/docs/components/sheet"
+  />
+  <Card
+    title="Sidebar サイドバー"
+    description="macOS 27 の 22px 角丸フローティング Liquid Glass サイドバーとアイコン折りたたみ。モバイルはガラス Sheet へ自動切替、⌘B ショートカット対応。"
+    href="/ja/docs/components/sidebar"
+  />
+  <Card
+    title="Skeleton スケルトン"
+    description="SwiftUI の redacted に着想を得た柔らかなプレースホルダー。通常背景と Liquid Glass 背景の両方に最適化。"
+    href="/ja/docs/components/skeleton"
+  />
+  <Card
+    title="Slider スライダー"
+    description="ドラッグ時に透明な屈折水滴へ膨張する macOS 27 / iOS 27 横カプセル型 Liquid Glass スライダー。目盛り、範囲選択、コントロールセンター風ガラストラック対応。"
+    href="/ja/docs/components/slider"
+  />
+  <Card
+    title="Spinner アクティビティインジケータ"
+    description="8 本のスポークが段階的に回転する Apple 27 システムインジケータ（モバイル 20px ↔ デスクトップ 16px）。文字色を継承します。"
+    href="/ja/docs/components/spinner"
+  />
+  <Card
+    title="Switch スイッチ"
+    description="押下・ドラッグ時に透明な液態屈折水滴へ膨張し、リアルタイムのトラック色補間・速度ストレッチ・iOS / macOS レスポンシブサイズに対応。"
+    href="/ja/docs/components/switch"
+  />
+  <Card
+    title="Table テーブル"
+    description="細い行区切り線、アクセント色の選択行、セカンダリ文字のヘッダーを備えた Apple 27 リストテーブル。"
+    href="/ja/docs/components/table"
+  />
+  <Card
+    title="Tabs タブ"
+    description="フローティングガラストグル、iOS 27 フローティング Tab Bar、セグメントコントロールに対応。アクティブカプセルをドラッグすると液態レンズの拡大屈折を体験できます。"
+    href="/ja/docs/components/tabs"
+  />
+  <Card
+    title="Textarea 複数行テキスト"
+    description="CSS field-sizing-content による自動伸縮、Apple Blue フォーカスリング、default / over-glass / glass の 3 種の材質に対応。"
+    href="/ja/docs/components/textarea"
+  />
+  <Card
+    title="Toast トースト通知"
+    description="macOS 27 右上・iOS 27 上部中央に表示される Liquid Glass 通知バナー。スタック展開、スワイプ消去、ステータスアイコンに対応。"
+    href="/ja/docs/components/toast"
+  />
+  <Card
+    title="Toggle トグルボタン"
+    description="macOS 27 ツールバーと iOS 27 タッチサイズに準拠。オン時はアクセント塗りつぶし、独立した glass 材質と Over-Glass 自動切替に対応。"
+    href="/ja/docs/components/toggle"
+  />
+  <Card
+    title="ToggleGroup トグルグループ"
+    description="spacing={0} で Apple 27 セグメントコントロール、glass 時は macOS 27 ツールバー Liquid Glass セグメントバーに。単一・複数選択と縦並びに対応。"
+    href="/ja/docs/components/toggle-group"
+  />
+  <Card
+    title="Tooltip ツールチップ"
+    description="ショートカットバッジと 4 方向アンカーを備えた macOS 27 フローティング Liquid Glass チップ。glass={false} で完全不透明になります。"
+    href="/ja/docs/components/tooltip"
+  />
+  <Card
+    title="Trace 実行トレース"
+    description="AI やタスクの実行ステップ一覧：実行中シマー、失敗時の赤色表示、折りたたみ可能な詳細パネルに対応。"
+    href="/ja/docs/components/trace"
+  />
+</Cards>
+
+## Liquid Glass クイックプレビュー（Tabs）
+
+クリックで切り替えるか、**アクティブなカプセルを長押しして左右にドラッグ**すると、液態レンズが文字上を通過する際の拡大・屈折効果を体験できます。右上のボタンから **デスクトップ / タブレット / モバイル** の切り替えやソースコード表示、左サイドバー下部からグローバル背景の切り替えが可能です：
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## Registry 出力物
+
+`pnpm registry:build` を実行すると、ベーススタイルパッケージ `liquid-glass` と全 `components/ui/*.tsx` がルート `registry.json` に同期され、`public/r/<name>.json`（静的エクスポート時は `out/r/<name>.json`）としてビルドされます。
+
+- `public/r/registry.json`：全コンポーネントカタログマニフェスト
+- `public/r/liquid-glass.json`：Apple システムカラー、`@liqui-design/glass` トークン、Motion スプリングプリセット
+- `public/r/button.json`：レスポンシブ Liquid Glass Button
+- `public/r/tabs.json`：レスポンシブ Liquid Glass Tabs（`@apple-liquid/liquid-lens` を自動連携）
+- `public/r/select.json`：レスポンシブ Select（`@apple-liquid/drawer`、`hooks/use-mobile.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/switch.json`：レスポンシブ Liquid Glass Switch（`@apple-liquid/liquid-lens`、`hooks/use-mobile.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/slider.json`：レスポンシブ Liquid Glass Slider（`@apple-liquid/liquid-lens`、`hooks/use-mobile.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/dialog.json`：レスポンシブ Liquid Glass Dialog（`@apple-liquid/drawer`、`@apple-liquid/button`、`hooks/use-mobile.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/alert-dialog.json`：レスポンシブ Liquid Glass AlertDialog（`@apple-liquid/button`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/dropdown-menu.json`：レスポンシブ Liquid Glass DropdownMenu（`@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/context-menu.json`：レスポンシブ Liquid Glass ContextMenu（`@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/popover.json`：レスポンシブ Liquid Glass Popover（`@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/checkbox.json`：レスポンシブ Liquid Glass Checkbox（`lib/liquid-motion.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/radio-group.json`：レスポンシブ Liquid Glass RadioGroup（`lib/liquid-motion.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/input.json`：レスポンシブ Liquid Glass Input（`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/textarea.json`：レスポンシブ Liquid Glass Textarea（`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/card.json`：レスポンシブ Liquid Glass Card（`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/badge.json`：レスポンシブ Liquid Glass Badge（`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/drawer.json`：レスポンシブ Liquid Glass Drawer（`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/sheet.json`：レスポンシブ Liquid Glass Sheet（`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/toast.json`：レスポンシブ Liquid Glass Toast（`@apple-liquid/button`、`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/tooltip.json`：Liquid Glass Tooltip（`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/hover-card.json`：Liquid Glass HoverCard（`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/command.json`：Spotlight 風 Liquid Glass Command（`@apple-liquid/dialog`、`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/combobox.json`：レスポンシブ Liquid Glass Combobox（`@apple-liquid/button`、`@apple-liquid/input-group`、`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/menubar.json`：レスポンシブ Liquid Glass Menubar（`@apple-liquid/dropdown-menu`、`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/navigation-menu.json`：レスポンシブ Liquid Glass NavigationMenu（`@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/calendar.json`：レスポンシブ Liquid Glass Calendar（`@apple-liquid/button`、`@apple-liquid/select`、`@apple-liquid/liquid-surface`、`@apple-liquid/liquid-glass` を自動連携）
+- `public/r/sidebar.json`：レスポンシブ Liquid Glass Sidebar（`@apple-liquid/sheet`、`@apple-liquid/input`、`@apple-liquid/button`、`@apple-liquid/tooltip`、`@apple-liquid/liquid-surface` などを自動連携）

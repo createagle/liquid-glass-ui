@@ -1,0 +1,64 @@
+---
+title: ButtonGroup 버튼 그룹
+description: 기본적으로 여러 버튼을 Apple 27 툴바의 공유 Liquid Glass 캡슐로 결합하며, glass={false}일 때는 양 끝이 둥근 Bordered 분할 행으로 연결합니다.
+keywords:
+  - ButtonGroup
+  - 버튼 그룹
+  - 툴바
+  - 글래스 캡슐
+---
+
+표준 shadcn/ui JSX API(`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`, `orientation` 지원)와 완벽히 호환됩니다:
+
+- **캡슐 연결**: 가로 배치 시 양 끝 버튼은 풀 캡슐을 유지하고 안쪽 경계는 직선으로 이어지며, 세로 배치 시 양 끝은 18px ↔ 12px 둥근 모서리가 적용됩니다.
+- **텍스트 접두사**: `ButtonGroupText`는 Bordered 중립 채움 캡슐을 렌더링합니다.
+- **공유 글래스 캡슐(기본)**: iOS 27 `Toolbars / Buttons` 및 macOS 27 툴바 그룹 규격에 맞춰 전체 그룹을 하나의 `Regular - Small` Liquid Glass 캡슐로 감싸며(안쪽 여백 iOS 4px / macOS 2px) 내부 버튼은 자동으로 Over-Glass로 전환됩니다(`variant="ghost"` 권장). 이미 유리 표면 위에 놓이면 캡슐이 자동 해제됩니다.
+
+<ComponentPreview name="button-group-demo" />
+
+## 공유 글래스 캡슐
+
+<ComponentPreview name="button-group-glass" />
+
+```tsx
+<ButtonGroup glass aria-label="문서 작업">
+  <Button size="icon" variant="ghost" aria-label="공유">
+    <ShareIcon />
+  </Button>
+  <Button size="icon" variant="ghost" aria-label="편집">
+    <PencilIcon />
+  </Button>
+</ButtonGroup>
+```
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/button-group
+```
+
+## 사용 방법
+
+```tsx
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
+
+export function Example() {
+  return (
+    <ButtonGroup glass={false}>
+      <Button variant="secondary">보관</Button>
+      <Button variant="secondary">공유</Button>
+    </ButtonGroup>
+  );
+}
+```
+
+## Props
+
+### ButtonGroup
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 배치 방향 |
+| `glass` | `boolean` | `true` | 공유 Liquid Glass 캡슐로 병합하며 내부 버튼을 Over-Glass로 전환. `false`는 Bordered 분할 행(내부 `Button`도 자동으로 불투명 상속). 유리 표면 위에서는 자동 해제 |
+| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절(`Card`와 동일). `false`는 굴절 없는 경량 반투명 유리 |

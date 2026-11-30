@@ -1,0 +1,49 @@
+---
+title: Progress 진행률 표시줄
+description: "Apple 27 Progress Indicators 선형 진행률 표시줄을 구현: 0.5px 테두리 캡슐 트랙, 강조색 채움, sm / default 크기, 불확정 쉬머 애니메이션을 지원합니다."
+keywords:
+  - Progress
+  - 진행률 표시줄
+  - 로딩
+  - Indeterminate
+  - macOS 27
+  - iOS 27
+---
+
+표준 shadcn/ui JSX API(`Progress` / `ProgressLabel` / `ProgressValue` / `ProgressTrack` / `ProgressIndicator`)와 완벽히 호환되며 `Progress Indicators / Linear / Determinate` 규격을 충실히 따릅니다:
+
+- **캡슐 트랙**: 0.5px 가는 테두리 트랙과 테마 강조색 캡슐 채움(`0%`일 때 원형 점으로 표시).
+- **반응형 두께**: `sm` 모바일 4px ↔ 데스크톱 6px, `default` 모바일 6px ↔ 데스크톱 10px.
+- **불확정 상태**: `value={null}`일 때 가로 쉬머 애니메이션을 표시합니다(동작 줄이기 시 속도 완화).
+
+<ComponentPreview name="progress-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/progress
+```
+
+## 사용 방법
+
+```tsx
+import { Progress, ProgressLabel, ProgressValue } from '@/components/ui/progress';
+
+export function Example() {
+  return (
+    <Progress value={60}>
+      <ProgressLabel>다운로드 중</ProgressLabel>
+      <ProgressValue />
+    </Progress>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `value` | `number \| null` | — | 현재 진행률(`null`은 불확정 상태) |
+| `size` | `'sm' \| 'default'` | `'default'` | 트랙 두께 |
+| `min` / `max` | `number` | `0` / `100` | 값 범위 |
+| `format` | `Intl.NumberFormatOptions` | — | `ProgressValue` 숫자 포맷 |

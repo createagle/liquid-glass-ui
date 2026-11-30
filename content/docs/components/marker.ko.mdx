@@ -1,0 +1,48 @@
+---
+title: Marker 마커
+description: "대화 및 목록의 타임스탬프, 시스템 이벤트, 섹션 헤더: 보조 텍스트, 선택적 가는 구분선 및 하단 선, 강조색 링크를 지원합니다."
+keywords:
+  - Marker
+  - 마커
+  - 타임스탬프
+  - 구분선
+  - 이벤트
+  - 섹션 헤더
+---
+
+표준 shadcn/ui JSX API(`Marker` / `MarkerIcon` / `MarkerContent`, `Marker`의 다형성 `render` 지원)와 완벽히 호환됩니다. Apple 메시지의 "오늘 14:32" 타임스탬프, 시스템 이벤트, 목록 섹션 헤더에 적합합니다:
+
+- **반응형 타이포그래피**: 보조 텍스트 모바일 13px ↔ 데스크톱 11px, 아이콘 16px ↔ 14px.
+- **변형**: `default` 일반 행, `separator` 양쪽 구분선 + 중앙 텍스트, `border` 하단 구분선 섹션 헤더.
+- **링크 및 강조**: 내부 링크는 테마 강조색(호버 시 밑줄), `<strong>`은 기본 텍스트 색상으로 강조합니다.
+
+<ComponentPreview name="marker-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/marker
+```
+
+## 사용 방법
+
+```tsx
+import { Marker, MarkerContent } from '@/components/ui/marker';
+
+export function Example() {
+  return (
+    <Marker variant="separator">
+      <MarkerContent>오늘 14:32</MarkerContent>
+    </Marker>
+  );
+}
+```
+
+## Props API
+
+### Marker
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'separator' \| 'border'` | `'default'` | 일반 텍스트, 양쪽 구분선 또는 하단 선 |
+| `render` | `ReactElement \| function` | — | 다른 요소(`<li>`, `<a>` 등)로 렌더링 |

@@ -1,0 +1,91 @@
+---
+title: MessageScroller 메시지 스크롤러
+description: 최신 메시지에 자동 고정되면서 읽기 위치를 유지하는 채팅 컨테이너로, 위로 스크롤하면 Liquid Glass '최신 메시지로 이동' 버튼이 나타납니다.
+keywords:
+  - MessageScroller
+  - 스크롤
+  - 채팅 기록
+  - 자동 스크롤
+  - 최신 메시지로 이동
+---
+
+`@shadcn/react/message-scroller` 프리미티브 기반으로 표준 shadcn/ui JSX API(`MessageScrollerProvider` / `MessageScroller` / `MessageScrollerViewport` / `MessageScrollerContent` / `MessageScrollerItem` / `MessageScrollerButton`, `useMessageScroller()`)와 완벽히 호환됩니다:
+
+- **자동 고정**: 하단에 머물 때는 새 메시지를 자동 추적하고, 위로 스크롤해 읽을 때는 현재 위치를 유지합니다.
+- **Liquid Glass 이동 버튼**: `MessageScrollerButton`은 원형 Liquid Glass 버튼으로 표시되며 유리 표면 위에서는 자동으로 Over-Glass로 전환됩니다.
+- **하단 페이드**: 뷰포트 하단 가장자리를 부드럽게 페이드 처리합니다.
+
+아래 미리보기에서 위로 스크롤해 이동 버튼을 확인하거나 메시지를 입력해 자동 응답을 테스트해 보세요:
+
+<ComponentPreview name="message-scroller-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/message-scroller
+```
+
+## 사용 방법
+
+```tsx
+import { Bubble, BubbleContent } from '@/components/ui/bubble';
+import { Message, MessageContent } from '@/components/ui/message';
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from '@/components/ui/message-scroller';
+
+export function Example({ messages }: { messages: { id: string; text: string }[] }) {
+  return (
+    <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+      <MessageScroller className="h-96">
+        <MessageScrollerViewport aria-label="대화 기록">
+          <MessageScrollerContent className="p-3">
+            {messages.map((message) => (
+              <MessageScrollerItem key={message.id} messageId={message.id}>
+                <Message>
+                  <MessageContent>
+                    <Bubble variant="secondary">
+                      <BubbleContent>{message.text}</BubbleContent>
+                    </Bubble>
+                  </MessageContent>
+                </Message>
+              </MessageScrollerItem>
+            ))}
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+        <MessageScrollerButton />
+      </MessageScroller>
+    </MessageScrollerProvider>
+  );
+}
+```
+
+## Props API
+
+### MessageScrollerProvider
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `defaultScrollPosition` | `'start' \| 'end' \| 'last-anchor'` | — | 초기 렌더링 시 스크롤 위치 |
+| `autoScroll` | `boolean` | — | 하단 고정 시 새 메시지 자동 추적 여부 |
+| `scrollEdgeThreshold` | `number` | — | 하단/상단으로 간주할 가장자리 임계값(px) |
+
+### MessageScrollerItem
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `messageId` | `string` | — | `scrollToMessage()` 및 가시성 추적용 메시지 ID |
+| `scrollAnchor` | `boolean` | `false` | `last-anchor` 위치 지정 앵커 여부 |
+
+### MessageScrollerButton
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'start' \| 'end'` | `'end'` | 최신 또는 가장 오래된 메시지로 스크롤 |
+| `variant` | `Button['variant']` | `'secondary'` | Liquid Glass `Button`에 전달되는 변형 |
+| `size` | `Button['size']` | `'icon-sm'` | `Button`에 전달되는 크기 |

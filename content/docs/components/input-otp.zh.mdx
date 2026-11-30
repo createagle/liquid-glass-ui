@@ -1,0 +1,51 @@
+---
+title: InputOTP 验证码输入
+description: Apple 27 一次性验证码输入：独立圆角输入格、强调色聚焦光环与光标，移动端 48×56 ↔ 桌面端 34×40。
+keywords:
+  - InputOTP
+  - 验证码
+  - 一次性密码
+  - OTP
+  - 双重认证
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`InputOTP` / `InputOTPGroup` / `InputOTPSlot` / `InputOTPSeparator`，基于 `input-otp`）：
+
+- **独立输入格**：每位验证码是独立圆角输入格（移动端 48×56 / 12px ↔ 桌面端 34×40 / 8px），表面与 `Input` 一致。
+- **聚焦状态**：当前格显示 3.5px 强调色光环与强调色光标；`aria-invalid` 时切换为 Apple Red。
+- **默认液态玻璃**：每个输入格默认使用与玻璃 `Input` 相同的 `Regular - Small` 材质；传入 `glass={false}` 为 100% 不透明输入格，位于玻璃表面上时自动改用 Over-Glass 平涂样式。
+
+<ComponentPreview name="input-otp-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/input-otp
+```
+
+## 使用方式
+
+```tsx
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
+
+export function Example() {
+  return (
+    <InputOTP maxLength={4}>
+      <InputOTPGroup>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTPGroup>
+    </InputOTP>
+  );
+}
+```
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |

@@ -1,0 +1,64 @@
+---
+title: Table テーブル
+description: Apple 27 Finder 風リストテーブル：細い行区切り線、柔らかなホバー背景、アクセント色の選択行、セカンダリ文字ヘッダー（モバイル 15px ↔ デスクトップ 13px）を備えます。
+keywords:
+  - Table
+  - テーブル
+  - データテーブル
+  - Finder リスト
+---
+
+shadcn/ui 標準 JSX API（`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`）に完全互換です：
+
+- **Finder リスト風**：細い行区切り線と控えめなホバー背景。
+- **選択行**：`TableRow` に `data-state="selected"` を設定すると淡いテーマアクセント背景になります。
+- **ヘッダー**：小さめセミボールドのセカンダリ文字（モバイル 13px ↔ デスクトップ 11.5px）。
+- **デフォルト Liquid Glass**：標準で角丸 Liquid Glass パネルに収められ（横スクロール領域の外側に背景層を配置）、`glass={false}` で背景なしテーブルになります。
+
+<ComponentPreview name="table-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/table
+```
+
+## 使い方
+
+```tsx
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+
+export function Example() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>名前</TableHead>
+          <TableHead>サイズ</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow data-state="selected">
+          <TableCell>Liquid Glass.sketch</TableCell>
+          <TableCell>128 MB</TableCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で背景なし / 不透明版。ガラス表面上では自動 Over-Glass |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |

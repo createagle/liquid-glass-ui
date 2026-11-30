@@ -1,0 +1,62 @@
+---
+title: Checkbox 체크박스
+description: "반응형 Apple Liquid Glass 체크박스: 전 플랫폼에서 둥근 사각형을 통일(복수 선택=사각형, 단일 선택=원형)하고 모바일 터치 영역 확대, macOS 27 정밀 비율, 불확정 상태, glass 및 스프링 모션을 지원합니다."
+keywords:
+  - Checkbox
+  - 체크박스
+  - Indeterminate
+  - 불확정
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`<Checkbox>`)와 완벽히 호환되며 순수 CSS 뷰포트 브레이크포인트(`md:` / `768px`)로 양 플랫폼 규격을 자동 구현합니다:
+
+- **통일된 시맨틱**: 모든 환경에서 **둥근 사각형** 형태를 유지하여 원형 `RadioGroup`(단일 선택)과 직관적으로 구분됩니다.
+- **데스크톱(`>= 768px` · macOS 27)**: Apple macOS 27 UI Kit `3 Rg` 규격의 `16×16`(`5px` 모서리). 미선택 시 은은한 반투명 표면, 선택 및 불확정 시 고대비 Apple Blue 광택 채움을 사용합니다.
+- **모바일(`< 768px` · iOS 27)**: 둥근 사각형을 유지한 채 `22×22`(`6px` 모서리)로 확대하고 터치 영역을 넓혀 한 손 조작이 편합니다.
+- **불확정 상태 및 모션**: `indeterminate`(중앙 가로선)와 `motion/react` 스프링 체크 애니메이션을 지원하며 `prefers-reduced-motion`을 자동 준수합니다.
+
+## 반응형 실시간 미리보기 (전체 선택 / 불확정 연동)
+
+아래 하위 항목을 토글해 상단 전체 선택 체크박스의 불확정(Mixed) 상태 변화를 확인하고, 우측 상단의 **데스크톱 / 모바일** 버튼으로 크기를 비교해 보세요:
+
+<ComponentPreview name="checkbox-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/checkbox
+```
+
+## 크기 단계 및 비활성화 상태
+
+`sm`, `default`, `lg` 3단계 반응형 크기를 제공합니다:
+
+<ComponentPreview name="checkbox-sizes" />
+
+## 사용 방법
+
+```tsx
+import { Checkbox } from '@/components/ui/checkbox';
+
+export function Example() {
+  return (
+    <label className="flex items-center gap-2.5">
+      <Checkbox defaultChecked />
+      <span className="text-sm">iCloud 데이터 자동 동기화</span>
+    </label>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 크기 단계(모바일 `18/22/26px` ↔ 데스크톱 `14/16/20px`) |
+| `glass` | `boolean` | `true` | 미선택 상태를 전역 투명도 연동 Liquid Glass로 렌더링. `false`는 100% 불투명 Bordered 채움 |
+| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절(`Button`과 동일). `false`는 굴절 없는 경량 반투명 유리 |
+| `indeterminate` | `boolean` | `false` | macOS 27 스타일 중앙 가로선 불확정 상태 표시 |
+| `disableMotion` | `boolean` | `false` | 체크 표시기 스프링 스케일 애니메이션 비활성화 |

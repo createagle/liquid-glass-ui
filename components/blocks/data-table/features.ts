@@ -61,6 +61,11 @@ export type DataTableHeader<TData extends RowData> = Header<
   unknown
 >
 
+export interface DateRangeValue {
+  from?: Date
+  to?: Date
+}
+
 export interface DataFilterOption {
   /**
    * - input：文本，模糊匹配

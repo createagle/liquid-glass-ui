@@ -6,6 +6,7 @@ import { cn } from "cn"
 import { CheckIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import { Input } from "@/components/ui/input"
 import {
   liquidCompactPanelGlassClassName,
@@ -298,6 +299,7 @@ function QuestionnairePrevious({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
   QuestionnaireButtonProps) {
+  const locales = useLiquidGlassLocales()
   return (
     <QuestionnairePrimitive.Previous
       data-slot="questionnaire-previous"
@@ -309,7 +311,7 @@ function QuestionnairePrevious({
       render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
-      {children ?? "Previous"}
+      {children ?? locales?.questionnaire?.previous ?? "Previous"}
     </QuestionnairePrimitive.Previous>
   )
 }
@@ -323,6 +325,7 @@ function QuestionnaireSkip({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
   QuestionnaireButtonProps) {
+  const locales = useLiquidGlassLocales()
   return (
     <QuestionnairePrimitive.Skip
       data-slot="questionnaire-skip"
@@ -334,7 +337,7 @@ function QuestionnaireSkip({
       render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
-      {children ?? "Skip"}
+      {children ?? locales?.questionnaire?.skip ?? "Skip"}
     </QuestionnairePrimitive.Skip>
   )
 }
@@ -348,6 +351,7 @@ function QuestionnaireNext({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Next> &
   QuestionnaireButtonProps) {
+  const locales = useLiquidGlassLocales()
   return (
     <QuestionnairePrimitive.Next
       data-slot="questionnaire-next"
@@ -359,7 +363,7 @@ function QuestionnaireNext({
       render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
-      {children ?? "Next"}
+      {children ?? locales?.questionnaire?.next ?? "Next"}
     </QuestionnairePrimitive.Next>
   )
 }
@@ -373,6 +377,7 @@ function QuestionnaireSubmit({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
   QuestionnaireButtonProps) {
+  const locales = useLiquidGlassLocales()
   return (
     <QuestionnairePrimitive.Submit
       data-slot="questionnaire-submit"
@@ -384,7 +389,7 @@ function QuestionnaireSubmit({
       render={<Button glass={glass} variant={variant} size={size} />}
       {...props}
     >
-      {children ?? "Submit"}
+      {children ?? locales?.questionnaire?.submit ?? "Submit"}
     </QuestionnairePrimitive.Submit>
   )
 }

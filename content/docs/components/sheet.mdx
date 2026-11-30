@@ -1,45 +1,43 @@
 ---
-title: Sheet 侧边抽屉
-description: 响应式 Apple Liquid Glass 侧边与底部面板：桌面端呈现 macOS 27 悬浮 26px 圆角液态玻璃检查器，移动端自动切换为 iOS 27 贴边大圆角抽屉。
+title: Sheet
+description: Responsive Apple Liquid Glass side and bottom panel rendering a floating 26px-radius macOS 27 Liquid Glass inspector on desktop, and automatically adapting to an edge-hugging rounded iOS 27 drawer on mobile.
 keywords:
   - Sheet
-  - 侧边抽屉
-  - 侧边栏面板
-  - 检查器
+  - Side Panel
   - Inspector
   - macOS 27
   - iOS 27
-  - 响应式组件
+  - Responsive
   - Liquid Glass
 ---
 
-基于 `@base-ui/react/dialog` 实现，完全兼容 shadcn/ui 标准 JSX API（`<Sheet>` / `<SheetTrigger>` / `<SheetContent>` / `<SheetHeader>` / `<SheetFooter>` / `<SheetTitle>` / `<SheetDescription>` / `<SheetClose>`）：
+Built on `@base-ui/react/dialog`, fully compatible with the standard shadcn/ui JSX API (`<Sheet>` / `<SheetTrigger>` / `<SheetContent>` / `<SheetHeader>` / `<SheetFooter>` / `<SheetTitle>` / `<SheetDescription>` / `<SheetClose>`):
 
-- **桌面端（`>= 768px` · macOS 27）**：四周保留 `12px` 悬浮边距，以 `26px` 圆角液态玻璃面板浮于内容之上，还原 macOS 27 检查器（Inspector）的通透层次。
-- **移动端（`< 768px` · iOS 27）**：自动贴边停靠并切换为 `28px` / `32px` 大圆角与安全区底部留白，触控与阅读空间更充裕。
+- **Desktop (`>= 768px` · macOS 27)**: Floats with a `12px` inset and `26px` corner radius above content, capturing the airy hierarchy of a macOS 27 Inspector panel.
+- **Mobile (`< 768px` · iOS 27)**: Automatically docks flush to the viewport edge with `28px` / `32px` large radii and safe-area bottom inset.
 
-## 响应式实时预览
+## Responsive Live Preview
 
-在面板中直接嵌入 `Input`（自动切换为 Over-Glass）、`Slider` 与 `Switch`；点击右上角切换 **桌面 / 平板 / 移动端** 查看悬浮与贴边形态切换：
+Embeds `Input` (auto Over-Glass), `Slider`, and `Switch` directly inside the panel; toggle **Desktop / Tablet / Mobile** top-right to compare floating vs. edge-docked modes:
 
 <ComponentPreview name="sheet-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 liquid-surface 与 liquid-glass）
+# Install via the configured @apple-liquid namespace (includes liquid-surface and liquid-glass)
 npx shadcn@latest add @apple-liquid/sheet
 ```
 
-## 四向弹出（Sides）
+## Four-Way Sides
 
-支持 `side="right" | "left" | "bottom" | "top"`，桌面端均为悬浮液态玻璃卡片，移动端自动贴合对应边缘：
+Supports `side="right" | "left" | "bottom" | "top"`, floating on desktop and edge-hugging on mobile:
 
 <ComponentPreview name="sheet-sides" />
 
-## 文件详情检查器（Inspector）
+## File Inspector
 
-适合作为访达（Finder）或设计工具的右侧属性与元数据详情面板：
+Ideal as a Finder or design-tool trailing property and metadata inspector:
 
 <ComponentPreview name="sheet-inspector" />
 
@@ -47,9 +45,9 @@ npx shadcn@latest add @apple-liquid/sheet
 
 ### `SheetContent`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | 面板滑入方向 |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `showCloseButton` | `boolean` | `true` | 是否在右上角显示圆形关闭按钮 |
+| `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | Edge from which the panel slides in |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `showCloseButton` | `boolean` | `true` | Render circular close button top-right |

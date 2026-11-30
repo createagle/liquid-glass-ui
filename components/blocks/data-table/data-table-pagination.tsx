@@ -36,7 +36,7 @@ export function DataTablePagination<TData extends RowData>({
   showPageOptions?: boolean
 }) {
   "use no memo"
-  const messages = useDataTableMessages()
+  const { local, provider } = useDataTableMessages()
   const { pageIndex, pageSize } = pagination
   const pageCount = Math.max(table.getPageCount(), 1)
   const sizes = pageSizeOptions.includes(pageSize)
@@ -46,13 +46,18 @@ export function DataTablePagination<TData extends RowData>({
     sizes.map((size) => [String(size), String(size)])
   )
 
+  const totalText = local?.total ?? provider?.total ?? ((count: number) => `${count} total`)
+  const selectedText = local?.selected ?? provider?.selected ?? ((count: number) => `${count} selected`)
+  const rowsPerPageLabel = local?.rowsPerPage ?? provider?.rowsPerPage ?? "Rows per page"
+  const pageText = local?.page ?? provider?.page ?? ((page: number, count: number) => `${page} / ${count}`)
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[15px] text-muted-foreground md:text-[13px]">
       <div className="flex items-center gap-3">
-        <span className="tabular-nums">{messages.total(table.getRowCount())}</span>
+        <span className="tabular-nums">{totalText(table.getRowCount())}</span>
         {selectedCount !== undefined && (
           <span className="font-medium text-foreground tabular-nums">
-            {messages.selected(selectedCount)}
+            {selectedText(selectedCount)}
           </span>
         )}
       </div>
@@ -60,16 +65,16 @@ export function DataTablePagination<TData extends RowData>({
       {showPageOptions && (
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline">{messages.rowsPerPage}</span>
+            <span className="hidden sm:inline">{rowsPerPageLabel}</span>
             <Select
               items={sizeItems}
               value={String(pageSize)}
               onValueChange={(value) => table.setPageSize(Number(value))}
             >
-              <SelectTrigger size="sm" className="w-[76px]" aria-label={messages.rowsPerPage}>
+              <SelectTrigger size="sm" className="w-[76px]" aria-label={rowsPerPageLabel}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent side="top" title={messages.rowsPerPage}>
+              <SelectContent side="top" title={rowsPerPageLabel}>
                 {sizes.map((size) => (
                   <SelectItem key={size} value={String(size)}>
                     {size}
@@ -80,7 +85,7 @@ export function DataTablePagination<TData extends RowData>({
           </div>
 
           <span className="tabular-nums">
-            {messages.page(pageIndex + 1, pageCount)}
+            {pageText(pageIndex + 1, pageCount)}
           </span>
 
           {/* 翻页按钮合成一枚共享玻璃胶囊，与 macOS 27 分段控件一致 */}
@@ -89,7 +94,7 @@ export function DataTablePagination<TData extends RowData>({
               variant="ghost"
               size="icon-sm"
               className="max-lg:hidden"
-              aria-label={messages.firstPage}
+              aria-label={local?.firstPage ?? provider?.firstPage ?? "First page"}
               disabled={!table.getCanPreviousPage()}
               onClick={() => table.setPageIndex(0)}
             >
@@ -98,7 +103,7 @@ export function DataTablePagination<TData extends RowData>({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={messages.previousPage}
+              aria-label={local?.previousPage ?? provider?.previousPage ?? "Previous page"}
               disabled={!table.getCanPreviousPage()}
               onClick={() => table.previousPage()}
             >
@@ -107,7 +112,7 @@ export function DataTablePagination<TData extends RowData>({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={messages.nextPage}
+              aria-label={local?.nextPage ?? provider?.nextPage ?? "Next page"}
               disabled={!table.getCanNextPage()}
               onClick={() => table.nextPage()}
             >
@@ -117,7 +122,7 @@ export function DataTablePagination<TData extends RowData>({
               variant="ghost"
               size="icon-sm"
               className="max-lg:hidden"
-              aria-label={messages.lastPage}
+              aria-label={local?.lastPage ?? provider?.lastPage ?? "Last page"}
               disabled={!table.getCanNextPage()}
               onClick={() => table.setPageIndex(pageCount - 1)}
             >

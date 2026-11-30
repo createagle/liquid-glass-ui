@@ -1,0 +1,48 @@
+---
+title: Direction テキスト方向
+description: アラビア語やヘブライ語などの右から左（RTL）インターフェース向けに方向コンテキストを提供し、Slider や Switch などの操作を自動反転します。
+keywords:
+  - Direction
+  - テキスト方向
+  - RTL
+  - LTR
+  - 国際化
+  - i18n
+---
+
+shadcn/ui 標準 API に完全互換で、`@base-ui/react` の `DirectionProvider` と `useDirection()` をそのままエクスポートします。`DirectionProvider`（およびコンテナの `dir` 属性）で囲むと、`Slider` の右起点フィルや矢印キー反転、`Switch` の反転などが自動的に機能します。本ライブラリの余白や配置も論理プロパティ（`ms-*` / `me-*` / `start-*` / `end-*`）を基本としているため、RTL 環境でも自然に整列します。
+
+<ComponentPreview name="direction-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/direction
+```
+
+## 使い方
+
+```tsx
+import { DirectionProvider } from '@/components/ui/direction';
+import { Slider } from '@/components/ui/slider';
+
+export function Example() {
+  return (
+    <DirectionProvider direction="rtl">
+      <div dir="rtl">
+        <Slider defaultValue={60} aria-label="المستوى" />
+      </div>
+    </DirectionProvider>
+  );
+}
+```
+
+## Props API
+
+### DirectionProvider
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'ltr' \| 'rtl'` | `'ltr'` | サブツリーのテキスト方向 |
+
+`useDirection()` は現在のテキスト方向を返します。

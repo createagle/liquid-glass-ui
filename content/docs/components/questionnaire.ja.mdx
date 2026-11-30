@@ -1,0 +1,101 @@
+---
+title: Questionnaire アンケート
+description: 1 問ずつ進むステップ形式アンケート：Apple 風単一・複数選択カード、キーボードショートカット、Liquid Glass 入力欄、前へ / スキップ / 次へナビゲーションを備えます。
+keywords:
+  - Questionnaire
+  - アンケート
+  - フォーム
+  - 単一選択
+  - 複数選択
+  - ショートカット
+---
+
+`@shadcn/react/questionnaire` を基盤とし、shadcn/ui 標準 JSX API（`Questionnaire` / `QuestionnaireProgress` / `QuestionnaireItem` / `QuestionnaireTitle` / `QuestionnaireDescription` / `QuestionnaireChoices` / `QuestionnaireChoice` / `QuestionnaireInput` / `QuestionnaireError` / `QuestionnaireActions` および各ナビゲーションボタン）に完全互換です：
+
+- **1 問ずつ表示**：現在の質問のみ表示し、`QuestionnaireProgress` が進捗を示します。必須質問が未回答の場合はエラーを表示して次への遷移を防ぎます。
+- **選択カード**：デフォルトで Liquid Glass セルとして描画され、ガラス Card 内では自動的に Over-Glass になります。`glass={false}` で `Bordered` 塗りになります。
+- **キーボードショートカット**：`shortcuts="letters"` または `"numbers"` で A / B / C キートップを表示し、キー押下で即選択できます。
+- **ライブラリ共通コントロール**：記述式は Liquid Glass `Input`、ナビゲーションは `Button` を使用し、ガラス内ではすべて自動 Over-Glass になります。
+- **レスポンシブ設計**：タイトル 20px（iOS `Title 3`）↔ 15px（macOS）、選択肢 17px ↔ 13px（モバイル最小高さ 52px）。
+
+<ComponentPreview name="questionnaire-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/questionnaire
+```
+
+## ガラスカード内での利用
+
+<ComponentPreview name="questionnaire-card" />
+
+## 使い方
+
+```tsx
+import {
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoices,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSubmit,
+  QuestionnaireTitle,
+} from '@/components/ui/questionnaire';
+
+export function Example() {
+  return (
+    <Questionnaire shortcuts="letters" onSubmit={(event) => event.preventDefault()}>
+      <QuestionnaireProgress />
+      <QuestionnaireItem name="platform" required>
+        <QuestionnaireTitle>主に利用しているプラットフォームは？</QuestionnaireTitle>
+        <QuestionnaireChoices>
+          <QuestionnaireChoice value="macos">macOS</QuestionnaireChoice>
+          <QuestionnaireChoice value="ios">iOS</QuestionnaireChoice>
+        </QuestionnaireChoices>
+      </QuestionnaireItem>
+      <QuestionnaireActions>
+        <QuestionnairePrevious>前へ</QuestionnairePrevious>
+        <QuestionnaireNext>次へ</QuestionnaireNext>
+        <QuestionnaireSubmit>送信</QuestionnaireSubmit>
+      </QuestionnaireActions>
+    </Questionnaire>
+  );
+}
+```
+
+`QuestionnaireProgress` は `<LiquidGlassProvider locales={...}>` または `render` プロパティで文言をカスタマイズできます。
+
+## Props API
+
+### Questionnaire
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `shortcuts` | `'letters' \| 'numbers'` | — | 選択肢のアルファベットまたは数字ショートカットを有効化 |
+| `defaultItem` / `item` | `string` | — | 初期 / 制御された現在質問の `name` |
+| `onItemChange` | `(item: string) => void` | — | 質問切替時のコールバック |
+| `onSubmit` | `FormEventHandler` | — | フォーム送信イベント |
+
+### QuestionnaireItem
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | — | 質問フィールド名（必須） |
+| `multiple` | `boolean` | `false` | 複数選択モード |
+| `required` | `boolean` | `false` | 必須質問 |
+
+### QuestionnaireChoice
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | 選択肢の値（必須） |
+| `disabled` | `boolean` | `false` | 選択肢を無効化 |
+| `glass` | `boolean` | `true` | Liquid Glass 質感。`false` で 100% 不透明 Bordered。ガラス上では自動 Over-Glass |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
+
+ナビゲーションボタン（`QuestionnairePrevious` / `QuestionnaireSkip` / `QuestionnaireNext` / `QuestionnaireSubmit`）は `Button` の `variant` / `size` に対応します（標準は `outline` / `ghost` / `default` / `default`）。

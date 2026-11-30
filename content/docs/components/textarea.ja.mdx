@@ -1,0 +1,51 @@
+---
+title: Textarea 複数行テキスト
+description: レスポンシブ Apple Liquid Glass 複数行テキスト入力：CSS field-sizing-content 自動伸縮、3.5px Apple Blue フォーカスリング、default / over-glass / glass 材質に対応します。
+keywords:
+  - Textarea
+  - 複数行テキスト
+  - メモ
+  - フォーム
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+shadcn/ui 標準 JSX API（`<Textarea>`）に完全互換で、`Input` と統一された macOS 27 / iOS 27 仕様を備え、CSS `field-sizing-content` による自動高さ調整を標準有効にしています：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：`13px` 文字、`12px` 角丸、`84px` 最小高さ。
+- **モバイル（`< 768px` · iOS 27）**：`16px` ズーム防止文字、`16px` 角丸、`96px` 最小高さ。
+- **デフォルト Liquid Glass**：`--liquid-glass-tint` に連動し、`glass={false}` で不透明、ガラス表面内では自動で Over-Glass に切り替わります。
+
+## レスポンシブライブプレビュー
+
+<ComponentPreview name="textarea-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/textarea
+```
+
+## サイズ・検証・無効状態
+
+<ComponentPreview name="textarea-states" />
+
+## 使い方
+
+```tsx
+import { Textarea } from '@/components/ui/textarea';
+
+export function Example() {
+  return <Textarea placeholder="メモを入力…" />;
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | サイズ・角丸・最小高さ |
+| `glass` | `boolean` | `true` | Liquid Glass 質感。`false` で 100% 不透明 Bordered。ガラス表面上では自動 Over-Glass |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェス。ガラス内では自動で `'over-glass'` |

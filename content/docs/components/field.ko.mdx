@@ -1,0 +1,61 @@
+---
+title: Field 폼 필드
+description: Apple 27 폼 타이포그래피로 라벨, 컨트롤, 설명, 오류 메시지를 조합하며 세로/가로/반응형 배치, 그룹 제목, 구분선, Inset Grouped 선택 카드를 지원합니다.
+keywords:
+  - Field
+  - 폼 필드
+  - 폼
+  - Form
+  - FieldSet
+  - FieldLegend
+  - 선택 카드
+  - macOS 27
+  - iOS 27
+---
+
+표준 shadcn/ui JSX API(`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`)와 완벽히 호환되며 Apple 27 폼 규격에 맞춰 타이포그래피를 조정했습니다:
+
+- **반응형 글자 크기**: 라벨은 모바일 15px(iOS `Subheadline`) ↔ 데스크톱 13px, 설명·오류 텍스트는 13px(`Footnote`) ↔ 11.5px.
+- **시맨틱 색상**: 오류 상태는 Apple Red(`--apple-red`), 설명 내 링크는 테마 강조색을 사용합니다.
+- **선택 카드**: `FieldLabel` 안에 `Field`를 감싸면 둥근 옵션 카드(모바일 18px ↔ 데스크톱 12px)로 렌더링되며 선택 시 강조색 테두리와 연한 배경이 표시됩니다.
+
+## 폼 필드 조합
+
+<ComponentPreview name="field-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/field
+```
+
+## 선택 카드 (Choice Card)
+
+<ComponentPreview name="field-choice-card" />
+
+## 사용 방법
+
+```tsx
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+
+export function Example() {
+  return (
+    <Field>
+      <FieldLabel htmlFor="name">이름</FieldLabel>
+      <Input id="name" />
+      <FieldDescription>Apple 계정에 표시됩니다.</FieldDescription>
+    </Field>
+  );
+}
+```
+
+## Props API
+
+| 컴포넌트 | 속성 | 타입 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | 필드 배치 방향(`responsive`는 `FieldGroup` 컨테이너 너비에 따라 전환) |
+| `Field` | `data-invalid` | `boolean` | 오류 상태 표시(텍스트를 Apple Red로 전환) |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | 그룹 제목 글자 크기 |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | 중복을 제거하고 오류 목록 렌더링 |
+| `FieldSeparator` | `children` | `ReactNode` | 선택적 구분선 중앙 텍스트 |

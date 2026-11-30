@@ -1,0 +1,66 @@
+---
+title: Combobox 검색형 셀렉트
+description: "반응형 Apple Liquid Glass 검색형 셀렉트: 데스크톱에서는 macOS 27 캡슐 글래스 검색창과 플로팅 드롭다운을, 모바일에서는 검색창과 그룹 목록이 내장된 iOS 27 하단 Liquid Glass Drawer로 자동 전환합니다."
+keywords:
+  - Combobox
+  - 검색형 셀렉트
+  - 자동완성
+  - Chips
+  - Drawer
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react` Combobox와 `Drawer`를 기반으로 `useIsMobile()`(`768px`)에 따라 `Select`와 일관된 크로스 플랫폼 UX를 제공합니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: 풀 캡슐 Liquid Glass 검색 입력창(`Input`과 `useLiquidFieldRefraction` 공유) + `<LiquidSurfaceBackdrop tone="menu" />` 드롭다운(Apple Blue 하이라이트 · 우측 체크 표시).
+- **모바일(`< 768px` · iOS 27)**: 입력창이나 칩 컨테이너를 탭하면 상단 `32px` 둥근 모서리의 하단 Liquid Glass `Drawer`가 열리며 캡슐 검색창과 Inset Grouped 목록을 제공합니다(단일 선택 시 즉시 닫힘, 복수 선택 시 하단 완료 버튼).
+
+## 단일 선택 검색 드롭다운
+
+키워드를 입력해 실시간 필터링할 수 있으며, 우측 상단의 **데스크톱 / 모바일** 버튼으로 플로팅 메뉴 ↔ 하단 드로어를 비교해 보세요:
+
+<ComponentPreview name="combobox-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (drawer, button, input-group, liquid-surface, use-mobile, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/combobox
+```
+
+## 다중 선택 칩 (Multiple Chips)
+
+`multiple`과 `<ComboboxChips>`, `useComboboxAnchor()`를 조합하면 데스크톱에서는 인라인 입력과 백스페이스 삭제, 모바일에서는 다중 선택 하단 드로어를 제공합니다:
+
+<ComponentPreview name="combobox-multiple" />
+
+## 그룹 검색 (Grouped)
+
+`<ComboboxGroup>`, `<ComboboxLabel>`, `<ComboboxCollection>`으로 그룹을 구성하면 모바일에서 iOS 27 Inset Grouped 카드로 자동 렌더링됩니다:
+
+<ComponentPreview name="combobox-grouped" />
+
+## Props API
+
+### `ComboboxInput`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | `'default'` | 글래스 카드 내부에서 수동 지정 시 `'over-glass'` 전달 |
+| `showTrigger` | `boolean` | `true` | 우측 드롭다운 화살표 버튼 표시 여부 |
+| `showClear` | `boolean` | `false` | 값이 있을 때 우측 초기화 버튼 표시 여부 |
+
+### `ComboboxContent`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `mobileTitle` | `React.ReactNode` | `'검색 및 선택'` / `'항목 선택'` | 모바일 하단 드로어 중앙 제목 |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 데스크톱 메뉴 팝업 방향 |
+| `sideOffset` | `number` | `8` | 데스크톱 메뉴와 입력창 사이 간격(px) |
+| `anchor` | `React.RefObject<HTMLElement \| null>` | — | 데스크톱 다중 선택 시 `<ComboboxChips>`에 너비·위치 고정 |

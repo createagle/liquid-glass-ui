@@ -1,0 +1,96 @@
+---
+title: Chart 차트
+description: "Recharts 기반 Apple 스타일 차트: 시스템 컬러 팔레트, 가는 그리드선, Liquid Glass Tooltip, 원형 도트 범례를 제공합니다."
+keywords:
+  - Chart
+  - 차트
+  - 막대 그래프
+  - 영역 차트
+  - 도넛 차트
+  - Recharts
+  - 데이터 시각화
+---
+
+표준 shadcn/ui Chart API(`ChartContainer` / `ChartTooltip` / `ChartTooltipContent` / `ChartLegend` / `ChartLegendContent` / `ChartStyle` 및 `ChartConfig`)와 완벽히 호환되며 Recharts 컴포넌트를 그대로 사용합니다:
+
+- **Apple 시스템 팔레트**: `--chart-1` ~ `--chart-5`가 시스템 블루, 그린, 오렌지, 퍼플, 시안에 매핑되며 `liquid-glass` 패키지와 함께 라이트/다크 모드가 자동 구성됩니다.
+- **Liquid Glass Tooltip**: 메뉴와 동일한 `menu` 글래스 레이어를 사용해 유리 투명도에 연동되며 굵은 제목, 고정폭 숫자, 도트 또는 둥근 선 표시기를 지원합니다.
+- **절제된 축 디자인**: 보조 텍스트 눈금(모바일 12px ↔ 데스크톱 11px), 시스템 구분선 그리드, 은은한 호버 커서.
+- **도트 범례**: `ChartLegendContent`는 원형 색상 점과 보조 텍스트를 사용하며 공간이 부족하면 자동 줄바꿈됩니다.
+
+<ComponentPreview name="chart-bar-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/chart
+```
+
+## 영역 차트
+
+<ComponentPreview name="chart-area-demo" />
+
+## 도넛 차트
+
+<ComponentPreview name="chart-donut-demo" />
+
+## 사용 방법
+
+```tsx
+import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
+
+const data = [
+  { month: '6월', desktop: 186 },
+  { month: '7월', desktop: 305 },
+];
+
+const config = {
+  desktop: { label: '데스크톱', color: 'var(--chart-1)' },
+} satisfies ChartConfig;
+
+export function Example() {
+  return (
+    <ChartContainer config={config} className="h-56 w-full">
+      <BarChart data={data}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <ChartTooltip content={<ChartTooltipContent />} />
+        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={6} />
+      </BarChart>
+    </ChartContainer>
+  );
+}
+```
+
+## Props API
+
+### ChartContainer
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `config` | `ChartConfig` | — | 각 데이터 키의 `label`, `icon`, `color`(또는 `light`/`dark`별 `theme`)를 정의하고 `--color-<key>` 변수를 생성합니다 |
+| `initialDimension` | `{ width: number; height: number }` | `320 × 200` | 최초 측정 전 기본 크기 |
+
+### ChartTooltipContent
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass 재질. `false`는 100% 불투명 버전 |
+| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절(`Card`와 동일). `false`는 굴절 없는 경량 반투명 유리 |
+| `indicator` | `'dot' \| 'line' \| 'dashed'` | `'dot'` | 시리즈 표시기 스타일 |
+| `hideLabel` | `boolean` | `false` | 제목 행 숨김 |
+| `hideIndicator` | `boolean` | `false` | 표시기 숨김 |
+| `nameKey` / `labelKey` | `string` | — | 데이터에서 이름/제목으로 사용할 키 |
+
+### ChartLegendContent
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `hideIcon` | `boolean` | `false` | `config`의 아이콘 대신 원형 도트 표시 |
+| `nameKey` | `string` | — | 범례 이름으로 사용할 데이터 키 |

@@ -1,0 +1,98 @@
+---
+title: Button ボタン
+description: Apple macOS 27 / iOS 27 公式ガイドラインに準拠したレスポンシブ Liquid Glass ボタン。@liqui-design/glass のリアル光学屈折、Base UI、Motion スプリング物理で構築されています。
+keywords:
+  - Button
+  - ボタン
+  - Liquid Glass
+  - 光学屈折
+  - macOS 27
+  - iOS 27
+  - Motion
+  - レスポンシブ
+---
+
+**`@liqui-design/glass`**（Chrome / Safari / Firefox 対応の角丸 SDF 凸レンズ屈折＋グローバル SVG フィルタレジストリ）、`@base-ui/react/button`、`motion/react` を基盤に、**Apple macOS 27 UI Kit** と **Apple iOS 27 UI Kit** の仕様を忠実に再現しています。
+
+追加のプラットフォーム指定なしで、Tailwind `md:` ブレークポイント（`768px`）と `useIsMobile()` によりデスクトップとモバイル形態を自動切替します。
+
+## レスポンシブライブプレビュー
+
+上部の **Preview / Code** でコード表示、右側の **デスクトップ / タブレット / モバイル** で macOS 27 と iOS 27 の違いを比較できます。左サイドバー下部で背景を切り替え可能です：
+
+<ComponentPreview name="button-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（@liqui-design/glass、motion、CSS トークンを自動導入）
+npx shadcn@latest add @apple-liquid/button
+
+# または URL から直接インストール
+npx shadcn@latest add https://your-domain.com/r/button.json
+```
+
+## レスポンシブ仕様：macOS 27 vs iOS 27
+
+Tailwind モバイルファースト設計（`< 768px` は iOS 27、`md:` 以上は macOS 27）と `useIsMobile()` を組み合わせます：
+
+| 特性 | macOS 27（デスクトップ `>= 768px`） | iOS 27（モバイル `< 768px`） |
+| :--- | :--- | :--- |
+| **角丸形状** | 全サイズ共通のフルカプセル（`rounded-full`）。必要に応じて `className`（例：`rounded-md`）で上書き可能 | タッチ操作に馴染むフルカプセル（`rounded-full`） |
+| **サイズ比率** | コンパクトなデスクトップ密度（`default`: `32px` / `13.5px`、`icon`: `32px`） | Apple HIG タッチ領域（`default`: `46px` / `17px`、`lg`: `50px`、`icon`: `44px`） |
+| **光学曲面** | 控えめなデスクトップベゼル（`bezel: 11`, `refraction: 46`） | 立体感のあるモバイル液態曲率（`bezel: 14`, `refraction: 56`） |
+| **Motion スプリング** | 軽快なクリック感（`scale: 0.97`, `stiffness: 520`） | 弾力ある液態リバウンド（`scale: 0.935`, `stiffness: 380, damping: 22`） |
+
+## 全ビジュアルバリアント
+
+`variant` は shadcn/ui 標準の **6 種**（`default` / `secondary` / `outline` / `ghost` / `destructive` / `link`）を維持し、独立した `glass` プロパティで Liquid Glass を切り替えられます：
+
+<ComponentPreview name="button-all-variants" />
+
+**質感は `glass` のみで決まります**：デフォルトは Liquid Glass（`default` は Glass Prominent、その他は Glass）、`glass={false}` は 100% 不透明の Bordered スタイル、ガラス表面上では自動で Over-Glass 平塗りになります。複数ボタンを 1 つの共有ガラスカプセルにまとめる場合は [`<ButtonGroup>`](/ja/docs/components/button-group) を使用してください。
+
+`destructive` は Apple 標準の淡赤背景＋赤文字（デスクトップは macOS 27 Alert Destructive、モバイルは iOS 27 Bordered Destructive）を採用し、`glass` 併用時は透明ガラス＋赤文字になります。
+
+## サイズバリエーション
+
+`xs / sm / default / lg` とアイコンボタンが各プラットフォームの仕様に合わせて自動スケーリングします：
+
+<ComponentPreview name="button-sizes" />
+
+## Over-Glass サーフェス適応（Apple 27 UI Kit）
+
+Apple はガラスの上にさらにガラスを重ねません。Liquid Glass 表面（Dialog、Popover、Sheet、Drawer、ガラス Card、Toast、`<OverGlass>`）内に配置されたボタンは自動的に **Over-Glass** 平塗りへ切り替わります。手動指定したい場合は `surface="content" | "over-glass"` を渡します：
+
+<ComponentPreview name="button-over-glass" />
+
+## 使い方
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-3">
+      <Button glass>今すぐ試す</Button>
+      <Button variant="secondary" glass>詳しく見る</Button>
+      <Button variant="destructive" glass>プロジェクトを削除</Button>
+      <Button variant="secondary" glass glassProps={{ refraction: 1.4, bezel: 14 }}>
+        縁の屈折を強調
+      </Button>
+    </div>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | 標準 shadcn セマンティックバリアント |
+| `glass` | `boolean` | `true` | Liquid Glass `Regular - Small` 質感（グローバル透過度に連動）。`false` で 100% 不透明 Bordered。ガラス表面上では自動で Over-Glass |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で屈折なしの軽量フロストガラス |
+| `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | レスポンシブサイズ（モバイルは iOS 27、デスクトップは macOS 27） |
+| `surface` | `'content' \| 'over-glass'` | 自動検出 | 配置先サーフェス。ガラス内では自動で `'over-glass'` |
+| `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 光学微調整：屈折倍率、縁幅（px）、色分散（デフォルト `0`）。`glass` 有効時のみ適用 |
+| `disableMotion` | `boolean` | `false` | Motion スプリング押下アニメーションを無効化（`prefers-reduced-motion` に自動準拠） |
+| `render` | `React.ReactElement` | — | `@base-ui/react/button` 継承のカスタム要素レンダリング（Next.js `<Link />` など） |

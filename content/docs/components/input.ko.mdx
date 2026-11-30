@@ -1,0 +1,62 @@
+---
+title: Input 입력 필드
+description: "반응형 Apple Liquid Glass 한 줄 입력창: macOS 27 및 iOS 27 Text Fields 규격에 맞춰 3.5px Apple Blue 포커스 링, Safari 확대 방지 글자 크기, glass / over-glass 재질 적응을 지원합니다."
+keywords:
+  - Input
+  - 입력 필드
+  - Text Field
+  - 폼
+  - 검색창
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`<Input>`)와 완벽히 호환되며 Apple macOS 27 및 iOS 27 `Text Fields` 규격에 따라 반응형으로 전환됩니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: 기본 풀 캡슐(`rounded-full`), 컴팩트 높이(`sm: 28px` / `default: 34px` / `lg: 40px`), `13px` 글꼴, `3.5px` Apple Blue 포커스 링과 커서.
+- **모바일(`< 768px` · iOS 27)**: 캡슐 형태를 유지하면서 넉넉한 터치 높이(`36/44/48px`)와 iOS Safari 자동 확대를 방지하는 `16px` 글꼴로 전환됩니다.
+- **기본 Liquid Glass**: `--liquid-glass-tint`에 연동되는 `Regular - Small` 재질과 SDF 가장자리 굴절을 기본 제공합니다. `glass={false}`는 100% 불투명 입력창이며 `Dialog`·`Popover`·`Sheet`·글래스 `Card` 내부에서는 자동으로 Over-Glass로 전환됩니다.
+
+## 반응형 실시간 미리보기
+
+상단은 기본 Liquid Glass 검색창, 하단은 글래스 Card 안에서 자동으로 Over-Glass가 적용된 입력창입니다:
+
+<ComponentPreview name="input-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/input
+```
+
+## 크기 단계
+
+`sm`, `default`, `lg` 3단계 반응형 크기를 제공합니다:
+
+<ComponentPreview name="input-sizes" />
+
+## 유효성 검사, 비활성화 및 비밀번호 상태
+
+`aria-invalid` Apple Red 오류 링, `disabled` 상태 및 password·file 등 모든 네이티브 `<input>` 타입을 지원합니다:
+
+<ComponentPreview name="input-states" />
+
+## 사용 방법
+
+```tsx
+import { Input } from '@/components/ui/input';
+
+export function Example() {
+  return <Input type="email" placeholder="name@icloud.com" />;
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 크기 단계(모바일 `36/44/48px` ↔ 데스크톱 `28/34/40px`) |
+| `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트. 유리 내부에서는 자동으로 `'over-glass'` |

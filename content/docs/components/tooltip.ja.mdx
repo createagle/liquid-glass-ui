@@ -1,0 +1,55 @@
+---
+title: Tooltip ツールチップ
+description: macOS 27 フローティング Liquid Glass ツールチップ：ショートカットバッジ・4 方向アンカー・タッチ長押し対応・glass={false} 不透明表示を備えます。
+keywords:
+  - Tooltip
+  - ツールチップ
+  - 長押しヒント
+  - タッチ
+  - ショートカット
+  - macOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/tooltip` を基盤とし、macOS 27 の矢印なしフローティング Liquid Glass カプセル（`showArrow` で矢印追加可）と `<LiquidSurfaceBackdrop tone="menu" />` による透過度連動を備えます。
+
+## ツールバーショートカット表示
+
+<ComponentPreview name="tooltip-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（liquid-surface と liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/tooltip
+```
+
+## 配置方向（Placements）
+
+<ComponentPreview name="tooltip-placements" />
+
+## 方向矢印
+
+<ComponentPreview name="tooltip-shortcut" />
+
+## ポインタとタッチの操作差
+
+| 入力方式 | 表示 | 非表示 |
+| :--- | :--- | :--- |
+| マウス / トラックパッド（macOS 27） | ホバーまたはキーボードフォーカス | トリガーから離れる、または `Esc` |
+| タッチ / スタイラス（iOS 27） | **長押し**（約 0.45 秒） | 指を離して約 1.5 秒後、または他所タップ |
+
+- タッチ端末では**タップ**でボタン本来の動作を実行し、**長押し**でのみツールチップを表示します。
+- アイコンボタンには必ず `aria-label` を併記してください。
+
+## Props API
+
+### `TooltipContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 展開方向 |
+| `sideOffset` | `number` | `7` | トリガーとの間隔（px） |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `showArrow` | `boolean` | `false` | 方向矢印の表示 |

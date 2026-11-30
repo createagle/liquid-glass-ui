@@ -1,0 +1,97 @@
+---
+title: NavigationMenu ナビゲーションメニュー
+description: レスポンシブ Apple Liquid Glass フローティングカプセルナビゲーション：デスクトップは自動サイズ追従の Liquid Glass ポップオーバーと方向スライド遷移、モバイルは iOS 27 ボトム Drawer へ自動切替します。
+keywords:
+  - NavigationMenu
+  - ナビゲーションメニュー
+  - トップナビゲーション
+  - Mega Menu
+  - Drawer
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/navigation-menu` と `Drawer` を基盤とし、shadcn/ui 標準 JSX API（`<NavigationMenu>` / `<NavigationMenuList>` / `<NavigationMenuItem>` / `<NavigationMenuTrigger>` / `<NavigationMenuContent>` / `<NavigationMenuLink>`）に完全互換です：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：`<NavigationMenuList>` がカプセル型 `<LiquidSurfaceBackdrop />` バーを描画し、項目切替時に `22px` 角丸ポップオーバーが内容に合わせて滑らかに変形します。
+- **モバイル（`< 768px` · iOS 27）**：`<NavigationMenuTrigger>` をタップすると上部 `32px` 角丸のボトム Liquid Glass Drawer が開き、直接リンクの `<NavigationMenuLink>` は軽快なカプセルタップを維持します。
+
+## レスポンシブライブプレビュー
+
+デスクトップでの滑らかなサイズ遷移や、右上の **モバイルアイコン** からの iOS 27 ボトム Drawer を体験できます：
+
+<ComponentPreview name="navigation-menu-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/navigation-menu
+```
+
+## アクティブ状態ハイライト
+
+`active` で現在のページを Apple Blue カプセルで強調表示します：
+
+<ComponentPreview name="navigation-menu-compact" />
+
+## 使い方
+
+```tsx
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from '@/components/ui/navigation-menu';
+
+export function Example() {
+  return (
+    <NavigationMenu>
+      <NavigationMenuList>
+        <NavigationMenuItem>
+          <NavigationMenuTrigger>ガイドライン</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <div className="grid w-80 gap-2">
+              <NavigationMenuLink href="/ja/docs">
+                <div className="font-semibold">クイックスタート</div>
+                <p className="text-xs text-muted-foreground">
+                  Apple Liquid Glass マテリアルと導入手順を確認します。
+                </p>
+              </NavigationMenuLink>
+            </div>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink href="/ja/docs/components" className={navigationMenuTriggerStyle()}>
+            コンポーネント
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  );
+}
+```
+
+## Props API
+
+### `NavigationMenu`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | デスクトップでのポップオーバー揃え位置 |
+| `delay` | `number` | `50` | ホバー展開までの遅延（ms） |
+| `closeDelay` | `number` | `50` | ホバー解除後の閉じ遅延（ms） |
+
+### `NavigationMenuLink`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `active` | `boolean` | `false` | 現在のページを Apple Blue カプセルでハイライト |
+| `closeOnClick` | `boolean` | `false` | クリック後にポップオーバーを自動で閉じる |

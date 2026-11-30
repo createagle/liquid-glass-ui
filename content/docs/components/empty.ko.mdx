@@ -1,0 +1,59 @@
+---
+title: Empty 빈 상태
+description: "ContentUnavailableView에서 영감을 받은 Apple 27 빈 상태: 둥근 아이콘 타일, 제목, 보조 설명, 액션 슬롯을 제공하며 제목은 모바일 20px ↔ 데스크톱 15px입니다."
+keywords:
+  - Empty
+  - 빈 상태
+  - 데이터 없음
+  - Empty State
+  - ContentUnavailableView
+---
+
+표준 shadcn/ui JSX API(`Empty` / `EmptyHeader` / `EmptyMedia` / `EmptyTitle` / `EmptyDescription` / `EmptyContent`)와 완벽히 호환됩니다:
+
+- **ContentUnavailableView 스타일**: 둥근 아이콘 블록에 세미볼드 제목과 보조 설명을 조합합니다.
+- **반응형 타이포그래피**: 제목은 모바일 20px ↔ 데스크톱 15px, 설명은 15px ↔ 13px.
+- **기본 Liquid Glass**: 기본적으로 Liquid Glass 패널로 렌더링됩니다. `glass={false}`로 투명 배경으로 바꾸거나 `border`를 추가해 점선 테두리를 적용할 수 있습니다.
+
+<ComponentPreview name="empty-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/empty
+```
+
+## 사용 방법
+
+```tsx
+import { InboxIcon } from 'lucide-react';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+
+export function Example() {
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <InboxIcon />
+        </EmptyMedia>
+        <EmptyTitle>메일 없음</EmptyTitle>
+        <EmptyDescription>새 메일이 여기에 표시됩니다.</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 투명도 연동 Liquid Glass. `false`는 100% 불투명/투명 변형. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트 수동 지정 |

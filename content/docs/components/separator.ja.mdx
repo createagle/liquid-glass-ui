@@ -1,0 +1,31 @@
+---
+title: Separator 区切り線
+description: Apple 27 システム区切り線カラー（ライト rgba(0,0,0,.1) / ダーク rgba(255,255,255,.12)）。通常面でも Liquid Glass 上でも繊細に表示されます。
+keywords:
+  - Separator
+  - 区切り線
+  - Divider
+---
+
+shadcn/ui 標準 JSX API（`<Separator orientation="vertical" />`）に完全互換です：
+
+- **システム区切り線カラー**：ライト `rgba(0,0,0,.1)`、ダーク `rgba(255,255,255,.12)`。
+- **双方向**：`horizontal` と `vertical` の両方に対応します。
+
+<ComponentPreview name="separator-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/separator
+```
+
+## 使い方
+
+```tsx
+import { Separator } from '@/components/ui/separator';
+
+export function Example() {
+  return <Separator className="my-4" />;
+}
+```

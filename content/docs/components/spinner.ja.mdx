@@ -1,0 +1,42 @@
+---
+title: Spinner アクティビティインジケータ
+description: Apple 27 Indeterminate Spinner を再現：8 本の丸先スポークが段階的に回転・フェードし、モバイル 20px ↔ デスクトップ 16px、文字色を継承してボタン内にも自然に収まります。
+keywords:
+  - Spinner
+  - アクティビティインジケータ
+  - ローディング
+  - Loading
+  - Activity Indicator
+  - macOS 27
+  - iOS 27
+---
+
+shadcn/ui 標準 JSX API（`<Spinner className="size-6" />`）に完全互換です：
+
+- **システムインジケータ**：8 本の丸先スポークが段階的に回転し、`Progress Indicators / Indeterminate Spinner` と同じリズムを再現します。
+- **サイズと色**：モバイル 20px（iOS `Regular`）↔ デスクトップ 16px、`size-*` で上書き可能。`currentColor` を継承しボタン文字色に自動追従します。
+- **アクセシビリティ**：`role="status"` とローカライズ可能な `aria-label`（「視差効果を減らす」では回転速度を半減）を備えます。
+
+<ComponentPreview name="spinner-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/spinner
+```
+
+## 使い方
+
+```tsx
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+
+export function Example() {
+  return (
+    <Button disabled>
+      <Spinner className="text-current" />
+      送信中…
+    </Button>
+  );
+}
+```

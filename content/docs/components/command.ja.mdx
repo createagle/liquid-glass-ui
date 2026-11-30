@@ -1,0 +1,63 @@
+---
+title: Command コマンドパレット
+description: レスポンシブ macOS 27 Spotlight 風 Liquid Glass コマンドパレット：デスクトップはカスタムショートカットで中央フロート起動、モバイルはスワイプで閉じられる iOS 27 ボトム Drawer へ自動切替します。
+keywords:
+  - Command
+  - コマンドパレット
+  - Spotlight
+  - クイック検索
+  - ショートカット
+  - Drawer
+  - cmdk
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`cmdk`、`<Dialog>`、`<Drawer>` を基盤とし、shadcn/ui 標準 JSX API（`<Command>` / `<CommandDialog>` / `<CommandInput>` / `<CommandList>` / `<CommandGroup>` / `<CommandItem>` / `<CommandShortcut>` / `<CommandSeparator>`）に完全互換です：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：トリガーまたはカスタム `shortcut`（`⌘J` / `Ctrl+J`、`⇧⌘K` 等）で Spotlight 風の Liquid Glass ウィンドウを中央表示し、Apple Blue ハイライトと反転ショートカット表記を備えます。
+- **モバイル（`< 768px` · iOS 27）**：`<CommandDialog>`・単独 `<Command>`（デフォルト `mobileDrawer={true}`）ともに上部 `32px` 角丸のボトム Liquid Glass `Drawer` で展開し、カプセル検索バーと Inset Grouped リストを提供します。
+
+## レスポンシブ Liquid Glass コマンドパレット（⌘J）
+
+検索トリガーまたは `shortcut="j"`（`⌘J` / `Ctrl+J`）で起動できます。右上の **デスクトップ / モバイル** で中央モーダル ↔ ボトム Drawer を比較してください：
+
+<ComponentPreview name="command-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（dialog、drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/command
+```
+
+## 修飾キー付きショートカット（`shortcut="shift+k"`）
+
+`shortcut` は単一キー（`'j'`）や修飾キー組み合わせ（`'shift+k'`、`'alt+k'`）に対応し、同一ページ内の複数パレットでも競合しません：
+
+<ComponentPreview name="command-dialog" />
+
+## Props API
+
+### `CommandDialog`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `shortcut` | `string \| false` | — | 任意のグローバル `⌘ / Ctrl + <key>` ショートカット（`'j'`・`'shift+k'`・`'alt+k'` 等、`false` で無効。ブラウザ予約の `⌘L`/`⌘T`/`⌘W` は避けてください） |
+| `open` | `boolean` | — | 制御された開閉状態 |
+| `onOpenChange` | `(open: boolean) => void` | — | 開閉変更コールバック |
+| `title` | `string` | `'コマンドパレット'` | モバイルボトム Drawer の中央タイトル（デスクトップではアクセシビリティ見出し） |
+| `showCloseButton` | `boolean` | `false` | デスクトップ右上に閉じるボタンを表示 |
+| `glass` | `boolean` | `true` | ダイアログ / ドロワーの Liquid Glass 質感。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+
+### `Command`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `mobileDrawer` | `boolean` | `true` | 単独利用時、モバイル（`< 768px`）で検索バーに折り畳みボトム Drawer で展開 |
+| `mobileTriggerPlaceholder` | `string` | `'コマンドやアプリを検索…'` | モバイル検索トリガーのプレースホルダー |
+| `mobileTitle` | `React.ReactNode` | `'コマンドパレット'` | モバイルボトム Drawer の中央タイトル |

@@ -1,0 +1,101 @@
+---
+title: Questionnaire 설문
+description: "한 번에 한 문항씩 진행하는 단계형 설문: Apple 스타일 단일/복수 선택 카드, 키보드 알파벳 단축키, Liquid Glass 입력창, 이전 / 건너뛰기 / 다음 네비게이션을 제공합니다."
+keywords:
+  - Questionnaire
+  - 설문
+  - 폼
+  - 단일 선택
+  - 복수 선택
+  - 단축키
+---
+
+`@shadcn/react/questionnaire` 프리미티브 기반으로 표준 shadcn/ui JSX API(`Questionnaire` / `QuestionnaireProgress` / `QuestionnaireItem` / `QuestionnaireTitle` / `QuestionnaireDescription` / `QuestionnaireChoices` / `QuestionnaireChoice` / `QuestionnaireInput` / `QuestionnaireError` / `QuestionnaireActions` 및 네비게이션 버튼)와 완벽히 호환됩니다:
+
+- **한 번에 한 문항**: 현재 문항만 표시하며 `QuestionnaireProgress`로 진행 상황을 나타내고 필수 문항 미응답 시 오류 메시지와 함께 진행을 막습니다.
+- **옵션 카드**: 기본적으로 Liquid Glass 셀로 렌더링되며 글래스 Card 내부에서는 자동으로 Over-Glass로 전환됩니다(`glass={false}`는 Bordered 채움).
+- **키보드 단축키**: `shortcuts="letters"` 또는 `"numbers"`를 지정하면 A / B / C 키캡이 표시되고 키 입력으로 즉시 선택할 수 있습니다.
+- **라이브러리 컨트롤 재사용**: 텍스트 문항은 Liquid Glass `Input`, 네비게이션 버튼은 `Button`으로 렌더링되며 유리 표면 위에서는 모두 자동 Over-Glass가 적용됩니다.
+- **반응형 타이포그래피**: 제목 20px(iOS `Title 3`) ↔ 15px(macOS), 선택지 17px ↔ 13px(모바일 최소 높이 52px).
+
+<ComponentPreview name="questionnaire-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/questionnaire
+```
+
+## 글래스 카드 내부 배치
+
+<ComponentPreview name="questionnaire-card" />
+
+## 사용 방법
+
+```tsx
+import {
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoices,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnairePrevious,
+  QuestionnaireProgress,
+  QuestionnaireSubmit,
+  QuestionnaireTitle,
+} from '@/components/ui/questionnaire';
+
+export function Example() {
+  return (
+    <Questionnaire shortcuts="letters" onSubmit={(event) => event.preventDefault()}>
+      <QuestionnaireProgress />
+      <QuestionnaireItem name="platform" required>
+        <QuestionnaireTitle>주로 사용하는 플랫폼은 무엇인가요?</QuestionnaireTitle>
+        <QuestionnaireChoices>
+          <QuestionnaireChoice value="macos">macOS</QuestionnaireChoice>
+          <QuestionnaireChoice value="ios">iOS</QuestionnaireChoice>
+        </QuestionnaireChoices>
+      </QuestionnaireItem>
+      <QuestionnaireActions>
+        <QuestionnairePrevious>이전</QuestionnairePrevious>
+        <QuestionnaireNext>다음</QuestionnaireNext>
+        <QuestionnaireSubmit>제출</QuestionnaireSubmit>
+      </QuestionnaireActions>
+    </Questionnaire>
+  );
+}
+```
+
+`QuestionnaireProgress`는 `<LiquidGlassProvider locales={...}>` 또는 `render` 속성으로 진행 문구를 자유롭게 커스터마이징할 수 있습니다.
+
+## Props API
+
+### Questionnaire
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `shortcuts` | `'letters' \| 'numbers'` | — | 선택지 알파벳 또는 숫자 키보드 단축키 활성화 |
+| `defaultItem` / `item` | `string` | — | 초기 / 제어되는 현재 문항 `name` |
+| `onItemChange` | `(item: string) => void` | — | 문항 전환 시 콜백 |
+| `onSubmit` | `FormEventHandler` | — | 폼 제출 핸들러 |
+
+### QuestionnaireItem
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | — | 문항 필드명(필수) |
+| `multiple` | `boolean` | `false` | 복수 선택 모드 |
+| `required` | `boolean` | `false` | 필수 문항 여부 |
+
+### QuestionnaireChoice
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | 선택지 값(필수) |
+| `disabled` | `boolean` | `false` | 선택지 비활성화 |
+| `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
+
+네비게이션 버튼(`QuestionnairePrevious` / `QuestionnaireSkip` / `QuestionnaireNext` / `QuestionnaireSubmit`)은 `Button`의 `variant`와 `size`를 지원합니다(기본 `outline` / `ghost` / `default` / `default`).

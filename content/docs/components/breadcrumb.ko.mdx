@@ -1,0 +1,52 @@
+---
+title: Breadcrumb 경로 탐색
+description: "Finder 경로 막대 스타일의 경로 탐색 컴포넌트: 링크 호버 시 둥근 배경, 가는 셰브론 구분자, 모바일 15px ↔ 데스크톱 13px 타이포그래피를 제공합니다."
+keywords:
+  - Breadcrumb
+  - 경로 탐색
+  - 브레드크럼
+  - Path Bar
+  - macOS 27
+---
+
+표준 shadcn/ui JSX API(`Breadcrumb` / `BreadcrumbList` / `BreadcrumbItem` / `BreadcrumbLink` / `BreadcrumbPage` / `BreadcrumbSeparator` / `BreadcrumbEllipsis`, `BreadcrumbLink`의 `render` 다형성 지원)와 완벽히 호환됩니다:
+
+- **Finder 경로 막대 스타일**: 링크에 마우스를 올리면 둥근 연한 배경이 표시되며 현재 페이지는 굵게 강조됩니다.
+- **가는 구분자**: 은은한 `chevron.right` 구분자(모바일 14px ↔ 데스크톱 12px).
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/breadcrumb
+```
+
+## 사용 방법
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+
+export function Example() {
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">홈</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>컴포넌트</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
+```

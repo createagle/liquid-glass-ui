@@ -1,0 +1,80 @@
+---
+title: ToggleGroup トグルグループ
+description: spacing={0} で Apple 27 セグメントコントロール、glass 時は macOS 27 ツールバー Liquid Glass セグメントバーに。単一・複数選択、縦並び、Over-Glass 自動切替に対応します。
+keywords:
+  - ToggleGroup
+  - トグルグループ
+  - セグメントコントロール
+  - ツールバー
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+shadcn/ui 標準 JSX API（`<ToggleGroup>` + `<ToggleGroupItem value>`、`multiple`、`value` / `defaultValue` / `onValueChange`、`orientation`）に完全互換です：
+
+- **セグメントコントロール（デフォルト `spacing={0}`）**：全項目が 1 つのカプセル背景と細い区切り線を共有し、押下項目はアクセントカラー塗りつぶしになります。
+- **独立ボタン（`spacing > 0`）**：各項目が独立した `Toggle` となり `variant="outline"` と併用できます。
+- **Liquid Glass ツールバー（`glass`）**：グループ全体を 1 つの `Regular - Small` ガラスカプセルにまとめ、内部は自動的に Over-Glass になります。
+
+## Liquid Glass ツールバー
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/toggle-group
+```
+
+## セグメントコントロール
+
+<ComponentPreview name="toggle-group-segmented" />
+
+## 間隔指定＆縦並び
+
+<ComponentPreview name="toggle-group-spacing" />
+
+## Over-Glass サーフェス適応
+
+<ComponentPreview name="toggle-over-glass" />
+
+## 使い方
+
+```tsx
+import { BoldIcon, ItalicIcon } from 'lucide-react';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+
+export function Example() {
+  return (
+    <ToggleGroup glass multiple defaultValue={['bold']}>
+      <ToggleGroupItem value="bold" aria-label="太字">
+        <BoldIcon />
+      </ToggleGroupItem>
+      <ToggleGroupItem value="italic" aria-label="斜体">
+        <ItalicIcon />
+      </ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+```
+
+## Props API
+
+### ToggleGroup
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `spacing` | `number` | `0` | 項目間隔（`0` でセグメントコントロール） |
+| `glass` | `boolean` | `true` | 共有 Liquid Glass カプセル。`false` で 100% 不透明 Bordered。ガラス表面上では自動無効化 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `variant` | `'default' \| 'outline'` | — | 各項目へ透過（`spacing > 0` のみ有効） |
+| `size` | `'sm' \| 'default' \| 'lg'` | — | 各項目へ透過するサイズ |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 並び方向 |
+| `multiple` | `boolean` | `false` | 複数同時押下を許可 |
+| `value` / `defaultValue` | `string[]` | — | 制御 / 非制御の押下項目 |
+| `onValueChange` | `(value: string[]) => void` | — | 押下項目変更時のコールバック |
+
+### ToggleGroupItem
+
+[`Toggle`](/ja/docs/components/toggle) の全プロパティを継承します（`glass` は親グループが制御、`value` は必須）。

@@ -1,0 +1,41 @@
+---
+title: AspectRatio 종횡비
+description: 네이티브 CSS aspect-ratio를 기반으로 이미지, 동영상, 카드를 고정 비율로 표시하는 언스타일 레이아웃 유틸리티입니다.
+keywords:
+  - AspectRatio
+  - 종횡비
+  - 비율
+  - 이미지
+  - 동영상
+  - 레이아웃
+---
+
+표준 shadcn/ui JSX API와 완벽히 호환됩니다. `AspectRatio`는 네이티브 CSS `aspect-ratio`로 콘텐츠 비율을 고정하는 순수 레이아웃 유틸리티로, 별도의 재질이나 둥근 모서리가 없어 글래스 Card나 Carousel 안에 바로 넣을 수 있습니다. Apple 스타일 모서리가 필요하면 `className`에 모바일 `rounded-[18px]` ↔ 데스크톱 `md:rounded-[12px]` 등을 추가하세요.
+
+<ComponentPreview name="aspect-ratio-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/aspect-ratio
+```
+
+## 사용 방법
+
+```tsx
+import { AspectRatio } from '@/components/ui/aspect-ratio';
+
+export function Example() {
+  return (
+    <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-[18px] md:rounded-[12px]">
+      <img src="/cover.jpg" alt="커버" className="size-full object-cover" />
+    </AspectRatio>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `ratio` | `number` | — | 가로세로 비율, 예: `16 / 9`, `1` (필수) |

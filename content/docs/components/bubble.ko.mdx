@@ -1,0 +1,92 @@
+---
+title: Bubble 메시지 버블
+description: "Apple Messages 스타일 채팅 버블: 보낸 메시지는 강조색, 받은 메시지는 시스템 그레이를 사용하며 선택적 Liquid Glass 버블과 Tapback 반응 배지를 지원합니다."
+keywords:
+  - Bubble
+  - 버블
+  - 메시지 버블
+  - 채팅
+  - iMessage
+  - Tapback
+  - 반응
+---
+
+표준 shadcn/ui JSX API(`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`, `BubbleContent`의 버튼/링크 다형성 `render` 지원)와 완벽히 호환되며 Apple iOS 27 / macOS 27 메시지 앱 규격에 맞춰 설계되었습니다:
+
+- **반응형 타이포그래피**: 모바일 iOS 27 `Body` 17/22 · 18px 둥근 모서리 ↔ 데스크톱 macOS 27 13/18 · 14px 둥근 모서리. 연속 버블은 `BubbleGroup`으로 촘촘하게 쌓입니다(4px ↔ 2px).
+- **시맨틱 컬러**: `default`는 보낸 메시지(테마 강조색 연동, 기본 iMessage 블루), `secondary`는 받은 메시지(라이트 `#E9E9EB` / 다크 `#262629`), 나머지 변형도 Apple 시스템 채움색에 매핑됩니다.
+- **Tapback 반응**: `BubbleReactions`는 버블 모서리에 띄워지는 실색 캡슐이며 버블이 상하 여백을 자동으로 확보합니다.
+- **Liquid Glass 지원**: 배경화면이나 사진 위에서 `glass`를 켜면 중립 버블(`secondary` / `muted` / `outline`)이 유리 투명도에 연동되는 Liquid Glass로 렌더링되며, 보낸 버블은 가독성을 위해 강조색을 유지합니다.
+- **Over-Glass 자동 전환**: 글래스 표면(글래스 Card, Dialog, Sheet 등) 안에서는 중립 버블이 자동으로 Over-Glass 플랫 채움으로 전환됩니다.
+
+<ComponentPreview name="bubble-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/bubble
+```
+
+## 전체 변형
+
+<ComponentPreview name="bubble-variants" />
+
+## Liquid Glass 버블
+
+왼쪽 사이드바에서 미리보기 배경을 바꾸고 유리 투명도 슬라이더를 드래그해 투명에서 틴트까지의 연속 변화를 확인해 보세요:
+
+<ComponentPreview name="bubble-glass" />
+
+## 사용 방법
+
+```tsx
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+} from '@/components/ui/bubble';
+
+export function Example() {
+  return (
+    <BubbleGroup>
+      <Bubble variant="secondary">
+        <BubbleContent>주말에 같이 전시 보러 갈래요?</BubbleContent>
+      </Bubble>
+      <Bubble variant="default" align="end">
+        <BubbleContent>좋아요!</BubbleContent>
+        <BubbleReactions side="bottom" align="start">❤️</BubbleReactions>
+      </Bubble>
+    </BubbleGroup>
+  );
+}
+```
+
+## 플랫폼별 차이
+
+| 항목 | 모바일 (`< 768px`, iOS 27) | 데스크톱 (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| 글자 크기 / 줄 높이 | 17px / 22px | 13px / 18px |
+| 모서리 반경 | 18px | 14px |
+| 안쪽 여백 | 12px × 7px | 10px × 5px |
+| 연속 버블 간격 | 4px | 2px |
+| 최대 너비 | 80% | 72% |
+
+## Props API
+
+### Bubble
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | 버블 시맨틱 스타일(`default` 보낸 메시지, `secondary` 받은 메시지) |
+| `align` | `'start' \| 'end'` | `'start'` | 정렬 방향(`Message align="end"` 안에서는 자동 우측 정렬) |
+| `glass` | `boolean` | `true` | 중립 버블(`secondary` / `muted` / `outline`)을 Liquid Glass로 렌더링. `false`는 100% 불투명. `default` / `tinted` / `destructive`는 색상 유지 |
+| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절(`Card`와 동일). `false`는 굴절 없는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정. 유리 표면 내부에서는 자동으로 `'over-glass'` |
+
+### BubbleReactions
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | 반응 배지를 버블 상단 또는 하단에 배치 |
+| `align` | `'start' \| 'end'` | `'end'` | 반응 배지 좌측 또는 우측 정렬 |

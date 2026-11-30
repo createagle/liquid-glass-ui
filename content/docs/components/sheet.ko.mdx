@@ -1,0 +1,47 @@
+---
+title: Sheet 사이드 시트
+description: "반응형 Apple Liquid Glass 측면/하단 패널: 데스크톱에서는 macOS 27의 26px 둥근 모서리 플로팅 인스펙터를, 모바일에서는 iOS 27 가장자리 밀착형 대형 둥근 드로어로 자동 전환합니다."
+keywords:
+  - Sheet
+  - 사이드 시트
+  - 인스펙터
+  - Inspector
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/dialog` 기반으로 표준 shadcn/ui JSX API(`<Sheet>` / `<SheetTrigger>` / `<SheetContent>` / `<SheetHeader>` / `<SheetFooter>` / `<SheetTitle>` / `<SheetDescription>` / `<SheetClose>`)와 완벽히 호환됩니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: 사방 `12px` 여백과 `26px` 둥근 모서리로 떠 있는 Liquid Glass 인스펙터 패널을 구현합니다.
+- **모바일(`< 768px` · iOS 27)**: 화면 가장자리에 밀착되며 `28px` / `32px` 대형 둥근 모서리와 안전 영역 여백으로 자동 전환됩니다.
+
+## 반응형 실시간 미리보기
+
+<ComponentPreview name="sheet-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (liquid-surface, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/sheet
+```
+
+## 4방향 슬라이드 (Sides)
+
+<ComponentPreview name="sheet-sides" />
+
+## 파일 인스펙터 (Inspector)
+
+<ComponentPreview name="sheet-inspector" />
+
+## Props API
+
+### `SheetContent`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | 패널 슬라이드 방향 |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `showCloseButton` | `boolean` | `true` | 우측 상단 원형 닫기 버튼 표시 여부 |

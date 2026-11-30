@@ -1,0 +1,98 @@
+---
+title: Chart 图表
+description: 基于 Recharts 的 Apple 风格图表：系统色调色板、细分隔网格、液态玻璃 Tooltip 与圆点图例。
+keywords:
+  - Chart
+  - 图表
+  - 柱状图
+  - 面积图
+  - 折线图
+  - 环形图
+  - 饼图
+  - Recharts
+  - 数据可视化
+---
+
+完全兼容 shadcn/ui 标准 Chart API（`ChartContainer` / `ChartTooltip` / `ChartTooltipContent` / `ChartLegend` / `ChartLegendContent` / `ChartStyle` 与 `ChartConfig`），图表本身直接使用 Recharts 组件：
+
+- **Apple 系统色调色板**：`--chart-1` ~ `--chart-5` 依次为系统蓝、绿、橙、紫、青，浅色与深色分别对应 iOS 27 / macOS 27 的系统色，随 `liquid-glass` 基础包一起安装。
+- **液态玻璃 Tooltip**：提示框与菜单使用同一套 `menu` 档玻璃材质，随「玻璃通透度」变化，标题加粗、数值使用等宽数字，指示器为圆点或圆角竖线。
+- **克制的坐标轴**：刻度文字为次要标签（移动端 12px ↔ 桌面端 11px），网格与参考线使用系统分隔线颜色，悬停光标为极淡的底色。
+- **圆点图例**：`ChartLegendContent` 使用圆形色点与次要文字，空间不足时自动换行。
+
+<ComponentPreview name="chart-bar-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/chart
+```
+
+## 面积图
+
+<ComponentPreview name="chart-area-demo" />
+
+## 环形图
+
+<ComponentPreview name="chart-donut-demo" />
+
+## 使用方式
+
+```tsx
+import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from '@/components/ui/chart';
+
+const data = [
+  { month: '6月', desktop: 186 },
+  { month: '7月', desktop: 305 },
+];
+
+const config = {
+  desktop: { label: '桌面端', color: 'var(--chart-1)' },
+} satisfies ChartConfig;
+
+export function Example() {
+  return (
+    <ChartContainer config={config} className="h-56 w-full">
+      <BarChart data={data}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <ChartTooltip content={<ChartTooltipContent />} />
+        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={6} />
+      </BarChart>
+    </ChartContainer>
+  );
+}
+```
+
+## Props API
+
+### ChartContainer
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `config` | `ChartConfig` | — | 每个数据键的 `label`、`icon` 与 `color`（或按 `light` / `dark` 分别配置的 `theme`），会生成 `--color-<key>` 变量 |
+| `initialDimension` | `{ width: number; height: number }` | `320 × 200` | 首次测量前的初始尺寸 |
+
+### ChartTooltipContent
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+| `indicator` | `'dot' \| 'line' \| 'dashed'` | `'dot'` | 指示器样式 |
+| `hideLabel` | `boolean` | `false` | 隐藏标题行 |
+| `hideIndicator` | `boolean` | `false` | 隐藏指示器 |
+| `nameKey` / `labelKey` | `string` | — | 从数据中读取名称 / 标题所用的键 |
+
+### ChartLegendContent
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `hideIcon` | `boolean` | `false` | 隐藏 `config` 中配置的图标，改用圆点 |
+| `nameKey` | `string` | — | 从数据中读取图例名称所用的键 |

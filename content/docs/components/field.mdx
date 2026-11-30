@@ -1,41 +1,39 @@
 ---
-title: Field 表单字段
-description: 按 Apple 27 表单排版规范组合标签、控件、说明与错误提示，支持纵向 / 横向 / 响应式布局、分组标题、分隔线与 Inset Grouped 风格选项卡片。
+title: Field
+description: Apple 27 form typography combining labels, controls, descriptions, and validation errors, with vertical, horizontal, and responsive layouts, legends, separators, and Inset Grouped choice cards.
 keywords:
   - Field
-  - 表单字段
-  - 表单
+  - Form Field
   - Form
   - FieldSet
   - FieldLegend
-  - 表单校验
-  - 错误提示
-  - 选项卡片
+  - Validation
+  - Choice Card
   - macOS 27
   - iOS 27
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`），按 Apple 27 规范调整排版：
+Fully compatible with the standard shadcn/ui JSX API (`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`), tuned to Apple 27 form typography:
 
-- **双端字号**：标签移动端 15px（iOS `Subheadline`）↔ 桌面端 13px；说明与错误文字移动端 13px（`Footnote`）↔ 桌面端 11.5px。
-- **语义色**：错误态统一使用 Apple Red（`--apple-red`），说明中的链接使用主题强调色。
-- **选项卡片**：`FieldLabel` 内包裹 `Field` 时渲染为圆角分组行（移动端 18px ↔ 桌面端 12px），选中后显示强调色描边与浅色底。
+- **Responsive typography**: Labels use 15px (iOS `Subheadline`) on mobile ↔ 13px on desktop; descriptions and errors use 13px (`Footnote`) ↔ 11.5px.
+- **Semantic colors**: Errors consistently use Apple Red (`--apple-red`), and links inside descriptions inherit the theme accent color.
+- **Choice cards**: Wrapping a `Field` inside `FieldLabel` renders a rounded grouped option card (18px mobile ↔ 12px desktop) with an accent border and soft tint when selected.
 
-## 表单字段组合
+## Form Field Composition
 
 <ComponentPreview name="field-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/field
 ```
 
-## 选项卡片（Choice Card）
+## Choice Card
 
 <ComponentPreview name="field-choice-card" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
@@ -44,9 +42,9 @@ import { Input } from '@/components/ui/input';
 export function Example() {
   return (
     <Field>
-      <FieldLabel htmlFor="name">姓名</FieldLabel>
+      <FieldLabel htmlFor="name">Name</FieldLabel>
       <Input id="name" />
-      <FieldDescription>将显示在你的 Apple 账户中。</FieldDescription>
+      <FieldDescription>Displayed on your Apple Account.</FieldDescription>
     </Field>
   );
 }
@@ -54,10 +52,10 @@ export function Example() {
 
 ## Props API
 
-| 组件 | 属性 | 类型 | 说明 |
+| Component | Prop | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | 字段布局（`responsive` 依据 `FieldGroup` 容器宽度切换） |
-| `Field` | `data-invalid` | `boolean` | 标记错误态，文字切换为 Apple Red |
-| `FieldLegend` | `variant` | `'legend' \| 'label'` | 分组标题字号 |
-| `FieldError` | `errors` | `Array<{ message?: string }>` | 自动去重并渲染错误列表 |
-| `FieldSeparator` | `children` | `ReactNode` | 可选的分隔线中间文字 |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | Field layout (`responsive` adapts based on `FieldGroup` container width) |
+| `Field` | `data-invalid` | `boolean` | Marks invalid state, switching labels/errors to Apple Red |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | Section legend typography scale |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | Deduplicates and renders validation error messages |
+| `FieldSeparator` | `children` | `ReactNode` | Optional centered divider label |

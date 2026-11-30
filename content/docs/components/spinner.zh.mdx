@@ -1,0 +1,42 @@
+---
+title: Spinner 活动指示器
+description: 还原 Apple 27 Indeterminate Spinner：八根圆头辐条逐格旋转淡出，移动端 20px ↔ 桌面端 16px，继承文字颜色，可嵌入按钮等控件。
+keywords:
+  - Spinner
+  - 活动指示器
+  - 加载中
+  - Loading
+  - Activity Indicator
+  - macOS 27
+  - iOS 27
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`<Spinner className="size-6" />`）：
+
+- **系统菊花样式**：八根圆头辐条，按设计稿 `Progress Indicators / Indeterminate Spinner` 逐格旋转，与系统活动指示器的节奏一致。
+- **尺寸与颜色**：默认移动端 20px（iOS `Regular`）↔ 桌面端 16px，可用 `size-*` 覆盖；颜色继承 `currentColor`，放在按钮内会自动跟随按钮文字颜色。
+- **无障碍**：带 `role="status"` 与默认 `aria-label="加载中"`；开启「减弱动态效果」后旋转速度减半。
+
+<ComponentPreview name="spinner-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/spinner
+```
+
+## 使用方式
+
+```tsx
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+
+export function Example() {
+  return (
+    <Button disabled>
+      <Spinner className="text-current" />
+      正在提交…
+    </Button>
+  );
+}
+```

@@ -1,0 +1,48 @@
+---
+title: Collapsible 접기/펼치기
+description: Apple 27 곡선 높이 애니메이션과 동작 줄이기 대응이 내장된 언스타일 확장 컨테이너로 사이드바 폴더와 상세 정보 영역에 적합합니다.
+keywords:
+  - Collapsible
+  - 접기 펼치기
+  - Disclosure
+  - 폴더
+  - macOS 27
+  - iOS 27
+---
+
+표준 shadcn/ui JSX API(`Collapsible` / `CollapsibleTrigger` / `CollapsibleContent`)와 완벽히 호환됩니다. 트리거는 자유로운 조합을 위해 언스타일로 유지되며, `CollapsibleContent`는 Apple 27 커브 `cubic-bezier(.32,.72,0,1)` 기반 높이·투명도 전환을 제공합니다(동작 줄이기 활성화 시 즉시 전환).
+
+<ComponentPreview name="collapsible-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/collapsible
+```
+
+## 사용 방법
+
+```tsx
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
+
+export function Example() {
+  return (
+    <Collapsible>
+      <CollapsibleTrigger>세부 정보 보기</CollapsibleTrigger>
+      <CollapsibleContent>모델: MacBook Pro (M5)</CollapsibleContent>
+    </Collapsible>
+  );
+}
+```
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `open` / `defaultOpen` | `boolean` | — | 제어 / 비제어 펼침 상태 |
+| `onOpenChange` | `(open: boolean) => void` | — | 펼침 상태 변경 콜백 |
+| `disabled` | `boolean` | `false` | 트리거 비활성화 |

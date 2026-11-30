@@ -1,0 +1,56 @@
+---
+title: Pagination 페이지네이션
+description: "Apple 27 Button 기반 페이지네이터: 현재 페이지는 강조색 캡슐, 나머지 페이지는 고스트 버튼으로 표시하며 모바일 44px ↔ 데스크톱 32px 터치 영역을 제공합니다."
+keywords:
+  - Pagination
+  - 페이지네이션
+  - 페이지 이동
+  - 페이지 번호
+---
+
+표준 shadcn/ui JSX API(`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`)와 완벽히 호환됩니다:
+
+- **페이지 캡슐**: 현재 페이지는 `default`(테마 강조색 채움 + 흰색 굵은 숫자), 나머지 페이지는 `ghost` 버튼을 사용합니다.
+- **터치 영역**: `Button`의 `icon` 크기를 상속해 모바일 44px ↔ 데스크톱 32px를 유지합니다.
+- **다국어 지원**: `text` 속성 또는 `<LiquidGlassProvider locales={...}>`로 이전/다음 라벨을 손쉽게 변경할 수 있습니다.
+
+<ComponentPreview name="pagination-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/pagination
+```
+
+## 사용 방법
+
+```tsx
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
+
+export function Example() {
+  return (
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious href="#" />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationLink href="#" isActive>
+            1
+          </PaginationLink>
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationNext href="#" />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}
+```

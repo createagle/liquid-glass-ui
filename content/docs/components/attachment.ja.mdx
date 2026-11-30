@@ -1,0 +1,92 @@
+---
+title: Attachment 添付ファイル
+description: ファイル・画像添付カード：デフォルトで Liquid Glass 仕様、アップロード中・処理中・エラー・待機状態に対応し、メッセージ入力欄内では自動的に Over-Glass へ切り替わります。
+keywords:
+  - Attachment
+  - 添付ファイル
+  - ファイル
+  - アップロード
+  - 画像
+  - チャット
+---
+
+shadcn/ui 標準 JSX API（`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`）に完全互換です：
+
+- **デフォルト Liquid Glass**：標準で Liquid Glass 背景を持ち「ガラス透過度」に連動します。`glass={false}` で 100% 不透明カードになります。
+- **Over-Glass 自動切替**：メッセージ入力欄（`InputGroup`）、ガラス `Card`、`Dialog` 内に配置すると、内部の削除ボタンを含め自動的に Over-Glass 平塗りスタイルへ切り替わります。
+- **状態表現**：`uploading` / `processing` ではタイトルにシマー演出、`error` ではシステムレッドの枠線と説明文、`idle` では破線枠の追加プレースホルダーを表示します。
+- **レスポンシブ設計**：モバイル 14px 角丸・15px 文字 ↔ デスクトップ 10px 角丸・13px 文字。サムネイルには iOS / macOS `Bordered` システム塗りを使用します。
+- **横スクロールグループ**：`AttachmentGroup` はスナップ横スクロール、両端フェード、スクロールバー非表示に対応します。
+
+<ComponentPreview name="attachment-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/attachment
+```
+
+## 画像添付とサイズ
+
+<ComponentPreview name="attachment-gallery" />
+
+## メッセージ入力欄内での利用
+
+Liquid Glass `InputGroup` 内では自動的に Over-Glass へ切り替わります。添付の `×` で削除、`+` で復元できます：
+
+<ComponentPreview name="attachment-composer" />
+
+## 使い方
+
+```tsx
+import { FileTextIcon, XIcon } from 'lucide-react';
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from '@/components/ui/attachment';
+
+export function Example() {
+  return (
+    <Attachment>
+      <AttachmentMedia>
+        <FileTextIcon />
+      </AttachmentMedia>
+      <AttachmentContent>
+        <AttachmentTitle>デザイン仕様書.pdf</AttachmentTitle>
+        <AttachmentDescription>PDF ドキュメント · 2.4 MB</AttachmentDescription>
+      </AttachmentContent>
+      <AttachmentActions>
+        <AttachmentAction aria-label="削除">
+          <XIcon />
+        </AttachmentAction>
+      </AttachmentActions>
+    </Attachment>
+  );
+}
+```
+
+## Props API
+
+### Attachment
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | 添付状態 |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | カード密度 |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 横並びファイルバーまたは縦型サムネイルカード |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版。ガラス表面上では自動的に Over-Glass になります |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で屈折なしの軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動で上書きします |
+
+### AttachmentMedia
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'icon' \| 'image'` | `'icon'` | アイコンまたは画像サムネイル（アップロード中は半透明） |
+
+`AttachmentAction` は `Button` の全プロパティを透過します（デフォルト `variant="ghost"`、`size="icon-xs"`）。`AttachmentTrigger` はカード全体を覆う透明ボタンで、`render` によるリンク化に対応します。

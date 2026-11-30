@@ -1,0 +1,73 @@
+---
+title: Switch スイッチ
+description: Apple iOS 27 / macOS 27 に着想を得た Liquid Glass スイッチ。押下やドラッグ時に透明な光学屈折水滴へ膨張し、ドラッグ進度に応じてトラック色をリアルタイム補間します。
+keywords:
+  - Switch
+  - スイッチ
+  - Toggle
+  - Liquid Glass
+  - 光学レンズ
+  - レスポンシブ
+  - Motion
+---
+
+`@base-ui/react/switch`、`LiquidLens`、`motion/react` を基盤に、**Apple iOS 27** と **macOS 27** の Liquid Glass スイッチの操作感を再現しています：
+
+- **押下・ドラッグ時の水滴屈折**：クリックまたは**長押しドラッグ**で白いカプセルが透明な光学レンズ（`LiquidLens`）へ膨張し、下のトラックと背景を屈折させながら色を滑らかに補間します。
+- **速度ストレッチ＆スプリング吸着**：Motion の `useVelocity` と `useSpring` により自然な伸縮と心地よいスナップを実現します。
+- **レスポンシブ自動切替**：`< 768px`（iOS 27 `60×28px`・Apple Green）と `>= 768px`（macOS 27 `40×22px`・Apple Blue）を自動切替します。
+
+## Liquid Glass 屈折スイッチ
+
+<ComponentPreview name="switch-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/switch
+```
+
+## カラーバリアント＆アクセシビリティ表示
+
+<ComponentPreview name="switch-variants" />
+
+## サイズと無効状態
+
+<ComponentPreview name="switch-sizes" />
+
+## 設定パネル連動例
+
+<ComponentPreview name="switch-settings-panel" />
+
+## 使い方
+
+```tsx
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-3">
+      <Switch id="liquid-mode" defaultChecked />
+      <Label htmlFor="liquid-mode">Liquid Glass を有効にする</Label>
+    </div>
+  );
+}
+```
+
+## Props API
+
+### `Switch`
+
+`@base-ui/react/switch` `Switch.Root` の全標準プロパティに加え、以下を拡張しています：
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'green' \| 'blue'` | `'default'` | オン時のカラー（`default` は iOS 緑 ↔ macOS 青を自動切替） |
+| `glass` | `boolean` | `true` | 半透明 Liquid Glass トラック＋押下・ドラッグ時の水滴レンズ。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラストラックの SDF 光学屈折（`TabsList` と共通）。`false` で軽量フロストガラス |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | レスポンシブサイズ |
+| `showLabels` | `boolean` | `false` | Apple 風アクセシビリティ `I / O` ラベルを表示 |
+| `refraction` | `number` | `1` | ドラッグ時のスネル屈折倍率 |
+| `dispersion` | `number` | `0.055` | 水滴縁の微弱な RGB 色分散強度（`0` で無効） |
+| `disableMotion` | `boolean` | `false` | 液態レンズ屈折とスプリング演出を無効化（`prefers-reduced-motion` に自動準拠） |

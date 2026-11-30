@@ -1,0 +1,42 @@
+---
+title: Resizable 크기 조절 분할
+description: "macOS 27 Split View 스타일의 크기 조절 분할 창: 호버 및 드래그 시 강조색으로 하이라이트되는 1px 구분선과 선택적 캡슐 핸들을 제공합니다."
+keywords:
+  - Resizable
+  - 크기 조절 분할
+  - Split View
+  - 분할 창
+---
+
+표준 shadcn/ui JSX API(`ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle`, `react-resizable-panels` 기반)와 완벽히 호환됩니다:
+
+- **시스템 구분선**: 1px 가는 선이 호버 시 반투명 강조색, 드래그·포커스 시 실색 강조색으로 전환됩니다.
+- **드래그 핸들**: `withHandle`로 둥근 캡슐 핸들(모바일 32px ↔ 데스크톱 24px)을 표시합니다.
+
+<ComponentPreview name="resizable-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/resizable
+```
+
+## 사용 방법
+
+```tsx
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from '@/components/ui/resizable';
+
+export function Example() {
+  return (
+    <ResizablePanelGroup orientation="horizontal">
+      <ResizablePanel defaultSize="30%">사이드바</ResizablePanel>
+      <ResizableHandle withHandle />
+      <ResizablePanel>콘텐츠</ResizablePanel>
+    </ResizablePanelGroup>
+  );
+}
+```

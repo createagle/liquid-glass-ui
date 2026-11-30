@@ -1,5 +1,9 @@
+"use client"
+
 import * as React from "react"
 import { cn } from "cn"
+
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 
 const SPOKES = 8
 
@@ -15,9 +19,10 @@ const SPINNER_KEYFRAMES = `@keyframes apple-spinner-step{to{rotate:360deg}}`
  */
 function Spinner({
   className,
-  "aria-label": ariaLabel = "加载中",
+  "aria-label": ariaLabel,
   ...props
 }: React.ComponentProps<"svg">) {
+  const locales = useLiquidGlassLocales()
   return (
     <>
       <style href="apple-liquid-spinner" precedence="default">
@@ -26,7 +31,7 @@ function Spinner({
       <svg
         data-slot="spinner"
         role="status"
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? locales?.spinner?.loading ?? "Loading"}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

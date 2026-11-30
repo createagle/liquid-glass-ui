@@ -1,0 +1,71 @@
+---
+title: Toggle トグルボタン
+description: macOS 27 ツールバーと iOS 27 タッチサイズに準拠したトグルボタン：オン時はアクセント塗りつぶし、独立した glass 質感と Over-Glass 自動切替に対応します。
+keywords:
+  - Toggle
+  - トグルボタン
+  - ツールバー
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+shadcn/ui 標準 JSX API（`<Toggle pressed onPressedChange defaultPressed>`）に完全互換で、`default` / `outline` バリアントを Apple 27 仕様で統一しています：
+
+- **オン状態**：`Segmented Controls / On` 仕様のアクセントカラー実色塗り＋白アイコン。
+- **独立 `glass` 質感**：デフォルトで `Regular - Small` Liquid Glass ツールバーボタンとして描画されます。
+- **Over-Glass 自動切替**：ガラス表面（Card、Popover、Sheet 等）内では自動で Over-Glass 平塗りになります。
+
+## Liquid Glass ツールバー
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/toggle
+```
+
+## バリアントとサイズ
+
+<ComponentPreview name="toggle-variants" />
+
+## レスポンシブサイズ表
+
+| サイズ | モバイル（iOS 27） | デスクトップ（macOS 27） |
+| :--- | :--- | :--- |
+| `sm` | 34px | 24px（Regular ツールバー） |
+| `default` | 44px（HIG 最小タッチ領域） | 28px（Large） |
+| `lg` | 48px（Toolbar 48pt） | 36px（XL） |
+
+## Over-Glass サーフェス適応
+
+<ComponentPreview name="toggle-over-glass" />
+
+## 使い方
+
+```tsx
+import { BoldIcon } from 'lucide-react';
+import { Toggle } from '@/components/ui/toggle';
+
+export function Example() {
+  return (
+    <Toggle glass aria-label="太字">
+      <BoldIcon />
+    </Toggle>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'outline'` | `'default'` | `default` 枠なしツールバー、`outline` Bordered 塗り |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | レスポンシブサイズ |
+| `glass` | `boolean` | `true` | Liquid Glass 質感。`false` で 100% 不透明 Bordered。ガラス表面上では自動 Over-Glass |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `surface` | `'content' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
+| `pressed` / `defaultPressed` | `boolean` | — | 制御 / 非制御の押下状態 |
+| `onPressedChange` | `(pressed: boolean) => void` | — | 押下状態変更コールバック |
+| `disableMotion` | `boolean` | `false` | 押下スプリング演出を無効化（`prefers-reduced-motion` に自動準拠） |

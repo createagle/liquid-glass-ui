@@ -1,0 +1,95 @@
+---
+title: Select 셀렉트
+description: "반응형 Apple Liquid Glass 셀렉트: 데스크톱에서는 macOS 27 플로팅 드롭다운을, 모바일에서는 스와이프로 닫히는 iOS 27 하단 Liquid Glass Drawer 목록으로 자동 전환합니다."
+keywords:
+  - Select
+  - 셀렉트
+  - 드롭다운
+  - Drawer
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`<Select>` / `<SelectTrigger>` / `<SelectValue>` / `<SelectContent>` / `<SelectGroup>` / `<SelectItem>`) 그대로 `useIsMobile()`(`768px`)에 따라 자동 전환됩니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: `@base-ui/react/select` 기반 플로팅 Liquid Glass 드롭다운(`#0069F9` 하이라이트, 우측 체크 표시, 키보드 탐색).
+- **모바일(`< 768px` · iOS 27)**: `@base-ui/react/drawer` 기반 **하단 Liquid Glass Drawer**로 자동 전환되어 스와이프 닫기와 `50px+` Inset Grouped 목록을 제공합니다.
+
+## 반응형 실시간 미리보기
+
+<ComponentPreview name="select-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (drawer, use-mobile, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/select
+
+# 또는 URL로 직접 설치
+npx shadcn@latest add https://your-domain.com/r/select.json
+```
+
+## 트리거 스타일 및 크기
+
+<ComponentPreview name="select-variants" />
+
+## 그룹 및 구분선
+
+<ComponentPreview name="select-grouped" />
+
+## 제어 상태
+
+<ComponentPreview name="select-controlled" />
+
+## 사용 방법
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+export function Example() {
+  return (
+    <Select defaultValue="macbook">
+      <SelectTrigger className="w-56">
+        <SelectValue placeholder="기기 선택..." />
+      </SelectTrigger>
+      <SelectContent title="Apple 기기 선택">
+        <SelectGroup>
+          <SelectLabel>데스크톱 및 모바일</SelectLabel>
+          <SelectItem value="macbook">MacBook Pro</SelectItem>
+          <SelectItem value="iphone">iPhone 18 Pro</SelectItem>
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}
+```
+
+## Props API
+
+### `SelectTrigger`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
+| `size` | `'default' \| 'sm'` | `'default'` | 데스크톱 `32px / 28px`, 모바일 `46px / 38px` |
+| `disableMotion` | `boolean` | `false` | 눌림 스프링 애니메이션 비활성화 |
+
+### `SelectContent`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `title` | `React.ReactNode` | `'선택'` | 모바일 하단 Drawer 상단 제목 |
+| `side` / `align` / `sideOffset` | Base UI Positioner | `'bottom' / 'start' / 6` | 데스크톱 드롭다운 위치 지정 |

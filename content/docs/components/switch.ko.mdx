@@ -1,0 +1,73 @@
+---
+title: Switch 스위치
+description: "Apple iOS 27 및 macOS 27에서 영감을 받은 Liquid Glass 스위치: 누르거나 드래그하면 투명한 광학 굴절 물방울로 팽창하며 드래그 진행도에 따라 트랙 색상을 실시간 보간합니다."
+keywords:
+  - Switch
+  - 스위치
+  - Toggle
+  - Liquid Glass
+  - 광학 렌즈
+  - 반응형
+  - Motion
+---
+
+`@base-ui/react/switch`, `LiquidLens`, `motion/react` 기반으로 **Apple iOS 27**과 **macOS 27** Liquid Glass 스위치의 물리적 인터랙션을 구현했습니다:
+
+- **눌림/드래그 물방울 굴절**: 클릭하거나 **엄지를 길게 눌러 좌우로 드래그**하면 흰색 캡슐이 투명한 광학 렌즈(`LiquidLens`)로 팽창하며 하단 트랙을 굴절시키고 색상을 부드럽게 보간합니다.
+- **속도 스트레치 & 스프링 스냅**: Motion `useVelocity`와 `useSpring`으로 빠른 스와이프 시 자연스럽게 늘어나고 손을 떼면 탄성 있게 안착합니다.
+- **반응형 자동 전환**: `< 768px`(iOS 27 `60×28px` · Apple Green)과 `>= 768px`(macOS 27 `40×22px` · Apple Blue)을 자동 전환합니다.
+
+## Liquid Glass 굴절 스위치
+
+<ComponentPreview name="switch-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/switch
+```
+
+## 색상 변형 및 접근성 라벨
+
+<ComponentPreview name="switch-variants" />
+
+## 크기 단계 및 비활성화 상태
+
+<ComponentPreview name="switch-sizes" />
+
+## 설정 패널 연동 예시
+
+<ComponentPreview name="switch-settings-panel" />
+
+## 사용 방법
+
+```tsx
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-3">
+      <Switch id="liquid-mode" defaultChecked />
+      <Label htmlFor="liquid-mode">Liquid Glass 활성화</Label>
+    </div>
+  );
+}
+```
+
+## Props API
+
+### `Switch`
+
+`@base-ui/react/switch` `Switch.Root`의 모든 표준 속성과 함께 아래 속성을 확장합니다:
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'green' \| 'blue'` | `'default'` | 활성 색상(`default`는 뷰포트에 따라 iOS 그린 ↔ macOS 블루 자동 전환) |
+| `glass` | `boolean` | `true` | 반투명 Liquid Glass 트랙과 눌림/드래그 물방울 렌즈. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 글래스 트랙의 SDF 광학 굴절(`TabsList`와 동일). `false`는 경량 반투명 유리 |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 반응형 크기 단계 |
+| `showLabels` | `boolean` | `false` | Apple 스타일 접근성 `I / O` 트랙 표시기 표시 여부 |
+| `refraction` | `number` | `1` | 드래그 시 스넬 굴절 배율 |
+| `dispersion` | `number` | `0.055` | 물방울 가장자리 RGB 색 분산 강도(`0`으로 끄기) |
+| `disableMotion` | `boolean` | `false` | 액체 렌즈 굴절 및 스프링 모션 비활성화(`prefers-reduced-motion` 자동 준수) |

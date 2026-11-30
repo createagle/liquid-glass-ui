@@ -1,0 +1,62 @@
+---
+title: Drawer ドロワー
+description: iOS 27 端寄せ大角丸 Liquid Glass 仕様に準拠したジェスチャードロワー。4 方向スライド、マルチ段階のスナップポイント（Snap Points）、独立レイヤー SDF 光学屈折に対応します。
+keywords:
+  - Drawer
+  - ドロワー
+  - ボトムドロワー
+  - ジェスチャー
+  - Snap Points
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+shadcn/ui 標準 JSX API（`<Drawer>` / `<DrawerTrigger>` / `<DrawerContent>` / `<DrawerHeader>` / `<DrawerFooter>` / `<DrawerTitle>` / `<DrawerDescription>` / `<DrawerClose>`）に完全互換で、本ライブラリの `Select`・`Dialog`・`Popover`・`DropdownMenu`・`ContextMenu` のモバイル（`< 768px`）基盤コンテナでもあります：
+
+- **独立レイヤー Liquid Glass 屈折**：`DrawerContent` はデフォルトで `<LiquidSurfaceBackdrop />`（`glass={true}`）を搭載し、下部スライド時は上部 `32px` 大角丸＋ `openBottom` 屈折を適用しつつ、内部の `Switch` や `Slider` の `LiquidLens` サンプリングを妨げません。
+- **ネイティブジェスチャー**：Apple 27 ハンドル（`showSwipeHandle` 標準オン）、4 方向の `swipeDirection`、`snapPoints` スナップに対応します。
+
+## Liquid Glass ドロワープレビュー
+
+上部ハンドルを下にドラッグして閉じられ、内蔵の `Slider` と `Switch` も完全な光学屈折を保ちます：
+
+<ComponentPreview name="drawer-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（liquid-surface と liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/drawer
+```
+
+## 4 方向スライド（Directions）
+
+`swipeDirection` で下・上・左・右の 4 方向に対応し、角丸とハンドル向きを自動調整します：
+
+<ComponentPreview name="drawer-directions" />
+
+## スナップポイント（Snap Points）
+
+`snapPoints={[0.45, 0.85]}` を指定すると、Apple マップのようなハーフ ↔ 展開スナップを実現できます：
+
+<ComponentPreview name="drawer-snap-points" />
+
+## Props API
+
+### `Drawer`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `swipeDirection` | `'down' \| 'up' \| 'left' \| 'right'` | `'down'` | スライドイン・スワイプ閉じの方向 |
+| `showSwipeHandle` | `boolean` | `true` | ドラッグハンドルの表示 |
+| `snapPoints` | `(number \| string)[]` | — | 多段階の高さスナップ点（例：`[0.45, 0.85]`） |
+| `modal` | `boolean` | `true` | モーダルオーバーレイ表示 |
+
+### `DrawerContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `backdrop` | `React.ReactNode` | — | 複合コンポーネント用のカスタム屈折背景ノード |

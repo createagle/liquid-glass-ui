@@ -1,0 +1,56 @@
+---
+title: Pagination ページネーション
+description: Apple 27 Button ベースのページネーション：現在ページをアクセントカプセル、他ページをゴーストボタンで表示し、モバイル 44px ↔ デスクトップ 32px のタッチ領域を確保します。
+keywords:
+  - Pagination
+  - ページネーション
+  - ページ送り
+  - ページ番号
+---
+
+shadcn/ui 標準 JSX API（`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`）に完全互換です：
+
+- **ページカプセル**：現在ページは `default`（テーマアクセント塗り＋白太字）、他ページは `ghost` ボタンになります。
+- **タッチ領域**：`Button` の `icon` サイズを継承し、モバイル 44px ↔ デスクトップ 32px です。
+- **ローカライズ対応**：`text` プロパティまたは `<LiquidGlassProvider locales={...}>` で「前へ / 次へ」ラベルをカスタマイズできます。
+
+<ComponentPreview name="pagination-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/pagination
+```
+
+## 使い方
+
+```tsx
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
+
+export function Example() {
+  return (
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious href="#" />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationLink href="#" isActive>
+            1
+          </PaginationLink>
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationNext href="#" />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}
+```

@@ -1,53 +1,51 @@
 ---
-title: AlertDialog 警示框
-description: 响应式 Apple Liquid Glass 警示确认框：桌面端还原 macOS 27 26px 圆角紧凑警示框与 28px 胶囊按钮，移动端自动呈现 iOS 27 34px 大圆角居中液态 Alert 与 48px 独立胶囊操作按钮。
+title: AlertDialog
+description: Responsive Apple Liquid Glass alert dialog reproducing macOS 27's compact 26px-radius alert with pill buttons on desktop, and automatically adapting to iOS 27's 34px-radius centered Liquid Glass alert with 48px capsule buttons on mobile.
 keywords:
   - AlertDialog
   - Alert
-  - 警示框
-  - 确认框
-  - 删除确认
-  - 二次确认
+  - Confirmation Dialog
+  - Delete Confirmation
   - macOS 27
   - iOS 27
-  - 响应式组件
+  - Responsive
   - Liquid Glass
 ---
 
-严格对照 Apple macOS 27 与 iOS 27 官方 Sketch UI Kit 打造，基于 `@base-ui/react/alert-dialog` 实现强中断确认语义（禁止误触外部关闭，强制明确选择），并通过 Tailwind 原生 `md:` 断点完成双端形态适配：
+Crafted directly from Apple's official macOS 27 and iOS 27 Sketch UI Kits on top of `@base-ui/react/alert-dialog` for strict interruption confirmation semantics (blocks accidental backdrop dismissal and requires an explicit choice), adapting via native Tailwind `md:` breakpoints:
 
-- **桌面端（`>= 768px` · macOS 27）**：`26px` 圆角、`340px`（`size="sm"` 为 `300px`）液态玻璃警示框，左对齐标题（`15px`）与描述（`13.5px`），底部配备 `36px` 全圆角胶囊按钮（2 按钮等宽并排，3 个及以上自动纵向堆叠）。
-- **移动端（`< 768px` · iOS 27）**：居中悬浮的 `34px` 大圆角液态玻璃 Alert，居中 `17px` 标题与描述，底部升级为 iOS 27 标志性的 **`48px` 全宽独立胶囊按钮**，默认每行一个纵向堆叠（双按钮时主操作在上、取消在下，便于单手拇指触达）。
+- **Desktop (`>= 768px` · macOS 27)**: `26px` corner radius, `340px` (`300px` for `size="sm"`) Liquid Glass alert with left-aligned `15px` title and `13.5px` description, plus `36px` full-pill footer buttons (two equal-width side-by-side buttons, automatically stacking vertically for 3 or more).
+- **Mobile (`< 768px` · iOS 27)**: Centered floating `34px`-radius Liquid Glass alert with centered `17px` title and description, upgraded to iOS 27's signature **`48px` full-width capsule buttons** stacked vertically (primary action on top, cancel below for one-handed reach).
 
-## 响应式实时预览
+## Responsive Live Preview
 
-默认呈现 macOS 27 警示框；点击预览栏右上角的 **移动端图标** 即可对比 iOS 27 的 `34px` 圆角与 `48px` 独立胶囊按钮，也可拖动侧边栏「玻璃通透度」观察不同透明层级：
+Displays the macOS 27 alert by default; click the **Mobile icon** in the top-right preview toolbar to compare iOS 27's `34px` radius and `48px` capsule buttons, or drag the sidebar Glass Tint slider to inspect translucency levels:
 
 <ComponentPreview name="alert-dialog-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 button 与 liquid-glass）
+# Install via the configured @apple-liquid namespace (automatically includes button and liquid-glass)
 npx shadcn@latest add @apple-liquid/alert-dialog
 
-# 或直接通过 URL 安装
+# Or install directly via URL
 npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
 ```
 
-## 危险操作确认（Destructive）
+## Destructive Confirmation
 
-为 `<AlertDialogAction>` 传入 `variant="destructive"` 即可呈现 macOS 27 Alert 同款浅红底红字危险确认按钮，配合 `size="sm"` 紧凑宽度与 `<AlertDialogMedia>` 图标容器，清晰警示不可逆操作：
+Pass `variant="destructive"` to `<AlertDialogAction>` for macOS 27's soft-red destructive pill button, paired with `size="sm"` and `<AlertDialogMedia>` to highlight irreversible actions:
 
 <ComponentPreview name="alert-dialog-destructive" />
 
-## 多按钮堆叠（Stacked）
+## Stacked Actions
 
-当 `<AlertDialogFooter>` 内包含 **3 个及以上**操作按钮时，组件会自动从 2 列并排切换为纵向堆叠布局（还原 Apple 27 Sketch `Stacked` 规范）：
+When `<AlertDialogFooter>` contains **3 or more** action buttons, the layout automatically switches from a 2-column row to a vertical stack (matching Apple 27's Sketch `Stacked` spec):
 
 <ComponentPreview name="alert-dialog-stacked" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import {
@@ -66,17 +64,17 @@ import { Button } from '@/components/ui/button';
 export function Example() {
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive">删除备份</Button>} />
+      <AlertDialogTrigger render={<Button variant="destructive">Delete Backup</Button>} />
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
-          <AlertDialogTitle>永久删除此备份？</AlertDialogTitle>
+          <AlertDialogTitle>Permanently delete this backup?</AlertDialogTitle>
           <AlertDialogDescription>
-            删除后将无法恢复历史快照，此操作不可撤销。
+            Historical snapshots cannot be recovered once deleted. This action cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>保留</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">删除</AlertDialogAction>
+          <AlertDialogCancel>Keep</AlertDialogCancel>
+          <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -88,16 +86,16 @@ export function Example() {
 
 ### `AlertDialogContent`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `size` | `'default' \| 'sm'` | `'default'` | 桌面端宽度：`default` 为 `340px`，`sm` 为 `300px` |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to global glass tint; `false` renders the 100% opaque surface equivalent |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `size` | `'default' \| 'sm'` | `'default'` | Desktop width: `default` is `340px`, `sm` is `300px` |
 
 ### `AlertDialogAction` / `AlertDialogCancel`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `variant` | `ButtonProps['variant']` | Action: `'default'` / Cancel: `'secondary'` | 支持 `'default'`、`'destructive'`、`'secondary'` 等全部 Button 语义变体 |
-| `glass` | `boolean` | `true` | 同 `Button`：液态玻璃按钮；位于弹窗内时自动为 Over-Glass 平涂 |
-| `disableMotion` | `boolean` | `false` | 禁用按钮按压弹簧动效 |
+| `variant` | `ButtonProps['variant']` | Action: `'default'` / Cancel: `'secondary'` | Supports all Button semantic variants such as `'default'`, `'destructive'`, `'secondary'` |
+| `glass` | `boolean` | `true` | Same as `Button`; automatically renders as Over-Glass flat fill inside the dialog |
+| `disableMotion` | `boolean` | `false` | Disable the button press spring animation |

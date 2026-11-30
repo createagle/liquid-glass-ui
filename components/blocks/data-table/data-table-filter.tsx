@@ -23,9 +23,12 @@ import {
 } from "@/components/ui/select"
 import { useIsMobile } from "@/hooks/use-mobile"
 
-import type { DataFilterOption, DataTableColumn } from "./features"
+import type {
+  DataFilterOption,
+  DataTableColumn,
+  DateRangeValue,
+} from "./features"
 import { useDataTableMessages } from "./messages"
-import type { DateRangeValue } from "./query-state"
 
 export function isEmptyFilter(option: DataFilterOption, value: unknown) {
   return (
@@ -52,7 +55,7 @@ export function FilterForm({
   onApply: (value: unknown) => void
   onClear: () => void
 }) {
-  const messages = useDataTableMessages()
+  const { local, provider } = useDataTableMessages()
   const isMobile = useIsMobile()
   const [draft, setDraft] = React.useState(defaultValue)
   const selectItems = React.useMemo(
@@ -115,10 +118,10 @@ export function FilterForm({
       )}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" size="sm" onClick={onClear}>
-          {messages.reset}
+          {local?.reset ?? provider?.reset ?? "Reset"}
         </Button>
         <Button type="submit" size="sm">
-          {messages.apply}
+          {local?.apply ?? provider?.apply ?? "Apply"}
         </Button>
       </div>
     </form>
@@ -139,7 +142,12 @@ export function DataTableFilter<TData extends RowData>({
   trigger: React.ReactElement
 }) {
   "use no memo"
-  const messages = useDataTableMessages()
+  const { local, provider } = useDataTableMessages()
+  const defaultFilterHints = {
+    input: "Matches any record containing what you type.",
+    select: "Only records matching the choice are shown.",
+    dateRange: "Pick a start and end date; either end can be left open.",
+  } as const
   const [open, setOpen] = React.useState(false)
   // 每次打开都用当前的筛选值重新起一份草稿。
   const [session, setSession] = React.useState(0)
@@ -167,7 +175,9 @@ export function DataTableFilter<TData extends RowData>({
           <PopoverDescription>
             {option.description ??
               option.placeholder ??
-              messages.filterHints[option.type]}
+              local?.filterHints?.[option.type] ??
+              provider?.filterHints?.[option.type] ??
+              defaultFilterHints[option.type]}
           </PopoverDescription>
         </PopoverHeader>
         <FilterForm

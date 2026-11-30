@@ -1,46 +1,44 @@
 ---
-title: NavigationMenu 导航菜单
-description: 响应式 Apple Liquid Glass 悬浮胶囊导航栏：桌面端呈自适应宽高液态玻璃浮层与方向滑入过渡，移动端自动切换为 iOS 27 底部液态玻璃 Drawer。
+title: NavigationMenu
+description: Responsive Apple Liquid Glass floating capsule navigation bar with adaptive-size Liquid Glass popovers and directional transitions on desktop, automatically switching to an iOS 27 bottom Liquid Glass Drawer on mobile.
 keywords:
   - NavigationMenu
-  - 导航菜单
-  - 顶部导航栏
-  - 胶囊导航
+  - Top Navigation
+  - Capsule Nav
   - Mega Menu
-  - 底部抽屉
+  - Bottom Drawer
   - Drawer
-  - 悬浮视口
   - macOS 27
   - iOS 27
-  - 响应式组件
+  - Responsive
   - Liquid Glass
 ---
 
-基于 `@base-ui/react/navigation-menu` 与 `Drawer` 构建，完全兼容 shadcn/ui 标准 JSX API（`<NavigationMenu>` / `<NavigationMenuList>` / `<NavigationMenuItem>` / `<NavigationMenuTrigger>` / `<NavigationMenuContent>` / `<NavigationMenuLink>`）：
+Built on `@base-ui/react/navigation-menu` and `Drawer`, fully compatible with the standard shadcn/ui JSX API (`<NavigationMenu>` / `<NavigationMenuList>` / `<NavigationMenuItem>` / `<NavigationMenuTrigger>` / `<NavigationMenuContent>` / `<NavigationMenuLink>`):
 
-- **桌面端（`>= 768px` · macOS 27）**：`<NavigationMenuList>` 渲染全圆角 `<LiquidSurfaceBackdrop />` 悬浮玻璃条；在不同菜单项间切换时，`<NavigationMenuPositioner>` 内的 `22px` 圆角玻璃浮层会按内容尺寸平滑过渡宽高，并结合左右激活方向执行滑入/滑出动画。
-- **移动端（`< 768px` · iOS 27）**：点击 `<NavigationMenuTrigger>` 自动弹出顶部 `32px` 大圆角 iOS 27 底部液态玻璃 Drawer，顶部自动居中展示触发器标题、支持手势下滑关闭；点击内部卡片链接后自动收起 Drawer，直达 `<NavigationMenuLink>` 则保持轻量胶囊点击体验。
+- **Desktop (`>= 768px` · macOS 27)**: `<NavigationMenuList>` renders a pill `<LiquidSurfaceBackdrop />` bar; switching between triggers smoothly morphs the `22px`-radius popover dimensions and animates content directionally.
+- **Mobile (`< 768px` · iOS 27)**: Tapping `<NavigationMenuTrigger>` opens a `32px` top-radius bottom Liquid Glass Drawer with centered trigger title and swipe-to-dismiss; direct `<NavigationMenuLink>` items keep lightweight capsule taps.
 
-## 响应式实时预览
+## Responsive Live Preview
 
-桌面端悬停或点击菜单项体验宽高平滑形态过渡与光学折射浮层；切换右上角 **移动端图标** 点击「设计规范」或「组件库」，即可体验 iOS 27 底部液态玻璃 Drawer：
+Hover or click desktop triggers to experience smooth viewport morphing; switch to the **Mobile icon** top-right and tap triggers to preview the iOS 27 bottom Liquid Glass Drawer:
 
 <ComponentPreview name="navigation-menu-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 drawer、liquid-surface、use-mobile 与 liquid-glass）
+# Install via the configured @apple-liquid namespace (includes drawer, liquid-surface, use-mobile, and liquid-glass)
 npx shadcn@latest add @apple-liquid/navigation-menu
 ```
 
-## 激活态高亮
+## Active State Highlight
 
-通过 `active` 标记当前页面（恒定 Apple Blue 柔和胶囊，不随通透度变透）：
+Mark the current page with `active` for a constant soft Apple Blue pill highlight:
 
 <ComponentPreview name="navigation-menu-compact" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import {
@@ -58,13 +56,13 @@ export function Example() {
     <NavigationMenu>
       <NavigationMenuList>
         <NavigationMenuItem>
-          <NavigationMenuTrigger>设计规范</NavigationMenuTrigger>
+          <NavigationMenuTrigger>Guidelines</NavigationMenuTrigger>
           <NavigationMenuContent>
             <div className="grid w-80 gap-2">
               <NavigationMenuLink href="/docs">
-                <div className="font-semibold">快速开始</div>
+                <div className="font-semibold">Quick Start</div>
                 <p className="text-xs text-muted-foreground">
-                  了解 Apple Liquid Glass 材质与组件安装流程。
+                  Explore Apple Liquid Glass materials and installation.
                 </p>
               </NavigationMenuLink>
             </div>
@@ -72,7 +70,7 @@ export function Example() {
         </NavigationMenuItem>
         <NavigationMenuItem>
           <NavigationMenuLink href="/docs/components" className={navigationMenuTriggerStyle()}>
-            全部组件
+            Components
           </NavigationMenuLink>
         </NavigationMenuItem>
       </NavigationMenuList>
@@ -85,22 +83,17 @@ export function Example() {
 
 ### `NavigationMenu`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 桌面端浮层相对于触发器的对齐方式（移动端自动居中） |
-| `delay` | `number` | `50` | 鼠标悬停触发展开的延迟时间（ms） |
-| `closeDelay` | `number` | `50` | 鼠标移出后延迟收起的时间（ms） |
-
-### `NavigationMenuTrigger`
-
-| 属性 | 类型 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Desktop popover alignment relative to trigger (centered on mobile) |
+| `delay` | `number` | `50` | Hover open delay in ms |
+| `closeDelay` | `number` | `50` | Hover close delay in ms |
 
 ### `NavigationMenuLink`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `active` | `boolean` | `false` | 标记当前激活页面，呈现恒定 Apple Blue 胶囊高亮 |
-| `closeOnClick` | `boolean` | `false` | 点击链接后是否自动关闭弹出的导航浮层 |
+| `active` | `boolean` | `false` | Marks the active page with a constant Apple Blue capsule highlight |
+| `closeOnClick` | `boolean` | `false` | Automatically close the popover upon clicking the link |

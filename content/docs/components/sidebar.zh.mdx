@@ -1,0 +1,140 @@
+---
+title: Sidebar 侧边栏
+description: 响应式 Apple Liquid Glass 侧边栏系统：桌面端呈现 macOS 27 悬浮圆角玻璃边栏与图标折叠模式，移动端自动切换为 iOS 27 侧滑液态玻璃 Sheet。
+keywords:
+  - Sidebar
+  - 侧边栏
+  - 导航边栏
+  - 悬浮边栏
+  - Floating Sidebar
+  - 折叠边栏
+  - 快捷键 ⌘B
+  - macOS 27
+  - iOS 27
+  - 响应式组件
+  - Liquid Glass
+---
+
+完全兼容 shadcn/ui 标准 24 个组合子组件（`<SidebarProvider>` / `<Sidebar>` / `<SidebarInset>` / `<SidebarHeader>` / `<SidebarContent>` / `<SidebarFooter>` / `<SidebarGroup>` / `<SidebarMenu>` / `<SidebarMenuButton>` / `<SidebarMenuSub>` / `<SidebarTrigger>` / `<SidebarRail>` 等）：
+
+- **macOS 27 悬浮液态玻璃（`variant="floating"`）**：侧边栏以 `22px` 大圆角悬空浮于主画布之上，内置 `<LiquidSurfaceBackdrop />` 真实折射壁纸边缘与柔和内高光；`variant="inset"` 与 `variant="sidebar"` 同样采用独立 `-z-10` 玻璃层，不截断内部控件光学效果。
+- **拖拽句柄动态调整分栏占比**：侧边栏与主内容区之间默认提供自适应拖拽句柄（`resizable` 默认开启），展开态与收起态均在鼠标悬停、键盘聚焦或拖拽时淡入显示，支持实时拖动调整两栏比例、拖动至最小宽度后继续向内超拉自动收起、收起态向外拖拽平滑展开、双击重置默认宽度，以及焦点状态下通过左右方向键微调；拖拽过程中自动禁用宽度过渡动画并限制最大占比（默认不超过容器 `55%`）。
+- **双端交互自适应**：桌面端支持 `⌘B` / `Ctrl+B` 快捷键或 `<SidebarTrigger>` 一键在展开态与 `icon` 图标折叠态（仅居中显示单个主图标，悬停自动显示 Liquid Glass Tooltip）之间切换；含 `<SidebarMenuSub>` 的菜单项在 `icon` 收起态点击后会直接在右侧以 Liquid Glass `DropdownMenu` 形式级联弹出，支持任意深层嵌套；移动端（`< 768px`）自动接管为原生 `Sheet` 液态玻璃侧滑抽屉。
+- **Apple Blue 恒定激活胶囊**：选中的菜单项、子菜单与角标均使用恒定 Apple Blue 柔和胶囊高亮，确保在任意玻璃通透度下保持清晰层次。
+
+## 响应式实时预览
+
+包含内置 `SidebarInput` 搜索过滤、角标计数器、3 级深层嵌套子菜单与 `icon` 折叠右侧 Dropdown 级联菜单；点击左上角按钮收起后点击「项目目录」图标，或切换 **移动端图标** 查看侧滑玻璃 Sheet：
+
+<ComponentPreview name="sidebar-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash
+# 通过配置好的 @apple-liquid 命名空间安装（自动关联 sheet、dropdown-menu、input、button、tooltip、liquid-surface 等）
+npx shadcn@latest add @apple-liquid/sidebar
+```
+
+## 内嵌分栏工作台（Inset）
+
+适合邮件、笔记等双栏主从视图应用，主内容区自动带圆角卡片抬升效果：
+
+<ComponentPreview name="sidebar-inset" />
+
+## 右侧属性检查器（Side Right）
+
+设置 `side="right"` 即可作为设计工具右侧检查器栏使用；由于玻璃材质位于独立 `-z-10` 图层，内部嵌入 `Switch` 光学水滴时仍能正常采样折射：
+
+<ComponentPreview name="sidebar-right" />
+
+## 使用方式
+
+```tsx
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+
+export function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SidebarProvider>
+      <Sidebar variant="floating" collapsible="icon">
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>导航</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton isActive tooltip="首页">
+                    <span>首页</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-12 items-center px-4">
+          <SidebarTrigger />
+        </header>
+        {children}
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+```
+
+## Props API
+
+### `SidebarProvider`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `defaultOpen` | `boolean` | `true` | 非受控模式下桌面端初始展开状态 |
+| `open` | `boolean` | — | 受控展开状态 |
+| `onOpenChange` | `(open: boolean) => void` | — | 展开状态变更回调（同步写入 Cookie） |
+| `defaultWidth` | `number` | `256` | 非受控模式下桌面端初始侧边栏宽度（px） |
+| `width` | `number` | — | 受控模式下桌面端侧边栏宽度（px） |
+| `onWidthChange` | `(width: number) => void` | — | 拖拽或重置宽度时的回调 |
+| `minWidth` | `number` | `180` | 拖拽允许的最小宽度（px） |
+| `maxWidth` | `number` | `480` | 拖拽允许的最大宽度（px，同时受容器 `55%` 占比上限约束） |
+
+### `Sidebar`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'left' \| 'right'` | `'left'` | 侧边栏停靠方向 |
+| `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | 布局形态（停靠边栏 / 悬浮玻璃面板 / 内嵌分栏） |
+| `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | 收起模式（滑出隐藏 / 缩为图标列 / 不可折叠） |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+| `resizable` | `boolean` | `true` | 是否在侧边栏与主内容区之间显示可拖拽句柄以调整两栏占比 |
+
+### `SidebarInset`
+
+主内容区容器（`<main>`）。默认与悬浮 `Sidebar` 共用同一 `large` 液态玻璃材质（`LiquidSurfaceBackdrop`，圆角自动读取 `className` 中的 `rounded-*`），内部内容自动切换为 Over-Glass 样式。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
+| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+
+### `SidebarMenuSub`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `true` | 控制展开态下子菜单树是否显示；传入 `open`（而非条件卸载）可确保收起至 `icon` 模式后仍能在右侧 `DropdownMenu` 中完整弹出多级嵌套子菜单 |
+
+### `SidebarTrigger`
+
+继承 `Button` 的全部属性。在非玻璃容器上可传入 `<SidebarTrigger glass />` 开启液态玻璃材质；位于玻璃 `SidebarInset` 内时自动切换为 Over-Glass 样式。

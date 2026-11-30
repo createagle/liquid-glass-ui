@@ -1,0 +1,48 @@
+---
+title: Marker マーカー
+description: 会話やリストのタイムスタンプ・システムイベント・セクション見出し：セカンダリ文字、任意の細い区切り線や下線、アクセントリンクに対応します。
+keywords:
+  - Marker
+  - マーカー
+  - タイムスタンプ
+  - 区切り
+  - イベント
+  - セクション見出し
+---
+
+shadcn/ui 標準 JSX API（`Marker` / `MarkerIcon` / `MarkerContent`、`Marker` の `render` 多態レンダリング対応）に完全互換です。Apple「メッセージ」の「今日 14:32」やシステム通知、リストの見出しに最適です：
+
+- **レスポンシブ文字サイズ**：セカンダリ文字（モバイル 13px ↔ デスクトップ 11px）、アイコン（16px ↔ 14px）。
+- **バリアント**：`default` プレーン、`separator` 両側区切り線＋中央テキスト、`border` 下線付きセクション見出し。
+- **リンクと強調**：リンクはアクセントカラー（ホバー時下線）、`<strong>` はプライマリ文字色で強調します。
+
+<ComponentPreview name="marker-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/marker
+```
+
+## 使い方
+
+```tsx
+import { Marker, MarkerContent } from '@/components/ui/marker';
+
+export function Example() {
+  return (
+    <Marker variant="separator">
+      <MarkerContent>今日 14:32</MarkerContent>
+    </Marker>
+  );
+}
+```
+
+## Props API
+
+### Marker
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'separator' \| 'border'` | `'default'` | プレーン、両側区切り線、または下線 |
+| `render` | `ReactElement \| function` | — | 別要素（`<li>`、`<a>` など）としてレンダリング |

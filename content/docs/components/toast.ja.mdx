@@ -1,0 +1,49 @@
+---
+title: Toast トースト通知
+description: Apple macOS 27 右上・iOS 27 上部中央の Liquid Glass 通知バナー。スタック展開、スワイプ消去、セマンティックアイコンに対応します。
+keywords:
+  - Toast
+  - トースト通知
+  - 通知バナー
+  - Notification
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/toast` を基盤とし、`Toaster`・`toast`・`createToastManager`・`useToastManager` API に完全互換で、Apple 27 のシステム通知バナーを再現します：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：右上アンカー（`position="top-right"`）の `20px` 角丸 Liquid Glass カード。複数通知が自動で重なりホバーで展開します。
+- **モバイル（`< 768px` · iOS 27）**：上部中央に `24px` 角丸バナーとして表示され、上・左右スワイプで素早く閉じられます。
+
+## レスポンシブライブプレビュー
+
+<ComponentPreview name="toast-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（button、liquid-surface、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/toast
+```
+
+## セマンティックタイプ（Types）
+
+`success`・`info`・`warning`・`error`・`loading` の 5 種に対応します：
+
+<ComponentPreview name="toast-types" />
+
+## アクション付き通知（Action）
+
+<ComponentPreview name="toast-action" />
+
+## Props API
+
+### `Toaster`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `position` | `'top-right' \| 'top-center' \| 'bottom-right'` | `'top-right'` | 表示位置（`top-right` はモバイルで自動中央揃え） |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `toastManager` | `ToastManager` | グローバル `toast` | `createToastManager()` で作成した任意のローカルマネージャ |

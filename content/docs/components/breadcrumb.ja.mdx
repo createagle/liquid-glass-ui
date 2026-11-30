@@ -1,0 +1,52 @@
+---
+title: Breadcrumb パンくずリスト
+description: Finder のパスバーに着想を得たパンくずナビゲーション：リンクホバー時の角丸背景、細いシェブロン区切り、モバイル 15px ↔ デスクトップ 13px の文字サイズを備えます。
+keywords:
+  - Breadcrumb
+  - パンくずリスト
+  - パスバー
+  - Path Bar
+  - macOS 27
+---
+
+shadcn/ui 標準 JSX API（`Breadcrumb` / `BreadcrumbList` / `BreadcrumbItem` / `BreadcrumbLink` / `BreadcrumbPage` / `BreadcrumbSeparator` / `BreadcrumbEllipsis`、`BreadcrumbLink` の `render` 多態レンダリング対応）に完全互換です：
+
+- **Finder パスバー風**：リンクはホバー時に角丸の淡い背景を表示し、現在のページは太字になります。
+- **細い区切り記号**：控えめな `chevron.right` 区切り記号（モバイル 14px ↔ デスクトップ 12px）。
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/breadcrumb
+```
+
+## 使い方
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+
+export function Example() {
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">ホーム</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>コンポーネント</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
+```

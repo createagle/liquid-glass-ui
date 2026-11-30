@@ -1,0 +1,34 @@
+---
+title: Skeleton スケルトン
+description: SwiftUI の redacted に着想を得た Apple 27 スタイルのプレースホルダー：柔らかなシステム塗りと緩やかな呼吸アニメーションで、通常面・Liquid Glass・Over-Glass に最適化されています。
+keywords:
+  - Skeleton
+  - スケルトン
+  - プレースホルダー
+  - Redacted
+---
+
+shadcn/ui 標準 JSX API（`<Skeleton className="h-4 w-32" />`）に完全互換です。単独時は明瞭なシステム塗り（ライト `rgba(0,0,0,.14)` / ダーク `rgba(255,255,255,.20)`）＋ 0.5px 内枠線、`Card` などのガラス表面内では自動的に柔らかなトーンへ調整されます。「視差効果を減らす」有効時はアニメーションを停止します。
+
+<ComponentPreview name="skeleton-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/skeleton
+```
+
+## 使い方
+
+```tsx
+import { Skeleton } from '@/components/ui/skeleton';
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-3">
+      <Skeleton className="size-10 rounded-full" />
+      <Skeleton className="h-4 w-40" />
+    </div>
+  );
+}
+```

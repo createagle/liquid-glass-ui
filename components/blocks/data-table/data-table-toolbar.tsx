@@ -44,9 +44,9 @@ import type {
   DataFilterOption,
   DataFilterOptions,
   DataTableInstance,
+  DateRangeValue,
 } from "./features"
 import { useDataTableMessages } from "./messages"
-import type { DateRangeValue } from "./query-state"
 
 function filterLabel(option: DataFilterOption, value: unknown) {
   switch (option.type) {
@@ -69,7 +69,8 @@ function DataTableViewOptions<TData extends RowData>({
   table: DataTableInstance<TData>
 }) {
   "use no memo"
-  const messages = useDataTableMessages()
+  const { local, provider } = useDataTableMessages()
+  const columnsLabel = local?.columns ?? provider?.columns ?? "Columns"
   const columns = table
     .getAllLeafColumns()
     .filter((column) => column.accessorFn && column.getCanHide())
@@ -80,16 +81,16 @@ function DataTableViewOptions<TData extends RowData>({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" size="sm" aria-label={messages.columns}>
+          <Button variant="outline" size="sm" aria-label={columnsLabel}>
             <Columns3Icon />
-            <span className="hidden sm:inline">{messages.columns}</span>
+            <span className="hidden sm:inline">{columnsLabel}</span>
           </Button>
         }
       />
-      <DropdownMenuContent align="end" title={messages.columns}>
+      <DropdownMenuContent align="end" title={columnsLabel}>
         <DropdownMenuGroup>
           <DropdownMenuLabel className="max-md:hidden">
-            {messages.columns}
+            {columnsLabel}
           </DropdownMenuLabel>
           {columns.map((column) => (
             <DropdownMenuCheckboxItem
@@ -122,7 +123,18 @@ function DataTableFilterPanel<TData extends RowData>({
   onSearch: () => void
 }) {
   "use no memo"
-  const messages = useDataTableMessages()
+  const { local, provider } = useDataTableMessages()
+  const filterButtonLabel = local?.filter ?? provider?.filter ?? "Filter"
+  const filterCountText =
+    local?.filterCount ??
+    provider?.filterCount ??
+    ((n: number) => `${n} filters`)
+  const backLabel = local?.back ?? provider?.back ?? "Back"
+  const defaultFilterHints = {
+    input: "Matches any record containing what you type.",
+    select: "Only records matching the choice are shown.",
+    dateRange: "Pick a start and end date; either end can be left open.",
+  } as const
   const [open, setOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<string | null>(null)
   const values = new Map(draftFilters.map((filter) => [filter.id, filter.value]))
@@ -148,10 +160,10 @@ function DataTableFilterPanel<TData extends RowData>({
           <Button
             variant="outline"
             size="sm"
-            aria-label={count ? messages.filterCount(count) : messages.filter}
+            aria-label={count ? filterCountText(count) : filterButtonLabel}
           >
             <FunnelIcon />
-            <span className="hidden sm:inline">{messages.filter}</span>
+            <span className="hidden sm:inline">{filterButtonLabel}</span>
             {count > 0 && (
               // 子部件：材质归属按钮，固定不透明（按钮内不叠第二层玻璃）
               <Badge glass={false} size="sm" className="h-4 min-w-4 px-1 tabular-nums">
@@ -176,12 +188,12 @@ function DataTableFilterPanel<TData extends RowData>({
               leading={
                 <button
                   type="button"
-                  aria-label={messages.back}
+                  aria-label={backLabel}
                   onClick={() => setEditing(null)}
                   className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 active:opacity-60 md:-ml-1 md:size-6 md:justify-center md:p-0 md:hover:bg-black/[0.06] dark:md:hover:bg-white/[0.1]"
                 >
                   <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25] md:ml-0 md:size-4" />
-                  <span className="md:sr-only">{messages.back}</span>
+                  <span className="md:sr-only">{backLabel}</span>
                 </button>
               }
             >
@@ -189,7 +201,9 @@ function DataTableFilterPanel<TData extends RowData>({
               <PopoverDescription>
                 {editingOption.description ??
                   editingOption.placeholder ??
-                  messages.filterHints[editingOption.type]}
+                  local?.filterHints?.[editingOption.type] ??
+                  provider?.filterHints?.[editingOption.type] ??
+                  defaultFilterHints[editingOption.type]}
               </PopoverDescription>
             </PopoverHeader>
             <FilterForm
@@ -213,9 +227,13 @@ function DataTableFilterPanel<TData extends RowData>({
         ) : (
           <>
             <PopoverHeader>
-              <PopoverTitle>{messages.filterPanelTitle}</PopoverTitle>
+              <PopoverTitle>
+                {local?.filterPanelTitle ?? provider?.filterPanelTitle ?? "Filters"}
+              </PopoverTitle>
               <PopoverDescription>
-                {messages.filterPanelDescription}
+                {local?.filterPanelDescription ??
+                  provider?.filterPanelDescription ??
+                  "Changes take effect when you tap Search."}
               </PopoverDescription>
             </PopoverHeader>
             <ul className="-mx-1 flex flex-col">
@@ -241,7 +259,9 @@ function DataTableFilterPanel<TData extends RowData>({
                               : "text-muted-foreground"
                           )}
                         >
-                          {set ? filterLabel(option, values.get(id)) : messages.notSet}
+                          {set
+                            ? filterLabel(option, values.get(id))
+                            : (local?.notSet ?? provider?.notSet ?? "Not set")}
                         </span>
                         <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/70" />
                       </ItemActions>
@@ -250,7 +270,9 @@ function DataTableFilterPanel<TData extends RowData>({
                       <Button
                         variant="ghost"
                         size="icon-xs"
-                        aria-label={messages.removeFilter}
+                        aria-label={
+                          local?.removeFilter ?? provider?.removeFilter ?? "Remove filter"
+                        }
                         className="text-muted-foreground"
                         onClick={() =>
                           table.getColumn(id)?.setFilterValue(undefined)
@@ -270,7 +292,7 @@ function DataTableFilterPanel<TData extends RowData>({
                 disabled={count === 0}
                 onClick={() => table.resetColumnFilters(true)}
               >
-                {messages.clearFilters}
+                {local?.clearFilters ?? provider?.clearFilters ?? "Clear filters"}
               </Button>
               <Button
                 size="sm"
@@ -280,7 +302,7 @@ function DataTableFilterPanel<TData extends RowData>({
                 }}
               >
                 <SearchIcon />
-                {messages.search}
+                {local?.search ?? provider?.search ?? "Search"}
               </Button>
             </div>
           </>
@@ -312,7 +334,9 @@ export function DataTableToolbar<TData extends RowData>({
   loading?: boolean
 }) {
   "use no memo"
-  const messages = useDataTableMessages()
+  const { local, provider } = useDataTableMessages()
+  const searchLabel = local?.search ?? provider?.search ?? "Search"
+  const refreshLabel = local?.refresh ?? provider?.refresh ?? "Refresh"
   const options = filterOptions as Record<string, DataFilterOption | undefined>
   const hasFilters = Object.values(options).some(Boolean)
 
@@ -326,9 +350,9 @@ export function DataTableToolbar<TData extends RowData>({
             options={options}
             onSearch={onSearch}
           />
-          <Button size="sm" aria-label={messages.search} onClick={onSearch}>
+          <Button size="sm" aria-label={searchLabel} onClick={onSearch}>
             <SearchIcon />
-            <span className="hidden sm:inline">{messages.search}</span>
+            <span className="hidden sm:inline">{searchLabel}</span>
           </Button>
         </div>
       )}
@@ -339,11 +363,11 @@ export function DataTableToolbar<TData extends RowData>({
           <Button
             variant="outline"
             size="sm"
-            aria-label={messages.refresh}
+            aria-label={refreshLabel}
             onClick={() => refresh()}
           >
             <RefreshCwIcon className={cn(loading && "animate-spin")} />
-            <span className="hidden sm:inline">{messages.refresh}</span>
+            <span className="hidden sm:inline">{refreshLabel}</span>
           </Button>
         )}
         <DataTableViewOptions table={table} />

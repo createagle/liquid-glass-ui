@@ -7,6 +7,7 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 
 import { Button } from "@/components/ui/button"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 type CarouselApi = UseEmblaCarouselType[1]
@@ -179,6 +180,7 @@ function CarouselPrevious({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
+  const locales = useLiquidGlassLocales()
 
   return (
     <Button
@@ -198,7 +200,7 @@ function CarouselPrevious({
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="sr-only">上一张</span>
+      <span className="sr-only">{locales?.carousel?.previous ?? "Previous slide"}</span>
     </Button>
   )
 }
@@ -211,6 +213,7 @@ function CarouselNext({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()
+  const locales = useLiquidGlassLocales()
 
   return (
     <Button
@@ -230,7 +233,7 @@ function CarouselNext({
       {...props}
     >
       <ChevronRightIcon />
-      <span className="sr-only">下一张</span>
+      <span className="sr-only">{locales?.carousel?.next ?? "Next slide"}</span>
     </Button>
   )
 }

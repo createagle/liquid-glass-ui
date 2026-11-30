@@ -1,0 +1,65 @@
+---
+title: Trace 실행 추적
+description: "AI 및 작업 실행 단계 목록: 실행 중 쉬머, 실패 빨간색 표시, 대기 반투명 상태, 접이식 상세 보기를 지원합니다."
+keywords:
+  - Trace
+  - 실행 추적
+  - 실행 단계
+  - AI
+  - 로그
+  - 접기 펼치기
+---
+
+표준 shadcn/ui JSX API(`Trace` / `TraceLine` / `TraceIcon` / `TraceTitle` / `TraceDescription` / `TraceCollapsible` / `TraceCollapsibleTrigger` / `TraceCollapsibleContent`)와 완벽히 호환됩니다:
+
+- **반응형 타이포그래피**: 모바일 15px ↔ 데스크톱 13px 보조 라벨(호버/포커스 시 강조), 소요 시간은 고정폭 숫자로 정렬됩니다.
+- **상태 표현**: `status="running"` 시 제목 쉬머(동작 줄이기 시 중지), `error` 시 시스템 빨강, `pending` 시 반투명 표시.
+- **접이식 상세 보기**: `TraceCollapsible`이 `Collapsible`을 재사용하여 회전 셰브론과 단계 아이콘 아래 가는 가이드선을 제공합니다.
+
+<ComponentPreview name="trace-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/trace
+```
+
+## 사용 방법
+
+```tsx
+import { CheckCircle2Icon } from 'lucide-react';
+import {
+  Trace,
+  TraceDescription,
+  TraceIcon,
+  TraceLine,
+  TraceTitle,
+} from '@/components/ui/trace';
+
+export function Example() {
+  return (
+    <Trace>
+      <TraceLine>
+        <TraceIcon>
+          <CheckCircle2Icon />
+        </TraceIcon>
+        <TraceTitle>button.tsx 읽기</TraceTitle>
+        <TraceDescription>0.4s</TraceDescription>
+      </TraceLine>
+      <TraceLine status="running">
+        <TraceTitle>타입 오류 수정 중…</TraceTitle>
+      </TraceLine>
+    </Trace>
+  );
+}
+```
+
+## Props API
+
+### TraceLine
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `status` | `'running' \| 'error' \| 'pending'` | — | 실행 중(쉬머), 실패(빨강), 대기(반투명) |
+
+`TraceCollapsible`은 `defaultOpen` 또는 제어되는 `open` / `onOpenChange`를 지원합니다.

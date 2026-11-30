@@ -1,0 +1,37 @@
+---
+title: ScrollArea 스크롤 영역
+description: "macOS 27 / iOS 27 오버레이 스크롤바: 정지 시 숨겨지고 스크롤·호버 시 페이드인되며 호버 시 두꺼워지고 콘텐츠 너비를 차지하지 않습니다."
+keywords:
+  - ScrollArea
+  - 스크롤 영역
+  - 스크롤바
+  - Overlay Scroller
+---
+
+표준 shadcn/ui JSX API(`ScrollArea` / `ScrollBar`)와 완벽히 호환됩니다:
+
+- **오버레이 스크롤바**: 정지 시 완전히 숨겨지며 스크롤이나 호버 시 페이드인됩니다.
+- **호버 시 두꺼워짐**: 평소에는 가는 막대 형태이며 호버 시 굵고 진해져 드래그하기 쉽습니다.
+- **너비 미점유**: 콘텐츠 위에 겹쳐 렌더링되어 레이아웃 폭에 영향을 주지 않습니다.
+
+<ComponentPreview name="scroll-area-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/scroll-area
+```
+
+## 사용 방법
+
+```tsx
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+export function Example() {
+  return (
+    <ScrollArea className="h-64 w-56">
+      {/* 긴 콘텐츠 */}
+    </ScrollArea>
+  );
+}
+```

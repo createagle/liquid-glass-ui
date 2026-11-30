@@ -1,42 +1,41 @@
 ---
-title: RadioGroup 单选框组
-description: 响应式 Apple Liquid Glass 单选框组：移动端 22px 触控圆环 ↔ 桌面端 16px macOS 27 精密单选圆环，支持组级 size / glass 属性透传与弹性立体内圆点。
+title: RadioGroup
+description: Responsive Apple Liquid Glass radio group adapting between 22px mobile touch rings and 16px macOS 27 precision radio buttons, with group-level size/glass inheritance and spring inner dots.
 keywords:
   - RadioGroup
   - Radio
-  - 单选框
-  - 单选按钮
+  - Radio Button
   - macOS 27
   - iOS 27
-  - 响应式组件
+  - Responsive
   - Liquid Glass
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`<RadioGroup>` / `<RadioGroupItem>`），采用纯视口断点（`md:` / `768px`）实现双端尺寸自适应：
+Fully compatible with the standard shadcn/ui JSX API (`<RadioGroup>` / `<RadioGroupItem>`), adapting automatically via CSS viewport breakpoints (`md:` / `768px`):
 
-- **桌面端（`>= 768px` · macOS 27）**：对齐 macOS 27 UI Kit `3 Rg` 规范，`16×16` 圆形单选框配 `6px` 白色立体高光内圆点与 Apple Blue 液态光泽底。
-- **移动端（`< 768px` · iOS 27）**：自动放大至 `22×22` 圆形触控尺寸并扩展点击热区，适合在设置面板与表单列表中单手切换。
-- **组级属性透传**：直接在 `<RadioGroup>` 上设置 `size`、`glass` 或 `disableMotion`，子级所有 `<RadioGroupItem>` 将自动继承，也可按需在单个选项上覆盖。
+- **Desktop (`>= 768px` · macOS 27)**: Aligned with macOS 27 UI Kit `3 Rg`, featuring a `16×16` circular ring with a `6px` glossy white inner dot and Apple Blue sheen.
+- **Mobile (`< 768px` · iOS 27)**: Expands to a `22×22` circular touch target with enlarged hit area for effortless one-handed selection.
+- **Group-level inheritance**: Set `size`, `glass`, or `disableMotion` once on `<RadioGroup>` to cascade across all `<RadioGroupItem>` children, with optional per-item overrides.
 
-## 响应式实时预览
+## Responsive Live Preview
 
-在液态玻璃分组面板中切换隔空投送权限；点击预览栏右上角切换 **桌面 / 移动端** 设备框查看双端尺寸适配：
+Switch AirDrop visibility inside a Liquid Glass panel; toggle **Desktop / Mobile** in the top-right to compare sizing:
 
 <ComponentPreview name="radio-group-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/radio-group
 ```
 
-## 尺寸阶梯与禁用态
+## Size Scale & Disabled States
 
-支持 `sm`、`default`、`lg` 三档响应式尺寸及禁用态展示：
+Includes `sm`, `default`, and `lg` responsive sizes and disabled state previews:
 
 <ComponentPreview name="radio-group-sizes" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -46,11 +45,11 @@ export function Example() {
     <RadioGroup defaultValue="contacts">
       <label className="flex items-center gap-2.5">
         <RadioGroupItem value="contacts" />
-        <span className="text-sm">仅限联系人</span>
+        <span className="text-sm">Contacts Only</span>
       </label>
       <label className="flex items-center gap-2.5">
         <RadioGroupItem value="everyone" />
-        <span className="text-sm">所有人</span>
+        <span className="text-sm">Everyone</span>
       </label>
     </RadioGroup>
   );
@@ -61,18 +60,18 @@ export function Example() {
 
 ### `RadioGroup`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 透传给子项的默认尺寸（移动 `18/22/26px` ↔ 桌面 `14/16/20px`） |
-| `glass` | `boolean` | `true` | 透传给子项的液态玻璃开关；`false` 为 100% 不透明的 Bordered 填充 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Button` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `disableMotion` | `boolean` | `false` | 禁用子项选中内圆点的弹簧缩放动效 |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Default size propagated to items (mobile `18/22/26px` ↔ desktop `14/16/20px`) |
+| `glass` | `boolean` | `true` | Liquid Glass toggle propagated to items; `false` renders 100% opaque Bordered fill |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Button`); `false` keeps frosted glass without refraction |
+| `disableMotion` | `boolean` | `false` | Disable spring scale animation on the selected inner dot |
 
 ### `RadioGroupItem`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `size` | `'sm' \| 'default' \| 'lg'` | 继承自 `RadioGroup` | 单独覆盖当前单选项的尺寸 |
-| `glass` | `boolean` | 继承自 `RadioGroup` | 单独覆盖当前单选项的玻璃材质 |
-| `refract` | `boolean` | 继承自 `RadioGroup` | 单独覆盖当前单选项的 SDF 光学折射开关 |
-| `disableMotion` | `boolean` | 继承自 `RadioGroup` | 单独覆盖当前单选项的动效开关 |
+| `size` | `'sm' \| 'default' \| 'lg'` | Inherited from `RadioGroup` | Override size for this item |
+| `glass` | `boolean` | Inherited from `RadioGroup` | Override glass material for this item |
+| `refract` | `boolean` | Inherited from `RadioGroup` | Override SDF refraction for this item |
+| `disableMotion` | `boolean` | Inherited from `RadioGroup` | Override motion toggle for this item |

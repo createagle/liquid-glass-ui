@@ -2,7 +2,9 @@
 
 import * as React from "react"
 
-/** All user-facing text of the DataTable. Override any subset via `messages`. */
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
+
+/** All user-facing text of the DataTable. Override via `<LiquidGlassProvider locales={{ dataTable }}>` or `DataTable`'s `messages` prop. */
 export interface DataTableMessages {
   sort: string
   asc: string
@@ -115,26 +117,14 @@ export type DataTableMessagesInput = Partial<
   filterHints?: Partial<DataTableMessages["filterHints"]>
 }
 
-export function resolveDataTableMessages(
-  messages?: DataTableMessagesInput
-): DataTableMessages {
-  if (!messages) return DATA_TABLE_MESSAGES_ZH
-  return {
-    ...DATA_TABLE_MESSAGES_ZH,
-    ...messages,
-    filterHints: {
-      ...DATA_TABLE_MESSAGES_ZH.filterHints,
-      ...messages.filterHints,
-    },
-  }
-}
-
-const DataTableMessagesContext = React.createContext<DataTableMessages>(
-  DATA_TABLE_MESSAGES_ZH
-)
+const DataTableMessagesContext = React.createContext<
+  DataTableMessagesInput | undefined
+>(undefined)
 
 export const DataTableMessagesProvider = DataTableMessagesContext.Provider
 
 export function useDataTableMessages() {
-  return React.useContext(DataTableMessagesContext)
+  const local = React.useContext(DataTableMessagesContext)
+  const provider = useLiquidGlassLocales()?.dataTable
+  return { local, provider }
 }

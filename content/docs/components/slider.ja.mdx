@@ -1,0 +1,67 @@
+---
+title: Slider スライダー
+description: Apple iOS 27 / macOS 27 に着想を得た Liquid Glass スライダー。ドラッグ時に横カプセルつまみが透明な光学屈折水滴へ膨張し、目盛り・範囲選択・コントロールセンター風ガラストラックに対応します。
+keywords:
+  - Slider
+  - スライダー
+  - 音量バー
+  - 輝度バー
+  - Liquid Glass
+  - 光学屈折
+  - 目盛り
+  - Motion
+---
+
+`@base-ui/react/slider`、`LiquidLens`、`motion/react` を基盤に、**Apple macOS 27** と **iOS 27** の Liquid Glass スライダーを再現しています：
+
+- **ドラッグ時の水滴屈折**：つまみを押下・ドラッグすると透明な光学レンズ（`LiquidLens`）へ膨張し、下の青いバーや目盛りを屈折させてから滑らかに戻ります。
+- **目盛り＆範囲選択**：単一値・2 つまみ範囲選択（Range）・macOS システム設定風の等間隔目盛り（`ticks`）に対応します。
+- **レスポンシブサイズ**：`< 768px`（iOS 27）と `>= 768px`（macOS 27）でトラックとつまみ寸法を自動切替します。
+
+## Liquid Glass 屈折スライダー
+
+<ComponentPreview name="slider-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/slider
+```
+
+## macOS 目盛り（Ticks）
+
+<ComponentPreview name="slider-ticks" />
+
+## 範囲選択（Range）
+
+<ComponentPreview name="slider-range" />
+
+## コントロールセンター風ガラストラック（Glass）
+
+<ComponentPreview name="slider-control-center" />
+
+## 使い方
+
+```tsx
+import { Slider } from '@/components/ui/slider';
+
+export function Example() {
+  return <Slider defaultValue={60} min={0} max={100} />;
+}
+```
+
+## Props API
+
+### `Slider`
+
+`@base-ui/react/slider` `Slider.Root` の全標準プロパティに加え、以下を拡張しています：
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 半透明 Liquid Glass トラック＋ドラッグ時の水滴レンズつまみ。`false` で 100% 不透明トラックと実色つまみ |
+| `refract` | `boolean` | `true` | ガラストラックの SDF 光学屈折（`TabsList` と共通）。`false` で軽量フロストガラス |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | レスポンシブサイズ |
+| `ticks` | `boolean \| number` | `false` | macOS 風等間隔目盛りの表示（個数指定可） |
+| `refraction` | `number` | `1` | ドラッグ時のスネル屈折倍率 |
+| `dispersion` | `number` | `0.055` | 水滴縁の微弱な RGB 色分散強度（`0` で無効） |
+| `disableMotion` | `boolean` | `false` | 液態レンズ屈折とスプリング演出を無効化（`prefers-reduced-motion` に自動準拠） |

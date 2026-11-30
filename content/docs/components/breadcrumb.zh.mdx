@@ -1,0 +1,52 @@
+---
+title: Breadcrumb 路径导航
+description: 仿 Finder 路径栏的路径导航：链接悬停显示圆角底色、细 chevron 分隔符，移动端 15px ↔ 桌面端 13px。
+keywords:
+  - Breadcrumb
+  - 面包屑
+  - 路径导航
+  - Path Bar
+  - macOS 27
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`Breadcrumb` / `BreadcrumbList` / `BreadcrumbItem` / `BreadcrumbLink` / `BreadcrumbPage` / `BreadcrumbSeparator` / `BreadcrumbEllipsis`，`BreadcrumbLink` 支持 `render` 多态渲染）：
+
+- **Finder 路径栏风格**：链接悬停时显示圆角浅色底，当前页加粗显示。
+- **细分隔符**：淡化的 `chevron.right` 分隔符，移动端 14px ↔ 桌面端 12px。
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/breadcrumb
+```
+
+## 使用方式
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+
+export function Example() {
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="/">首页</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>组件</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
+```

@@ -22,5 +22,5 @@ const getImageUrl = createGetUrl(docsImageRoute);
 export function getPageImageUrl(page: { slugs: string[]; locale?: string }) {
   const segments = [...page.slugs, 'image.png'];
 
-  return { segments, url: withBasePath(getImageUrl(segments, page.locale)) };
+  return { segments, url: withBasePath(getImageUrl(segments)) };
 }

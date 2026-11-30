@@ -1,0 +1,48 @@
+---
+title: Collapsible 折りたたみ領域
+description: Apple 27 イージングの高さアニメーションと「視差効果を減らす」対応を内蔵したアンスタイルの展開コンテナ。サイドバーのフォルダや詳細パネルに最適です。
+keywords:
+  - Collapsible
+  - 折りたたみ
+  - Disclosure
+  - フォルダ
+  - macOS 27
+  - iOS 27
+---
+
+shadcn/ui 標準 JSX API（`Collapsible` / `CollapsibleTrigger` / `CollapsibleContent`）に完全互換です。トリガーは自由に組み合わせやすいアンスタイルで、`CollapsibleContent` は Apple 27 カーブ `cubic-bezier(.32,.72,0,1)` による高さ・不透明度アニメーションを内蔵します（「視差効果を減らす」有効時は即時切替）。
+
+<ComponentPreview name="collapsible-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/collapsible
+```
+
+## 使い方
+
+```tsx
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
+
+export function Example() {
+  return (
+    <Collapsible>
+      <CollapsibleTrigger>詳細を表示</CollapsibleTrigger>
+      <CollapsibleContent>モデル：MacBook Pro（M5）</CollapsibleContent>
+    </Collapsible>
+  );
+}
+```
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `open` / `defaultOpen` | `boolean` | — | 制御 / 非制御の展開状態 |
+| `onOpenChange` | `(open: boolean) => void` | — | 展開状態変更時のコールバック |
+| `disabled` | `boolean` | `false` | トリガーを無効化します |

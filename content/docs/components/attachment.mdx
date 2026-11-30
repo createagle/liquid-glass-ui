@@ -1,43 +1,42 @@
 ---
-title: Attachment 附件
-description: 文件与图片附件卡片：默认液态玻璃，支持上传中、处理中、失败与待添加状态，放进消息输入框时自动切换为 Over-Glass。
+title: Attachment
+description: File and image attachment cards with Liquid Glass by default, supporting uploading, processing, error, and idle states, and automatically switching to Over-Glass inside message composers.
 keywords:
   - Attachment
-  - 附件
-  - 文件
-  - 上传
-  - 图片
-  - 输入框
-  - 聊天
+  - File
+  - Upload
+  - Image
+  - Composer
+  - Chat
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`）：
+Fully compatible with the standard shadcn/ui JSX API (`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`):
 
-- **默认液态玻璃**：附件卡片默认挂载液态玻璃底板，随「玻璃通透度」变化；传入 `glass={false}` 为 100% 不透明卡片（色调端配色）。
-- **Over-Glass 自动切换**：放进消息输入框（`InputGroup`）、玻璃 Card 或 Dialog 内时，自动改为 Over-Glass 平涂底色，内部的移除按钮同步切换。
-- **状态**：`uploading` / `processing` 时标题带流光动画，`error` 时使用系统红色描边与说明文字，`idle` 为虚线边框的「添加附件」占位。
-- **双端圆角与字号**：移动端 14px 圆角、15px 字号 ↔ 桌面端 10px 圆角、13px 字号；缩略图使用 iOS / macOS `Bordered` 系统填充色。
-- **横向滚动分组**：`AttachmentGroup` 支持横向吸附滚动，两端渐隐，并隐藏滚动条。
+- **Default Liquid Glass**: Renders with a Liquid Glass backdrop reacting to the global glass tint; pass `glass={false}` for a 100% opaque card.
+- **Automatic Over-Glass switching**: When nested inside a message composer (`InputGroup`), glass `Card`, or `Dialog`, automatically switches to an Over-Glass flat fill along with its inner remove button.
+- **States**: `uploading` / `processing` adds a shimmer to the title, `error` applies system red border and description text, and `idle` renders a dashed "Add attachment" placeholder.
+- **Responsive sizing**: 14px radius and 15px text on mobile ↔ 10px radius and 13px text on desktop; thumbnails use iOS / macOS `Bordered` system fills.
+- **Horizontal scroll group**: `AttachmentGroup` supports snap scrolling with edge fade masks and hidden scrollbars.
 
 <ComponentPreview name="attachment-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/attachment
 ```
 
-## 图片附件与尺寸
+## Image Attachments & Sizes
 
 <ComponentPreview name="attachment-gallery" />
 
-## 放在消息输入框中
+## Inside a Message Composer
 
-位于液态玻璃 `InputGroup` 内时自动切换为 Over-Glass 样式。点击附件上的 `×` 可以移除，点击 `+` 恢复。
+Automatically adapts to Over-Glass inside a Liquid Glass `InputGroup`. Click `×` on an attachment to remove it, or `+` to restore:
 
 <ComponentPreview name="attachment-composer" />
 
-## 使用方式
+## Usage
 
 ```tsx
 import { FileTextIcon, XIcon } from 'lucide-react';
@@ -58,11 +57,11 @@ export function Example() {
         <FileTextIcon />
       </AttachmentMedia>
       <AttachmentContent>
-        <AttachmentTitle>设计规范.pdf</AttachmentTitle>
-        <AttachmentDescription>PDF 文稿 · 2.4 MB</AttachmentDescription>
+        <AttachmentTitle>Design Spec.pdf</AttachmentTitle>
+        <AttachmentDescription>PDF Document · 2.4 MB</AttachmentDescription>
       </AttachmentContent>
       <AttachmentActions>
-        <AttachmentAction aria-label="移除">
+        <AttachmentAction aria-label="Remove">
           <XIcon />
         </AttachmentAction>
       </AttachmentActions>
@@ -75,19 +74,19 @@ export function Example() {
 
 ### Attachment
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | 附件状态 |
-| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | 卡片密度 |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 横向文件条或纵向缩略图卡片 |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）；位于玻璃表面上时自动改为 Over-Glass |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Attachment status |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | Card density |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Horizontal file row or vertical thumbnail card |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface. Automatically switches to Over-Glass on glass surfaces |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override the hosting surface context |
 
 ### AttachmentMedia
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `variant` | `'icon' \| 'image'` | `'icon'` | 图标缩略图或图片缩略图（上传中半透明） |
+| `variant` | `'icon' \| 'image'` | `'icon'` | Icon tile or image thumbnail (semi-transparent while uploading) |
 
-`AttachmentAction` 透传 `Button` 的全部属性（默认 `variant="ghost"`、`size="icon-xs"`）；`AttachmentTrigger` 是覆盖整张卡片的透明按钮，支持 `render` 渲染为链接。
+`AttachmentAction` forwards all `Button` props (defaulting to `variant="ghost"`, `size="icon-xs"`); `AttachmentTrigger` is a full-card transparent trigger supporting polymorphic `render` (e.g. as a link).

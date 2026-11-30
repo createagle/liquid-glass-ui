@@ -1,0 +1,49 @@
+---
+title: Toast 토스트 알림
+description: "Apple macOS 27 우측 상단 및 iOS 27 상단 중앙 Liquid Glass 알림 배너: 다중 스택 호버 확장, 스와이프 닫기, 시맨틱 상태 아이콘을 지원합니다."
+keywords:
+  - Toast
+  - 토스트 알림
+  - 알림 배너
+  - Notification
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`@base-ui/react/toast` 기반으로 `Toaster`, `toast`, `createToastManager`, `useToastManager` API와 완벽히 호환되며 Apple 27 시스템 알림 배너를 구현합니다:
+
+- **데스크톱(`>= 768px` · macOS 27)**: 우측 상단(`position="top-right"`)에 `20px` 둥근 모서리 Liquid Glass 카드로 표시되며 여러 알림이 쌓여 호버 시 부드럽게 펼쳐집니다.
+- **모바일(`< 768px` · iOS 27)**: 화면 상단 중앙에 `24px` 둥근 배너로 표시되며 위·좌우 스와이프로 빠르게 닫을 수 있습니다.
+
+## 반응형 실시간 미리보기
+
+<ComponentPreview name="toast-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 설치 (button, liquid-surface, liquid-glass 자동 포함)
+npx shadcn@latest add @apple-liquid/toast
+```
+
+## 시맨틱 상태 유형 (Types)
+
+`success`, `info`, `warning`, `error`, `loading` 5가지 상태 배지를 내장합니다:
+
+<ComponentPreview name="toast-types" />
+
+## 액션 버튼 포함 알림 (Action)
+
+<ComponentPreview name="toast-action" />
+
+## Props API
+
+### `Toaster`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `position` | `'top-right' \| 'top-center' \| 'bottom-right'` | `'top-right'` | 뷰포트 기준 위치(`top-right`는 모바일에서 자동 중앙 정렬) |
+| `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `toastManager` | `ToastManager` | 전역 `toast` | `createToastManager()`로 생성한 선택적 로컬 매니저 |

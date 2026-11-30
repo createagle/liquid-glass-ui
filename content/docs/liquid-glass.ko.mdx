@@ -1,0 +1,135 @@
+---
+title: Liquid Glass 투명도
+description: 재사용 가능한 LiquidGlassProvider, useLiquidGlass 훅 및 Apple 시스템 설정 스타일의 투명 ↔ 틴트 슬라이더를 제공하여 전역 유리 불투명도와 대비를 제어합니다.
+keywords:
+  - LiquidGlassProvider
+  - useLiquidGlass
+  - LiquidGlassTintSlider
+  - 투명도
+  - 투명
+  - 틴트
+  - Clear
+  - Tinted
+  - Liquid Glass
+  - Provider
+---
+
+Apple iOS / macOS 시스템 설정의 **화면 모드 → Liquid Glass**에 맞춰 독립적인 **`LiquidGlassProvider`**, `useLiquidGlass()` 훅, 그리고 바로 사용할 수 있는 **`LiquidGlassTintSlider`**를 제공합니다.
+
+- **투명 (Clear · `tint = 0`)**: 배경 불투명도를 낮추고 가벼운 블러를 적용해 배경색과 디테일이 선명하게 비칩니다.
+- **표준 (Regular · `tint = 0.5`)**: 유리의 투명감과 텍스트 가독성 사이의 균형값입니다.
+- **기본값 (`tint = 0.75`)**: 표준과 틴트의 중간값으로, 첫 방문 시 또는 Provider 없이 사용할 때의 기본값이며 높은 대비를 제공합니다.
+- **틴트 (Tinted · `tint = 1`)**: 유리 불투명도와 부드러운 블러를 높여 복잡한 배경 위에서도 콘텐츠와 컨트롤의 대비를 크게 향상시킵니다.
+
+## 인터랙티브 데모: 투명 ↔ 틴트
+
+아래 슬라이더(또는 사이드바 하단의 전역 투명도 슬라이더)를 조절하면 사이트 전체의 `Button`, `Tabs`, `Select` 및 유리 패널이 실시간으로 반영됩니다:
+
+<ComponentPreview name="liquid-glass-settings" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+# @apple-liquid 네임스페이스로 Provider, Hook, 슬라이더 일괄 설치
+npx shadcn@latest add @apple-liquid/liquid-glass-provider
+
+# 또는 URL로 직접 설치
+npx shadcn@latest add https://your-domain.com/r/liquid-glass-provider.json
+```
+
+> `<LiquidGlassProvider>`로 감싸지 않아도 기본 CSS 토큰(`--liquid-glass-tint: 0.75`)으로 모든 컴포넌트가 정상 렌더링됩니다. Provider로 감싸면 런타임 전역 전환, `localStorage` 저장 및 `locales` 다국어 주입이 활성화됩니다.
+
+## 프로젝트에서 사용하기
+
+### 1. 루트 레이아웃을 `LiquidGlassProvider`로 감싸기
+
+```tsx
+// app/layout.tsx
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="ko">
+      <body>
+        <LiquidGlassProvider defaultTint="regular">
+          {children}
+        </LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+### 2. 설정 화면에 슬라이더 배치 또는 `useLiquidGlass()` 사용
+
+```tsx
+'use client';
+
+import { Button } from '@/components/ui/button';
+import {
+  LiquidGlassTintSlider,
+  useLiquidGlass,
+} from '@/components/ui/liquid-glass-provider';
+
+export function AppearanceSettings() {
+  const { tint, preset, setPreset, resetTint } = useLiquidGlass();
+
+  return (
+    <div className="space-y-4">
+      <LiquidGlassTintSlider showDescription />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setPreset('clear')}>투명</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('regular')}>표준</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('tinted')}>틴트</Button>
+        <Button size="sm" variant="ghost" onClick={resetTint}>
+          초기화 (현재: {Math.round(tint * 100)}% / {preset})
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+## 로컬 스코프 격리 (`syncToRoot={false}`)
+
+페이지 전체에 영향을 주지 않고 특정 카드나 패널에만 별도 투명도를 지정하려면(예: **투명**과 **틴트** 나란히 비교) `syncToRoot={false}`를 전달하세요:
+
+<ComponentPreview name="liquid-glass-scoped-compare" />
+
+## API 참고
+
+### `LiquidGlassProvider`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | 초기 투명도 (`0` 투명, `1` 틴트) |
+| `tint` | `number` | — | 제어 모드의 투명도 값 (`0`–`1`) |
+| `onTintChange` | `(tint: number) => void` | — | 투명도 변경 콜백 |
+| `locales` | `LiquidGlassLocales` | `undefined` | 각 컴포넌트에 전달되는 선택적 다국어 객체(미지정 키는 컴포넌트 기본값 사용) |
+| `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 저장 키(`false`로 비활성화) |
+| `syncToRoot` | `boolean` | `true` | `true`일 때 `:root`에 기록하여 Portal 오버레이와 동기화, `false`일 때 현재 하위 트리만 적용 |
+
+### `useLiquidGlass()`
+
+| 반환 필드 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `tint` | `number` | 현재 투명도 값 (`0`–`1`) |
+| `setTint` | `(next: number \| LiquidGlassPreset) => void` | 수치 또는 프리셋으로 업데이트 |
+| `preset` | `'clear' \| 'regular' \| 'tinted' \| 'custom'` | 현재 프리셋 이름 |
+| `setPreset` | `(preset: LiquidGlassPreset) => void` | 지정 프리셋으로 즉시 이동 |
+| `resetTint` | `() => void` | `defaultTint`로 복원 |
+| `locales` | `LiquidGlassLocales \| undefined` | Provider에 전달된 `locales` 객체(`useLiquidGlassLocales()`로도 조회 가능) |
+
+### `LiquidGlassTintSlider`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `compact` | `boolean` | `false` | 사이드바/툴바용 컴팩트 레이아웃 |
+| `showDescription` | `boolean` | `false` | 하단 설명 문구 표시 여부 |
+| `showLabel` | `boolean` | `true` | 상단 제목 및 현재 퍼센트/프리셋 배지 표시 여부 |
+| `label` | `React.ReactNode` | `'Liquid Glass Opacity'` | 사용자 지정 제목 |

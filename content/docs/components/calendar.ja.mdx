@@ -1,0 +1,85 @@
+---
+title: Calendar カレンダー
+description: レスポンシブ Apple Liquid Glass カレンダー＆日付ピッカー：正円 Apple Blue 選択ピル、連続範囲の柔らかなハイライト、年月ドロップダウン、Popover / Drawer とのシームレスな連携に対応します。
+keywords:
+  - Calendar
+  - カレンダー
+  - 日付ピッカー
+  - DatePicker
+  - Range Calendar
+  - react-day-picker
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`react-day-picker` v10 をベースに、Apple macOS 27 / iOS 27 カレンダーの操作性とビジュアル仕様に合わせて構築しています：
+
+- **独立 Liquid Glass コンテナ**：デフォルトで `glass` と `refract`（`24px` 角丸屈折）を有効にし、`Popover`・`Drawer`・`Card` に埋め込んだ際は自動で背景と影を引いて二重ガラスを防ぎます。
+- **レスポンシブタッチセル**：モバイル（`< 768px`）は `40px` タッチセルへ自動拡大、デスクトップ（`>= 768px`）は `32px` 精密グリッドを維持します。
+- **高コントラスト選択状態**：単一選択・範囲の始点終点・今日インジケータはグローバル透過度の影響を受けない Apple Blue ピルを採用し、連続範囲は柔らかな半透明帯で接続されます。
+
+## レスポンシブライブプレビュー
+
+右上の **モバイルアイコン** で iOS 27 の拡大グリッドを確認でき、左サイドバーの「ガラス透過度」で背景屈折の変化を体験できます：
+
+<ComponentPreview name="calendar-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（button、select、liquid-surface、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/calendar
+```
+
+## 範囲選択（Range）
+
+デスクトップでは 2 ヶ月並べて表示（`numberOfMonths={2}`）、モバイルでは自動で 1 ヶ月表示になります：
+
+<ComponentPreview name="calendar-range" />
+
+## 年月ドロップダウン（Dropdown）
+
+`captionLayout="dropdown"` を設定すると、年月選択が内蔵の Liquid Glass `Select`（デスクトップはドロップダウン、モバイルはボトム Drawer）で描画されます：
+
+<ComponentPreview name="calendar-dropdown" />
+
+## Date Picker 構成（Popover ↔ Drawer）
+
+`Popover` と組み合わせるだけで、デスクトップは `20px` 角丸ポップオーバー、モバイルは `32px` 角丸ボトム Drawer となるレスポンシブ日付ピッカーになります：
+
+<ComponentPreview name="calendar-date-picker" />
+
+## 使い方
+
+```tsx
+import * as React from 'react';
+import { ja } from 'react-day-picker/locale';
+import { Calendar } from '@/components/ui/calendar';
+
+export function Example() {
+  const [date, setDate] = React.useState<Date | undefined>(new Date());
+
+  return (
+    <Calendar
+      mode="single"
+      locale={ja}
+      selected={date}
+      onSelect={setDate}
+    />
+  );
+}
+```
+
+## Props API
+
+### `Calendar`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `mode` | `'single' \| 'multiple' \| 'range'` | — | 日付選択モード（`react-day-picker` 継承） |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版。ガラス表面上では自動で Over-Glass |
+| `refract` | `boolean` | `true` | 独立ガラスコンテナ縁の SDF 光学屈折を有効化 |
+| `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | ヘッダーの年月表示形式 |
+| `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | 前月・次月ナビゲーションボタンのバリアント |
+| `showOutsideDays` | `boolean` | `true` | 前後月の日付を補完表示するかどうか |

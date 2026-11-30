@@ -1,29 +1,29 @@
 ---
-title: InputOTP 验证码输入
-description: Apple 27 一次性验证码输入：独立圆角输入格、强调色聚焦光环与光标，移动端 48×56 ↔ 桌面端 34×40。
+title: InputOTP
+description: Apple 27 one-time passcode input with discrete rounded slots, accent focus ring and caret, sized 48×56 on mobile ↔ 34×40 on desktop.
 keywords:
   - InputOTP
-  - 验证码
-  - 一次性密码
+  - Verification Code
+  - One-Time Passcode
   - OTP
-  - 双重认证
+  - Two-Factor Authentication
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`InputOTP` / `InputOTPGroup` / `InputOTPSlot` / `InputOTPSeparator`，基于 `input-otp`）：
+Fully compatible with the standard shadcn/ui JSX API (`InputOTP` / `InputOTPGroup` / `InputOTPSlot` / `InputOTPSeparator`, built on `input-otp`):
 
-- **独立输入格**：每位验证码是独立圆角输入格（移动端 48×56 / 12px ↔ 桌面端 34×40 / 8px），表面与 `Input` 一致。
-- **聚焦状态**：当前格显示 3.5px 强调色光环与强调色光标；`aria-invalid` 时切换为 Apple Red。
-- **默认液态玻璃**：每个输入格默认使用与玻璃 `Input` 相同的 `Regular - Small` 材质；传入 `glass={false}` 为 100% 不透明输入格，位于玻璃表面上时自动改用 Over-Glass 平涂样式。
+- **Discrete slots**: Each digit renders in its own rounded slot (48×56 / 12px radius on mobile ↔ 34×40 / 8px radius on desktop) sharing `Input`'s surface system.
+- **Focus & validation**: Active slot displays a 3.5px accent focus ring and accent caret; `aria-invalid` switches to Apple Red.
+- **Default Liquid Glass**: Each slot uses the `Regular - Small` glass material matching `Input`; pass `glass={false}` for 100% opaque slots, or nest on a glass surface for automatic Over-Glass flat fills.
 
 <ComponentPreview name="input-otp-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/input-otp
 ```
 
-## 使用方式
+## Usage
 
 ```tsx
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
@@ -44,8 +44,8 @@ export function Example() {
 
 ## Props API
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
+| `glass` | `boolean` | `true` | Liquid Glass control material; `false` renders 100% opaque Bordered equivalent; auto-switches to Over-Glass on glass surfaces |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override the hosting surface context |

@@ -1,31 +1,30 @@
 ---
-title: Trace 执行追踪
-description: 展示 AI 或任务执行步骤的追踪列表：运行中流光、失败红色、等待半透明，可折叠查看每一步的详情。
+title: Trace
+description: AI and task execution step list featuring running shimmer, destructive red error state, translucent pending state, and collapsible step details.
 keywords:
   - Trace
-  - 追踪
-  - 执行步骤
-  - 进度
+  - Execution Steps
+  - Progress
   - AI
-  - 日志
-  - 折叠
+  - Logs
+  - Collapsible
 ---
 
-完全兼容 shadcn/ui 标准 JSX API（`Trace` / `TraceLine` / `TraceIcon` / `TraceTitle` / `TraceDescription` / `TraceCollapsible` / `TraceCollapsibleTrigger` / `TraceCollapsibleContent`）：
+Fully compatible with the standard shadcn/ui JSX API (`Trace` / `TraceLine` / `TraceIcon` / `TraceTitle` / `TraceDescription` / `TraceCollapsible` / `TraceCollapsibleTrigger` / `TraceCollapsibleContent`):
 
-- **双端排版**：步骤文字为次要标签，移动端 15px ↔ 桌面端 13px，悬停或聚焦时变为主文字色；耗时等说明文字使用等宽数字。
-- **状态**：`status="running"` 标题带流光动画（开启「减弱动态效果」时关闭），`error` 使用系统红色，`pending` 半透明。
-- **可折叠详情**：`TraceCollapsible` 复用本库的 `Collapsible`，以 Apple 曲线展开收起，右侧箭头同步旋转；详情区左侧带一条细引导线，与步骤图标对齐。
+- **Responsive typography**: Secondary step labels at 15px on mobile ↔ 13px on desktop (brightening on hover/focus), with tabular numerals for durations.
+- **States**: `status="running"` animates a shimmer on the title (paused under Reduced Motion), `error` highlights in system red, and `pending` dims subtly.
+- **Collapsible details**: `TraceCollapsible` reuses `Collapsible` with Apple easing, rotating trailing chevron, and a hairline vertical guide aligned beneath the step icon.
 
 <ComponentPreview name="trace-demo" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
 npx shadcn@latest add @apple-liquid/trace
 ```
 
-## 使用方式
+## Usage
 
 ```tsx
 import { CheckCircle2Icon } from 'lucide-react';
@@ -44,11 +43,11 @@ export function Example() {
         <TraceIcon>
           <CheckCircle2Icon />
         </TraceIcon>
-        <TraceTitle>读取 button.tsx</TraceTitle>
+        <TraceTitle>Read button.tsx</TraceTitle>
         <TraceDescription>0.4s</TraceDescription>
       </TraceLine>
       <TraceLine status="running">
-        <TraceTitle>正在修复类型错误…</TraceTitle>
+        <TraceTitle>Fixing type errors…</TraceTitle>
       </TraceLine>
     </Trace>
   );
@@ -59,8 +58,8 @@ export function Example() {
 
 ### TraceLine
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `status` | `'running' \| 'error' \| 'pending'` | — | 运行中（流光）、失败（红色）或等待（半透明） |
+| `status` | `'running' \| 'error' \| 'pending'` | — | Running (shimmer), error (red), or pending (translucent) |
 
-`TraceCollapsible` 支持 `defaultOpen`，或成对传入受控的 `open` 与 `onOpenChange`。
+`TraceCollapsible` supports `defaultOpen`, or controlled `open` and `onOpenChange`.

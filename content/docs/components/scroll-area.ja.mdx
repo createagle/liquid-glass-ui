@@ -1,0 +1,37 @@
+---
+title: ScrollArea スクロール領域
+description: macOS 27 / iOS 27 オーバーレイスクロールバー：静止時は非表示、スクロール・ホバー時にフェードインし、ホバーで太くなり、コンテンツ幅を消費しません。
+keywords:
+  - ScrollArea
+  - スクロール領域
+  - スクロールバー
+  - Overlay Scroller
+---
+
+shadcn/ui 標準 JSX API（`ScrollArea` / `ScrollBar`）に完全互換です：
+
+- **オーバーレイスクロールバー**：静止時は完全に非表示で、スクロールやホバー時にフェードインします。
+- **ホバー拡幅**：通常は細いバーで、ホバー時に太く濃くなりドラッグしやすくなります。
+- **幅を占有しない設計**：コンテンツの上に重ねて描画されます。
+
+<ComponentPreview name="scroll-area-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/scroll-area
+```
+
+## 使い方
+
+```tsx
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+export function Example() {
+  return (
+    <ScrollArea className="h-64 w-56">
+      {/* 長いコンテンツ */}
+    </ScrollArea>
+  );
+}
+```

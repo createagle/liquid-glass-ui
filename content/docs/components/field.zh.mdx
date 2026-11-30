@@ -1,0 +1,63 @@
+---
+title: Field 表单字段
+description: 按 Apple 27 表单排版规范组合标签、控件、说明与错误提示，支持纵向 / 横向 / 响应式布局、分组标题、分隔线与 Inset Grouped 风格选项卡片。
+keywords:
+  - Field
+  - 表单字段
+  - 表单
+  - Form
+  - FieldSet
+  - FieldLegend
+  - 表单校验
+  - 错误提示
+  - 选项卡片
+  - macOS 27
+  - iOS 27
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`），按 Apple 27 规范调整排版：
+
+- **双端字号**：标签移动端 15px（iOS `Subheadline`）↔ 桌面端 13px；说明与错误文字移动端 13px（`Footnote`）↔ 桌面端 11.5px。
+- **语义色**：错误态统一使用 Apple Red（`--apple-red`），说明中的链接使用主题强调色。
+- **选项卡片**：`FieldLabel` 内包裹 `Field` 时渲染为圆角分组行（移动端 18px ↔ 桌面端 12px），选中后显示强调色描边与浅色底。
+
+## 表单字段组合
+
+<ComponentPreview name="field-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/field
+```
+
+## 选项卡片（Choice Card）
+
+<ComponentPreview name="field-choice-card" />
+
+## 使用方式
+
+```tsx
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+
+export function Example() {
+  return (
+    <Field>
+      <FieldLabel htmlFor="name">姓名</FieldLabel>
+      <Input id="name" />
+      <FieldDescription>将显示在你的 Apple 账户中。</FieldDescription>
+    </Field>
+  );
+}
+```
+
+## Props API
+
+| 组件 | 属性 | 类型 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | 字段布局（`responsive` 依据 `FieldGroup` 容器宽度切换） |
+| `Field` | `data-invalid` | `boolean` | 标记错误态，文字切换为 Apple Red |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | 分组标题字号 |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | 自动去重并渲染错误列表 |
+| `FieldSeparator` | `children` | `ReactNode` | 可选的分隔线中间文字 |

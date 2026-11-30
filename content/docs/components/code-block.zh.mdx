@@ -1,0 +1,102 @@
+---
+title: CodeBlock 代码块
+description: 默认液态玻璃的代码视图：SF Mono 等宽字体、行号、差异高亮行与一键复制，桌面端悬停浮现复制按钮。
+keywords:
+  - CodeBlock
+  - 代码块
+  - 代码
+  - 复制
+  - 行号
+  - 差异
+  - diff
+  - 终端
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / `CodeBlockActions` / `CodeBlockWrapButton` / `CodeBlockCopyButton` / `CodeBlockContent` / `CodeBlockLine` / `CodeBlockFooter`）：
+
+- **默认液态玻璃**：代码块默认挂载 `medium` 档液态玻璃底板，随「玻璃通透度」变化；传入 `glass={false}` 为 100% 不透明代码底（色调端配色）；放在玻璃 Card、Dialog 等表面内时自动改为 Over-Glass 浅底，不会玻璃叠玻璃。
+- **双端排版**：移动端 14px 圆角、13px 等宽字 ↔ 桌面端 10px 圆角、12px 等宽字，`size="sm"` 再小一档。
+- **固定左侧行号与差异行**：`lineNumbers` 开启行号（`startLine` 指定起始行），横向滚动时行号栏与差异标识固定在左侧、不随代码滚走；`CodeBlockLine` 的 `added` / `removed` / `highlighted` 分别使用系统绿、系统红与强调色浅底，高亮行左侧带强调色细条。
+- **Xcode 配色语法高亮**：给 `CodeBlockContent` 传入 `language`（如 `"tsx"`、`"bash"`、`"swift"`）即可用 shiki 高亮，配色取自 Xcode 默认浅色 / 深色编辑器主题（关键字粉紫加粗、字符串红橙、数字蓝 / 黄），随深色模式自动切换。shiki 与语言语法在浏览器端按需加载（纯 JavaScript 正则引擎，无 WASM），加载完成前先显示同样排版的纯文本，不会跳动。
+- **自动换行与复制按钮**：在 `CodeBlockActions` 中放置 `CodeBlockWrapButton` 与 `CodeBlockCopyButton`，一键切换自动换行或复制代码；放在 `CodeBlockHeader` 内时常驻显示，直接放在 `CodeBlock` 下时浮在右上角（桌面端悬停或聚焦浮现、触屏设备常驻）。
+
+<ComponentPreview name="code-block-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/code-block
+```
+
+## 差异行、终端与错误
+
+<ComponentPreview name="code-block-diff" />
+
+## 使用方式
+
+```tsx
+import { FileCodeIcon } from 'lucide-react';
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+  CodeBlockWrapButton,
+} from '@/components/ui/code-block';
+
+const code = `npx shadcn@latest add @apple-liquid/button`;
+
+export function Example() {
+  return (
+    <CodeBlock>
+      <CodeBlockHeader>
+        <CodeBlockTitle>
+          <FileCodeIcon />
+          终端
+        </CodeBlockTitle>
+        <CodeBlockActions>
+          <CodeBlockWrapButton />
+          <CodeBlockCopyButton value={code} />
+        </CodeBlockActions>
+      </CodeBlockHeader>
+      <CodeBlockContent language="bash">{code}</CodeBlockContent>
+    </CodeBlock>
+  );
+}
+```
+
+## Props API
+
+### CodeBlock
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` 为红色描边与红色文字，适合错误日志 |
+| `size` | `'default' \| 'sm'` | `'default'` | 字号与内边距密度 |
+| `wrap` | `boolean` | — | 受控自动换行状态（与 `CodeBlockWrapButton` 联动） |
+| `defaultWrap` | `boolean` | `false` | 非受控时的初始换行状态 |
+| `onWrapChange` | `(wrap: boolean) => void` | — | 点击 `CodeBlockWrapButton` 切换换行时触发 |
+| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）；位于玻璃表面上时自动改为 Over-Glass |
+| `refract` | `boolean` | `true` | 玻璃面板边缘的 SDF 光学折射（与 `Card` 一致）；`false` 退回轻量毛玻璃面板 |
+| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
+
+### CodeBlockContent
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `lineNumbers` | `boolean` | `false` | 显示行号（传入字符串时自动按行拆分；非换行模式下固定在左侧不随横向滚动） |
+| `startLine` | `number` | `1` | 起始行号 |
+| `wrap` | `boolean` | `false` | 自动换行，不再横向滚动（若由 `CodeBlock` / `CodeBlockWrapButton` 控制则自动联动） |
+| `language` | `BundledLanguage \| string` | — | 用 shiki 按 Xcode 配色高亮字符串内容；未知语言保持纯文本 |
+
+### CodeBlockLine
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'added' \| 'removed' \| 'highlighted'` | `'default'` | 新增 / 删除 / 高亮行 |
+
+高亮只作用于字符串形式的 `children`；手动拼写 `CodeBlockLine`（如差异行）时保持纯文本。安装该组件会一并安装 `shiki` 依赖。
+
+`CodeBlockWrapButton` 切换所在 `CodeBlock` 的自动换行状态，`CodeBlockCopyButton` 需要传入 `value`（要复制的文本），两者其余属性均透传给 `Button`（默认 `variant="ghost"`、`size="icon-xs"`）。

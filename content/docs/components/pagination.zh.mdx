@@ -1,0 +1,56 @@
+---
+title: Pagination 分页
+description: 基于 Apple 27 Button 的分页器：当前页使用主题强调色胶囊，其余为无边框按钮，移动端 44px 触控热区 ↔ 桌面端 32px。
+keywords:
+  - Pagination
+  - 分页
+  - 翻页
+  - 页码
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`）：
+
+- **页码胶囊**：当前页使用 `default`（主题强调色填充 + 白色加粗数字，自动联动全局主题色），其余页为 `ghost` 无边框按钮。
+- **触控热区**：页码按钮沿用 `Button` 的 `icon` 尺寸，移动端 44px ↔ 桌面端 32px。
+- **中文默认文案**：上一页 / 下一页，可通过 `text` 属性自定义。
+
+<ComponentPreview name="pagination-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/pagination
+```
+
+## 使用方式
+
+```tsx
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
+
+export function Example() {
+  return (
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious href="#" />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationLink href="#" isActive>
+            1
+          </PaginationLink>
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationNext href="#" />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}
+```

@@ -1,6 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { useI18n } from 'fumadocs-ui/contexts/i18n';
+import { normalizeLocale } from '@/lib/i18n';
+import { SITE_MESSAGES } from '@/lib/locales';
 import { LiquiBackdrop } from '@liqui-design/glass';
 import {
   CheckIcon,
@@ -65,12 +68,12 @@ const DEVICE_OPTIONS: ReadonlyArray<{
 }> = [
   {
     value: 'desktop',
-    label: 'PC 端 (MacBook · macOS 27)',
+    label: 'Desktop (MacBook · macOS 27)',
     icon: MonitorIcon,
   },
   {
     value: 'mobile',
-    label: '移动端 (iPhone · iOS 27)',
+    label: 'Mobile (iPhone · iOS 27)',
     icon: SmartphoneIcon,
   },
 ];
@@ -99,6 +102,8 @@ export function ComponentPreviewClient({
   const isMobileViewport = useIsMobile();
   const { backdrop } = usePreviewSettings();
   const { tint, accent } = useLiquidGlass();
+  const { locale } = useI18n();
+  const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
   const [tab, setTab] = React.useState<PreviewTab>('preview');
   const [device, setDevice] = React.useState<DeviceMode>('desktop');
   const [refreshKey, setRefreshKey] = React.useState(0);
@@ -255,7 +260,7 @@ export function ComponentPreviewClient({
             className="gap-0"
           >
             <TabsList glass={false}
-              aria-label="预览与代码切换"
+              aria-label={t.tabsAriaLabel}
               className="h-8 min-h-0! p-[3px] shadow-none ring-1 ring-border/70 md:h-8 md:min-h-0!"
             >
               <TabsTrigger
@@ -300,17 +305,19 @@ export function ComponentPreviewClient({
                   className="gap-0"
                 >
                   <TabsList glass={false}
-                    aria-label="设备视口切换"
+                    aria-label={t.deviceAriaLabel}
                     className="h-8 min-h-0! p-[3px] shadow-none ring-1 ring-border/70 md:h-8 md:min-h-0!"
                   >
                     {DEVICE_OPTIONS.map((opt) => {
                       const Icon = opt.icon;
+                      const deviceLabel =
+                        opt.value === 'desktop' ? t.desktopLabel : t.mobileLabel;
                       return (
                         <TabsTrigger
                           key={opt.value}
                           value={opt.value}
-                          aria-label={opt.label}
-                          title={opt.label}
+                          aria-label={deviceLabel}
+                          title={deviceLabel}
                           className="h-full min-h-0! px-2.5 md:min-h-0! md:px-2.5"
                         >
                           <Icon className="size-3.5" />
@@ -327,8 +334,8 @@ export function ComponentPreviewClient({
                     variant="ghost"
                     size="icon-xs"
                     nativeButton={false}
-                    aria-label="在新标签页打开预览"
-                    title="在新标签页打开预览"
+                    aria-label={t.openNewTab}
+                    title={t.openNewTab}
                     className="size-7 rounded-full text-muted-foreground hover:text-foreground md:size-7"
                     render={
                       <a
@@ -344,8 +351,8 @@ export function ComponentPreviewClient({
                 <Button glass={false}
                   variant="ghost"
                   size="icon-xs"
-                  aria-label="刷新预览"
-                  title="刷新预览"
+                  aria-label={t.refreshPreview}
+                  title={t.refreshPreview}
                   onClick={() => setRefreshKey((k) => k + 1)}
                   className="size-7 rounded-full text-muted-foreground hover:text-foreground md:size-7"
                 >
@@ -358,18 +365,18 @@ export function ComponentPreviewClient({
               variant="secondary"
               size="xs"
               onClick={handleCopyCode}
-              aria-label={copied ? '已复制代码' : '复制代码'}
+              aria-label={copied ? t.copiedAriaLabel : t.copyCode}
               className="h-8 md:h-8"
             >
               {copied ? (
                 <>
                   <CheckIcon className="size-3.5 text-emerald-500" />
-                  <span>已复制</span>
+                  <span>{t.copiedCode}</span>
                 </>
               ) : (
                 <>
                   <CopyIcon className="size-3.5 text-muted-foreground" />
-                  <span>复制代码</span>
+                  <span>{t.copyCode}</span>
                 </>
               )}
             </Button>

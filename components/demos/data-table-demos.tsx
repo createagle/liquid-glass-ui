@@ -176,7 +176,7 @@ function useOrderColumns(): DataTableColumnDef<Order>[] {
 }
 
 /**
- * 页面掌管分页 / 排序 / 筛选（真实项目里一般存在地址栏，配合 `paginationFromQuery` 等工具函数），
+ * 页面掌管分页 / 排序 / 筛选（真实项目里可按需同步到地址栏或状态管理），
  * DataTable 通过 onChange 交还变化，这里用定时器模拟一次接口请求。
  */
 export function DataTableDemo({ glass = true }: { glass?: boolean }) {

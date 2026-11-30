@@ -1,0 +1,102 @@
+---
+title: CodeBlock コードブロック
+description: デフォルトで Liquid Glass 仕様のコードビュー：SF Mono 等幅フォント、固定行番号、差分ハイライト行、Xcode 配色シンタックスハイライト、ワンクリックコピーに対応します。
+keywords:
+  - CodeBlock
+  - コードブロック
+  - コード
+  - コピー
+  - 行番号
+  - 差分
+  - diff
+  - ターミナル
+---
+
+shadcn/ui 標準 JSX API（`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / `CodeBlockActions` / `CodeBlockWrapButton` / `CodeBlockCopyButton` / `CodeBlockContent` / `CodeBlockLine` / `CodeBlockFooter`）に完全互換です：
+
+- **デフォルト Liquid Glass**：`medium` 層の Liquid Glass 背景が「ガラス透過度」に連動。`glass={false}` で 100% 不透明、ガラス Card や Dialog 内では自動的に Over-Glass へ切り替わります。
+- **レスポンシブ設計**：モバイル 14px 角丸・13px 等幅 ↔ デスクトップ 10px 角丸・12px 等幅（`size="sm"` はさらに一段小）。
+- **固定行番号と差分行**：`lineNumbers` で横スクロール時も左固定の行番号を表示し、`CodeBlockLine` の `added` / `removed` / `highlighted` でシステム緑・赤・アクセント背景を適用できます。
+- **Xcode 配色ハイライト**：`CodeBlockContent` に `language`（`"tsx"`、`"bash"`、`"swift"` 等）を渡すと shiki（WASM 不使用の純 JS エンジン）で Xcode ライト・ダーク配色ハイライトを遅延読み込みします。
+- **折り返し＆コピーボタン**：`CodeBlockWrapButton` と `CodeBlockCopyButton` を `CodeBlockActions` に配置できます。
+
+<ComponentPreview name="code-block-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/code-block
+```
+
+## 差分行・ターミナル・エラー
+
+<ComponentPreview name="code-block-diff" />
+
+## 使い方
+
+```tsx
+import { FileCodeIcon } from 'lucide-react';
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+  CodeBlockWrapButton,
+} from '@/components/ui/code-block';
+
+const code = `npx shadcn@latest add @apple-liquid/button`;
+
+export function Example() {
+  return (
+    <CodeBlock>
+      <CodeBlockHeader>
+        <CodeBlockTitle>
+          <FileCodeIcon />
+          ターミナル
+        </CodeBlockTitle>
+        <CodeBlockActions>
+          <CodeBlockWrapButton />
+          <CodeBlockCopyButton value={code} />
+        </CodeBlockActions>
+      </CodeBlockHeader>
+      <CodeBlockContent language="bash">{code}</CodeBlockContent>
+    </CodeBlock>
+  );
+}
+```
+
+## Props API
+
+### CodeBlock
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` は赤枠・赤文字でエラーログ向け |
+| `size` | `'default' \| 'sm'` | `'default'` | 文字サイズと余白密度 |
+| `wrap` | `boolean` | — | 制御された自動折り返し状態 |
+| `defaultWrap` | `boolean` | `false` | 非制御時の初期折り返し状態 |
+| `onWrapChange` | `(wrap: boolean) => void` | — | 折り返し切替時のコールバック |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明。ガラス表面上では自動 Over-Glass |
+| `refract` | `boolean` | `true` | パネル縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
+
+### CodeBlockContent
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `lineNumbers` | `boolean` | `false` | 左固定の行番号を表示 |
+| `startLine` | `number` | `1` | 開始行番号 |
+| `wrap` | `boolean` | `false` | 横スクロールせず自動折り返し |
+| `language` | `BundledLanguage \| string` | — | shiki による Xcode 配色シンタックスハイライト |
+
+### CodeBlockLine
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'added' \| 'removed' \| 'highlighted'` | `'default'` | 追加・削除・強調行 |
+
+ハイライトは文字列 `children` にのみ適用され、手動の `CodeBlockLine` はプレーンテキストのまま描画されます。導入時に `shiki` が自動で追加されます。
+
+`CodeBlockWrapButton` は親 `CodeBlock` の折り返しを切り替え、`CodeBlockCopyButton` は `value` をコピーします（両者とも `Button` プロパティを透過、デフォルト `variant="ghost"`、`size="icon-xs"`）。

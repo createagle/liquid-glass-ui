@@ -1,0 +1,103 @@
+---
+title: Dialog ダイアログ
+description: レスポンシブ Apple Liquid Glass ダイアログ：デスクトップは macOS 27 中央配置の Liquid Glass モーダル、モバイルはスワイプで閉じられる iOS 27 ボトムフローティング Liquid Glass Sheet へ自動切替します。
+keywords:
+  - Dialog
+  - ダイアログ
+  - モーダル
+  - Sheet
+  - ボトムドロワー
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+shadcn/ui 標準 JSX API（`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`）に完全互換で、`useIsMobile()`（`768px`）により自動切替します：
+
+- **デスクトップ（`>= 768px` · macOS 27）**：`@base-ui/react/dialog` ベースの中央 `26px` 角丸 Liquid Glass ウィンドウ。柔らかなハイライト、円形閉じるボタン、グローバル透過度連動を備えます。
+- **モバイル（`< 768px` · iOS 27）**：`@base-ui/react/drawer` ベースの**ボトムフローティング Liquid Glass Sheet（`32px` 角丸・周囲余白付き）**へ自動切替し、スワイプ閉じ・上部ハンドル・セーフエリアに対応します。
+
+## レスポンシブライブプレビュー
+
+右上の **モバイルアイコン** でスワイプ可能な iOS 27 ボトム Sheet を体験でき、左サイドバーの「ガラス透過度」で透明と色調の差を確認できます：
+
+<ComponentPreview name="dialog-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+# @apple-liquid 名前空間経由でインストール（drawer、button、use-mobile、liquid-glass を自動連携）
+npx shadcn@latest add @apple-liquid/dialog
+
+# または URL から直接インストール
+npx shadcn@latest add https://your-domain.com/r/dialog.json
+```
+
+## 共有設定ダイアログ
+
+Liquid Glass 表面内に `Switch`・`Button`・グループカードを自然に組み合わせられ、`DialogFooter` の `showCloseButton` で閉じるボタンを簡易追加できます：
+
+<ComponentPreview name="dialog-share-sheet" />
+
+## 長文スクロールダイアログ
+
+`className`（例：`md:max-w-lg`）で最大幅を拡張でき、デスクトップ・モバイル双方で安全にスクロールできます：
+
+<ComponentPreview name="dialog-scrollable" />
+
+## 使い方
+
+```tsx
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+
+export function Example() {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant="secondary">ダイアログを開く</Button>} />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>プロフィールを編集</DialogTitle>
+          <DialogDescription>
+            変更内容はすべてのデバイスに同期されます。
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose render={<Button variant="secondary" />}>
+            キャンセル
+          </DialogClose>
+          <DialogClose render={<Button variant="default" />}>
+            変更を保存
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+## Props API
+
+### `DialogContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
+| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
+| `showCloseButton` | `boolean` | デスクトップ `true` / モバイル `false` | 右上に円形の閉じるボタンを表示 |
+| `className` | `string` | — | 幅・角丸・余白のカスタマイズ（デスクトップ標準 `md:max-w-md`） |
+
+### `DialogFooter`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `showCloseButton` | `boolean` | `false` | フッター末尾にセカンダリ「閉じる」ボタンを自動追加 |

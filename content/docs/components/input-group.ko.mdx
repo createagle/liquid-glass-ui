@@ -1,0 +1,90 @@
+---
+title: InputGroup 입력 그룹
+description: "Apple 27 Text Fields 규격에 맞춘 애드온 포함 입력창: 검색창, 주소창, 메시지 입력창을 하나의 캡슐 표면으로 통합하며 기본 Liquid Glass와 Over-Glass 자동 전환을 지원합니다."
+keywords:
+  - InputGroup
+  - 입력 그룹
+  - 검색창
+  - Search Field
+  - 주소창
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+표준 shadcn/ui JSX API(`InputGroup` / `InputGroupAddon` / `InputGroupInput` / `InputGroupTextarea` / `InputGroupButton` / `InputGroupText`)와 완벽히 호환됩니다:
+
+- **통합 캡슐 표면**: `InputGroup`이 `Input`과 동일한 높이(모바일 44px ↔ 데스크톱 34px)의 캡슐 표면을 렌더링하며 아이콘·텍스트·버튼이 하나의 캡슐 안에 자연스럽게 어우러집니다.
+- **기본 Liquid Glass**: 글래스 `Input` / `Button`과 동일한 `Regular - Small` 재질 및 SDF 굴절을 사용하며 `glass={false}`로 100% 불투명 입력창으로 전환할 수 있습니다.
+- **Over-Glass 자동 전환**: 유리 표면 위에 놓이면 내부 `InputGroupButton`과 함께 자동으로 Over-Glass 플랫 스타일로 전환됩니다.
+- **여러 줄 레이아웃**: `InputGroupTextarea`나 `block-start` / `block-end` 애드온이 포함되면 자동으로 둥근 사각형(모바일 18px ↔ 데스크톱 12px)이 됩니다.
+
+## Liquid Glass 검색창 & 주소창
+
+<ComponentPreview name="input-group-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/input-group
+```
+
+## 접두사 및 접미사 애드온
+
+텍스트 접두사, 단축키 접미사, `size="sm"` 단위 접미사, 유효성 오류 상태(모두 `glass={false}`):
+
+<ComponentPreview name="input-group-addons" />
+
+## 여러 줄 입력 및 하단 액션 바
+
+<ComponentPreview name="input-group-textarea" />
+
+## Over-Glass 표면 적응
+
+<ComponentPreview name="input-group-over-glass" />
+
+## 사용 방법
+
+```tsx
+import { SearchIcon } from 'lucide-react';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from '@/components/ui/input-group';
+
+export function Example() {
+  return (
+    <InputGroup>
+      <InputGroupAddon>
+        <SearchIcon />
+      </InputGroupAddon>
+      <InputGroupInput placeholder="검색" />
+    </InputGroup>
+  );
+}
+```
+
+## Props API
+
+### InputGroup
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 입력창 높이(`InputGroupInput`에 자동 동기화) |
+| `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
+| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
+
+### InputGroupAddon
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | 애드온 위치(빈 공간 클릭 시 입력창 포커스) |
+
+### InputGroupButton
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'` | `'xs'` | `Button` 크기 체계 상속 |
+| `variant` | `Button['variant']` | `'ghost'` | 버튼 시맨틱 변형 |

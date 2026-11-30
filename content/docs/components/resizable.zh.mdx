@@ -1,0 +1,43 @@
+---
+title: Resizable 可调整分栏
+description: macOS 27 分栏视图风格的可调整面板：1px 系统分隔线，悬停与拖动时高亮为强调色，可选胶囊拖动手柄。
+keywords:
+  - Resizable
+  - 可调整分栏
+  - Split View
+  - 分栏
+  - 拖动
+---
+
+完全兼容 shadcn/ui 标准 JSX API（`ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle`，基于 `react-resizable-panels`）：
+
+- **系统分隔线**：1px 细分隔线，悬停时显示半透明强调色，拖动或聚焦时变为实心强调色。
+- **拖动手柄**：`withHandle` 显示圆角胶囊手柄（移动端 32px ↔ 桌面端 24px）。
+
+<ComponentPreview name="resizable-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/resizable
+```
+
+## 使用方式
+
+```tsx
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from '@/components/ui/resizable';
+
+export function Example() {
+  return (
+    <ResizablePanelGroup orientation="horizontal">
+      <ResizablePanel defaultSize="30%">边栏</ResizablePanel>
+      <ResizableHandle withHandle />
+      <ResizablePanel>内容</ResizablePanel>
+    </ResizablePanelGroup>
+  );
+}
+```

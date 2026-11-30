@@ -1,44 +1,42 @@
 ---
-title: Toast 轻提示通知
-description: Apple macOS 27 右上角与 iOS 27 顶部居中液态玻璃通知横幅，支持多条堆叠展开、手势滑动关闭与语义状态图标。
+title: Toast
+description: Apple macOS 27 top-right and iOS 27 top-center Liquid Glass notification banners supporting stacked hover expansion, swipe dismissal, and semantic status icons.
 keywords:
   - Toast
-  - 通知
-  - 轻提示
-  - 横幅通知
   - Notification
+  - Banner
   - macOS 27
   - iOS 27
   - Liquid Glass
 ---
 
-基于 `@base-ui/react/toast` 构建，完全兼容 `Toaster`、`toast`、`createToastManager` 与 `useToastManager` API，默认还原 Apple 27 系统通知横幅体验：
+Built on `@base-ui/react/toast`, fully compatible with `Toaster`, `toast`, `createToastManager`, and `useToastManager`, reproducing Apple 27 system notification banners:
 
-- **桌面端（`>= 768px` · macOS 27）**：默认锚定在右上角（`position="top-right"`），采用 `20px` 圆角液态玻璃卡片，多条通知自动层叠缩放并在悬停时优雅展开。
-- **移动端（`< 768px` · iOS 27）**：自动在屏幕顶部居中显示 `24px` 圆角液态玻璃通知横幅，支持上滑或左右滑动快速关闭。
+- **Desktop (`>= 768px` · macOS 27)**: Anchored top-right (`position="top-right"`) with `20px`-radius Liquid Glass cards that stack neatly and fan out on hover.
+- **Mobile (`< 768px` · iOS 27)**: Automatically centers at the top of the screen as a `24px`-radius Liquid Glass banner with swipe-up and horizontal swipe dismissal.
 
-## 响应式实时预览
+## Responsive Live Preview
 
-点击按钮连续触发多条通知，悬停在通知卡片上可展开堆叠队列，切换 **桌面 / 移动端** 查看右上角 ↔ 顶部居中的自动适配：
+Trigger multiple notifications and hover to expand the stack; toggle **Desktop / Mobile** to inspect top-right ↔ top-center adaptation:
 
 <ComponentPreview name="toast-liquid-hero" />
 
-## 安装（Shadcn Registry）
+## Installation (Shadcn Registry)
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 button、liquid-surface 与 liquid-glass）
+# Install via the configured @apple-liquid namespace (includes button, liquid-surface, and liquid-glass)
 npx shadcn@latest add @apple-liquid/toast
 ```
 
-## 语义状态类型（Types）
+## Semantic Types
 
-内置 Apple 系统色徽章图标，覆盖 `success`、`info`、`warning`、`error` 与 `loading` 五种常见通知状态：
+Built-in Apple system-colored status badges covering `success`, `info`, `warning`, `error`, and `loading`:
 
 <ComponentPreview name="toast-types" />
 
-## 带操作按钮的通知（Action）
+## Action Button
 
-通过 `actionProps` 在通知右侧嵌入 `over-glass` 胶囊操作按钮（如“撤销”、“查看”），适合非阻塞式快捷反馈：
+Embed an `over-glass` capsule action button (such as "Undo" or "View") via `actionProps` for non-blocking quick actions:
 
 <ComponentPreview name="toast-action" />
 
@@ -46,9 +44,9 @@ npx shadcn@latest add @apple-liquid/toast
 
 ### `Toaster`
 
-| 属性 | 类型 | 默认值 | 说明 |
+| Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `position` | `'top-right' \| 'top-center' \| 'bottom-right'` | `'top-right'` | 通知视口锚定位置（`top-right` 在移动端自动居中） |
-| `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
-| `toastManager` | `ToastManager` | 内置全局 `toast` | 可选自定义局部通知管理器（通过 `createToastManager()` 创建） |
+| `position` | `'top-right' \| 'top-center' \| 'bottom-right'` | `'top-right'` | Viewport anchor (`top-right` centers automatically on mobile) |
+| `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
+| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
+| `toastManager` | `ToastManager` | Built-in global `toast` | Optional scoped toast manager created via `createToastManager()` |

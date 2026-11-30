@@ -1,0 +1,42 @@
+---
+title: Resizable リサイズ分割
+description: macOS 27 Split View 風のリサイズ分割ペイン：ホバー・ドラッグ時にアクセント色で強調される 1px 区切り線と、任意のカプセルハンドルを備えます。
+keywords:
+  - Resizable
+  - リサイズ分割
+  - Split View
+  - 分割ペイン
+---
+
+shadcn/ui 標準 JSX API（`ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle`、`react-resizable-panels` ベース）に完全互換です：
+
+- **システム区切り線**：1px 細線がホバー時に半透明アクセント、ドラッグ・フォーカス時に実色アクセントになります。
+- **ドラッグハンドル**：`withHandle` で角丸カプセルハンドル（モバイル 32px ↔ デスクトップ 24px）を表示します。
+
+<ComponentPreview name="resizable-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/resizable
+```
+
+## 使い方
+
+```tsx
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from '@/components/ui/resizable';
+
+export function Example() {
+  return (
+    <ResizablePanelGroup orientation="horizontal">
+      <ResizablePanel defaultSize="30%">サイドバー</ResizablePanel>
+      <ResizableHandle withHandle />
+      <ResizablePanel>コンテンツ</ResizablePanel>
+    </ResizablePanelGroup>
+  );
+}
+```

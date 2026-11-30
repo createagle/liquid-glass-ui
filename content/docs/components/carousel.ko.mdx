@@ -1,0 +1,47 @@
+---
+title: Carousel 캐러셀
+description: Embla 기반 캐러셀로 이전/다음 버튼에 Apple 27 원형 Liquid Glass 버튼(glass secondary)을 기본 적용하며 가로 및 세로 방향을 지원합니다.
+keywords:
+  - Carousel
+  - 캐러셀
+  - 슬라이드
+  - Embla
+---
+
+표준 shadcn/ui JSX API(`Carousel` / `CarouselContent` / `CarouselItem` / `CarouselPrevious` / `CarouselNext`, Embla Carousel 기반)와 완벽히 호환됩니다:
+
+- **Liquid Glass 이동 버튼**: `CarouselPrevious` / `CarouselNext`는 기본적으로 원형 `glass` + `secondary` 버튼이며 `glass={false}`로 끌 수 있습니다.
+- **방향**: `orientation="horizontal" | "vertical"`을 지원합니다.
+
+<ComponentPreview name="carousel-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/carousel
+```
+
+## 사용 방법
+
+```tsx
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
+
+export function Example() {
+  return (
+    <Carousel className="max-w-xs">
+      <CarouselContent>
+        <CarouselItem>1</CarouselItem>
+        <CarouselItem>2</CarouselItem>
+      </CarouselContent>
+      <CarouselPrevious />
+      <CarouselNext />
+    </Carousel>
+  );
+}
+```

@@ -1,0 +1,34 @@
+---
+title: Skeleton 스켈레톤
+description: "SwiftUI redacted 스타일의 Apple 27 플레이스홀더: 부드러운 시스템 채움과 완만한 호흡 애니메이션으로 일반 표면, Liquid Glass, Over-Glass 모두에 최적화되었습니다."
+keywords:
+  - Skeleton
+  - 스켈레톤
+  - 플레이스홀더
+  - Redacted
+---
+
+표준 shadcn/ui JSX API(`<Skeleton className="h-4 w-32" />`)와 완벽히 호환됩니다. 단독 사용 시 선명한 시스템 채움(라이트 `rgba(0,0,0,.14)` / 다크 `rgba(255,255,255,.20)`)과 0.5px 내부 테두리를 적용하고, `Card` 등 유리 표면 안에서는 자동으로 부드러운 톤으로 전환됩니다. 동작 줄이기 활성화 시 애니메이션이 정지됩니다.
+
+<ComponentPreview name="skeleton-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/skeleton
+```
+
+## 사용 방법
+
+```tsx
+import { Skeleton } from '@/components/ui/skeleton';
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-3">
+      <Skeleton className="size-10 rounded-full" />
+      <Skeleton className="h-4 w-40" />
+    </div>
+  );
+}
+```

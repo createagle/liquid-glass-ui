@@ -1,6 +1,6 @@
 {
   "title": "Data Table",
-  "description": "Apple Liquid Glass data table on TanStack Table v9: server-side pagination / sorting / filters (text, select, date range), column visibility, row selection and tree rows, with URL query helpers.",
+  "description": "Apple Liquid Glass data table on TanStack Table v9: server-side pagination / sorting / filters (text, select, date range), column visibility, row selection and tree rows.",
   "categories": ["table", "data"],
   "dependencies": ["@tanstack/react-table@^9.3.1"],
   "docs": "Import from \"@/components/blocks/data-table\". Pagination, sorting and filters are controlled by your page (e.g. URL query) and handed back through onChange."

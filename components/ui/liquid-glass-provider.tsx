@@ -19,56 +19,56 @@ export type LiquidGlassPreset = keyof typeof LIQUID_GLASS_PRESETS
 // Yellow light stays deepened (#F5A600 vs kit #FFCC00) to keep white labels legible.
 export const LIQUID_GLASS_ACCENTS = {
   blue: {
-    label: "蓝色",
+    label: "Blue",
     light: "#0088ff",
     dark: "#0091ff",
     pressedLight: "#0078f0",
     pressedDark: "#0a99ff",
   },
   purple: {
-    label: "紫色",
+    label: "Purple",
     light: "#cb30e0",
     dark: "#db34f2",
     pressedLight: "#b72bc9",
     pressedDark: "#e647fc",
   },
   pink: {
-    label: "粉色",
+    label: "Pink",
     light: "#f74f9e",
     dark: "#f74f9e",
     pressedLight: "#d93b86",
     pressedDark: "#ff59a8",
   },
   red: {
-    label: "红色",
+    label: "Red",
     light: "#ff383c",
     dark: "#ff4245",
     pressedLight: "#f52f32",
     pressedDark: "#ff4747",
   },
   orange: {
-    label: "橙色",
+    label: "Orange",
     light: "#ff8d28",
     dark: "#ff9230",
     pressedLight: "#f58625",
     pressedDark: "#ff9e33",
   },
   yellow: {
-    label: "黄色",
+    label: "Yellow",
     light: "#f5a600",
     dark: "#ffd600",
     pressedLight: "#dc9200",
     pressedDark: "#ffe014",
   },
   green: {
-    label: "绿色",
+    label: "Green",
     light: "#34c759",
     dark: "#30d158",
     pressedLight: "#26bf4d",
     pressedDark: "#3bdb63",
   },
   graphite: {
-    label: "石墨灰",
+    label: "Graphite",
     light: "#8e8e93",
     dark: "#98989d",
     pressedLight: "#848489",
@@ -136,6 +136,142 @@ export function getLiquidGlassPresetName(
   return "custom"
 }
 
+export interface LiquidGlassLocales {
+  provider?: {
+    tintLabel?: string
+    tintClear?: string
+    tintTinted?: string
+    tintClearTitle?: string
+    tintTintedTitle?: string
+    tintClearAriaLabel?: string
+    tintTintedAriaLabel?: string
+    tintSliderAriaLabel?: string
+    tintDescription?: string
+    accentLabel?: string
+    accentGroupAriaLabel?: string
+    accentCustom?: string
+    accentItemAriaLabel?: (label: string) => string
+    accents?: Partial<Record<LiquidGlassAccentPreset, string>>
+  }
+  breadcrumb?: {
+    label?: string
+    more?: string
+  }
+  carousel?: {
+    previous?: string
+    next?: string
+  }
+  codeBlock?: {
+    copy?: string
+    copied?: string
+    enableWrap?: string
+    disableWrap?: string
+  }
+  combobox?: {
+    searchPlaceholder?: string
+    selectPlaceholder?: string
+    multiplePlaceholder?: string
+    addMorePlaceholder?: string
+    mobileTitleSingle?: string
+    mobileTitleMultiple?: string
+    clearSelection?: string
+    clearSearch?: string
+    removeTag?: string
+    done?: string
+  }
+  command?: {
+    title?: string
+    description?: string
+    mobileTriggerPlaceholder?: string
+  }
+  contextMenu?: {
+    back?: string
+    title?: string
+  }
+  dialog?: {
+    close?: string
+  }
+  dropdownMenu?: {
+    back?: string
+    title?: string
+  }
+  messageScroller?: {
+    scrollToEnd?: string
+    scrollToStart?: string
+  }
+  navigationMenu?: {
+    title?: string
+  }
+  pagination?: {
+    label?: string
+    previous?: string
+    next?: string
+    morePages?: string
+  }
+  questionnaire?: {
+    previous?: string
+    skip?: string
+    next?: string
+    submit?: string
+  }
+  select?: {
+    title?: string
+  }
+  sheet?: {
+    close?: string
+  }
+  sidebar?: {
+    title?: string
+    toggle?: string
+    expandDragAriaLabel?: string
+    resizeAriaLabel?: string
+    expandDragTitle?: string
+    resizeTitle?: string
+    railAriaLabel?: string
+    railTitle?: string
+  }
+  spinner?: {
+    loading?: string
+  }
+  toast?: {
+    close?: string
+  }
+  dataTable?: {
+    sort?: string
+    asc?: string
+    desc?: string
+    clearSort?: string
+    filter?: string
+    search?: string
+    filterCount?: (count: number) => string
+    filterPanelTitle?: string
+    filterPanelDescription?: string
+    notSet?: string
+    back?: string
+    reset?: string
+    apply?: string
+    clearFilters?: string
+    removeFilter?: string
+    refresh?: string
+    columns?: string
+    selected?: (count: number) => string
+    total?: (count: number) => string
+    rowsPerPage?: string
+    page?: (page: number, count: number) => string
+    firstPage?: string
+    previousPage?: string
+    nextPage?: string
+    lastPage?: string
+    empty?: string
+    emptyDescription?: string
+    filterHints?: {
+      input?: string
+      select?: string
+      dateRange?: string
+    }
+  }
+}
+
 export interface LiquidGlassContextValue {
   /**
    * Current Liquid Glass tint opacity between `0` (Clear / 透明) and `1` (Tinted / 色调).
@@ -169,6 +305,11 @@ export interface LiquidGlassContextValue {
    * Reset accent color back to the provider's `defaultAccent`.
    */
   resetAccent: () => void
+  /**
+   * Optional localized UI copy provided via `<LiquidGlassProvider locales={...}>`.
+   * Each component falls back to its own default value when a key is omitted.
+   */
+  locales?: LiquidGlassLocales
 }
 
 const LiquidGlassContext = React.createContext<LiquidGlassContextValue | null>(
@@ -177,6 +318,11 @@ const LiquidGlassContext = React.createContext<LiquidGlassContextValue | null>(
 
 export interface LiquidGlassProviderProps {
   children: React.ReactNode
+  /**
+   * Optional localized UI copy for components. Each component reads from `locales`
+   * and falls back to its own default value when a key is not provided.
+   */
+  locales?: LiquidGlassLocales
   /**
    * Initial Liquid Glass tint opacity (`0` = 透明 Clear, `0.5` = 标准 Regular, `1` = 色调 Tinted). Defaults to `0.75`.
    * @default 0.5
@@ -230,6 +376,7 @@ export interface LiquidGlassProviderProps {
 
 export function LiquidGlassProvider({
   children,
+  locales,
   defaultTint = DEFAULT_TINT,
   tint: controlledTint,
   onTintChange,
@@ -475,10 +622,12 @@ export function LiquidGlassProvider({
       accent: currentAccent,
       setAccent,
       resetAccent,
+      locales,
     }),
     [
       currentAccent,
       currentTint,
+      locales,
       resetAccent,
       resetTint,
       setAccent,
@@ -537,7 +686,16 @@ export function useLiquidGlass(): LiquidGlassContextValue {
     accent: DEFAULT_ACCENT,
     setAccent: () => {},
     resetAccent: () => {},
+    locales: undefined,
   }
+}
+
+/**
+ * Read the optional `locales` object from the nearest `<LiquidGlassProvider>`.
+ * Components fall back to their own default copy when a key is not provided.
+ */
+export function useLiquidGlassLocales(): LiquidGlassLocales | undefined {
+  return React.useContext(LiquidGlassContext)?.locales
 }
 
 /** Hollow overlapping glass icon matching Apple Settings "Clear / 透明" */
@@ -632,13 +790,18 @@ export function LiquidGlassTintSlider({
   compact = false,
   showDescription = false,
   showLabel = true,
-  label = "Liquid Glass 通透度",
+  label,
   className,
 }: LiquidGlassTintSliderProps) {
-  const { tint, setTint, setPreset } = useLiquidGlass()
+  const { tint, setTint, setPreset, locales } = useLiquidGlass()
+  const t = locales?.provider
   const percent = Math.round(tint * 100)
   const modeLabel =
-    percent <= 10 ? "透明" : percent >= 90 ? "色调" : `${percent}%`
+    percent <= 10
+      ? (t?.tintClear ?? "Clear")
+      : percent >= 90
+        ? (t?.tintTinted ?? "Tinted")
+        : `${percent}%`
 
   return (
     <div
@@ -655,7 +818,7 @@ export function LiquidGlassTintSlider({
                 : "text-sm text-foreground"
             )}
           >
-            {label}
+            {label ?? t?.tintLabel ?? "Liquid Glass Opacity"}
           </span>
           {compact ? (
             <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
@@ -687,8 +850,8 @@ export function LiquidGlassTintSlider({
         <button
           type="button"
           onClick={() => setPreset("clear")}
-          aria-label="设为透明（更通透）"
-          title="透明（Clear）"
+          aria-label={t?.tintClearAriaLabel ?? "Set to Clear (more transparent)"}
+          title={t?.tintClearTitle ?? "Clear"}
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors",
             tint <= 0.15
@@ -709,15 +872,15 @@ export function LiquidGlassTintSlider({
           step={0.01}
           ticks={3}
           size={compact ? "sm" : "default"}
-          aria-label="Liquid Glass 通透度（0 为透明，1 为色调）"
+          aria-label={t?.tintSliderAriaLabel ?? "Liquid Glass opacity (0 Clear, 1 Tinted)"}
           className="flex-1"
         />
 
         <button
           type="button"
           onClick={() => setPreset("tinted")}
-          aria-label="设为色调（更高不透明度）"
-          title="色调（Tinted）"
+          aria-label={t?.tintTintedAriaLabel ?? "Set to Tinted (higher opacity)"}
+          title={t?.tintTintedTitle ?? "Tinted"}
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors",
             tint >= 0.85
@@ -731,7 +894,8 @@ export function LiquidGlassTintSlider({
 
       {showDescription ? (
         <p className="px-1 text-xs leading-relaxed text-muted-foreground">
-          “透明”更通透，“色调”可增加不透明度，提升内容和控制项的对比度。
+          {t?.tintDescription ??
+            "Clear is more transparent; Tinted increases opacity to boost contrast for content and controls."}
         </p>
       ) : null}
     </div>
@@ -762,13 +926,14 @@ export interface LiquidGlassAccentPickerProps {
 export function LiquidGlassAccentPicker({
   compact = false,
   showLabel = true,
-  label = "强调色",
+  label,
   className,
 }: LiquidGlassAccentPickerProps) {
-  const { accent, setAccent } = useLiquidGlass()
+  const { accent, setAccent, locales } = useLiquidGlass()
+  const t = locales?.provider
   const activeLabel = isLiquidGlassAccentPreset(accent)
-    ? LIQUID_GLASS_ACCENTS[accent].label
-    : "自定义"
+    ? (t?.accents?.[accent] ?? LIQUID_GLASS_ACCENTS[accent].label)
+    : (t?.accentCustom ?? "Custom")
 
   return (
     <div
@@ -785,7 +950,7 @@ export function LiquidGlassAccentPicker({
                 : "text-sm text-foreground"
             )}
           >
-            {label}
+            {label ?? t?.accentLabel ?? "Accent Color"}
           </span>
           {compact ? (
             <span className="text-[10px] text-muted-foreground">
@@ -808,7 +973,7 @@ export function LiquidGlassAccentPicker({
 
       <div
         role="radiogroup"
-        aria-label="主题强调色"
+        aria-label={t?.accentGroupAriaLabel ?? "Accent color"}
         className={cn(
           "flex flex-wrap items-center justify-between",
           compact
@@ -818,6 +983,7 @@ export function LiquidGlassAccentPicker({
       >
         {LIQUID_GLASS_ACCENT_NAMES.map((name) => {
           const swatch = LIQUID_GLASS_ACCENTS[name]
+          const swatchLabel = t?.accents?.[name] ?? swatch.label
           const isActive = accent === name
           return (
             <button
@@ -825,8 +991,12 @@ export function LiquidGlassAccentPicker({
               type="button"
               role="radio"
               aria-checked={isActive}
-              aria-label={`强调色：${swatch.label}`}
-              title={swatch.label}
+              aria-label={
+                t?.accentItemAriaLabel
+                  ? t.accentItemAriaLabel(swatchLabel)
+                  : `Accent color: ${swatchLabel}`
+              }
+              title={swatchLabel}
               onClick={() => setAccent(name)}
               className={cn(
                 "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 outline-none hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:ring-(--apple-blue) focus-visible:ring-offset-1",

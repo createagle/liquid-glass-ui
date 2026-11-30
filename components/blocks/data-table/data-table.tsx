@@ -27,6 +27,7 @@ import {
   LiquidMaterial,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import { Spinner } from "@/components/ui/spinner"
 import {
   Table,
@@ -49,7 +50,6 @@ import {
 } from "./features"
 import {
   DataTableMessagesProvider,
-  resolveDataTableMessages,
   type DataTableMessagesInput,
 } from "./messages"
 
@@ -142,10 +142,7 @@ export function DataTable<TData extends RowData>({
 }: DataTableProps<TData>) {
   "use no memo"
   const glass = useInheritedGlass(glassProp)
-  const messages = React.useMemo(
-    () => resolveDataTableMessages(messagesProp),
-    [messagesProp]
-  )
+  const providerLocales = useLiquidGlassLocales()?.dataTable
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>({})
   const [expanded, setExpanded] = React.useState<ExpandedState>(true)
@@ -224,7 +221,7 @@ export function DataTable<TData extends RowData>({
     | undefined
 
   return (
-    <DataTableMessagesProvider value={messages}>
+    <DataTableMessagesProvider value={messagesProp}>
       <LiquidMaterial glass={glass}>
         <div
           data-slot="data-table"
@@ -304,9 +301,15 @@ export function DataTable<TData extends RowData>({
                             <EmptyMedia variant="icon">
                               <DatabaseIcon />
                             </EmptyMedia>
-                            <EmptyTitle>{messages.empty}</EmptyTitle>
+                            <EmptyTitle>
+                              {messagesProp?.empty ??
+                                providerLocales?.empty ??
+                                "No data"}
+                            </EmptyTitle>
                             <EmptyDescription>
-                              {messages.emptyDescription}
+                              {messagesProp?.emptyDescription ??
+                                providerLocales?.emptyDescription ??
+                                "Nothing matches the current filters."}
                             </EmptyDescription>
                           </EmptyHeader>
                         </Empty>

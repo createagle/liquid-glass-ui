@@ -1,0 +1,36 @@
+---
+title: Label ラベル
+description: Apple 27 フォームラベル：モバイル 15px（iOS Subheadline）↔ デスクトップ 13px で、隣接コントロールの無効状態に自動連動します。
+keywords:
+  - Label
+  - ラベル
+  - フォームラベル
+  - macOS 27
+  - iOS 27
+---
+
+shadcn/ui 標準 JSX API（ネイティブ `<label>`、`htmlFor` 対応）に完全互換です。モバイル 15px ↔ デスクトップ 13px で自動調整され、隣接コントロール（`peer`）または親グループが無効化されると自動的に薄くなります。
+
+<ComponentPreview name="label-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/label
+```
+
+## 使い方
+
+```tsx
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+
+export function Example() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <Checkbox id="terms" />
+      <Label htmlFor="terms">利用規約に同意する</Label>
+    </div>
+  );
+}
+```

@@ -1,21 +1,21 @@
 ---
-title: 快速开始
-description: 基于 shadcn/ui 构建的 Apple Liquid Glass 组件库，支持纯静态文档站与 shadcn Registry 分发。
+title: Quick Start
+description: An Apple Liquid Glass component library built on shadcn/ui, with static documentation and shadcn Registry distribution.
 keywords:
   - Apple Liquid Glass
-  - 液态玻璃
-  - 毛玻璃
+  - Liquid Glass
+  - frosted glass
   - shadcn registry
-  - 安装指南
+  - installation guide
 ---
 
-欢迎使用 **Apple Liquid UI**。本项目基于 **Next.js + Fumadocs + Tailwind CSS v4 + shadcn/ui (`base-nova`)** 构建，所有组件源码统一维护在 `components/ui/` 中，并自动编译为静态的 shadcn Registry（`/r/*.json`）。
+Welcome to **Apple Liquid UI**. Built with **Next.js + Fumadocs + Tailwind CSS v4 + shadcn/ui (`base-nova`)**, all component source code lives in `components/ui/` and compiles automatically into a static shadcn Registry (`/r/*.json`).
 
-## 通过 shadcn Registry 安装
+## Install via shadcn Registry
 
-### 方式一：配置 Namespace（推荐）
+### Option 1: Configure Namespace (Recommended)
 
-在目标项目的 `components.json` 中注册 `@apple-liquid` 命名空间：
+Register the `@apple-liquid` namespace in your project's `components.json`:
 
 ```json
 {
@@ -25,27 +25,27 @@ keywords:
 }
 ```
 
-随后即可按名称直接安装任意组件：
+Then install any component directly by name:
 
 ```bash
 npx shadcn@latest add @apple-liquid/button
 ```
 
-### 方式二：直接通过 URL 安装
+### Option 2: Install Directly via URL
 
 ```bash
 npx shadcn@latest add https://your-domain.com/r/button.json
 ```
 
-## 本地构建与开发
+## Local Development & Build
 
 ```bash
-# 启动文档开发服务器
+# Start the docs development server
 pnpm dev
 
-# 仅重新同步 registry.json 并编译 public/r/*.json
+# Sync registry.json and compile public/r/*.json only
 pnpm registry:build
 
-# 完整构建（自动编译 Registry + 导出纯静态站点到 out/）
+# Full build (compile Registry + export static site to out/)
 pnpm build
 ```
