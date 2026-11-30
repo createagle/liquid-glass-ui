@@ -18,6 +18,7 @@ keywords:
 完全兼容 shadcn/ui 标准 24 个组合子组件（`<SidebarProvider>` / `<Sidebar>` / `<SidebarInset>` / `<SidebarHeader>` / `<SidebarContent>` / `<SidebarFooter>` / `<SidebarGroup>` / `<SidebarMenu>` / `<SidebarMenuButton>` / `<SidebarMenuSub>` / `<SidebarTrigger>` / `<SidebarRail>` 等）：
 
 - **macOS 27 悬浮液态玻璃（`variant="floating"`）**：侧边栏以 `22px` 大圆角悬空浮于主画布之上，内置 `<LiquidSurfaceBackdrop />` 真实折射壁纸边缘与柔和内高光；`variant="inset"` 与 `variant="sidebar"` 同样采用独立 `-z-10` 玻璃层，不截断内部控件光学效果。
+- **拖拽句柄动态调整分栏占比**：侧边栏与主内容区之间默认提供自适应拖拽句柄（`resizable` 默认开启），展开态与收起态均在鼠标悬停、键盘聚焦或拖拽时淡入显示，支持实时拖动调整两栏比例、拖动至最小宽度后继续向内超拉自动收起、收起态向外拖拽平滑展开、双击重置默认宽度，以及焦点状态下通过左右方向键微调；拖拽过程中自动禁用宽度过渡动画并限制最大占比（默认不超过容器 `55%`）。
 - **双端交互自适应**：桌面端支持 `⌘B` / `Ctrl+B` 快捷键或 `<SidebarTrigger>` 一键在展开态与 `icon` 图标折叠态（仅居中显示单个主图标，悬停自动显示 Liquid Glass Tooltip）之间切换；含 `<SidebarMenuSub>` 的菜单项在 `icon` 收起态点击后会直接在右侧以 Liquid Glass `DropdownMenu` 形式级联弹出，支持任意深层嵌套；移动端（`< 768px`）自动接管为原生 `Sheet` 液态玻璃侧滑抽屉。
 - **Apple Blue 恒定激活胶囊**：选中的菜单项、子菜单与角标均使用恒定 Apple Blue 柔和胶囊高亮，确保在任意玻璃通透度下保持清晰层次。
 
@@ -102,6 +103,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | `defaultOpen` | `boolean` | `true` | 非受控模式下桌面端初始展开状态 |
 | `open` | `boolean` | — | 受控展开状态 |
 | `onOpenChange` | `(open: boolean) => void` | — | 展开状态变更回调（同步写入 Cookie） |
+| `defaultWidth` | `number` | `256` | 非受控模式下桌面端初始侧边栏宽度（px） |
+| `width` | `number` | — | 受控模式下桌面端侧边栏宽度（px） |
+| `onWidthChange` | `(width: number) => void` | — | 拖拽或重置宽度时的回调 |
+| `minWidth` | `number` | `180` | 拖拽允许的最小宽度（px） |
+| `maxWidth` | `number` | `480` | 拖拽允许的最大宽度（px，同时受容器 `55%` 占比上限约束） |
 
 ### `Sidebar`
 
@@ -112,6 +118,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | 收起模式（滑出隐藏 / 缩为图标列 / 不可折叠） |
 | `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
 | `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
+| `resizable` | `boolean` | `true` | 是否在侧边栏与主内容区之间显示可拖拽句柄以调整两栏占比 |
 
 ### `SidebarInset`
 

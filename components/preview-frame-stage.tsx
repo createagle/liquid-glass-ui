@@ -9,6 +9,7 @@ import {
   type DemoRegistryEntry,
 } from '@/lib/demos';
 import { PreviewScene, usePreviewSettings } from '@/components/preview-settings';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function PreviewFrameStage({ name }: { name: DemoName }) {
   const { backdrop } = usePreviewSettings();
@@ -76,81 +77,89 @@ export function PreviewFrameStage({ name }: { name: DemoName }) {
   );
 }
 
+type GlassVariant = 'glass' | 'opaque';
+
 const GLASS_VARIANTS = [
-  { glass: true, label: '玻璃（默认）' },
-  { glass: false, label: 'glass={false}' },
+  { value: 'glass', glass: true, label: '玻璃（默认）' },
+  { value: 'opaque', glass: false, label: 'glass={false}' },
 ] as const;
 
 /**
- * Every demo of a component with a `glass` prop is shown twice: the default
- * Liquid Glass and `glass={false}` (100% opaque). Side by side when the stage
- * is wide enough for both, stacked otherwise; full-bleed demos always stack,
- * each copy filling one viewport height.
+ * Every demo of a component with a `glass` prop lets the user switch between
+ * the default Liquid Glass and `glass={false}` (100% opaque) via Tabs.
  */
 function GlassCompareStage({ entry }: { entry: DemoRegistryEntry }) {
   const Demo = entry.component;
+  const [variant, setVariant] = React.useState<GlassVariant>('glass');
+  const isGlass = variant === 'glass';
 
   if (entry.fullBleed) {
     return (
-      <div className="flex w-full flex-col">
-        {GLASS_VARIANTS.map(({ glass, label }) => (
-          <section
-            key={label}
-            data-glass-variant={glass ? 'glass' : 'opaque'}
-            className="relative flex h-dvh w-full shrink-0 flex-col"
-          >
-            <GlassVariantLabel className="absolute top-3 left-1/2 z-20 -translate-x-1/2">
-              {label}
-            </GlassVariantLabel>
-            <div className="flex min-h-0 w-full flex-1">
-              <Demo glass={glass} />
-            </div>
-          </section>
-        ))}
-      </div>
+      <section
+        data-glass-variant={variant}
+        className="relative flex h-dvh w-full flex-col"
+      >
+        <GlassVariantTabs
+          value={variant}
+          onValueChange={setVariant}
+          className="absolute top-2 left-1/2 z-30 -translate-x-1/2"
+        />
+        <div className="flex min-h-0 w-full flex-1">
+          <Demo glass={isGlass} />
+        </div>
+      </section>
     );
   }
 
   return (
-    <div
-      className={cn(
-        'grid min-h-full w-full content-center items-center gap-x-8 gap-y-10 p-5',
-        entry.glassCompareLayout === 'stack'
-          ? 'grid-cols-1'
-          : 'grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]'
-      )}
+    <section
+      data-glass-variant={variant}
+      className="flex min-h-full w-full flex-col items-center p-5"
     >
-      {GLASS_VARIANTS.map(({ glass, label }) => (
-        <section
-          key={label}
-          data-glass-variant={glass ? 'glass' : 'opaque'}
-          className="flex min-w-0 flex-col items-center gap-3"
-        >
-          <GlassVariantLabel>{label}</GlassVariantLabel>
-          <div className="flex w-full min-w-0 items-center justify-center">
-            <Demo glass={glass} />
-          </div>
-        </section>
-      ))}
-    </div>
+      <GlassVariantTabs
+        value={variant}
+        onValueChange={setVariant}
+        className="sticky top-0 z-20 shrink-0 pb-4"
+      />
+      <div className="flex w-full min-w-0 flex-1 items-center justify-center">
+        <Demo glass={isGlass} />
+      </div>
+    </section>
   );
 }
 
-function GlassVariantLabel({
+function GlassVariantTabs({
+  value,
+  onValueChange,
   className,
-  children,
 }: {
+  value: GlassVariant;
+  onValueChange: (value: GlassVariant) => void;
   className?: string;
-  children: React.ReactNode;
 }) {
   return (
-    <span
-      className={cn(
-        'rounded-full bg-black/[0.06] px-2.5 py-0.5 font-mono text-[11px] font-medium text-foreground/60 dark:bg-white/[0.1]',
-        className
-      )}
+    <Tabs
+      value={value}
+      onValueChange={(next) => onValueChange(next as GlassVariant)}
+      className={cn('gap-0', className)}
     >
-      {children}
-    </span>
+      <TabsList
+        aria-label="切换玻璃与非玻璃样式"
+        className="h-8 min-h-0! p-[3px] md:h-8 md:min-h-0!"
+      >
+        {GLASS_VARIANTS.map(({ value: tabValue, label }) => (
+          <TabsTrigger
+            key={tabValue}
+            value={tabValue}
+            className={cn(
+              'h-full min-h-0! px-3 text-xs md:min-h-0! md:px-3 md:text-xs',
+              tabValue === 'opaque' && 'font-mono text-[11px] md:text-[11px]'
+            )}
+          >
+            {label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }

@@ -137,7 +137,6 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                     <SidebarMenuSub open={tagsOpen}>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton
-                          isActive={activeItem.startsWith('kit-')}
                           onClick={() => setKitOpen((prev) => !prev)}
                         >
                           <span>Apple UI Kit 27</span>
@@ -162,7 +161,6 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                           </SidebarMenuSubItem>
                           <SidebarMenuSubItem>
                             <SidebarMenuSubButton
-                              isActive={activeItem.startsWith('kit-ios-')}
                               onClick={() => setIosOpen((prev) => !prev)}
                             >
                               <span>iOS 27 规范</span>
