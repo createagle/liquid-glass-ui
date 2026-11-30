@@ -3,9 +3,8 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
-import { XIcon } from "lucide-react"
+import { Maximize2Icon, Minimize2Icon, XIcon } from "lucide-react"
 
-import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import { useLiquidGlassLocales } from "@/components/ui/liquid-glass-provider"
 import {
@@ -15,124 +14,34 @@ import {
   OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerOverlay,
-  DrawerPortal,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer"
 
-interface DialogContextValue {
-  isMobile: boolean
+interface DialogContentContextValue {
+  maximized: boolean
+  controlCount: number
 }
 
-const DialogContext = React.createContext<DialogContextValue>({
-  isMobile: false,
+const DialogContentContext = React.createContext<DialogContentContextValue>({
+  maximized: false,
+  controlCount: 2,
 })
 
-function useDialogContext() {
-  return React.useContext(DialogContext)
+function useDialogContentContext() {
+  return React.useContext(DialogContentContext)
 }
 
-function Dialog({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  children,
-  ...props
-}: DialogPrimitive.Root.Props) {
-  const isMobile = useIsMobile()
-  const isControlled = controlledOpen !== undefined
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
-  const currentOpen = isControlled ? Boolean(controlledOpen) : uncontrolledOpen
-
-  const handleOpenChange = React.useCallback(
-    (next: boolean, eventDetails?: unknown) => {
-      if (!isControlled) {
-        setUncontrolledOpen(next)
-      }
-      ;(
-        onOpenChange as
-          | ((open: boolean, eventDetails?: unknown) => void)
-          | undefined
-      )?.(next, eventDetails)
-    },
-    [isControlled, onOpenChange]
-  )
-
-  const ctxValue = React.useMemo(() => ({ isMobile }), [isMobile])
-
-  if (isMobile) {
-    return (
-      <DialogContext.Provider value={ctxValue}>
-        <Drawer
-          open={currentOpen}
-          onOpenChange={handleOpenChange}
-          swipeDirection="down"
-          showSwipeHandle
-        >
-          {children}
-        </Drawer>
-      </DialogContext.Provider>
-    )
-  }
-
-  return (
-    <DialogContext.Provider value={ctxValue}>
-      <DialogPrimitive.Root
-        data-slot="dialog"
-        open={currentOpen}
-        onOpenChange={handleOpenChange}
-        {...props}
-      >
-        {children}
-      </DialogPrimitive.Root>
-    </DialogContext.Provider>
-  )
+function Dialog({ ...props }: DialogPrimitive.Root.Props) {
+  return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-  const { isMobile } = useDialogContext()
-  if (isMobile) {
-    return (
-      <DrawerTrigger
-        data-slot="dialog-trigger"
-        {...(props as React.ComponentProps<typeof DrawerTrigger>)}
-      />
-    )
-  }
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  const { isMobile } = useDialogContext()
-  if (isMobile) {
-    return (
-      <DrawerPortal
-        data-slot="dialog-portal"
-        {...(props as React.ComponentProps<typeof DrawerPortal>)}
-      />
-    )
-  }
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-  const { isMobile } = useDialogContext()
-  if (isMobile) {
-    return (
-      <DrawerClose
-        data-slot="dialog-close"
-        {...(props as React.ComponentProps<typeof DrawerClose>)}
-      />
-    )
-  }
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
@@ -140,17 +49,6 @@ function DialogOverlay({
   className,
   ...props
 }: DialogPrimitive.Backdrop.Props) {
-  const { isMobile } = useDialogContext()
-  if (isMobile) {
-    return (
-      <DrawerOverlay
-        data-slot="dialog-overlay"
-        className={cn("bg-black/[0.03] dark:bg-black/12", className)}
-        {...(props as React.ComponentProps<typeof DrawerOverlay>)}
-      />
-    )
-  }
-
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
@@ -165,12 +63,37 @@ function DialogOverlay({
   )
 }
 
+const dialogControlButtonClassName = cn(
+  "inline-flex size-7 cursor-pointer items-center justify-center rounded-full outline-none",
+  "bg-black/[0.06] text-foreground/70 transition-colors hover:bg-black/[0.11] hover:text-foreground active:bg-black/[0.16]",
+  "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+  "dark:bg-white/[0.12] dark:text-white/75 dark:hover:bg-white/[0.18] dark:hover:text-white dark:active:bg-white/[0.24]"
+)
+
 export interface DialogContentProps extends DialogPrimitive.Popup.Props {
   /**
    * Whether to render the top-right circular Apple Liquid Glass close button.
-   * Defaults to `true` on desktop and `false` on mobile (where swipe-down & backdrop dismiss are native).
+   * @default true
    */
   showCloseButton?: boolean
+  /**
+   * Whether to render the maximize/restore button to the left of the close button.
+   * @default true
+   */
+  showMaximizeButton?: boolean
+  /**
+   * Controlled maximized state (expands the dialog to fill the entire viewport).
+   */
+  maximized?: boolean
+  /**
+   * Initial maximized state when uncontrolled.
+   * @default false
+   */
+  defaultMaximized?: boolean
+  /**
+   * Callback fired when the maximized state changes.
+   */
+  onMaximizedChange?: (maximized: boolean) => void
   /**
    * Apple 27 Liquid Glass surface. `false` renders the same surface opaque
    * (Tinted-end colors at 100% opacity, no refraction).
@@ -185,10 +108,21 @@ export interface DialogContentProps extends DialogPrimitive.Popup.Props {
   refract?: boolean
 }
 
+function isSlotElement(
+  node: React.ReactNode,
+  component: unknown
+): node is React.ReactElement {
+  return React.isValidElement(node) && node.type === component
+}
+
 function DialogContent({
   className,
   children,
-  showCloseButton,
+  showCloseButton = true,
+  showMaximizeButton = true,
+  maximized: controlledMaximized,
+  defaultMaximized = false,
+  onMaximizedChange,
   glass: glassProp,
   refract = true,
   ...props
@@ -196,87 +130,150 @@ function DialogContent({
   const glass = useInheritedGlass(glassProp)
   const locales = useLiquidGlassLocales()
   const closeLabel = locales?.dialog?.close ?? "Close"
-  const { isMobile } = useDialogContext()
-  const shouldShowCloseButton = showCloseButton ?? !isMobile
+  const maximizeLabel = locales?.dialog?.maximize ?? "Maximize"
+  const restoreLabel = locales?.dialog?.restore ?? "Restore"
 
-  if (isMobile) {
-    return (
-      <DrawerContent
-        data-slot="dialog-content"
-        glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
-        className={cn(
-          // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, flush left/right/bottom, true optical bezel refraction)
-          "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
-          "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
-          "shadow-[0_-16px_48px_-12px_rgba(0,0,0,0.22),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
-          "dark:text-white dark:shadow-[0_-20px_56px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
-          "[&_[data-slot=drawer-swipe-handle]]:h-4 [&_[data-slot=drawer-swipe-handle]]:after:h-[5px] [&_[data-slot=drawer-swipe-handle]]:after:w-9 [&_[data-slot=drawer-swipe-handle]]:after:bg-black/20 dark:[&_[data-slot=drawer-swipe-handle]]:after:bg-white/25",
-          "after:hidden",
-          className
-        )}
-        {...(props as React.ComponentProps<typeof DrawerContent>)}
-      >
-        <div className="relative flex max-h-[calc(100dvh-7.5rem)] flex-col gap-4 overflow-x-hidden overflow-y-auto px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-          {shouldShowCloseButton && (
-            <DrawerClose
-              data-slot="dialog-close"
-              aria-label={closeLabel}
-              className={cn(
-                "absolute top-3 right-4 z-10 inline-flex size-8 cursor-pointer items-center justify-center rounded-full",
-                "bg-black/[0.06] text-foreground/75 transition-colors active:bg-black/[0.14]",
-                "dark:bg-white/[0.12] dark:text-white/80 dark:active:bg-white/[0.22]"
-              )}
-            >
-              <XIcon className="size-4" />
-              <span className="sr-only">{closeLabel}</span>
-            </DrawerClose>
-          )}
-          {children}
-        </div>
-      </DrawerContent>
-    )
-  }
+  const isMaximizedControlled = controlledMaximized !== undefined
+  const [uncontrolledMaximized, setUncontrolledMaximized] =
+    React.useState(defaultMaximized)
+  const isMaximized = isMaximizedControlled
+    ? Boolean(controlledMaximized)
+    : uncontrolledMaximized
+
+  const toggleMaximized = React.useCallback(() => {
+    const next = !isMaximized
+    if (!isMaximizedControlled) {
+      setUncontrolledMaximized(next)
+    }
+    onMaximizedChange?.(next)
+  }, [isMaximized, isMaximizedControlled, onMaximizedChange])
+
+  const controlCount =
+    (showMaximizeButton ? 1 : 0) + (showCloseButton ? 1 : 0)
+
+  const ctxValue = React.useMemo<DialogContentContextValue>(
+    () => ({ maximized: isMaximized, controlCount }),
+    [controlCount, isMaximized]
+  )
+
+  const headerNodes: React.ReactNode[] = []
+  const bodyNodes: React.ReactNode[] = []
+  const footerNodes: React.ReactNode[] = []
+
+  React.Children.forEach(children, (child) => {
+    if (child === null || child === undefined || typeof child === "boolean") {
+      return
+    }
+    if (isSlotElement(child, DialogHeader)) {
+      headerNodes.push(child)
+    } else if (isSlotElement(child, DialogFooter)) {
+      footerNodes.push(child)
+    } else {
+      bodyNodes.push(child)
+    }
+  })
+
+  const isSingleDialogBody =
+    bodyNodes.length === 1 && isSlotElement(bodyNodes[0], DialogBody)
+
+  const maximizeActionLabel = isMaximized ? restoreLabel : maximizeLabel
 
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-maximized={isMaximized ? "true" : "false"}
         className={cn(
           // Apple macOS 27 Centered Liquid Glass Dialog (r=26px, true optical bezel refraction)
-          "fixed top-1/2 left-1/2 isolate z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[26px] p-5 text-[13.5px] text-neutral-900 outline-none md:max-w-md",
+          "fixed top-1/2 left-1/2 isolate z-50 flex w-full max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-[26px] p-5 text-[13.5px] text-neutral-900 outline-none md:max-w-md",
           "shadow-[0_24px_60px_-12px_rgba(0,0,0,0.22),0_4px_16px_-4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
           "dark:text-white dark:shadow-[0_28px_68px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
-          "transition-[transform,opacity] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          "transition-[transform,opacity,width,height,max-width,max-height,border-radius] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           "data-starting-style:scale-[0.94] data-starting-style:opacity-0",
           "data-ending-style:scale-[0.96] data-ending-style:opacity-0",
           "bg-transparent",
-          className
+          className,
+          isMaximized && [
+            "top-1/2! left-1/2! -translate-x-1/2! -translate-y-1/2!",
+            "h-dvh! max-h-dvh! w-full! max-w-none! rounded-none! shadow-none!",
+            "pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+          ]
         )}
         data-glass={glass ? "true" : "false"}
         {...liquidOpaqueSurfaceProps(!glass)}
         {...props}
       >
-        <LiquidOpaqueSurface enabled={!glass}>
-        <LiquidSurfaceBackdrop refract={refract} size="medium" radius={26} bezel={22} />
-        <OverGlass opaque={!glass}>{children}</OverGlass>
-        {shouldShowCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            aria-label={closeLabel}
-            className={cn(
-              "absolute top-4 right-4 inline-flex size-7 cursor-pointer items-center justify-center rounded-full outline-none",
-              "bg-black/[0.06] text-foreground/70 transition-colors hover:bg-black/[0.11] hover:text-foreground active:bg-black/[0.16]",
-              "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
-              "dark:bg-white/[0.12] dark:text-white/75 dark:hover:bg-white/[0.18] dark:hover:text-white dark:active:bg-white/[0.24]"
+        <DialogContentContext.Provider value={ctxValue}>
+          <LiquidOpaqueSurface enabled={!glass}>
+            <LiquidSurfaceBackdrop
+              refract={refract}
+              size="medium"
+              radius={isMaximized ? 0 : 26}
+              bezel={22}
+            />
+            <OverGlass opaque={!glass}>
+              {headerNodes}
+              {isSingleDialogBody ? (
+                bodyNodes[0]
+              ) : bodyNodes.length > 0 ? (
+                <div
+                  data-slot="dialog-body"
+                  className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
+                >
+                  {bodyNodes}
+                </div>
+              ) : isMaximized ? (
+                <div
+                  data-slot="dialog-body"
+                  aria-hidden="true"
+                  className="min-h-0 flex-1"
+                />
+              ) : null}
+              {footerNodes}
+            </OverGlass>
+            {controlCount > 0 && (
+              <div
+                data-slot="dialog-controls"
+                className={cn(
+                  "absolute top-4 right-4 z-10 flex items-center gap-1.5",
+                  isMaximized &&
+                    "top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))]"
+                )}
+              >
+                {showMaximizeButton && (
+                  <button
+                    type="button"
+                    data-slot="dialog-maximize"
+                    aria-label={maximizeActionLabel}
+                    aria-pressed={isMaximized}
+                    title={maximizeActionLabel}
+                    onClick={toggleMaximized}
+                    className={dialogControlButtonClassName}
+                  >
+                    {isMaximized ? (
+                      <Minimize2Icon className="size-3.5 stroke-[2.2]" />
+                    ) : (
+                      <Maximize2Icon className="size-3.5 stroke-[2.2]" />
+                    )}
+                    <span className="sr-only">{maximizeActionLabel}</span>
+                  </button>
+                )}
+                {showCloseButton && (
+                  <DialogPrimitive.Close
+                    data-slot="dialog-close"
+                    aria-label={closeLabel}
+                    title={closeLabel}
+                    className={dialogControlButtonClassName}
+                  >
+                    <XIcon className="size-3.5 stroke-[2.2]" />
+                    <span className="sr-only">{closeLabel}</span>
+                  </DialogPrimitive.Close>
+                )}
+              </div>
             )}
-          >
-            <XIcon className="size-3.5 stroke-[2.2]" />
-            <span className="sr-only">{closeLabel}</span>
-          </DialogPrimitive.Close>
-        )}
-        </LiquidOpaqueSurface>
+          </LiquidOpaqueSurface>
+        </DialogContentContext.Provider>
       </DialogPrimitive.Popup>
     </DialogPortal>
   )
@@ -284,31 +281,36 @@ function DialogContent({
 
 function DialogHeader({
   className,
-  leading,
-  trailing,
   ...props
-}: React.ComponentProps<"div"> & {
-  leading?: React.ReactNode
-  trailing?: React.ReactNode
-}) {
-  const { isMobile } = useDialogContext()
-
-  if (isMobile) {
-    return (
-      <DrawerHeader
-        data-slot="dialog-header"
-        leading={leading}
-        trailing={trailing}
-        className={cn("w-full items-center gap-1.5 p-0 text-center", className)}
-        {...props}
-      />
-    )
-  }
+}: React.ComponentProps<"div">) {
+  const { controlCount } = useDialogContentContext()
+  const rightPaddingClass =
+    controlCount >= 2 ? "pr-16" : controlCount === 1 ? "pr-8" : undefined
 
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-1.5 pr-8 text-left", className)}
+      className={cn(
+        "flex shrink-0 flex-col gap-1.5 text-left",
+        rightPaddingClass,
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function DialogBody({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn(
+        "min-h-0 flex-1 overflow-x-hidden overflow-y-auto",
+        className
+      )}
       {...props}
     />
   )
@@ -322,43 +324,21 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
 }) {
-  const { isMobile } = useDialogContext()
   const locales = useLiquidGlassLocales()
   const closeLabel = locales?.dialog?.close ?? "Close"
-
-  if (isMobile) {
-    return (
-      <DrawerFooter
-        data-slot="dialog-footer"
-        className={cn("mt-1 flex flex-col-reverse gap-2.5 p-0", className)}
-        {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <DrawerClose
-            render={<Button variant="secondary" />}
-          >
-            {closeLabel}
-          </DrawerClose>
-        )}
-      </DrawerFooter>
-    )
-  }
 
   return (
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 pt-1 md:flex-row md:justify-end",
+        "flex shrink-0 flex-row flex-wrap items-center justify-end gap-2 pt-1",
         className
       )}
       {...props}
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close
-          render={<Button variant="secondary" />}
-        >
+        <DialogPrimitive.Close render={<Button variant="secondary" />}>
           {closeLabel}
         </DialogPrimitive.Close>
       )}
@@ -367,21 +347,6 @@ function DialogFooter({
 }
 
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-  const { isMobile } = useDialogContext()
-
-  if (isMobile) {
-    return (
-      <DrawerTitle
-        data-slot="dialog-title"
-        className={cn(
-          "m-0 font-heading text-[18px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground",
-          className
-        )}
-        {...(props as React.ComponentProps<typeof DrawerTitle>)}
-      />
-    )
-  }
-
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
@@ -399,21 +364,6 @@ function DialogDescription({
   className,
   ...props
 }: DialogPrimitive.Description.Props) {
-  const { isMobile } = useDialogContext()
-
-  if (isMobile) {
-    return (
-      <DrawerDescription
-        data-slot="dialog-description"
-        className={cn(
-          "text-[15px] leading-relaxed text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-          className
-        )}
-        {...(props as React.ComponentProps<typeof DrawerDescription>)}
-      />
-    )
-  }
-
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
@@ -428,6 +378,7 @@ function DialogDescription({
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,

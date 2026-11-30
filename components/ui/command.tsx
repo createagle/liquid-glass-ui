@@ -368,6 +368,7 @@ function CommandDialog({
             className
           )}
           showCloseButton={showCloseButton}
+          showMaximizeButton={false}
         >
           <DialogHeader className="sr-only">
             <DialogTitle>{resolvedTitle}</DialogTitle>

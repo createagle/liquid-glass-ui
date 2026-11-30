@@ -1,32 +1,32 @@
 ---
 title: Dialog ダイアログ
-description: レスポンシブ Apple Liquid Glass ダイアログ：デスクトップは macOS 27 中央配置の Liquid Glass モーダル、モバイルはスワイプで閉じられる iOS 27 ボトムフローティング Liquid Glass Sheet へ自動切替します。
+description: Apple Liquid Glass 中央ダイアログ：デスクトップとモバイルで統一された中央モーダル体験を提供し、右上の最大化ボタンとヘッダー・フッター固定のスクロールレイアウトを備えます。
 keywords:
   - Dialog
   - ダイアログ
   - モーダル
-  - Sheet
-  - ボトムドロワー
+  - 最大化
+  - フルスクリーン
   - macOS 27
-  - iOS 27
   - Liquid Glass
 ---
 
-shadcn/ui 標準 JSX API（`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`）に完全互換で、`useIsMobile()`（`768px`）により自動切替します：
+shadcn/ui 標準 JSX API（`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogBody>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`）に完全互換で、デスクトップ・モバイル共通の中央 Liquid Glass モーダルを提供します：
 
-- **デスクトップ（`>= 768px` · macOS 27）**：`@base-ui/react/dialog` ベースの中央 `26px` 角丸 Liquid Glass ウィンドウ。柔らかなハイライト、円形閉じるボタン、グローバル透過度連動を備えます。
-- **モバイル（`< 768px` · iOS 27）**：`@base-ui/react/drawer` ベースの**ボトムフローティング Liquid Glass Sheet（`32px` 角丸・周囲余白付き）**へ自動切替し、スワイプ閉じ・上部ハンドル・セーフエリアに対応します。
+- **デスクトップ・モバイル統一モーダル**：`@base-ui/react/dialog` ベースの中央 `26px` 角丸 Liquid Glass ウィンドウ。柔らかなハイライト、光学屈折エッジ、グローバル透過度連動を備えます。
+- **ワンクリックで全画面最大化**：閉じるボタンの左側に最大化ボタンを配置し、クリックでビューポート全体に展開、再クリックで元のサイズに復元します。
+- **ヘッダー・フッター固定**：`DialogHeader` を上部、`DialogFooter` を下部に固定し、残りの高さをすべて中央コンテンツ領域に割り当てて独立スクロールします。
 
-## レスポンシブライブプレビュー
+## ライブプレビュー
 
-右上の **モバイルアイコン** でスワイプ可能な iOS 27 ボトム Sheet を体験でき、左サイドバーの「ガラス透過度」で透明と色調の差を確認できます：
+ダイアログを開いて中央表示と右上の最大化ボタンを試せるほか、左サイドバーの「ガラス透過度」で透明と色調の差を確認できます：
 
 <ComponentPreview name="dialog-liquid-hero" />
 
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間経由でインストール（drawer、button、use-mobile、liquid-glass を自動連携）
+# @apple-liquid 名前空間経由でインストール（button、liquid-glass を自動連携）
 npx shadcn@latest add @apple-liquid/dialog
 
 # または URL から直接インストール
@@ -39,9 +39,9 @@ Liquid Glass 表面内に `Switch`・`Button`・グループカードを自然�
 
 <ComponentPreview name="dialog-share-sheet" />
 
-## 長文スクロールダイアログ
+## 長文スクロールと最大化
 
-`className`（例：`md:max-w-lg`）で最大幅を拡張でき、デスクトップ・モバイル双方で安全にスクロールできます：
+`className`（例：`md:max-w-lg`）で最大幅を拡張でき、ヘッダーとフッターを固定したまま中央コンテンツが残り高さ全体を使ってスクロールします：
 
 <ComponentPreview name="dialog-scrollable" />
 
@@ -93,8 +93,12 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
 | `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
-| `showCloseButton` | `boolean` | デスクトップ `true` / モバイル `false` | 右上に円形の閉じるボタンを表示 |
-| `className` | `string` | — | 幅・角丸・余白のカスタマイズ（デスクトップ標準 `md:max-w-md`） |
+| `showCloseButton` | `boolean` | `true` | 右上に円形の閉じるボタンを表示 |
+| `showMaximizeButton` | `boolean` | `true` | 閉じるボタンの左側に最大化／復元ボタンを表示 |
+| `maximized` | `boolean` | — | 制御された最大化状態（`true` で全画面表示） |
+| `defaultMaximized` | `boolean` | `false` | 非制御時の初期最大化状態 |
+| `onMaximizedChange` | `(maximized: boolean) => void` | — | 最大化状態が切り替わった際のコールバック |
+| `className` | `string` | — | 幅・角丸・余白のカスタマイズ（通常時はデスクトップ標準 `md:max-w-md`） |
 
 ### `DialogFooter`
 

@@ -190,6 +190,8 @@ export interface LiquidGlassLocales {
   }
   dialog?: {
     close?: string
+    maximize?: string
+    restore?: string
   }
   dropdownMenu?: {
     back?: string

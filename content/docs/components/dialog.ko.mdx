@@ -1,32 +1,32 @@
 ---
 title: Dialog 대화상자
-description: "반응형 Apple Liquid Glass 대화상자: 데스크톱에서는 중앙 정렬 macOS 27 Liquid Glass 모달을, 모바일에서는 스와이프로 닫히는 iOS 27 하단 플로팅 Liquid Glass Sheet로 자동 전환합니다."
+description: "Apple Liquid Glass 중앙 대화상자: 데스크톱과 모바일 모두 동일한 중앙 모달 인터랙션을 제공하며, 우측 상단 최대화 버튼과 상단/하단 고정 스크롤 레이아웃을 기본 지원합니다."
 keywords:
   - Dialog
   - 대화상자
   - 모달
-  - Sheet
-  - 하단 드로어
+  - 최대화
+  - 전체 화면
   - macOS 27
-  - iOS 27
   - Liquid Glass
 ---
 
-표준 shadcn/ui JSX API(`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`)와 완벽히 호환되며 `useIsMobile()`(`768px`)로 자동 전환됩니다:
+표준 shadcn/ui JSX API(`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogBody>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`)와 완벽히 호환되며 데스크톱과 모바일 모두 동일한 중앙 Liquid Glass 모달을 제공합니다:
 
-- **데스크톱(`>= 768px` · macOS 27)**: `@base-ui/react/dialog` 기반 중앙 `26px` 둥근 모서리 Liquid Glass 모달. 은은한 내부 하이라이트, 원형 닫기 버튼, 전역 유리 투명도 연동을 제공합니다.
-- **모바일(`< 768px` · iOS 27)**: `@base-ui/react/drawer` 기반 **하단 플로팅 Liquid Glass Sheet(`32px` 모서리, 사방 여백)**로 자동 전환되며 스와이프 닫기, 상단 핸들, 안전 영역 패딩을 지원합니다.
+- **데스크톱·모바일 통일 모달**: `@base-ui/react/dialog` 기반 중앙 `26px` 둥근 모서리 Liquid Glass 창으로 은은한 내부 하이라이트, 광학 굴절 가장자리, 전역 유리 투명도 연동을 제공합니다.
+- **원클릭 전체 화면 최대화**: 닫기 버튼 왼쪽에 최대화 버튼이 배치되어 클릭 시 뷰포트 전체를 채우고, 다시 클릭하면 원래 크기로 복원됩니다.
+- **상단·하단 고정 및 본문 스크롤**: `DialogHeader`는 상단, `DialogFooter`는 하단에 고정되며 나머지 높이는 모두 가운데 콘텐츠 영역에 할당되어 넘칠 경우 독립적으로 스크롤됩니다.
 
-## 반응형 실시간 미리보기
+## 실시간 미리보기
 
-우측 상단의 **모바일 아이콘**으로 스와이프 가능한 iOS 27 하단 Sheet를 체험하고, 왼쪽 사이드바의 유리 투명도를 조절해 보세요:
+대화상자를 열어 중앙 모달과 우측 상단 최대화 버튼을 체험하고, 왼쪽 사이드바의 유리 투명도를 조절해 보세요:
 
 <ComponentPreview name="dialog-liquid-hero" />
 
 ## 설치 (Shadcn Registry)
 
 ```bash
-# @apple-liquid 네임스페이스로 설치 (drawer, button, use-mobile, liquid-glass 자동 포함)
+# @apple-liquid 네임스페이스로 설치 (button, liquid-glass 자동 포함)
 npx shadcn@latest add @apple-liquid/dialog
 
 # 또는 URL로 직접 설치
@@ -39,9 +39,9 @@ Liquid Glass 표면 내부에 `Switch`, `Button`, 그룹 카드를 자연스럽�
 
 <ComponentPreview name="dialog-share-sheet" />
 
-## 긴 콘텐츠 스크롤 대화상자
+## 긴 콘텐츠 스크롤 및 최대화
 
-`className`(예: `md:max-w-lg`)으로 최대 너비를 확장해 데스크톱과 모바일 모두에서 안전하게 스크롤할 수 있습니다:
+`className`(예: `md:max-w-lg`)으로 최대 너비를 확장할 수 있으며, 헤더와 푸터가 고정된 상태에서 가운데 콘텐츠가 남은 높이를 모두 차지하고 스크롤됩니다:
 
 <ComponentPreview name="dialog-scrollable" />
 
@@ -93,8 +93,12 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
 | `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
-| `showCloseButton` | `boolean` | 데스크톱 `true` / 모바일 `false` | 우측 상단 Apple 원형 닫기 버튼 표시 여부 |
-| `className` | `string` | — | 패널 너비·모서리·여백 사용자 지정(데스크톱 기본 `md:max-w-md`) |
+| `showCloseButton` | `boolean` | `true` | 우측 상단 Apple 원형 닫기 버튼 표시 여부 |
+| `showMaximizeButton` | `boolean` | `true` | 닫기 버튼 왼쪽에 최대화/복원 버튼 표시 여부 |
+| `maximized` | `boolean` | — | 제어되는 최대화 상태(`true`일 때 화면 전체 채움) |
+| `defaultMaximized` | `boolean` | `false` | 비제어 모드 초기 최대화 상태 |
+| `onMaximizedChange` | `(maximized: boolean) => void` | — | 최대화 상태가 변경될 때 호출되는 콜백 |
+| `className` | `string` | — | 패널 너비·모서리·여백 사용자 지정(기본 상태 데스크톱 `md:max-w-md`) |
 
 ### `DialogFooter`
 

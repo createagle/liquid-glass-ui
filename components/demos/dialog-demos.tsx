@@ -82,7 +82,7 @@ export function DialogLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
       </Dialog>
 
       <p className="text-xs text-muted-foreground">
-        {savedTip ? `已保存：${name}（${role}）` : '桌面端居中液态弹窗 · 移动端自动切换可下滑浮动 Sheet'}
+        {savedTip ? `已保存：${name}（${role}）` : '桌面端与移动端统一居中液态弹窗 · 支持右上角一键最大化铺满页面'}
       </p>
     </div>
   );
@@ -164,22 +164,30 @@ export function DialogScrollableDemo({ glass = true }: { glass?: boolean }) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-56 space-y-3 overflow-y-auto rounded-2xl bg-black/[0.04] p-4 text-[13px] leading-relaxed text-foreground/85 dark:bg-white/[0.06]">
+        <div className="space-y-3 rounded-2xl bg-black/[0.04] p-4 text-[13px] leading-relaxed text-foreground/85 dark:bg-white/[0.06]">
           <p>
             <strong className="font-semibold text-foreground">1. 全新液态玻璃材质</strong>
             ：所有浮层容器响应全局通透度滑块（Clear 透明 ↔ Tinted 色调），在浅色与深色壁纸上自动维持边缘清晰与文本对比度。
           </p>
           <p>
-            <strong className="font-semibold text-foreground">2. 原生视口跨端切换</strong>
-            ：同一套 JSX 代码在桌面端呈现居中的 macOS 27 液态弹窗，在移动窄屏（&lt; 768px）自动切换为可手势下滑关闭的 iOS 27 浮动底部 Sheet。
+            <strong className="font-semibold text-foreground">2. 桌面与移动端统一弹窗交互</strong>
+            ：同一套 JSX 代码在桌面端与移动端均保持居中的 macOS 27 液态弹窗形态，操作路径一致，无需切换底部抽屉。
           </p>
           <p>
-            <strong className="font-semibold text-foreground">3. 触控人体工学</strong>
-            ：移动端提供顶部拖拽手柄、安全区底部留白与更宽松的点击热区；桌面端则保持紧凑的 26px 圆角与轻盈的缩放淡入动效。
+            <strong className="font-semibold text-foreground">3. 右上角一键最大化铺满页面</strong>
+            ：关闭按钮左侧内置最大化按钮，点击即可全屏展开铺满整个视口，再次点击还原为居中弹窗尺寸。
           </p>
           <p>
-            <strong className="font-semibold text-foreground">4. 无障碍与键盘导航</strong>
-            ：基于 Base UI 原语提供完整焦点陷阱、ESC 关闭与减少动态效果（Reduced Motion）支持。
+            <strong className="font-semibold text-foreground">4. 固定顶部与底部，剩余高度留给内容</strong>
+            ：弹窗标题区（DialogHeader）与操作区（DialogFooter）始终固定在顶部与底部，中间内容区自动占满剩余高度并在溢出时独立滚动。
+          </p>
+          <p>
+            <strong className="font-semibold text-foreground">5. 无障碍与键盘导航</strong>
+            ：基于 Base UI 原语提供完整焦点陷阱、ESC 关闭、无障碍标签与减少动态效果（Reduced Motion）支持。
+          </p>
+          <p>
+            <strong className="font-semibold text-foreground">6. 光学折射与安全区适配</strong>
+            ：居中状态下保留 26px 圆角与真实光学折射边缘；最大化全屏时自动切换为无圆角全铺样式，并适配移动端刘海屏与底部安全区留白。
           </p>
         </div>
 

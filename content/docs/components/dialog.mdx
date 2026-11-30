@@ -1,32 +1,31 @@
 ---
 title: Dialog
-description: Responsive Apple Liquid Glass dialog presenting a centered macOS 27 Liquid Glass modal on desktop, and automatically switching to a swipe-to-dismiss floating iOS 27 bottom Liquid Glass Sheet on mobile.
+description: Apple Liquid Glass centered dialog with unified desktop and mobile modal presentation, a built-in maximize-to-fullscreen toggle, and fixed header/footer layout with scrollable body.
 keywords:
   - Dialog
   - Modal
-  - Sheet
-  - Bottom Drawer
+  - Maximize
+  - Fullscreen
   - macOS 27
-  - iOS 27
-  - Responsive
   - Liquid Glass
 ---
 
-Fully compatible with the standard shadcn/ui JSX API (`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`), automatically switching presentation via `useIsMobile()` (`768px`):
+Fully compatible with the standard shadcn/ui JSX API (`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogBody>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`), delivering a unified centered Liquid Glass modal across desktop and mobile:
 
-- **Desktop (`>= 768px` · macOS 27)**: Powered by `@base-ui/react/dialog`, rendering a centered `26px`-radius Liquid Glass modal with soft inner specular highlights, a circular frosted close button, and live `--liquid-glass-tint` reactivity.
-- **Mobile (`< 768px` · iOS 27)**: Automatically switches to a floating bottom Liquid Glass Sheet (`32px` radius with edge insets) powered by `@base-ui/react/drawer`, complete with swipe-to-dismiss, top grabber handle, and safe-area padding.
+- **Unified Centered Modal**: Powered by `@base-ui/react/dialog`, rendering a centered `26px`-radius Liquid Glass window on both desktop and mobile with soft inner specular highlights, circular top-right controls, and live `--liquid-glass-tint` reactivity.
+- **Maximize to Fullscreen**: A built-in maximize/restore button sits to the left of the close button, expanding the dialog to fill the entire viewport (with mobile safe-area padding) and restoring on click.
+- **Fixed Header & Footer**: `DialogHeader` stays pinned at the top and `DialogFooter` stays pinned at the bottom while the middle content automatically takes all remaining height and scrolls independently when overflowing.
 
-## Responsive Live Preview
+## Live Preview
 
-Shows the centered macOS 27 dialog by default; click the **Mobile icon** in the top-right preview toolbar to test the swipe-to-dismiss iOS 27 bottom Sheet, or adjust the sidebar Glass Tint slider:
+Open the dialog to try the centered Liquid Glass modal and top-right maximize toggle, or adjust the sidebar Glass Opacity slider:
 
 <ComponentPreview name="dialog-liquid-hero" />
 
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (includes drawer, button, use-mobile, and liquid-glass)
+# Install via the configured @apple-liquid namespace (includes button and liquid-glass)
 npx shadcn@latest add @apple-liquid/dialog
 
 # Or install directly via URL
@@ -39,9 +38,9 @@ Compose `Switch`, `Button`, and subtle grouped cards cleanly inside the Liquid G
 
 <ComponentPreview name="dialog-share-sheet" />
 
-## Scrollable Long Content
+## Scrollable Long Content & Maximize
 
-Extend width via `className` (e.g. `md:max-w-lg`) with smooth overflow scrolling on both desktop and mobile:
+Extend width via `className` (e.g. `md:max-w-lg`) while the header and footer stay fixed and the middle content fills the remaining height with independent scrolling:
 
 <ComponentPreview name="dialog-scrollable" />
 
@@ -93,8 +92,12 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
 | `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
-| `showCloseButton` | `boolean` | Desktop `true` / Mobile `false` | Render the circular Apple close button top-right (mobile relies on swipe-down and footer actions by default) |
-| `className` | `string` | — | Customize panel width, radius, or spacing (defaults to `md:max-w-md` on desktop) |
+| `showCloseButton` | `boolean` | `true` | Render the circular Apple close button top-right |
+| `showMaximizeButton` | `boolean` | `true` | Render the maximize/restore button to the left of the close button |
+| `maximized` | `boolean` | — | Controlled maximized state expanding the dialog to fill the viewport |
+| `defaultMaximized` | `boolean` | `false` | Initial uncontrolled maximized state |
+| `onMaximizedChange` | `(maximized: boolean) => void` | — | Callback fired when the maximized state changes |
+| `className` | `string` | — | Customize panel width, radius, or spacing (defaults to `md:max-w-md` when not maximized) |
 
 ### `DialogFooter`
 

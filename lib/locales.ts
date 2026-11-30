@@ -397,7 +397,7 @@ export const COMPONENT_LOCALES: Record<
       mobileTriggerPlaceholder: '搜索命令或应用…',
     },
     contextMenu: { back: '返回', title: '上下文菜单' },
-    dialog: { close: '关闭' },
+    dialog: { close: '关闭', maximize: '最大化', restore: '还原' },
     dropdownMenu: { back: '返回', title: '菜单' },
     messageScroller: {
       scrollToEnd: '滚动到底部',
@@ -518,7 +518,7 @@ export const COMPONENT_LOCALES: Record<
       mobileTriggerPlaceholder: 'コマンドやアプリを検索…',
     },
     contextMenu: { back: '戻る', title: 'コンテキストメニュー' },
-    dialog: { close: '閉じる' },
+    dialog: { close: '閉じる', maximize: '最大化', restore: '元に戻す' },
     dropdownMenu: { back: '戻る', title: 'メニュー' },
     messageScroller: {
       scrollToEnd: '最下部へスクロール',
@@ -639,7 +639,7 @@ export const COMPONENT_LOCALES: Record<
       mobileTriggerPlaceholder: '명령 또는 앱 검색…',
     },
     contextMenu: { back: '뒤로', title: '컨텍스트 메뉴' },
-    dialog: { close: '닫기' },
+    dialog: { close: '닫기', maximize: '최대화', restore: '원래 크기로' },
     dropdownMenu: { back: '뒤로', title: '메뉴' },
     messageScroller: {
       scrollToEnd: '맨 아래로 스크롤',
