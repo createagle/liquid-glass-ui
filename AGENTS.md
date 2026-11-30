@@ -38,7 +38,7 @@
 - 尽量 100% 兼容原有 shadcn JSX 结构与受控/非受控 props（含表单 `name`、`required` 等）。
 
 ### 2.3 全局 Liquid Glass 通透度体系（透明 `0` ↔ 色调 `1`）
-- `app/global.css` 与 `scripts/sync-registry.mjs` 定义了连续控制变量 `--liquid-glass-tint`（`0` = Clear 透明，`0.5` = Regular 标准，`1` = Tinted 色调）及其派生变量：
+- `app/global.css` 与 `scripts/sync-registry.mjs` 定义了连续控制变量 `--liquid-glass-tint`（`0` = Clear 透明，`0.5` = Regular 标准，`1` = Tinted 色调；**默认值统一为 `0.75`**，即 `LIQUID_GLASS_DEFAULT_TINT`，CSS Token 初始值与所有 `var(--liquid-glass-tint, 0.75)` 兜底须同步）及其派生变量：
   - `--liquid-surface` / `--liquid-surface-hover`
   - `--liquid-surface-menu` / `--liquid-surface-sheet`
   - `--liquid-blur` / `--liquid-saturate`
@@ -54,7 +54,7 @@
   - **文档站外壳**（`components/component-preview-client.tsx`、`preview-settings.tsx`、`search.tsx` 等）里的 `Button` / `TabsList` 显式传 `glass={false}`，保持原有观感。
   - **Demo 规范**：带 `glass` 的组件，其每个 Demo 都接收 `glass` 参数（`export function XDemo({ glass = true }: { glass?: boolean })`），并把它传给示例中直接摆在页面上的组件（已在表面或组合里的组件会自动继承，不用传）；在 `lib/demos.tsx` 中标记 `glassCompare: true` 后，预览器（`components/preview-frame-stage.tsx`）会并排渲染 `<Demo glass />` 与 `<Demo glass={false} />`。**不要再单独写「玻璃 vs 实体」对比示例**，示例里也不要再放一份写死 `glass={false}` 的对比元素；示例内的 `id` 用 `React.useId()` 生成，避免两份重复。
 - **Over-Glass 自动切换（玻璃上不叠玻璃）**：玻璃表面必须用 `<OverGlass enabled={isGlass}>` 包裹其内容；`Button`（`glass` 失效）、`Input`、`Textarea`、`ComboboxInput`、`Card`、`Calendar` 通过 `useOverGlass()` 自动从玻璃切换为设计稿 `Over-Glass` 平涂样式（`Bordered` 浅色 `rgba(0,0,0,.12)` / 深色 `rgba(255,255,255,.12~.15)`，`Prominent` 为实色强调色）；显式 `surface` prop 可覆盖。新增玻璃表面组件时同样要提供 `<OverGlass>`。
-- **零侵入兜底**：即使外部项目不使用 `<LiquidGlassProvider>`，组件也必须通过默认 CSS Token（`0.5`）正常渲染。
+- **零侵入兜底**：即使外部项目不使用 `<LiquidGlassProvider>`，组件也必须通过默认 CSS Token（`0.75`）正常渲染。
 - **重要细节：激活态指示器与选区底色必须恒定**！如 `Tabs` 的激活胶囊指示器（浅色纯白 `bg-white`、深色固定炭灰）**不能**随 `--liquid-glass-tint` 变透，否则在 `tint = 0`（透明）时壁纸杂色会透进激活胶囊中降低可读性。
 
 ### 2.4 光学折射与视觉克制原则（Chrome / Safari 真实渲染踩坑总结）

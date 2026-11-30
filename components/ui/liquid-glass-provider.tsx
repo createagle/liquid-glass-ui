@@ -96,7 +96,9 @@ const EXTERNAL_SYNC_QUIET_MS = 400
 export const LIQUID_GLASS_ACCENT_STORAGE_KEY = "apple-liquid-ui:accent"
 export const LIQUID_GLASS_ACCENT_MESSAGE_TYPE = "apple-liquid:set-accent"
 
-const DEFAULT_TINT: number = LIQUID_GLASS_PRESETS.regular
+/** Default Liquid Glass tint (75%, between Regular and Tinted); mirrors the `--liquid-glass-tint` CSS token. */
+export const LIQUID_GLASS_DEFAULT_TINT = 0.75
+const DEFAULT_TINT: number = LIQUID_GLASS_DEFAULT_TINT
 const DEFAULT_ACCENT: LiquidGlassAccentPreset = "blue"
 
 export function clampLiquidGlassTint(value: number): number {
@@ -176,7 +178,7 @@ const LiquidGlassContext = React.createContext<LiquidGlassContextValue | null>(
 export interface LiquidGlassProviderProps {
   children: React.ReactNode
   /**
-   * Initial Liquid Glass tint opacity (`0` = 透明 Clear, `0.5` = 标准 Regular, `1` = 色调 Tinted).
+   * Initial Liquid Glass tint opacity (`0` = 透明 Clear, `0.5` = 标准 Regular, `1` = 色调 Tinted). Defaults to `0.75`.
    * @default 0.5
    */
   defaultTint?: number | LiquidGlassPreset
@@ -520,7 +522,7 @@ export function LiquidGlassProvider({
 
 /**
  * Access and control the active Liquid Glass transparency / tint level and Apple accent color.
- * Gracefully falls back to default `tint = 0.5` and `accent = "blue"` when used outside `<LiquidGlassProvider>`.
+ * Gracefully falls back to default `tint = 0.75` and `accent = "blue"` when used outside `<LiquidGlassProvider>`.
  */
 export function useLiquidGlass(): LiquidGlassContextValue {
   const ctx = React.useContext(LiquidGlassContext)

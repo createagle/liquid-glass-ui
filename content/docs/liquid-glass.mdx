@@ -18,7 +18,8 @@ keywords:
 对照 Apple iOS / macOS 系统设置中的 **外观 → Liquid Glass** 能力，我们提供了独立的 **`LiquidGlassProvider`**、`useLiquidGlass()` Hook 以及开箱即用的 **`LiquidGlassTintSlider`** 调节滑块，方便其他项目通过 Shadcn Registry 直接引入。
 
 - **透明（Clear · `tint = 0`）**：更低底色不透明度与轻雾化，背景色彩与细节清晰穿透。
-- **标准（Regular · `tint = 0.5`）**：默认平衡值，兼顾玻璃通透质感与文字清晰度。
+- **标准（Regular · `tint = 0.5`）**：平衡值，兼顾玻璃通透质感与文字清晰度。
+- **默认（`tint = 0.75`）**：介于标准与色调之间，首次进入或未包裹 Provider 时的初始值，文字与控件对比度更高。
 - **色调（Tinted · `tint = 1`）**：增加玻璃不透明度与柔和雾化，显著提升内容和控制项在复杂背景上的对比度。
 
 ## 交互演示：透明 ↔ 色调
@@ -37,7 +38,7 @@ npx shadcn@latest add @apple-liquid/liquid-glass-provider
 npx shadcn@latest add https://your-domain.com/r/liquid-glass-provider.json
 ```
 
-> 所有组件在**不包裹** `<LiquidGlassProvider>` 时也会通过默认 CSS Token（`--liquid-glass-tint: 0.5`）正常渲染；包裹后即可解锁运行时全局切换、`localStorage` 持久化与用户自定义设置。
+> 所有组件在**不包裹** `<LiquidGlassProvider>` 时也会通过默认 CSS Token（`--liquid-glass-tint: 0.75`）正常渲染；包裹后即可解锁运行时全局切换、`localStorage` 持久化与用户自定义设置。
 
 ## 在你的项目中使用
 
@@ -109,7 +110,7 @@ export function AppearanceSettings() {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.5` | 初始通透度（`0` 为透明，`1` 为色调） |
+| `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | 初始通透度（`0` 为透明，`1` 为色调） |
 | `tint` | `number` | — | 受控模式下的通透度值（`0`～`1`） |
 | `onTintChange` | `(tint: number) => void` | — | 通透度变更回调 |
 | `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 持久化键名，传 `false` 关闭持久化 |

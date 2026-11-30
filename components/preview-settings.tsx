@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import {
   isLiquidGlassAccentPreset,
   LIQUID_GLASS_ACCENTS,
+  LIQUID_GLASS_DEFAULT_TINT,
   LiquidGlassAccentPicker,
   LiquidGlassTintSlider,
   useLiquidGlass,
@@ -256,7 +257,7 @@ export function GlobalBackdropPicker() {
     tintPercent <= 10 ? '透明' : tintPercent >= 90 ? '色调' : `${tintPercent}%`;
 
   const isDefault =
-    backdrop === 'wallpaper' && Math.abs(tint - 0.5) <= 0.01 && accent === 'blue';
+    backdrop === 'wallpaper' && Math.abs(tint - LIQUID_GLASS_DEFAULT_TINT) <= 0.01 && accent === 'blue';
 
   const handleReset = () => {
     setBackdrop('wallpaper');
