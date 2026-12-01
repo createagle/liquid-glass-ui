@@ -95,7 +95,24 @@ export function Example() {
 | `value` | `string` | — | 선택지 값(필수) |
 | `disabled` | `boolean` | `false` | 선택지 비활성화 |
 | `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
-| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
 | `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
 
 네비게이션 버튼(`QuestionnairePrevious` / `QuestionnaireSkip` / `QuestionnaireNext` / `QuestionnaireSubmit`)은 `Button`의 `variant`와 `size`를 지원합니다(기본 `outline` / `ghost` / `default` / `default`).
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`Questionnaire`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.questionnaire`에 지정하세요. 자세한 내용은 [Liquid Glass → 전역 설정과 컴포넌트별 재정의](/ko/docs/liquid-glass#전역-설정과-컴포넌트별-재정의)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<QuestionnaireMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.questionnaire` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `previous` | 이전 |
+| `skip` | 건너뛰기 |
+| `next` | 다음 |
+| `submit` | 제출 |

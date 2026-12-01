@@ -4,7 +4,9 @@ import * as React from "react"
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
+
+import { useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
@@ -91,12 +93,6 @@ export interface ToggleProps
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Placement context from the Apple 27 UI Kits. Detected automatically from
    * the enclosing glass surface; pass it explicitly to override.
    */
@@ -110,20 +106,19 @@ function Toggle({
   variant = "default",
   size = "default",
   glass: glassProp,
-  refract = true,
   surface: surfaceProp,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   disabled,
   children,
   ...props
 }: ToggleProps) {
   const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "content")
   const useGlass = glass && surface !== "over-glass"
-  const shouldAnimate = !disableMotion && !prefersReducedMotion && !disabled
+  const shouldAnimate = !reduceMotion && !disabled
   // Icon-only toggles render as squares / circles (toolbar symbol buttons)
   const iconOnly = React.Children.toArray(children).every(
     (child) => React.isValidElement(child)
@@ -159,7 +154,7 @@ function Toggle({
       transition={isMobile ? LIQUID_SPRINGS.iosPress : LIQUID_SPRINGS.macosPress}
       {...props}
     >
-      {useGlass ? <LiquidSurfaceBackdrop refract={refract} size="small" /> : null}
+      {useGlass ? <LiquidSurfaceBackdrop size="small" /> : null}
       {children}
     </MotionTogglePrimitive>
   )

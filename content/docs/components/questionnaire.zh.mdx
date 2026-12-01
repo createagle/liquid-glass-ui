@@ -97,7 +97,24 @@ export function Example() {
 | `value` | `string` | — | 选项值（必填） |
 | `disabled` | `boolean` | `false` | 禁用该选项 |
 | `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面 |
 
 导航按钮（`QuestionnairePrevious` / `QuestionnaireSkip` / `QuestionnaireNext` / `QuestionnaireSubmit`）都支持 `Button` 的 `variant` 与 `size`，默认分别为 `outline` / `ghost` / `default` / `default`。
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`Questionnaire` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.questionnaire` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<QuestionnaireMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.questionnaire` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `previous` | 上一步 |
+| `skip` | 跳过 |
+| `next` | 下一步 |
+| `submit` | 提交 |

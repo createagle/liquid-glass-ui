@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "liquid-glass",
-  "title": "Apple Liquid Glass Foundation",
+  "title": "Liquid Glass Foundation",
   "description": "Apple macOS 27 & iOS 27 system color tokens, @liqui-design/glass refraction tokens, and Motion spring physics.",
   "dependencies": [
     "@liqui-design/glass",

@@ -6,11 +6,19 @@ import { cn } from "cn"
 import { XIcon } from "lucide-react"
 
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidGlassPortalProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const SHEET_MESSAGES: Record<LiquidGlassLocale, { close: string }> = {
+export interface SheetMessages {
+  close: string
+}
+
+const SHEET_MESSAGES: Record<LiquidGlassLocale, SheetMessages> = {
   en: { close: "Close" },
   "zh-CN": { close: "关闭" },
   "zh-TW": { close: "關閉" },
@@ -32,8 +40,20 @@ import {
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
-function Sheet({ ...props }: SheetPrimitive.Root.Props) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+function Sheet({
+  locale,
+  messages,
+  ...props
+}: SheetPrimitive.Root.Props & LiquidGlassTextProps<SheetMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="sheet"
+      locale={locale}
+      messages={messages}
+    >
+      <SheetPrimitive.Root data-slot="sheet" {...props} />
+    </LiquidGlassComponentConfig>
+  )
 }
 
 function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
@@ -45,7 +65,8 @@ function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
 }
 
 function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
+  const portalProps = useLiquidGlassPortalProps()
+  return <SheetPrimitive.Portal {...portalProps} data-slot="sheet-portal" {...props} />
 }
 
 function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
@@ -79,25 +100,29 @@ export interface SheetContentProps extends SheetPrimitive.Popup.Props {
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function SheetContent({
+function SheetContent(props: React.ComponentProps<typeof SheetContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <SheetContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function SheetContentImpl({
   className,
   children,
   side = "right",
   showCloseButton = true,
   glass: glassProp,
-  refract = true,
   ...props
 }: SheetContentProps) {
   const glass = useInheritedGlass(glassProp)
-  const t = useLiquidGlassTranslation(SHEET_MESSAGES)
+  const t = useLiquidGlassTranslation("sheet", SHEET_MESSAGES)
   const closeLabel = t.close
   const isBottom = side === "bottom"
   const backdropRadius = isBottom ? 32 : 26
@@ -141,7 +166,7 @@ function SheetContent({
         {...props}
       >
         <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop refract={refract} size="medium" radius={backdropRadius} bezel={22} openBottom={isBottom} />
+          <LiquidSurfaceBackdrop size="medium" radius={backdropRadius} bezel={22} openBottom={isBottom} />
         </LiquidOpaqueSurface>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
           <OverGlass opaque={!glass}>{children}</OverGlass>

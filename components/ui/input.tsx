@@ -67,12 +67,6 @@ export interface InputProps
    * Over-Glass surface. Pass `glass={false}` for a solid surface.
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
 function Input({
@@ -81,7 +75,6 @@ function Input({
   size = "default",
   surface: surfaceProp,
   glass,
-  refract = true,
   ref,
   style,
   ...props
@@ -91,7 +84,7 @@ function Input({
   const resolvedGlass = useInheritedGlass(glass)
   const isGlass = surface !== "over-glass" && resolvedGlass
   const appearance = isGlass ? "glass" : (surface ?? "default")
-  const refraction = useLiquidFieldRefraction<HTMLInputElement>(isGlass, ref, refract)
+  const refraction = useLiquidFieldRefraction<HTMLInputElement>(isGlass, ref)
 
   return (
     <>

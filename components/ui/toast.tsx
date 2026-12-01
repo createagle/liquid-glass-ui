@@ -16,9 +16,16 @@ import { Button } from "@/components/ui/button"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidGlassPortalProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const TOAST_MESSAGES: Record<LiquidGlassLocale, { close: string }> = {
+export interface ToastMessages {
+  close: string
+}
+
+const TOAST_MESSAGES: Record<LiquidGlassLocale, ToastMessages> = {
   en: { close: "Close notification" },
   "zh-CN": { close: "关闭通知" },
   "zh-TW": { close: "關閉通知" },
@@ -51,7 +58,8 @@ function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
 }
 
 function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
-  return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />
+  const portalProps = useLiquidGlassPortalProps()
+  return <ToastPrimitive.Portal {...portalProps} data-slot="toast-portal" {...props} />
 }
 
 function ToastViewport({
@@ -86,7 +94,6 @@ function ToastViewport({
 function Toast({
   className,
   glass: glassProp,
-  refract = true,
   children,
   ...props
 }: ToastPrimitive.Root.Props & {
@@ -95,12 +102,6 @@ function Toast({
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }) {
   const glass = useInheritedGlass(glassProp)
   const position = React.useContext(ToastPositionContext)
@@ -157,7 +158,7 @@ function Toast({
       {...props}
     >
       <LiquidOpaqueSurface enabled={!glass}>
-        <LiquidSurfaceBackdrop refract={refract} radius={22} bezel={18} size="medium" />
+        <LiquidSurfaceBackdrop radius={22} bezel={18} size="medium" />
       </LiquidOpaqueSurface>
       <OverGlass opaque={!glass}>{children}</OverGlass>
     </ToastPrimitive.Root>
@@ -226,7 +227,7 @@ function ToastClose({
   children,
   ...props
 }: ToastPrimitive.Close.Props) {
-  const t = useLiquidGlassTranslation(TOAST_MESSAGES)
+  const t = useLiquidGlassTranslation("toast", TOAST_MESSAGES)
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
@@ -289,11 +290,9 @@ function ToastIcon({ type }: { type: string | undefined }) {
 }
 
 function ToastList({
-  glass = true,
-  refract = true,
+  glass,
 }: {
   glass?: boolean
-  refract?: boolean
 }) {
   const { toasts } = ToastPrimitive.useToastManager()
 
@@ -302,7 +301,6 @@ function ToastList({
       key={toastItem.id}
       toast={toastItem}
       glass={glass}
-      refract={refract}
     >
       <ToastContent>
         <ToastIcon type={toastItem.type} />
@@ -329,20 +327,30 @@ export interface ToasterProps extends ToastPrimitive.Provider.Props {
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
 function Toaster({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof ToasterRoot> & LiquidGlassTextProps<ToastMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="toast"
+      locale={locale}
+      messages={messages}
+    >
+      <ToasterRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function ToasterRoot({
   children,
   toastManager = toast,
   position = "top-right",
   glass: glassProp,
-  refract = true,
   ...props
 }: ToasterProps) {
   const glass = useInheritedGlass(glassProp)
@@ -352,7 +360,7 @@ function Toaster({
         {children}
         <ToastPortal>
           <ToastViewport position={position}>
-            <ToastList glass={glass} refract={refract} />
+            <ToastList glass={glass} />
           </ToastViewport>
         </ToastPortal>
       </ToastProvider>

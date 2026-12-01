@@ -89,3 +89,19 @@ export function Example({ messages }: { messages: { id: string; text: string }[]
 | `direction` | `'start' \| 'end'` | `'end'` | 最新または最古メッセージへスクロール |
 | `variant` | `Button['variant']` | `'secondary'` | Liquid Glass `Button` へ透過するバリアント |
 | `size` | `Button['size']` | `'icon-sm'` | `Button` へ透過するサイズ |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`MessageScroller` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.messageScroller` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<MessageScrollerMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.messageScroller` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `scrollToEnd` | 最下部へスクロール |
+| `scrollToStart` | 最上部へスクロール |

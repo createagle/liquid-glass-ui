@@ -14,14 +14,12 @@ import {
 const InputOTPSurfaceContext = React.createContext<{
   isGlass: boolean
   surface: "default" | "over-glass"
-  refract: boolean
-}>({ isGlass: true, surface: "default", refract: true })
+}>({ isGlass: true, surface: "default" })
 
 function InputOTP({
   className,
   containerClassName,
   glass,
-  refract = true,
   surface: surfaceProp,
   ...props
 }: React.ComponentProps<typeof OTPInput> & {
@@ -33,19 +31,13 @@ function InputOTP({
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
 }) {
   const { isGlass, surface } = useGlassSurface(glass, surfaceProp)
   const value = React.useMemo(
-    () => ({ isGlass, surface, refract }),
-    [isGlass, refract, surface]
+    () => ({ isGlass, surface }),
+    [isGlass, surface]
   )
 
   return (
@@ -85,12 +77,8 @@ function InputOTPSlot({
 }) {
   const inputOTPContext = React.useContext(OTPInputContext)
   const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {}
-  const { isGlass, surface, refract } = React.useContext(InputOTPSurfaceContext)
-  const refraction = useLiquidFieldRefraction<HTMLDivElement>(
-    isGlass,
-    ref,
-    refract
-  )
+  const { isGlass, surface } = React.useContext(InputOTPSurfaceContext)
+  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, ref)
 
   return (
     <>

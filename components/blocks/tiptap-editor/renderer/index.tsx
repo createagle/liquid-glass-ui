@@ -1,5 +1,10 @@
 "use client"
 
+import {
+  LiquidGlassComponentConfig,
+  type LiquidGlassLocaleInput,
+  type LiquidGlassTextProps,
+} from "@/components/ui/liquid-glass-provider"
 import * as React from "react"
 import { FilePreviewDialog } from "../extensions/file/file-preview-dialog"
 import type { Attachment } from "../extensions/file/schema"
@@ -41,87 +46,89 @@ export interface TiptapContentRendererProps {
   className?: string
   /** Uploads files and resolves durable image/attachment references at display time. */
   fileStorageAdapter?: FileStorageAdapter
-  /** Overrides individual built-in strings (the locale comes from `<LiquidGlassProvider locale>`). */
+  /** UI language of the editor; overrides the global `<LiquidGlassProvider locale>`. */
+  locale?: LiquidGlassLocaleInput
+  /** Overrides individual built-in strings; merged over the global `messages.tiptapEditor`. */
   messages?: Partial<TiptapEditorMessages>
 }
 
 /**
- * Rebuilds bare `<pre><code>` blocks into the same chrome the editor's
- * code-block node view shows: bordered card, header with language label and
- * copy button, line-number gutter, highlighted code.
+ * Mounts each bare `<pre><code>` block using the library's `ui/code-block`
+ * component (Shiki lazy highlighting, Xcode light/dark themes, word wrap,
+ * copy button, and fixed line-number gutter).
  */
-async function buildCodeBlocks(root: HTMLElement, m: TiptapEditorMessages) {
+async function mountCodeBlocks(root: HTMLElement): Promise<Array<() => void>> {
   const blocks = Array.from(root.querySelectorAll<HTMLElement>("pre")).filter(
     (pre) => !pre.parentElement?.closest("[data-code-wrapper]"),
   )
-  if (blocks.length === 0) return
-  const { default: hljs } = await import("highlight.js/lib/common")
+  if (blocks.length === 0) return []
 
-  blocks.forEach((pre) => {
-    if (pre.parentElement?.closest("[data-code-wrapper]")) return
+  const [
+    { createRoot },
+    {
+      CodeBlock,
+      CodeBlockActions,
+      CodeBlockContent,
+      CodeBlockCopyButton,
+      CodeBlockHeader,
+      CodeBlockTitle,
+      CodeBlockWrapButton,
+    },
+  ] = await Promise.all([
+    import("react-dom/client"),
+    import("@/components/ui/code-block"),
+  ])
+
+  const cleanups: Array<() => void> = []
+  for (const pre of blocks) {
+    if (pre.parentElement?.closest("[data-code-wrapper]")) continue
     const code = pre.querySelector("code")
-    if (!code) return
+    if (!code) continue
 
     const language =
       /language-([\w+-]+)/.exec(code.className)?.[1] ?? "plaintext"
+    const text = code.textContent ?? ""
 
-    if (code.dataset.highlighted !== "yes") {
-      hljs.highlightElement(code)
-    }
+    const host = document.createElement("div")
+    host.setAttribute("data-code-wrapper", "")
+    host.className = "my-3"
+    pre.parentNode?.replaceChild(host, pre)
 
-    const wrapper = document.createElement("div")
-    wrapper.setAttribute("data-code-wrapper", "")
-    wrapper.className =
-      "my-3 overflow-hidden rounded-xl bg-(--tiptap-well) shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]"
-
-    const header = document.createElement("div")
-    header.className =
-      "flex items-center gap-1 border-b border-black/[0.06] px-3 py-1.5 dark:border-white/[0.08]"
-
-    const languageLabel = document.createElement("span")
-    languageLabel.textContent = language
-    languageLabel.className = "font-mono text-xs text-muted-foreground"
-    header.appendChild(languageLabel)
-
-    const copyButton = document.createElement("button")
-    copyButton.type = "button"
-    copyButton.textContent = m.copyCode
-    copyButton.className =
-      "ms-auto cursor-pointer rounded-md px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-(--tiptap-well) hover:text-foreground"
-    copyButton.onclick = () => {
-      void navigator.clipboard.writeText(code.textContent ?? "").then(() => {
-        copyButton.textContent = m.codeCopied
-        window.setTimeout(() => {
-          copyButton.textContent = m.copyCode
-        }, 2000)
-      })
-    }
-    header.appendChild(copyButton)
-
-    const body = document.createElement("div")
-    body.className = "flex overflow-x-auto font-mono text-sm leading-relaxed"
-
-    const lineCount = (code.textContent ?? "").split("\n").length
-    const gutter = document.createElement("div")
-    gutter.setAttribute("aria-hidden", "true")
-    gutter.className =
-      "sticky left-0 z-10 shrink-0 bg-(--tiptap-well) py-3 ps-3 pe-2 text-end text-muted-foreground/70 select-none"
-    for (let line = 1; line <= lineCount; line += 1) {
-      const lineNumber = document.createElement("div")
-      lineNumber.textContent = String(line)
-      gutter.appendChild(lineNumber)
-    }
-    body.appendChild(gutter)
-
-    pre.parentNode?.insertBefore(wrapper, pre)
-    // Neutralize the bare-pre styling; the wrapper provides the chrome.
-    // No soft wrap: long lines scroll so the gutter stays aligned.
-    pre.className = "m-0 grow border-0 bg-transparent p-3 ps-2 whitespace-pre!"
-    body.appendChild(pre)
-
-    wrapper.appendChild(header)
-    wrapper.appendChild(body)
-  })
+    const reactRoot = createRoot(host)
+    reactRoot.render(
+      React.createElement(
+        CodeBlock,
+        { glass: false, surface: "over-glass" },
+        React.createElement(
+          CodeBlockHeader,
+          null,
+          React.createElement(
+            CodeBlockTitle,
+            { className: "font-mono font-normal text-muted-foreground" },
+            language,
+          ),
+          React.createElement(
+            CodeBlockActions,
+            null,
+            React.createElement(CodeBlockWrapButton, null),
+            React.createElement(CodeBlockCopyButton, { value: text }),
+          ),
+        ),
+        React.createElement(
+          CodeBlockContent,
+          {
+            lineNumbers: true,
+            language: language !== "plaintext" ? language : undefined,
+          },
+          text,
+        ),
+      ),
+    )
+    cleanups.push(() => {
+      reactRoot.unmount()
+    })
+  }
+  return cleanups
 }
 
 /**
@@ -503,6 +510,22 @@ async function renderMermaid(root: HTMLElement, isDark: boolean) {
  * Mermaid blocks. The editor playground can still lazily convert raw JSON.
  */
 export function TiptapContentRenderer({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof TiptapContentRendererRoot> & LiquidGlassTextProps<TiptapEditorMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="tiptapEditor"
+      locale={locale}
+      messages={messages}
+    >
+      <TiptapContentRendererRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function TiptapContentRendererRoot({
   content,
   html: serverHtml,
   className,
@@ -550,7 +573,15 @@ export function TiptapContentRenderer({
     const root = rootRef.current
     if (!root) return
 
-    void buildCodeBlocks(root, messagesRef.current)
+    let cancelled = false
+    let codeCleanups: Array<() => void> = []
+    void mountCodeBlocks(root).then((cleanups) => {
+      if (cancelled) {
+        cleanups.forEach((fn) => fn())
+        return
+      }
+      codeCleanups = cleanups
+    })
     void renderMath(root)
     root
       .querySelectorAll<HTMLLIElement>('li[data-type="taskItem"]')
@@ -573,7 +604,11 @@ export function TiptapContentRenderer({
     mountBlockIcons(root)
     const cleanupImages = loadImagesWhenVisible(root, adapterRef.current)
     enhanceImagePreviews(root, messagesRef.current.diagramFullscreen)
-    return cleanupImages
+    return () => {
+      cancelled = true
+      codeCleanups.forEach((fn) => fn())
+      cleanupImages()
+    }
   }, [rootReady, html])
 
   React.useEffect(() => {

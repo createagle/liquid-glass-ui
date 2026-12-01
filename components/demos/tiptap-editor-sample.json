@@ -9,7 +9,7 @@
    "content": [
     {
      "type": "text",
-     "text": "Apple Liquid UI · Full Node Showcase"
+     "text": "Liquid Glass UI · Full Node Showcase"
     }
    ]
   },
@@ -613,9 +613,9 @@
   {
    "type": "image",
    "attrs": {
-    "src": "samples/tiptap-editor/window.svg",
-    "alt": "Local sample image",
-    "width": 120
+    "src": "samples/file-preview/wallpaper.png",
+    "alt": "Sample liquid glass wallpaper",
+    "width": 480
    }
   },
   {

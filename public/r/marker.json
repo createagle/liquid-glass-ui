@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "marker",
   "title": "Marker",
-  "description": "Marker component from apple-liquid-ui.",
+  "description": "Marker component from liquid-glass-ui.",
   "dependencies": [
     "@base-ui/react",
     "class-variance-authority",
     "cn"
   ],
   "registryDependencies": [
-    "@apple-liquid/liquid-glass"
+    "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
   ],
   "files": [
     {

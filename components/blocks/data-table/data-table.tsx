@@ -27,7 +27,11 @@ import {
   LiquidMaterial,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
-import { useLiquidGlassTranslation } from "@/components/ui/liquid-glass-provider"
+import {
+  LiquidGlassComponentConfig,
+  useLiquidGlassTranslation,
+  type LiquidGlassLocaleInput,
+} from "@/components/ui/liquid-glass-provider"
 import { Spinner } from "@/components/ui/spinner"
 import {
   Table,
@@ -50,7 +54,6 @@ import {
 } from "./features"
 import {
   DATA_TABLE_MESSAGES,
-  DataTableMessagesProvider,
   type DataTableMessagesInput,
 } from "./messages"
 
@@ -93,7 +96,9 @@ export interface DataTableProps<TData extends RowData> {
   showPageOptions?: boolean
   /** 「每页条数」下拉的选项。 */
   pageSizeOptions?: readonly number[]
-  /** 覆盖界面文案（默认中文，英文可传 `DATA_TABLE_MESSAGES_EN`）。 */
+  /** 表格的界面语言，优先于全局 `<LiquidGlassProvider locale>`。 */
+  locale?: LiquidGlassLocaleInput
+  /** 覆盖界面文案，深合并在内置文案与全局 `messages.dataTable` 之上。 */
   messages?: DataTableMessagesInput
   /**
    * 表格面板与工具栏按钮的 Liquid Glass 材质；`false` 为 100% 不透明。
@@ -101,11 +106,6 @@ export interface DataTableProps<TData extends RowData> {
    * @default true
    */
   glass?: boolean
-  /**
-   * 表格面板的 SDF 边缘折射；`false` 保留同色同模糊的毛玻璃。
-   * @default true
-   */
-  refract?: boolean
   className?: string
 }
 
@@ -136,14 +136,17 @@ export function DataTable<TData extends RowData>({
   getSubRows,
   showPageOptions = true,
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
+  locale,
   messages: messagesProp,
   glass: glassProp,
-  refract = true,
   className,
 }: DataTableProps<TData>) {
   "use no memo"
   const glass = useInheritedGlass(glassProp)
-  const providerLocales = useLiquidGlassTranslation(DATA_TABLE_MESSAGES)
+  const t = useLiquidGlassTranslation("dataTable", DATA_TABLE_MESSAGES, {
+    locale,
+    messages: messagesProp,
+  })
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>({})
   const [expanded, setExpanded] = React.useState<ExpandedState>(true)
@@ -222,7 +225,11 @@ export function DataTable<TData extends RowData>({
     | undefined
 
   return (
-    <DataTableMessagesProvider value={messagesProp}>
+    <LiquidGlassComponentConfig
+      component="dataTable"
+      locale={locale}
+      messages={messagesProp}
+    >
       <LiquidMaterial glass={glass}>
         <div
           data-slot="data-table"
@@ -242,7 +249,6 @@ export function DataTable<TData extends RowData>({
           <div className="relative flex min-h-0 flex-col" aria-busy={loading}>
             <Table
               glass={glass}
-              refract={refract}
               containerClassName="min-h-0 flex-1 overflow-y-auto"
               className="table-fixed"
               style={{ minWidth: totalSize }}
@@ -303,14 +309,10 @@ export function DataTable<TData extends RowData>({
                               <DatabaseIcon />
                             </EmptyMedia>
                             <EmptyTitle>
-                              {messagesProp?.empty ??
-                                providerLocales?.empty ??
-                                "No data"}
+                              {t.empty}
                             </EmptyTitle>
                             <EmptyDescription>
-                              {messagesProp?.emptyDescription ??
-                                providerLocales?.emptyDescription ??
-                                "Nothing matches the current filters."}
+                              {t.emptyDescription}
                             </EmptyDescription>
                           </EmptyHeader>
                         </Empty>
@@ -340,6 +342,6 @@ export function DataTable<TData extends RowData>({
           />
         </div>
       </LiquidMaterial>
-    </DataTableMessagesProvider>
+    </LiquidGlassComponentConfig>
   )
 }

@@ -90,7 +90,6 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | Standard shadcn semantic variants |
 | `glass` | `boolean` | `true` | Liquid Glass `Regular - Small` control material (`default` tinted glass, others clear glass, `destructive` red label; synced with global tint); `false` renders 100% opaque Bordered equivalent; auto-switches to Over-Glass on glass surfaces |
-| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
 | `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | Responsive size scale (iOS 27 on mobile, macOS 27 on desktop) |
 | `surface` | `'content' \| 'over-glass'` | Auto-detected | Surface context; automatically `'over-glass'` inside glass surfaces, or pass explicitly to override |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Optical tuning when `glass` is active: refraction multiplier, edge bezel width (px), chromatic dispersion (default `0`) |

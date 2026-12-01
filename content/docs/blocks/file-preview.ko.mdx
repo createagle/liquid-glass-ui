@@ -113,8 +113,9 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `plugins` | `PreviewPlugin[]` | 전체 | 플러그인 목록 교체(고급) |
 | `viewerLocale` | `'zh-CN' \| 'en-US'` | `<html lang>` 기준 | 뷰어 내장 패널의 언어 |
 | `bare` | `boolean` | `false` | 테두리 없이 부모를 가득 채움(`PreviewDialog` 안에서 사용) |
-| `glass` / `refract` | `boolean` | `true` | Liquid Glass 표면(`Card`와 같은 `medium`)과 도구 막대. `glass={false}`면 100% 불투명. 문서 페이지는 흰색 유지 |
-| `messages` | `Partial<FilePreviewMessages>` | `locale` 따름 | 문구 재정의. 언어는 `<LiquidGlassProvider locale={lang}>`에서 자동 해결 |
+| `glass` | `boolean` | `true` | Liquid Glass 표면(`Card`와 같은 `medium`)과 도구 막대. `glass={false}`면 100% 불투명. 문서 페이지는 흰색 유지 |
+| `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
+| `messages` | `Partial<FilePreviewMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.filePreview` 위에 깊은 병합 |
 
 ### `PreviewDialog`
 
@@ -123,5 +124,5 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `open` / `onOpenChange` | `boolean` / `(open) => void` | — | 열림 상태(제어) |
 | `title` | `ReactNode` | — | 스크린 리더 전용 |
 | `notice` | `ReactNode` | — | 뷰어 아래에 표시(예: "링크 새로 고침") |
-| `glass` / `refract` | `boolean` | `true` | 글래스 대화상자. `glass={false}`면 100% 불투명 |
+| `glass` | `boolean` | `true` | 글래스 대화상자. `glass={false}`면 100% 불투명 |
 | `children` | `ReactNode` | — | 보통 `<FilePreview bare … />` |

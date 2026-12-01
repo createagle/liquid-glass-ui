@@ -12,7 +12,7 @@ keywords:
 표준 shadcn/ui JSX API(`Kbd` / `KbdGroup`)와 완벽히 호환됩니다:
 
 - **기본 Liquid Glass 키캡**: 단독 사용 시 `small` 단계 `<LiquidSurfaceBackdrop>`으로 전역 투명도와 SDF 가장자리 굴절을 지원합니다. `glass={false}`는 100% 불투명 키캡입니다.
-- **Over-Glass 자동 적응**: 유리 표면(`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog` 등) 안에서는 자동으로 플랫 키캡으로 전환됩니다. `KbdGroup`은 하위 `<Kbd>`에 `glass` / `refract`를 전달합니다.
+- **Over-Glass 자동 적응**: 유리 표면(`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog` 등) 안에서는 자동으로 플랫 키캡으로 전환됩니다. `KbdGroup`은 하위 `<Kbd>`에 `glass`를 전달합니다.
 - **반응형 크기**: 모바일 22px(`6px` 모서리) ↔ 데스크톱 20px(`5px` 모서리).
 
 <ComponentPreview name="kbd-demo" />
@@ -45,7 +45,6 @@ export function Example() {
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 전역 투명도 연동 Liquid Glass 키캡. `false`는 100% 불투명. 유리 내부에서는 자동 Over-Glass |
-| `refract` | `boolean` | `true` | 키캡 가장자리 SDF 광학 굴절. `false`는 경량 반투명 유리 |
 | `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
 
 ### KbdGroup
@@ -53,4 +52,3 @@ export function Example() {
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 하위 `<Kbd>`에 전달할 기본 유리 설정 |
-| `refract` | `boolean` | `true` | 하위 `<Kbd>`에 전달할 기본 SDF 굴절 설정 |

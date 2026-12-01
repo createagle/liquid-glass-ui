@@ -59,12 +59,6 @@ export interface ToggleGroupProps
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
 function ToggleGroup({
@@ -74,7 +68,6 @@ function ToggleGroup({
   spacing = 0,
   orientation = "horizontal",
   glass: glassProp,
-  refract = true,
   children,
   ...props
 }: ToggleGroupProps) {
@@ -110,7 +103,7 @@ function ToggleGroup({
       )}
       {...props}
     >
-      {isGlass ? <LiquidSurfaceBackdrop refract={refract} size="small" /> : null}
+      {isGlass ? <LiquidSurfaceBackdrop size="small" /> : null}
       <LiquidMaterial glass={glass}>
         <OverGlass enabled={isGlass}>
           <ToggleGroupContext.Provider

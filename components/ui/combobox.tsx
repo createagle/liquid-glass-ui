@@ -8,11 +8,15 @@ import { CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from "lucide-react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidGlassPortalProps,
 } from "@/components/ui/liquid-glass-provider"
 
-interface ComboboxMessages {
+export interface ComboboxMessages {
   searchPlaceholder: string
   selectPlaceholder: string
   multiplePlaceholder: string
@@ -142,6 +146,22 @@ function filterItemsByQuery(
 }
 
 function Combobox<Value, Multiple extends boolean | undefined = false>({
+  locale,
+  messages,
+  ...props
+}: ComboboxPrimitive.Root.Props<Value, Multiple> & LiquidGlassTextProps<ComboboxMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="combobox"
+      locale={locale}
+      messages={messages}
+    >
+      <ComboboxRoot<Value, Multiple> {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   children,
   items,
   value: controlledValue,
@@ -360,7 +380,7 @@ function ComboboxTrigger({
 
 function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   const ctx = useComboboxMobile()
-  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
+  const t = useLiquidGlassTranslation("combobox", COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     return (
@@ -403,26 +423,30 @@ export interface ComboboxInputProps extends ComboboxPrimitive.Input.Props {
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Placement context; detected automatically inside Liquid Glass surfaces
    * (`over-glass` renders the kit's flat Over-Glass well instead of glass).
    */
   surface?: "default" | "over-glass"
 }
 
-function ComboboxInput({
+function ComboboxInput(props: React.ComponentProps<typeof ComboboxInputImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <ComboboxInputImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function ComboboxInputImpl({
   className,
   children,
   disabled = false,
   showTrigger = true,
   showClear = false,
   glass,
-  refract = true,
   surface: surfaceProp,
   placeholder,
   ...props
@@ -432,7 +456,7 @@ function ComboboxInput({
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
   const resolvedGlass = useInheritedGlass(glass)
   const isGlass = surface !== "over-glass" && resolvedGlass
-  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, undefined, refract)
+  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, undefined)
 
   React.useEffect(() => {
     if (ctx?.isMobile && placeholder) {
@@ -440,7 +464,7 @@ function ComboboxInput({
     }
   }, [ctx, placeholder])
 
-  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
+  const t = useLiquidGlassTranslation("combobox", COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     const hasValue =
@@ -558,18 +582,23 @@ export interface ComboboxContentProps
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Optional centered header title displayed inside the iOS 27 bottom drawer on mobile viewports.
    */
   mobileTitle?: React.ReactNode
 }
 
-function ComboboxContent({
+function ComboboxContent(props: React.ComponentProps<typeof ComboboxContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <ComboboxContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function ComboboxContentImpl({
   className,
   side = "bottom",
   sideOffset = 8,
@@ -577,21 +606,21 @@ function ComboboxContent({
   alignOffset = 0,
   anchor,
   glass: glassProp,
-  refract = true,
   mobileTitle,
   children,
   ...props
 }: ComboboxContentProps) {
+  const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   const ctx = useComboboxMobile()
-  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
+  const t = useLiquidGlassTranslation("combobox", COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     return (
       <DrawerContent
         data-slot="combobox-content"
         glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
+        backdrop={<LiquidSurfaceBackdrop size="medium" radius={32} bezel={24} openBottom />}
         className={cn(
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
           "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
@@ -656,7 +685,7 @@ function ComboboxContent({
   }
 
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.Portal {...portalProps}>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
@@ -684,7 +713,7 @@ function ComboboxContent({
           {...props}
         >
           <LiquidOpaqueSurface enabled={!glass}>
-            <LiquidSurfaceBackdrop refract={refract} radius={20} bezel={16} size="menu" />
+            <LiquidSurfaceBackdrop radius={20} bezel={16} size="menu" />
           </LiquidOpaqueSurface>
           <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
         </ComboboxPrimitive.Popup>
@@ -1012,10 +1041,20 @@ function ComboboxSeparator({
   )
 }
 
-function ComboboxChips({
+function ComboboxChips(props: React.ComponentProps<typeof ComboboxChipsImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <ComboboxChipsImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function ComboboxChipsImpl({
   className,
   glass: glassProp,
-  refract = true,
   surface: surfaceProp,
   ref,
   style,
@@ -1029,12 +1068,6 @@ function ComboboxChips({
      * @default true
      */
     glass?: boolean
-    /**
-     * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-     * `refract={false}` keeps the same glass frost-only.
-     * @default true
-     */
-    refract?: boolean
     /** Placement context; detected automatically inside glass surfaces. */
     surface?: "default" | "over-glass"
   }) {
@@ -1044,7 +1077,7 @@ function ComboboxChips({
   const resolvedGlass = useInheritedGlass(glassProp)
   const glass = surface !== "over-glass" && resolvedGlass
   const refraction = useLiquidFieldRefraction<HTMLDivElement>(glass,
-    ref as React.Ref<HTMLDivElement> | undefined, refract)
+    ref as React.Ref<HTMLDivElement> | undefined)
   const glassStyle = glass ? { ...refraction.style, ...style } : style
 
   if (ctx?.isMobile) {
@@ -1120,7 +1153,7 @@ function ComboboxChip({
 }) {
   const ctx = useComboboxMobile()
 
-  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
+  const t = useLiquidGlassTranslation("combobox", COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     return (
@@ -1189,7 +1222,7 @@ function ComboboxChipsInput({
     }
   }, [ctx, placeholder])
 
-  const t = useLiquidGlassTranslation(COMBOBOX_MESSAGES)
+  const t = useLiquidGlassTranslation("combobox", COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
     const isEmpty = !Array.isArray(ctx.value) || ctx.value.length === 0

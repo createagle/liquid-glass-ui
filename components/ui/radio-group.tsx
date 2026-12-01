@@ -5,7 +5,12 @@ import { Radio as RadioPrimitive } from "@base-ui/react/radio"
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
+
+import {
+  LiquidGlassConfig,
+  useLiquidReducedMotion,
+} from "@/components/ui/liquid-glass-provider"
 
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
@@ -18,15 +23,13 @@ type RadioSize = "sm" | "default" | "lg"
 interface RadioGroupContextValue {
   size: RadioSize
   glass: boolean | undefined
-  refract: boolean
-  disableMotion: boolean
+  disableMotion?: boolean
 }
 
 const RadioGroupContext = React.createContext<RadioGroupContextValue>({
   size: "default",
   glass: undefined,
-  refract: true,
-  disableMotion: false,
+  disableMotion: undefined,
 })
 
 const radioItemVariants = cva(
@@ -81,29 +84,34 @@ export interface RadioGroupProps extends RadioGroupPrimitive.Props {
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Disables spring pop animations on selection dots.
    */
   disableMotion?: boolean
 }
 
-function RadioGroup({
+function RadioGroup(props: React.ComponentProps<typeof RadioGroupImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+      disableMotion={props.disableMotion}
+    >
+      <RadioGroupImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function RadioGroupImpl({
   className,
   size = "default",
   glass: glassProp,
-  refract = true,
-  disableMotion = false,
+  disableMotion,
   ...props
 }: RadioGroupProps) {
   const glass = useInheritedGlass(glassProp)
   const ctxValue = React.useMemo(
-    () => ({ size, glass, refract, disableMotion }),
-    [disableMotion, glass, refract, size]
+    () => ({ size, glass, disableMotion }),
+    [disableMotion, glass, size]
   )
 
   return (
@@ -121,11 +129,6 @@ export interface RadioGroupItemProps
   extends Omit<RadioPrimitive.Root.Props, "size">,
     VariantProps<typeof radioItemVariants> {
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * Overrides the group-level `refract` prop when set.
-   */
-  refract?: boolean
-  /**
    * Overrides group-level motion setting for this item.
    */
   disableMotion?: boolean
@@ -135,18 +138,16 @@ function RadioGroupItem({
   className,
   size,
   glass,
-  refract,
   disableMotion,
   ...props
 }: RadioGroupItemProps) {
   const ctx = React.useContext(RadioGroupContext)
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion(disableMotion ?? ctx.disableMotion)
 
   const resolvedSize: RadioSize = size ?? ctx.size ?? "default"
   const resolvedGlass = useInheritedGlass(glass ?? ctx.glass)
-  const resolvedRefract = refract ?? ctx.refract
   const animateIndicator =
-    !(disableMotion ?? ctx.disableMotion) && !prefersReducedMotion
+    !reduceMotion
 
   return (
     <RadioPrimitive.Root
@@ -161,7 +162,6 @@ function RadioGroupItem({
     >
       {resolvedGlass ? (
         <LiquidSurfaceBackdrop
-          refract={resolvedRefract}
           size="small"
           className="shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.1)] group-data-checked/radio-group-item:invisible dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_4px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(255,255,255,0.18)]"
         />

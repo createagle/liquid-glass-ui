@@ -5,7 +5,9 @@ import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { CheckIcon, MinusIcon } from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
+
+import { useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
 
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
@@ -61,12 +63,6 @@ export interface CheckboxProps
   extends Omit<CheckboxPrimitive.Root.Props, "size">,
     VariantProps<typeof checkboxVariants> {
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Disables the spring pop animation on the check / indeterminate indicator.
    */
   disableMotion?: boolean
@@ -76,14 +72,13 @@ function Checkbox({
   className,
   size = "default",
   glass: glassProp,
-  refract = true,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   indeterminate,
   ...props
 }: CheckboxProps) {
   const glass = useInheritedGlass(glassProp)
-  const prefersReducedMotion = useReducedMotion()
-  const animateIndicator = !disableMotion && !prefersReducedMotion
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
+  const animateIndicator = !reduceMotion
   const resolvedSize = size ?? "default"
 
   return (
@@ -100,7 +95,6 @@ function Checkbox({
     >
       {glass ? (
         <LiquidSurfaceBackdrop
-          refract={refract}
           size="small"
           className="shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.1)] group-data-checked/checkbox:invisible group-data-indeterminate/checkbox:invisible dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_4px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(255,255,255,0.18)]"
         />

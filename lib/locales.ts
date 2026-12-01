@@ -1,4 +1,4 @@
-﻿import type { AppLocale } from './i18n';
+import type { AppLocale } from './i18n';
 
 export interface SiteMessages {
   metaDescription: string;
@@ -67,12 +67,12 @@ export interface SiteMessages {
 export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
   en: {
     metaDescription:
-      'Responsive Apple Liquid Glass component library built on shadcn/ui, with static docs and one-command shadcn Registry installation.',
+      'Responsive Liquid Glass component library built on shadcn/ui, with static docs and one-command shadcn Registry installation.',
     home: {
       badge:
         'macOS 27 & iOS 27 Responsive · @liqui-design/glass · Motion · shadcn Registry',
       description:
-        'A responsive Apple Liquid Glass component library built on shadcn/ui. Follows macOS 27 proportions on desktop, adapts to iOS 27 touch ergonomics on mobile, and installs cleanly via the shadcn Registry.',
+        'A responsive Liquid Glass component library built on shadcn/ui. Follows macOS 27 proportions on desktop, adapts to iOS 27 touch ergonomics on mobile, and installs cleanly via the shadcn Registry.',
       primaryCta: 'Try Liquid Button',
       secondaryCta: 'Browse Docs',
     },
@@ -134,12 +134,12 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
   },
   zh: {
     metaDescription:
-      '基于 shadcn/ui 构建的 Apple Liquid Glass 风格组件库，支持纯静态文档站与 shadcn Registry 一键安装。',
+      '基于 shadcn/ui 构建的 Liquid Glass 风格组件库，支持纯静态文档站与 shadcn Registry 一键安装。',
     home: {
       badge:
         'macOS 27 & iOS 27 响应式 · @liqui-design/glass · Motion · shadcn Registry',
       description:
-        '基于 shadcn/ui 构建的响应式 Apple Liquid Glass 组件库。桌面端遵循 macOS 27 交互与比例，移动端自动切换 iOS 27 触控形态，所有组件均可通过 shadcn Registry 一键安装。',
+        '基于 shadcn/ui 构建的响应式 Liquid Glass 组件库。桌面端遵循 macOS 27 交互与比例，移动端自动切换 iOS 27 触控形态，所有组件均可通过 shadcn Registry 一键安装。',
       primaryCta: '体验 Liquid Button',
       secondaryCta: '浏览文档',
     },
@@ -200,12 +200,12 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
   },
   ja: {
     metaDescription:
-      'shadcn/ui ベースのレスポンシブ Apple Liquid Glass コンポーネントライブラリ。静的ドキュメントと shadcn Registry によるワンコマンド導入に対応。',
+      'shadcn/ui ベースのレスポンシブ Liquid Glass コンポーネントライブラリ。静的ドキュメントと shadcn Registry によるワンコマンド導入に対応。',
     home: {
       badge:
         'macOS 27 & iOS 27 レスポンシブ · @liqui-design/glass · Motion · shadcn Registry',
       description:
-        'shadcn/ui をベースに構築されたレスポンシブな Apple Liquid Glass コンポーネントライブラリ。デスクトップでは macOS 27 の比率と操作感に準拠し、モバイルでは iOS 27 のタッチ操作へ自動適応します。',
+        'shadcn/ui をベースに構築されたレスポンシブな Liquid Glass コンポーネントライブラリ。デスクトップでは macOS 27 の比率と操作感に準拠し、モバイルでは iOS 27 のタッチ操作へ自動適応します。',
       primaryCta: 'Liquid Button を試す',
       secondaryCta: 'ドキュメントを見る',
     },
@@ -267,12 +267,12 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
   },
   ko: {
     metaDescription:
-      'shadcn/ui 기반의 반응형 Apple Liquid Glass 컴포넌트 라이브러리. 정적 문서 사이트와 shadcn Registry 원클릭 설치를 지원합니다.',
+      'shadcn/ui 기반의 반응형 Liquid Glass 컴포넌트 라이브러리. 정적 문서 사이트와 shadcn Registry 원클릭 설치를 지원합니다.',
     home: {
       badge:
         'macOS 27 & iOS 27 반응형 · @liqui-design/glass · Motion · shadcn Registry',
       description:
-        'shadcn/ui 기반으로 구축된 반응형 Apple Liquid Glass 컴포넌트 라이브러리입니다. 데스크톱에서는 macOS 27 비율과 인터랙션을 따르고, 모바일에서는 iOS 27 터치 형태로 자동 전환됩니다.',
+        'shadcn/ui 기반으로 구축된 반응형 Liquid Glass 컴포넌트 라이브러리입니다. 데스크톱에서는 macOS 27 비율과 인터랙션을 따르고, 모바일에서는 iOS 27 터치 형태로 자동 전환됩니다.',
       primaryCta: 'Liquid Button 체험하기',
       secondaryCta: '문서 둘러보기',
     },

@@ -19,7 +19,7 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
@@ -35,8 +35,11 @@ import {
 } from "@/components/ui/attachment"
 import { Button } from "@/components/ui/button"
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  type LiquidGlassTextProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidOpaqueSurface,
@@ -454,7 +457,6 @@ interface UploadContextValue {
   maxSize?: number
   maxFiles?: number
   glass: boolean
-  refract: boolean
   surface?: "default" | "over-glass"
   disableMotion: boolean
   rejections: UploadRejection[]
@@ -524,20 +526,32 @@ export interface UploadProps
    * @default true
    */
   glass?: boolean
-  /**
-   * Enables SVG SDF optical refraction along glass edges.
-   * @default true
-   */
-  refract?: boolean
   /** Placement context override (`default` or `over-glass`). */
   surface?: "default" | "over-glass"
   /** Disable spring tap/hover motion. */
   disableMotion?: boolean
-  /** Override built-in localized labels and validation messages. */
+  /** UI language of this upload; overrides the global `locale`. */
+  locale?: LiquidGlassTextProps<UploadMessages>["locale"]
+  /**
+   * Override built-in localized labels and validation messages; merged over the
+   * global `messages.upload`.
+   */
   messages?: Partial<UploadMessages>
 }
 
-function Upload({
+function Upload(props: React.ComponentProps<typeof UploadImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+      disableMotion={props.disableMotion}
+    >
+      <UploadImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function UploadImpl({
   value: valueProp,
   defaultValue = [],
   onValueChange,
@@ -554,19 +568,20 @@ function Upload({
   required,
   capture,
   glass: glassProp,
-  refract = true,
   surface,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
+  locale,
   messages: messagesProp,
   className,
   children,
   ...props
 }: UploadProps) {
-  const baseMessages = useLiquidGlassTranslation(UPLOAD_MESSAGES)
-  const messages = React.useMemo<UploadMessages>(
-    () => ({ ...baseMessages, ...messagesProp }),
-    [baseMessages, messagesProp]
-  )
+  // Own prop → global setting → OS "reduce motion"; items read the result
+  const disableMotion = useLiquidReducedMotion(disableMotionProp)
+  const messages = useLiquidGlassTranslation("upload", UPLOAD_MESSAGES, {
+    locale,
+    messages: messagesProp,
+  })
   const glass = useInheritedGlass(glassProp)
 
   const [internalFiles, setInternalFiles] = React.useState<UploadFileItem[]>(defaultValue)
@@ -846,7 +861,6 @@ function Upload({
       maxSize,
       maxFiles,
       glass,
-      refract,
       surface,
       disableMotion,
       rejections,
@@ -876,7 +890,6 @@ function Upload({
       multiple,
       onUpload,
       open,
-      refract,
       rejections,
       removeFile,
       retryFile,
@@ -984,15 +997,24 @@ export interface UploadTriggerProps
   browseLabel?: React.ReactNode | null
   /** Override glass material from parent `<Upload>`. */
   glass?: boolean
-  /** Override SDF optical refraction from parent `<Upload>`. */
-  refract?: boolean
   /** Override surface context from parent `<Upload>`. */
   surface?: "default" | "over-glass"
   /** Disable drag-and-drop on this trigger (click-to-browse still works). */
   disableDrop?: boolean
 }
 
-function UploadTrigger({
+function UploadTrigger(props: React.ComponentProps<typeof UploadTriggerImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <UploadTriggerImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function UploadTriggerImpl({
   render,
   children,
   unstyled = false,
@@ -1003,7 +1025,6 @@ function UploadTrigger({
   icon,
   browseLabel,
   glass: glassProp,
-  refract: refractProp,
   surface: surfaceProp,
   disableDrop = false,
   className,
@@ -1017,11 +1038,9 @@ function UploadTrigger({
 }: UploadTriggerProps) {
   const ctx = useUpload()
   const isMobile = useIsMobile()
-  const prefersReducedMotion = useReducedMotion()
-  const dragDepthRef = React.useRef(0)
+    const dragDepthRef = React.useRef(0)
 
   const effectiveGlass = glassProp ?? ctx.glass
-  const effectiveRefract = refractProp ?? ctx.refract
   const effectiveSurface = surfaceProp ?? ctx.surface
   const { surface, isGlass, opaque } = useGlassPanel(effectiveGlass, effectiveSurface)
 
@@ -1173,7 +1192,7 @@ function UploadTrigger({
     ? (draggingTitle ?? ctx.messages.draggingTitle)
     : (title ?? ctx.messages.title)
 
-  const shouldAnimate = !ctx.disableMotion && !prefersReducedMotion && !ctx.disabled
+  const shouldAnimate = !ctx.disableMotion && !ctx.disabled
   const showBrowsePill =
     browseLabel !== null && (size === "default" || size === "compact")
 
@@ -1228,7 +1247,6 @@ function UploadTrigger({
       <LiquidOpaqueSurface enabled={opaque}>
         {isGlass ? (
           <LiquidSurfaceBackdrop
-            refract={effectiveRefract}
             radius="auto"
             bezel={22}
             size="medium"
@@ -1377,7 +1395,6 @@ function UploadItem({
     <Attachment
       data-slot="upload-item"
       glass={ctx.glass}
-      refract={ctx.refract}
       surface={ctx.surface}
       state={status}
       size={size}
@@ -1666,7 +1683,8 @@ function UploadClear({
   if (ctx.files.length === 0) return null
 
   const handleClick: React.MouseEventHandler<HTMLButtonElement> = (event) => {
-    onClick?.(event)
+    // Base UI's Button passes a `BaseUIEvent`; the custom `render` path a plain one
+    onClick?.(event as Parameters<NonNullable<typeof onClick>>[0])
     if (!event.defaultPrevented) {
       ctx.clearFiles()
     }
@@ -1677,7 +1695,8 @@ function UploadClear({
       <UploadCustomClear
         render={render}
         disabled={ctx.disabled}
-        className={className}
+        // A state-function `className` only applies to the built-in Button
+        className={typeof className === "string" ? className : undefined}
         onClick={handleClick}
         restProps={props}
       >

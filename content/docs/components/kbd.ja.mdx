@@ -12,7 +12,7 @@ keywords:
 shadcn/ui 標準 JSX API（`Kbd` / `KbdGroup`）に完全互換です：
 
 - **デフォルト Liquid Glass キートップ**：単独時は `small` 層の `<LiquidSurfaceBackdrop>` を描画し「ガラス透過度」と SDF 縁屈折に対応します。`glass={false}` で 100% 不透明になります。
-- **Over-Glass 自動適応**：ガラス表面（`Card`・`Tooltip`・`InputGroup`・`Command`・`Dialog` 等）内では自動的にフラットキートップへ切り替わります。`KbdGroup` は子 `<Kbd>` へ `glass` / `refract` を一括伝播します。
+- **Over-Glass 自動適応**：ガラス表面（`Card`・`Tooltip`・`InputGroup`・`Command`・`Dialog` 等）内では自動的にフラットキートップへ切り替わります。`KbdGroup` は子 `<Kbd>` へ `glass` を一括伝播します。
 - **レスポンシブサイズ**：モバイル 22px（`6px` 角丸）↔ デスクトップ 20px（`5px` 角丸）。
 
 <ComponentPreview name="kbd-demo" />
@@ -45,7 +45,6 @@ export function Example() {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass キートップ。`false` で 100% 不透明。ガラス内では自動 Over-Glass |
-| `refract` | `boolean` | `true` | キートップ縁の SDF 光学屈折。`false` で軽量フロストガラス |
 | `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
 
 ### KbdGroup
@@ -53,4 +52,3 @@ export function Example() {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 子 `<Kbd>` へ伝播するガラス設定 |
-| `refract` | `boolean` | `true` | 子 `<Kbd>` へ伝播する SDF 屈折設定 |

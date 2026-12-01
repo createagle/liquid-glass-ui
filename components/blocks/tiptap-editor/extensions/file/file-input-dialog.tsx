@@ -5,6 +5,7 @@ import type { FileStorageAdapter } from "../../storage"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
+import { Upload, UploadTrigger } from "@/components/ui/upload"
 import {
   Dialog,
   DialogBody,
@@ -114,15 +115,21 @@ function FileInput({
           onChange={(event) => setDraft({ ...draft, name: event.target.value })}
         />
         {adapter && (
-          <Input
-            type="file"
-            aria-label={m.fileUpload}
+          <Upload
+            multiple={false}
             disabled={progress !== null}
-            onChange={(event) => {
-              void upload(event.target.files?.[0])
-              event.target.value = ""
+            value={[]}
+            onFilesAdded={(_items, rawFiles) => {
+              void upload(rawFiles[0])
             }}
-          />
+          >
+            <UploadTrigger
+              size="compact"
+              title={m.fileUpload}
+              description={draft.name || undefined}
+              aria-label={m.fileUpload}
+            />
+          </Upload>
         )}
         {progress !== null && <Progress value={progress} />}
         {error && (

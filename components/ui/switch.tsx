@@ -4,7 +4,8 @@ import * as React from "react"
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { useReducedMotion } from "motion/react"
+
+import { useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
@@ -135,12 +136,6 @@ export interface SwitchProps
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass track (`<LiquidSurfaceBackdrop>`).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Optional subtle I / O accessibility glyphs inside the switch track.
    */
   showLabels?: boolean
@@ -167,9 +162,8 @@ function Switch({
   size = "default",
   variant = "default",
   glass: glassProp,
-  refract = true,
   showLabels = false,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   refraction = 1,
   dispersion = 0.15,
   curvature = -0.38,
@@ -180,8 +174,8 @@ function Switch({
 }: SwitchProps) {
   const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
-  const prefersReducedMotion = useReducedMotion()
-  const isMotionEnabled = !disableMotion && !prefersReducedMotion
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
+  const isMotionEnabled = !reduceMotion
   const isInteractive = !disabled && !readOnly
 
   const resolvedSize: SwitchSize = size ?? "default"
@@ -445,7 +439,6 @@ function Switch({
       {/* Sibling glass track layer so Root never traps Thumb backdrop-filter */}
       {glass ? (
         <LiquidSurfaceBackdrop
-          refract={refract}
           size="small"
           className="shadow-none"
         />

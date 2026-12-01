@@ -77,7 +77,7 @@ export function Example() {
 | `presets` | `readonly string[]` | Apple 27 システムカラー | スウォッチ；`[]` で非表示 |
 | `allowClear` | `boolean` | `true` | クリアボタン |
 | `size` | `'default' \| 'sm'` | `'default'` | モバイル `44px / 36px` ↔ デスクトップ `34px / 28px` |
-| `glass` / `refract` | `boolean` | `true` | ガラス素材／エッジ屈折；`glass={false}` で不透明 |
+| `glass` | `boolean` | `true` | ガラス素材／エッジ屈折；`glass={false}` で不透明 |
 | `disabled` / `readOnly` | `boolean` | `false` | 無効／読み取り専用 |
 | `inputClassName` | `string` | — | 入力欄のクラス（`className` は外側） |
 
@@ -88,3 +88,22 @@ export function Example() {
 | `value` / `defaultValue` / `onValueChange` | `string` | `''` | 16 進カラー |
 | `presets` | `readonly string[]` | Apple 27 システムカラー | スウォッチ |
 | `disabled` | `boolean` | `false` | パネルを無効化 |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`ColorPicker`・`ColorPickerPanel` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.colorPicker` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<ColorPickerMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.colorPicker` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `trigger` | 色を選択 |
+| `title` | カラー |
+| `placeholder` | 例: #0088FF |
+| `clear` | 色をクリア |
+| `presets` | プリセットカラー |

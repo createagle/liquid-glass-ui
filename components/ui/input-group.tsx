@@ -15,6 +15,7 @@ import {
   LiquidMaterial,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 
 type InputGroupSize = "sm" | "default" | "lg"
 
@@ -86,20 +87,24 @@ export interface InputGroupProps
    * on an Over-Glass surface.
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function InputGroup({
+function InputGroup(props: React.ComponentProps<typeof InputGroupImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <InputGroupImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function InputGroupImpl({
   className,
   size = "default",
   surface: surfaceProp,
   glass,
-  refract = true,
   ref,
   style,
   children,
@@ -109,7 +114,7 @@ function InputGroup({
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
   const resolvedGlass = useInheritedGlass(glass)
   const isGlass = surface !== "over-glass" && resolvedGlass
-  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, ref, refract)
+  const refraction = useLiquidFieldRefraction<HTMLDivElement>(isGlass, ref)
 
   return (
     <>

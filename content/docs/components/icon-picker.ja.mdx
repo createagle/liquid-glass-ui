@@ -35,5 +35,32 @@ npx shadcn@latest add @apple-liquid/icon-picker
 | `title` | `ReactNode` | `'アイコン'` | モバイル Drawer の見出し |
 | `placeholder` | `string` | `'アイコンを選択'` | 未選択時のトリガー文言 |
 | `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger` と同じサイズ |
-| `glass` / `refract` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
+| `glass` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
 | `name` | `string` | — | hidden input でフォーム送信 |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`IconPicker`・`IconPickerPanel` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.iconPicker` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<IconPickerMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.iconPicker` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `placeholder` | アイコンを選択 |
+| `label` | アイコン |
+| `searchPlaceholder` | アイコンを検索 |
+| `collection` | アイコンセット |
+| `allCollections` | すべてのセット |
+| `searchTitle` | Iconify を検索 |
+| `searchDescription` | キーワードを入力して 20 万以上のオープンソースアイコンから検索します。 |
+| `loadFailedTitle` | 読み込めませんでした |
+| `loadFailedDescription` | Iconify に接続できません。ネットワークを確認して再試行してください。 |
+| `retry` | 再試行 |
+| `emptyTitle` | 一致するアイコンがありません |
+| `emptyDescription` | 別のキーワードを試すか、すべてのセットで検索してください。 |
+| `clear` | クリア |

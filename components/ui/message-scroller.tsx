@@ -13,13 +13,17 @@ import { Button } from "@/components/ui/button"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 import { ArrowDownIcon } from "lucide-react"
 
-const MESSAGE_SCROLLER_MESSAGES: Record<
-  LiquidGlassLocale,
-  { scrollToEnd: string; scrollToStart: string }
-> = {
+export interface MessageScrollerMessages {
+  scrollToEnd: string
+  scrollToStart: string
+}
+
+const MESSAGE_SCROLLER_MESSAGES: Record<LiquidGlassLocale, MessageScrollerMessages> = {
   en: { scrollToEnd: "Scroll to end", scrollToStart: "Scroll to start" },
   "zh-CN": { scrollToEnd: "滚动到底部", scrollToStart: "滚动到顶部" },
   "zh-TW": { scrollToEnd: "捲動到底部", scrollToStart: "捲動到頂部" },
@@ -41,6 +45,22 @@ function MessageScrollerProvider(
 }
 
 function MessageScroller({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof MessageScrollerRoot> & LiquidGlassTextProps<MessageScrollerMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="messageScroller"
+      locale={locale}
+      messages={messages}
+    >
+      <MessageScrollerRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function MessageScrollerRoot({
   className,
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Root>) {
@@ -119,7 +139,7 @@ function MessageScrollerButton({
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size" | "glass">) {
-  const t = useLiquidGlassTranslation(MESSAGE_SCROLLER_MESSAGES)
+  const t = useLiquidGlassTranslation("messageScroller", MESSAGE_SCROLLER_MESSAGES)
   return (
     <MessageScrollerPrimitive.Button
       data-slot="message-scroller-button"

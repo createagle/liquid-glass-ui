@@ -89,7 +89,6 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | 布局：`default` 为分段控制器，`tab-bar` 为响应式图标导航栏，`line` 为极简下划线 |
 | `glass` | `boolean` | `true` | 液态玻璃材质：`default` 为悬浮玻璃胶囊（`false` 为 100% 不透明的分段控制器），`tab-bar` 为玻璃导航栏（`false` 为不透明导航栏），`line` 忽略。`glass={false}` 时指示器同步去掉液态玻璃水滴折射，保持纯实体弹簧滑动 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `refraction` | `number` | `28` | 拖动/切换时悬浮液态玻璃水滴的凸透镜折射强度（px） |
 | `dispersion` | `number` | `0.055` | 悬浮液态水滴边缘微弱 RGB 光学色散强度（`0` 为纯无色折射） |
 | `disableMotion` | `boolean` | `false` | 禁用拖拽擦洗与液态折射透镜动效（自动尊重 `prefers-reduced-motion`） |

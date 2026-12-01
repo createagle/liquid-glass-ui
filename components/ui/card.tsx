@@ -10,6 +10,7 @@ import {
   OverGlass,
   useGlassPanel,
 } from "@/components/ui/liquid-surface"
+import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 
 export interface CardProps extends React.ComponentProps<"div"> {
   /**
@@ -29,20 +30,24 @@ export interface CardProps extends React.ComponentProps<"div"> {
    * macOS 27 Group Box translucent fill instead of nested glass.
    */
   surface?: "default" | "over-glass"
-  /**
-   * Enables true SVG SDF optical bezel refraction (`<LiquidSurfaceBackdrop>`) on the glass card.
-   * Pass `refract={false}` to keep the same glass frost-only (no SVG lens).
-   * @default true
-   */
-  refract?: boolean
 }
 
-function Card({
+function Card(props: React.ComponentProps<typeof CardImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <CardImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function CardImpl({
   className,
   size = "default",
   glass,
   surface: surfaceProp,
-  refract = true,
   children,
   ...props
 }: CardProps) {
@@ -71,7 +76,6 @@ function Card({
       <LiquidOpaqueSurface enabled={opaque}>
         {isGlass ? (
           <LiquidSurfaceBackdrop
-            refract={refract}
             radius="auto"
             bezel={24}
             size="medium"

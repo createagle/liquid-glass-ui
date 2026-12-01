@@ -162,8 +162,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | 組み込みツールバーを表示する |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | アップロードを有効にし保存キーを解決する |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | アダプタがあるとき新しい画像と図のノードの保存方法。ノードごとに切り替え可能 |
-| `messages` | `Partial<TiptapEditorMessages>` | `locale` に従う | インスタンスごとの文言の上書き |
-| `glass` / `refract` | `boolean` | `true` | Liquid Glass サーフェス（`Card` と同じ `medium`）。`glass={false}` は 100% 不透明 |
+| `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
+| `messages` | `Partial<TiptapEditorMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.tiptapEditor` の上にディープマージ |
+| `glass` | `boolean` | `true` | Liquid Glass サーフェス（`Card` と同じ `medium`）。`glass={false}` は 100% 不透明 |
 | `className` / `toolbarClassName` / `contentClassName` | `string` | — | ルート、ツールバー、スクロールする本文領域 |
 
 ### `TiptapContentRenderer`
@@ -173,7 +174,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `content` | `string` | — | ドキュメント JSON（または従来の HTML）。ブラウザで変換 |
 | `html` | `string` | — | `renderTiptapHtml` がサーバーで生成した HTML。閲覧ページで推奨 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 画像、添付、アップロードされた図の保存キーを解決する |
-| `messages` | `Partial<TiptapEditorMessages>` | `locale` に従う | 文言の上書き |
+| `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
+| `messages` | `Partial<TiptapEditorMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.tiptapEditor` の上にディープマージ |
 | `className` | `string` | — | ルート要素 |
 
 ### `FileStorageAdapter`

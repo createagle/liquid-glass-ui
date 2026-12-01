@@ -24,7 +24,7 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
           {t.badge}
         </Badge>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Apple Liquid UI
+          Liquid Glass UI
         </h1>
         <p className="text-base text-muted-foreground sm:text-lg">
           {t.description}

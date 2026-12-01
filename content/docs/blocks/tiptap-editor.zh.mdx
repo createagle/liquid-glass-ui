@@ -162,8 +162,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | 是否渲染内置工具栏 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 启用上传并解析存储标识 |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 有适配器时新建图片与图表节点的资源存储方式，可逐个节点切换 |
-| `messages` | `Partial<TiptapEditorMessages>` | 跟随 `locale` | 单个实例的文案覆盖 |
-| `glass` / `refract` | `boolean` | `true` | 液态玻璃表面（`medium` 档，同 `Card`）；`glass={false}` 为 100% 不透明 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 该实例的界面语言，优先于 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<TiptapEditorMessages>` | 内置文案 | 覆盖文案，深合并在内置文案与全局 `messages.tiptapEditor` 之上 |
+| `glass` | `boolean` | `true` | 液态玻璃表面（`medium` 档，同 `Card`）；`glass={false}` 为 100% 不透明 |
 | `className` / `toolbarClassName` / `contentClassName` | `string` | — | 根元素、工具栏与滚动正文区 |
 
 ### `TiptapContentRenderer`
@@ -173,7 +174,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `content` | `string` | — | 文档 JSON（或历史 HTML），在浏览器中转换 |
 | `html` | `string` | — | `renderTiptapHtml` 在服务端生成的 HTML，阅读页优先使用 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 解析图片、附件与上传图表的存储标识 |
-| `messages` | `Partial<TiptapEditorMessages>` | 跟随 `locale` | 文案覆盖 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 该实例的界面语言，优先于 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<TiptapEditorMessages>` | 内置文案 | 覆盖文案，深合并在内置文案与全局 `messages.tiptapEditor` 之上 |
 | `className` | `string` | — | 根元素 |
 
 ### `FileStorageAdapter`

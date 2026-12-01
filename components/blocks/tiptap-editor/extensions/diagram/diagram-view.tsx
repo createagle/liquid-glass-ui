@@ -297,14 +297,16 @@ function DiagramViewBase({
       )}
 
       {dialogOpen && (
-        <EditDialog
-          data={data}
-          isOpen={dialogOpen}
-          onOpenChange={setDialogOpen}
-          isDark={isDark}
-          messages={m}
-          onSubmit={(nextData, nextSvg) => void save(nextData, nextSvg)}
-        />
+        <React.Suspense fallback={null}>
+          <EditDialog
+            data={data}
+            isOpen={dialogOpen}
+            onOpenChange={setDialogOpen}
+            isDark={isDark}
+            messages={m}
+            onSubmit={(nextData, nextSvg) => void save(nextData, nextSvg)}
+          />
+        </React.Suspense>
       )}
     </NodeViewWrapper>
   )

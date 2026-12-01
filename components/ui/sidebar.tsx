@@ -10,11 +10,14 @@ import { CheckIcon, PanelLeftIcon } from "lucide-react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 
-interface SidebarMessages {
+export interface SidebarMessages {
   title: string
   toggle: string
   expandDragAriaLabel: string
@@ -279,6 +282,22 @@ function useSidebar() {
 }
 
 function SidebarProvider({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof SidebarProviderRoot> & LiquidGlassTextProps<SidebarMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="sidebar"
+      locale={locale}
+      messages={messages}
+    >
+      <SidebarProviderRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function SidebarProviderRoot({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
@@ -465,12 +484,6 @@ export interface SidebarProps extends React.ComponentProps<"div"> {
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Enables dragging the handle between the sidebar and main inset to adjust their split ratio.
    * Double-click the handle to reset to the default width.
    * @default true
@@ -480,20 +493,17 @@ export interface SidebarProps extends React.ComponentProps<"div"> {
 
 function SidebarGlassLayer({
   glass,
-  refract,
   variant,
 }: {
   glass: boolean
-  refract: boolean
   variant: "sidebar" | "floating" | "inset"
 }) {
   return (
     <LiquidOpaqueSurface enabled={!glass}>
       {variant === "floating" ? (
-        <LiquidSurfaceBackdrop refract={refract} radius={22} bezel={20} size="large" />
+        <LiquidSurfaceBackdrop radius={22} bezel={20} size="large" />
       ) : (
         <LiquidSurfaceBackdrop
-          refract={refract}
           radius="auto"
           bezel={20}
           size="large"
@@ -651,7 +661,7 @@ function SidebarResizeHandle({
     }
   }
 
-  const t = useLiquidGlassTranslation(SIDEBAR_MESSAGES)
+  const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
 
   return (
     <div
@@ -710,12 +720,22 @@ function SidebarResizeHandle({
   )
 }
 
-function Sidebar({
+function Sidebar(props: React.ComponentProps<typeof SidebarImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <SidebarImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function SidebarImpl({
   side = "left",
   variant = "sidebar",
   collapsible = "offcanvas",
   glass: glassProp,
-  refract = true,
   resizable = true,
   className,
   children,
@@ -723,7 +743,7 @@ function Sidebar({
   ...props
 }: SidebarProps) {
   const glass = useInheritedGlass(glassProp)
-  const t = useLiquidGlassTranslation(SIDEBAR_MESSAGES)
+  const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
   const instanceCtx = React.useMemo(
     () => ({ side, collapsible }),
@@ -744,7 +764,7 @@ function Sidebar({
           {...liquidOpaqueSurfaceProps(!glass)}
           {...props}
         >
-          <SidebarGlassLayer glass={glass} refract={refract} variant={variant} />
+          <SidebarGlassLayer glass={glass} variant={variant} />
           <OverGlass opaque={!glass}>{children}</OverGlass>
           {showBuiltInResizeHandle ? (
             <SidebarResizeHandle side={side} variant={variant} inline />
@@ -764,7 +784,6 @@ function Sidebar({
             data-slot="sidebar"
             data-mobile="true"
             glass={glass}
-            refract={refract}
             showCloseButton={false}
             className="w-(--sidebar-width) p-0 text-sidebar-foreground"
             style={
@@ -835,7 +854,7 @@ function Sidebar({
               "group-data-[variant=inset]:rounded-[18px] group-data-[variant=inset]:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:group-data-[variant=inset]:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]"
             )}
           >
-            <SidebarGlassLayer glass={glass} refract={refract} variant={variant} />
+            <SidebarGlassLayer glass={glass} variant={variant} />
             <OverGlass opaque={!glass}>{children}</OverGlass>
           </div>
           {showBuiltInResizeHandle ? (
@@ -853,7 +872,7 @@ function SidebarTrigger({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar()
-  const t = useLiquidGlassTranslation(SIDEBAR_MESSAGES)
+  const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
 
   return (
     <Button
@@ -976,7 +995,7 @@ function SidebarRail({
     window.addEventListener("pointercancel", cleanup)
   }
 
-  const t = useLiquidGlassTranslation(SIDEBAR_MESSAGES)
+  const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
 
   return (
     <button
@@ -1021,17 +1040,21 @@ export interface SidebarInsetProps extends React.ComponentProps<"main"> {
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function SidebarInset({
+function SidebarInset(props: React.ComponentProps<typeof SidebarInsetImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <SidebarInsetImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function SidebarInsetImpl({
   glass: glassProp,
-  refract = true,
   className,
   children,
   ...props
@@ -1055,7 +1078,7 @@ function SidebarInset({
       {...props}
     >
       <LiquidOpaqueSurface enabled={!glass}>
-        <LiquidSurfaceBackdrop refract={refract} radius="auto" bezel={20} size="large" />
+        <LiquidSurfaceBackdrop radius="auto" bezel={20} size="large" />
       </LiquidOpaqueSurface>
       <OverGlass opaque={!glass}>{children}</OverGlass>
     </main>

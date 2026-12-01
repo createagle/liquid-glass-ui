@@ -221,7 +221,7 @@ export function PreviewScene({ preset }: { preset: BackdropPreset }) {
               </p>
               <p className="truncate font-mono text-[11px] font-medium tracking-widest text-neutral-900/24 uppercase dark:text-white/24">
                 {index % 2 === 0
-                  ? 'Liquid Glass · Optical Refraction · macOS 27 & iOS 27 · Continuous Curvature · Adaptive Tint · Specular Rim · Displacement Map · Apple Liquid UI'
+                  ? 'Liquid Glass · Optical Refraction · macOS 27 & iOS 27 · Continuous Curvature · Adaptive Tint · Specular Rim · Displacement Map · Liquid Glass UI'
                   : 'blur(6px–30px) · saturate(180%) · refractionGain(0.4–1.6) · SDF Bezel · Over-Glass · Dynamic Tint 0.0 → 1.0'}
               </p>
             </div>

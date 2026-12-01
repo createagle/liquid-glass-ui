@@ -121,6 +121,24 @@ Accepts `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderL
 | `allowClear` | `boolean` | `false` | Clear button on the trigger |
 | `size` | `'default' \| 'sm'` | `'default'` | Same steps as `SelectTrigger` |
 | `glass` | `boolean` | `true` | Glass trigger and menu; `false` renders both 100% opaque |
-| `refract` | `boolean` | `true` | SDF edge refraction of the glass |
 | `name` / `required` / `disabled` | — | — | Form integration (hidden input) |
 | `contentClassName` | `string` | — | Classes for the desktop menu / mobile Drawer |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`Tree`, `TreeSelect` accept `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.tree` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<TreeMessages>` | Text overrides, merged over the built-in text and the global `messages.tree` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `title` | Select |
+| `empty` | No options |
+| `clear` | Clear |
+| `back` | Back |
+| `done` | Done |

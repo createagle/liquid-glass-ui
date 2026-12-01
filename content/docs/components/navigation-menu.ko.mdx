@@ -84,7 +84,6 @@ export function Example() {
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
-| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 데스크톱 팝오버 정렬 위치 |
 | `delay` | `number` | `50` | 호버 열림 지연 시간(ms) |
 | `closeDelay` | `number` | `50` | 호버 닫힘 지연 시간(ms) |
@@ -95,3 +94,18 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `active` | `boolean` | `false` | 현재 페이지를 Apple Blue 캡슐로 강조 |
 | `closeOnClick` | `boolean` | `false` | 링크 클릭 시 팝오버 자동 닫기 |
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`NavigationMenu`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.navigationMenu`에 지정하세요. 자세한 내용은 [Liquid Glass → 전역 설정과 컴포넌트별 재정의](/ko/docs/liquid-glass#전역-설정과-컴포넌트별-재정의)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<NavigationMenuMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.navigationMenu` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `title` | 내비게이션 메뉴 |

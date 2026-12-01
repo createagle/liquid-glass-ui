@@ -49,3 +49,19 @@ export function Example() {
   );
 }
 ```
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`Breadcrumb` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.breadcrumb` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<BreadcrumbMessages>` | Text overrides, merged over the built-in text and the global `messages.breadcrumb` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `label` | Breadcrumb |
+| `more` | More |

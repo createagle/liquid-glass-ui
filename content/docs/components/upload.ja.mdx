@@ -35,3 +35,32 @@ npx shadcn@latest add @apple-liquid/upload
 ## 画像ギャラリー表示
 
 <ComponentPreview name="upload-gallery" />
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`Upload` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.upload` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<UploadMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.upload` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `title` | ファイルをドロップ、またはクリックしてアップロード |
+| `draggingTitle` | 離してアップロード |
+| `description` | デバイスからファイルを選択するか、ここにドラッグしてください |
+| `browse` | ファイルを選択 |
+| `uploading` | アップロード中 |
+| `processing` | 処理中 |
+| `failed` | アップロードに失敗しました |
+| `remove` | 削除 |
+| `retry` | 再試行 |
+| `clearAll` | すべてクリア |
+| `maxSizeHint` | 最大 \{size\} |
+| `maxFilesHint` | 最大 \{count\} 件 |
+| `fileTooLarge` | \{name\} は上限の \{size\} を超えています |
+| `invalidType` | \{name\} は対応していないファイル形式です |
+| `tooManyFiles` | アップロードできるのは最大 \{count\} 件までです |

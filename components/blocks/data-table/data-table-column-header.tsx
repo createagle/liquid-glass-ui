@@ -36,7 +36,7 @@ export function DataTableColumnHeader<TData extends RowData>({
   filterOption?: DataFilterOption
 }) {
   "use no memo"
-  const { local, provider } = useDataTableMessages()
+  const t = useDataTableMessages()
   const column = header.column
   const sorted = column.getIsSorted()
   const SortIcon =
@@ -46,8 +46,8 @@ export function DataTableColumnHeader<TData extends RowData>({
         ? ArrowUpIcon
         : ChevronsUpDownIcon
 
-  const filterLabel = local?.filter ?? provider?.filter ?? "Filter"
-  const sortLabel = local?.sort ?? provider?.sort ?? "Sort"
+  const filterLabel = t.filter
+  const sortLabel = t.sort
 
   return (
     <div className="flex min-w-0 items-center gap-0.5">
@@ -95,16 +95,16 @@ export function DataTableColumnHeader<TData extends RowData>({
           <DropdownMenuContent align="start" className="md:min-w-36" title={sortLabel}>
             <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
               <ArrowUpIcon />
-              {local?.asc ?? provider?.asc ?? "Ascending"}
+              {t.asc}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
               <ArrowDownIcon />
-              {local?.desc ?? provider?.desc ?? "Descending"}
+              {t.desc}
             </DropdownMenuItem>
             {sorted && (
               <DropdownMenuItem onClick={() => column.clearSorting()}>
                 <XIcon />
-                {local?.clearSort ?? provider?.clearSort ?? "Clear sorting"}
+                {t.clearSort}
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>

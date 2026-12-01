@@ -12,7 +12,7 @@ keywords:
 Fully compatible with the standard shadcn/ui JSX API (`Kbd` / `KbdGroup`):
 
 - **Default Liquid Glass keycaps**: Mounts a `small` `<LiquidSurfaceBackdrop>` reacting to the global glass tint with SDF edge refraction when standalone; pass `glass={false}` for 100% opaque keycaps.
-- **Automatic Over-Glass adaptation**: Inside glass surfaces (`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog`, etc.), automatically switches to flat Over-Glass keycaps to avoid glass-on-glass stacking; `KbdGroup` propagates `glass` and `refract` to child keycaps.
+- **Automatic Over-Glass adaptation**: Inside glass surfaces (`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog`, etc.), automatically switches to flat Over-Glass keycaps to avoid glass-on-glass stacking; `KbdGroup` propagates `glass` to child keycaps.
 - **Responsive sizing**: 22px (`6px` radius) on mobile ↔ 20px (`5px` radius) on desktop.
 
 <ComponentPreview name="kbd-demo" />
@@ -45,7 +45,6 @@ export function Example() {
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid Glass keycap reacting to global tint; `false` renders a 100% opaque keycap; auto-switches to flat Over-Glass inside glass surfaces |
-| `refract` | `boolean` | `true` | SDF optical refraction along keycap edges; `false` keeps frosted glass without refraction |
 | `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override surface context |
 
 ### KbdGroup
@@ -53,4 +52,3 @@ export function Example() {
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Propagates default glass setting to child `<Kbd>` elements |
-| `refract` | `boolean` | `true` | Propagates default SDF refraction setting to child `<Kbd>` elements |

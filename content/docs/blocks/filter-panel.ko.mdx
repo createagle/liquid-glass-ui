@@ -53,5 +53,6 @@ import { FilterPanel } from '@/components/blocks/filter-panel';
 | `searchKey` / `searchPlaceholder` | `string` | — | 검색 필드 키(생략 시 숨김) |
 | `alwaysVisible` | `number` | `0` | 접힌 상태에서도 보이는 행 수 |
 | `defaultExpanded` | `boolean` | `false` | 펼친 상태로 시작 |
-| `glass` / `refract` | `boolean` | `true` | 유리 패널 / 가장자리 굴절; `glass={false}`면 불투명 |
-| `messages` | `Partial<FilterPanelMessages>` | `locale` 따름 | 문구 재정의(언어는 `<LiquidGlassProvider locale={lang}>`에서 자동 해결) |
+| `glass` | `boolean` | `true` | 유리 패널 / 가장자리 굴절; `glass={false}`면 불투명 |
+| `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
+| `messages` | `Partial<FilterPanelMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.filterPanel` 위에 깊은 병합 |

@@ -20,7 +20,7 @@ export function CardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [handoff, setHandoff] = React.useState(true);
 
   return (
-    <Card glass={glass} refract className="w-full max-w-sm">
+    <Card glass={glass} className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>iCloud+ Sync</CardTitle>
         <CardDescription>
@@ -77,7 +77,7 @@ export function CardCompactDemo({ glass = true }: { glass?: boolean }) {
           <span>Notification Summary · 2:30 PM</span>
         </CardTitle>
         <CardDescription>
-          Design team added 3 new comments in “Apple Liquid UI”.
+          Design team added 3 new comments in “Liquid Glass UI”.
         </CardDescription>
         <CardAction>
           <Badge glass={glass} size="sm" variant="secondary">

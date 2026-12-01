@@ -77,7 +77,7 @@ export function Example() {
 | `presets` | `readonly string[]` | Apple 27 시스템 색상 | 스와치; `[]`이면 숨김 |
 | `allowClear` | `boolean` | `true` | 지우기 버튼 |
 | `size` | `'default' \| 'sm'` | `'default'` | 모바일 `44px / 36px` ↔ 데스크톱 `34px / 28px` |
-| `glass` / `refract` | `boolean` | `true` | 유리 재질 / 가장자리 굴절; `glass={false}`면 불투명 |
+| `glass` | `boolean` | `true` | 유리 재질 / 가장자리 굴절; `glass={false}`면 불투명 |
 | `disabled` / `readOnly` | `boolean` | `false` | 비활성 / 읽기 전용 |
 | `inputClassName` | `string` | — | 입력 필드 클래스(`className`은 바깥쪽) |
 
@@ -88,3 +88,22 @@ export function Example() {
 | `value` / `defaultValue` / `onValueChange` | `string` | `''` | 16진수 색상 |
 | `presets` | `readonly string[]` | Apple 27 시스템 색상 | 스와치 |
 | `disabled` | `boolean` | `false` | 패널 비활성 |
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`ColorPicker`, `ColorPickerPanel`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.colorPicker`에 지정하세요. 자세한 내용은 [Liquid Glass → 전역 설정과 컴포넌트별 재정의](/ko/docs/liquid-glass#전역-설정과-컴포넌트별-재정의)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<ColorPickerMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.colorPicker` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `trigger` | 색상 선택 |
+| `title` | 색상 |
+| `placeholder` | 예: #0088FF |
+| `clear` | 색상 지우기 |
+| `presets` | 기본 색상 |

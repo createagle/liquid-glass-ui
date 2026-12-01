@@ -77,7 +77,6 @@ export function Example() {
 | `defaultWrap` | `boolean` | `false` | Initial uncontrolled word-wrap state |
 | `onWrapChange` | `(wrap: boolean) => void` | — | Fired when `CodeBlockWrapButton` toggles wrapping |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface. Auto-switches to Over-Glass on glass surfaces |
-| `refract` | `boolean` | `true` | SDF optical refraction along panel edges (matches `Card`); `false` falls back to lightweight frosted glass |
 | `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override the hosting surface context |
 
 ### CodeBlockContent
@@ -98,3 +97,21 @@ export function Example() {
 Syntax highlighting applies to string `children` only; manually composed `CodeBlockLine` rows remain plain text. Installing this component also adds `shiki`.
 
 `CodeBlockWrapButton` toggles wrapping on its parent `CodeBlock`, and `CodeBlockCopyButton` copies the provided `value`; both forward remaining props to `Button` (defaulting to `variant="ghost"`, `size="icon-xs"`).
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`CodeBlock` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.codeBlock` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<CodeBlockMessages>` | Text overrides, merged over the built-in text and the global `messages.codeBlock` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `copy` | Copy |
+| `copied` | Copied |
+| `enableWrap` | Enable word wrap |
+| `disableWrap` | Disable word wrap |

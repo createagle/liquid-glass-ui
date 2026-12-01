@@ -86,5 +86,6 @@ Pairs naturally with the [Data Table](/docs/blocks/data-table) block: both keep 
 | `searchKey` / `searchPlaceholder` | `string` | — | Key of the search field; omit to hide it |
 | `alwaysVisible` | `number` | `0` | Rows that stay visible while collapsed |
 | `defaultExpanded` | `boolean` | `false` | Start expanded |
-| `glass` / `refract` | `boolean` | `true` | Glass panel / SDF edge refraction; `glass={false}` is 100% opaque |
-| `messages` | `Partial<FilterPanelMessages>` | Follows `locale` | Per-instance copy overrides; language resolves automatically from `<LiquidGlassProvider locale={lang}>` |
+| `glass` | `boolean` | `true` | Glass panel / SDF edge refraction; `glass={false}` is 100% opaque |
+| `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilterPanelMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.filterPanel` |

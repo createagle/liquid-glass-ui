@@ -94,7 +94,6 @@ export function CustomButtonTrigger() {
 | `maxSize` | `number` | — | 单文件最大字节数 |
 | `disabled` | `boolean` | `false` | 禁用选择、拖拽与移除 |
 | `glass` | `boolean` | `true` | 液态玻璃材质；`false` 渲染 100% 不透明表面 |
-| `refract` | `boolean` | `true` | 是否开启边缘 SDF 光学折射 |
 | `messages` | `Partial<UploadMessages>` | — | 局部覆盖内置多语言文案 |
 
 ### UploadTrigger
@@ -118,3 +117,32 @@ export function CustomButtonTrigger() {
 | `layout` | `'list' \| 'grid'` | `'list'` | 纵向列表行或横向滚动缩略图网格 |
 | `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | 透传给内部 `Attachment` 的尺寸密度 |
 | `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | 可选自定义列表项渲染器 |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`Upload` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.upload` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<UploadMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.upload` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `title` | 拖拽文件到此处，或点击上传 |
+| `draggingTitle` | 松开即可上传文件 |
+| `description` | 从设备中选择文件，或直接拖入此区域 |
+| `browse` | 选择文件 |
+| `uploading` | 上传中 |
+| `processing` | 处理中 |
+| `failed` | 上传失败 |
+| `remove` | 移除 |
+| `retry` | 重试 |
+| `clearAll` | 清空全部 |
+| `maxSizeHint` | 单个不超过 \{size\} |
+| `maxFilesHint` | 最多 \{count\} 个文件 |
+| `fileTooLarge` | \{name\} 超过 \{size\} 大小限制 |
+| `invalidType` | \{name\} 的文件格式不受支持 |
+| `tooManyFiles` | 最多只能上传 \{count\} 个文件 |

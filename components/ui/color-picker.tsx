@@ -10,12 +10,19 @@ import { Input, type InputProps } from "@/components/ui/input"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const COLOR_PICKER_MESSAGES: Record<
-  LiquidGlassLocale,
-  { trigger: string; title: string; placeholder: string; clear: string; presets: string }
-> = {
+export interface ColorPickerMessages {
+  trigger: string
+  title: string
+  placeholder: string
+  clear: string
+  presets: string
+}
+
+const COLOR_PICKER_MESSAGES: Record<LiquidGlassLocale, ColorPickerMessages> = {
   en: { trigger: "Choose color", title: "Color", placeholder: "e.g. #0088FF", clear: "Clear color", presets: "Preset colors" },
   "zh-CN": { trigger: "选择颜色", title: "颜色", placeholder: "如 #0088FF", clear: "清除颜色", presets: "预设颜色" },
   "zh-TW": { trigger: "選擇顏色", title: "顏色", placeholder: "如 #0088FF", clear: "清除顏色", presets: "預設顏色" },
@@ -29,7 +36,9 @@ const COLOR_PICKER_MESSAGES: Record<
   it: { trigger: "Scegli colore", title: "Colore", placeholder: "es. #0088FF", clear: "Cancella colore", presets: "Colori predefiniti" },
   ar: { trigger: "اختر لونًا", title: "اللون", placeholder: "مثال #0088FF", clear: "مسح اللون", presets: "الألوان الجاهزة" },
 }
-import { useInheritedGlass } from "@/components/ui/liquid-surface"
+import {
+  useInheritedGlass,
+} from "@/components/ui/liquid-surface"
 import {
   Popover,
   PopoverContent,
@@ -101,6 +110,22 @@ export interface ColorPickerPanelProps
  * and inspectors that must keep their own selection (e.g. a text editor).
  */
 function ColorPickerPanel({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof ColorPickerPanelRoot> & LiquidGlassTextProps<ColorPickerMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="colorPicker"
+      locale={locale}
+      messages={messages}
+    >
+      <ColorPickerPanelRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function ColorPickerPanelRoot({
   value: valueProp,
   defaultValue = "",
   onValueChange,
@@ -109,7 +134,7 @@ function ColorPickerPanel({
   className,
   ...props
 }: ColorPickerPanelProps) {
-  const t = useLiquidGlassTranslation(COLOR_PICKER_MESSAGES)
+  const t = useLiquidGlassTranslation("colorPicker", COLOR_PICKER_MESSAGES)
   const [value, setValue] = useControllableColor(
     valueProp,
     defaultValue,
@@ -209,6 +234,23 @@ export interface ColorPickerProps
  * clear button.
  */
 function ColorPicker({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof ColorPickerRoot> & LiquidGlassTextProps<ColorPickerMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="colorPicker"
+      locale={locale}
+      messages={messages}
+    >
+      <ColorPickerRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function ColorPickerRoot({
   value: valueProp,
   defaultValue = "",
   onValueChange,
@@ -217,7 +259,6 @@ function ColorPicker({
   allowClear = true,
   size = "default",
   glass: glassProp,
-  refract = true,
   disabled,
   readOnly,
   placeholder,
@@ -225,7 +266,7 @@ function ColorPicker({
   inputClassName,
   ...props
 }: ColorPickerProps) {
-  const t = useLiquidGlassTranslation(COLOR_PICKER_MESSAGES)
+  const t = useLiquidGlassTranslation("colorPicker", COLOR_PICKER_MESSAGES)
   const glass = useInheritedGlass(glassProp)
   const [value, setValue] = useControllableColor(
     valueProp,
@@ -253,7 +294,6 @@ function ColorPicker({
               variant="outline"
               size={size === "sm" ? "icon-sm" : "icon"}
               glass={glass}
-              refract={refract}
               aria-label={t.trigger}
               data-slot="color-picker-trigger"
               className={cn(
@@ -294,7 +334,6 @@ function ColorPicker({
         value={value}
         size={size}
         glass={glass}
-        refract={refract}
         disabled={disabled}
         readOnly={readOnly}
         placeholder={placeholder ?? t.placeholder}

@@ -108,7 +108,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | レイアウト形態 |
 | `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | 折りたたみ方式 |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `resizable` | `boolean` | `true` | ドラッグリサイズハンドルを表示 |
 
 ### `SidebarInset`
@@ -118,7 +117,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 
 ### `SidebarMenuSub`
 
@@ -129,3 +127,25 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 ### `SidebarTrigger`
 
 `Button` の全プロパティを継承します。非ガラス領域では `<SidebarTrigger glass />` が利用でき、`SidebarInset` 内では自動で Over-Glass になります。
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`SidebarProvider` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.sidebar` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<SidebarMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.sidebar` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `title` | サイドバー |
+| `toggle` | サイドバーを切り替え |
+| `expandDragAriaLabel` | ドラッグしてサイドバーを展開 |
+| `resizeAriaLabel` | サイドバーの幅を調整 |
+| `expandDragTitle` | ドラッグして展開、ダブルクリックでリセット |
+| `resizeTitle` | ドラッグして幅を調整、ダブルクリックでリセット |
+| `railAriaLabel` | サイドバーの幅調整または折りたたみ切り替え |
+| `railTitle` | ドラッグで幅調整、クリックで切り替え、ダブルクリックでリセット |

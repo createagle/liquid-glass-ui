@@ -3,12 +3,17 @@
 
 import * as React from "react"
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react"
-import katex from "katex"
 
 import { cn } from "cn"
 
 import type { TiptapEditorMessages } from "../../i18n"
-import { MathInputDialog } from "./math-input-dialog"
+import { loadKatex, renderKatexSync } from "./render-katex"
+
+const MathInputDialog = React.lazy(() =>
+  import("./math-input-dialog").then((module) => ({
+    default: module.MathInputDialog,
+  })),
+)
 
 function MathViewBase({
   editor,
@@ -17,20 +22,28 @@ function MathViewBase({
   messages: m,
 }: ReactNodeViewProps & { messages: TiptapEditorMessages }) {
   const [dialogOpen, setDialogOpen] = React.useState(false)
+  const [katexReady, setKatexReady] = React.useState(
+    () => renderKatexSync("x") !== null,
+  )
 
   const latex = (node.attrs.latex as string) ?? ""
   const display = !!node.attrs.display
 
-  const html = React.useMemo(() => {
-    try {
-      return katex.renderToString(latex, {
-        displayMode: display,
-        throwOnError: false,
-      })
-    } catch {
-      return null
+  React.useEffect(() => {
+    if (katexReady) return
+    let cancelled = false
+    void loadKatex().then(() => {
+      if (!cancelled) setKatexReady(true)
+    })
+    return () => {
+      cancelled = true
     }
-  }, [latex, display])
+  }, [katexReady])
+
+  const html = React.useMemo(
+    () => (katexReady ? renderKatexSync(latex, display) : null),
+    [katexReady, latex, display],
+  )
 
   return (
     <NodeViewWrapper
@@ -53,21 +66,25 @@ function MathViewBase({
         {html ? (
           <span dangerouslySetInnerHTML={{ __html: html }} />
         ) : (
-          <code className="text-destructive">{latex}</code>
+          <code className={cn(katexReady && "text-destructive")}>{latex}</code>
         )}
       </span>
 
-      <MathInputDialog
-        value={latex}
-        display={display}
-        isOpen={dialogOpen}
-        onOpenChange={setDialogOpen}
-        messages={m}
-        onSubmit={(nextLatex, nextDisplay) => {
-          updateAttributes({ latex: nextLatex, display: nextDisplay })
-          setDialogOpen(false)
-        }}
-      />
+      {dialogOpen && (
+        <React.Suspense fallback={null}>
+          <MathInputDialog
+            value={latex}
+            display={display}
+            isOpen={dialogOpen}
+            onOpenChange={setDialogOpen}
+            messages={m}
+            onSubmit={(nextLatex, nextDisplay) => {
+              updateAttributes({ latex: nextLatex, display: nextDisplay })
+              setDialogOpen(false)
+            }}
+          />
+        </React.Suspense>
+      )}
     </NodeViewWrapper>
   )
 }

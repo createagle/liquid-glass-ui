@@ -4,11 +4,14 @@ import * as React from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
-import { useLiquidGlass } from "@/components/ui/liquid-glass-provider"
+import {
+  useLiquidGlass,
+  useLiquidReducedMotion,
+} from "@/components/ui/liquid-glass-provider"
 import {
   LiquidSurfaceBackdrop,
   useOverGlass,
@@ -139,12 +142,6 @@ export interface ButtonProps
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Placement context from the Apple 27 UI Kits: `content` (on app content) or
    * `over-glass` (on a Liquid Glass surface). Detected automatically from the
    * enclosing glass surface (Dialog, Popover, Sheet, Drawer, glass Card, ...);
@@ -188,9 +185,8 @@ function Button({
   variant = "default",
   size = "default",
   glass: glassProp,
-  refract = true,
   surface: surfaceProp,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   glassProps,
   disabled,
   style,
@@ -200,7 +196,7 @@ function Button({
   const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
   const { tint } = useLiquidGlass()
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "content")
 
@@ -209,8 +205,7 @@ function Button({
     glass && resolvedVariant !== "link" && surface !== "over-glass"
   )
   const shouldAnimate =
-    !disableMotion &&
-    !prefersReducedMotion &&
+    !reduceMotion &&
     !disabled &&
     resolvedVariant !== "link"
 
@@ -261,7 +256,7 @@ function Button({
         transition={pressTransition}
         {...props}
       >
-        <LiquidSurfaceBackdrop refract={refract}
+        <LiquidSurfaceBackdrop
           size="small"
           {...glassProps}
           className={

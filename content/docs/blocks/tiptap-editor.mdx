@@ -161,8 +161,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | Render the built-in toolbar |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Enables uploads and resolves stored keys |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | How new image and diagram nodes store their resource (with an adapter); switchable per node |
-| `messages` | `Partial<TiptapEditorMessages>` | Follows `locale` | Per-instance text overrides |
-| `glass` / `refract` | `boolean` | `true` | Liquid Glass surface (`medium`, like `Card`); `glass={false}` is 100% opaque |
+| `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<TiptapEditorMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.tiptapEditor` |
+| `glass` | `boolean` | `true` | Liquid Glass surface (`medium`, like `Card`); `glass={false}` is 100% opaque |
 | `className` / `toolbarClassName` / `contentClassName` | `string` | — | Root, toolbar and scrolling content area |
 
 ### `TiptapContentRenderer`
@@ -172,7 +173,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `content` | `string` | — | Document JSON (or legacy HTML), converted in the browser |
 | `html` | `string` | — | Server-rendered HTML from `renderTiptapHtml`; preferred for reader pages |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Resolves stored images, attachments and uploaded diagrams |
-| `messages` | `Partial<TiptapEditorMessages>` | Follows `locale` | Text overrides |
+| `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<TiptapEditorMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.tiptapEditor` |
 | `className` | `string` | — | Root element |
 
 ### `FileStorageAdapter`

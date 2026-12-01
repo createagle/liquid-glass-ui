@@ -14,7 +14,7 @@ keywords:
 
 Built on `react-day-picker` v10 and aligned with Apple macOS 27 and iOS 27 calendar interactions and visuals:
 
-- **Standalone Liquid Glass surface**: Enables `glass` and `refract` (`24px` optical refraction) by default, and automatically yields its background and shadow when embedded inside a `Popover`, `Drawer`, or `Card` to avoid double-layered glass.
+- **Standalone Liquid Glass surface**: Glass with `24px` optical edge refraction by default, and automatically yields its background and shadow when embedded inside a `Popover`, `Drawer`, or `Card` to avoid double-layered glass.
 - **Responsive touch cells**: Expands to `40px` circular touch cells on mobile (`< 768px`) and keeps a `32px` precision grid on desktop (`>= 768px`).
 - **Constant high-contrast selection**: Selected dates, range endpoints, and today indicators use high-contrast Apple Blue pills unaffected by global `--liquid-glass-tint`, with a soft translucent band linking continuous ranges.
 
@@ -75,8 +75,8 @@ export function Example() {
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `mode` | `'single' \| 'multiple' \| 'range'` | — | Date selection mode (inherited from `react-day-picker`) |
+| `locale` | `LiquidGlassLocaleInput \| Locale` | Global `locale` | Calendar language. A language tag (`'ja'`, `'zh-CN'`, …) formats month / weekday names, week start and RTL with `Intl`; a `react-day-picker/locale` object is used as is. Defaults to `<LiquidGlassProvider locale>` |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface. Auto-switches to Over-Glass on glass surfaces |
-| `refract` | `boolean` | `true` | Enable SDF optical refraction along the standalone glass container edge |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Header month/year display mode (supports dropdown jumps) |
 | `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | Semantic variant for previous/next month buttons |
 | `showOutsideDays` | `boolean` | `true` | Whether to show leading/trailing days from adjacent months |

@@ -7,13 +7,19 @@ import { Button } from "@/components/ui/button"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 
-const PAGINATION_MESSAGES: Record<
-  LiquidGlassLocale,
-  { label: string; previous: string; next: string; morePages: string }
-> = {
+export interface PaginationMessages {
+  label: string
+  previous: string
+  next: string
+  morePages: string
+}
+
+const PAGINATION_MESSAGES: Record<LiquidGlassLocale, PaginationMessages> = {
   en: { label: "Pagination", previous: "Previous", next: "Next", morePages: "More pages" },
   "zh-CN": { label: "分页", previous: "上一页", next: "下一页", morePages: "更多页" },
   "zh-TW": { label: "分頁", previous: "上一頁", next: "下一頁", morePages: "更多頁" },
@@ -28,16 +34,30 @@ const PAGINATION_MESSAGES: Record<
   ar: { label: "ترقيم الصفحات", previous: "السابق", next: "التالي", morePages: "المزيد من الصفحات" },
 }
 
-function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
-  const t = useLiquidGlassTranslation(PAGINATION_MESSAGES)
+function Pagination({
+  className,
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<"nav"> & LiquidGlassTextProps<PaginationMessages>) {
+  const t = useLiquidGlassTranslation("pagination", PAGINATION_MESSAGES, {
+    locale,
+    messages,
+  })
   return (
-    <nav
-      role="navigation"
-      aria-label={t.label}
-      data-slot="pagination"
-      className={cn("mx-auto flex w-full justify-center", className)}
-      {...props}
-    />
+    <LiquidGlassComponentConfig
+      component="pagination"
+      locale={locale}
+      messages={messages}
+    >
+      <nav
+        role="navigation"
+        aria-label={t.label}
+        data-slot="pagination"
+        className={cn("mx-auto flex w-full justify-center", className)}
+        {...props}
+      />
+    </LiquidGlassComponentConfig>
   )
 }
 
@@ -98,7 +118,7 @@ function PaginationPrevious({
   text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-  const t = useLiquidGlassTranslation(PAGINATION_MESSAGES)
+  const t = useLiquidGlassTranslation("pagination", PAGINATION_MESSAGES)
   const label = text ?? t.previous
   return (
     <PaginationLink
@@ -118,7 +138,7 @@ function PaginationNext({
   text,
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-  const t = useLiquidGlassTranslation(PAGINATION_MESSAGES)
+  const t = useLiquidGlassTranslation("pagination", PAGINATION_MESSAGES)
   const label = text ?? t.next
   return (
     <PaginationLink
@@ -137,7 +157,7 @@ function PaginationEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
-  const t = useLiquidGlassTranslation(PAGINATION_MESSAGES)
+  const t = useLiquidGlassTranslation("pagination", PAGINATION_MESSAGES)
   return (
     <span
       aria-hidden

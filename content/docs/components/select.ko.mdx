@@ -80,7 +80,6 @@ export function Example() {
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
-| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
 | `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
 | `size` | `'default' \| 'sm'` | `'default'` | 데스크톱 `32px / 28px`, 모바일 `46px / 38px` |
 | `disableMotion` | `boolean` | `false` | 눌림 스프링 애니메이션 비활성화 |
@@ -90,6 +89,20 @@ export function Example() {
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
-| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
 | `title` | `React.ReactNode` | `'선택'` | 모바일 하단 Drawer 상단 제목 |
 | `side` / `align` / `sideOffset` | Base UI Positioner | `'bottom' / 'start' / 6` | 데스크톱 드롭다운 위치 지정 |
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`Select`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.select`에 지정하세요. 자세한 내용은 [Liquid Glass → 전역 설정과 컴포넌트별 재정의](/ko/docs/liquid-glass#전역-설정과-컴포넌트별-재정의)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<SelectMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.select` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `title` | 선택하세요 |

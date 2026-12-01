@@ -1,11 +1,27 @@
+import * as React from "react"
 import { Network, PenTool, Workflow } from "lucide-react"
 
 import { createDiagramNode } from "./diagram-node"
-import { DrawioDialog } from "./drawio/drawio-dialog"
-import { ExcalidrawDialog } from "./excalidraw-dialog"
-import { MindMapDialog } from "./mind-map/mindmap-dialog"
 
 export type { DiagramEditDialogProps } from "./diagram-view"
+
+const ExcalidrawDialog = React.lazy(() =>
+  import("./excalidraw-dialog").then((module) => ({
+    default: module.ExcalidrawDialog,
+  })),
+)
+
+const MindMapDialog = React.lazy(() =>
+  import("./mind-map/mindmap-dialog").then((module) => ({
+    default: module.MindMapDialog,
+  })),
+)
+
+const DrawioDialog = React.lazy(() =>
+  import("./drawio/drawio-dialog").then((module) => ({
+    default: module.DrawioDialog,
+  })),
+)
 
 /** Freehand whiteboard (Excalidraw scene JSON + SVG cache). */
 export const ExcalidrawNode = createDiagramNode({

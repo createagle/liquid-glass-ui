@@ -1,6 +1,6 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
-export const appName = 'Apple Liquid UI';
+export const appName = 'Liquid Glass UI';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 
@@ -13,8 +13,8 @@ export function withBasePath(path: string): string {
 
 export const gitConfig = {
   user: 'createagle',
-  repo: 'apple-liquid-ui',
-  branch: 'master',
+  repo: 'liquid-glass-ui',
+  branch: 'main',
 };
 
 const getImageUrl = createGetUrl(docsImageRoute);

@@ -18,7 +18,12 @@ import { isDocJson } from "./document/doc"
 import { BlockDragHandle } from "./blocks/drag-handle"
 import { SelectionBubbleMenu } from "./toolbar/selection-bubble-menu"
 import { createTiptapExtensions } from "./extensions"
-import { useLiquidGlassLocale } from "@/components/ui/liquid-glass-provider"
+import {
+  LiquidGlassComponentConfig,
+  useLiquidGlassLocale,
+  type LiquidGlassLocaleInput,
+  type LiquidGlassTextProps,
+} from "@/components/ui/liquid-glass-provider"
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -100,7 +105,9 @@ export interface TiptapEditorProps {
    * @default "upload"
    */
   resourceMode?: ResourceMode
-  /** Overrides individual built-in strings (the locale comes from `<LiquidGlassProvider locale>`). */
+  /** UI language of the editor; overrides the global `<LiquidGlassProvider locale>`. */
+  locale?: LiquidGlassLocaleInput
+  /** Overrides individual built-in strings; merged over the global `messages.tiptapEditor`. */
   messages?: Partial<TiptapEditorMessages>
   /**
    * Liquid Glass surface (`medium` material, like `Card`). `false` keeps the
@@ -109,14 +116,26 @@ export interface TiptapEditorProps {
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG edge refraction of the glass surface; `false` keeps it frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
 export function TiptapEditor({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof TiptapEditorRoot> & LiquidGlassTextProps<TiptapEditorMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="tiptapEditor"
+      locale={locale}
+      messages={messages}
+    >
+      <TiptapEditorRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function TiptapEditorRoot({
   value,
   onChange,
   onChangeMarkdown,
@@ -131,7 +150,6 @@ export function TiptapEditor({
   resourceMode,
   messages: messagesProp,
   glass,
-  refract = true,
 }: TiptapEditorProps) {
   const { surface, isGlass, opaque } = useGlassPanel(glass)
   const locale = useLiquidGlassLocale()
@@ -304,7 +322,6 @@ export function TiptapEditor({
       <LiquidOpaqueSurface enabled={opaque}>
         {isGlass ? (
           <LiquidSurfaceBackdrop
-            refract={refract}
             radius="auto"
             bezel={24}
             size="medium"

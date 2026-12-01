@@ -14,12 +14,12 @@ keywords:
 Fully compatible with the standard shadcn/ui JSX API (`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`), built to Apple macOS 27 and iOS 27 guidelines:
 
 - **Isolated-layer Liquid Glass by default**: Uses a sibling `-z-10` backdrop layer so Chromium does not create a nested Backdrop Root, keeping optical droplet refraction intact for child `Switch`, `Slider`, and `Tabs` controls.
-- **Real optical edge refraction**: Mounts `<LiquidSurfaceBackdrop />` by default (`refract={true}`) for live SDF edge highlights; pass `refract={false}` in long lists for lightweight frosted glass using the same material.
+- **Real optical edge refraction**: Glass always mounts `<LiquidSurfaceBackdrop />` for live SDF edge highlights (browsers without SVG backdrop filters fall back to frosted glass).
 - **Opaque & nested Over-Glass adaptation**: Pass `glass={false}` for a 100% opaque card; when nested inside another glass surface (glass Card, Dialog, Popover, etc.), automatically switches to Over-Glass (matching macOS 27 `Group Boxes`). Child `Button`, `Input`, and `Textarea` controls inside a glass Card also adapt automatically to Over-Glass.
 
 ## Responsive Live Preview (Nested Group Card & Switch)
 
-The outer card uses `refract` optical edge refraction while housing an automatic Over-Glass compact card and `Switch`; adjust the left sidebar's Glass Tint and Accent Color to inspect live changes:
+The outer card uses optical edge refraction while housing an automatic Over-Glass compact card and `Switch`; adjust the left sidebar's Glass Tint and Accent Color to inspect live changes:
 
 <ComponentPreview name="card-liquid-hero" />
 
@@ -68,4 +68,3 @@ export function Example() {
 | `size` | `'default' \| 'sm'` | `'default'` | Density and corner radius (`26px/22px` default, `20px/16px` for `sm`) |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface. Automatically switches to Over-Glass when placed on a glass surface |
 | `surface` | `'default' \| 'over-glass'` | Auto-detected | Surface context; automatically `'over-glass'` inside glass containers, or pass explicitly to override |
-| `refract` | `boolean` | `true` | SDF optical refraction along glass edges; `false` keeps frosted glass without refraction |

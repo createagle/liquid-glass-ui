@@ -29,6 +29,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 
 export interface MenubarProps extends MenubarPrimitive.Props {
   /**
@@ -37,18 +38,22 @@ export interface MenubarProps extends MenubarPrimitive.Props {
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function Menubar({
+function Menubar(props: React.ComponentProps<typeof MenubarImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <MenubarImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function MenubarImpl({
   className,
   glass: glassProp,
-  refract = true,
   children,
   ...props
 }: MenubarProps) {
@@ -68,7 +73,7 @@ function Menubar({
         {...props}
       >
         <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop refract={refract} size="small" className="shadow-none" />
+          <LiquidSurfaceBackdrop size="small" className="shadow-none" />
         </LiquidOpaqueSurface>
         <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
       </MenubarPrimitive>

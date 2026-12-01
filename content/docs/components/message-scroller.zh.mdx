@@ -91,3 +91,19 @@ export function Example({ messages }: { messages: { id: string; text: string }[]
 | `direction` | `'start' \| 'end'` | `'end'` | 滚动到最新消息或最早消息 |
 | `variant` | `Button['variant']` | `'secondary'` | 透传给液态玻璃 `Button` 的语义变体 |
 | `size` | `Button['size']` | `'icon-sm'` | 透传给 `Button` 的尺寸 |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`MessageScroller` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.messageScroller` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<MessageScrollerMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.messageScroller` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `scrollToEnd` | 滚动到底部 |
+| `scrollToStart` | 滚动到顶部 |

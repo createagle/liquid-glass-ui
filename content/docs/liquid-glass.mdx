@@ -97,11 +97,120 @@ export function AppearanceSettings() {
 }
 ```
 
-## Scoped Isolation (`syncToRoot={false}`)
+## Local Tint & Accent
 
-To set a local opacity on a specific card or panel without affecting the rest of the page (for example, comparing **Clear** and **Tinted** side by side), pass `syncToRoot={false}`:
+Tint and accent follow the same global / local model as the other settings. The outermost `<LiquidGlassProvider>` is global and writes them onto `:root`. To give one region its own values (for example, comparing **Clear** and **Tinted** side by side), wrap it in `<LiquidGlassConfig tint accent>`. Overlays opened inside the region (Popover, Select, Dialog, Drawer…) are portaled to `<body>` but keep the local values:
 
 <ComponentPreview name="liquid-glass-scoped-compare" />
+
+```tsx
+<LiquidGlassConfig tint="clear">…</LiquidGlassConfig>
+<LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
+```
+
+`LiquidGlassConfig` values are fixed (you control them). For a local tint the user can change with its own slider, nest a second `<LiquidGlassProvider>`: a nested provider is automatically local, so `syncToRoot={false}` is no longer needed.
+
+## Global Settings & Per-Component Overrides
+
+`<LiquidGlassProvider>` sets the defaults every component inherits — `locale`, `messages`, `glass` and `disableMotion` — and every component can override them with its own props. Highest priority first:
+
+1. **The component's own prop**: `glass`, `disableMotion`, `locale`, `messages`.
+2. **The nearest enclosing scope**: an opaque (`glass={false}`) surface or group, an enclosing component's `locale` / `messages` (they also reach its parts and the overlays it opens), or `<LiquidGlassConfig>`.
+3. **`<LiquidGlassProvider>`**: `glass`, `disableMotion`, `locale`, `messages`.
+4. **Built-in defaults**: glass material (always with edge refraction), animations on, English text. The OS "reduce motion" preference always turns animations off.
+
+| Setting | Global | Per component |
+| :--- | :--- | :--- |
+| `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
+| `messages` | `messages={{ select: { title: '…' } }}`, keyed by component | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` renders every component opaque | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` turns off the Motion spring animations | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | Outermost `<LiquidGlassProvider>` (`defaultTint` / `accent`, written to `:root`) | `<LiquidGlassConfig tint accent>` for a region, or a nested provider |
+
+<ComponentPreview name="liquid-glass-config" />
+
+```tsx
+<LiquidGlassProvider
+  locale="zh-CN"
+  glass={false}
+  messages={{
+    select: { title: 'Pick one' },
+    dataTable: { empty: 'No records' },
+  }}
+>
+  <Select>…</Select> {/* Pick one · opaque */}
+  <Select locale="ja">…</Select> {/* Japanese text */}
+  <Dialog messages={{ close: 'Dismiss' }}>…</Dialog> {/* Only this dialog */}
+  <Button glass>Glass</Button> {/* Own prop wins: glass */}
+</LiquidGlassProvider>
+```
+
+Settings passed to a component reach everything it renders: its parts, its children, the components it uses internally and the overlays it opens. `<Card glass={false}>` makes a Popover opened from it opaque too, and `<DataTable locale="ja">` translates its internal Select and buttons too.
+
+Text overrides are deep-merged: built-in text for the language → global `messages.<key>` → the component's `messages`, so you only list the labels you change.
+
+### Custom Languages
+
+Language tags that are not built in (e.g. `vi`) render the English text; supply the language through `messages`. Each component exports its messages type (`SelectMessages`, `DialogMessages`, …) for type checking:
+
+```tsx
+import type { DialogMessages } from '@/components/ui/dialog';
+import type { SelectMessages } from '@/components/ui/select';
+import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
+
+const vi = {
+  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
+  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
+} satisfies LiquidGlassMessages;
+
+<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
+```
+
+`messages` belong to the language they were written for: when a component or `<LiquidGlassConfig>` switches to another `locale`, the outer `messages` no longer apply there.
+
+### Scoped Settings (`LiquidGlassConfig`)
+
+To change the settings for one region without a second provider (and without touching tint / accent), wrap it in `<LiquidGlassConfig>`; unset props inherit from outside:
+
+```tsx
+import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
+
+<LiquidGlassConfig locale="ar" glass={false}>
+  {/* Arabic (RTL) text, opaque components */}
+</LiquidGlassConfig>
+```
+
+### Message Keys
+
+| Key | Components | Messages type |
+| :--- | :--- | :--- |
+| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
+| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
+| `carousel` | `Carousel` | `CarouselMessages` |
+| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
+| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
+| `combobox` | `Combobox` | `ComboboxMessages` |
+| `command` | `Command` / `CommandDialog` | `CommandMessages` |
+| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
+| `dialog` | `Dialog` | `DialogMessages` |
+| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
+| `iconPicker` | `IconPicker` | `IconPickerMessages` |
+| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
+| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
+| `pagination` | `Pagination` | `PaginationMessages` |
+| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
+| `select` | `Select` | `SelectMessages` |
+| `sheet` | `Sheet` | `SheetMessages` |
+| `sidebar` | `SidebarProvider` | `SidebarMessages` |
+| `spinner` | `Spinner` | `SpinnerMessages` |
+| `toast` | `Toaster` | `ToastMessages` |
+| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
+| `upload` | `Upload` | `UploadMessages` |
+| `dataTable` | `DataTable` | `DataTableMessages` |
+| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
+| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
+| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
+| `tiptapEditor` | `TiptapEditor` / `TiptapContentRenderer` / `EditorToolbar` | `TiptapEditorMessages` |
 
 ## API Reference
 
@@ -113,10 +222,13 @@ To set a local opacity on a specific card or panel without affecting the rest of
 | `tint` | `number` | — | Controlled opacity value (`0`–`1`) |
 | `onTintChange` | `(tint: number) => void` | — | Callback fired when opacity changes |
 | `locale` | `LiquidGlassLocaleInput` | — | Controlled UI language or BCP 47 tag (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`, `it`, `ar`); each component resolves its own built-in translations |
-| `defaultLocale` | `LiquidGlassLocaleInput` | `'en'` | Initial UI language when uncontrolled |
-| `onLocaleChange` | `(locale: LiquidGlassLocale) => void` | — | Callback fired when the locale changes |
+| `defaultLocale` | `LiquidGlassLocaleInput` | Outer provider's, else `'en'` | Initial UI language when uncontrolled |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Callback fired when the locale changes (`tag` keeps custom languages such as `'vi'`) |
+| `messages` | `LiquidGlassMessages` | — | Global text overrides keyed by component (`{ select: { … }, dataTable: { … } }`); a component's own `messages` wins |
+| `glass` | `boolean` | `true` | Default material for every component that leaves `glass` unset; `false` renders them all opaque. A component's own `glass` wins |
+| `disableMotion` | `boolean` | `false` | Turns off the Motion spring animations (press scale, liquid indicators, menu transitions) of every component that leaves `disableMotion` unset. A component's own `disableMotion` wins; the OS "reduce motion" preference always applies |
 | `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` persistence key; pass `false` to disable |
-| `syncToRoot` | `boolean` | `true` | Writes to `:root` so portaled overlays stay in sync; set `false` to scope to the local subtree |
+| `syncToRoot` | `boolean` | `true` outermost, `false` nested | Whether tint & accent go to `:root` (global) or to the provider's subtree and its overlays (local). Detected automatically; rarely needed |
 
 ### `useLiquidGlass()`
 
@@ -128,6 +240,7 @@ To set a local opacity on a specific card or panel without affecting the rest of
 | `setPreset` | `(preset: LiquidGlassPreset) => void` | Jump directly to a named preset |
 | `resetTint` | `() => void` | Reset back to `defaultTint` |
 | `locale` | `LiquidGlassLocale` | Active normalized locale (also readable via `useLiquidGlassLocale()`) |
+| `localeTag` | `string` | The language tag as given (e.g. `'vi'`), also via `useLiquidGlassLocaleTag()` |
 | `setLocale` | `(next: LiquidGlassLocaleInput) => void` | Switch UI language at runtime |
 
 ### `LiquidGlassTintSlider`
@@ -138,3 +251,27 @@ To set a local opacity on a specific card or panel without affecting the rest of
 | `showDescription` | `boolean` | `false` | Show the Apple Settings explanatory description below |
 | `showLabel` | `boolean` | `true` | Show the header title and current percentage/preset badge |
 | `label` | `React.ReactNode` | `'Liquid Glass Opacity'` | Custom header label |
+| `locale` | `LiquidGlassLocaleInput` | — | UI language of this slider; overrides the global `locale` |
+| `messages` | `Partial<LiquidGlassProviderMessages>` | — | Text overrides; merged over the global `messages.liquidGlass` |
+
+### `LiquidGlassConfig`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Inherited | UI language of the subtree |
+| `messages` | `LiquidGlassMessages` | Inherited | Text overrides keyed by component, merged over the outer ones |
+| `glass` | `boolean` | Inherited | Default material of the subtree |
+| `disableMotion` | `boolean` | Inherited | Default `disableMotion` of the subtree |
+| `tint` | `number \| 'clear' \| 'regular' \| 'tinted'` | Inherited | Fixed glass tint of the subtree and its overlays |
+| `accent` | `LiquidGlassAccent` | Inherited | Accent color of the subtree and its overlays |
+
+### Hooks for Custom Components
+
+| Hook | Returns | Description |
+| :--- | :--- | :--- |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | Active built-in locale (component `locale` → `LiquidGlassConfig` → provider) |
+| `useLiquidGlassLocaleTag()` | `string` | Active language tag as given, for `Intl` formatting |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | Your component's text: `table[locale]` deep-merged with the global `messages[key]` and the component's own props |
+| `useInheritedGlass(glass?)` | `boolean` | Resolves a `glass` prop: own value → enclosing surface → global `glass` → `true` (from `liquid-surface`) |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true` when animations should be skipped: own `disableMotion` → global setting, or the OS "reduce motion" preference |
+| `useLiquidGlassPortalProps()` | `object` | Spread onto a custom portal container (`<XxxPrimitive.Portal {...props}>`) so overlays keep a local tint / accent |

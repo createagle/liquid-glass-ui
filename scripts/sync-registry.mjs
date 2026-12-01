@@ -15,11 +15,13 @@ const BLOCK_META_FILE = 'registry-item.json';
 const BLOCK_SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.css']);
 const OUTPUT_PATH = path.resolve(ROOT_DIR, 'registry.json');
 
-const REGISTRY_NAME = 'apple-liquid-ui';
-const REGISTRY_NAMESPACE = '@apple-liquid';
+const REGISTRY_NAME = 'liquid-glass-ui';
+const REGISTRY_NAMESPACE = '@liquid-glass';
 const REGISTRY_HOMEPAGE =
-  process.env.REGISTRY_HOMEPAGE || 'https://github.com/createagle/apple-liquid-ui';
-const REGISTRY_BASE_URL = process.env.REGISTRY_BASE_URL?.replace(/\/+$/, '') || '';
+  process.env.REGISTRY_HOMEPAGE || 'https://liquid-glass-ui.createagle.top';
+const REGISTRY_BASE_URL = (
+  process.env.REGISTRY_BASE_URL || 'https://liquid-glass-ui.createagle.top/r'
+).replace(/\/+$/, '');
 
 const BUILTIN_PACKAGES = new Set(['react', 'react-dom', 'next']);
 const IMPORT_PATTERN =
@@ -143,7 +145,7 @@ function buildLiquidFoundationItem() {
   return {
     name: 'liquid-glass',
     type: 'registry:style',
-    title: 'Apple Liquid Glass Foundation',
+    title: 'Liquid Glass Foundation',
     description:
       'Apple macOS 27 & iOS 27 system color tokens, @liqui-design/glass refraction tokens, and Motion spring physics.',
     dependencies: ['@liqui-design/glass', 'motion'],
@@ -362,7 +364,7 @@ function createImportWalker({ selfName, onRelativeImport }) {
       }
 
       if (specifier.startsWith('@/lib/')) {
-        if (specifier === '@/lib/utils' || specifier === '@/lib/cn') {
+        if (specifier === '@/lib/utils') {
           continue;
         }
         if (specifier === '@/lib/liquid-motion') {

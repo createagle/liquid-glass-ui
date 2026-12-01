@@ -80,7 +80,6 @@ export function Example() {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid Glass 質感。`false` で 100% 不透明 Bordered。ガラス表面上では自動 Over-Glass |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
 | `size` | `'default' \| 'sm'` | `'default'` | デスクトップ `32px / 28px`、モバイル `46px / 38px` |
 | `disableMotion` | `boolean` | `false` | 押下スプリングアニメーションを無効化 |
@@ -90,6 +89,20 @@ export function Example() {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `title` | `React.ReactNode` | `'選択してください'` | モバイルボトム Drawer のヘッダータイトル |
 | `side` / `align` / `sideOffset` | Base UI Positioner | `'bottom' / 'start' / 6` | デスクトップ展開位置 |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`Select` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.select` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<SelectMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.select` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `title` | 選択してください |

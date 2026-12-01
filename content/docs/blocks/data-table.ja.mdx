@@ -132,9 +132,9 @@ export function Orders({ data, total, loading, query, onQueryChange }: {
 | `getSubRows` | `(row) => TData[] \| undefined` | — | ツリー行の子要素取得関数 |
 | `showPageOptions` | `boolean` | `true` | 件数切替とページ送りボタンを表示するか |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 表示件数の選択肢 |
-| `messages` | `Partial<DataTableMessages>` | `LiquidGlassProvider` の `locale` に追従 | 単体テーブルの文言上書き。全体の言語切替は `<LiquidGlassProvider locale={lang}>` を使用 |
+| `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
+| `messages` | `Partial<DataTableMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.dataTable` の上にディープマージ |
 | `glass` | `boolean` | `true` | Liquid Glass 材質（`false` で 100% 不透明） |
-| `refract` | `boolean` | `true` | テーブルパネルの SDF エッジ屈折 |
 | `className` | `string` | — | ルートコンテナのクラス名 |
 
 ### `DataFilterOption`

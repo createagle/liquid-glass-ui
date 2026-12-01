@@ -2,12 +2,12 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "liquid-lens",
   "title": "Liquid Lens",
-  "description": "Liquid Lens component from apple-liquid-ui.",
+  "description": "Liquid Lens component from liquid-glass-ui.",
   "dependencies": [
     "cn"
   ],
   "registryDependencies": [
-    "@apple-liquid/liquid-glass"
+    "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
   ],
   "files": [
     {

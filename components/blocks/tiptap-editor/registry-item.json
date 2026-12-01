@@ -1,6 +1,6 @@
 {
   "title": "Tiptap Editor",
-  "description": "Apple Liquid Glass rich-text editor on Tiptap 3: slash menu, selection bubble, block drag handle, tables, columns, cards, toggles, icons, KaTeX math, code highlighting, embeds, file attachments and Mermaid / Excalidraw / mind map / draw.io diagrams, plus a read-only renderer. Diagram runtimes load on demand.",
+  "description": "Liquid Glass rich-text editor on Tiptap 3: slash menu, selection bubble, block drag handle, tables, columns, cards, toggles, icons, KaTeX math, code highlighting, embeds, file attachments and Mermaid / Excalidraw / mind map / draw.io diagrams, plus a read-only renderer. Diagram runtimes load on demand.",
   "categories": ["editor", "form"],
   "dependencies": [
     "@tiptap/core@^3.35.1",

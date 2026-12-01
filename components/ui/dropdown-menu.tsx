@@ -5,19 +5,26 @@ import { createPortal } from "react-dom"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "cn"
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react"
+import { animate, motion, useMotionValue } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidReducedMotion,
+  useLiquidGlassPortalProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const DROPDOWN_MENU_MESSAGES: Record<
-  LiquidGlassLocale,
-  { back: string; title: string }
-> = {
+export interface DropdownMenuMessages {
+  back: string
+  title: string
+}
+
+const DROPDOWN_MENU_MESSAGES: Record<LiquidGlassLocale, DropdownMenuMessages> = {
   en: { back: "Back", title: "Menu" },
   "zh-CN": { back: "返回", title: "菜单" },
   "zh-TW": { back: "返回", title: "選單" },
@@ -168,6 +175,22 @@ function renderMobileGroupedNodes(children: React.ReactNode): React.ReactNode[] 
 }
 
 function DropdownMenu({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuRoot> & LiquidGlassTextProps<DropdownMenuMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="dropdownMenu"
+      locale={locale}
+      messages={messages}
+    >
+      <DropdownMenuRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function DropdownMenuRoot({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
@@ -281,12 +304,13 @@ function DropdownMenuPortal({
   children,
   ...props
 }: MenuPrimitive.Portal.Props) {
+  const portalProps = useLiquidGlassPortalProps()
   const { isMobile } = useDropdownMenuContext()
   if (isMobile) {
     return <>{children}</>
   }
   return (
-    <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props}>
+    <MenuPrimitive.Portal {...portalProps} data-slot="dropdown-menu-portal" {...props}>
       {children}
     </MenuPrimitive.Portal>
   )
@@ -321,15 +345,20 @@ export interface DropdownMenuContentProps
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function DropdownMenuContent({
+function DropdownMenuContent(props: React.ComponentProps<typeof DropdownMenuContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <DropdownMenuContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function DropdownMenuContentImpl({
   align = "start",
   alignOffset = 0,
   side = "bottom",
@@ -338,19 +367,19 @@ function DropdownMenuContent({
   className,
   children,
   glass: glassProp,
-  refract = true,
   ...props
 }: DropdownMenuContentProps) {
+  const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   const { isMobile, subStack, navDirection, navStep, popSub, setSubSlotEl } =
     useDropdownMenuContext()
   const activeSub = subStack[subStack.length - 1] ?? null
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion()
   const rootX = useMotionValue(0)
   const rootOpacity = useMotionValue(1)
 
   React.useLayoutEffect(() => {
-    if (prefersReducedMotion || !isMobile) {
+    if (reduceMotion || !isMobile) {
       rootX.set(0)
       rootOpacity.set(1)
       return
@@ -367,16 +396,16 @@ function DropdownMenuContent({
     }
     rootX.set(0)
     rootOpacity.set(1)
-  }, [activeSub, isMobile, navDirection, navStep, prefersReducedMotion, rootOpacity, rootX])
+  }, [activeSub, isMobile, navDirection, navStep, reduceMotion, rootOpacity, rootX])
 
-  const t = useLiquidGlassTranslation(DROPDOWN_MENU_MESSAGES)
+  const t = useLiquidGlassTranslation("dropdownMenu", DROPDOWN_MENU_MESSAGES)
 
   if (isMobile) {
     return (
       <DrawerContent
         data-slot="dropdown-menu-content"
         glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
+        backdrop={<LiquidSurfaceBackdrop size="medium" radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, true optical bezel refraction)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -393,7 +422,7 @@ function DropdownMenuContent({
           <motion.div
             key={`header-${activeSub.id}-${navStep}`}
             initial={
-              prefersReducedMotion
+              reduceMotion
                 ? false
                 : { opacity: 0, x: navDirection === "pop" ? -10 : 10 }
             }
@@ -422,7 +451,7 @@ function DropdownMenuContent({
           <motion.div
             key={`header-root-${navStep}`}
             initial={
-              prefersReducedMotion || navStep === 0
+              reduceMotion || navStep === 0
                 ? false
                 : { opacity: 0, x: -10 }
             }
@@ -462,7 +491,7 @@ function DropdownMenuContent({
   }
 
   return (
-    <MenuPrimitive.Portal>
+    <MenuPrimitive.Portal {...portalProps}>
       <MenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}
@@ -487,7 +516,7 @@ function DropdownMenuContent({
           {...props}
         >
           <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop refract={refract} radius={14} bezel={14} size="menu" />
+          <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
           <div className="flex max-h-(--available-height) flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
             <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
           </div>
@@ -761,7 +790,7 @@ function DropdownMenuSubContent({
   const { isMobile, subStack, navDirection, navStep, subSlotEl } =
     useDropdownMenuContext()
   const subCtx = React.useContext(MobileSubContext)
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion()
 
   if (isMobile) {
     const subId = subCtx?.subId
@@ -776,7 +805,7 @@ function DropdownMenuSubContent({
         <motion.div
           key={`${subId}-${navStep}`}
           initial={
-            prefersReducedMotion
+            reduceMotion
               ? false
               : { opacity: 0, x: navDirection === "pop" ? -18 : 18 }
           }

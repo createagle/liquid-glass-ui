@@ -16,6 +16,9 @@ import {
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassLocaleInput,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -92,8 +95,8 @@ export interface FilterPanelProps {
    * @default true
    */
   glass?: boolean
-  /** SDF edge refraction of the glass panel. @default true */
-  refract?: boolean
+  /** UI language of this component; overrides the global `locale`. */
+  locale?: LiquidGlassLocaleInput
   messages?: Partial<FilterPanelMessages>
   className?: string
 }
@@ -131,6 +134,23 @@ const ROW =
  * `onApply`'s result back.
  */
 export function FilterPanel({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof FilterPanelRoot> & LiquidGlassTextProps<FilterPanelMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="filterPanel"
+      locale={locale}
+      messages={messages}
+    >
+      <FilterPanelRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function FilterPanelRoot({
   values,
   onApply,
   rows,
@@ -139,15 +159,12 @@ export function FilterPanel({
   alwaysVisible = 0,
   defaultExpanded = false,
   glass,
-  refract = true,
   messages: messagesProp,
   className,
 }: FilterPanelProps) {
-  const providerMessages = useLiquidGlassTranslation(FILTER_PANEL_MESSAGES)
-  const text: FilterPanelMessages = {
-    ...providerMessages,
-    ...messagesProp,
-  }
+  const text = useLiquidGlassTranslation("filterPanel", FILTER_PANEL_MESSAGES, {
+    messages: messagesProp,
+  })
   const id = React.useId()
   const [expanded, setExpanded] = React.useState(defaultExpanded)
   const [draft, setDraft] = React.useState(values)
@@ -180,7 +197,6 @@ export function FilterPanel({
     <Card
       data-slot="filter-panel"
       glass={glass}
-      refract={refract}
       className={cn("gap-0 py-0", className)}
     >
       {/* Rows are spaced with margins, not row-gap, so the collapsed (0-height) area adds no gap. */}

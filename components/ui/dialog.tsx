@@ -7,14 +7,21 @@ import { Maximize2Icon, Minimize2Icon, XIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidGlassPortalProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const DIALOG_MESSAGES: Record<
-  LiquidGlassLocale,
-  { close: string; maximize: string; restore: string }
-> = {
+export interface DialogMessages {
+  close: string
+  maximize: string
+  restore: string
+}
+
+const DIALOG_MESSAGES: Record<LiquidGlassLocale, DialogMessages> = {
   en: { close: "Close", maximize: "Maximize", restore: "Restore" },
   "zh-CN": { close: "关闭", maximize: "最大化", restore: "还原" },
   "zh-TW": { close: "關閉", maximize: "最大化", restore: "還原" },
@@ -50,8 +57,20 @@ function useDialogContentContext() {
   return React.useContext(DialogContentContext)
 }
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+function Dialog({
+  locale,
+  messages,
+  ...props
+}: DialogPrimitive.Root.Props & LiquidGlassTextProps<DialogMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="dialog"
+      locale={locale}
+      messages={messages}
+    >
+      <DialogPrimitive.Root data-slot="dialog" {...props} />
+    </LiquidGlassComponentConfig>
+  )
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
@@ -59,7 +78,8 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
 }
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+  const portalProps = useLiquidGlassPortalProps()
+  return <DialogPrimitive.Portal {...portalProps} data-slot="dialog-portal" {...props} />
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
@@ -121,12 +141,6 @@ export interface DialogContentProps extends DialogPrimitive.Popup.Props {
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
 function isSlotElement(
@@ -136,7 +150,18 @@ function isSlotElement(
   return React.isValidElement(node) && node.type === component
 }
 
-function DialogContent({
+function DialogContent(props: React.ComponentProps<typeof DialogContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <DialogContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function DialogContentImpl({
   className,
   children,
   showCloseButton = true,
@@ -145,11 +170,10 @@ function DialogContent({
   defaultMaximized = false,
   onMaximizedChange,
   glass: glassProp,
-  refract = true,
   ...props
 }: DialogContentProps) {
   const glass = useInheritedGlass(glassProp)
-  const t = useLiquidGlassTranslation(DIALOG_MESSAGES)
+  const t = useLiquidGlassTranslation("dialog", DIALOG_MESSAGES)
   const closeLabel = t.close
   const maximizeLabel = t.maximize
   const restoreLabel = t.restore
@@ -228,7 +252,6 @@ function DialogContent({
         <DialogContentContext.Provider value={ctxValue}>
           <LiquidOpaqueSurface enabled={!glass}>
             <LiquidSurfaceBackdrop
-              refract={refract}
               size="medium"
               radius={isMaximized ? 0 : 26}
               bezel={22}
@@ -345,7 +368,7 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
 }) {
-  const t = useLiquidGlassTranslation(DIALOG_MESSAGES)
+  const t = useLiquidGlassTranslation("dialog", DIALOG_MESSAGES)
   const closeLabel = t.close
 
   return (

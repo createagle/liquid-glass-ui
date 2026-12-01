@@ -15,6 +15,7 @@ import {
   liquidOpaqueSurfaceProps,
   useGlassPanel,
 } from "@/components/ui/liquid-surface"
+import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -83,22 +84,26 @@ export type ItemProps = useRender.ComponentProps<"div"> &
      * @default true
      */
     glass?: boolean
-    /**
-     * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-     * `refract={false}` keeps the same glass frost-only.
-     * @default true
-     */
-    refract?: boolean
     /** Placement context; detected automatically inside glass surfaces. */
     surface?: "default" | "over-glass"
   }
 
-function Item({
+function Item(props: React.ComponentProps<typeof ItemImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <ItemImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function ItemImpl({
   className,
   variant = "default",
   size = "default",
   glass,
-  refract = true,
   surface: surfaceProp,
   render,
   children,
@@ -124,7 +129,7 @@ function Item({
         ),
         children: (
           <LiquidOpaqueSurface enabled={opaque}>
-            {isGlass ? <LiquidSurfaceBackdrop refract={refract} radius="auto" size="medium" bezel={16} /> : null}
+            {isGlass ? <LiquidSurfaceBackdrop radius="auto" size="medium" bezel={16} /> : null}
             <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
           </LiquidOpaqueSurface>
         ),

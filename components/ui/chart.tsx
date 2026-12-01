@@ -12,6 +12,7 @@ import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const
@@ -128,7 +129,18 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip
 
-function ChartTooltipContent({
+function ChartTooltipContent(props: React.ComponentProps<typeof ChartTooltipContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <ChartTooltipContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function ChartTooltipContentImpl({
   active,
   payload,
   className,
@@ -143,7 +155,6 @@ function ChartTooltipContent({
   nameKey,
   labelKey,
   glass: glassProp,
-  refract = true,
 }: React.ComponentProps<typeof RechartsPrimitive.Tooltip> &
   React.ComponentProps<"div"> & {
     /**
@@ -151,12 +162,6 @@ function ChartTooltipContent({
      * @default true
      */
     glass?: boolean
-    /**
-     * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-     * `refract={false}` keeps the same glass frost-only.
-     * @default true
-     */
-    refract?: boolean
     hideLabel?: boolean
     hideIndicator?: boolean
     indicator?: "line" | "dot" | "dashed"
@@ -231,7 +236,7 @@ function ChartTooltipContent({
       {...liquidOpaqueSurfaceProps(!glass)}
     >
       <LiquidOpaqueSurface enabled={!glass}>
-        <LiquidSurfaceBackdrop refract={refract} radius="auto" bezel={10} size="menu" />
+        <LiquidSurfaceBackdrop radius="auto" bezel={10} size="menu" />
       </LiquidOpaqueSurface>
       {!nestLabel ? tooltipLabel : null}
       <div className="grid gap-1.5">

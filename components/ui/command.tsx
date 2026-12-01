@@ -23,12 +23,17 @@ import {
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const COMMAND_MESSAGES: Record<
-  LiquidGlassLocale,
-  { title: string; description: string; mobileTriggerPlaceholder: string }
-> = {
+export interface CommandMessages {
+  title: string
+  description: string
+  mobileTriggerPlaceholder: string
+}
+
+const COMMAND_MESSAGES: Record<LiquidGlassLocale, CommandMessages> = {
   en: { title: "Command Palette", description: "Type a keyword to search or run a command…", mobileTriggerPlaceholder: "Search commands or apps…" },
   "zh-CN": { title: "命令面板", description: "输入关键词以快速搜索或执行命令…", mobileTriggerPlaceholder: "搜索命令或应用…" },
   "zh-TW": { title: "命令面板", description: "輸入關鍵字以快速搜尋或執行命令…", mobileTriggerPlaceholder: "搜尋命令或應用…" },
@@ -77,12 +82,6 @@ export interface CommandProps
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * On mobile viewports (`< 768px`), collapse standalone `<Command>` into an iOS 27 Liquid Glass
    * search trigger that opens the command palette inside a bottom swipeable Drawer.
    * @default true
@@ -101,9 +100,25 @@ export interface CommandProps
 }
 
 function Command({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof CommandRoot> & LiquidGlassTextProps<CommandMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="command"
+      locale={locale}
+      messages={messages}
+    >
+      <CommandRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function CommandRoot({
   className,
   glass: glassProp,
-  refract = true,
   mobileDrawer = true,
   mobileTriggerPlaceholder,
   mobileTitle,
@@ -111,7 +126,7 @@ function Command({
   ...props
 }: CommandProps) {
   const glass = useInheritedGlass(glassProp)
-  const t = useLiquidGlassTranslation(COMMAND_MESSAGES)
+  const t = useLiquidGlassTranslation("command", COMMAND_MESSAGES)
   const resolvedTriggerPlaceholder =
     mobileTriggerPlaceholder ?? t.mobileTriggerPlaceholder
   const resolvedMobileTitle = mobileTitle ?? t.title
@@ -125,9 +140,7 @@ function Command({
   const onGlass = useOverGlass()
   const glassTrigger = glass && !onGlass
   const refraction = useLiquidFieldRefraction<HTMLButtonElement>(
-    shouldWrapMobileDrawer && glassTrigger,
-    undefined,
-    refract
+    shouldWrapMobileDrawer && glassTrigger
   )
 
   const mobileSheetCtx = React.useMemo<CommandContextValue>(
@@ -171,7 +184,7 @@ function Command({
         <DrawerContent
           data-slot="command-mobile-content"
           glass={glass}
-          backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
+          backdrop={<LiquidSurfaceBackdrop size="medium" radius={32} bezel={24} openBottom />}
           className={cn(
             "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
             "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
@@ -226,7 +239,7 @@ function Command({
     >
       <LiquidOpaqueSurface enabled={opaque}>
         {useBackdrop && (
-          <LiquidSurfaceBackdrop refract={refract} radius={22} bezel={20} size="medium" />
+          <LiquidSurfaceBackdrop radius={22} bezel={20} size="medium" />
         )}
       </LiquidOpaqueSurface>
       <OverGlass enabled={Boolean(useBackdrop)} opaque={opaque}>{children}</OverGlass>
@@ -235,6 +248,23 @@ function Command({
 }
 
 function CommandDialog({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof CommandDialogRoot> & LiquidGlassTextProps<CommandMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="command"
+      locale={locale}
+      messages={messages}
+    >
+      <CommandDialogRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function CommandDialogRoot({
   title,
   description,
   children,
@@ -245,7 +275,6 @@ function CommandDialog({
   defaultOpen = false,
   onOpenChange,
   glass,
-  refract = true,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   /**
@@ -254,12 +283,6 @@ function CommandDialog({
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
   title?: string
   description?: string
   className?: string
@@ -272,7 +295,7 @@ function CommandDialog({
   children: React.ReactNode
 }) {
   const isMobile = useIsMobile()
-  const t = useLiquidGlassTranslation(COMMAND_MESSAGES)
+  const t = useLiquidGlassTranslation("command", COMMAND_MESSAGES)
   const resolvedTitle = title ?? t.title
   const resolvedDescription = description ?? t.description
   const isControlled = open !== undefined
@@ -347,7 +370,7 @@ function CommandDialog({
           <DrawerContent
             data-slot="command-dialog-content"
             glass={glass}
-            backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
+            backdrop={<LiquidSurfaceBackdrop size="medium" radius={32} bezel={24} openBottom />}
             className={cn(
               "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
               "rounded-t-[32px]! rounded-b-none! border-0! bg-transparent! text-neutral-900",
@@ -378,7 +401,6 @@ function CommandDialog({
       >
         <DialogContent
           glass={glass}
-          refract={refract}
           className={cn(
             "top-[16vh] translate-y-0 origin-top overflow-hidden p-0! md:max-w-[540px] md:gap-0",
             className

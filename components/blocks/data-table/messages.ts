@@ -466,14 +466,10 @@ export type DataTableMessagesInput = Partial<
   filterHints?: Partial<DataTableMessages["filterHints"]>
 }
 
-const DataTableMessagesContext = React.createContext<
-  DataTableMessagesInput | undefined
->(undefined)
-
-export const DataTableMessagesProvider = DataTableMessagesContext.Provider
-
-export function useDataTableMessages() {
-  const local = React.useContext(DataTableMessagesContext)
-  const provider = useLiquidGlassTranslation(DATA_TABLE_MESSAGES)
-  return { local, provider }
+/**
+ * The table's text: built-in translations for the active locale, the global
+ * `messages.dataTable` and the `<DataTable locale messages>` props (highest).
+ */
+export function useDataTableMessages(): DataTableMessages {
+  return useLiquidGlassTranslation("dataTable", DATA_TABLE_MESSAGES)
 }

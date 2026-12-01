@@ -11,6 +11,10 @@ import {
   OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import {
+  LiquidGlassConfig,
+  useLiquidGlassPortalProps,
+} from "@/components/ui/liquid-glass-provider"
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
@@ -64,7 +68,8 @@ function DrawerTrigger({ ...props }: DrawerPrimitive.Trigger.Props) {
 }
 
 function DrawerPortal({ ...props }: DrawerPrimitive.Portal.Props) {
-  return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />
+  const portalProps = useLiquidGlassPortalProps()
+  return <DrawerPrimitive.Portal {...portalProps} data-slot="drawer-portal" {...props} />
 }
 
 function DrawerClose({ ...props }: DrawerPrimitive.Close.Props) {
@@ -123,20 +128,24 @@ export interface DrawerContentProps extends DrawerPrimitive.Popup.Props {
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function DrawerContent({
+function DrawerContent(props: React.ComponentProps<typeof DrawerContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <DrawerContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function DrawerContentImpl({
   className,
   children,
   backdrop,
   glass: glassProp,
-  refract = true,
   ...props
 }: DrawerContentProps) {
   const glass = useInheritedGlass(glassProp)
@@ -148,7 +157,7 @@ function DrawerContent({
     backdrop !== undefined ? (
       backdrop
     ) : (
-      <LiquidSurfaceBackdrop refract={refract}
+      <LiquidSurfaceBackdrop
         size="medium"
         radius={swipeAxis === "y" ? 32 : 28}
         bezel={24}

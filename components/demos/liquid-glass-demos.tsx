@@ -14,9 +14,25 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
-  LiquidGlassProvider,
+  LiquidGlassConfig,
   LiquidGlassTintSlider,
 } from '@/components/ui/liquid-glass-provider';
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function LiquidGlassSettingsDemo() {
@@ -102,58 +118,159 @@ export function LiquidGlassSettingsDemo() {
   );
 }
 
+function ScopedCompareCard({ label }: { label: string }) {
+  return (
+    <Card size="sm" className="w-full">
+      <CardContent className="flex flex-col items-center gap-3 py-2">
+        <Badge variant="secondary" size="sm" glass={false}>
+          {label}
+        </Badge>
+        <Tabs defaultValue="glass">
+          <TabsList glass>
+            <TabsTrigger value="glass">Liquid</TabsTrigger>
+            <TabsTrigger value="optics">Optics</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="flex items-center gap-2">
+          <Button variant="secondary" glass size="sm">
+            Secondary
+          </Button>
+          {/* Portaled to <body>, yet keeps the local tint and accent */}
+          <Popover>
+            <PopoverTrigger
+              render={
+                <Button glass size="sm">
+                  <SparklesIcon />
+                  Overlay
+                </Button>
+              }
+            />
+            <PopoverContent className="w-56">
+              <PopoverHeader>
+                <PopoverTitle>{label}</PopoverTitle>
+                <PopoverDescription>
+                  Overlays opened here keep the local tint and accent.
+                </PopoverDescription>
+              </PopoverHeader>
+              <Button size="sm">Accent</Button>
+            </PopoverContent>
+          </Popover>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function LiquidGlassScopedCompareDemo() {
   return (
     <div className="grid w-full max-w-2xl grid-cols-1 gap-4 md:grid-cols-2">
-      <LiquidGlassProvider syncToRoot={false} defaultTint="clear">
-        <Card size="sm" className="w-full">
-          <CardContent className="flex flex-col items-center gap-3 py-2">
-            <Badge variant="secondary" size="sm" glass={false}>
-              Clear (tint = 0)
-            </Badge>
-            <Tabs defaultValue="glass">
-              <TabsList glass>
-                <TabsTrigger value="glass">Liquid</TabsTrigger>
-                <TabsTrigger value="optics">Clear</TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <div className="flex items-center gap-2">
-              <Button variant="secondary" glass size="sm">
-                Secondary
-              </Button>
-              <Button glass size="sm">
-                <SparklesIcon />
-                Primary
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </LiquidGlassProvider>
+      <LiquidGlassConfig tint="clear">
+        <ScopedCompareCard label='tint="clear"' />
+      </LiquidGlassConfig>
+      <LiquidGlassConfig tint="tinted" accent="purple">
+        <ScopedCompareCard label='tint="tinted" accent="purple"' />
+      </LiquidGlassConfig>
+    </div>
+  );
+}
 
-      <LiquidGlassProvider syncToRoot={false} defaultTint="tinted">
-        <Card size="sm" className="w-full">
-          <CardContent className="flex flex-col items-center gap-3 py-2">
-            <Badge variant="secondary" size="sm" glass={false}>
-              Tinted (tint = 1)
-            </Badge>
-            <Tabs defaultValue="glass">
-              <TabsList glass>
-                <TabsTrigger value="glass">Liquid</TabsTrigger>
-                <TabsTrigger value="optics">Contrast</TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <div className="flex items-center gap-2">
-              <Button variant="secondary" glass size="sm">
-                Secondary
-              </Button>
-              <Button glass size="sm">
-                <SparklesIcon />
-                Primary
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </LiquidGlassProvider>
+function ConfigPager(props: React.ComponentProps<typeof Pagination>) {
+  return (
+    <Pagination className="mx-0 w-auto justify-start" {...props}>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious href="#" onClick={(e) => e.preventDefault()} />
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationLink href="#" isActive onClick={(e) => e.preventDefault()}>
+            1
+          </PaginationLink>
+        </PaginationItem>
+        <PaginationItem>
+          <PaginationNext href="#" onClick={(e) => e.preventDefault()} />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  );
+}
+
+function ConfigRow({
+  label,
+  children,
+}: {
+  label: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
+      <code className="w-56 shrink-0 text-xs text-foreground/60">{label}</code>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">{children}</div>
+    </div>
+  );
+}
+
+export function LiquidGlassConfigDemo() {
+  return (
+    <div className="flex w-full max-w-2xl flex-col gap-4">
+      <ConfigRow label="<LiquidGlassProvider> (global)">
+        <ConfigPager />
+      </ConfigRow>
+      <ConfigRow label={'<Pagination locale="ja">'}>
+        <ConfigPager locale="ja" />
+      </ConfigRow>
+      <ConfigRow label={'<Pagination locale="de">'}>
+        <ConfigPager locale="de" />
+      </ConfigRow>
+      <ConfigRow label="<Pagination messages={…}>">
+        <ConfigPager messages={{ previous: 'Back', next: 'Onward' }} />
+      </ConfigRow>
+      <ConfigRow label="<LiquidGlassConfig glass={false}>">
+        <LiquidGlassConfig glass={false}>
+          <Button variant="secondary" size="sm">
+            Opaque
+          </Button>
+          <Button size="sm">Opaque</Button>
+          <Button variant="secondary" size="sm" glass>
+            glass (own prop wins)
+          </Button>
+        </LiquidGlassConfig>
+      </ConfigRow>
+      <ConfigRow label="glass={false} scope → <Card glass> + overlay">
+        <LiquidGlassConfig glass={false}>
+          <Card size="sm" glass className="w-auto">
+            <CardContent className="py-1">
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button variant="secondary" size="sm">
+                      Overlay (glass)
+                    </Button>
+                  }
+                />
+                <PopoverContent className="w-56">
+                  <PopoverHeader>
+                    <PopoverTitle>Glass from the Card</PopoverTitle>
+                    <PopoverDescription>
+                      The Card&apos;s own glass reaches what it opens, even in an
+                      opaque region.
+                    </PopoverDescription>
+                  </PopoverHeader>
+                </PopoverContent>
+              </Popover>
+            </CardContent>
+          </Card>
+        </LiquidGlassConfig>
+      </ConfigRow>
+      <ConfigRow label="<LiquidGlassConfig disableMotion>">
+        <LiquidGlassConfig disableMotion>
+          <Button variant="secondary" size="sm">
+            No motion
+          </Button>
+          <Button variant="secondary" size="sm" disableMotion={false}>
+            motion (own prop wins)
+          </Button>
+        </LiquidGlassConfig>
+      </ConfigRow>
     </div>
   );
 }

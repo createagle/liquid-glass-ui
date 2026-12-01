@@ -93,7 +93,6 @@ export function Example() {
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `showCloseButton` | `boolean` | `true` | 是否在右上角渲染 Apple 圆形关闭按钮 |
 | `showMaximizeButton` | `boolean` | `true` | 是否在关闭按钮左侧渲染最大化/还原按钮 |
 | `maximized` | `boolean` | — | 受控最大化状态，为 `true` 时弹窗铺满整个页面 |
@@ -106,3 +105,20 @@ export function Example() {
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `showCloseButton` | `boolean` | `false` | 是否在操作区末尾自动渲染一个“关闭”次级按钮 |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`Dialog` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.dialog` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<DialogMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.dialog` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `close` | 关闭 |
+| `maximize` | 最大化 |
+| `restore` | 还原 |

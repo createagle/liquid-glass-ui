@@ -4,7 +4,10 @@ import * as React from "react"
 import { createPortal } from "react-dom"
 import { cn } from "cn"
 
-import { useLiquidGlass } from "@/components/ui/liquid-glass-provider"
+import {
+  LiquidGlassMaterialContext,
+  useLiquidGlass,
+} from "@/components/ui/liquid-glass-provider"
 import {
   BEVEL,
   buildLensMaps,
@@ -155,13 +158,12 @@ export function getLiquidGlassMaterial(
 
 const OverGlassContext = React.createContext(false)
 
-/**
- * Material inherited by glass-capable descendants that leave `glass` unset:
- * `true` (glass) at the root and on glass surfaces, `false` inside an opaque
- * (`glass={false}`) surface or group. It only ever turns the default *off*:
- * a sub-part or an overlay opened from an opaque surface renders opaque too.
- */
-const SurfaceGlassContext = React.createContext(true)
+// Material inherited by glass-capable descendants that leave `glass` unset:
+// `LiquidGlassMaterialContext` (from the provider) — `true` by default, the
+// global `<LiquidGlassProvider glass>` / `<LiquidGlassConfig glass>`, and
+// `false` inside an opaque (`glass={false}`) surface or group. Read it only
+// inside functions: the provider imports this module indirectly (via Slider),
+// so a module-level reference would hit the import cycle before it is defined.
 
 /** Sets the material inherited by descendants that leave `glass` unset. */
 function LiquidMaterial({
@@ -172,18 +174,19 @@ function LiquidMaterial({
   children?: React.ReactNode
 }) {
   return (
-    <SurfaceGlassContext.Provider value={glass}>
+    <LiquidGlassMaterialContext.Provider value={glass}>
       {children}
-    </SurfaceGlassContext.Provider>
+    </LiquidGlassMaterialContext.Provider>
   )
 }
 
 /**
  * Resolves a component's `glass` prop: an explicit value wins, otherwise the
- * material of the enclosing surface (glass outside any surface).
+ * material of the enclosing surface, else the global `glass` setting (glass
+ * by default).
  */
 function useInheritedGlass(glass?: boolean | null) {
-  const inherited = React.useContext(SurfaceGlassContext)
+  const inherited = React.useContext(LiquidGlassMaterialContext)
   return glass ?? inherited
 }
 
@@ -570,11 +573,6 @@ export const liquidControlGlassClassName = cn(
  * `--liquid-blur-*` tokens that mirror `getLiquidGlassMaterial()`'s blur. For
  * glass that has no SDF lens (frost-only panels, bars, badges).
  */
-/** Inline `backdrop-filter` of the frost-only kernel glass (`refract={false}`). */
-function liquidFrostFilter(size: LiquidGlassSize) {
-  return `blur(var(--liquid-blur-${size})) saturate(var(--liquid-saturate))`
-}
-
 export const liquidFrostClassName: Record<LiquidGlassSize, string> = {
   small:
     "[backdrop-filter:blur(var(--liquid-blur-small))_saturate(var(--liquid-saturate))]",
@@ -637,16 +635,14 @@ export interface LiquidFieldRefraction<T extends HTMLElement> {
  */
 export function useLiquidFieldRefraction<T extends HTMLElement>(
   enabled: boolean,
-  forwardedRef?: React.Ref<T>,
-  /** SDF edge refraction; `false` keeps the same glass frost-only. */
-  refract = true
+  forwardedRef?: React.Ref<T>
 ): LiquidFieldRefraction<T> {
   const [node, setNode] = React.useState<T | null>(null)
   const { filter, material, backdropFilter: lensFilter } = useLiquidRefraction(
     node,
-    { ...CONTROL_REFRACTION, enabled: enabled && refract }
+    { ...CONTROL_REFRACTION, enabled }
   )
-  const backdropFilter = refract ? lensFilter : liquidFrostFilter("small")
+  const backdropFilter = lensFilter
 
   const ref = React.useCallback(
     (element: T | null) => {
@@ -670,7 +666,7 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
           ["--lq-glass-fill" as string]: material.fillOpacity,
         }
       : undefined,
-    portal: filter && refract ? createPortal(filter, document.body) : null,
+    portal: filter ? createPortal(filter, document.body) : null,
   }
 }
 
@@ -709,12 +705,6 @@ export interface LiquidSurfaceBackdropProps
    * @default false
    */
   openBottom?: boolean
-  /**
-   * SVG SDF bezel refraction. `false` keeps the same material (color, blur,
-   * fill) frost-only: no lens, no SVG filter.
-   * @default true
-   */
-  refract?: boolean
 }
 
 /**
@@ -737,7 +727,6 @@ export function LiquidSurfaceBackdrop({
   refraction = 1,
   dispersion = 0,
   openBottom = false,
-  refract = true,
   className,
   style,
   ...props
@@ -758,9 +747,10 @@ export function LiquidSurfaceBackdrop({
     refraction,
     dispersion,
     openBottom,
-    enabled: !opaque && refract,
+    enabled: !opaque,
   })
-  const glassFilter = refract ? backdropFilter : liquidFrostFilter(size)
+  // Glass always refracts; engines without SVG backdrop filters get frosted blur
+  const glassFilter = backdropFilter
 
   return (
     <div
@@ -769,7 +759,7 @@ export function LiquidSurfaceBackdrop({
       data-slot="liquid-surface-backdrop"
       data-size={size}
       data-opaque={opaque ? "" : undefined}
-      data-refract={!opaque && refract ? "" : undefined}
+      data-refract={!opaque && filter ? "" : undefined}
       className={cn(
         "pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]",
         openBottom && "rounded-b-none",
@@ -791,7 +781,7 @@ export function LiquidSurfaceBackdrop({
       }}
       {...props}
     >
-      {opaque || !refract ? null : filter}
+      {opaque ? null : filter}
     </div>
   )
 }
@@ -891,9 +881,8 @@ const liquidPanelGlassClassName =
 const liquidCompactPanelGlassClassName = cn("bg-transparent", liquidControlRim)
 
 /**
- * A frost-only glass layer. Components use `<LiquidSurfaceBackdrop
- * refract={false}>` instead (same material, one layer for both modes); kept
- * for custom surfaces. An independent `-z-10`
+ * A frost-only glass layer (no SDF lens), kept for custom surfaces; library
+ * components always use the refracting `<LiquidSurfaceBackdrop>`. An independent `-z-10`
  * sibling, so the host never becomes a Backdrop Root and nested `LiquidLens`
  * controls keep refracting. It is the kernel material without the SDF lens:
  * the same surface color as `<LiquidSurfaceBackdrop size>` and the kernel blur

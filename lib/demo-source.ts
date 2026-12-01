@@ -235,6 +235,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 560,
     tabletHeight: 480,
   },
+  'liquid-glass-config': {
+    title: 'Global Settings & Per-Component Overrides',
+    filePath: 'components/demos/liquid-glass-demos.tsx',
+    exportName: 'LiquidGlassConfigDemo',
+    mobileHeight: 560,
+    tabletHeight: 380,
+  },
   'liquid-glass-scoped-compare': {
     title: 'Scoped Comparison (Clear vs Tinted)',
     filePath: 'components/demos/liquid-glass-demos.tsx',

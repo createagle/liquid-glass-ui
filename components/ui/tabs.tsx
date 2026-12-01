@@ -4,7 +4,11 @@ import * as React from "react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { useReducedMotion } from "motion/react"
+
+import {
+  LiquidGlassConfig,
+  useLiquidReducedMotion,
+} from "@/components/ui/liquid-glass-provider"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
@@ -183,12 +187,6 @@ export interface TabsListProps extends TabsPrimitive.List.Props {
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Disables interactive drag-scrubbing and liquid lens refraction.
    */
   disableMotion?: boolean
@@ -232,12 +230,23 @@ function getSwellPad(
   return { padX: 11, padY: 9 }
 }
 
-function TabsList({
+function TabsList(props: React.ComponentProps<typeof TabsListImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+      disableMotion={props.disableMotion}
+    >
+      <TabsListImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function TabsListImpl({
   className,
   variant = "default",
   glass: glassProp,
-  refract = true,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   dispersion = 0.18,
   refraction = 1,
   curvature = 0.18,
@@ -250,8 +259,8 @@ function TabsList({
 }: TabsListProps) {
   const ctx = React.useContext(TabsContext)
   const isMobile = useIsMobile()
-  const prefersReducedMotion = useReducedMotion()
-  const isMotionEnabled = !disableMotion && !prefersReducedMotion
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
+  const isMotionEnabled = !reduceMotion
 
   const publicVariant = variant ?? "default"
   const glass = useInheritedGlass(glassProp)
@@ -813,7 +822,6 @@ function TabsList({
       {/* Control-height sibling glass backdrop so background edges survive for the droplet to refract */}
       {isGlassSurface ? (
         <LiquidSurfaceBackdrop
-          refract={refract}
           size="small"
           data-slot="tabs-glass-backdrop"
           className="z-0"

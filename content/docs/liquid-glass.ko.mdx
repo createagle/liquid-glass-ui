@@ -95,11 +95,120 @@ export function AppearanceSettings() {
 }
 ```
 
-## 로컬 스코프 격리 (`syncToRoot={false}`)
+## 로컬 틴트와 강조색
 
-페이지 전체에 영향을 주지 않고 특정 카드나 패널에만 별도 투명도를 지정하려면(예: **투명**과 **틴트** 나란히 비교) `syncToRoot={false}`를 전달하세요:
+틴트와 강조색도 다른 설정과 마찬가지로 전역/로컬로 나뉩니다. 가장 바깥의 `<LiquidGlassProvider>`가 전역이며 `:root`에 기록합니다. 특정 영역에만 별도 값을 주려면(예: **투명**과 **틴트** 나란히 비교) `<LiquidGlassConfig tint accent>`로 감싸세요. 영역 안에서 연 오버레이(Popover, Select, Dialog, Drawer…)는 Portal로 `<body>`에 붙어도 로컬 값을 유지합니다:
 
 <ComponentPreview name="liquid-glass-scoped-compare" />
+
+```tsx
+<LiquidGlassConfig tint="clear">…</LiquidGlassConfig>
+<LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
+```
+
+`LiquidGlassConfig`의 값은 고정(직접 제어)입니다. 사용자가 별도 슬라이더로 조절하는 로컬 틴트가 필요하면 `<LiquidGlassProvider>`를 한 번 더 중첩하세요. 중첩된 Provider는 자동으로 로컬이 되므로 `syncToRoot={false}`를 쓸 필요가 없습니다.
+
+## 전역 설정과 컴포넌트별 재정의
+
+`<LiquidGlassProvider>`는 모든 컴포넌트가 상속하는 기본값(`locale`, `messages`, `glass`, `disableMotion`)을 제공하며, 각 컴포넌트는 같은 이름의 속성으로 이를 재정의할 수 있습니다. 우선순위(높은 순):
+
+1. **컴포넌트 자체 속성**: `glass`, `disableMotion`, `locale`, `messages`.
+2. **가장 가까운 바깥 스코프**: 불투명(`glass={false}`) 표면이나 그룹, 바깥 컴포넌트의 `locale` / `messages`(하위 파트와 여는 오버레이에도 적용), 또는 `<LiquidGlassConfig>`.
+3. **`<LiquidGlassProvider>`**: `glass`, `disableMotion`, `locale`, `messages`.
+4. **내장 기본값**: 글래스 재질(가장자리 굴절 포함), 애니메이션 켜짐, 영어 텍스트. OS의 "동작 줄이기" 설정은 항상 애니메이션을 끕니다.
+
+| 설정 | 전역 | 컴포넌트별 |
+| :--- | :--- | :--- |
+| `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
+| `messages` | `messages={{ select: { title: '…' } }}` (컴포넌트별 키) | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>`로 모든 컴포넌트 불투명 | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>`로 Motion 스프링 애니메이션 끄기 | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | 가장 바깥 `<LiquidGlassProvider>` (`defaultTint` / `accent`, `:root`에 기록) | 영역에는 `<LiquidGlassConfig tint accent>`, 또는 중첩 Provider |
+
+<ComponentPreview name="liquid-glass-config" />
+
+```tsx
+<LiquidGlassProvider
+  locale="zh-CN"
+  glass={false}
+  messages={{
+    select: { title: '하나 선택' },
+    dataTable: { empty: '데이터 없음' },
+  }}
+>
+  <Select>…</Select> {/* 「하나 선택」· 불투명 */}
+  <Select locale="ja">…</Select> {/* 일본어 텍스트 */}
+  <Dialog messages={{ close: '닫기' }}>…</Dialog> {/* 이 대화상자만 */}
+  <Button glass>Glass</Button> {/* 자체 속성 우선: 글래스 */}
+</LiquidGlassProvider>
+```
+
+컴포넌트에 전달한 설정은 그 컴포넌트가 렌더링하는 모든 것(하위 파트, 자식, 내부에서 쓰는 다른 컴포넌트, 여는 오버레이)에 적용됩니다. 예를 들어 `<Card glass={false}>`에서 연 Popover도 불투명해지고, `<DataTable locale="ja">` 내부의 Select와 버튼도 일본어로 표시됩니다.
+
+텍스트는 "해당 언어의 기본 텍스트 → 전역 `messages.<키>` → 컴포넌트 `messages`" 순으로 깊은 병합되므로 바꾸려는 항목만 적으면 됩니다.
+
+### 사용자 정의 언어
+
+내장되지 않은 언어 태그(예: `vi`)는 영어 텍스트로 표시되므로 `messages`로 언어 전체를 제공하세요. 각 컴포넌트는 타입 검사를 위해 텍스트 타입(`SelectMessages`, `DialogMessages` 등)을 내보냅니다:
+
+```tsx
+import type { DialogMessages } from '@/components/ui/dialog';
+import type { SelectMessages } from '@/components/ui/select';
+import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
+
+const vi = {
+  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
+  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
+} satisfies LiquidGlassMessages;
+
+<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
+```
+
+`messages`는 작성된 언어에 속합니다. 컴포넌트나 `<LiquidGlassConfig>`가 다른 `locale`로 바뀌면 바깥의 `messages`는 그 안에서 적용되지 않습니다.
+
+### 스코프 설정 (`LiquidGlassConfig`)
+
+Provider를 중첩하지 않고(틴트 / 강조색에도 영향 없이) 일부 영역의 설정만 바꾸려면 `<LiquidGlassConfig>`로 감싸세요. 지정하지 않은 속성은 바깥을 상속합니다:
+
+```tsx
+import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
+
+<LiquidGlassConfig locale="ar" glass={false}>
+  {/* 아랍어(RTL) 텍스트, 불투명 컴포넌트 */}
+</LiquidGlassConfig>
+```
+
+### 텍스트 키 목록
+
+| 키 | 컴포넌트 | 텍스트 타입 |
+| :--- | :--- | :--- |
+| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
+| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
+| `carousel` | `Carousel` | `CarouselMessages` |
+| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
+| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
+| `combobox` | `Combobox` | `ComboboxMessages` |
+| `command` | `Command` / `CommandDialog` | `CommandMessages` |
+| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
+| `dialog` | `Dialog` | `DialogMessages` |
+| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
+| `iconPicker` | `IconPicker` | `IconPickerMessages` |
+| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
+| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
+| `pagination` | `Pagination` | `PaginationMessages` |
+| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
+| `select` | `Select` | `SelectMessages` |
+| `sheet` | `Sheet` | `SheetMessages` |
+| `sidebar` | `SidebarProvider` | `SidebarMessages` |
+| `spinner` | `Spinner` | `SpinnerMessages` |
+| `toast` | `Toaster` | `ToastMessages` |
+| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
+| `upload` | `Upload` | `UploadMessages` |
+| `dataTable` | `DataTable` | `DataTableMessages` |
+| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
+| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
+| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
+| `tiptapEditor` | `TiptapEditor` / `TiptapContentRenderer` / `EditorToolbar` | `TiptapEditorMessages` |
 
 ## API 참고
 
@@ -111,10 +220,13 @@ export function AppearanceSettings() {
 | `tint` | `number` | — | 제어 모드의 투명도 값 (`0`–`1`) |
 | `onTintChange` | `(tint: number) => void` | — | 투명도 변경 콜백 |
 | `locale` | `LiquidGlassLocaleInput` | — | 제어 모드의 언어 코드 또는 BCP 47 태그(`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`, `it`, `ar` 내장). 각 컴포넌트가 내부에서 번역을 자동 해결 |
-| `defaultLocale` | `LiquidGlassLocaleInput` | `'en'` | 비제어 모드의 초기 언어 |
-| `onLocaleChange` | `(locale: LiquidGlassLocale) => void` | — | 언어 변경 콜백 |
+| `defaultLocale` | `LiquidGlassLocaleInput` | 바깥 Provider의 언어, 없으면 `'en'` | 비제어 모드의 초기 언어 |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | 언어 변경 콜백 (`tag`는 `'vi'` 같은 사용자 정의 언어를 유지) |
+| `messages` | `LiquidGlassMessages` | — | 컴포넌트별 키로 지정하는 전역 텍스트 재정의(`{ select: { … }, dataTable: { … } }`), 컴포넌트 자체 `messages`가 우선 |
+| `glass` | `boolean` | `true` | `glass`를 지정하지 않은 모든 컴포넌트의 기본 재질, `false`면 모두 불투명. 컴포넌트 자체 `glass`가 우선 |
+| `disableMotion` | `boolean` | `false` | `disableMotion`을 지정하지 않은 모든 컴포넌트의 Motion 스프링 애니메이션(누름 스케일, 리퀴드 인디케이터, 메뉴 전환)을 끔. 컴포넌트 자체 `disableMotion`이 우선, OS "동작 줄이기"는 항상 적용 |
 | `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 저장 키(`false`로 비활성화) |
-| `syncToRoot` | `boolean` | `true` | `true`일 때 `:root`에 기록하여 Portal 오버레이와 동기화, `false`일 때 현재 하위 트리만 적용 |
+| `syncToRoot` | `boolean` | 가장 바깥은 `true`, 중첩 시 `false` | 틴트와 강조색을 `:root`(전역)에 기록할지, Provider 하위 트리와 그 오버레이(로컬)에만 적용할지. 자동 판단하므로 보통 불필요 |
 
 ### `useLiquidGlass()`
 
@@ -126,6 +238,7 @@ export function AppearanceSettings() {
 | `setPreset` | `(preset: LiquidGlassPreset) => void` | 지정 프리셋으로 즉시 이동 |
 | `resetTint` | `() => void` | `defaultTint`로 복원 |
 | `locale` | `LiquidGlassLocale` | 현재 정규화된 언어 코드(`useLiquidGlassLocale()`로도 조회 가능) |
+| `localeTag` | `string` | 지정한 그대로의 언어 태그(예: `'vi'`), `useLiquidGlassLocaleTag()`로도 읽기 가능 |
 | `setLocale` | `(next: LiquidGlassLocaleInput) => void` | 런타임 UI 언어 전환 |
 
 ### `LiquidGlassTintSlider`
@@ -136,3 +249,27 @@ export function AppearanceSettings() {
 | `showDescription` | `boolean` | `false` | 하단 설명 문구 표시 여부 |
 | `showLabel` | `boolean` | `true` | 상단 제목 및 현재 퍼센트/프리셋 배지 표시 여부 |
 | `label` | `React.ReactNode` | `'Liquid Glass Opacity'` | 사용자 지정 제목 |
+| `locale` | `LiquidGlassLocaleInput` | — | 이 슬라이더의 UI 언어, 전역 `locale`보다 우선 |
+| `messages` | `Partial<LiquidGlassProviderMessages>` | — | 텍스트 재정의, 전역 `messages.liquidGlass` 위에 병합 |
+
+### `LiquidGlassConfig`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 상속 | 하위 트리의 UI 언어 |
+| `messages` | `LiquidGlassMessages` | 상속 | 컴포넌트별 텍스트 재정의, 바깥 위에 병합 |
+| `glass` | `boolean` | 상속 | 하위 트리의 기본 재질 |
+| `disableMotion` | `boolean` | 상속 | 하위 트리의 기본 `disableMotion` |
+| `tint` | `number \| 'clear' \| 'regular' \| 'tinted'` | 상속 | 하위 트리와 오버레이의 고정 틴트 |
+| `accent` | `LiquidGlassAccent` | 상속 | 하위 트리와 오버레이의 강조색 |
+
+### 사용자 정의 컴포넌트용 Hook
+
+| Hook | 반환값 | 설명 |
+| :--- | :--- | :--- |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | 현재 내장 언어 (컴포넌트 `locale` → `LiquidGlassConfig` → Provider) |
+| `useLiquidGlassLocaleTag()` | `string` | 지정한 그대로의 언어 태그, `Intl` 포맷에 사용 |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | 사용자 정의 컴포넌트 텍스트: `table[locale]`에 전역 `messages[key]`와 자체 속성을 깊은 병합 |
+| `useInheritedGlass(glass?)` | `boolean` | `glass` 해석: 자체 값 → 바깥 표면 → 전역 `glass` → `true` (`liquid-surface`에서 제공) |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | 애니메이션 생략 여부: 자체 `disableMotion` → 전역 설정, 또는 OS "동작 줄이기" |
+| `useLiquidGlassPortalProps()` | `object` | 사용자 정의 Portal 컨테이너(`<XxxPrimitive.Portal {...props}>`)에 펼쳐 오버레이가 로컬 틴트/강조색을 유지하도록 함 |

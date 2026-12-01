@@ -79,7 +79,6 @@ export function Example() {
 | `defaultWrap` | `boolean` | `false` | 非制御時の初期折り返し状態 |
 | `onWrapChange` | `(wrap: boolean) => void` | — | 折り返し切替時のコールバック |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明。ガラス表面上では自動 Over-Glass |
-| `refract` | `boolean` | `true` | パネル縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
 
 ### CodeBlockContent
@@ -100,3 +99,21 @@ export function Example() {
 ハイライトは文字列 `children` にのみ適用され、手動の `CodeBlockLine` はプレーンテキストのまま描画されます。導入時に `shiki` が自動で追加されます。
 
 `CodeBlockWrapButton` は親 `CodeBlock` の折り返しを切り替え、`CodeBlockCopyButton` は `value` をコピーします（両者とも `Button` プロパティを透過、デフォルト `variant="ghost"`、`size="icon-xs"`）。
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`CodeBlock` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.codeBlock` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<CodeBlockMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.codeBlock` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `copy` | コードをコピー |
+| `copied` | コピーしました |
+| `enableWrap` | 折り返しを有効化 |
+| `disableWrap` | 折り返しを無効化 |

@@ -19,7 +19,7 @@ import { Switch } from '@/components/ui/switch';
 export function DialogLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const uid = React.useId();
   const [name, setName] = React.useState('Alex Lin');
-  const [role, setRole] = React.useState('Design Engineer · Apple Liquid UI');
+  const [role, setRole] = React.useState('Design Engineer · Liquid Glass UI');
   const [savedTip, setSavedTip] = React.useState(false);
 
   function handleSave(e: React.FormEvent) {

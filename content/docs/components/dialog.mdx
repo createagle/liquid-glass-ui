@@ -91,7 +91,6 @@ export function Example() {
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
-| `refract` | `boolean` | `true` | SDF optical refraction along glass edges (matches `Card`); `false` keeps frosted glass without refraction |
 | `showCloseButton` | `boolean` | `true` | Render the circular Apple close button top-right |
 | `showMaximizeButton` | `boolean` | `true` | Render the maximize/restore button to the left of the close button |
 | `maximized` | `boolean` | — | Controlled maximized state expanding the dialog to fill the viewport |
@@ -104,3 +103,20 @@ export function Example() {
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `showCloseButton` | `boolean` | `false` | Automatically append a secondary "Close" button in the footer |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`Dialog` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.dialog` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<DialogMessages>` | Text overrides, merged over the built-in text and the global `messages.dialog` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `close` | Close |
+| `maximize` | Maximize |
+| `restore` | Restore |

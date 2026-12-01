@@ -6,19 +6,26 @@ import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu
 import { useRender } from "@base-ui/react/use-render"
 import { cn } from "cn"
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react"
+import { animate, motion, useMotionValue } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidReducedMotion,
+  useLiquidGlassPortalProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const CONTEXT_MENU_MESSAGES: Record<
-  LiquidGlassLocale,
-  { back: string; title: string }
-> = {
+export interface ContextMenuMessages {
+  back: string
+  title: string
+}
+
+const CONTEXT_MENU_MESSAGES: Record<LiquidGlassLocale, ContextMenuMessages> = {
   en: { back: "Back", title: "Context menu" },
   "zh-CN": { back: "返回", title: "上下文菜单" },
   "zh-TW": { back: "返回", title: "內容選單" },
@@ -160,6 +167,22 @@ function renderMobileGroupedNodes(children: React.ReactNode): React.ReactNode[] 
 }
 
 function ContextMenu({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof ContextMenuRoot> & LiquidGlassTextProps<ContextMenuMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="contextMenu"
+      locale={locale}
+      messages={messages}
+    >
+      <ContextMenuRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function ContextMenuRoot({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
@@ -273,12 +296,13 @@ function ContextMenuPortal({
   children,
   ...props
 }: ContextMenuPrimitive.Portal.Props) {
+  const portalProps = useLiquidGlassPortalProps()
   const { isMobile } = useContextMenuContext()
   if (isMobile) {
     return <>{children}</>
   }
   return (
-    <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props}>
+    <ContextMenuPrimitive.Portal {...portalProps} data-slot="context-menu-portal" {...props}>
       {children}
     </ContextMenuPrimitive.Portal>
   )
@@ -444,15 +468,20 @@ export interface ContextMenuContentProps
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function ContextMenuContent({
+function ContextMenuContent(props: React.ComponentProps<typeof ContextMenuContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <ContextMenuContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function ContextMenuContentImpl({
   className,
   align = "start",
   alignOffset = 4,
@@ -461,19 +490,19 @@ function ContextMenuContent({
   title,
   children,
   glass: glassProp,
-  refract = true,
   ...props
 }: ContextMenuContentProps) {
+  const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   const { isMobile, subStack, navDirection, navStep, popSub, setSubSlotEl } =
     useContextMenuContext()
   const activeSub = subStack[subStack.length - 1] ?? null
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion()
   const rootX = useMotionValue(0)
   const rootOpacity = useMotionValue(1)
 
   React.useLayoutEffect(() => {
-    if (prefersReducedMotion || !isMobile) {
+    if (reduceMotion || !isMobile) {
       rootX.set(0)
       rootOpacity.set(1)
       return
@@ -490,16 +519,16 @@ function ContextMenuContent({
     }
     rootX.set(0)
     rootOpacity.set(1)
-  }, [activeSub, isMobile, navDirection, navStep, prefersReducedMotion, rootOpacity, rootX])
+  }, [activeSub, isMobile, navDirection, navStep, reduceMotion, rootOpacity, rootX])
 
-  const t = useLiquidGlassTranslation(CONTEXT_MENU_MESSAGES)
+  const t = useLiquidGlassTranslation("contextMenu", CONTEXT_MENU_MESSAGES)
 
   if (isMobile) {
     return (
       <DrawerContent
         data-slot="context-menu-content"
         glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
+        backdrop={<LiquidSurfaceBackdrop size="medium" radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, true optical bezel refraction)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -516,7 +545,7 @@ function ContextMenuContent({
           <motion.div
             key={`header-${activeSub.id}-${navStep}`}
             initial={
-              prefersReducedMotion
+              reduceMotion
                 ? false
                 : { opacity: 0, x: navDirection === "pop" ? -10 : 10 }
             }
@@ -545,7 +574,7 @@ function ContextMenuContent({
           <motion.div
             key={`header-root-${navStep}`}
             initial={
-              prefersReducedMotion || navStep === 0
+              reduceMotion || navStep === 0
                 ? false
                 : { opacity: 0, x: -10 }
             }
@@ -585,7 +614,7 @@ function ContextMenuContent({
   }
 
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal {...portalProps}>
       <ContextMenuPrimitive.Positioner
         className="isolate z-50 outline-none"
         align={align}
@@ -610,7 +639,7 @@ function ContextMenuContent({
           {...props}
         >
           <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop refract={refract} radius={14} bezel={14} size="menu" />
+          <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
           <div className="flex max-h-(--available-height) flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
             <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
           </div>
@@ -885,7 +914,7 @@ function ContextMenuSubContent({
   const { isMobile, subStack, navDirection, navStep, subSlotEl } =
     useContextMenuContext()
   const subCtx = React.useContext(MobileSubContext)
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion()
 
   if (isMobile) {
     const subId = subCtx?.subId
@@ -900,7 +929,7 @@ function ContextMenuSubContent({
         <motion.div
           key={`${subId}-${navStep}`}
           initial={
-            prefersReducedMotion
+            reduceMotion
               ? false
               : { opacity: 0, x: navDirection === "pop" ? -18 : 18 }
           }

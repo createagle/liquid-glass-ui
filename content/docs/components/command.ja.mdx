@@ -50,14 +50,29 @@ npx shadcn@latest add @apple-liquid/command
 | `title` | `string` | `'コマンドパレット'` | モバイルボトム Drawer の中央タイトル（デスクトップではアクセシビリティ見出し） |
 | `showCloseButton` | `boolean` | `false` | デスクトップ右上に閉じるボタンを表示 |
 | `glass` | `boolean` | `true` | ダイアログ / ドロワーの Liquid Glass 質感。`false` で 100% 不透明 |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 
 ### `Command`
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `mobileDrawer` | `boolean` | `true` | 単独利用時、モバイル（`< 768px`）で検索バーに折り畳みボトム Drawer で展開 |
 | `mobileTriggerPlaceholder` | `string` | `'コマンドやアプリを検索…'` | モバイル検索トリガーのプレースホルダー |
 | `mobileTitle` | `React.ReactNode` | `'コマンドパレット'` | モバイルボトム Drawer の中央タイトル |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`Command`・`CommandDialog` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.command` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<CommandMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.command` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `title` | コマンドパレット |
+| `description` | キーワードを入力してコマンドを検索または実行… |
+| `mobileTriggerPlaceholder` | コマンドやアプリを検索… |

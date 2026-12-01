@@ -2,15 +2,15 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "field",
   "title": "Field",
-  "description": "Field component from apple-liquid-ui.",
+  "description": "Field component from liquid-glass-ui.",
   "dependencies": [
     "class-variance-authority",
     "cn"
   ],
   "registryDependencies": [
-    "@apple-liquid/label",
-    "@apple-liquid/liquid-glass",
-    "@apple-liquid/separator"
+    "https://liquid-glass-ui.createagle.top/r/label.json",
+    "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+    "https://liquid-glass-ui.createagle.top/r/separator.json"
   ],
   "files": [
     {

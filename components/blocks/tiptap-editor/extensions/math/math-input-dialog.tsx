@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import katex from "katex"
+
+import { loadKatex, renderKatexSync } from "./render-katex"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -123,11 +124,7 @@ const SYMBOL_GROUPS: Array<{ key: string; symbols: MathSymbol[] }> = [
 ]
 
 function renderKatex(latex: string, displayMode = false): string {
-  try {
-    return katex.renderToString(latex, { displayMode, throwOnError: false })
-  } catch {
-    return latex
-  }
+  return renderKatexSync(latex, displayMode) ?? latex
 }
 
 interface MathInputDialogProps {
@@ -152,8 +149,22 @@ export function MathInputDialog({
 }: MathInputDialogProps) {
   const [latex, setLatex] = React.useState(value ?? "")
   const [display, setDisplay] = React.useState(initialDisplay ?? false)
+  const [katexReady, setKatexReady] = React.useState(
+    () => renderKatexSync("x") !== null,
+  )
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const isEditing = !!value
+
+  React.useEffect(() => {
+    if (!isOpen || katexReady) return
+    let cancelled = false
+    void loadKatex().then(() => {
+      if (!cancelled) setKatexReady(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen, katexReady])
 
   const [isOpenSnapshot, setisOpenSnapshot] = React.useState<
     readonly unknown[] | null

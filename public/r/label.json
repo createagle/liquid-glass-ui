@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "label",
   "title": "Label",
-  "description": "Label component from apple-liquid-ui.",
+  "description": "Label component from liquid-glass-ui.",
   "dependencies": [
     "cn"
   ],

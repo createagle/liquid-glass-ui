@@ -13,6 +13,12 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
+  LiquidGlassConfig,
+  resolveLiquidGlassLocale,
+  useLiquidGlassLocaleTag,
+  type LiquidGlassLocaleInput,
+} from "@/components/ui/liquid-glass-provider"
+import {
   LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -29,7 +35,17 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
+// Keeps DayPicker's `mode` union intact (a plain `Omit` would collapse it).
+type DayPickerPropsWithoutLocale<T = React.ComponentProps<typeof DayPicker>> =
+  T extends unknown ? Omit<T, "locale"> : never
+
+export type CalendarProps = DayPickerPropsWithoutLocale & {
+  /**
+   * Calendar language. A language tag (`"ja"`, `"zh-CN"`, `"vi"`, ...) formats
+   * month and weekday names with `Intl`; a date-fns / react-day-picker `Locale`
+   * object is used as is. Defaults to the global `<LiquidGlassProvider locale>`.
+   */
+  locale?: Partial<Locale> | LiquidGlassLocaleInput
   /**
    * Button variant used for previous/next month navigation controls.
    * @default "ghost"
@@ -42,27 +58,90 @@ export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
    * @default true
    */
   glass?: boolean
-  /**
-   * Enables SVG SDF optical bezel refraction on the standalone glass surface.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function Calendar({
+/**
+ * `Intl`-based captions and weekday names for a language tag, so the calendar
+ * follows the global language without bundling date-fns locales. English
+ * keeps react-day-picker's own formatting.
+ */
+function getCalendarIntl(tag: string) {
+  const locale = resolveLiquidGlassLocale(tag)
+  let lang = tag
+  try {
+    lang = Intl.getCanonicalLocales(tag)[0] ?? tag
+  } catch {
+    lang = locale
+  }
+  const dir: "rtl" | undefined = locale === "ar" ? "rtl" : undefined
+  let weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined
+  try {
+    const info = new Intl.Locale(lang) as Intl.Locale & {
+      getWeekInfo?: () => { firstDay: number }
+      weekInfo?: { firstDay: number }
+    }
+    const firstDay = (info.getWeekInfo?.() ?? info.weekInfo)?.firstDay
+    if (firstDay) weekStartsOn = (firstDay % 7) as typeof weekStartsOn
+  } catch {
+    // Older engines: keep react-day-picker's default (Sunday)
+  }
+  if (lang.toLowerCase().startsWith("en")) {
+    return { lang, dir, weekStartsOn, formatters: undefined }
+  }
+  const caption = new Intl.DateTimeFormat(lang, {
+    year: "numeric",
+    month: "long",
+  })
+  const weekdayShort = new Intl.DateTimeFormat(lang, { weekday: "short" })
+  const weekdayNarrow = new Intl.DateTimeFormat(lang, { weekday: "narrow" })
+  return {
+    lang,
+    dir,
+    weekStartsOn,
+    formatters: {
+      formatCaption: (month: Date) => caption.format(month),
+      // Short names where they fit a day cell ("周一", "Mo."), else narrow ("L")
+      formatWeekdayName: (weekday: Date) => {
+        const short = weekdayShort.format(weekday)
+        return short.length <= 3 ? short : weekdayNarrow.format(weekday)
+      },
+    },
+  }
+}
+
+function Calendar(props: React.ComponentProps<typeof CalendarImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <CalendarImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function CalendarImpl({
   className,
   classNames,
   showOutsideDays = true,
   captionLayout = "label",
   buttonVariant = "ghost",
   glass: glassProp,
-  refract = true,
-  locale,
+  locale: localeProp,
   formatters,
   components,
   ...props
 }: CalendarProps) {
   const defaultClassNames = getDefaultClassNames()
+  const globalTag = useLiquidGlassLocaleTag()
+  // A date-fns locale object wins; otherwise format with Intl in the given
+  // (or global) language.
+  const locale = typeof localeProp === "object" ? localeProp : undefined
+  const tag = typeof localeProp === "string" ? localeProp : globalTag
+  const intl = React.useMemo(
+    () => (locale ? null : getCalendarIntl(tag)),
+    [locale, tag]
+  )
   const onGlass = useOverGlass()
   const resolvedGlass = useInheritedGlass(glassProp)
   const surfaceGlass = useInheritedGlass()
@@ -85,9 +164,13 @@ function Calendar({
       )}
       captionLayout={captionLayout}
       locale={locale}
+      lang={intl?.lang}
+      dir={intl?.dir}
+      weekStartsOn={intl?.weekStartsOn}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString(locale?.code, { month: "short" }),
+          date.toLocaleString(locale?.code ?? intl?.lang, { month: "short" }),
+        ...intl?.formatters,
         ...formatters,
       }}
       classNames={{
@@ -209,7 +292,6 @@ function Calendar({
               <LiquidOpaqueSurface enabled={opaque}>
                 {glass ? (
                   <LiquidSurfaceBackdrop
-                    refract={refract}
                     radius={24}
                     bezel={20}
                     size="medium"
@@ -247,7 +329,10 @@ function Calendar({
           )
         },
         DayButton: ({ ...dayProps }) => (
-          <CalendarDayButton locale={locale} {...dayProps} />
+          <CalendarDayButton
+            localeCode={locale?.code ?? intl?.lang}
+            {...dayProps}
+          />
         ),
         Dropdown: CalendarDropdown,
         WeekNumber: ({ children: weekChildren, ...weekProps }) => {
@@ -270,13 +355,13 @@ function CalendarDayButton({
   className,
   day,
   modifiers,
-  locale,
+  localeCode,
   onAnimationStart: _onAnimationStart,
   onDrag: _onDrag,
   onDragStart: _onDragStart,
   onDragEnd: _onDragEnd,
   ...props
-}: React.ComponentProps<typeof DayButton> & { locale?: Partial<Locale> }) {
+}: React.ComponentProps<typeof DayButton> & { localeCode?: string }) {
   const defaultClassNames = getDefaultClassNames()
 
   const ref = React.useRef<HTMLButtonElement>(null)
@@ -291,7 +376,7 @@ function CalendarDayButton({
       glass={false}
       variant="ghost"
       size="icon"
-      data-day={day.date.toLocaleDateString(locale?.code)}
+      data-day={day.date.toLocaleDateString(localeCode)}
       data-today={modifiers.today || undefined}
       data-selected-single={
         modifiers.selected &&

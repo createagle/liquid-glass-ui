@@ -25,7 +25,7 @@ export function HoverCardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           render={
             <Button glass={glass} variant="secondary">
               <SparklesIcon className="size-4 text-(--apple-blue)" />
-              @apple-liquid/ui
+              @liquid-glass/ui
             </Button>
           }
         />
@@ -37,7 +37,7 @@ export function HoverCardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex items-center gap-2">
                 <span className="font-heading text-sm font-semibold text-foreground">
-                  Apple Liquid UI
+                  Liquid Glass UI
                 </span>
                 <Badge glass={glass} size="sm">v27</Badge>
               </div>
@@ -89,7 +89,7 @@ export function HoverCardProfileDemo({ glass = true }: { glass?: boolean }) {
                   Design Systems Team
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  @apple-liquid-core
+                  @liquid-glass-core
                 </span>
               </div>
             </div>

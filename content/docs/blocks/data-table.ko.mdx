@@ -132,9 +132,9 @@ export function Orders({ data, total, loading, query, onQueryChange }: {
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 트리 테이블 자식 행 조회 함수 |
 | `showPageOptions` | `boolean` | `true` | 페이지당 행 수 및 페이지 이동 컨트롤 표시 여부 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 페이지당 행 수 옵션 |
-| `messages` | `Partial<DataTableMessages>` | `LiquidGlassProvider` `locale` 따름 | 단일 테이블 문구 재정의; 전역 언어 전환은 `<LiquidGlassProvider locale={lang}>` 사용 |
+| `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
+| `messages` | `Partial<DataTableMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.dataTable` 위에 깊은 병합 |
 | `glass` | `boolean` | `true` | Liquid Glass 재질 (`false` 시 100% 불투명) |
-| `refract` | `boolean` | `true` | 테이블 패널의 SDF 가장자리 굴절 |
 | `className` | `string` | — | 루트 컨테이너 클래스명 |
 
 ### `DataFilterOption`

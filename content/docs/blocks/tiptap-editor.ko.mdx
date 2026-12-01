@@ -163,8 +163,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | 내장 툴바 표시 여부 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 업로드를 켜고 저장 키를 해석 |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 어댑터가 있을 때 새 이미지와 다이어그램 노드의 저장 방식, 노드마다 전환 가능 |
-| `messages` | `Partial<TiptapEditorMessages>` | `locale`을 따름 | 인스턴스별 문구 덮어쓰기 |
-| `glass` / `refract` | `boolean` | `true` | Liquid Glass 표면(`Card`와 같은 `medium`). `glass={false}`는 100% 불투명 |
+| `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
+| `messages` | `Partial<TiptapEditorMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.tiptapEditor` 위에 깊은 병합 |
+| `glass` | `boolean` | `true` | Liquid Glass 표면(`Card`와 같은 `medium`). `glass={false}`는 100% 불투명 |
 | `className` / `toolbarClassName` / `contentClassName` | `string` | — | 루트, 툴바, 스크롤되는 본문 영역 |
 
 ### `TiptapContentRenderer`
@@ -174,7 +175,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `content` | `string` | — | 문서 JSON(또는 기존 HTML), 브라우저에서 변환 |
 | `html` | `string` | — | `renderTiptapHtml`이 서버에서 만든 HTML, 읽기 페이지에 권장 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 이미지, 첨부, 업로드된 다이어그램의 저장 키를 해석 |
-| `messages` | `Partial<TiptapEditorMessages>` | `locale`을 따름 | 문구 덮어쓰기 |
+| `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
+| `messages` | `Partial<TiptapEditorMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.tiptapEditor` 위에 깊은 병합 |
 | `className` | `string` | — | 루트 요소 |
 
 ### `FileStorageAdapter`

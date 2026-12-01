@@ -4,7 +4,8 @@ import * as React from "react"
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { useReducedMotion } from "motion/react"
+
+import { useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
@@ -290,12 +291,6 @@ export interface SliderProps
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass track (`<LiquidSurfaceBackdrop>`).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Optional macOS-style evenly spaced tick marks along the track.
    * Pass a number (e.g. `5`) for explicit tick count, or `true` to derive from `step`.
    */
@@ -322,9 +317,8 @@ function Slider({
   className,
   size = "default",
   glass: glassProp,
-  refract = true,
   ticks = false,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   refraction = 1,
   dispersion = 0.04,
   curvature = 0.4,
@@ -339,8 +333,8 @@ function Slider({
 }: SliderProps) {
   const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
-  const prefersReducedMotion = useReducedMotion()
-  const isMotionEnabled = !disableMotion && !prefersReducedMotion
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
+  const isMotionEnabled = !reduceMotion
 
   const resolvedSize: SliderSize = size ?? "default"
   const isVertical = orientation === "vertical"
@@ -408,7 +402,6 @@ function Slider({
         >
           {glass ? (
             <LiquidSurfaceBackdrop
-              refract={refract}
               size="small"
               className="shadow-none"
             />

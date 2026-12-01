@@ -36,5 +36,6 @@ npx shadcn@latest add @apple-liquid/settings-split
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | 展開時の幅（ドラッグ終了時に通知） |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | ドラッグ範囲 |
 | `linkComponent` | `ElementType` | `'a'` | `href` 付き項目の描画 |
-| `glass` / `refract` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
-| `messages` | `Partial<SettingsSplitMessages>` | 英語 | ハンドルの文言 |
+| `glass` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
+| `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
+| `messages` | `Partial<SettingsSplitMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.settingsSplit` の上にディープマージ |

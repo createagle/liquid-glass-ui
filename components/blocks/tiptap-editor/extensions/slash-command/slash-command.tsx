@@ -54,7 +54,11 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "cn"
 
 import type { TiptapEditorMessages } from "../../i18n"
-import { ChartEditDialog } from "../chart"
+const ChartEditDialog = React.lazy(() =>
+  import("../chart/chart-edit-dialog").then((module) => ({
+    default: module.ChartEditDialog,
+  })),
+)
 import { EmbedInputDialog } from "../embed"
 import { MathInputDialog } from "../math"
 import { DEFAULT_MERMAID_CODE } from "../mermaid"
@@ -813,28 +817,32 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
           }}
         />
 
-        <ChartEditDialog
-          isOpen={chartDialogOpen}
-          onOpenChange={setChartDialogOpen}
-          messages={m}
-          onSubmit={(data) => {
-            setChartDialogOpen(false)
-            command({
-              key: "chart",
-              title: m.chart,
-              description: "",
-              icon: BarChart3,
-              keywords: [],
-              command: ({ editor, range }) =>
-                editor
-                  .chain()
-                  .focus()
-                  .deleteRange(range)
-                  .insertChart(data)
-                  .run(),
-            })
-          }}
-        />
+        {chartDialogOpen && (
+          <React.Suspense fallback={null}>
+            <ChartEditDialog
+              isOpen={chartDialogOpen}
+              onOpenChange={setChartDialogOpen}
+              messages={m}
+              onSubmit={(data) => {
+                setChartDialogOpen(false)
+                command({
+                  key: "chart",
+                  title: m.chart,
+                  description: "",
+                  icon: BarChart3,
+                  keywords: [],
+                  command: ({ editor, range }) =>
+                    editor
+                      .chain()
+                      .focus()
+                      .deleteRange(range)
+                      .insertChart(data)
+                      .run(),
+                })
+              }}
+            />
+          </React.Suspense>
+        )}
 
         <EmbedInputDialog
           isOpen={embedDialogOpen}

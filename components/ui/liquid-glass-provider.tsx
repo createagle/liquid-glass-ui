@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { cn } from "cn"
+import { useReducedMotion } from "motion/react"
 
 import { Slider } from "@/components/ui/slider"
 
@@ -177,6 +178,373 @@ export function pickLiquidGlassLocale<T>(
   return table[resolveLiquidGlassLocale(locale)]
 }
 
+function normalizeLocaleTag(
+  value: string | undefined | null,
+  fallback: string = LIQUID_GLASS_DEFAULT_LOCALE
+): string {
+  if (typeof value !== "string") return fallback
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : fallback
+}
+
+/* -------------------------------------------------------------------------- */
+/* Shared config: locale, messages, material                                  */
+/* -------------------------------------------------------------------------- */
+
+/** Recursively optional, for overriding part of a (possibly nested) messages object. */
+export type LiquidGlassDeepPartial<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? { [K in keyof T]?: LiquidGlassDeepPartial<T[K]> }
+      : T
+
+/**
+ * Text overrides for any component, keyed by component (`select`, `dialog`,
+ * `dropdownMenu`, `dataTable`, `tiptapEditor`, ...). Each value is a partial of
+ * that component's exported `XxxMessages` type and is deep-merged over the
+ * built-in translations of the active locale, so it can tweak a few labels or
+ * supply a whole language that is not built in (pair it with that `locale`).
+ */
+export interface LiquidGlassMessages {
+  [component: string]: { readonly [key: string]: unknown } | undefined
+}
+
+/** Settings every component inherits; set them globally or for one subtree. */
+export interface LiquidGlassConfigProps {
+  /**
+   * UI language (built-in code or any BCP 47 tag). Unsupported tags render the
+   * built-in English text, which `messages` can then replace.
+   */
+  locale?: LiquidGlassLocaleInput
+  /** Per-component text overrides for `locale`. */
+  messages?: LiquidGlassMessages
+  /**
+   * Default material for components that leave `glass` unset (`false` renders
+   * every surface and control opaque). A component's own `glass` prop wins.
+   */
+  glass?: boolean
+  /**
+   * Turns off the Motion spring animations of every component that leaves
+   * `disableMotion` unset. A component's own `disableMotion` prop wins; the OS
+   * "reduce motion" preference always applies.
+   */
+  disableMotion?: boolean
+  /**
+   * Glass tint for this subtree (`0` Clear … `1` Tinted, or a preset name),
+   * including the overlays it opens. Fixed: the global slider keeps changing
+   * the rest of the page. For an interactive local tint, nest a
+   * `<LiquidGlassProvider>` instead.
+   */
+  tint?: number | LiquidGlassPreset
+  /** Accent color for this subtree (preset name or CSS color), including its overlays. */
+  accent?: LiquidGlassAccent
+}
+
+interface LiquidGlassConfigValue {
+  /** Built-in translation table to use. */
+  locale: LiquidGlassLocale
+  /** The tag as given (e.g. `"vi"`, `"en-GB"`), for `Intl` formatting. */
+  localeTag: string
+  messages: LiquidGlassMessages
+}
+
+const EMPTY_MESSAGES: LiquidGlassMessages = {}
+
+const LiquidGlassConfigContext = React.createContext<LiquidGlassConfigValue>({
+  locale: LIQUID_GLASS_DEFAULT_LOCALE,
+  localeTag: LIQUID_GLASS_DEFAULT_LOCALE,
+  messages: EMPTY_MESSAGES,
+})
+
+/**
+ * Material inherited by glass-capable components that leave `glass` unset:
+ * `true` by default, the provider's `glass`, and `false` inside an opaque
+ * (`glass={false}`) surface or group. Read it through `useInheritedGlass()`.
+ */
+export const LiquidGlassMaterialContext = React.createContext(true)
+
+/** Default `disableMotion` for components that leave it unset (`false`). Read it through `useLiquidReducedMotion()`. */
+export const LiquidGlassMotionContext = React.createContext(false)
+
+/**
+ * `true` when a component should skip its Motion animations: its own
+ * `disableMotion` prop, else the global `<LiquidGlassProvider disableMotion>`
+ * / `<LiquidGlassConfig disableMotion>`; the OS "reduce motion" preference
+ * always wins.
+ */
+export function useLiquidReducedMotion(disableMotion?: boolean | null): boolean {
+  const inherited = React.useContext(LiquidGlassMotionContext)
+  const prefersReducedMotion = useReducedMotion()
+  return (disableMotion ?? inherited) || !!prefersReducedMotion
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+/**
+ * Deep-merges message overrides onto a base messages object: nested plain
+ * objects merge key by key, everything else (strings, functions, arrays)
+ * replaces. `undefined` values are skipped, so partials never erase a label.
+ */
+export function mergeLiquidGlassMessages<T>(
+  base: T,
+  ...overrides: Array<LiquidGlassDeepPartial<T> | object | null | undefined>
+): T {
+  let result: unknown = base
+  for (const override of overrides) {
+    if (!override) continue
+    result = mergeMessageValue(result, override)
+  }
+  return result as T
+}
+
+function mergeMessageValue(base: unknown, override: unknown): unknown {
+  if (!isPlainObject(base) || !isPlainObject(override)) return override
+  const next: Record<string, unknown> = { ...base }
+  for (const key of Object.keys(override)) {
+    const value = override[key]
+    if (value === undefined) continue
+    next[key] = key in base ? mergeMessageValue(base[key], value) : value
+  }
+  return next
+}
+
+/**
+ * Overrides the global settings for a subtree: `locale`, per-component
+ * `messages` and the default `glass` material. Unset props inherit from the
+ * nearest `<LiquidGlassProvider>` / `<LiquidGlassConfig>`. Every component that
+ * accepts `locale` / `messages` / `glass` applies its own props the same way,
+ * so a component's setting always wins over the global one.
+ *
+ * `messages` belong to a language: when this scope switches to another
+ * locale, the outer scopes' `messages` are not inherited.
+ */
+export function LiquidGlassConfig({
+  locale,
+  messages,
+  glass,
+  disableMotion,
+  tint,
+  accent,
+  children,
+}: LiquidGlassConfigProps & { children?: React.ReactNode }) {
+  const parent = React.useContext(LiquidGlassConfigContext)
+  const parentGlass = React.useContext(LiquidGlassContext)
+  const hasScope = tint !== undefined || accent !== undefined
+  const scopedGlass = React.useMemo<LiquidGlassContextValue | null>(() => {
+    if (!hasScope) return null
+    const base = parentGlass ?? createFallbackLiquidGlassContext(parent)
+    const nextTint =
+      tint !== undefined ? resolveLiquidGlassTint(tint, base.tint) : base.tint
+    const nextAccent =
+      accent !== undefined
+        ? resolveLiquidGlassAccent(accent, base.accent)
+        : base.accent
+    return {
+      ...base,
+      tint: nextTint,
+      preset: getLiquidGlassPresetName(nextTint),
+      accent: nextAccent,
+    }
+  }, [accent, hasScope, parent, parentGlass, tint])
+  const hasLocale = typeof locale === "string" && locale.trim().length > 0
+  const tag = hasLocale ? locale.trim() : parent.localeTag
+
+  const value = React.useMemo<LiquidGlassConfigValue>(() => {
+    const switched = tag.toLowerCase() !== parent.localeTag.toLowerCase()
+    const inherited = switched ? EMPTY_MESSAGES : parent.messages
+    return {
+      locale: switched ? resolveLiquidGlassLocale(tag) : parent.locale,
+      localeTag: tag,
+      messages: messages
+        ? mergeLiquidGlassMessages(inherited, messages)
+        : inherited,
+    }
+  }, [messages, parent, tag])
+
+  let node: React.ReactNode = children
+  if (hasLocale || messages) {
+    node = (
+      <LiquidGlassConfigContext.Provider value={value}>
+        {node}
+      </LiquidGlassConfigContext.Provider>
+    )
+  }
+  if (glass !== undefined) {
+    node = (
+      <LiquidGlassMaterialContext.Provider value={glass}>
+        {node}
+      </LiquidGlassMaterialContext.Provider>
+    )
+  }
+  if (disableMotion !== undefined) {
+    node = (
+      <LiquidGlassMotionContext.Provider value={disableMotion}>
+        {node}
+      </LiquidGlassMotionContext.Provider>
+    )
+  }
+  if (scopedGlass) {
+    // CSS tokens follow the DOM, so the subtree gets a `display: contents`
+    // scope element; portaled overlays copy it via `useLiquidGlassPortalProps()`.
+    node = (
+      <LiquidGlassContext.Provider value={scopedGlass}>
+        <LiquidGlassScope tint={scopedGlass.tint} accent={scopedGlass.accent}>
+          {node}
+        </LiquidGlassScope>
+      </LiquidGlassContext.Provider>
+    )
+  }
+  return <>{node}</>
+}
+
+/* -------------------------------------------------------------------------- */
+/* Local tint / accent scopes                                                 */
+/* -------------------------------------------------------------------------- */
+
+interface LiquidGlassScopeValue {
+  tint: number
+  accent: LiquidGlassAccent
+}
+
+/**
+ * Tint and accent of the nearest local scope (a nested provider or
+ * `<LiquidGlassConfig tint accent>`); `null` under the root provider, whose
+ * values live on `:root`.
+ */
+const LiquidGlassScopeContext =
+  React.createContext<LiquidGlassScopeValue | null>(null)
+
+function liquidGlassScopeAttributes(
+  tint: number,
+  accent: LiquidGlassAccent,
+  style?: React.CSSProperties
+) {
+  const isPreset = isLiquidGlassAccentPreset(accent)
+  return {
+    "data-liquid-glass-scope": "",
+    "data-apple-accent": isPreset ? accent : "custom",
+    style: {
+      ...style,
+      "--liquid-glass-tint": String(tint),
+      ...(isPreset
+        ? null
+        : {
+            "--apple-accent": accent,
+            "--apple-accent-pressed": `color-mix(in srgb, ${accent} 86%, black)`,
+          }),
+    } as React.CSSProperties,
+  }
+}
+
+/** Scope element for a local tint / accent: re-derives the CSS tokens for its subtree. */
+function LiquidGlassScope({
+  tint,
+  accent,
+  className,
+  children,
+}: LiquidGlassScopeValue & { className?: string; children?: React.ReactNode }) {
+  const value = React.useMemo(() => ({ tint, accent }), [accent, tint])
+  return (
+    <LiquidGlassScopeContext.Provider value={value}>
+      <div
+        data-slot="liquid-glass-scope"
+        className={className}
+        {...liquidGlassScopeAttributes(
+          tint,
+          accent,
+          className ? undefined : { display: "contents" }
+        )}
+      >
+        {children}
+      </div>
+    </LiquidGlassScopeContext.Provider>
+  )
+}
+
+/**
+ * Props for a portal container (`<XxxPrimitive.Portal {...portalProps}>`):
+ * overlays opened inside a local tint / accent scope are portaled to `<body>`,
+ * outside the scope's DOM, so their container re-applies the scope. Empty under
+ * the root provider.
+ */
+export function useLiquidGlassPortalProps():
+  | ReturnType<typeof liquidGlassScopeAttributes>
+  | Record<string, never> {
+  const scope = React.useContext(LiquidGlassScopeContext)
+  return React.useMemo(
+    () => (scope ? liquidGlassScopeAttributes(scope.tint, scope.accent) : {}),
+    [scope]
+  )
+}
+
+/**
+ * The `locale` / `messages` props of every component with built-in text. They
+ * apply to the component, its parts and the overlays it opens, and win over the
+ * global `<LiquidGlassProvider locale messages>` settings.
+ */
+export interface LiquidGlassTextProps<T> {
+  /** UI language of this component; overrides the global `locale`. */
+  locale?: LiquidGlassLocaleInput
+  /** Text overrides; deep-merged over the built-in text and the global `messages`. */
+  messages?: LiquidGlassDeepPartial<T>
+}
+
+/**
+ * Applies one component's own `locale` / `messages` (and explicit `glass` /
+ * `disableMotion`) props to its subtree
+ * (including portaled overlays), under the key that component reads its
+ * translations from. A no-op when both are unset.
+ */
+export function LiquidGlassComponentConfig<T>({
+  component,
+  locale,
+  messages,
+  glass,
+  disableMotion,
+  children,
+}: {
+  component: string
+  locale?: LiquidGlassLocaleInput
+  messages?: LiquidGlassDeepPartial<T> | Partial<T>
+  /** The component's own `glass`, applied to everything it renders. */
+  glass?: boolean
+  /** The component's own `disableMotion`, applied to everything it renders. */
+  disableMotion?: boolean
+  children?: React.ReactNode
+}) {
+  const scoped = React.useMemo<LiquidGlassMessages | undefined>(
+    () =>
+      messages
+        ? { [component]: messages as { readonly [key: string]: unknown } }
+        : undefined,
+    [component, messages]
+  )
+  if (
+    !locale &&
+    !messages &&
+    glass === undefined &&
+    disableMotion === undefined
+  ) {
+    return <>{children}</>
+  }
+  return (
+    <LiquidGlassConfig
+      locale={locale}
+      messages={scoped}
+      glass={glass}
+      disableMotion={disableMotion}
+    >
+      {children}
+    </LiquidGlassConfig>
+  )
+}
+
 /** Default Liquid Glass tint (75%, between Regular and Tinted); mirrors the `--liquid-glass-tint` CSS token. */
 export const LIQUID_GLASS_DEFAULT_TINT = 0.75
 const DEFAULT_TINT: number = LIQUID_GLASS_DEFAULT_TINT
@@ -217,7 +585,7 @@ export function getLiquidGlassPresetName(
   return "custom"
 }
 
-interface ProviderMessages {
+export interface LiquidGlassProviderMessages {
   tintLabel: string
   tintClear: string
   tintTinted: string
@@ -234,7 +602,7 @@ interface ProviderMessages {
   accents: Record<LiquidGlassAccentPreset, string>
 }
 
-const PROVIDER_MESSAGES: Record<LiquidGlassLocale, ProviderMessages> = {
+const PROVIDER_MESSAGES: Record<LiquidGlassLocale, LiquidGlassProviderMessages> = {
   en: {
     tintLabel: "Liquid Glass Opacity",
     tintClear: "Clear",
@@ -587,6 +955,8 @@ export interface LiquidGlassContextValue {
    * Each component resolves its own built-in translations from this locale.
    */
   locale: LiquidGlassLocale
+  /** The language tag as given (e.g. `"vi"`, `"en-GB"`), for custom languages and `Intl` formatting. */
+  localeTag: string
   /**
    * Update the active UI language across all Liquid Glass components.
    */
@@ -601,18 +971,39 @@ export interface LiquidGlassProviderProps {
   children: React.ReactNode
   /**
    * Controlled UI language code or BCP 47 tag (e.g. `"en"`, `"zh"`, `"zh-CN"`, `"zh-TW"`, `"ja"`, `"ko"`, `"es"`, `"fr"`, `"de"`, `"pt"`, `"ru"`, `"it"`, `"ar"`).
-   * Each component resolves its own built-in translations internally.
+   * Each component resolves its own built-in translations internally; other tags
+   * fall back to English, which `messages` can replace with a custom language.
+   * A component's own `locale` prop wins.
    */
   locale?: LiquidGlassLocaleInput
   /**
-   * Initial UI language when uncontrolled.
-   * @default "en"
+   * Global per-component text overrides for the active locale, keyed by
+   * component (`{ select: { done: "OK" }, dataTable: { ... } }`). Deep-merged over
+   * the built-in translations; a component's own `messages` prop is merged on top.
+   */
+  messages?: LiquidGlassMessages
+  /**
+   * Default material for every component that leaves `glass` unset (`false`
+   * renders all surfaces and controls opaque). A component's own `glass` wins.
+   * @default true
+   */
+  glass?: boolean
+  /**
+   * Turns off the Motion spring animations of every component that leaves
+   * `disableMotion` unset. A component's own `disableMotion` wins; the OS
+   * "reduce motion" preference always applies.
+   * @default false
+   */
+  disableMotion?: boolean
+  /**
+   * Initial UI language when uncontrolled. When neither `locale` nor
+   * `defaultLocale` is set, the language of an outer provider is used (`"en"` at the root).
    */
   defaultLocale?: LiquidGlassLocaleInput
   /**
    * Callback fired whenever the locale changes via `setLocale`.
    */
-  onLocaleChange?: (locale: LiquidGlassLocale) => void
+  onLocaleChange?: (locale: LiquidGlassLocale, tag: string) => void
   /**
    * Initial Liquid Glass tint opacity (`0` = 透明 Clear, `0.5` = 标准 Regular, `1` = 色调 Tinted). Defaults to `0.75`.
    * @default 0.5
@@ -652,14 +1043,16 @@ export interface LiquidGlassProviderProps {
    */
   accentStorageKey?: string | false
   /**
-   * When `true` (default), writes `--liquid-glass-tint` & `data-apple-accent` onto `document.documentElement`
-   * so all components and portaled overlays (Select dropdowns, Drawers, Dialogs, Popovers)
-   * stay in sync. Set to `false` to isolate a local subtree (e.g. side-by-side comparison).
-   * @default true
+   * Where tint & accent apply. The outermost provider writes them onto
+   * `document.documentElement` (global); a provider nested in another one
+   * scopes them to its subtree and the overlays it opens (local), so this is
+   * rarely needed. For fixed local values use `<LiquidGlassConfig tint accent>`.
+   * @default true for the outermost provider, false when nested
    */
   syncToRoot?: boolean
   /**
-   * Optional className applied to the scoped wrapper `<div>` when `syncToRoot={false}`.
+   * Class of the local scope element (a nested provider); without it the
+   * element is `display: contents`.
    */
   className?: string
 }
@@ -667,8 +1060,11 @@ export interface LiquidGlassProviderProps {
 export function LiquidGlassProvider({
   children,
   locale: controlledLocale,
-  defaultLocale = LIQUID_GLASS_DEFAULT_LOCALE,
+  defaultLocale,
   onLocaleChange,
+  messages,
+  glass,
+  disableMotion,
   defaultTint = DEFAULT_TINT,
   tint: controlledTint,
   onTintChange,
@@ -677,12 +1073,20 @@ export function LiquidGlassProvider({
   onAccentChange,
   storageKey,
   accentStorageKey,
-  syncToRoot = true,
+  syncToRoot: syncToRootProp,
   className,
 }: LiquidGlassProviderProps) {
+  // The outermost provider is global; a nested one is local to its subtree.
+  const parentGlass = React.useContext(LiquidGlassContext)
+  const syncToRoot = syncToRootProp ?? parentGlass === null
   const initialTint = resolveLiquidGlassTint(defaultTint, DEFAULT_TINT)
   const initialAccent = resolveLiquidGlassAccent(defaultAccent, DEFAULT_ACCENT)
-  const initialLocale = resolveLiquidGlassLocale(defaultLocale)
+  // Without `locale` / `defaultLocale` a nested provider follows the outer language.
+  const parentLocaleTag = React.useContext(LiquidGlassConfigContext).localeTag
+  const initialLocaleTag =
+    typeof defaultLocale === "string" && defaultLocale.trim()
+      ? defaultLocale.trim()
+      : null
 
   const resolvedStorageKey =
     storageKey !== undefined
@@ -707,8 +1111,8 @@ export function LiquidGlassProvider({
     React.useState<LiquidGlassAccent>(initialAccent)
 
   const isLocaleControlled = controlledLocale !== undefined
-  const [uncontrolledLocale, setUncontrolledLocale] =
-    React.useState<LiquidGlassLocale>(initialLocale)
+  const [uncontrolledLocaleTag, setUncontrolledLocaleTag] =
+    React.useState<string | null>(initialLocaleTag)
 
   const currentTint = isControlled
     ? clampLiquidGlassTint(controlledTint)
@@ -718,9 +1122,10 @@ export function LiquidGlassProvider({
     ? resolveLiquidGlassAccent(controlledAccent, DEFAULT_ACCENT)
     : uncontrolledAccent
 
-  const currentLocale = isLocaleControlled
-    ? resolveLiquidGlassLocale(controlledLocale)
-    : uncontrolledLocale
+  const currentLocaleTag = isLocaleControlled
+    ? normalizeLocaleTag(controlledLocale)
+    : (uncontrolledLocaleTag ?? parentLocaleTag)
+  const currentLocale = resolveLiquidGlassLocale(currentLocaleTag)
 
   // Time of the last local tint / accent change. While the user drags a
   // slider, a parent page (or another frame) syncs the value back through
@@ -820,7 +1225,7 @@ export function LiquidGlassProvider({
         typeof data.locale === "string" &&
         data.locale.trim().length > 0
       ) {
-        setUncontrolledLocale(resolveLiquidGlassLocale(data.locale))
+        setUncontrolledLocaleTag(normalizeLocaleTag(data.locale))
       }
     }
 
@@ -925,13 +1330,13 @@ export function LiquidGlassProvider({
 
   const setLocale = React.useCallback(
     (next: LiquidGlassLocaleInput) => {
-      const resolved = resolveLiquidGlassLocale(next, currentLocale)
+      const tag = normalizeLocaleTag(next, currentLocaleTag)
       if (!isLocaleControlled) {
-        setUncontrolledLocale(resolved)
+        setUncontrolledLocaleTag(tag)
       }
-      onLocaleChange?.(resolved)
+      onLocaleChange?.(resolveLiquidGlassLocale(tag), tag)
     },
-    [currentLocale, isLocaleControlled, onLocaleChange]
+    [currentLocaleTag, isLocaleControlled, onLocaleChange]
   )
 
   const value = React.useMemo<LiquidGlassContextValue>(
@@ -945,11 +1350,13 @@ export function LiquidGlassProvider({
       setAccent,
       resetAccent,
       locale: currentLocale,
+      localeTag: currentLocaleTag,
       setLocale,
     }),
     [
       currentAccent,
       currentLocale,
+      currentLocaleTag,
       currentTint,
       resetAccent,
       resetTint,
@@ -960,35 +1367,36 @@ export function LiquidGlassProvider({
     ]
   )
 
-  if (!syncToRoot) {
-    const isPreset = isLiquidGlassAccentPreset(currentAccent)
-    const scopedStyle: React.CSSProperties = {
-      "--liquid-glass-tint": String(currentTint),
-      ...(isPreset
-        ? null
-        : {
-            "--apple-accent": currentAccent,
-            "--apple-accent-pressed": `color-mix(in srgb, ${currentAccent} 86%, black)`,
-          }),
-    } as React.CSSProperties
+  const content = (
+    <LiquidGlassConfig
+      locale={currentLocaleTag}
+      messages={messages}
+      glass={glass}
+      disableMotion={disableMotion}
+    >
+      {children}
+    </LiquidGlassConfig>
+  )
 
+  if (!syncToRoot) {
     return (
       <LiquidGlassContext.Provider value={value}>
-        <div
-          data-liquid-glass-scope=""
-          data-apple-accent={isPreset ? currentAccent : "custom"}
-          style={scopedStyle}
+        <LiquidGlassScope
+          tint={currentTint}
+          accent={currentAccent}
           className={className}
         >
-          {children}
-        </div>
+          {content}
+        </LiquidGlassScope>
       </LiquidGlassContext.Provider>
     )
   }
 
   return (
     <LiquidGlassContext.Provider value={value}>
-      {children}
+      <LiquidGlassScopeContext.Provider value={null}>
+        {content}
+      </LiquidGlassScopeContext.Provider>
     </LiquidGlassContext.Provider>
   )
 }
@@ -999,40 +1407,89 @@ export function LiquidGlassProvider({
  */
 export function useLiquidGlass(): LiquidGlassContextValue {
   const ctx = React.useContext(LiquidGlassContext)
-  if (ctx) return ctx
+  const config = React.useContext(LiquidGlassConfigContext)
+  if (ctx) {
+    // A nested `<LiquidGlassConfig>` or a component's `locale` prop may scope the language.
+    return ctx.localeTag === config.localeTag
+      ? ctx
+      : { ...ctx, locale: config.locale, localeTag: config.localeTag }
+  }
 
+  return createFallbackLiquidGlassContext(config)
+}
+
+/** `useLiquidGlass()` outside any provider: the CSS token defaults, no-op setters. */
+function createFallbackLiquidGlassContext(
+  config: LiquidGlassConfigValue
+): LiquidGlassContextValue {
   return {
     tint: DEFAULT_TINT,
     setTint: () => {},
-    preset: "regular",
+    preset: getLiquidGlassPresetName(DEFAULT_TINT),
     setPreset: () => {},
     resetTint: () => {},
     accent: DEFAULT_ACCENT,
     setAccent: () => {},
     resetAccent: () => {},
-    locale: LIQUID_GLASS_DEFAULT_LOCALE,
+    locale: config.locale,
+    localeTag: config.localeTag,
     setLocale: () => {},
   }
 }
 
 /**
- * Read the normalized `locale` from the nearest `<LiquidGlassProvider>`.
- * Falls back to `"en"` when rendered outside a provider.
+ * The active built-in locale: the nearest component `locale` prop,
+ * `<LiquidGlassConfig locale>` or `<LiquidGlassProvider locale>` (in that order).
+ * Falls back to `"en"`, also for languages that are not built in.
  */
 export function useLiquidGlassLocale(): LiquidGlassLocale {
-  return (
-    React.useContext(LiquidGlassContext)?.locale ?? LIQUID_GLASS_DEFAULT_LOCALE
-  )
+  return React.useContext(LiquidGlassConfigContext).locale
+}
+
+/** The active language tag as given (e.g. `"vi"`, `"en-GB"`), for `Intl` formatting. */
+export function useLiquidGlassLocaleTag(): string {
+  return React.useContext(LiquidGlassConfigContext).localeTag
+}
+
+/** A component's own `locale` / `messages` props (they win over the global settings). */
+export interface LiquidGlassTranslationOptions<T> {
+  locale?: LiquidGlassLocaleInput
+  messages?: LiquidGlassDeepPartial<T> | Partial<T> | null
 }
 
 /**
- * Resolve a component's built-in translation table against the active `<LiquidGlassProvider locale={...}>`.
+ * Resolves a component's messages, lowest to highest priority: its built-in
+ * table for the active locale, the global / scoped `messages[component]`
+ * overrides (`<LiquidGlassProvider messages>`, `<LiquidGlassConfig messages>`,
+ * an enclosing component's `messages` prop), then `options` — the component's
+ * own `locale` / `messages` props. Objects are deep-merged. `component` is the
+ * key users write in `messages` (`"select"`, `"dropdownMenu"`, ...).
+ *
+ * Compound components wrap their subtree in `<LiquidGlassComponentConfig>`
+ * instead, so every part (and portaled overlay) picks the props up.
  */
 export function useLiquidGlassTranslation<T>(
-  table: Record<LiquidGlassLocale, T>
+  component: string,
+  table: Record<LiquidGlassLocale, T>,
+  options?: LiquidGlassTranslationOptions<NoInfer<T>>
 ): T {
-  const locale = useLiquidGlassLocale()
-  return table[locale]
+  const config = React.useContext(LiquidGlassConfigContext)
+  const ownTag = options?.locale?.trim()
+  // `messages` belong to a language: a component switching to another one
+  // stops inheriting the outer scopes' text.
+  const switched =
+    !!ownTag && ownTag.toLowerCase() !== config.localeTag.toLowerCase()
+  const locale = switched ? resolveLiquidGlassLocale(ownTag) : config.locale
+  const base = table[locale]
+  const scoped = switched ? undefined : config.messages[component]
+  const local = options?.messages
+  return React.useMemo(
+    () =>
+      scoped || local
+        ? mergeLiquidGlassMessages(base, scoped as object | undefined, local)
+        : base,
+    [base, local, scoped]
+  )
 }
 
 /** Hollow overlapping glass icon matching Apple Settings "Clear / 透明" */
@@ -1116,6 +1573,10 @@ export interface LiquidGlassTintSliderProps {
    * @default "Liquid Glass 通透度"
    */
   label?: React.ReactNode
+  /** UI language of this slider; overrides the global `locale`. */
+  locale?: LiquidGlassLocaleInput
+  /** Text overrides; merged over the global `messages.liquidGlass`. */
+  messages?: LiquidGlassDeepPartial<LiquidGlassProviderMessages>
   className?: string
 }
 
@@ -1128,10 +1589,15 @@ export function LiquidGlassTintSlider({
   showDescription = false,
   showLabel = true,
   label,
+  locale,
+  messages,
   className,
 }: LiquidGlassTintSliderProps) {
   const { tint, setTint, setPreset } = useLiquidGlass()
-  const t = useLiquidGlassTranslation(PROVIDER_MESSAGES)
+  const t = useLiquidGlassTranslation("liquidGlass", PROVIDER_MESSAGES, {
+    locale,
+    messages,
+  })
   const percent = Math.round(tint * 100)
   const modeLabel =
     percent <= 10
@@ -1252,6 +1718,10 @@ export interface LiquidGlassAccentPickerProps {
    * @default "强调色"
    */
   label?: React.ReactNode
+  /** UI language of this picker; overrides the global `locale`. */
+  locale?: LiquidGlassLocaleInput
+  /** Text overrides; merged over the global `messages.liquidGlass`. */
+  messages?: LiquidGlassDeepPartial<LiquidGlassProviderMessages>
   className?: string
 }
 
@@ -1263,10 +1733,15 @@ export function LiquidGlassAccentPicker({
   compact = false,
   showLabel = true,
   label,
+  locale,
+  messages,
   className,
 }: LiquidGlassAccentPickerProps) {
   const { accent, setAccent } = useLiquidGlass()
-  const t = useLiquidGlassTranslation(PROVIDER_MESSAGES)
+  const t = useLiquidGlassTranslation("liquidGlass", PROVIDER_MESSAGES, {
+    locale,
+    messages,
+  })
   const activeLabel = isLiquidGlassAccentPreset(accent)
     ? t.accents[accent]
     : t.accentCustom

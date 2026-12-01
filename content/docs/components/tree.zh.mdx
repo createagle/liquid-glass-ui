@@ -124,6 +124,24 @@ export function Example() {
 | `allowClear` | `boolean` | `false` | 触发器上的清空按钮 |
 | `size` | `'default' \| 'sm'` | `'default'` | 与 `SelectTrigger` 相同的尺寸阶梯 |
 | `glass` | `boolean` | `true` | 玻璃触发器与菜单；`false` 两者均 100% 不透明 |
-| `refract` | `boolean` | `true` | 玻璃边缘 SDF 折射 |
 | `name` / `required` / `disabled` | — | — | 表单集成（隐藏 input） |
 | `contentClassName` | `string` | — | 桌面菜单 / 移动端 Drawer 的类名 |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`Tree`、`TreeSelect` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.tree` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<TreeMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.tree` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `title` | 请选择 |
+| `empty` | 暂无选项 |
+| `clear` | 清除 |
+| `back` | 返回 |
+| `done` | 完成 |

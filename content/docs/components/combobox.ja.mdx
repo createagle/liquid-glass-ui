@@ -49,7 +49,6 @@ npx shadcn@latest add @apple-liquid/combobox
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid Glass 質感。`false` で 100% 不透明 Bordered。ガラス表面上では自動 Over-Glass |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `surface` | `'default' \| 'over-glass'` | `'default'` | ガラスカード内で手動上書きする場合に `'over-glass'` を指定 |
 | `showTrigger` | `boolean` | `true` | 右側に展開矢印ボタンを表示 |
 | `showClear` | `boolean` | `false` | 値があるときにクリアボタンを表示 |
@@ -59,8 +58,31 @@ npx shadcn@latest add @apple-liquid/combobox
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `mobileTitle` | `React.ReactNode` | `'検索して選択'` / `'項目を選択'` | モバイルボトム Drawer の中央タイトル |
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | デスクトップ展開方向 |
 | `sideOffset` | `number` | `8` | デスクトップメニューと入力欄の間隔（px） |
 | `anchor` | `React.RefObject<HTMLElement \| null>` | — | デスクトップ複数選択時に `<ComboboxChips>` を幅・位置アンカーとして指定 |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`Combobox` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.combobox` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<ComboboxMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.combobox` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `searchPlaceholder` | 選択肢を検索… |
+| `selectPlaceholder` | 選択してください… |
+| `multiplePlaceholder` | タップして選択… |
+| `addMorePlaceholder` | 追加… |
+| `mobileTitleSingle` | 検索して選択 |
+| `mobileTitleMultiple` | 複数選択 |
+| `clearSelection` | 選択をクリア |
+| `clearSearch` | 検索をクリア |
+| `removeTag` | タグを削除 |
+| `done` | 完了 |

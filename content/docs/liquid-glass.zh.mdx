@@ -98,11 +98,120 @@ export function AppearanceSettings() {
 }
 ```
 
-## 局部作用域隔离（`syncToRoot={false}`）
+## 局部通透度与强调色
 
-如果只想对某个卡片或面板单独指定通透度而不影响全局（例如同屏对比 **透明** 与 **色调**），只需传入 `syncToRoot={false}`：
+通透度与强调色和其他设置一样分为全局与局部：最外层 `<LiquidGlassProvider>` 为全局，写入 `:root`；想让某个区域使用自己的值（例如同屏对比 **透明** 与 **色调**），用 `<LiquidGlassConfig tint accent>` 包裹即可。区域内打开的浮层（Popover、Select、Dialog、Drawer……）虽然通过 Portal 挂在 `<body>` 下，也会沿用局部的值：
 
 <ComponentPreview name="liquid-glass-scoped-compare" />
+
+```tsx
+<LiquidGlassConfig tint="clear">…</LiquidGlassConfig>
+<LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
+```
+
+`LiquidGlassConfig` 的值是固定的（由你控制）。如果局部区域需要用户用自己的滑块调节，再嵌套一层 `<LiquidGlassProvider>`：嵌套的 Provider 会自动变为局部，不再需要手写 `syncToRoot={false}`。
+
+## 全局设置与组件覆盖
+
+`<LiquidGlassProvider>` 提供所有组件共同继承的默认设置——`locale`（语言）、`messages`（文案）、`glass`（材质，玻璃自带边缘折射）与 `disableMotion`（关闭动效），每个组件都可以用自己的同名属性覆盖。优先级从高到低：
+
+1. **组件自身属性**：`glass`、`disableMotion`、`locale`、`messages`。
+2. **最近的外层作用域**：不透明（`glass={false}`）的表面或组合、外层组件的 `locale` / `messages`（同样作用于它的子部件与打开的浮层），或 `<LiquidGlassConfig>`。
+3. **`<LiquidGlassProvider>`**：`glass`、`disableMotion`、`locale`、`messages`。
+4. **内置默认值**：玻璃材质（自带边缘折射）、开启动效、英文文案。系统开启「减少动态效果」时始终关闭动效。
+
+| 设置 | 全局 | 单个组件 |
+| :--- | :--- | :--- |
+| `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
+| `messages` | `messages={{ select: { title: '…' } }}`，按组件分键 | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` 全部组件不透明 | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` 关闭 Motion 弹簧动效 | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | 最外层 `<LiquidGlassProvider>`（`defaultTint` / `accent`，写入 `:root`） | `<LiquidGlassConfig tint accent>` 作用于一个区域，或嵌套一层 Provider |
+
+<ComponentPreview name="liquid-glass-config" />
+
+```tsx
+<LiquidGlassProvider
+  locale="zh-CN"
+  glass={false}
+  messages={{
+    select: { title: '选择一项' },
+    dataTable: { empty: '暂无记录' },
+  }}
+>
+  <Select>…</Select> {/* 「选择一项」· 不透明 */}
+  <Select locale="ja">…</Select> {/* 日文文案 */}
+  <Dialog messages={{ close: '收起' }}>…</Dialog> {/* 仅此弹窗 */}
+  <Button glass>Glass</Button> {/* 组件属性优先：玻璃 */}
+</LiquidGlassProvider>
+```
+
+设置在哪个组件上，就作用于这个组件渲染的一切：它的子部件、子元素、内部用到的其他组件以及它打开的浮层。例如 `<Card glass={false}>` 里打开的 Popover 同样不透明，`<DataTable locale="ja">` 内部的 Select 与按钮也会一起显示日文。
+
+文案按「该语言内置文案 → 全局 `messages.<键>` → 组件 `messages`」逐层深合并，只需写出要改的那几条。
+
+### 自定义语言
+
+未内置的语言标签（如 `vi`）会先显示英文，再通过 `messages` 提供整套文案。每个组件都导出了自己的文案类型（`SelectMessages`、`DialogMessages` 等）便于类型检查：
+
+```tsx
+import type { DialogMessages } from '@/components/ui/dialog';
+import type { SelectMessages } from '@/components/ui/select';
+import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
+
+const vi = {
+  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
+  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
+} satisfies LiquidGlassMessages;
+
+<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
+```
+
+`messages` 属于编写它时的语言：组件或 `<LiquidGlassConfig>` 切换到其他 `locale` 后，外层的 `messages` 在其中不再生效。
+
+### 局部设置（`LiquidGlassConfig`）
+
+只想修改某个区域的设置、又不想再套一层 Provider（也不影响通透度 / 强调色）时，用 `<LiquidGlassConfig>` 包裹，未传的属性继承外层：
+
+```tsx
+import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
+
+<LiquidGlassConfig locale="ar" glass={false}>
+  {/* 阿拉伯语（RTL）文案、不透明组件 */}
+</LiquidGlassConfig>
+```
+
+### 文案键一览
+
+| 键 | 组件 | 文案类型 |
+| :--- | :--- | :--- |
+| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
+| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
+| `carousel` | `Carousel` | `CarouselMessages` |
+| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
+| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
+| `combobox` | `Combobox` | `ComboboxMessages` |
+| `command` | `Command` / `CommandDialog` | `CommandMessages` |
+| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
+| `dialog` | `Dialog` | `DialogMessages` |
+| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
+| `iconPicker` | `IconPicker` | `IconPickerMessages` |
+| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
+| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
+| `pagination` | `Pagination` | `PaginationMessages` |
+| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
+| `select` | `Select` | `SelectMessages` |
+| `sheet` | `Sheet` | `SheetMessages` |
+| `sidebar` | `SidebarProvider` | `SidebarMessages` |
+| `spinner` | `Spinner` | `SpinnerMessages` |
+| `toast` | `Toaster` | `ToastMessages` |
+| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
+| `upload` | `Upload` | `UploadMessages` |
+| `dataTable` | `DataTable` | `DataTableMessages` |
+| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
+| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
+| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
+| `tiptapEditor` | `TiptapEditor` / `TiptapContentRenderer` / `EditorToolbar` | `TiptapEditorMessages` |
 
 ## API 参考
 
@@ -114,10 +223,13 @@ export function AppearanceSettings() {
 | `tint` | `number` | — | 受控模式下的通透度值（`0`～`1`） |
 | `onTintChange` | `(tint: number) => void` | — | 通透度变更回调 |
 | `locale` | `LiquidGlassLocaleInput` | — | 受控语言代码或 BCP 47 标签（内置覆盖 `en`、`zh-CN`、`zh-TW`、`ja`、`ko`、`es`、`fr`、`de`、`pt`、`ru`、`it`、`ar`），各组件在内部自动解析对应多语言文案 |
-| `defaultLocale` | `LiquidGlassLocaleInput` | `'en'` | 非受控模式下的初始语言 |
-| `onLocaleChange` | `(locale: LiquidGlassLocale) => void` | — | 语言变更回调 |
+| `defaultLocale` | `LiquidGlassLocaleInput` | 外层 Provider 的语言，否则 `'en'` | 非受控模式下的初始语言 |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | 语言变更回调（`tag` 保留 `'vi'` 等自定义语言） |
+| `messages` | `LiquidGlassMessages` | — | 按组件分键的全局文案覆盖（`{ select: { … }, dataTable: { … } }`），组件自身的 `messages` 优先 |
+| `glass` | `boolean` | `true` | 所有未传 `glass` 的组件的默认材质，`false` 时全部不透明；组件自身的 `glass` 优先 |
+| `disableMotion` | `boolean` | `false` | 关闭所有未传 `disableMotion` 的组件的 Motion 弹簧动效（按压缩放、液态指示器、菜单切换）；组件自身的 `disableMotion` 优先，系统「减少动态效果」始终生效 |
 | `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 持久化键名，传 `false` 关闭持久化 |
-| `syncToRoot` | `boolean` | `true` | `true` 时写入 `:root` 以联动 Portal 浮层（下拉菜单、抽屉、弹窗）；`false` 时仅作用于当前子树 |
+| `syncToRoot` | `boolean` | 最外层为 `true`，嵌套时为 `false` | 通透度与强调色写入 `:root`（全局），还是只作用于该 Provider 子树及其浮层（局部）；自动判断，一般无需传入 |
 
 ### `useLiquidGlass()`
 
@@ -129,6 +241,7 @@ export function AppearanceSettings() {
 | `setPreset` | `(preset: LiquidGlassPreset) => void` | 快速跳转到指定预设 |
 | `resetTint` | `() => void` | 恢复为 `defaultTint` |
 | `locale` | `LiquidGlassLocale` | 当前规范化后的语言代码（也可通过 `useLiquidGlassLocale()` 单独读取） |
+| `localeTag` | `string` | 原始语言标签（如 `'vi'`），也可用 `useLiquidGlassLocaleTag()` 读取 |
 | `setLocale` | `(next: LiquidGlassLocaleInput) => void` | 运行时切换组件语言 |
 
 ### `LiquidGlassTintSlider`
@@ -139,3 +252,27 @@ export function AppearanceSettings() {
 | `showDescription` | `boolean` | `false` | 是否在底部展示 Apple 同款通透度说明文案 |
 | `showLabel` | `boolean` | `true` | 是否显示顶部标题与当前百分比/预设标签 |
 | `label` | `React.ReactNode` | `'Liquid Glass 通透度'` | 自定义标题文案 |
+| `locale` | `LiquidGlassLocaleInput` | — | 该滑块的界面语言，优先于全局 `locale` |
+| `messages` | `Partial<LiquidGlassProviderMessages>` | — | 覆盖文案，合并在全局 `messages.liquidGlass` 之上 |
+
+### `LiquidGlassConfig`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 继承 | 该子树的界面语言 |
+| `messages` | `LiquidGlassMessages` | 继承 | 按组件分键的文案覆盖，合并在外层之上 |
+| `glass` | `boolean` | 继承 | 该子树的默认材质 |
+| `disableMotion` | `boolean` | 继承 | 该子树的默认 `disableMotion` |
+| `tint` | `number \| 'clear' \| 'regular' \| 'tinted'` | 继承 | 该子树及其浮层的固定通透度 |
+| `accent` | `LiquidGlassAccent` | 继承 | 该子树及其浮层的强调色 |
+
+### 自定义组件可用的 Hook
+
+| Hook | 返回值 | 说明 |
+| :--- | :--- | :--- |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | 当前内置语言（组件 `locale` → `LiquidGlassConfig` → Provider） |
+| `useLiquidGlassLocaleTag()` | `string` | 当前原始语言标签，用于 `Intl` 格式化 |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | 自定义组件的文案：`table[locale]` 与全局 `messages[key]`、组件自身属性逐层深合并 |
+| `useInheritedGlass(glass?)` | `boolean` | 解析 `glass`：自身值 → 外层表面 → 全局 `glass` → `true`（来自 `liquid-surface`） |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | 是否跳过动画：自身 `disableMotion` → 全局设置，或系统「减少动态效果」 |
+| `useLiquidGlassPortalProps()` | `object` | 展开到自定义 Portal 容器上（`<XxxPrimitive.Portal {...props}>`），让浮层沿用局部通透度 / 强调色 |

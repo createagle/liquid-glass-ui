@@ -90,7 +90,6 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | 標準 shadcn セマンティックバリアント |
 | `glass` | `boolean` | `true` | Liquid Glass `Regular - Small` 質感（グローバル透過度に連動）。`false` で 100% 不透明 Bordered。ガラス表面上では自動で Over-Glass |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で屈折なしの軽量フロストガラス |
 | `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | レスポンシブサイズ（モバイルは iOS 27、デスクトップは macOS 27） |
 | `surface` | `'content' \| 'over-glass'` | 自動検出 | 配置先サーフェス。ガラス内では自動で `'over-glass'` |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 光学微調整：屈折倍率、縁幅（px）、色分散（デフォルト `0`）。`glass` 有効時のみ適用 |

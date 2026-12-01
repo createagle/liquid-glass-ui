@@ -94,7 +94,6 @@ export function CustomButtonTrigger() {
 | `maxSize` | `number` | — | Maximum size per file in bytes |
 | `disabled` | `boolean` | `false` | Disables picking, dropping, and removing files |
 | `glass` | `boolean` | `true` | Liquid Glass material; `false` renders 100% opaque surfaces |
-| `refract` | `boolean` | `true` | Enables SDF optical edge refraction on glass surfaces |
 | `messages` | `Partial<UploadMessages>` | — | Override built-in localized labels and validation messages |
 
 ### UploadTrigger
@@ -118,3 +117,32 @@ export function CustomButtonTrigger() {
 | `layout` | `'list' \| 'grid'` | `'list'` | Vertical list rows or horizontal snap-scrollable thumbnail cards |
 | `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | Density forwarded to `Attachment` items |
 | `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | Optional custom item renderer |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`Upload` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.upload` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<UploadMessages>` | Text overrides, merged over the built-in text and the global `messages.upload` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `title` | Drop files here or click to upload |
+| `draggingTitle` | Release to upload files |
+| `description` | Select files from your device or drag them into this area |
+| `browse` | Browse Files |
+| `uploading` | Uploading |
+| `processing` | Processing |
+| `failed` | Upload failed |
+| `remove` | Remove |
+| `retry` | Retry |
+| `clearAll` | Clear all |
+| `maxSizeHint` | Up to \{size\} |
+| `maxFilesHint` | Max \{count\} files |
+| `fileTooLarge` | \{name\} exceeds the \{size\} limit |
+| `invalidType` | \{name\} is not a supported file type |
+| `tooManyFiles` | You can upload up to \{count\} files |

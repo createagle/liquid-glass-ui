@@ -354,7 +354,7 @@ export function SidebarInsetDemo({ glass = true }: { glass?: boolean }) {
                   {subject}
                 </span>
                 <span className="mt-2 text-[11px] text-muted-foreground">
-                  Today 9:41 AM · Apple Liquid Team
+                  Today 9:41 AM · Liquid Glass Team
                 </span>
               </div>
             ))}

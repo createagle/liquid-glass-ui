@@ -96,11 +96,20 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import {
+  LiquidGlassComponentConfig,
+  type LiquidGlassLocaleInput,
+  type LiquidGlassTextProps,
+} from "@/components/ui/liquid-glass-provider"
 import { cn } from "cn"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 import { normalizeColor } from "../controls/color"
-import { ChartEditDialog } from "../extensions/chart"
+const ChartEditDialog = React.lazy(() =>
+  import("../extensions/chart/chart-edit-dialog").then((module) => ({
+    default: module.ChartEditDialog,
+  })),
+)
 import { EmbedInputDialog } from "../extensions/embed"
 import { DEFAULT_MERMAID_CODE } from "../extensions/mermaid"
 import { MathInputDialog } from "../extensions/math"
@@ -295,7 +304,9 @@ function getBlockCategoryLabel(
 
 export interface EditorToolbarProps {
   editor: Editor
-  /** Overrides individual built-in strings (the locale comes from `<LiquidGlassProvider locale>`). */
+  /** UI language of the editor; overrides the global `<LiquidGlassProvider locale>`. */
+  locale?: LiquidGlassLocaleInput
+  /** Overrides individual built-in strings; merged over the global `messages.tiptapEditor`. */
   messages?: Partial<TiptapEditorMessages>
   /** Shared upload and URL resolution for images and file attachments. */
   fileStorageAdapter?: FileStorageAdapter
@@ -349,6 +360,22 @@ const EMPTY_EDITOR_STATE = {
 }
 
 export function EditorToolbar({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof EditorToolbarRoot> & LiquidGlassTextProps<TiptapEditorMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="tiptapEditor"
+      locale={locale}
+      messages={messages}
+    >
+      <EditorToolbarRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function EditorToolbarRoot({
   editor,
   messages: messagesProp,
   fileStorageAdapter: storageAdapterProp,
@@ -1272,15 +1299,19 @@ export function EditorToolbar({
           editor.chain().focus().insertMath({ latex, display }).run()
         }}
       />
-      <ChartEditDialog
-        isOpen={chartOpen}
-        onOpenChange={setChartOpen}
-        messages={m}
-        onSubmit={(data) => {
-          setChartOpen(false)
-          editor.chain().focus().insertChart(data).run()
-        }}
-      />
+      {chartOpen && (
+        <React.Suspense fallback={null}>
+          <ChartEditDialog
+            isOpen={chartOpen}
+            onOpenChange={setChartOpen}
+            messages={m}
+            onSubmit={(data) => {
+              setChartOpen(false)
+              editor.chain().focus().insertChart(data).run()
+            }}
+          />
+        </React.Suspense>
+      )}
 
       <EmbedInputDialog
         isOpen={embedOpen}

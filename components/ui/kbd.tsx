@@ -10,12 +10,6 @@ import {
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
-interface KbdGroupContextValue {
-  refract?: boolean
-}
-
-const KbdGroupContext = React.createContext<KbdGroupContextValue>({})
-
 export interface KbdProps extends React.ComponentProps<"kbd"> {
   /**
    * Renders the keycap on Apple 27 Liquid Glass (`Regular - Small`).
@@ -25,12 +19,6 @@ export interface KbdProps extends React.ComponentProps<"kbd"> {
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
   /**
    * Placement context; detected automatically inside glass surfaces.
    */
@@ -45,14 +33,11 @@ export interface KbdProps extends React.ComponentProps<"kbd"> {
 function Kbd({
   className,
   glass,
-  refract: refractProp,
   surface: surfaceProp,
   children,
   ...props
 }: KbdProps) {
-  const group = React.useContext(KbdGroupContext)
   const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
-  const refract = refractProp ?? group.refract ?? true
 
   return (
     <kbd
@@ -74,7 +59,6 @@ function Kbd({
     >
       {isGlass ? (
         <LiquidSurfaceBackdrop
-          refract={refract}
           size="small"
           className="shadow-[inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-0.5px_0_rgba(0,0,0,0.1),0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.4),0_0_0_0.5px_rgba(255,255,255,0.16)]"
         />
@@ -90,35 +74,26 @@ export interface KbdGroupProps extends React.ComponentProps<"div"> {
    * @default true
    */
   glass?: boolean
-  /**
-   * Default `refract` setting inherited by child `<Kbd>` elements.
-   * @default true
-   */
-  refract?: boolean
 }
 
 function KbdGroup({
   className,
   glass: glassProp,
-  refract,
   children,
   ...props
 }: KbdGroupProps) {
   const glass = useInheritedGlass(glassProp)
-  const ctxValue = React.useMemo(() => ({ refract }), [refract])
 
   return (
     <LiquidMaterial glass={glass}>
-      <KbdGroupContext.Provider value={ctxValue}>
-        <kbd
-          data-slot="kbd-group"
-          data-glass={glass ? "true" : undefined}
-          className={cn("inline-flex items-center gap-1", className)}
-          {...props}
-        >
-          {children}
-        </kbd>
-      </KbdGroupContext.Provider>
+      <kbd
+        data-slot="kbd-group"
+        data-glass={glass ? "true" : undefined}
+        className={cn("inline-flex items-center gap-1", className)}
+        {...props}
+      >
+        {children}
+      </kbd>
     </LiquidMaterial>
   )
 }

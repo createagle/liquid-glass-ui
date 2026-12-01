@@ -303,7 +303,7 @@ export function SeparatorDemo() {
   return (
     <div className="w-full max-w-xs">
       <div className="text-[15px] font-semibold md:text-[13px]">
-        Apple Liquid UI
+        Liquid Glass UI
       </div>
       <p className="text-[13px] text-muted-foreground md:text-[11.5px]">
         Liquid Glass components for macOS 27 &amp; iOS 27

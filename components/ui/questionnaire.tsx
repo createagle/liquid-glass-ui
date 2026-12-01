@@ -7,14 +7,21 @@ import { CheckIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const QUESTIONNAIRE_MESSAGES: Record<
-  LiquidGlassLocale,
-  { previous: string; skip: string; next: string; submit: string }
-> = {
+export interface QuestionnaireMessages {
+  previous: string
+  skip: string
+  next: string
+  submit: string
+}
+
+const QUESTIONNAIRE_MESSAGES: Record<LiquidGlassLocale, QuestionnaireMessages> = {
   en: { previous: "Previous", skip: "Skip", next: "Next", submit: "Submit" },
   "zh-CN": { previous: "上一步", skip: "跳过", next: "下一步", submit: "提交" },
   "zh-TW": { previous: "上一步", skip: "略過", next: "下一步", submit: "提交" },
@@ -36,6 +43,22 @@ import {
 } from "@/components/ui/liquid-surface"
 
 function Questionnaire({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof QuestionnaireRoot> & LiquidGlassTextProps<QuestionnaireMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="questionnaire"
+      locale={locale}
+      messages={messages}
+    >
+      <QuestionnaireRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function QuestionnaireRoot({
   className,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Root>) {
@@ -139,11 +162,21 @@ function QuestionnaireChoices({
  * the same in every material. The indicator is a rounded square for multiple
  * choice and a circle for single choice, matching `Checkbox` / `RadioGroup`.
  */
-function QuestionnaireChoice({
+function QuestionnaireChoice(props: React.ComponentProps<typeof QuestionnaireChoiceImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <QuestionnaireChoiceImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function QuestionnaireChoiceImpl({
   children,
   className,
   glass,
-  refract = true,
   surface: surfaceProp,
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Choice> & {
@@ -153,12 +186,6 @@ function QuestionnaireChoice({
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
 }) {
@@ -188,7 +215,7 @@ function QuestionnaireChoice({
       )}
       {...props}
     >
-      {isGlass ? <LiquidSurfaceBackdrop refract={refract} radius="auto" bezel={12} size="menu" /> : null}
+      {isGlass ? <LiquidSurfaceBackdrop radius="auto" bezel={12} size="menu" /> : null}
       <QuestionnairePrimitive.ChoiceInput
         data-slot="questionnaire-choice-input"
         className="absolute inset-0 z-10 size-full cursor-pointer opacity-0"
@@ -320,7 +347,7 @@ function QuestionnairePrevious({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Previous> &
   QuestionnaireButtonProps) {
-  const t = useLiquidGlassTranslation(QUESTIONNAIRE_MESSAGES)
+  const t = useLiquidGlassTranslation("questionnaire", QUESTIONNAIRE_MESSAGES)
   return (
     <QuestionnairePrimitive.Previous
       data-slot="questionnaire-previous"
@@ -346,7 +373,7 @@ function QuestionnaireSkip({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
   QuestionnaireButtonProps) {
-  const t = useLiquidGlassTranslation(QUESTIONNAIRE_MESSAGES)
+  const t = useLiquidGlassTranslation("questionnaire", QUESTIONNAIRE_MESSAGES)
   return (
     <QuestionnairePrimitive.Skip
       data-slot="questionnaire-skip"
@@ -372,7 +399,7 @@ function QuestionnaireNext({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Next> &
   QuestionnaireButtonProps) {
-  const t = useLiquidGlassTranslation(QUESTIONNAIRE_MESSAGES)
+  const t = useLiquidGlassTranslation("questionnaire", QUESTIONNAIRE_MESSAGES)
   return (
     <QuestionnairePrimitive.Next
       data-slot="questionnaire-next"
@@ -398,7 +425,7 @@ function QuestionnaireSubmit({
   ...props
 }: React.ComponentProps<typeof QuestionnairePrimitive.Submit> &
   QuestionnaireButtonProps) {
-  const t = useLiquidGlassTranslation(QUESTIONNAIRE_MESSAGES)
+  const t = useLiquidGlassTranslation("questionnaire", QUESTIONNAIRE_MESSAGES)
   return (
     <QuestionnairePrimitive.Submit
       data-slot="questionnaire-submit"

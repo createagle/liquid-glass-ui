@@ -2,9 +2,12 @@
 
 import * as React from "react"
 
+import { ImagePlusIcon } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
+import { Upload, UploadTrigger } from "@/components/ui/upload"
 
 import type { TiptapEditorMessages } from "../i18n"
 import { INLINE_IMAGE_TYPE, readFileAsDataUrl } from "../resources"
@@ -127,16 +130,23 @@ export function ImageUpload({
         </Button>
       </div>
       {(inline || adapter) && (
-        <Input
-          type="file"
+        <Upload
+          multiple={false}
           accept="image/*"
-          aria-label={m.imageUpload}
           disabled={progress !== null}
-          onChange={(event) => {
-            void upload(event.target.files?.[0])
-            event.target.value = ""
+          value={[]}
+          onFilesAdded={(_items, rawFiles) => {
+            void upload(rawFiles[0])
           }}
-        />
+          onReject={() => setError(m.imageInvalid)}
+        >
+          <UploadTrigger
+            size="compact"
+            icon={<ImagePlusIcon />}
+            title={m.imageUpload}
+            aria-label={m.imageUpload}
+          />
+        </Upload>
       )}
       {progress !== null && (
         <>

@@ -6,6 +6,7 @@ import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react"
 import { Pencil } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 
 import {
   BLOCK_NODE_EDIT_EVENT,
@@ -15,8 +16,6 @@ import {
 import type { TiptapEditorMessages } from "../../i18n"
 import { clampDiagramHeight } from "../diagram/diagram-sizing"
 import { toggleDiagramFullscreen } from "../diagram/viewer/viewer-fullscreen"
-import { ChartCanvas } from "./chart-canvas"
-import { ChartEditDialog } from "./chart-edit-dialog"
 import {
   CHART_DEFAULT_HEIGHT,
   parseChartData,
@@ -24,13 +23,25 @@ import {
   type ChartData,
 } from "./schema"
 
+const ChartCanvas = React.lazy(() =>
+  import("./chart-canvas").then((module) => ({ default: module.ChartCanvas })),
+)
+
+const ChartEditDialog = React.lazy(() =>
+  import("./chart-edit-dialog").then((module) => ({
+    default: module.ChartEditDialog,
+  })),
+)
+
 export function ChartView({
   editor,
   node,
   extension,
   updateAttributes,
 }: ReactNodeViewProps) {
-  const m = (extension.options as { getMessages: () => TiptapEditorMessages }).getMessages()
+  const m = (
+    extension.options as { getMessages: () => TiptapEditorMessages }
+  ).getMessages()
   const containerRef = React.useRef<HTMLDivElement | null>(null)
   const [dialogOpen, setDialogOpen] = React.useState(false)
   const [isFullscreen, setIsFullscreen] = React.useState(false)
@@ -128,7 +139,18 @@ export function ChartView({
         </Button>
       )}
 
-      <ChartCanvas data={chartData} height={height} />
+      <React.Suspense
+        fallback={
+          <div
+            style={{ height }}
+            className="flex w-full items-center justify-center p-4"
+          >
+            <Spinner />
+          </div>
+        }
+      >
+        <ChartCanvas data={chartData} height={height} />
+      </React.Suspense>
 
       {editor.isEditable && !isFullscreen && (
         <div
@@ -143,13 +165,15 @@ export function ChartView({
       )}
 
       {dialogOpen && (
-        <ChartEditDialog
-          value={chartData}
-          isOpen={dialogOpen}
-          onOpenChange={setDialogOpen}
-          onSubmit={handleSave}
-          messages={m}
-        />
+        <React.Suspense fallback={null}>
+          <ChartEditDialog
+            value={chartData}
+            isOpen={dialogOpen}
+            onOpenChange={setDialogOpen}
+            onSubmit={handleSave}
+            messages={m}
+          />
+        </React.Suspense>
       )}
     </NodeViewWrapper>
   )

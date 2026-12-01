@@ -4,7 +4,7 @@ import * as React from "react"
 import { Icon } from "@iconify/react"
 import { cn } from "cn"
 import { ChevronsUpDownIcon, SearchIcon, XIcon } from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
@@ -25,9 +25,12 @@ import {
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
-interface IconPickerMessages {
+export interface IconPickerMessages {
   placeholder: string
   label: string
   searchPlaceholder: string
@@ -356,12 +359,28 @@ interface IconPickerPanelProps {
 
 /** Search field, icon set picker, grid and footer; lives inside the popover so it only fetches while open. */
 function IconPickerPanel({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof IconPickerPanelRoot> & LiquidGlassTextProps<IconPickerMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="iconPicker"
+      locale={locale}
+      messages={messages}
+    >
+      <IconPickerPanelRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function IconPickerPanelRoot({
   value,
   onSelect,
   defaultPrefix,
 }: IconPickerPanelProps) {
   const mobile = usePopoverIsMobile()
-  const t = useLiquidGlassTranslation(ICON_PICKER_MESSAGES)
+  const t = useLiquidGlassTranslation("iconPicker", ICON_PICKER_MESSAGES)
   const [query, setQuery] = React.useState("")
   const [prefix, setPrefix] = React.useState(defaultPrefix)
   const keyword = useDebouncedValue(query.trim(), 300)
@@ -539,8 +558,6 @@ export interface IconPickerProps
    * @default true
    */
   glass?: boolean
-  /** SDF edge refraction of the glass. @default true */
-  refract?: boolean
   /** Form field name; the value is submitted through a hidden input. */
   name?: string
   disableMotion?: boolean
@@ -555,6 +572,24 @@ export interface IconPickerProps
  * trigger, so it drops into a `Field` like any form control.
  */
 function IconPicker({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof IconPickerRoot> & LiquidGlassTextProps<IconPickerMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="iconPicker"
+      locale={locale}
+      messages={messages}
+      disableMotion={props.disableMotion}
+    >
+      <IconPickerRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function IconPickerRoot({
   value: valueProp,
   defaultValue = "",
   onValueChange,
@@ -563,18 +598,17 @@ function IconPicker({
   placeholder,
   size = "default",
   glass: glassProp,
-  refract = true,
   name,
   disabled,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   className,
   ...triggerProps
 }: IconPickerProps) {
-  const t = useLiquidGlassTranslation(ICON_PICKER_MESSAGES)
+  const t = useLiquidGlassTranslation("iconPicker", ICON_PICKER_MESSAGES)
   const isMobile = useIsMobile()
   const glass = useInheritedGlass(glassProp)
   const onGlass = useOverGlass()
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const [open, setOpen] = React.useState(false)
   const [internal, setInternal] = React.useState(defaultValue)
   const value = valueProp ?? internal
@@ -583,7 +617,7 @@ function IconPicker({
     onValueChange?.(next)
   }
   const variant = onGlass ? "over-glass" : glass ? "glass" : "default"
-  const shouldAnimate = !disableMotion && !prefersReducedMotion && !disabled
+  const shouldAnimate = !reduceMotion && !disabled
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -617,7 +651,7 @@ function IconPicker({
         }
       >
         {variant === "glass" ? (
-          <LiquidSurfaceBackdrop refract={refract} size="small" />
+          <LiquidSurfaceBackdrop size="small" />
         ) : null}
         <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
           {value ? (
@@ -652,7 +686,6 @@ function IconPicker({
       <PopoverContent
         align="start"
         glass={glass}
-        refract={refract}
         mobileTitle={title ?? t.label}
         className="w-80 gap-0 overflow-hidden p-0"
       >

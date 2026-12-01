@@ -546,7 +546,6 @@ export default function Viewer({
   viewerLocale,
   messages,
   glass,
-  refract,
 }: FilePreviewProps) {
   const text = useFilePreviewMessages(messages)
   // The viewer's own texts (code view), from the same locale source as ours.
@@ -849,7 +848,6 @@ export default function Viewer({
                 >
                   <TabsList
                     glass={glass}
-                    refract={refract}
                     variant="line"
                     className={cn(
                       "min-w-full justify-start",

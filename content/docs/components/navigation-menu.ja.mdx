@@ -84,7 +84,6 @@ export function Example() {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | デスクトップでのポップオーバー揃え位置 |
 | `delay` | `number` | `50` | ホバー展開までの遅延（ms） |
 | `closeDelay` | `number` | `50` | ホバー解除後の閉じ遅延（ms） |
@@ -95,3 +94,18 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `active` | `boolean` | `false` | 現在のページを Apple Blue カプセルでハイライト |
 | `closeOnClick` | `boolean` | `false` | クリック後にポップオーバーを自動で閉じる |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`NavigationMenu` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.navigationMenu` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<NavigationMenuMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.navigationMenu` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `title` | ナビゲーションメニュー |

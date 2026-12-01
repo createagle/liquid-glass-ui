@@ -113,8 +113,9 @@ Two assets come from jsDelivr by default so that nothing has to be copied into `
 | `plugins` | `PreviewPlugin[]` | all | Replaces the plugin list (advanced) |
 | `viewerLocale` | `'zh-CN' \| 'en-US'` | from `<html lang>` | Language of the viewer's own panels |
 | `bare` | `boolean` | `false` | Borderless and filling its parent (inside `PreviewDialog`) |
-| `glass` / `refract` | `boolean` | `true` | Liquid Glass surface (`medium` material, like `Card`) and toolbar; `glass={false}` is 100% opaque. Document pages stay white |
-| `messages` | `Partial<FilePreviewMessages>` | Follows `locale` | Per-instance copy overrides; language resolves automatically from `<LiquidGlassProvider locale={lang}>` |
+| `glass` | `boolean` | `true` | Liquid Glass surface (`medium` material, like `Card`) and toolbar; `glass={false}` is 100% opaque. Document pages stay white |
+| `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilePreviewMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.filePreview` |
 
 ### `PreviewDialog`
 
@@ -123,5 +124,5 @@ Two assets come from jsDelivr by default so that nothing has to be copied into `
 | `open` / `onOpenChange` | `boolean` / `(open) => void` | — | Controlled open state |
 | `title` | `ReactNode` | — | For screen readers only |
 | `notice` | `ReactNode` | — | Shown under the viewer, e.g. a "Refresh link" action |
-| `glass` / `refract` | `boolean` | `true` | Glass dialog surface; `glass={false}` is 100% opaque |
+| `glass` | `boolean` | `true` | Glass dialog surface; `glass={false}` is 100% opaque |
 | `children` | `ReactNode` | — | Usually `<FilePreview bare … />` |

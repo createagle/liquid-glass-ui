@@ -92,7 +92,6 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | 标准 shadcn 语义变体 |
 | `glass` | `boolean` | `true` | 液态玻璃 `Regular - Small` 控件材质（`default` 为蓝色玻璃，其余为透明玻璃，`destructive` 叠加红色文字；联动全局通透度）；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | 响应式尺寸阶梯（移动端自动匹配 iOS 27，桌面端自动匹配 macOS 27） |
 | `surface` | `'content' \| 'over-glass'` | 自动检测 | 按钮所处表面语境；在玻璃表面内自动为 `'over-glass'`，传入可强制覆盖 |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 玻璃层光学微调：折射强度倍数、边缘折射带宽度（px）、色散（Apple 设计稿默认 `0`）。仅 `glass` 生效时使用 |

@@ -1,6 +1,6 @@
 export { ChartNode, type ChartNodeOptions } from "./chart"
-export { ChartEditDialog, type ChartEditDialogProps } from "./chart-edit-dialog"
-export { ChartCanvas, type ChartCanvasProps } from "./chart-canvas"
+export type { ChartEditDialogProps } from "./chart-edit-dialog"
+export type { ChartCanvasProps } from "./chart-canvas"
 export {
   CHART_COLORS,
   CHART_DEFAULT_HEIGHT,

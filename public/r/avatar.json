@@ -2,13 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "avatar",
   "title": "Avatar",
-  "description": "Avatar component from apple-liquid-ui.",
+  "description": "Avatar component from liquid-glass-ui.",
   "dependencies": [
     "@base-ui/react",
     "cn"
   ],
   "registryDependencies": [
-    "@apple-liquid/liquid-glass"
+    "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
   ],
   "files": [
     {

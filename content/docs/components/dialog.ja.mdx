@@ -92,7 +92,6 @@ export function Example() {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `showCloseButton` | `boolean` | `true` | 右上に円形の閉じるボタンを表示 |
 | `showMaximizeButton` | `boolean` | `true` | 閉じるボタンの左側に最大化／復元ボタンを表示 |
 | `maximized` | `boolean` | — | 制御された最大化状態（`true` で全画面表示） |
@@ -105,3 +104,20 @@ export function Example() {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `showCloseButton` | `boolean` | `false` | フッター末尾にセカンダリ「閉じる」ボタンを自動追加 |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`Dialog` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.dialog` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<DialogMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.dialog` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `close` | 閉じる |
+| `maximize` | 最大化 |
+| `restore` | 元に戻す |

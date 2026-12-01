@@ -95,7 +95,24 @@ export function Example() {
 | `value` | `string` | — | 選択肢の値（必須） |
 | `disabled` | `boolean` | `false` | 選択肢を無効化 |
 | `glass` | `boolean` | `true` | Liquid Glass 質感。`false` で 100% 不透明 Bordered。ガラス上では自動 Over-Glass |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
 
 ナビゲーションボタン（`QuestionnairePrevious` / `QuestionnaireSkip` / `QuestionnaireNext` / `QuestionnaireSubmit`）は `Button` の `variant` / `size` に対応します（標準は `outline` / `ghost` / `default` / `default`）。
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`Questionnaire` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.questionnaire` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<QuestionnaireMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.questionnaire` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `previous` | 戻る |
+| `skip` | スキップ |
+| `next` | 次へ |
+| `submit` | 送信 |

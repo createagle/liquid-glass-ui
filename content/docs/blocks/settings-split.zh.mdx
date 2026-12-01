@@ -70,9 +70,10 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | 展开宽度；`onWidthChange` 在拖动结束时触发 |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | 拖动范围 |
 | `linkComponent` | `ElementType` | `'a'` | 渲染带 `href` 的项（如 Next.js `Link`） |
-| `glass` / `refract` | `boolean` | `true` | 玻璃导航与标签；`glass={false}` 为 100% 不透明 |
-| `messages` | `Partial<SettingsSplitMessages>` | 跟随 `locale` | 拖动条文案覆盖；全局语言由 `<LiquidGlassProvider locale={lang}>` 自动内置解析 |
+| `glass` | `boolean` | `true` | 玻璃导航与标签；`glass={false}` 为 100% 不透明 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 该实例的界面语言，优先于 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<SettingsSplitMessages>` | 内置文案 | 覆盖文案，深合并在内置文案与全局 `messages.settingsSplit` 之上 |
 
 ### `SettingsTabs`
 
-手机端由 `SettingsSplit` 自动渲染；自定义布局时也可单独使用，接收 `label`、`items`、`linkComponent`、`glass`、`refract`、`className`。
+手机端由 `SettingsSplit` 自动渲染；自定义布局时也可单独使用，接收 `label`、`items`、`linkComponent`、`glass`、`className`。

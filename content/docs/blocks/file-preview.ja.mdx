@@ -113,8 +113,9 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `plugins` | `PreviewPlugin[]` | すべて | プラグインリストを置き換え（上級者向け） |
 | `viewerLocale` | `'zh-CN' \| 'en-US'` | `<html lang>` から | ビューア内蔵パネルの言語 |
 | `bare` | `boolean` | `false` | 枠なしで親要素いっぱいに表示（`PreviewDialog` 内用） |
-| `glass` / `refract` | `boolean` | `true` | Liquid Glass の表面（`Card` と同じ `medium`）とツールバー。`glass={false}` で 100% 不透明。文書のページは白のまま |
-| `messages` | `Partial<FilePreviewMessages>` | `locale` に追従 | 文言の上書き。言語は `<LiquidGlassProvider locale={lang}>` から自動解決 |
+| `glass` | `boolean` | `true` | Liquid Glass の表面（`Card` と同じ `medium`）とツールバー。`glass={false}` で 100% 不透明。文書のページは白のまま |
+| `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
+| `messages` | `Partial<FilePreviewMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.filePreview` の上にディープマージ |
 
 ### `PreviewDialog`
 
@@ -123,5 +124,5 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `open` / `onOpenChange` | `boolean` / `(open) => void` | — | 開閉状態（制御） |
 | `title` | `ReactNode` | — | スクリーンリーダー専用 |
 | `notice` | `ReactNode` | — | ビューアの下に表示（「リンクを更新」など） |
-| `glass` / `refract` | `boolean` | `true` | ガラスのダイアログ。`glass={false}` で 100% 不透明 |
+| `glass` | `boolean` | `true` | ガラスのダイアログ。`glass={false}` で 100% 不透明 |
 | `children` | `ReactNode` | — | 通常は `<FilePreview bare … />` |

@@ -78,7 +78,6 @@ export function Example() {
 | `defaultWrap` | `boolean` | `false` | 비제어 초기 줄 바꿈 상태 |
 | `onWrapChange` | `(wrap: boolean) => void` | — | 줄 바꿈 토글 시 콜백 |
 | `glass` | `boolean` | `true` | 전역 투명도 연동 Liquid Glass. `false`는 100% 불투명. 유리 표면 위에서는 자동 Over-Glass |
-| `refract` | `boolean` | `true` | 패널 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
 | `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
 
 ### CodeBlockContent
@@ -99,3 +98,21 @@ export function Example() {
 구문 강조는 문자열 `children`에만 적용되며 수동 `CodeBlockLine`은 일반 텍스트로 유지됩니다. 컴포넌트 설치 시 `shiki`가 함께 설치됩니다.
 
 `CodeBlockWrapButton`은 부모 `CodeBlock`의 줄 바꿈을 전환하며 `CodeBlockCopyButton`은 `value`를 복사합니다(둘 다 나머지 `Button` 속성을 전달받으며 기본 `variant="ghost"`, `size="icon-xs"`).
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`CodeBlock`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.codeBlock`에 지정하세요. 자세한 내용은 [Liquid Glass → 전역 설정과 컴포넌트별 재정의](/ko/docs/liquid-glass#전역-설정과-컴포넌트별-재정의)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<CodeBlockMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.codeBlock` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `copy` | 코드 복사 |
+| `copied` | 복사됨 |
+| `enableWrap` | 자동 줄 바꿈 켜기 |
+| `disableWrap` | 자동 줄 바꿈 끄기 |

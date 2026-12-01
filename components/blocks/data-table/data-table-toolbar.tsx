@@ -69,8 +69,8 @@ function DataTableViewOptions<TData extends RowData>({
   table: DataTableInstance<TData>
 }) {
   "use no memo"
-  const { local, provider } = useDataTableMessages()
-  const columnsLabel = local?.columns ?? provider?.columns ?? "Columns"
+  const t = useDataTableMessages()
+  const columnsLabel = t.columns
   const columns = table
     .getAllLeafColumns()
     .filter((column) => column.accessorFn && column.getCanHide())
@@ -123,18 +123,10 @@ function DataTableFilterPanel<TData extends RowData>({
   onSearch: () => void
 }) {
   "use no memo"
-  const { local, provider } = useDataTableMessages()
-  const filterButtonLabel = local?.filter ?? provider?.filter ?? "Filter"
-  const filterCountText =
-    local?.filterCount ??
-    provider?.filterCount ??
-    ((n: number) => `${n} filters`)
-  const backLabel = local?.back ?? provider?.back ?? "Back"
-  const defaultFilterHints = {
-    input: "Matches any record containing what you type.",
-    select: "Only records matching the choice are shown.",
-    dateRange: "Pick a start and end date; either end can be left open.",
-  } as const
+  const t = useDataTableMessages()
+  const filterButtonLabel = t.filter
+  const filterCountText = t.filterCount
+  const backLabel = t.back
   const [open, setOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<string | null>(null)
   const values = new Map(draftFilters.map((filter) => [filter.id, filter.value]))
@@ -201,9 +193,7 @@ function DataTableFilterPanel<TData extends RowData>({
               <PopoverDescription>
                 {editingOption.description ??
                   editingOption.placeholder ??
-                  local?.filterHints?.[editingOption.type] ??
-                  provider?.filterHints?.[editingOption.type] ??
-                  defaultFilterHints[editingOption.type]}
+                  t.filterHints[editingOption.type]}
               </PopoverDescription>
             </PopoverHeader>
             <FilterForm
@@ -228,12 +218,10 @@ function DataTableFilterPanel<TData extends RowData>({
           <>
             <PopoverHeader>
               <PopoverTitle>
-                {local?.filterPanelTitle ?? provider?.filterPanelTitle ?? "Filters"}
+                {t.filterPanelTitle}
               </PopoverTitle>
               <PopoverDescription>
-                {local?.filterPanelDescription ??
-                  provider?.filterPanelDescription ??
-                  "Changes take effect when you tap Search."}
+                {t.filterPanelDescription}
               </PopoverDescription>
             </PopoverHeader>
             <ul className="-mx-1 flex flex-col">
@@ -261,7 +249,7 @@ function DataTableFilterPanel<TData extends RowData>({
                         >
                           {set
                             ? filterLabel(option, values.get(id))
-                            : (local?.notSet ?? provider?.notSet ?? "Not set")}
+                            : t.notSet}
                         </span>
                         <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/70" />
                       </ItemActions>
@@ -271,7 +259,7 @@ function DataTableFilterPanel<TData extends RowData>({
                         variant="ghost"
                         size="icon-xs"
                         aria-label={
-                          local?.removeFilter ?? provider?.removeFilter ?? "Remove filter"
+                          t.removeFilter
                         }
                         className="text-muted-foreground"
                         onClick={() =>
@@ -292,7 +280,7 @@ function DataTableFilterPanel<TData extends RowData>({
                 disabled={count === 0}
                 onClick={() => table.resetColumnFilters(true)}
               >
-                {local?.clearFilters ?? provider?.clearFilters ?? "Clear filters"}
+                {t.clearFilters}
               </Button>
               <Button
                 size="sm"
@@ -302,7 +290,7 @@ function DataTableFilterPanel<TData extends RowData>({
                 }}
               >
                 <SearchIcon />
-                {local?.search ?? provider?.search ?? "Search"}
+                {t.search}
               </Button>
             </div>
           </>
@@ -334,9 +322,9 @@ export function DataTableToolbar<TData extends RowData>({
   loading?: boolean
 }) {
   "use no memo"
-  const { local, provider } = useDataTableMessages()
-  const searchLabel = local?.search ?? provider?.search ?? "Search"
-  const refreshLabel = local?.refresh ?? provider?.refresh ?? "Refresh"
+  const t = useDataTableMessages()
+  const searchLabel = t.search
+  const refreshLabel = t.refresh
   const options = filterOptions as Record<string, DataFilterOption | undefined>
   const hasFilters = Object.values(options).some(Boolean)
 

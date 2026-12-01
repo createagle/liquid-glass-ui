@@ -65,9 +65,36 @@ export function Example() {
 | `title` | `ReactNode` | `'图标'` | 移动端 Drawer 标题 |
 | `placeholder` | `string` | `'请选择图标'` | 未选择时触发器上的文字 |
 | `size` | `'default' \| 'sm'` | `'default'` | 与 `SelectTrigger` 相同的尺寸阶梯 |
-| `glass` / `refract` | `boolean` | `true` | 玻璃触发器与气泡；`glass={false}` 为 100% 不透明 |
+| `glass` | `boolean` | `true` | 玻璃触发器与气泡；`glass={false}` 为 100% 不透明 |
 | `name` | `string` | — | 通过隐藏 input 参与表单提交 |
 
 ### `DynamicIcon`
 
 接收 `@iconify/react` 的 `Icon` 除 `icon` 外的所有属性，另加 `name`（Iconify 全名或不带前缀的 Lucide 名称）。
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`IconPicker`、`IconPickerPanel` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.iconPicker` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<IconPickerMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.iconPicker` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `placeholder` | 请选择图标 |
+| `label` | 图标 |
+| `searchPlaceholder` | 搜索图标 |
+| `collection` | 图标集 |
+| `allCollections` | 全部图标集 |
+| `searchTitle` | 搜索 Iconify 图标 |
+| `searchDescription` | 输入关键词，在 20 万+ 开源图标里搜索。 |
+| `loadFailedTitle` | 加载失败 |
+| `loadFailedDescription` | 连不上 Iconify，检查网络后重试。 |
+| `retry` | 重试 |
+| `emptyTitle` | 没有匹配的图标 |
+| `emptyDescription` | 换个关键词，或者在全部图标集里搜。 |
+| `clear` | 清除 |

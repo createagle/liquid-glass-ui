@@ -117,7 +117,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | 布局形态（停靠边栏 / 悬浮玻璃面板 / 内嵌分栏） |
 | `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | 收起模式（滑出隐藏 / 缩为图标列 / 不可折叠） |
 | `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `resizable` | `boolean` | `true` | 是否在侧边栏与主内容区之间显示可拖拽句柄以调整两栏占比 |
 
 ### `SidebarInset`
@@ -127,7 +126,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 
 ### `SidebarMenuSub`
 
@@ -138,3 +136,25 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 ### `SidebarTrigger`
 
 继承 `Button` 的全部属性。在非玻璃容器上可传入 `<SidebarTrigger glass />` 开启液态玻璃材质；位于玻璃 `SidebarInset` 内时自动切换为 Over-Glass 样式。
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`SidebarProvider` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.sidebar` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<SidebarMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.sidebar` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `title` | 侧边栏 |
+| `toggle` | 切换侧边栏 |
+| `expandDragAriaLabel` | 拖动展开侧边栏 |
+| `resizeAriaLabel` | 调整侧边栏宽度 |
+| `expandDragTitle` | 拖动展开侧边栏，双击重置展开 |
+| `resizeTitle` | 拖动调整宽度，双击重置 |
+| `railAriaLabel` | 调整侧边栏宽度或切换折叠 |
+| `railTitle` | 拖动调整宽度，点击切换折叠，双击重置 |

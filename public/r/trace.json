@@ -2,14 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "trace",
   "title": "Trace",
-  "description": "Trace component from apple-liquid-ui.",
+  "description": "Trace component from liquid-glass-ui.",
   "dependencies": [
     "cn",
     "lucide-react"
   ],
   "registryDependencies": [
-    "@apple-liquid/collapsible",
-    "@apple-liquid/liquid-glass"
+    "https://liquid-glass-ui.createagle.top/r/collapsible.json",
+    "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
   ],
   "files": [
     {

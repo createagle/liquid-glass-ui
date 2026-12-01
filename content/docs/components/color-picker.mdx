@@ -77,7 +77,6 @@ Other props (`id`, `name`, `aria-*`, `onBlur`, …) go to the hex `Input`, so it
 | `allowClear` | `boolean` | `true` | Clear button once a color is set |
 | `size` | `'default' \| 'sm'` | `'default'` | Mobile `44px / 36px` ↔ desktop `34px / 28px` |
 | `glass` | `boolean` | `true` | Swatch button and input material; `false` renders them opaque (Bordered) |
-| `refract` | `boolean` | `true` | SDF edge refraction of the glass |
 | `disabled` / `readOnly` | `boolean` | `false` | Disabled dims everything; read-only shows the color but can't change it |
 | `inputClassName` | `string` | — | Classes for the hex input (`className` goes to the wrapper) |
 
@@ -90,3 +89,22 @@ Other props (`id`, `name`, `aria-*`, `onBlur`, …) go to the hex `Input`, so it
 | `disabled` | `boolean` | `false` | Dims and locks the panel |
 
 `COLOR_PICKER_PRESETS` (the default swatches) is exported as well.
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`ColorPicker`, `ColorPickerPanel` accept `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.colorPicker` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<ColorPickerMessages>` | Text overrides, merged over the built-in text and the global `messages.colorPicker` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `trigger` | Choose color |
+| `title` | Color |
+| `placeholder` | e.g. #0088FF |
+| `clear` | Clear color |
+| `presets` | Preset colors |

@@ -112,12 +112,6 @@ function getProminentBadgeGlassStyle(tint: number): React.CSSProperties {
 export interface BadgeProps
   extends useRender.ComponentProps<"span">,
     VariantProps<typeof badgeVariants> {
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
 function Badge({
@@ -125,7 +119,6 @@ function Badge({
   variant = "default",
   size = "default",
   glass: glassProp,
-  refract = true,
   render,
   children,
   ...props
@@ -155,7 +148,6 @@ function Badge({
         children: useGlass ? (
           <>
             <LiquidSurfaceBackdrop
-              refract={refract}
               size="small"
               className={backdropClassName}
               style={

@@ -54,5 +54,6 @@ import { FilterPanel } from '@/components/blocks/filter-panel';
 | `searchKey` / `searchPlaceholder` | `string` | — | 検索欄のキー（省略で非表示） |
 | `alwaysVisible` | `number` | `0` | 折りたたみ時も表示する行数 |
 | `defaultExpanded` | `boolean` | `false` | 初期状態で展開 |
-| `glass` / `refract` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
-| `messages` | `Partial<FilterPanelMessages>` | `locale` に追従 | 文言の上書き（言語は `<LiquidGlassProvider locale={lang}>` から自動解決） |
+| `glass` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
+| `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
+| `messages` | `Partial<FilterPanelMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.filterPanel` の上にディープマージ |

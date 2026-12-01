@@ -10,13 +10,17 @@ import { Button } from "@/components/ui/button"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
-const CAROUSEL_MESSAGES: Record<
-  LiquidGlassLocale,
-  { previous: string; next: string }
-> = {
+export interface CarouselMessages {
+  previous: string
+  next: string
+}
+
+const CAROUSEL_MESSAGES: Record<LiquidGlassLocale, CarouselMessages> = {
   en: { previous: "Previous slide", next: "Next slide" },
   "zh-CN": { previous: "上一张", next: "下一张" },
   "zh-TW": { previous: "上一張", next: "下一張" },
@@ -65,6 +69,22 @@ function useCarousel() {
 }
 
 function Carousel({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof CarouselRoot> & LiquidGlassTextProps<CarouselMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="carousel"
+      locale={locale}
+      messages={messages}
+    >
+      <CarouselRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function CarouselRoot({
   orientation = "horizontal",
   opts,
   setApi,
@@ -201,7 +221,7 @@ function CarouselPrevious({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
-  const t = useLiquidGlassTranslation(CAROUSEL_MESSAGES)
+  const t = useLiquidGlassTranslation("carousel", CAROUSEL_MESSAGES)
 
   return (
     <Button
@@ -234,7 +254,7 @@ function CarouselNext({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()
-  const t = useLiquidGlassTranslation(CAROUSEL_MESSAGES)
+  const t = useLiquidGlassTranslation("carousel", CAROUSEL_MESSAGES)
 
   return (
     <Button

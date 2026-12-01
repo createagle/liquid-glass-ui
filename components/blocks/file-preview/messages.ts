@@ -454,6 +454,7 @@ export const FILE_PREVIEW_MESSAGES_EN: FilePreviewMessages =
 export function useFilePreviewMessages(
   local?: Partial<FilePreviewMessages>
 ): FilePreviewMessages {
-  const provider = useLiquidGlassTranslation(FILE_PREVIEW_MESSAGES)
-  return { ...provider, ...local }
+  return useLiquidGlassTranslation("filePreview", FILE_PREVIEW_MESSAGES, {
+    messages: local,
+  })
 }

@@ -9,12 +9,16 @@ import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const BREADCRUMB_MESSAGES: Record<
-  LiquidGlassLocale,
-  { label: string; more: string }
-> = {
+export interface BreadcrumbMessages {
+  label: string
+  more: string
+}
+
+const BREADCRUMB_MESSAGES: Record<LiquidGlassLocale, BreadcrumbMessages> = {
   en: { label: "Breadcrumb", more: "More" },
   "zh-CN": { label: "面包屑导航", more: "更多" },
   "zh-TW": { label: "麵包屑導覽", more: "更多" },
@@ -29,15 +33,29 @@ const BREADCRUMB_MESSAGES: Record<
   ar: { label: "مسار التنقل", more: "المزيد" },
 }
 
-function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
-  const t = useLiquidGlassTranslation(BREADCRUMB_MESSAGES)
+function Breadcrumb({
+  className,
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<"nav"> & LiquidGlassTextProps<BreadcrumbMessages>) {
+  const t = useLiquidGlassTranslation("breadcrumb", BREADCRUMB_MESSAGES, {
+    locale,
+    messages,
+  })
   return (
-    <nav
-      aria-label={t.label}
-      data-slot="breadcrumb"
-      className={cn(className)}
-      {...props}
-    />
+    <LiquidGlassComponentConfig
+      component="breadcrumb"
+      locale={locale}
+      messages={messages}
+    >
+      <nav
+        aria-label={t.label}
+        data-slot="breadcrumb"
+        className={cn(className)}
+        {...props}
+      />
+    </LiquidGlassComponentConfig>
   )
 }
 
@@ -121,7 +139,7 @@ function BreadcrumbEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
-  const t = useLiquidGlassTranslation(BREADCRUMB_MESSAGES)
+  const t = useLiquidGlassTranslation("breadcrumb", BREADCRUMB_MESSAGES)
   return (
     <span
       data-slot="breadcrumb-ellipsis"

@@ -2,13 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "resizable",
   "title": "Resizable",
-  "description": "Resizable component from apple-liquid-ui.",
+  "description": "Resizable component from liquid-glass-ui.",
   "dependencies": [
     "cn",
     "react-resizable-panels"
   ],
   "registryDependencies": [
-    "@apple-liquid/liquid-glass"
+    "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
   ],
   "files": [
     {

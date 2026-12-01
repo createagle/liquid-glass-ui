@@ -2,12 +2,12 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "skeleton",
   "title": "Skeleton",
-  "description": "Skeleton component from apple-liquid-ui.",
+  "description": "Skeleton component from liquid-glass-ui.",
   "dependencies": [
     "cn"
   ],
   "registryDependencies": [
-    "@apple-liquid/liquid-surface"
+    "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
   ],
   "files": [
     {

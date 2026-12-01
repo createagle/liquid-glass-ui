@@ -108,7 +108,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | 레이아웃 형태 |
 | `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | 접기 모드 |
 | `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
-| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
 | `resizable` | `boolean` | `true` | 사이드바와 본문 사이 드래그 핸들 표시 여부 |
 
 ### `SidebarInset`
@@ -118,7 +117,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
-| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
 
 ### `SidebarMenuSub`
 
@@ -129,3 +127,25 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 ### `SidebarTrigger`
 
 `Button`의 모든 속성을 상속합니다. 비유리 영역에서는 `<SidebarTrigger glass />`를 사용할 수 있으며 `SidebarInset` 내부에서는 자동 Over-Glass가 적용됩니다.
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`SidebarProvider`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.sidebar`에 지정하세요. 자세한 내용은 [Liquid Glass → 전역 설정과 컴포넌트별 재정의](/ko/docs/liquid-glass#전역-설정과-컴포넌트별-재정의)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<SidebarMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.sidebar` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `title` | 사이드바 |
+| `toggle` | 사이드바 전환 |
+| `expandDragAriaLabel` | 드래그하여 사이드바 펼치기 |
+| `resizeAriaLabel` | 사이드바 너비 조절 |
+| `expandDragTitle` | 드래그하여 펼치기, 더블 클릭하여 초기화 |
+| `resizeTitle` | 드래그하여 너비 조절, 더블 클릭하여 초기화 |
+| `railAriaLabel` | 사이드바 너비 조절 또는 접기 전환 |
+| `railTitle` | 드래그로 너비 조절, 클릭으로 전환, 더블 클릭으로 초기화 |

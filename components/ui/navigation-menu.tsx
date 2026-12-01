@@ -13,9 +13,16 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidGlassPortalProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const NAVIGATION_MENU_MESSAGES: Record<LiquidGlassLocale, { title: string }> = {
+export interface NavigationMenuMessages {
+  title: string
+}
+
+const NAVIGATION_MENU_MESSAGES: Record<LiquidGlassLocale, NavigationMenuMessages> = {
   en: { title: "Navigation menu" },
   "zh-CN": { title: "导航菜单" },
   "zh-TW": { title: "導覽選單" },
@@ -45,7 +52,6 @@ import {
 
 interface NavigationMenuContextValue {
   glass: boolean
-  refract: boolean
   isMobile: boolean
   activeValue: unknown
   renderedValue: unknown
@@ -56,7 +62,6 @@ interface NavigationMenuContextValue {
 
 const NavigationMenuContext = React.createContext<NavigationMenuContextValue>({
   glass: true,
-  refract: true,
   isMobile: false,
   activeValue: null,
   renderedValue: null,
@@ -97,18 +102,28 @@ export interface NavigationMenuProps
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
 function NavigationMenu({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof NavigationMenuRoot> & LiquidGlassTextProps<NavigationMenuMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="navigationMenu"
+      locale={locale}
+      messages={messages}
+    >
+      <NavigationMenuRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function NavigationMenuRoot({
   align = "start",
   glass: glassProp,
-  refract = true,
   value: controlledValue,
   defaultValue = null,
   onValueChange,
@@ -169,12 +184,11 @@ function NavigationMenu({
   const closeMenu = React.useCallback(() => {
     emitValueChange(null)
   }, [emitValueChange])
-  const t = useLiquidGlassTranslation(NAVIGATION_MENU_MESSAGES)
+  const t = useLiquidGlassTranslation("navigationMenu", NAVIGATION_MENU_MESSAGES)
 
   const ctx = React.useMemo<NavigationMenuContextValue>(
     () => ({
       glass,
-      refract,
       isMobile,
       activeValue: activeValue ?? null,
       renderedValue,
@@ -189,7 +203,6 @@ function NavigationMenu({
       glass,
       isMobile,
       openItem,
-      refract,
       renderedValue,
     ]
   )
@@ -223,7 +236,7 @@ function NavigationMenu({
                 data-slot="navigation-menu-drawer"
                 glass={glass}
                 backdrop={
-                  <LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />
+                  <LiquidSurfaceBackdrop size="medium" radius={32} bezel={24} openBottom />
                 }
                 className={cn(
                   [
@@ -296,7 +309,7 @@ function NavigationMenuList({
   children,
   ...props
 }: React.ComponentPropsWithRef<typeof NavigationMenuPrimitive.List>) {
-  const { glass, refract, isMobile } = useNavigationMenuContext()
+  const { glass, isMobile } = useNavigationMenuContext()
 
   const listClassName = cn(
     "group relative isolate flex max-w-full flex-1 list-none flex-wrap items-center justify-center gap-0.5 overflow-hidden rounded-full p-1",
@@ -315,7 +328,7 @@ function NavigationMenuList({
         {...(props as React.ComponentProps<"ul">)}
       >
         <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop refract={refract} size="small" className="shadow-none" />
+          <LiquidSurfaceBackdrop size="small" className="shadow-none" />
         </LiquidOpaqueSurface>
         {children}
       </ul>
@@ -330,7 +343,7 @@ function NavigationMenuList({
       {...props}
     >
       <LiquidOpaqueSurface enabled={!glass}>
-        <LiquidSurfaceBackdrop refract={refract} size="small" className="shadow-none" />
+        <LiquidSurfaceBackdrop size="small" className="shadow-none" />
       </LiquidOpaqueSurface>
       {children}
     </NavigationMenuPrimitive.List>
@@ -526,14 +539,15 @@ function NavigationMenuPositioner({
   collisionPadding = 12,
   ...props
 }: NavigationMenuPrimitive.Positioner.Props) {
-  const { glass, refract, isMobile } = useNavigationMenuContext()
+  const portalProps = useLiquidGlassPortalProps()
+  const { glass, isMobile } = useNavigationMenuContext()
 
   if (isMobile) {
     return null
   }
 
   return (
-    <NavigationMenuPrimitive.Portal>
+    <NavigationMenuPrimitive.Portal {...portalProps}>
       <NavigationMenuPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
@@ -562,7 +576,7 @@ function NavigationMenuPositioner({
           {...liquidOpaqueSurfaceProps(!glass)}
         >
           <LiquidOpaqueSurface enabled={!glass}>
-            <LiquidSurfaceBackdrop refract={refract} radius={22} bezel={18} size="menu" />
+            <LiquidSurfaceBackdrop radius={22} bezel={18} size="menu" />
           </LiquidOpaqueSurface>
           <NavigationMenuPrimitive.Viewport className="relative size-full overflow-hidden" />
         </NavigationMenuPrimitive.Popup>

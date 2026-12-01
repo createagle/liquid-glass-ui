@@ -1,4 +1,4 @@
-import katex from "katex"
+import { loadKatex, renderKatexSync } from "../../math/render-katex"
 
 /* ------------------------------------------------------------------ */
 /* Shared types + helpers between the editing dialog and the read-only */
@@ -122,12 +122,8 @@ export function createFormulaContent(node: MindMapNode) {
   const latex = node.getData("formula") as string | undefined
   if (!latex) return null
 
-  let html: string
-  try {
-    html = katex.renderToString(latex, { throwOnError: false })
-  } catch {
-    return null
-  }
+  const html = renderKatexSync(latex, false)
+  if (!html) return null
 
   const el = document.createElement("div")
   el.innerHTML = html
@@ -442,6 +438,7 @@ export async function loadMindMapViewerCore() {
       import("simple-mind-map"),
       import("simple-mind-map/src/plugins/AssociativeLine.js"),
       import("simple-mind-map/src/plugins/OuterFrame.js"),
+      loadKatex(),
     ],
   )
 

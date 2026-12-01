@@ -16,12 +16,18 @@ import { Button } from "@/components/ui/button"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const CODE_BLOCK_MESSAGES: Record<
-  LiquidGlassLocale,
-  { copy: string; copied: string; enableWrap: string; disableWrap: string }
-> = {
+export interface CodeBlockMessages {
+  copy: string
+  copied: string
+  enableWrap: string
+  disableWrap: string
+}
+
+const CODE_BLOCK_MESSAGES: Record<LiquidGlassLocale, CodeBlockMessages> = {
   en: { copy: "Copy", copied: "Copied", enableWrap: "Enable word wrap", disableWrap: "Disable word wrap" },
   "zh-CN": { copy: "复制代码", copied: "已复制", enableWrap: "自动换行", disableWrap: "关闭自动换行" },
   "zh-TW": { copy: "複製程式碼", copied: "已複製", enableWrap: "自動換行", disableWrap: "關閉自動換行" },
@@ -323,15 +329,26 @@ export type CodeBlockProps = React.ComponentProps<"div"> &
     glass?: boolean
     /** Placement context; detected automatically inside glass surfaces. */
     surface?: "default" | "over-glass"
-    /**
-     * SVG SDF optical bezel refraction on the glass panel (same as `Card`).
-     * Pass `refract={false}` for a lightweight frost-only panel.
-     * @default true
-     */
-    refract?: boolean
   }
 
 function CodeBlock({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof CodeBlockRoot> & LiquidGlassTextProps<CodeBlockMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="codeBlock"
+      locale={locale}
+      messages={messages}
+    >
+      <CodeBlockRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function CodeBlockRoot({
   className,
   variant = "default",
   size = "default",
@@ -340,7 +357,6 @@ function CodeBlock({
   onWrapChange,
   glass,
   surface: surfaceProp,
-  refract = true,
   children,
   ...props
 }: CodeBlockProps) {
@@ -391,7 +407,6 @@ function CodeBlock({
         <LiquidOpaqueSurface enabled={opaque}>
           {isGlass ? (
             <LiquidSurfaceBackdrop
-              refract={refract}
               radius="auto"
               bezel={14}
               size="medium"
@@ -461,7 +476,7 @@ function CodeBlockWrapButton({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { wrap, toggleWrap } = React.useContext(CodeBlockContext)
-  const t = useLiquidGlassTranslation(CODE_BLOCK_MESSAGES)
+  const t = useLiquidGlassTranslation("codeBlock", CODE_BLOCK_MESSAGES)
   const wrapped = Boolean(wrap)
   const wrapLabel = wrapped ? t.disableWrap : t.enableWrap
 
@@ -499,7 +514,7 @@ function CodeBlockCopyButton({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button> & { value: string }) {
-  const t = useLiquidGlassTranslation(CODE_BLOCK_MESSAGES)
+  const t = useLiquidGlassTranslation("codeBlock", CODE_BLOCK_MESSAGES)
   const [copied, setCopied] = React.useState(false)
 
   React.useEffect(() => {

@@ -15,7 +15,6 @@ import {
   AnimatePresence,
   motion,
   useIsPresent,
-  useReducedMotion,
 } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -26,9 +25,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidReducedMotion,
+  useLiquidGlassPortalProps,
 } from "@/components/ui/liquid-glass-provider"
 
-interface TreeMessages {
+export interface TreeMessages {
   title: string
   empty: string
   clear: string
@@ -268,6 +271,24 @@ function TreeDrillLevel({
  * Space selects / checks.
  */
 function Tree<T>({
+  locale,
+  messages,
+  ...props
+}: TreeProps<T> & LiquidGlassTextProps<TreeMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="tree"
+      locale={locale}
+      messages={messages}
+      disableMotion={props.disableMotion}
+    >
+      <TreeRoot<T> {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function TreeRoot<T>({
   data,
   getId = defaultGetId,
   getChildren = defaultGetChildren as (node: T) => T[] | undefined,
@@ -288,16 +309,16 @@ function Tree<T>({
   onCheckedChange,
   checkStrictly = false,
   glass: glassProp,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   className,
   ...ariaProps
 }: TreeProps<T>) {
   const appearance = React.useContext(TreeAppearanceContext)
   const glass = useInheritedGlass(glassProp)
-  const prefersReducedMotion = useReducedMotion()
-  const animate = !disableMotion && !prefersReducedMotion
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
+  const animate = !reduceMotion
   const isMobile = useIsMobile()
-  const t = useLiquidGlassTranslation(TREE_MESSAGES)
+  const t = useLiquidGlassTranslation("tree", TREE_MESSAGES)
   const rootRef = React.useRef<HTMLElement>(null)
 
   // Flatten into id → meta: cascading checks, indeterminate and expansion all look nodes up.
@@ -1028,11 +1049,6 @@ interface TreeSelectBaseProps<T>
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass.
-   * @default true
-   */
-  refract?: boolean
   id?: string
   className?: string
   /** Extra classes for the desktop menu / mobile Drawer. */
@@ -1086,6 +1102,24 @@ function TreeSelectPopup({
  * mobile an iOS 27 bottom Drawer with drill-down navigation.
  */
 function TreeSelect<T>({
+  locale,
+  messages,
+  ...props
+}: TreeSelectProps<T> & LiquidGlassTextProps<TreeMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="tree"
+      locale={locale}
+      messages={messages}
+      disableMotion={props.disableMotion}
+    >
+      <TreeSelectRoot<T> {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function TreeSelectRoot<T>({
   data,
   getId = defaultGetId,
   getChildren = defaultGetChildren as (node: T) => T[] | undefined,
@@ -1094,7 +1128,7 @@ function TreeSelect<T>({
   renderLabel = defaultRenderLabel,
   renderIcon,
   defaultExpandedIds = "all",
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   multiple = false,
   value: valueProp,
   defaultValue: defaultValueProp,
@@ -1109,18 +1143,18 @@ function TreeSelect<T>({
   required,
   size = "default",
   glass: glassProp,
-  refract = true,
   id,
   className,
   contentClassName,
   onBlur,
   ...ariaProps
 }: TreeSelectProps<T>) {
+  const portalProps = useLiquidGlassPortalProps()
   const isMobile = useIsMobile()
-  const t = useLiquidGlassTranslation(TREE_MESSAGES)
+  const t = useLiquidGlassTranslation("tree", TREE_MESSAGES)
   const glass = useInheritedGlass(glassProp)
   const onGlass = useOverGlass()
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const [open, setOpen] = React.useState(false)
   // One state per mode; the props of the other mode are ignored.
   const [value, setValue] = useControllableState<string | null>(
@@ -1172,7 +1206,7 @@ function TreeSelect<T>({
   }, [open])
 
   const variant = onGlass ? "over-glass" : glass ? "glass" : "default"
-  const shouldAnimate = !disableMotion && !prefersReducedMotion && !disabled
+  const shouldAnimate = !reduceMotion && !disabled
   const placeholderText = placeholder ?? t.title
 
   const tree =
@@ -1186,7 +1220,7 @@ function TreeSelect<T>({
         renderLabel={renderLabel}
         renderIcon={renderIcon}
         defaultExpandedIds={defaultExpandedIds}
-        disableMotion={disableMotion}
+        disableMotion={disableMotionProp}
         aria-label={typeof title === "string" ? title : undefined}
         {...(multiple
           ? {
@@ -1260,7 +1294,7 @@ function TreeSelect<T>({
         }
       >
         {variant === "glass" ? (
-          <LiquidSurfaceBackdrop refract={refract} size="small" />
+          <LiquidSurfaceBackdrop size="small" />
         ) : null}
         <span
           data-slot="tree-select-value"
@@ -1312,7 +1346,6 @@ function TreeSelect<T>({
         mobile={
           <PopoverContent
             glass={glass}
-            refract={refract}
             mobileTitle={title ?? t.title}
             className={contentClassName}
           >
@@ -1336,7 +1369,7 @@ function TreeSelect<T>({
           </PopoverContent>
         }
         desktop={
-          <PopoverPrimitive.Portal>
+          <PopoverPrimitive.Portal {...portalProps}>
             <PopoverPrimitive.Positioner
               side="bottom"
               align="start"
@@ -1360,7 +1393,6 @@ function TreeSelect<T>({
               >
                 <LiquidOpaqueSurface enabled={!glass}>
                   <LiquidSurfaceBackdrop
-                    refract={refract}
                     radius={14}
                     bezel={14}
                     size="menu"

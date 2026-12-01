@@ -97,7 +97,6 @@ export function Example() {
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
-| `refract` | `boolean` | `true` | 유리 가장자리 SDF 광학 굴절(`Card`와 동일). `false`는 경량 반투명 유리 |
 | `title` | `React.ReactNode` | — | 모바일 하단 Drawer 상단 중앙 제목(하위 메뉴 진입 시 자동 갱신) |
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 데스크톱 전용: 트리거 기준 팝업 방향 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 데스크톱 전용: 팝업 축 정렬 |
@@ -119,3 +118,19 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | 데스크톱 전용: 하위 메뉴 방향 |
 | `sideOffset` | `number` | `4` | 데스크톱 전용: 상위 메뉴와의 간격(px) |
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`DropdownMenu`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.dropdownMenu`에 지정하세요. 자세한 내용은 [Liquid Glass → 전역 설정과 컴포넌트별 재정의](/ko/docs/liquid-glass#전역-설정과-컴포넌트별-재정의)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<DropdownMenuMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.dropdownMenu` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `back` | 뒤로 |
+| `title` | 메뉴 |

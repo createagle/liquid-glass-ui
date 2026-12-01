@@ -22,6 +22,11 @@ import {
   useGlassPanel,
 } from "@/components/ui/liquid-surface"
 import { Spinner } from "@/components/ui/spinner"
+import {
+  LiquidGlassComponentConfig,
+  type LiquidGlassLocaleInput,
+  type LiquidGlassTextProps,
+} from "@/components/ui/liquid-glass-provider"
 
 import { useFilePreviewMessages, type FilePreviewMessages } from "./messages"
 import type {
@@ -54,6 +59,8 @@ export interface FilePreviewProps {
    * Defaults to `zh-CN` when `<html lang>` starts with `zh`, else `en-US`.
    */
   viewerLocale?: "zh-CN" | "en-US"
+  /** UI language of the preview; overrides the global `locale`. */
+  locale?: LiquidGlassLocaleInput
   messages?: Partial<FilePreviewMessages>
   /**
    * Apple Liquid Glass surface (`medium` material, like `Card`) with glass
@@ -62,12 +69,6 @@ export interface FilePreviewProps {
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the glass surface; `false` keeps the same
-   * glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
 /**
@@ -200,9 +201,24 @@ export interface FilePreviewElementProps extends FilePreviewProps {
  * download card. The viewer loads lazily on first render.
  */
 export function FilePreview({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof FilePreviewRoot> & LiquidGlassTextProps<FilePreviewMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="filePreview"
+      locale={locale}
+      messages={messages}
+    >
+      <FilePreviewRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function FilePreviewRoot({
   bare = false,
   className,
-  refract = true,
   ...props
 }: FilePreviewElementProps) {
   const { surface, isGlass, opaque } = useGlassPanel(props.glass)
@@ -215,7 +231,7 @@ export function FilePreview({
       onError={props.onError}
     >
       <React.Suspense fallback={<PreviewLoading messages={props.messages} />}>
-        <Viewer {...props} refract={refract} />
+        <Viewer {...props} />
       </React.Suspense>
     </PreviewBoundary>
   )
@@ -254,7 +270,6 @@ export function FilePreview({
       <LiquidOpaqueSurface enabled={opaque}>
         {isGlass ? (
           <LiquidSurfaceBackdrop
-            refract={refract}
             radius="auto"
             bezel={24}
             size="medium"
@@ -277,8 +292,9 @@ export interface PreviewDialogProps {
   notice?: React.ReactNode
   /** Glass dialog surface; `false` renders it 100% opaque. @default true */
   glass?: boolean
-  refract?: boolean
   className?: string
+  /** UI language of the dialog; overrides the global `locale`. */
+  locale?: LiquidGlassLocaleInput
   messages?: Partial<FilePreviewMessages>
   /** Usually `<FilePreview bare … />`, or your own loading / error state. */
   children: React.ReactNode
@@ -291,12 +307,28 @@ export interface PreviewDialogProps {
  * (loading, error, unsupported format) a close button floats top-right.
  */
 export function PreviewDialog({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof PreviewDialogRoot> & LiquidGlassTextProps<FilePreviewMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="filePreview"
+      locale={locale}
+      messages={messages}
+    >
+      <PreviewDialogRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function PreviewDialogRoot({
   open,
   onOpenChange,
   title,
   notice,
   glass,
-  refract,
   className,
   messages,
   children,
@@ -328,7 +360,6 @@ export function PreviewDialog({
         maximized={maximized}
         onMaximizedChange={setMaximized}
         glass={glass}
-        refract={refract}
         className={cn(
           "h-[85dvh] gap-0 p-0 md:h-[82dvh] md:max-w-[min(92vw,72rem)]",
           className

@@ -90,7 +90,6 @@ export function Example() {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折（`Card` と共通）。`false` で軽量フロストガラス |
 | `title` | `React.ReactNode` | — | モバイルボトム Drawer の中央タイトル（サブメニュー遷移時は自動更新） |
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | デスクトップのみ：ポインタ基準の展開方向 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | デスクトップのみ：軸方向の配置 |
@@ -112,3 +111,19 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | デスクトップのみ：サブメニュー展開方向 |
 | `sideOffset` | `number` | `4` | デスクトップのみ：親メニューとの間隔（px） |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`ContextMenu` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.contextMenu` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<ContextMenuMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.contextMenu` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `back` | 戻る |
+| `title` | コンテキストメニュー |

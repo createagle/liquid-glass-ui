@@ -6,9 +6,14 @@ import { cn } from "cn"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const SPINNER_MESSAGES: Record<LiquidGlassLocale, { loading: string }> = {
+export interface SpinnerMessages {
+  loading: string
+}
+
+const SPINNER_MESSAGES: Record<LiquidGlassLocale, SpinnerMessages> = {
   en: { loading: "Loading" },
   "zh-CN": { loading: "加载中" },
   "zh-TW": { loading: "載入中" },
@@ -38,9 +43,14 @@ const SPINNER_KEYFRAMES = `@keyframes apple-spinner-step{to{rotate:360deg}}`
 function Spinner({
   className,
   "aria-label": ariaLabel,
+  locale,
+  messages,
   ...props
-}: React.ComponentProps<"svg">) {
-  const t = useLiquidGlassTranslation(SPINNER_MESSAGES)
+}: React.ComponentProps<"svg"> & LiquidGlassTextProps<SpinnerMessages>) {
+  const t = useLiquidGlassTranslation("spinner", SPINNER_MESSAGES, {
+    locale,
+    messages,
+  })
   return (
     <>
       <style href="apple-liquid-spinner" precedence="default">

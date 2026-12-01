@@ -13,6 +13,10 @@ import {
   OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import {
+  LiquidGlassConfig,
+  useLiquidGlassPortalProps,
+} from "@/components/ui/liquid-glass-provider"
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
@@ -25,8 +29,9 @@ function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
 }
 
 function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
+  const portalProps = useLiquidGlassPortalProps()
   return (
-    <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
+    <AlertDialogPrimitive.Portal {...portalProps} data-slot="alert-dialog-portal" {...props} />
   )
 }
 
@@ -48,11 +53,21 @@ function AlertDialogOverlay({
   )
 }
 
-function AlertDialogContent({
+function AlertDialogContent(props: React.ComponentProps<typeof AlertDialogContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <AlertDialogContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function AlertDialogContentImpl({
   className,
   size = "default",
   glass: glassProp,
-  refract = true,
   children,
   ...props
 }: AlertDialogPrimitive.Popup.Props & {
@@ -63,12 +78,6 @@ function AlertDialogContent({
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }) {
   const glass = useInheritedGlass(glassProp)
   const isMobile = useIsMobile()
@@ -98,7 +107,7 @@ function AlertDialogContent({
         {...props}
       >
         <LiquidOpaqueSurface enabled={!glass}>
-        <LiquidSurfaceBackdrop refract={refract} size="medium" radius={isMobile ? 34 : 26} bezel={isMobile ? 24 : 22} />
+        <LiquidSurfaceBackdrop size="medium" radius={isMobile ? 34 : 26} bezel={isMobile ? 24 : 22} />
         <OverGlass opaque={!glass}>{children}</OverGlass>
         </LiquidOpaqueSurface>
       </AlertDialogPrimitive.Popup>

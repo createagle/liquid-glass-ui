@@ -17,6 +17,10 @@ import {
   OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import {
+  LiquidGlassConfig,
+  useLiquidGlassPortalProps,
+} from "@/components/ui/liquid-glass-provider"
 
 type HoverCardHandle = ReturnType<typeof PreviewCardPrimitive.createHandle>
 
@@ -86,28 +90,33 @@ export interface HoverCardContentProps
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function HoverCardContent({
+function HoverCardContent(props: React.ComponentProps<typeof HoverCardContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <HoverCardContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function HoverCardContentImpl({
   className,
   side = "bottom",
   sideOffset = 8,
   align = "center",
   alignOffset = 0,
   glass: glassProp,
-  refract = true,
   children,
   ...props
 }: HoverCardContentProps) {
+  const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   return (
-    <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
+    <PreviewCardPrimitive.Portal {...portalProps} data-slot="hover-card-portal">
       <PreviewCardPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
@@ -134,7 +143,7 @@ function HoverCardContent({
           {...props}
         >
           <LiquidOpaqueSurface enabled={!glass}>
-            <LiquidSurfaceBackdrop refract={refract} radius={22} bezel={18} size="menu" />
+            <LiquidSurfaceBackdrop radius={22} bezel={18} size="menu" />
           </LiquidOpaqueSurface>
           <OverGlass opaque={!glass}>{children}</OverGlass>
         </PreviewCardPrimitive.Popup>

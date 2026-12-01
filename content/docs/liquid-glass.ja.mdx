@@ -95,11 +95,120 @@ export function AppearanceSettings() {
 }
 ```
 
-## ローカルスコープ分離（`syncToRoot={false}`）
+## ローカルなティントとアクセント
 
-ページ全体に影響させず特定のカードやパネルだけ透過度を変えたい場合（**クリア**と**ティント**の並置比較など）は、`syncToRoot={false}` を指定します：
+ティントとアクセントも他の設定と同じくグローバル／ローカルに分かれます。最も外側の `<LiquidGlassProvider>` がグローバルで `:root` に書き込みます。特定の領域だけ独自の値にしたい場合（例：**クリア** と **ティント** を並べて比較）は `<LiquidGlassConfig tint accent>` で囲みます。領域内で開いたオーバーレイ（Popover、Select、Dialog、Drawer…）は Portal で `<body>` に移動してもローカルの値を引き継ぎます：
 
 <ComponentPreview name="liquid-glass-scoped-compare" />
+
+```tsx
+<LiquidGlassConfig tint="clear">…</LiquidGlassConfig>
+<LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
+```
+
+`LiquidGlassConfig` の値は固定（あなたが制御）です。ユーザーが独自のスライダーで調整できるローカルなティントが必要なら `<LiquidGlassProvider>` をもう一つ入れ子にします。入れ子の Provider は自動的にローカルになるため、`syncToRoot={false}` を書く必要はありません。
+
+## グローバル設定とコンポーネント単位の上書き
+
+`<LiquidGlassProvider>` はすべてのコンポーネントが継承する既定値（`locale`・`messages`・`glass`・`disableMotion`）を提供し、各コンポーネントは同名のプロパティで上書きできます。優先度の高い順：
+
+1. **コンポーネント自身のプロパティ**：`glass`、`disableMotion`、`locale`、`messages`。
+2. **最も近い外側のスコープ**：不透明（`glass={false}`）なサーフェスやグループ、外側のコンポーネントの `locale` / `messages`（そのパーツと開いたオーバーレイにも適用）、または `<LiquidGlassConfig>`。
+3. **`<LiquidGlassProvider>`**：`glass`、`disableMotion`、`locale`、`messages`。
+4. **組み込みの既定値**：ガラス素材（エッジ屈折付き）、アニメーションオン、英語テキスト。OS の「視差効果を減らす」設定は常にアニメーションをオフにします。
+
+| 設定 | グローバル | コンポーネント単位 |
+| :--- | :--- | :--- |
+| `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
+| `messages` | `messages={{ select: { title: '…' } }}`（コンポーネントごとのキー） | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` ですべて不透明 | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` で Motion のスプリングアニメーションをオフ | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | 最も外側の `<LiquidGlassProvider>`（`defaultTint` / `accent`、`:root` に書き込み） | 領域には `<LiquidGlassConfig tint accent>`、または入れ子の Provider |
+
+<ComponentPreview name="liquid-glass-config" />
+
+```tsx
+<LiquidGlassProvider
+  locale="zh-CN"
+  glass={false}
+  messages={{
+    select: { title: '選んでください' },
+    dataTable: { empty: 'データなし' },
+  }}
+>
+  <Select>…</Select> {/* 「選んでください」· 不透明 */}
+  <Select locale="ja">…</Select> {/* 日本語テキスト */}
+  <Dialog messages={{ close: '閉じる' }}>…</Dialog> {/* このダイアログのみ */}
+  <Button glass>Glass</Button> {/* 自身のプロパティが優先：ガラス */}
+</LiquidGlassProvider>
+```
+
+コンポーネントに渡した設定は、そのコンポーネントが描画するすべて（パーツ、子要素、内部で使う他のコンポーネント、開いたオーバーレイ）に適用されます。たとえば `<Card glass={false}>` から開いた Popover も不透明になり、`<DataTable locale="ja">` 内部の Select やボタンも日本語になります。
+
+テキストは「その言語の組み込みテキスト → グローバルの `messages.<キー>` → コンポーネントの `messages`」の順にディープマージされるため、変更したいラベルだけを書けば十分です。
+
+### カスタム言語
+
+組み込みでない言語タグ（例：`vi`）は英語テキストで表示されるので、`messages` で言語全体を渡します。各コンポーネントは型チェック用に文言の型（`SelectMessages`、`DialogMessages` など）をエクスポートしています：
+
+```tsx
+import type { DialogMessages } from '@/components/ui/dialog';
+import type { SelectMessages } from '@/components/ui/select';
+import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
+
+const vi = {
+  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
+  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
+} satisfies LiquidGlassMessages;
+
+<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
+```
+
+`messages` は書かれた言語に属します。コンポーネントや `<LiquidGlassConfig>` が別の `locale` に切り替えると、外側の `messages` はその中では適用されません。
+
+### スコープ設定（`LiquidGlassConfig`）
+
+Provider を重ねずに（ティント / アクセントにも影響せず）一部の領域だけ設定を変えるには `<LiquidGlassConfig>` で囲みます。未指定のプロパティは外側を継承します：
+
+```tsx
+import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
+
+<LiquidGlassConfig locale="ar" glass={false}>
+  {/* アラビア語（RTL）テキスト、不透明なコンポーネント */}
+</LiquidGlassConfig>
+```
+
+### 文言キー一覧
+
+| キー | コンポーネント | 文言の型 |
+| :--- | :--- | :--- |
+| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
+| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
+| `carousel` | `Carousel` | `CarouselMessages` |
+| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
+| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
+| `combobox` | `Combobox` | `ComboboxMessages` |
+| `command` | `Command` / `CommandDialog` | `CommandMessages` |
+| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
+| `dialog` | `Dialog` | `DialogMessages` |
+| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
+| `iconPicker` | `IconPicker` | `IconPickerMessages` |
+| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
+| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
+| `pagination` | `Pagination` | `PaginationMessages` |
+| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
+| `select` | `Select` | `SelectMessages` |
+| `sheet` | `Sheet` | `SheetMessages` |
+| `sidebar` | `SidebarProvider` | `SidebarMessages` |
+| `spinner` | `Spinner` | `SpinnerMessages` |
+| `toast` | `Toaster` | `ToastMessages` |
+| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
+| `upload` | `Upload` | `UploadMessages` |
+| `dataTable` | `DataTable` | `DataTableMessages` |
+| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
+| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
+| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
+| `tiptapEditor` | `TiptapEditor` / `TiptapContentRenderer` / `EditorToolbar` | `TiptapEditorMessages` |
 
 ## API リファレンス
 
@@ -111,10 +220,13 @@ export function AppearanceSettings() {
 | `tint` | `number` | — | 制御モードでの透過度値（`0`〜`1`） |
 | `onTintChange` | `(tint: number) => void` | — | 透過度変更時のコールバック |
 | `locale` | `LiquidGlassLocaleInput` | — | 制御モードの言語コードまたは BCP 47 タグ（`en`・`zh-CN`・`zh-TW`・`ja`・`ko`・`es`・`fr`・`de`・`pt`・`ru`・`it`・`ar` 内蔵）。各コンポーネントが内部で翻訳を自動解決 |
-| `defaultLocale` | `LiquidGlassLocaleInput` | `'en'` | 非制御モードでの初期言語 |
-| `onLocaleChange` | `(locale: LiquidGlassLocale) => void` | — | 言語変更時のコールバック |
+| `defaultLocale` | `LiquidGlassLocaleInput` | 外側の Provider の言語、なければ `'en'` | 非制御モードでの初期言語 |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | 言語変更時のコールバック（`tag` は `'vi'` などのカスタム言語を保持） |
+| `messages` | `LiquidGlassMessages` | — | コンポーネントごとのキーで指定するグローバルな文言の上書き（`{ select: { … }, dataTable: { … } }`）。コンポーネント自身の `messages` が優先 |
+| `glass` | `boolean` | `true` | `glass` 未指定のすべてのコンポーネントの既定素材。`false` ですべて不透明。コンポーネント自身の `glass` が優先 |
+| `disableMotion` | `boolean` | `false` | `disableMotion` 未指定のすべてのコンポーネントの Motion スプリングアニメーション（押下スケール、リキッドインジケーター、メニュー遷移）をオフ。コンポーネント自身の `disableMotion` が優先、OS の「視差効果を減らす」は常に適用 |
 | `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 保存キー。`false` で永続化を無効化 |
-| `syncToRoot` | `boolean` | `true` | `true` で `:root` に反映し Portal オーバーレイと同期、`false` で現在のサブツリーのみに限定 |
+| `syncToRoot` | `boolean` | 最も外側は `true`、入れ子は `false` | ティントとアクセントを `:root`（グローバル）に書くか、Provider のサブツリーとそのオーバーレイ（ローカル）に限定するか。自動判定のため通常は不要 |
 
 ### `useLiquidGlass()`
 
@@ -126,6 +238,7 @@ export function AppearanceSettings() {
 | `setPreset` | `(preset: LiquidGlassPreset) => void` | 指定プリセットへ即座に切り替え |
 | `resetTint` | `() => void` | `defaultTint` に戻す |
 | `locale` | `LiquidGlassLocale` | 現在の正規化済み言語（`useLiquidGlassLocale()` でも取得可能） |
+| `localeTag` | `string` | 指定どおりの言語タグ（例：`'vi'`）。`useLiquidGlassLocaleTag()` でも取得可能 |
 | `setLocale` | `(next: LiquidGlassLocaleInput) => void` | ランタイムで UI 言語を切り替え |
 
 ### `LiquidGlassTintSlider`
@@ -136,3 +249,27 @@ export function AppearanceSettings() {
 | `showDescription` | `boolean` | `false` | 下部に説明テキストを表示するか |
 | `showLabel` | `boolean` | `true` | 上部タイトルと現在のパーセント/プリセット表示 |
 | `label` | `React.ReactNode` | `'Liquid Glass Opacity'` | カスタムタイトル |
+| `locale` | `LiquidGlassLocaleInput` | — | このスライダーの表示言語。グローバルの `locale` より優先 |
+| `messages` | `Partial<LiquidGlassProviderMessages>` | — | 文言の上書き。グローバルの `messages.liquidGlass` の上にマージ |
+
+### `LiquidGlassConfig`
+
+| プロパティ | 型 | 既定値 | 説明 |
+| :--- | :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 継承 | サブツリーの表示言語 |
+| `messages` | `LiquidGlassMessages` | 継承 | コンポーネントごとの文言の上書き。外側の上にマージ |
+| `glass` | `boolean` | 継承 | サブツリーの既定素材 |
+| `disableMotion` | `boolean` | 継承 | サブツリーの既定の `disableMotion` |
+| `tint` | `number \| 'clear' \| 'regular' \| 'tinted'` | 継承 | サブツリーとそのオーバーレイの固定ティント |
+| `accent` | `LiquidGlassAccent` | 継承 | サブツリーとそのオーバーレイのアクセントカラー |
+
+### カスタムコンポーネント向けフック
+
+| フック | 戻り値 | 説明 |
+| :--- | :--- | :--- |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | 現在の組み込み言語（コンポーネントの `locale` → `LiquidGlassConfig` → Provider） |
+| `useLiquidGlassLocaleTag()` | `string` | 指定どおりの言語タグ。`Intl` での整形に使用 |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | 独自コンポーネントの文言：`table[locale]` をグローバルの `messages[key]` と自身のプロパティでディープマージ |
+| `useInheritedGlass(glass?)` | `boolean` | `glass` の解決：自身の値 → 外側のサーフェス → グローバルの `glass` → `true`（`liquid-surface` から） |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | アニメーションを省略するか：自身の `disableMotion` → グローバル設定、または OS の「視差効果を減らす」 |
+| `useLiquidGlassPortalProps()` | `object` | 独自の Portal コンテナ（`<XxxPrimitive.Portal {...props}>`）に展開し、オーバーレイでローカルのティント／アクセントを維持 |

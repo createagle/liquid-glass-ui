@@ -80,7 +80,6 @@ export function Example() {
 | `allowClear` | `boolean` | `true` | 有颜色时显示清空按钮 |
 | `size` | `'default' \| 'sm'` | `'default'` | 移动端 `44px / 36px` ↔ 桌面端 `34px / 28px` |
 | `glass` | `boolean` | `true` | 色块按钮与输入框材质；`false` 为不透明 Bordered |
-| `refract` | `boolean` | `true` | 玻璃边缘 SDF 折射 |
 | `disabled` / `readOnly` | `boolean` | `false` | 禁用整体变暗；只读显示颜色但不可修改 |
 | `inputClassName` | `string` | — | 输入框类名（`className` 作用于外层） |
 
@@ -93,3 +92,22 @@ export function Example() {
 | `disabled` | `boolean` | `false` | 变暗并锁定面板 |
 
 同时导出默认色板常量 `COLOR_PICKER_PRESETS`。
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`ColorPicker`、`ColorPickerPanel` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.colorPicker` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<ColorPickerMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.colorPicker` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `trigger` | 选择颜色 |
+| `title` | 颜色 |
+| `placeholder` | 如 #0088FF |
+| `clear` | 清除颜色 |
+| `presets` | 预设颜色 |

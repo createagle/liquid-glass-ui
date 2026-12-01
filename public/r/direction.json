@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "direction",
   "title": "Direction",
-  "description": "Direction component from apple-liquid-ui.",
+  "description": "Direction component from liquid-glass-ui.",
   "dependencies": [
     "@base-ui/react"
   ],

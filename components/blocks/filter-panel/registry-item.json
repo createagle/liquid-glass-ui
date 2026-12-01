@@ -1,6 +1,6 @@
 {
   "title": "Filter Panel",
-  "description": "Collapsible Apple Liquid Glass filter area: a search field plus rows of single / multiple choice chips, applied as a draft on Search and reset in one tap.",
+  "description": "Collapsible Liquid Glass filter area: a search field plus rows of single / multiple choice chips, applied as a draft on Search and reset in one tap.",
   "categories": ["form", "data"],
   "docs": "Import from \"@/components/blocks/filter-panel\". Parse your URL query into `values` and write `onApply`'s result back; pairs with the data-table block."
 }

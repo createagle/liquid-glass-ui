@@ -16,6 +16,10 @@ import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import {
+  LiquidGlassConfig,
+  useLiquidGlassPortalProps,
+} from "@/components/ui/liquid-glass-provider"
 
 function TooltipProvider({
   delay = 250,
@@ -114,33 +118,38 @@ export interface TooltipContentProps
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Render a subtle directional pointer arrow (disabled by default to match macOS 27 floating pills).
    * @default false
    */
   showArrow?: boolean
 }
 
-function TooltipContent({
+function TooltipContent(props: React.ComponentProps<typeof TooltipContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <TooltipContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function TooltipContentImpl({
   className,
   side = "top",
   sideOffset = 7,
   align = "center",
   alignOffset = 0,
   glass: glassProp,
-  refract = true,
   showArrow = false,
   children,
   ...props
 }: TooltipContentProps) {
+  const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal {...portalProps}>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
@@ -169,7 +178,7 @@ function TooltipContent({
           {...props}
         >
           <LiquidOpaqueSurface enabled={!glass}>
-            <LiquidSurfaceBackdrop refract={refract} radius={11} bezel={10} refraction={0.75} size="menu" />
+            <LiquidSurfaceBackdrop radius={11} bezel={10} refraction={0.75} size="menu" />
           </LiquidOpaqueSurface>
           {children}
           {showArrow && (

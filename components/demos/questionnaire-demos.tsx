@@ -134,7 +134,7 @@ export function QuestionnaireCardDemo({ glass = true }: { glass?: boolean }) {
       <CardHeader>
         <CardTitle>Experience Survey</CardTitle>
         <CardDescription>
-          Help us improve Apple Liquid UI.
+          Help us improve Liquid Glass UI.
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -65,7 +65,6 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 透传给子项的默认尺寸（移动 `18/22/26px` ↔ 桌面 `14/16/20px`） |
 | `glass` | `boolean` | `true` | 透传给子项的液态玻璃开关；`false` 为 100% 不透明的 Bordered 填充 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Button` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `disableMotion` | `boolean` | `false` | 禁用子项选中内圆点的弹簧缩放动效 |
 
 ### `RadioGroupItem`
@@ -74,5 +73,4 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `size` | `'sm' \| 'default' \| 'lg'` | 继承自 `RadioGroup` | 单独覆盖当前单选项的尺寸 |
 | `glass` | `boolean` | 继承自 `RadioGroup` | 单独覆盖当前单选项的玻璃材质 |
-| `refract` | `boolean` | 继承自 `RadioGroup` | 单独覆盖当前单选项的 SDF 光学折射开关 |
 | `disableMotion` | `boolean` | 继承自 `RadioGroup` | 单独覆盖当前单选项的动效开关 |

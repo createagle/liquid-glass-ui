@@ -36,5 +36,6 @@ npx shadcn@latest add @apple-liquid/settings-split
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | 펼친 너비(드래그가 끝날 때 알림) |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | 드래그 범위 |
 | `linkComponent` | `ElementType` | `'a'` | `href` 항목 렌더링 |
-| `glass` / `refract` | `boolean` | `true` | 유리 / 가장자리 굴절; `glass={false}`면 불투명 |
-| `messages` | `Partial<SettingsSplitMessages>` | 영어 | 핸들 문구 |
+| `glass` | `boolean` | `true` | 유리 / 가장자리 굴절; `glass={false}`면 불투명 |
+| `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
+| `messages` | `Partial<SettingsSplitMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.settingsSplit` 위에 깊은 병합 |

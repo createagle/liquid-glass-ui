@@ -89,3 +89,19 @@ export function Example({ messages }: { messages: { id: string; text: string }[]
 | `direction` | `'start' \| 'end'` | `'end'` | Scroll to newest or oldest message |
 | `variant` | `Button['variant']` | `'secondary'` | Forwarded to the Liquid Glass `Button` |
 | `size` | `Button['size']` | `'icon-sm'` | Forwarded to `Button` |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`MessageScroller` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.messageScroller` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<MessageScrollerMessages>` | Text overrides, merged over the built-in text and the global `messages.messageScroller` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `scrollToEnd` | Scroll to end |
+| `scrollToStart` | Scroll to start |

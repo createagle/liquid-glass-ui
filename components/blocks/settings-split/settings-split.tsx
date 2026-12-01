@@ -4,8 +4,12 @@ import * as React from "react"
 import { cn } from "cn"
 
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassLocaleInput,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidOpaqueSurface,
@@ -103,8 +107,8 @@ export interface SettingsSplitProps {
    * @default true
    */
   glass?: boolean
-  /** SDF edge refraction of the glass. @default true */
-  refract?: boolean
+  /** UI language of this component; overrides the global `locale`. */
+  locale?: LiquidGlassLocaleInput
   messages?: Partial<SettingsSplitMessages>
   className?: string
   children: React.ReactNode
@@ -137,6 +141,23 @@ function useControllable<V>(
  * click to toggle. On phones the navigation becomes `SettingsTabs` above the content.
  */
 export function SettingsSplit({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof SettingsSplitRoot> & LiquidGlassTextProps<SettingsSplitMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      glass={props.glass}
+      component="settingsSplit"
+      locale={locale}
+      messages={messages}
+    >
+      <SettingsSplitRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function SettingsSplitRoot({
   label,
   items,
   collapsed: collapsedProp,
@@ -149,16 +170,15 @@ export function SettingsSplit({
   maxWidth = SETTINGS_NAV_MAX_WIDTH,
   linkComponent,
   glass,
-  refract = true,
   messages: messagesProp,
   className,
   children,
 }: SettingsSplitProps) {
-  const providerMessages = useLiquidGlassTranslation(SETTINGS_SPLIT_MESSAGES)
-  const text: SettingsSplitMessages = {
-    ...providerMessages,
-    ...messagesProp,
-  }
+  const text = useLiquidGlassTranslation(
+    "settingsSplit",
+    SETTINGS_SPLIT_MESSAGES,
+    { messages: messagesProp }
+  )
   const clamp = React.useCallback(
     (value: number) =>
       Number.isFinite(value)
@@ -278,7 +298,6 @@ export function SettingsSplit({
           collapsed={collapsed}
           linkComponent={linkComponent}
           glass={glass}
-          refract={refract}
         />
       </div>
       <button
@@ -320,7 +339,6 @@ export function SettingsSplit({
           items={items}
           linkComponent={linkComponent}
           glass={glass}
-          refract={refract}
         />
         {children}
       </div>
@@ -338,14 +356,12 @@ function SettingsNav({
   collapsed,
   linkComponent: Link = "a",
   glass,
-  refract,
 }: {
   label: string
   items: SettingsNavItem[]
   collapsed: boolean
   linkComponent?: LinkComponent
   glass?: boolean
-  refract: boolean
 }) {
   const { isGlass, opaque } = useGlassPanel(glass)
 
@@ -367,7 +383,6 @@ function SettingsNav({
       <LiquidOpaqueSurface enabled={opaque}>
         {isGlass ? (
           <LiquidSurfaceBackdrop
-            refract={refract}
             radius={22}
             bezel={20}
             size="large"
@@ -459,7 +474,6 @@ export interface SettingsTabsProps {
   linkComponent?: LinkComponent
   /** Liquid Glass track (same material as a glass `TabsList`); `false` renders it opaque. @default true */
   glass?: boolean
-  refract?: boolean
   className?: string
 }
 
@@ -469,12 +483,22 @@ export interface SettingsTabsProps {
  * sideways (no scrollbar), keeping the current tab in view. `SettingsSplit`
  * renders it automatically; use it directly for a custom layout.
  */
-export function SettingsTabs({
+export function SettingsTabs(props: React.ComponentProps<typeof SettingsTabsImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <SettingsTabsImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function SettingsTabsImpl({
   label,
   items,
   linkComponent: Link = "a",
   glass: glassProp,
-  refract = true,
   className,
 }: SettingsTabsProps) {
   const glass = useInheritedGlass(glassProp)
@@ -503,7 +527,7 @@ export function SettingsTabs({
         className
       )}
     >
-      {glass ? <LiquidSurfaceBackdrop refract={refract} size="small" /> : null}
+      {glass ? <LiquidSurfaceBackdrop size="small" /> : null}
       <nav
         ref={navRef}
         aria-label={label}

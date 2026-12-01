@@ -10,16 +10,25 @@ import {
   ChevronsUpDownIcon,
   ChevronUpIcon,
 } from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
+  LiquidGlassConfig,
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
+  LiquidGlassComponentConfig,
+  type LiquidGlassTextProps,
+  useLiquidReducedMotion,
+  useLiquidGlassPortalProps,
 } from "@/components/ui/liquid-glass-provider"
 
-const SELECT_MESSAGES: Record<LiquidGlassLocale, { title: string }> = {
+export interface SelectMessages {
+  title: string
+}
+
+const SELECT_MESSAGES: Record<LiquidGlassLocale, SelectMessages> = {
   en: { title: "Select" },
   "zh-CN": { title: "请选择" },
   "zh-TW": { title: "請選擇" },
@@ -119,6 +128,22 @@ export interface SelectProps {
 }
 
 function Select({
+  locale,
+  messages,
+  ...props
+}: React.ComponentProps<typeof SelectRoot> & LiquidGlassTextProps<SelectMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="select"
+      locale={locale}
+      messages={messages}
+    >
+      <SelectRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function SelectRoot({
   children,
   value: controlledValue,
   defaultValue = null,
@@ -435,12 +460,6 @@ export interface SelectTriggerProps
    */
   glass?: boolean
   /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
-  /**
    * Placement context; detected automatically inside Liquid Glass surfaces
    * (Dialog, Popover, Sheet, Drawer, glass Card, ...). Pass to override.
    */
@@ -448,13 +467,24 @@ export interface SelectTriggerProps
   disableMotion?: boolean
 }
 
-function SelectTrigger({
+function SelectTrigger(props: React.ComponentProps<typeof SelectTriggerImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+      disableMotion={props.disableMotion}
+    >
+      <SelectTriggerImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function SelectTriggerImpl({
   className,
   glass: glassProp,
-  refract = true,
   size = "default",
   surface: surfaceProp,
-  disableMotion = false,
+  disableMotion: disableMotionProp,
   disabled: triggerDisabled,
   children,
   ...props
@@ -467,11 +497,11 @@ function SelectTrigger({
     surface === "over-glass" ? "over-glass" : glass ? "glass" : "default"
   const glassLayer =
     variant === "glass" ? (
-      <LiquidSurfaceBackdrop refract={refract} size="small" />
+      <LiquidSurfaceBackdrop size="small" />
     ) : null
-  const prefersReducedMotion = useReducedMotion()
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const disabled = Boolean(triggerDisabled || rootDisabled)
-  const shouldAnimate = !disableMotion && !prefersReducedMotion && !disabled
+  const shouldAnimate = !reduceMotion && !disabled
 
   const pressTransition = isMobile
     ? LIQUID_SPRINGS.iosPress
@@ -540,15 +570,20 @@ export interface SelectContentProps
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function SelectContent({
+function SelectContent(props: React.ComponentProps<typeof SelectContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <SelectContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function SelectContentImpl({
   className,
   children,
   title,
@@ -558,19 +593,19 @@ function SelectContent({
   alignOffset = 0,
   alignItemWithTrigger = false,
   glass: glassProp,
-  refract = true,
   ...props
 }: SelectContentProps) {
+  const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   const { isMobile } = useSelectContext()
-  const t = useLiquidGlassTranslation(SELECT_MESSAGES)
+  const t = useLiquidGlassTranslation("select", SELECT_MESSAGES)
 
   if (isMobile) {
     return (
       <DrawerContent
         data-slot="select-content"
         glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
+        backdrop={<LiquidSurfaceBackdrop size="medium" radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (r-top=32px, flush left/right/bottom, true optical bezel refraction)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -599,7 +634,7 @@ function SelectContent({
   }
 
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal {...portalProps}>
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
@@ -626,7 +661,7 @@ function SelectContent({
           {...props}
         >
           <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop refract={refract} radius={14} bezel={14} size="menu" />
+          <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
           <SelectScrollUpButton />
           <SelectPrimitive.List className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
             <LiquidMaterial glass={glass}>{children}</LiquidMaterial>

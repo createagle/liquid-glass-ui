@@ -67,9 +67,10 @@ export function SettingsLayout({ children }: { children: React.ReactNode }) {
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | Expanded width; `onWidthChange` fires when a drag ends |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | Drag limits |
 | `linkComponent` | `ElementType` | `'a'` | Renders items with `href` (e.g. Next.js `Link`) |
-| `glass` / `refract` | `boolean` | `true` | Glass navigation and tabs; `glass={false}` is 100% opaque |
-| `messages` | `Partial<SettingsSplitMessages>` | Follows `locale` | Handle label override; language resolves automatically from `<LiquidGlassProvider locale={lang}>` |
+| `glass` | `boolean` | `true` | Glass navigation and tabs; `glass={false}` is 100% opaque |
+| `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<SettingsSplitMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.settingsSplit` |
 
 ### `SettingsTabs`
 
-Rendered automatically by `SettingsSplit` on phones; use it directly for a custom layout. Takes `label`, `items`, `linkComponent`, `glass`, `refract` and `className`.
+Rendered automatically by `SettingsSplit` on phones; use it directly for a custom layout. Takes `label`, `items`, `linkComponent`, `glass` and `className`.

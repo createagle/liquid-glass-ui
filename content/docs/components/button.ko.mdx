@@ -90,7 +90,6 @@ export function Example() {
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | 표준 shadcn 시맨틱 변형 |
 | `glass` | `boolean` | `true` | Liquid Glass `Regular - Small` 재질(전역 투명도 연동). `false`는 100% 불투명 Bordered. 유리 표면 위에서는 자동 Over-Glass |
-| `refract` | `boolean` | `true` | 유리 가장자리의 SDF 광학 굴절(`Card`와 동일). `false`는 굴절 없는 경량 반투명 유리 |
 | `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | 반응형 크기 단계(모바일 iOS 27, 데스크톱 macOS 27) |
 | `surface` | `'content' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트. 유리 내부에서는 자동으로 `'over-glass'` |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 광학 미세 조정: 굴절 배율, 베젤 너비(px), 색 분산(기본 `0`). `glass` 활성 시 적용 |

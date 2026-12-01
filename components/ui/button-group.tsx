@@ -14,6 +14,7 @@ import {
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import { Separator } from "@/components/ui/separator"
+import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 
 const buttonGroupVariants = cva(
   "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-full [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
@@ -70,19 +71,23 @@ export interface ButtonGroupProps
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function ButtonGroup({
+function ButtonGroup(props: React.ComponentProps<typeof ButtonGroupImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <ButtonGroupImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function ButtonGroupImpl({
   className,
   orientation,
   glass: glassProp,
-  refract = true,
   children,
   ...props
 }: ButtonGroupProps) {
@@ -102,7 +107,7 @@ function ButtonGroup({
       )}
       {...props}
     >
-      {isGlass ? <LiquidSurfaceBackdrop refract={refract} size="small" /> : null}
+      {isGlass ? <LiquidSurfaceBackdrop size="small" /> : null}
       <LiquidMaterial glass={glass}>
         <OverGlass enabled={isGlass}>{children}</OverGlass>
       </LiquidMaterial>

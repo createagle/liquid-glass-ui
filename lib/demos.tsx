@@ -43,6 +43,7 @@ import {
   IconPickerLiquidHeroDemo,
 } from '@/components/demos/icon-picker-demos';
 import {
+  LiquidGlassConfigDemo,
   LiquidGlassScopedCompareDemo,
   LiquidGlassSettingsDemo,
 } from '@/components/demos/liquid-glass-demos';
@@ -531,6 +532,14 @@ export const DEMO_REGISTRY = {
     installCommand: 'npx shadcn@latest add @apple-liquid/liquid-glass-provider',
     mobileHeight: 560,
     tabletHeight: 480,
+  },
+  'liquid-glass-config': {
+    title: '全局设置与组件覆盖',
+    component: LiquidGlassConfigDemo,
+    filePath: 'components/demos/liquid-glass-demos.tsx',
+    exportName: 'LiquidGlassConfigDemo',
+    mobileHeight: 560,
+    tabletHeight: 380,
   },
   'liquid-glass-scoped-compare': {
     title: '局部作用域对比（Clear vs Tinted）',

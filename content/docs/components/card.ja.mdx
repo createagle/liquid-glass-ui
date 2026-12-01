@@ -1,6 +1,6 @@
 ---
 title: Card カード
-description: レスポンシブ Apple Liquid Glass コンテナカード：独立レイヤー Liquid Glass を標準採用（内部 Switch / Slider の水滴屈折を阻害しない設計）、refract 縁屈折、glass={false} 不透明モード、ガラス入れ子時の Over-Glass 自動切替に対応します。
+description: レスポンシブ Apple Liquid Glass コンテナカード：独立レイヤー Liquid Glass を標準採用（内部 Switch / Slider の水滴屈折を阻害しない設計）、縁屈折、glass={false} 不透明モード、ガラス入れ子時の Over-Glass 自動切替に対応します。
 keywords:
   - Card
   - カード
@@ -14,12 +14,12 @@ keywords:
 shadcn/ui 標準 JSX API（`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`）に完全互換で、Apple macOS 27 / iOS 27 仕様に合わせて構築しています：
 
 - **独立レイヤー Liquid Glass（デフォルト）**：`-z-10` の兄弟レイヤーでブラーを描画することで Chromium の入れ子 Backdrop Root を回避し、内部の `Switch`・`Slider`・`Tabs` の光学水滴屈折を損ないません。
-- **リアル光学縁屈折**：標準で `refract={true}` により `<LiquidSurfaceBackdrop />` の SDF 屈折ハイライトを描画します。大量リストでは `refract={false}` で軽量フロストガラスに切り替えられます。
+- **リアル光学縁屈折**：ガラスは常に `<LiquidSurfaceBackdrop />` で SDF 屈折ハイライトを描画します（SVG バックドロップフィルター非対応のブラウザはフロストガラスにフォールバック）。
 - **不透明・入れ子 Over-Glass 適応**：`glass={false}` で 100% 不透明カードになります。他のガラス表面（ガラス Card、Dialog、Popover 等）内では自動的に Over-Glass（macOS 27 `Group Boxes` 相当）へ切り替わり、内部の `Button`・`Input`・`Textarea` も自動で Over-Glass 化します。
 
 ## レスポンシブライブプレビュー（入れ子カード＆Switch）
 
-外側のカードは `refract` 縁屈折を有効にし、内側に自動 Over-Glass のコンパクトカードと `Switch` を配置しています：
+外側のカードは縁屈折を備え、内側に自動 Over-Glass のコンパクトカードと `Switch` を配置しています：
 
 <ComponentPreview name="card-liquid-hero" />
 
@@ -68,4 +68,3 @@ export function Example() {
 | `size` | `'default' \| 'sm'` | `'default'` | 密度と角丸（標準 `26px/22px`、`sm` は `20px/16px`） |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版。ガラス表面上では自動で Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェス。ガラス内では自動で `'over-glass'` |
-| `refract` | `boolean` | `true` | ガラス縁の SDF 光学屈折。`false` で屈折なしの軽量フロストガラス |

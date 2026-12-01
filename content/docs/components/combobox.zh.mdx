@@ -51,7 +51,6 @@ npx shadcn@latest add @apple-liquid/combobox
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 液态玻璃控件材质；`false` 为设计稿 Bordered 样式的 100% 不透明等效实色；位于玻璃表面上时自动改为 Over-Glass 平涂 |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `surface` | `'default' \| 'over-glass'` | `'default'` | 嵌套于液态玻璃卡片内部时传 `'over-glass'` |
 | `showTrigger` | `boolean` | `true` | 是否在右侧显示下拉展开箭头按钮 |
 | `showClear` | `boolean` | `false` | 有值时是否在右侧显示一键清除按钮 |
@@ -61,8 +60,31 @@ npx shadcn@latest add @apple-liquid/combobox
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
-| `refract` | `boolean` | `true` | 玻璃边缘的 SDF 光学折射（与 `Card` 一致）；`false` 保留同一玻璃材质但不折射，为轻量毛玻璃 |
 | `mobileTitle` | `React.ReactNode` | `'搜索并选择'` / `'选择多项'` | 移动端底部抽屉的居中标题 |
 | `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 桌面端菜单弹出方向 |
 | `sideOffset` | `number` | `8` | 桌面端菜单与输入框间距（px） |
 | `anchor` | `React.RefObject<HTMLElement \| null>` | — | 桌面端多选模式绑定 `<ComboboxChips>` 外框作为宽度与定位锚点 |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`Combobox` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.combobox` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<ComboboxMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.combobox` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `searchPlaceholder` | 搜索选项… |
+| `selectPlaceholder` | 请选择… |
+| `multiplePlaceholder` | 点击选择… |
+| `addMorePlaceholder` | 添加… |
+| `mobileTitleSingle` | 搜索并选择 |
+| `mobileTitleMultiple` | 选择多项 |
+| `clearSelection` | 清除已选 |
+| `clearSearch` | 清空搜索 |
+| `removeTag` | 移除标签 |
+| `done` | 完成 |

@@ -1,26 +1,26 @@
 ---
 title: 快速开始
-description: 基于 shadcn/ui 构建的 Apple Liquid Glass 组件库，支持纯静态文档站与 shadcn Registry 分发。
+description: 基于 shadcn/ui 构建的 Liquid Glass 组件库，支持纯静态文档站与 shadcn Registry 分发。
 keywords:
-  - Apple Liquid Glass
+  - Liquid Glass UI
   - 液态玻璃
   - 毛玻璃
   - shadcn registry
   - 安装指南
 ---
 
-欢迎使用 **Apple Liquid UI**。本项目基于 **Next.js + Fumadocs + Tailwind CSS v4 + shadcn/ui (`base-nova`)** 构建，所有组件源码统一维护在 `components/ui/` 中，并自动编译为静态的 shadcn Registry（`/r/*.json`）。
+欢迎使用 **Liquid Glass UI**。本项目基于 **Next.js + Fumadocs + Tailwind CSS v4 + shadcn/ui (`base-nova`)** 构建，所有组件源码统一维护在 `components/ui/` 中，并自动编译为静态的 shadcn Registry（`/r/*.json`）。
 
 ## 通过 shadcn Registry 安装
 
 ### 方式一：配置 Namespace（推荐）
 
-在目标项目的 `components.json` 中注册 `@apple-liquid` 命名空间：
+在目标项目的 `components.json` 中注册 `@liquid-glass` 命名空间：
 
 ```json
 {
   "registries": {
-    "@apple-liquid": "https://your-domain.com/r/{name}.json"
+    "@liquid-glass": "https://your-domain.com/r/{name}.json"
   }
 }
 ```
@@ -28,7 +28,7 @@ keywords:
 随后即可按名称直接安装任意组件：
 
 ```bash
-npx shadcn@latest add @apple-liquid/button
+npx shadcn@latest add @liquid-glass/button
 ```
 
 ### 方式二：直接通过 URL 安装

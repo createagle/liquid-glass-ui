@@ -21,6 +21,10 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
+import {
+  LiquidGlassConfig,
+  useLiquidGlassPortalProps,
+} from "@/components/ui/liquid-glass-provider"
 
 interface PopoverContextValue {
   isMobile: boolean
@@ -142,15 +146,20 @@ export interface PopoverContentProps
    * @default true
    */
   glass?: boolean
-  /**
-   * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-   * `refract={false}` keeps the same glass frost-only.
-   * @default true
-   */
-  refract?: boolean
 }
 
-function PopoverContent({
+function PopoverContent(props: React.ComponentProps<typeof PopoverContentImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <PopoverContentImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function PopoverContentImpl({
   className,
   align = "center",
   alignOffset = 0,
@@ -159,9 +168,9 @@ function PopoverContent({
   mobileTitle,
   children,
   glass: glassProp,
-  refract = true,
   ...props
 }: PopoverContentProps) {
+  const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   const { isMobile } = usePopoverContext()
 
@@ -170,7 +179,7 @@ function PopoverContent({
       <DrawerContent
         data-slot="popover-content"
         glass={glass}
-        backdrop={<LiquidSurfaceBackdrop refract={refract} size="medium" radius={32} bezel={24} openBottom />}
+        backdrop={<LiquidSurfaceBackdrop size="medium" radius={32} bezel={24} openBottom />}
         className={cn(
           // Apple iOS 27 Edge-to-Edge Liquid Glass Bottom Sheet (Popovers adapt to Sheet on compact iPhone viewports)
           "[--drawer-inset:0px] [--drawer-bleed-background:transparent]",
@@ -199,7 +208,7 @@ function PopoverContent({
   }
 
   return (
-    <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Portal {...portalProps}>
       <PopoverPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}
@@ -225,7 +234,7 @@ function PopoverContent({
           {...props}
         >
           <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop refract={refract} radius={20} bezel={18} size="menu" />
+          <LiquidSurfaceBackdrop radius={20} bezel={18} size="menu" />
           <OverGlass opaque={!glass}>{children}</OverGlass>
           </LiquidOpaqueSurface>
         </PopoverPrimitive.Popup>

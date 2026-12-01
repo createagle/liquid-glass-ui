@@ -13,8 +13,8 @@ const geist = Geist({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Apple Liquid UI',
-    template: '%s | Apple Liquid UI',
+    default: 'Liquid Glass UI',
+    template: '%s | Liquid Glass UI',
   },
   description: SITE_MESSAGES[DEFAULT_LANGUAGE].metaDescription,
 };

@@ -15,7 +15,7 @@ keywords:
 
 `react-day-picker` v10 をベースに、Apple macOS 27 / iOS 27 カレンダーの操作性とビジュアル仕様に合わせて構築しています：
 
-- **独立 Liquid Glass コンテナ**：デフォルトで `glass` と `refract`（`24px` 角丸屈折）を有効にし、`Popover`・`Drawer`・`Card` に埋め込んだ際は自動で背景と影を引いて二重ガラスを防ぎます。
+- **独立 Liquid Glass コンテナ**：デフォルトで `glass`（`24px` 角丸屈折付き）を有効にし、`Popover`・`Drawer`・`Card` に埋め込んだ際は自動で背景と影を引いて二重ガラスを防ぎます。
 - **レスポンシブタッチセル**：モバイル（`< 768px`）は `40px` タッチセルへ自動拡大、デスクトップ（`>= 768px`）は `32px` 精密グリッドを維持します。
 - **高コントラスト選択状態**：単一選択・範囲の始点終点・今日インジケータはグローバル透過度の影響を受けない Apple Blue ピルを採用し、連続範囲は柔らかな半透明帯で接続されます。
 
@@ -54,7 +54,6 @@ npx shadcn@latest add @apple-liquid/calendar
 
 ```tsx
 import * as React from 'react';
-import { ja } from 'react-day-picker/locale';
 import { Calendar } from '@/components/ui/calendar';
 
 export function Example() {
@@ -63,7 +62,6 @@ export function Example() {
   return (
     <Calendar
       mode="single"
-      locale={ja}
       selected={date}
       onSelect={setDate}
     />
@@ -78,8 +76,8 @@ export function Example() {
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `mode` | `'single' \| 'multiple' \| 'range'` | — | 日付選択モード（`react-day-picker` 継承） |
+| `locale` | `LiquidGlassLocaleInput \| Locale` | グローバルの `locale` | カレンダーの言語。言語タグ（`'ja'`、`'zh-CN'` など）は `Intl` で月・曜日名、週の開始日、RTL を整形。`react-day-picker/locale` の Locale オブジェクトはそのまま使用。既定は `<LiquidGlassProvider locale>` に追従 |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版。ガラス表面上では自動で Over-Glass |
-| `refract` | `boolean` | `true` | 独立ガラスコンテナ縁の SDF 光学屈折を有効化 |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | ヘッダーの年月表示形式 |
 | `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | 前月・次月ナビゲーションボタンのバリアント |
 | `showOutsideDays` | `boolean` | `true` | 前後月の日付を補完表示するかどうか |

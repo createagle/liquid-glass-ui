@@ -89,5 +89,6 @@ export function OrdersFilters({
 | `searchKey` / `searchPlaceholder` | `string` | — | 搜索框对应的键，不传则不显示搜索框 |
 | `alwaysVisible` | `number` | `0` | 收起时仍显示的行数 |
 | `defaultExpanded` | `boolean` | `false` | 初始展开 |
-| `glass` / `refract` | `boolean` | `true` | 玻璃面板 / 边缘 SDF 折射；`glass={false}` 为 100% 不透明 |
-| `messages` | `Partial<FilterPanelMessages>` | 跟随 `locale` | 单实例覆盖文案；全局语言由 `<LiquidGlassProvider locale={lang}>` 自动内置解析 |
+| `glass` | `boolean` | `true` | 玻璃面板 / 边缘 SDF 折射；`glass={false}` 为 100% 不透明 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 该实例的界面语言，优先于 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilterPanelMessages>` | 内置文案 | 覆盖文案，深合并在内置文案与全局 `messages.filterPanel` 之上 |

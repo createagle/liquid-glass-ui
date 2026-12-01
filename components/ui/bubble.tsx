@@ -14,6 +14,7 @@ import {
   LiquidMaterial,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 
 /* -------------------------------------------------------------------------- */
 /* Group                                                                      */
@@ -72,13 +73,11 @@ const GLASS_CAPABLE: ReadonlySet<BubbleVariant> = new Set([
 interface BubbleContextValue {
   variant: BubbleVariant
   surface: "default" | "glass" | "over-glass"
-  refract: boolean
 }
 
 const BubbleContext = React.createContext<BubbleContextValue>({
   variant: "default",
   surface: "default",
-  refract: true,
 })
 
 export type BubbleProps = React.ComponentProps<"div"> &
@@ -93,23 +92,27 @@ export type BubbleProps = React.ComponentProps<"div"> &
      */
     glass?: boolean
     /**
-     * SVG SDF edge refraction of the Liquid Glass (Apple 27 lens bezel).
-     * `refract={false}` keeps the same glass frost-only.
-     * @default true
-     */
-    refract?: boolean
-    /**
      * Placement context; detected automatically inside glass surfaces, where
      * neutral bubbles switch to the flat Over-Glass fill.
      */
     surface?: "default" | "over-glass"
   }
 
-function Bubble({
+function Bubble(props: React.ComponentProps<typeof BubbleImpl>) {
+  // The component's own settings reach everything it renders (parts, children, overlays)
+  return (
+    <LiquidGlassConfig
+      glass={props.glass}
+    >
+      <BubbleImpl {...props} />
+    </LiquidGlassConfig>
+  )
+}
+
+function BubbleImpl({
   variant = "default",
   align = "start",
   glass: glassProp,
-  refract = true,
   surface: surfaceProp,
   className,
   ...props
@@ -124,8 +127,8 @@ function Bubble({
     neutral && overGlass ? "over-glass" : neutral && glass ? "glass" : "default"
 
   const context = React.useMemo(
-    () => ({ variant: resolvedVariant, surface, refract }),
-    [refract, resolvedVariant, surface]
+    () => ({ variant: resolvedVariant, surface }),
+    [resolvedVariant, surface]
   )
 
   return (
@@ -192,7 +195,7 @@ function BubbleContent({
   children,
   ...props
 }: useRender.ComponentProps<"div">) {
-  const { variant, surface, refract } = React.useContext(BubbleContext)
+  const { variant, surface } = React.useContext(BubbleContext)
   const isGlass = surface === "glass"
 
   return useRender({
@@ -216,7 +219,6 @@ function BubbleContent({
           <>
             {isGlass ? (
               <LiquidSurfaceBackdrop
-                refract={refract}
                 radius="auto"
                 bezel={14}
                 size="menu"

@@ -954,10 +954,12 @@
 
 [data-content-type="drawio"] [data-diagram-svg] svg {
   color-scheme: light !important;
+  --ge-adaptive-bg: #ffffff;
 }
 
 .dark [data-content-type="drawio"] [data-diagram-svg] svg {
   color-scheme: dark !important;
+  --ge-adaptive-bg: var(--ge-dark-color, #121212);
 }
 
 /* Excalidraw exports bake light-canvas literal colors (we export with
@@ -1006,6 +1008,31 @@
   flex: 1 1 0%;
   height: auto !important;
   min-height: 0;
+}
+
+/* Diagram blocks (excalidraw / mindMap / drawio) in the static renderer:
+   match the editor DiagramView's rounded well surface and hairline ring. */
+[data-slot="tiptap-editor"].tiptap-renderer
+  :is(
+    [data-content-type="excalidraw"],
+    [data-content-type="mindMap"],
+    [data-content-type="drawio"]
+  ) {
+  position: relative;
+  margin: 0.75rem 0;
+  border-radius: 0.75rem;
+  background: var(--tiptap-well);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+}
+
+.dark
+  [data-slot="tiptap-editor"].tiptap-renderer
+  :is(
+    [data-content-type="excalidraw"],
+    [data-content-type="mindMap"],
+    [data-content-type="drawio"]
+  ) {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
 }
 
 /* Embed blocks (bilibili / YouTube / Figma …) in the static renderer: the

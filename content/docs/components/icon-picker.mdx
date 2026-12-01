@@ -63,9 +63,36 @@ Other props (`id`, `aria-*`, `onBlur`, `disabled`…) land on the trigger, so it
 | `title` | `ReactNode` | `'Icon'` | Mobile Drawer header |
 | `placeholder` | `string` | `'Choose an icon'` | Trigger text while empty |
 | `size` | `'default' \| 'sm'` | `'default'` | Same steps as `SelectTrigger` |
-| `glass` / `refract` | `boolean` | `true` | Glass trigger and popover; `glass={false}` is 100% opaque |
+| `glass` | `boolean` | `true` | Glass trigger and popover; `glass={false}` is 100% opaque |
 | `name` | `string` | — | Submits the value through a hidden input |
 
 ### `DynamicIcon`
 
 Accepts every `@iconify/react` `Icon` prop except `icon`, plus `name` (full Iconify id, or a bare Lucide name).
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`IconPicker`, `IconPickerPanel` accept `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.iconPicker` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<IconPickerMessages>` | Text overrides, merged over the built-in text and the global `messages.iconPicker` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `placeholder` | Choose an icon |
+| `label` | Icon |
+| `searchPlaceholder` | Search icons |
+| `collection` | Icon set |
+| `allCollections` | All sets |
+| `searchTitle` | Search Iconify |
+| `searchDescription` | Type a keyword to search 200k+ open-source icons. |
+| `loadFailedTitle` | Couldn’t load icons |
+| `loadFailedDescription` | The Iconify API is unreachable. Check your connection and try again. |
+| `retry` | Retry |
+| `emptyTitle` | No matching icons |
+| `emptyDescription` | Try another keyword or search all sets. |
+| `clear` | Clear |
