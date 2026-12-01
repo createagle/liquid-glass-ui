@@ -30,25 +30,22 @@ export function SwitchLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               htmlFor={`${uid}-switch-liquid-hero`}
               className="cursor-pointer text-sm font-semibold text-foreground"
             >
-              液态玻璃光学折射
+              Liquid Glass Refraction
             </Label>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {enabled ? '已开启 · 按住滑块左右拖动体验棱镜折射' : '已关闭 · 点击或拖动滑块重新启用'}
+              {enabled ? 'Enabled' : 'Disabled'}
             </p>
           </div>
         </div>
 
-        <Switch glass={glass}
+        <Switch
+          glass={glass}
           id={`${uid}-switch-liquid-hero`}
           size="lg"
           checked={enabled}
           onCheckedChange={setEnabled}
         />
       </Card>
-
-      <p className="rounded-full bg-background/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-md">
-        按住滑块不放或左右拖动：白色胶囊滑块会膨胀为透明水滴透镜，透视并实时渐变底层轨道颜色
-      </p>
     </div>
   );
 }
@@ -60,9 +57,9 @@ export function SwitchVariantsDemo({ glass = true }: { glass?: boolean }) {
       <div className="flex items-center justify-between gap-4">
         <div className="text-left">
           <Label htmlFor={`${uid}-switch-variant-default`} className="text-sm font-medium">
-            Default（响应式：macOS 蓝 / iOS 绿）
+            Default (Adaptive)
           </Label>
-          <p className="text-xs text-muted-foreground">桌面端自动采用 Apple Blue，移动端自动切换 Apple Green</p>
+          <p className="text-xs text-muted-foreground">Apple Blue on desktop, Apple Green on mobile</p>
         </div>
         <Switch glass={glass} id={`${uid}-switch-variant-default`} variant="default" defaultChecked />
       </div>
@@ -72,9 +69,9 @@ export function SwitchVariantsDemo({ glass = true }: { glass?: boolean }) {
       <div className="flex items-center justify-between gap-4">
         <div className="text-left">
           <Label htmlFor={`${uid}-switch-variant-green`} className="text-sm font-medium">
-            Green（Apple Green）
+            Green (Apple Green)
           </Label>
-          <p className="text-xs text-muted-foreground">固定使用 iOS 经典系统绿</p>
+          <p className="text-xs text-muted-foreground">Classic iOS system green</p>
         </div>
         <Switch glass={glass} id={`${uid}-switch-variant-green`} variant="green" defaultChecked />
       </div>
@@ -84,22 +81,21 @@ export function SwitchVariantsDemo({ glass = true }: { glass?: boolean }) {
       <div className="flex items-center justify-between gap-4">
         <div className="text-left">
           <Label htmlFor={`${uid}-switch-variant-blue`} className="text-sm font-medium">
-            Blue（Apple Blue）
+            Blue (Apple Blue)
           </Label>
-          <p className="text-xs text-muted-foreground">macOS 强调色风格开关</p>
+          <p className="text-xs text-muted-foreground">macOS accent style switch</p>
         </div>
         <Switch glass={glass} id={`${uid}-switch-variant-blue`} variant="blue" defaultChecked />
       </div>
 
       <div className="h-px bg-black/[0.06] dark:bg-white/[0.08]" />
 
-
       <div className="flex items-center justify-between gap-4">
         <div className="text-left">
           <Label htmlFor={`${uid}-switch-variant-labels`} className="text-sm font-medium">
-            无障碍开/关标识（I / O）
+            On/Off Labels (I / O)
           </Label>
-          <p className="text-xs text-muted-foreground">开启 showLabels 在轨道内显示 I / O 指示符</p>
+          <p className="text-xs text-muted-foreground">Display I / O indicators inside the track</p>
         </div>
         <Switch glass={glass} id={`${uid}-switch-variant-labels`} showLabels defaultChecked />
       </div>
@@ -111,29 +107,29 @@ export function SwitchSizesDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="flex-row flex-wrap items-center justify-center gap-6 px-6 py-5">
       <div className="flex flex-col items-center gap-2">
-        <Switch glass={glass} size="sm" defaultChecked aria-label="小号开关" />
+        <Switch glass={glass} size="sm" defaultChecked aria-label="Small switch" />
         <span className="text-xs text-muted-foreground">sm</span>
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <Switch glass={glass} size="default" defaultChecked aria-label="默认尺寸开关" />
+        <Switch glass={glass} size="default" defaultChecked aria-label="Default switch" />
         <span className="text-xs text-muted-foreground">default</span>
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <Switch glass={glass} size="lg" defaultChecked aria-label="大号开关" />
+        <Switch glass={glass} size="lg" defaultChecked aria-label="Large switch" />
         <span className="text-xs text-muted-foreground">lg</span>
       </div>
 
       <div className="h-8 w-px bg-black/[0.08] dark:bg-white/10" />
 
       <div className="flex flex-col items-center gap-2">
-        <Switch glass={glass} disabled aria-label="禁用关闭状态" />
+        <Switch glass={glass} disabled aria-label="Disabled off switch" />
         <span className="text-xs text-muted-foreground">disabled</span>
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <Switch glass={glass} disabled defaultChecked aria-label="禁用开启状态" />
+        <Switch glass={glass} disabled defaultChecked aria-label="Disabled on switch" />
         <span className="text-xs text-muted-foreground">disabled on</span>
       </div>
     </Card>
@@ -170,36 +166,36 @@ export function SwitchSettingsPanelDemo({ glass = true }: { glass?: boolean }) {
   }[] = [
     {
       key: 'airplane',
-      label: '飞行模式',
-      desc: '开启后将自动关闭无线连接',
+      label: 'Airplane Mode',
+      desc: 'Disables wireless connections when enabled',
       icon: <PlaneIcon className="size-4 text-white" />,
       iconBg: 'bg-orange-500',
     },
     {
       key: 'wifi',
-      label: '无线局域网',
-      desc: settings.wifi ? 'Apple Studio 6E' : '未连接',
+      label: 'Wi-Fi',
+      desc: settings.wifi ? 'Apple Studio 6E' : 'Not Connected',
       icon: <WifiIcon className="size-4 text-white" />,
       iconBg: 'bg-(--apple-blue)',
     },
     {
       key: 'bluetooth',
-      label: '蓝牙',
-      desc: settings.bluetooth ? 'AirPods Pro 已连接' : '已关闭',
+      label: 'Bluetooth',
+      desc: settings.bluetooth ? 'AirPods Pro Connected' : 'Off',
       icon: <BluetoothIcon className="size-4 text-white" />,
       iconBg: 'bg-blue-600',
     },
     {
       key: 'airdrop',
-      label: '隔空投送',
-      desc: settings.airdrop ? '仅限联系人' : '接收关闭',
+      label: 'AirDrop',
+      desc: settings.airdrop ? 'Contacts Only' : 'Receiving Off',
       icon: <RadioIcon className="size-4 text-white" />,
       iconBg: 'bg-sky-500',
     },
     {
       key: 'focus',
-      label: '专注模式',
-      desc: settings.focus ? '勿扰中' : '关闭',
+      label: 'Focus',
+      desc: settings.focus ? 'Do Not Disturb' : 'Off',
       icon: <MoonIcon className="size-4 text-white" />,
       iconBg: 'bg-indigo-500',
     },
@@ -209,10 +205,10 @@ export function SwitchSettingsPanelDemo({ glass = true }: { glass?: boolean }) {
     <Card glass={glass} className="w-full max-w-md gap-0 p-0">
       <div className="flex items-center justify-between border-b border-black/[0.06] px-5 py-3.5 dark:border-white/[0.08]">
         <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          系统连接设置
+          Connectivity
         </span>
         <Badge variant="secondary" glass={false} size="sm">
-          已启用 {activeCount} / {rows.length}
+          {activeCount} / {rows.length} Active
         </Badge>
       </div>
 
@@ -239,7 +235,8 @@ export function SwitchSettingsPanelDemo({ glass = true }: { glass?: boolean }) {
               </div>
             </div>
 
-            <Switch glass={glass}
+            <Switch
+              glass={glass}
               id={`setting-${row.key}`}
               checked={settings[row.key]}
               onCheckedChange={toggle(row.key)}

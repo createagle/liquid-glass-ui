@@ -3,7 +3,6 @@
 import * as React from 'react';
 import {
   BoldIcon,
-  CopyIcon,
   ItalicIcon,
   SearchIcon,
   ShareIcon,
@@ -33,7 +32,7 @@ export function TooltipLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             }
           />
           <TooltipContent glass={glass}>
-            <span>加粗</span>
+            <span>Bold</span>
             <Kbd>⌘B</Kbd>
           </TooltipContent>
         </Tooltip>
@@ -46,7 +45,7 @@ export function TooltipLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             }
           />
           <TooltipContent glass={glass}>
-            <span>斜体</span>
+            <span>Italic</span>
             <Kbd>⌘I</Kbd>
           </TooltipContent>
         </Tooltip>
@@ -59,7 +58,7 @@ export function TooltipLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             }
           />
           <TooltipContent glass={glass}>
-            <span>下划线</span>
+            <span>Underline</span>
             <Kbd>⌘U</Kbd>
           </TooltipContent>
         </Tooltip>
@@ -71,7 +70,7 @@ export function TooltipLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               </Button>
             }
           />
-          <TooltipContent glass={glass}>共享当前文档</TooltipContent>
+          <TooltipContent glass={glass}>Share document</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>
@@ -80,10 +79,10 @@ export function TooltipLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 
 export function TooltipPlacementsDemo({ glass = true }: { glass?: boolean }) {
   const sides = [
-    { side: 'top' as const, label: '上方（Top）' },
-    { side: 'bottom' as const, label: '下方（Bottom）' },
-    { side: 'left' as const, label: '左侧（Left）' },
-    { side: 'right' as const, label: '右侧（Right）' },
+    { side: 'top' as const, label: 'Top' },
+    { side: 'bottom' as const, label: 'Bottom' },
+    { side: 'left' as const, label: 'Left' },
+    { side: 'right' as const, label: 'Right' },
   ];
 
   return (
@@ -99,7 +98,7 @@ export function TooltipPlacementsDemo({ glass = true }: { glass?: boolean }) {
               }
             />
             <TooltipContent glass={glass} side={side}>
-              来自{label}的液态玻璃提示
+              Tooltip on {side}
             </TooltipContent>
           </Tooltip>
         ))}
@@ -117,12 +116,12 @@ export function TooltipShortcutDemo({ glass = true }: { glass?: boolean }) {
             render={
               <Button glass={glass} variant="secondary">
                 <SearchIcon className="size-4" />
-                聚焦搜索
+                Focus Search
               </Button>
             }
           />
           <TooltipContent glass={glass}>
-            <span>打开 Spotlight 命令面板</span>
+            <span>Open Spotlight</span>
             <Kbd>⌘K</Kbd>
           </TooltipContent>
         </Tooltip>
@@ -131,11 +130,11 @@ export function TooltipShortcutDemo({ glass = true }: { glass?: boolean }) {
             render={
               <Button glass={glass} variant="secondary">
                 <SparklesIcon className="size-4" />
-                带箭头玻璃
+                With Arrow
               </Button>
             }
           />
-          <TooltipContent glass={glass} showArrow>带方向箭头的液态玻璃提示</TooltipContent>
+          <TooltipContent glass={glass} showArrow>Tooltip with directional arrow</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>

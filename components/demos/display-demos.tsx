@@ -111,18 +111,18 @@ export function AvatarDemo() {
         <AvatarFallback>CN</AvatarFallback>
       </Avatar>
       <Avatar size="lg">
-        <AvatarFallback>王</AvatarFallback>
+        <AvatarFallback>AW</AvatarFallback>
         <AvatarBadge />
       </Avatar>
       <AvatarGroup>
         <Avatar>
-          <AvatarFallback>李</AvatarFallback>
+          <AvatarFallback>EL</AvatarFallback>
         </Avatar>
         <Avatar>
-          <AvatarFallback>张</AvatarFallback>
+          <AvatarFallback>NZ</AvatarFallback>
         </Avatar>
         <Avatar>
-          <AvatarFallback>陈</AvatarFallback>
+          <AvatarFallback>MC</AvatarFallback>
         </Avatar>
         <AvatarGroupCount>+3</AvatarGroupCount>
       </AvatarGroup>
@@ -135,21 +135,21 @@ export function AlertDemo({ glass = true }: { glass?: boolean }) {
     <div className="flex w-full max-w-md flex-col gap-3">
       <Alert glass={glass}>
         <InfoIcon />
-        <AlertTitle>软件更新可用</AlertTitle>
+        <AlertTitle>Software Update Available</AlertTitle>
         <AlertDescription>
-          macOS 27.1 包含安全性改进与错误修复。
+          macOS 27.1 includes security improvements and bug fixes.
         </AlertDescription>
         <AlertAction>
           <Button size="xs" variant="secondary">
-            更新
+            Update
           </Button>
         </AlertAction>
       </Alert>
       <Alert glass={glass} variant="destructive">
         <CircleAlertIcon />
-        <AlertTitle>iCloud 储存空间已满</AlertTitle>
+        <AlertTitle>iCloud Storage Full</AlertTitle>
         <AlertDescription>
-          照片与文稿将不再同步，请升级 iCloud+ 或释放空间。
+          Photos and documents are no longer syncing. Upgrade to iCloud+ or free up space.
         </AlertDescription>
       </Alert>
     </div>
@@ -161,7 +161,7 @@ export function BreadcrumbDemo() {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#">iCloud 云盘</BreadcrumbLink>
+          <BreadcrumbLink href="#">iCloud Drive</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
@@ -169,7 +169,7 @@ export function BreadcrumbDemo() {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="#">设计</BreadcrumbLink>
+          <BreadcrumbLink href="#">Design</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
@@ -219,23 +219,23 @@ export function PaginationDemo() {
 const FILES = [
   {
     name: 'Liquid Glass.sketch',
-    kind: 'Sketch 文稿',
+    kind: 'Sketch Document',
     size: '128 MB',
-    date: '今天 09:41',
+    date: 'Today 09:41',
   },
   {
-    name: '发布会.key',
-    kind: 'Keynote 讲演',
+    name: 'Keynote Deck.key',
+    kind: 'Keynote Presentation',
     size: '86.4 MB',
-    date: '昨天 18:20',
+    date: 'Yesterday 18:20',
   },
   {
-    name: '预算.numbers',
-    kind: 'Numbers 表格',
+    name: 'Budget.numbers',
+    kind: 'Numbers Spreadsheet',
     size: '1.2 MB',
-    date: '11月24日',
+    date: 'Nov 24',
   },
-  { name: '说明.pages', kind: 'Pages 文稿', size: '640 KB', date: '11月20日' },
+  { name: 'Notes.pages', kind: 'Pages Document', size: '640 KB', date: 'Nov 20' },
 ];
 
 export function TableDemo({ glass = true }: { glass?: boolean }) {
@@ -244,13 +244,13 @@ export function TableDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="w-full max-w-xl">
       <Table glass={glass}>
-        <TableCaption>iCloud 云盘中的最近项目</TableCaption>
+        <TableCaption>Recent items in iCloud Drive</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead>名称</TableHead>
-            <TableHead>种类</TableHead>
-            <TableHead className="text-right">大小</TableHead>
-            <TableHead className="hidden sm:table-cell">修改日期</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Kind</TableHead>
+            <TableHead className="text-right">Size</TableHead>
+            <TableHead className="hidden sm:table-cell">Date Modified</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -284,7 +284,7 @@ export function ScrollAreaDemo() {
     <ScrollArea className="h-64 w-56 rounded-[16px] bg-white/70 shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] md:rounded-[12px] dark:bg-white/[0.06]">
       <div className="p-4">
         <h4 className="mb-3 text-[15px] font-semibold md:text-[13px]">
-          版本历史
+          Version History
         </h4>
         {Array.from({ length: 30 }, (_, i) => (
           <React.Fragment key={i}>
@@ -306,13 +306,13 @@ export function SeparatorDemo() {
         Apple Liquid UI
       </div>
       <p className="text-[13px] text-muted-foreground md:text-[11.5px]">
-        macOS 27 与 iOS 27 液态玻璃组件库
+        Liquid Glass components for macOS 27 &amp; iOS 27
       </p>
       <Separator className="my-4" />
       <div className="flex h-5 items-center gap-4 text-[15px] md:text-[13px]">
-        <span>文档</span>
+        <span>Docs</span>
         <Separator orientation="vertical" />
-        <span>组件</span>
+        <span>Components</span>
         <Separator orientation="vertical" />
         <span>Registry</span>
       </div>
@@ -328,11 +328,11 @@ export function ItemDemo({ glass = true }: { glass?: boolean }) {
           <CloudIcon />
         </ItemMedia>
         <ItemContent>
-          <ItemTitle>iCloud 云盘</ItemTitle>
-          <ItemDescription>已使用 124 GB，共 200 GB</ItemDescription>
+          <ItemTitle>iCloud Drive</ItemTitle>
+          <ItemDescription>124 GB of 200 GB used</ItemDescription>
         </ItemContent>
         <ItemActions>
-          <Switch glass={glass} defaultChecked aria-label="iCloud 云盘" />
+          <Switch glass={glass} defaultChecked aria-label="iCloud Drive" />
         </ItemActions>
       </Item>
       <Item glass={glass} variant="outline" render={<a href="#" />}>
@@ -340,8 +340,8 @@ export function ItemDemo({ glass = true }: { glass?: boolean }) {
           <BellIcon />
         </ItemMedia>
         <ItemContent>
-          <ItemTitle>通知</ItemTitle>
-          <ItemDescription>横幅、声音与标记</ItemDescription>
+          <ItemTitle>Notifications</ItemTitle>
+          <ItemDescription>Banners, Sounds, Badges</ItemDescription>
         </ItemContent>
         <ItemActions>
           <ChevronRightIcon className="size-4 text-muted-foreground" />
@@ -358,13 +358,13 @@ export function EmptyDemo({ glass = true }: { glass?: boolean }) {
         <EmptyMedia variant="icon">
           <InboxIcon />
         </EmptyMedia>
-        <EmptyTitle>没有邮件</EmptyTitle>
-        <EmptyDescription>收件箱中的新邮件会显示在这里。</EmptyDescription>
+        <EmptyTitle>No Mail</EmptyTitle>
+        <EmptyDescription>New messages in your inbox will appear here.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button size="sm">
           <PlusIcon />
-          新建邮件
+          New Message
         </Button>
       </EmptyContent>
     </Empty>
@@ -391,8 +391,8 @@ export function InputOTPDemo({ glass = true }: { glass?: boolean }) {
       </InputOTP>
       <p className="text-[13px] text-muted-foreground md:text-[11.5px]">
         {value.length === 6
-          ? `已输入验证码 ${value}`
-          : '请输入发送到你设备上的 6 位验证码'}
+          ? `Entered code: ${value}`
+          : 'Enter the 6-digit code sent to your device'}
       </p>
     </div>
   );
@@ -404,20 +404,20 @@ export function ButtonGroupDemo({ glass = true }: { glass?: boolean }) {
       <ButtonGroup glass={glass}>
         <Button glass={glass} variant="secondary">
           <ArchiveIcon />
-          归档
+          Archive
         </Button>
         <Button glass={glass} variant="secondary">
           <ShareIcon />
-          共享
+          Share
         </Button>
         <Button glass={glass} variant="destructive">
           <TrashIcon />
-          删除
+          Delete
         </Button>
       </ButtonGroup>
       <ButtonGroup glass={glass}>
         <ButtonGroupText>apple.com/</ButtonGroupText>
-        <Button glass={glass} variant="secondary" size="icon" aria-label="复制">
+        <Button glass={glass} variant="secondary" size="icon" aria-label="Copy">
           <CopyIcon />
         </Button>
       </ButtonGroup>
@@ -428,22 +428,22 @@ export function ButtonGroupDemo({ glass = true }: { glass?: boolean }) {
 export function ButtonGroupGlassDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md items-center gap-2.5 md:gap-2">
-      <Button glass={glass} size="icon" variant="ghost" aria-label="返回">
+      <Button glass={glass} size="icon" variant="ghost" aria-label="Back">
         <ChevronLeftIcon />
       </Button>
       <div className="flex-1" />
-      <ButtonGroup glass={glass} aria-label="文稿操作">
-        <Button glass={glass} size="icon" variant="ghost" aria-label="共享">
+      <ButtonGroup glass={glass} aria-label="Document actions">
+        <Button glass={glass} size="icon" variant="ghost" aria-label="Share">
           <ShareIcon />
         </Button>
-        <Button glass={glass} size="icon" variant="ghost" aria-label="编辑">
+        <Button glass={glass} size="icon" variant="ghost" aria-label="Edit">
           <PencilIcon />
         </Button>
-        <Button glass={glass} size="icon" variant="ghost" aria-label="更多">
+        <Button glass={glass} size="icon" variant="ghost" aria-label="More">
           <EllipsisIcon />
         </Button>
       </ButtonGroup>
-      <Button glass={glass}>完成</Button>
+      <Button glass={glass}>Done</Button>
     </div>
   );
 }
@@ -452,14 +452,14 @@ export function KbdDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-3 text-[15px] md:text-[13px]">
       <div className="flex items-center gap-2">
-        聚焦搜索
+        Focus Search
         <KbdGroup glass={glass}>
           <Kbd>⌘</Kbd>
           <Kbd>K</Kbd>
         </KbdGroup>
       </div>
       <div className="flex items-center gap-2">
-        截屏
+        Screenshot
         <KbdGroup glass={glass}>
           <Kbd>⇧</Kbd>
           <Kbd>⌘</Kbd>
@@ -505,13 +505,13 @@ export function ResizableDemo() {
     >
       <ResizablePanel defaultSize="35%" minSize="20%">
         <div className="flex h-56 items-center justify-center text-[15px] font-medium text-muted-foreground md:text-[13px]">
-          边栏
+          Sidebar
         </div>
       </ResizablePanel>
       <ResizableHandle withHandle />
       <ResizablePanel defaultSize="65%">
         <div className="flex h-56 items-center justify-center text-[15px] font-medium text-muted-foreground md:text-[13px]">
-          内容
+          Content
         </div>
       </ResizablePanel>
     </ResizablePanelGroup>

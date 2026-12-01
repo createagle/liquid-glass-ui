@@ -25,27 +25,27 @@ export function ToastLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           variant="default"
           onClick={() =>
             manager.add({
-              title: '隔空投送接收完成',
-              description: '已将“Apple_UI_Kit.fig”保存至“下载”文件夹。',
+              title: 'AirDrop Received',
+              description: 'Saved “Apple_UI_Kit.fig” to your Downloads folder.',
               type: 'success',
             })
           }
         >
           <BellRingIcon className="size-4" />
-          发送液态通知
+          Send Notification
         </Button>
         <Button
           glass={glass}
           variant="secondary"
           onClick={() =>
             manager.add({
-              title: 'iCloud 云盘已同步',
-              description: '3 个最新设计稿已完成端到端加密备份。',
+              title: 'iCloud Drive Synced',
+              description: '3 updated design files are backed up with end-to-end encryption.',
               type: 'info',
             })
           }
         >
-          连发堆叠通知
+          Stack Notifications
         </Button>
       </div>
     </Toaster>
@@ -64,14 +64,14 @@ export function ToastTypesDemo({ glass = true }: { glass?: boolean }) {
           size="sm"
           onClick={() =>
             manager.add({
-              title: '导出成功',
-              description: '已生成 2x Retina 预览图。',
+              title: 'Export Complete',
+              description: 'Generated 2x Retina preview images.',
               type: 'success',
             })
           }
         >
           <CheckCircle2Icon className="size-3.5 text-[#248A3D] dark:text-[#30D158]" />
-          成功
+          Success
         </Button>
         <Button
           glass={glass}
@@ -79,14 +79,14 @@ export function ToastTypesDemo({ glass = true }: { glass?: boolean }) {
           size="sm"
           onClick={() =>
             manager.add({
-              title: '发现系统更新',
-              description: 'macOS 27.2 现已准备好安装。',
+              title: 'Software Update Available',
+              description: 'macOS 27.2 is ready to install.',
               type: 'info',
             })
           }
         >
           <InfoIcon className="size-3.5 text-(--apple-blue)" />
-          信息
+          Info
         </Button>
         <Button
           glass={glass}
@@ -94,14 +94,14 @@ export function ToastTypesDemo({ glass = true }: { glass?: boolean }) {
           size="sm"
           onClick={() =>
             manager.add({
-              title: '电池电量较低',
-              description: '剩余电量 15%，建议开启低电量模式。',
+              title: 'Low Battery',
+              description: '15% remaining. Consider enabling Low Power Mode.',
               type: 'warning',
             })
           }
         >
           <TriangleAlertIcon className="size-3.5 text-[#C96B00] dark:text-[#FF9F0A]" />
-          警告
+          Warning
         </Button>
         <Button
           glass={glass}
@@ -109,14 +109,14 @@ export function ToastTypesDemo({ glass = true }: { glass?: boolean }) {
           size="sm"
           onClick={() =>
             manager.add({
-              title: '同步失败',
-              description: '无法连接到服务器，请检查网络设置。',
+              title: 'Sync Failed',
+              description: 'Unable to reach the server. Check your network settings.',
               type: 'error',
             })
           }
         >
           <OctagonAlertIcon className="size-3.5 text-[#D70015] dark:text-[#FF453A]" />
-          错误
+          Error
         </Button>
         <Button
           glass={glass}
@@ -124,14 +124,14 @@ export function ToastTypesDemo({ glass = true }: { glass?: boolean }) {
           size="sm"
           onClick={() =>
             manager.add({
-              title: '正在打包 Registry…',
-              description: '请稍候，预计剩余 2 秒。',
+              title: 'Building Registry…',
+              description: 'Please wait, about 2 seconds remaining.',
               type: 'loading',
             })
           }
         >
           <Loader2Icon className="size-3.5" />
-          加载中
+          Loading
         </Button>
       </div>
     </Toaster>
@@ -151,16 +151,16 @@ export function ToastActionDemo({ glass = true }: { glass?: boolean }) {
           onClick={() => {
             setRestored(false);
             manager.add({
-              title: '已移至废纸篓',
-              description: '“2026 产品路线图.key”已移出当前文件夹。',
+              title: 'Moved to Trash',
+              description: '“2026 Product Roadmap.key” was removed from this folder.',
               type: 'info',
               actionProps: {
-                children: '撤销',
+                children: 'Undo',
                 onClick: () => {
                   setRestored(true);
                   manager.add({
-                    title: '已还原文件',
-                    description: '文件已恢复至原目录。',
+                    title: 'File Restored',
+                    description: 'The file has been restored to its original folder.',
                     type: 'success',
                   });
                 },
@@ -169,11 +169,11 @@ export function ToastActionDemo({ glass = true }: { glass?: boolean }) {
           }}
         >
           <Undo2Icon className="size-4" />
-          触发带操作按钮的通知
+          Notification with Action
         </Button>
         {restored && (
           <span className="text-xs text-muted-foreground">
-            已通过通知条操作按钮完成撤销
+            Undo triggered from notification
           </span>
         )}
       </div>

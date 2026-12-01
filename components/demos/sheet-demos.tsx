@@ -36,21 +36,21 @@ export function SheetLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           render={
             <Button glass={glass} variant="secondary">
               <PanelRightIcon className="size-4" />
-              打开液态检查器面板
+              Open Inspector
             </Button>
           }
         />
         <SheetContent glass={glass} side="right">
           <SheetHeader>
-            <SheetTitle>文档属性检查器</SheetTitle>
+            <SheetTitle>Document Inspector</SheetTitle>
             <SheetDescription>
-              桌面端呈现 macOS 27 悬浮圆角玻璃侧边面板，移动端自动贴边适配。
+              Configure canvas name, refraction strength, and cloud sync.
             </SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-4 px-5">
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-medium text-muted-foreground">
-                画布名称
+                Canvas Name
               </label>
               <Input
                 value={name}
@@ -59,12 +59,13 @@ export function SheetLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             </div>
             <div className="flex flex-col gap-2 rounded-2xl bg-black/[0.04] p-3.5 dark:bg-white/[0.07]">
               <div className="flex items-center justify-between text-xs font-medium">
-                <span>边缘折射强度</span>
+                <span>Edge Refraction</span>
                 <span className="tabular-nums text-muted-foreground">
                   {refraction[0]}%
                 </span>
               </div>
-              <Slider glass={glass}
+              <Slider
+                glass={glass}
                 value={refraction}
                 onValueChange={(v) =>
                   setRefraction(Array.isArray(v) ? [...v] : [v])
@@ -75,9 +76,9 @@ export function SheetLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             </div>
             <div className="flex items-center justify-between rounded-2xl bg-black/[0.04] px-3.5 py-3 dark:bg-white/[0.07]">
               <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-medium">自动同步 iCloud</span>
+                <span className="text-sm font-medium">Auto-Sync iCloud</span>
                 <span className="text-xs text-muted-foreground">
-                  实时保存历史版本快照
+                  Save version snapshots automatically
                 </span>
               </div>
               <Switch glass={glass} checked={autoSync} onCheckedChange={setAutoSync} />
@@ -85,9 +86,9 @@ export function SheetLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           </div>
           <SheetFooter>
             <SheetClose
-              render={<Button variant="secondary">取消</Button>}
+              render={<Button variant="secondary">Cancel</Button>}
             />
-            <SheetClose render={<Button variant="default">保存更改</Button>} />
+            <SheetClose render={<Button variant="default">Save Changes</Button>} />
           </SheetFooter>
         </SheetContent>
       </Sheet>
@@ -97,10 +98,10 @@ export function SheetLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 
 export function SheetSidesDemo({ glass = true }: { glass?: boolean }) {
   const sides = [
-    { side: 'right' as const, label: '右侧（Right）' },
-    { side: 'left' as const, label: '左侧（Left）' },
-    { side: 'bottom' as const, label: '底部（Bottom）' },
-    { side: 'top' as const, label: '顶部（Top）' },
+    { side: 'right' as const, label: 'Right' },
+    { side: 'left' as const, label: 'Left' },
+    { side: 'bottom' as const, label: 'Bottom' },
+    { side: 'top' as const, label: 'Top' },
   ];
 
   return (
@@ -117,9 +118,9 @@ export function SheetSidesDemo({ glass = true }: { glass?: boolean }) {
           />
           <SheetContent glass={glass} side={side}>
             <SheetHeader>
-              <SheetTitle>{label} 抽屉面板</SheetTitle>
+              <SheetTitle>{label} Sheet</SheetTitle>
               <SheetDescription>
-                支持四向弹出，桌面端自动保留 12px 悬浮边距与 26px 液态玻璃圆角。
+                Slides in from the {side} edge of the viewport.
               </SheetDescription>
             </SheetHeader>
             <div className="flex flex-wrap gap-2 px-5">
@@ -128,7 +129,7 @@ export function SheetSidesDemo({ glass = true }: { glass?: boolean }) {
               <Badge glass={glass} variant="outline">Liquid Surface</Badge>
             </div>
             <SheetFooter>
-              <SheetClose render={<Button variant="default">知道了</Button>} />
+              <SheetClose render={<Button variant="default">Got It</Button>} />
             </SheetFooter>
           </SheetContent>
         </Sheet>
@@ -145,21 +146,21 @@ export function SheetInspectorDemo({ glass = true }: { glass?: boolean }) {
           render={
             <Button glass={glass} variant="secondary">
               <InfoIcon className="size-4" />
-              查看文件详情
+              File Details
             </Button>
           }
         />
         <SheetContent glass={glass} side="right">
           <SheetHeader>
             <SheetTitle>Apple_UI_Kit_27.sketch</SheetTitle>
-            <SheetDescription>设计规范源文件 · 207.8 MB</SheetDescription>
+            <SheetDescription>Design System Source · 207.8 MB</SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-2 px-5 text-sm">
             {[
-              ['格式', 'Sketch 文档'],
-              ['色彩空间', 'Display P3'],
-              ['修改时间', '今天 14:32'],
-              ['协作权限', '可编辑（团队）'],
+              ['Format', 'Sketch Document'],
+              ['Color Space', 'Display P3'],
+              ['Modified', 'Today 2:32 PM'],
+              ['Access', 'Can Edit (Team)'],
             ].map(([k, v]) => (
               <div
                 key={k}
@@ -175,7 +176,7 @@ export function SheetInspectorDemo({ glass = true }: { glass?: boolean }) {
               render={
                 <Button variant="secondary">
                   <SlidersHorizontalIcon className="size-3.5" />
-                  关闭面板
+                  Close Panel
                 </Button>
               }
             />

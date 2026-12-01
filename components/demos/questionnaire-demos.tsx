@@ -34,51 +34,51 @@ function SurveyQuestions() {
       <QuestionnaireProgress
         render={(props, state) => (
           <div {...props}>
-            第 {state.current} / {state.total} 题
+            Question {state.current} of {state.total}
           </div>
         )}
       />
       <QuestionnaireItem name="platform" required>
-        <QuestionnaireTitle>你主要在哪个平台使用 Apple Liquid UI？</QuestionnaireTitle>
-        <QuestionnaireDescription>按 A / B / C 可直接选择。</QuestionnaireDescription>
+        <QuestionnaireTitle>Which platform do you mainly build for?</QuestionnaireTitle>
+        <QuestionnaireDescription>Press A, B, or C to select.</QuestionnaireDescription>
         <QuestionnaireChoices>
           <QuestionnaireChoice value="macos">
-            macOS 桌面端
+            macOS Desktop
             <QuestionnaireChoiceDescription>
-              悬浮菜单、紧凑密度与键盘操作
+              Floating menus, compact density, and keyboard shortcuts
             </QuestionnaireChoiceDescription>
           </QuestionnaireChoice>
           <QuestionnaireChoice value="ios">
-            iOS 移动端
+            iOS Mobile
             <QuestionnaireChoiceDescription>
-              底部 Drawer、44pt 触控热区
+              Bottom Drawer and 44pt touch targets
             </QuestionnaireChoiceDescription>
           </QuestionnaireChoice>
-          <QuestionnaireChoice value="both">两端都用</QuestionnaireChoice>
+          <QuestionnaireChoice value="both">Both Desktop &amp; Mobile</QuestionnaireChoice>
         </QuestionnaireChoices>
-        <QuestionnaireError>请选择一个平台</QuestionnaireError>
+        <QuestionnaireError>Please select a platform</QuestionnaireError>
       </QuestionnaireItem>
       <QuestionnaireItem name="components" multiple required>
-        <QuestionnaireTitle>你最常用哪些组件？</QuestionnaireTitle>
-        <QuestionnaireDescription>可多选。</QuestionnaireDescription>
+        <QuestionnaireTitle>Which components do you use most?</QuestionnaireTitle>
+        <QuestionnaireDescription>Select all that apply.</QuestionnaireDescription>
         <QuestionnaireChoices>
-          <QuestionnaireChoice value="button">Button 按钮</QuestionnaireChoice>
-          <QuestionnaireChoice value="dialog">Dialog 对话框</QuestionnaireChoice>
-          <QuestionnaireChoice value="tabs">Tabs 标签页</QuestionnaireChoice>
-          <QuestionnaireChoice value="sheet">Sheet 侧边面板</QuestionnaireChoice>
+          <QuestionnaireChoice value="button">Button</QuestionnaireChoice>
+          <QuestionnaireChoice value="dialog">Dialog</QuestionnaireChoice>
+          <QuestionnaireChoice value="tabs">Tabs</QuestionnaireChoice>
+          <QuestionnaireChoice value="sheet">Sheet</QuestionnaireChoice>
         </QuestionnaireChoices>
-        <QuestionnaireError>至少选择一个组件</QuestionnaireError>
+        <QuestionnaireError>Select at least one component</QuestionnaireError>
       </QuestionnaireItem>
       <QuestionnaireItem name="wish">
-        <QuestionnaireTitle>还希望增加哪些组件？</QuestionnaireTitle>
-        <QuestionnaireDescription>选填，可以直接跳过。</QuestionnaireDescription>
-        <QuestionnaireInput placeholder="例如：日期范围选择器" />
+        <QuestionnaireTitle>Any components you would like us to add?</QuestionnaireTitle>
+        <QuestionnaireDescription>Optional—feel free to skip.</QuestionnaireDescription>
+        <QuestionnaireInput placeholder="e.g. Date Range Picker" />
       </QuestionnaireItem>
       <QuestionnaireActions>
-        <QuestionnairePrevious>上一题</QuestionnairePrevious>
-        <QuestionnaireSkip>跳过</QuestionnaireSkip>
-        <QuestionnaireNext>下一题</QuestionnaireNext>
-        <QuestionnaireSubmit>提交</QuestionnaireSubmit>
+        <QuestionnairePrevious>Previous</QuestionnairePrevious>
+        <QuestionnaireSkip>Skip</QuestionnaireSkip>
+        <QuestionnaireNext>Next</QuestionnaireNext>
+        <QuestionnaireSubmit>Submit</QuestionnaireSubmit>
       </QuestionnaireActions>
     </>
   );
@@ -88,9 +88,9 @@ function SurveyDone({ onRestart }: { onRestart: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 py-6 text-center">
       <CheckCircle2Icon className="size-10 text-(--apple-green) md:size-8" />
-      <p className="text-[17px] font-semibold md:text-[15px]">感谢你的反馈</p>
+      <p className="text-[17px] font-semibold md:text-[15px]">Thanks for your feedback</p>
       <Button variant="secondary" size="sm" onClick={onRestart}>
-        重新填写
+        Start Over
       </Button>
     </div>
   );
@@ -132,9 +132,9 @@ export function QuestionnaireCardDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>使用体验调查</CardTitle>
+        <CardTitle>Experience Survey</CardTitle>
         <CardDescription>
-          放在玻璃卡片中时，选项与输入框自动切换为 Over-Glass 样式
+          Help us improve Apple Liquid UI.
         </CardDescription>
       </CardHeader>
       <CardContent>

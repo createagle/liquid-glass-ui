@@ -29,15 +29,15 @@ export function ProgressLiquidHeroDemo() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-6">
       <Progress value={value}>
-        <ProgressLabel>正在下载 macOS 27</ProgressLabel>
+        <ProgressLabel>Downloading macOS 27</ProgressLabel>
         <ProgressValue />
       </Progress>
       <Progress value={62} size="sm">
-        <ProgressLabel>iCloud 储存空间</ProgressLabel>
+        <ProgressLabel>iCloud Storage</ProgressLabel>
         <ProgressValue>{() => '124 GB / 200 GB'}</ProgressValue>
       </Progress>
       <Progress value={null}>
-        <ProgressLabel>正在准备更新…</ProgressLabel>
+        <ProgressLabel>Preparing update…</ProgressLabel>
       </Progress>
     </div>
   );
@@ -61,8 +61,8 @@ export function SpinnerDemo() {
           window.setTimeout(() => setLoading(false), 2000);
         }}
       >
-        {loading ? <Spinner className="text-current" aria-label="正在提交" /> : null}
-        {loading ? '正在提交…' : '提交'}
+        {loading ? <Spinner className="text-current" aria-label="Submitting" /> : null}
+        {loading ? 'Submitting…' : 'Submit'}
       </Button>
     </div>
   );
@@ -80,7 +80,7 @@ export function SkeletonDemo({ glass = true }: { glass?: boolean }) {
       </div>
       <Card glass={glass} className="w-full">
         <CardHeader>
-          <CardTitle>正在载入相簿…</CardTitle>
+          <CardTitle>Loading Album…</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-3 gap-2">
           {Array.from({ length: 6 }, (_, i) => (

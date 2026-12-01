@@ -47,10 +47,10 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [iosOpen, setIosOpen] = React.useState(false);
 
   const favoriteItems = [
-    { id: 'recents', label: '最近使用', icon: ClockIcon, badge: '12' },
-    { id: 'airdrop', label: '隔空投送', icon: SparklesIcon },
-    { id: 'icloud', label: 'iCloud 云盘', icon: CloudIcon, badge: '3' },
-    { id: 'starred', label: '个人收藏', icon: StarIcon },
+    { id: 'recents', label: 'Recents', icon: ClockIcon, badge: '12' },
+    { id: 'airdrop', label: 'AirDrop', icon: SparklesIcon },
+    { id: 'icloud', label: 'iCloud Drive', icon: CloudIcon, badge: '3' },
+    { id: 'starred', label: 'Favorites', icon: StarIcon },
   ];
 
   const filteredFavorites = favoriteItems.filter((item) =>
@@ -60,7 +60,8 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/30">
       <SidebarProvider className="h-full min-h-0">
-        <Sidebar glass={glass}
+        <Sidebar
+          glass={glass}
           variant="floating"
           collapsible="icon"
           className="absolute"
@@ -72,16 +73,16 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               </div>
               <div className="min-w-0 group-data-[collapsible=icon]:hidden">
                 <p className="truncate text-[13px] font-semibold text-foreground">
-                  访达 Finder
+                  Finder
                 </p>
                 <p className="truncate text-[11px] text-muted-foreground">
-                  macOS 27 悬浮边栏
+                  macOS 27 Sidebar
                 </p>
               </div>
             </div>
             <div className="group-data-[collapsible=icon]:hidden">
               <SidebarInput
-                placeholder="搜索边栏…"
+                placeholder="Filter sidebar…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -90,7 +91,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>个人收藏</SidebarGroupLabel>
+              <SidebarGroupLabel>Favorites</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {filteredFavorites.map((item) => {
@@ -118,16 +119,16 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             <SidebarSeparator />
 
             <SidebarGroup>
-              <SidebarGroupLabel>工作空间</SidebarGroupLabel>
+              <SidebarGroupLabel>Workspace</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
                     <SidebarMenuButton
-                      tooltip="项目目录"
+                      tooltip="Projects"
                       onClick={() => setTagsOpen((prev) => !prev)}
                     >
                       <LayersIcon />
-                      <span>项目目录</span>
+                      <span>Projects</span>
                       <ChevronRightIcon
                         className={`ml-auto size-3.5 transition-transform duration-150 ${
                           tagsOpen ? 'rotate-90' : ''
@@ -156,14 +157,14 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                                 setActiveItem('kit-macos');
                               }}
                             >
-                              <span>macOS 27 规范</span>
+                              <span>macOS 27 Spec</span>
                             </SidebarMenuSubButton>
                           </SidebarMenuSubItem>
                           <SidebarMenuSubItem>
                             <SidebarMenuSubButton
                               onClick={() => setIosOpen((prev) => !prev)}
                             >
-                              <span>iOS 27 规范</span>
+                              <span>iOS 27 Spec</span>
                               <ChevronRightIcon
                                 className={`ml-auto size-3.5 transition-transform duration-150 ${
                                   iosOpen ? 'rotate-90' : ''
@@ -180,7 +181,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                                     setActiveItem('kit-ios-touch');
                                   }}
                                 >
-                                  <span>触控与圆角</span>
+                                  <span>Touch &amp; Radii</span>
                                 </SidebarMenuSubButton>
                               </SidebarMenuSubItem>
                               <SidebarMenuSubItem>
@@ -192,7 +193,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                                     setActiveItem('kit-ios-drawer');
                                   }}
                                 >
-                                  <span>底部 Drawer</span>
+                                  <span>Bottom Drawer</span>
                                 </SidebarMenuSubButton>
                               </SidebarMenuSubItem>
                             </SidebarMenuSub>
@@ -208,7 +209,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                             setActiveItem('prototypes');
                           }}
                         >
-                          <span>原型草稿</span>
+                          <span>Prototypes</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
@@ -220,19 +221,19 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                             setActiveItem('exports');
                           }}
                         >
-                          <span>导出产物</span>
+                          <span>Exports</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     </SidebarMenuSub>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
                     <SidebarMenuButton
-                      tooltip="废纸篓"
+                      tooltip="Trash"
                       isActive={activeItem === 'trash'}
                       onClick={() => setActiveItem('trash')}
                     >
                       <Trash2Icon />
-                      <span>废纸篓</span>
+                      <span>Trash</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>
@@ -244,12 +245,12 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  tooltip="系统设置"
+                  tooltip="Settings"
                   isActive={activeItem === 'settings'}
                   onClick={() => setActiveItem('settings')}
                 >
                   <SettingsIcon />
-                  <span>偏好设置</span>
+                  <span>Settings</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -261,17 +262,17 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             <div className="flex items-center gap-2">
               <SidebarTrigger />
               <span className="text-[13px] font-semibold text-foreground">
-                当前视图：{activeItem}
+                Active: {activeItem}
               </span>
             </div>
-            <Badge glass={glass} variant="secondary">⌘B 折叠</Badge>
+            <Badge glass={glass} variant="secondary">⌘B</Badge>
           </header>
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
             <p className="text-[14px] font-semibold text-foreground">
-              macOS 27 悬浮液态玻璃侧边栏
+              Finder Workspace
             </p>
             <p className="max-w-xs text-[12px] leading-relaxed text-muted-foreground">
-              点击左上角按钮或按 ⌘B 切换图标折叠态；在移动端视口下会自动切换为玻璃侧滑 Sheet。
+              Press ⌘B or click the sidebar button to toggle the collapsed rail.
             </p>
           </div>
         </SidebarInset>
@@ -284,27 +285,28 @@ export function SidebarInsetDemo({ glass = true }: { glass?: boolean }) {
   const [mailbox, setMailbox] = React.useState('inbox');
 
   const boxes = [
-    { id: 'inbox', label: '收件箱', icon: InboxIcon, count: '8' },
-    { id: 'icloud', label: 'iCloud 归档', icon: CloudIcon, count: '24' },
-    { id: 'disk', label: '本地文稿', icon: HardDriveIcon },
+    { id: 'inbox', label: 'Inbox', icon: InboxIcon, count: '8' },
+    { id: 'icloud', label: 'iCloud Archive', icon: CloudIcon, count: '24' },
+    { id: 'disk', label: 'On My Mac', icon: HardDriveIcon },
   ];
 
   return (
     <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/25">
       <SidebarProvider className="h-full min-h-0">
-        <Sidebar glass={glass}
+        <Sidebar
+          glass={glass}
           variant="inset"
           collapsible="offcanvas"
           className="absolute"
         >
           <SidebarHeader>
             <div className="px-2 py-1 text-[13px] font-semibold text-foreground">
-              邮件 Mail
+              Mail
             </div>
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>邮箱账户</SidebarGroupLabel>
+              <SidebarGroupLabel>Mailboxes</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {boxes.map((box) => {
@@ -334,15 +336,15 @@ export function SidebarInsetDemo({ glass = true }: { glass?: boolean }) {
           <header className="flex h-12 shrink-0 items-center gap-2 border-b border-black/[0.06] px-3.5 dark:border-white/[0.08]">
             <SidebarTrigger />
             <span className="text-[13px] font-semibold">
-              Inset 分栏工作台 · {mailbox}
+              Inset Workspace · {mailbox}
             </span>
           </header>
           <div className="grid flex-1 grid-cols-1 gap-3 p-4 sm:grid-cols-2">
             {[
-              'Liquid Glass 发布评审会议纪要',
-              'macOS 27 Sketch Kit 资产同步通知',
-              'Registry 自动打包流水线通过',
-              '移动端底部 Drawer 触控体验优化',
+              'Liquid Glass Release Review Notes',
+              'macOS 27 Sketch Kit Asset Sync',
+              'Registry Build Pipeline Passed',
+              'Mobile Drawer Touch Ergonomics Update',
             ].map((subject) => (
               <div
                 key={subject}
@@ -352,7 +354,7 @@ export function SidebarInsetDemo({ glass = true }: { glass?: boolean }) {
                   {subject}
                 </span>
                 <span className="mt-2 text-[11px] text-muted-foreground">
-                  今天 09:41 · Apple Liquid Team
+                  Today 9:41 AM · Apple Liquid Team
                 </span>
               </div>
             ))}
@@ -372,18 +374,19 @@ export function SidebarRightDemo({ glass = true }: { glass?: boolean }) {
       <SidebarProvider className="h-full min-h-0">
         <SidebarInset glass={glass} className="m-2.5 mr-0 rounded-[22px] max-md:mr-2.5">
           <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-4 dark:border-white/[0.08]">
-            <span className="text-[13px] font-semibold">画布编辑区</span>
+            <span className="text-[13px] font-semibold">Canvas</span>
             <SidebarTrigger />
           </header>
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-            <Badge glass={glass}>右侧检查器（side=&quot;right&quot;）</Badge>
+            <Badge glass={glass}>Inspector (side=&quot;right&quot;)</Badge>
             <p className="max-w-xs text-[12px] text-muted-foreground">
-              内部挂载独立玻璃背景层，确保内置 Switch 光学折射水滴不受嵌套 Backdrop Root 截断。
+              Toggle the right-hand inspector panel to adjust canvas properties.
             </p>
           </div>
         </SidebarInset>
 
-        <Sidebar glass={glass}
+        <Sidebar
+          glass={glass}
           side="right"
           variant="floating"
           collapsible="offcanvas"
@@ -391,21 +394,22 @@ export function SidebarRightDemo({ glass = true }: { glass?: boolean }) {
         >
           <SidebarHeader>
             <div className="px-2 py-1 text-[13px] font-semibold">
-              属性检查器
+              Inspector
             </div>
           </SidebarHeader>
           <SidebarSeparator />
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>画布辅助</SidebarGroupLabel>
+              <SidebarGroupLabel>Canvas Guides</SidebarGroupLabel>
               <SidebarGroupContent className="flex flex-col gap-2 px-2">
                 <div className="flex items-center justify-between rounded-xl bg-black/[0.04] px-3 py-2.5 dark:bg-white/[0.07]">
-                  <span className="text-[13px] font-medium">对齐像素网格</span>
+                  <span className="text-[13px] font-medium">Snap to Grid</span>
                   <Switch glass={glass} checked={snapGrid} onCheckedChange={setSnapGrid} />
                 </div>
                 <div className="flex items-center justify-between rounded-xl bg-black/[0.04] px-3 py-2.5 dark:bg-white/[0.07]">
-                  <span className="text-[13px] font-medium">实时玻璃预览</span>
-                  <Switch glass={glass}
+                  <span className="text-[13px] font-medium">Live Glass Preview</span>
+                  <Switch
+                    glass={glass}
                     checked={livePreview}
                     onCheckedChange={setLivePreview}
                   />

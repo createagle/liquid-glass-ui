@@ -69,14 +69,14 @@ export function TreeLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-xs gap-3">
       <CardHeader>
-        <CardTitle>项目</CardTitle>
+        <CardTitle>Project</CardTitle>
         <CardDescription className="truncate font-mono text-[11px]">
-          {selected ?? '未选择文件'}
+          {selected ?? 'No file selected'}
         </CardDescription>
       </CardHeader>
       <CardContent className="px-2.5 md:px-2">
         <Tree
-          aria-label="项目文件"
+          aria-label="Project files"
           data={FILES}
           expandedIds={expanded}
           onExpandedChange={setExpanded}
@@ -101,23 +101,23 @@ interface PermissionNode {
 const PERMISSIONS: PermissionNode[] = [
   {
     id: 'content',
-    label: '内容管理',
+    label: 'Content Management',
     children: [
-      { id: 'content.read', label: '查看文章' },
-      { id: 'content.write', label: '编辑文章' },
-      { id: 'content.publish', label: '发布与下线' },
+      { id: 'content.read', label: 'View Articles' },
+      { id: 'content.write', label: 'Edit Articles' },
+      { id: 'content.publish', label: 'Publish & Unpublish' },
     ],
   },
   {
     id: 'members',
-    label: '成员管理',
+    label: 'Member Management',
     children: [
-      { id: 'members.invite', label: '邀请成员' },
-      { id: 'members.roles', label: '分配角色' },
-      { id: 'members.remove', label: '移除成员', disabled: true },
+      { id: 'members.invite', label: 'Invite Members' },
+      { id: 'members.roles', label: 'Assign Roles' },
+      { id: 'members.remove', label: 'Remove Members', disabled: true },
     ],
   },
-  { id: 'billing', label: '账单与发票' },
+  { id: 'billing', label: 'Billing & Invoices' },
 ];
 
 export function TreeCheckableDemo({ glass = true }: { glass?: boolean }) {
@@ -127,12 +127,12 @@ export function TreeCheckableDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-xs gap-3">
       <CardHeader>
-        <CardTitle>角色权限</CardTitle>
-        <CardDescription>已授予 {leafCount} 项权限</CardDescription>
+        <CardTitle>Role Permissions</CardTitle>
+        <CardDescription>{leafCount} permissions granted</CardDescription>
       </CardHeader>
       <CardContent className="px-2.5 md:px-2">
         <Tree
-          aria-label="角色权限"
+          aria-label="Role permissions"
           data={PERMISSIONS}
           checkable
           checkedIds={checked}
@@ -153,26 +153,26 @@ interface DepartmentNode {
 const DEPARTMENTS: DepartmentNode[] = [
   {
     id: 'hq',
-    name: '总部',
+    name: 'Headquarters',
     children: [
       {
         id: 'eng',
-        name: '工程部',
+        name: 'Engineering',
         children: [
-          { id: 'eng-design', name: '设计系统组' },
-          { id: 'eng-web', name: 'Web 前端组' },
-          { id: 'eng-ios', name: 'iOS 组' },
+          { id: 'eng-design', name: 'Design Systems' },
+          { id: 'eng-web', name: 'Web Frontend' },
+          { id: 'eng-ios', name: 'iOS' },
         ],
       },
       {
         id: 'design',
-        name: '设计部',
+        name: 'Design',
         children: [
-          { id: 'design-hig', name: '人机界面组' },
-          { id: 'design-motion', name: '动效组' },
+          { id: 'design-hig', name: 'Human Interface' },
+          { id: 'design-motion', name: 'Motion' },
         ],
       },
-      { id: 'ops', name: '运营部' },
+      { id: 'ops', name: 'Operations' },
     ],
   },
 ];
@@ -185,7 +185,7 @@ export function TreeSelectDemo({ glass = true }: { glass?: boolean }) {
     <form className="w-full max-w-xs" onSubmit={(event) => event.preventDefault()}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor={`${uid}-department`}>所属部门</FieldLabel>
+          <FieldLabel htmlFor={`${uid}-department`}>Department</FieldLabel>
           <TreeSelect
             id={`${uid}-department`}
             name="department"
@@ -195,14 +195,14 @@ export function TreeSelectDemo({ glass = true }: { glass?: boolean }) {
             value={department}
             onValueChange={setDepartment}
             allowClear
-            title="所属部门"
-            placeholder="请选择部门"
+            title="Department"
+            placeholder="Select a department"
             renderIcon={(node) => (node.children ? <BuildingIcon /> : <UsersIcon />)}
           />
-          <FieldDescription>可选择任意层级；右侧 × 清空。</FieldDescription>
+          <FieldDescription>Select any level; click × to clear.</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor={`${uid}-team`}>汇报小组（仅末级可选）</FieldLabel>
+          <FieldLabel htmlFor={`${uid}-team`}>Reporting Team (Leaves Only)</FieldLabel>
           <TreeSelect
             id={`${uid}-team`}
             glass={glass}
@@ -211,12 +211,12 @@ export function TreeSelectDemo({ glass = true }: { glass?: boolean }) {
             data={DEPARTMENTS}
             defaultExpandedIds={['hq']}
             getSelectable={(node) => !node.children}
-            title="汇报小组"
-            placeholder="请选择小组"
+            title="Reporting Team"
+            placeholder="Select a team"
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor={`${uid}-cc`}>抄送部门（多选）</FieldLabel>
+          <FieldLabel htmlFor={`${uid}-cc`}>CC Departments (Multiple)</FieldLabel>
           <TreeSelect
             id={`${uid}-cc`}
             name="cc"
@@ -226,14 +226,14 @@ export function TreeSelectDemo({ glass = true }: { glass?: boolean }) {
             data={DEPARTMENTS}
             defaultValue={['design', 'design-hig', 'design-motion', 'eng-ios']}
             allowClear
-            title="抄送部门"
-            placeholder="请选择部门"
+            title="CC Departments"
+            placeholder="Select departments"
             renderIcon={(node) => (node.children ? <BuildingIcon /> : <UsersIcon />)}
           />
-          <FieldDescription>勾选父级会带上全部子级；触发器只列出最上层的已选项。</FieldDescription>
+          <FieldDescription>Selecting a parent includes all children.</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor={`${uid}-disabled`}>已锁定</FieldLabel>
+          <FieldLabel htmlFor={`${uid}-disabled`}>Locked</FieldLabel>
           <TreeSelect
             id={`${uid}-disabled`}
             glass={glass}

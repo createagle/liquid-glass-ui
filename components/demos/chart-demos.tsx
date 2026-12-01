@@ -34,25 +34,25 @@ import {
 /* -------------------------------------------------------------------------- */
 
 const visitsData = [
-  { month: '6月', desktop: 186, mobile: 80 },
-  { month: '7月', desktop: 305, mobile: 200 },
-  { month: '8月', desktop: 237, mobile: 120 },
-  { month: '9月', desktop: 173, mobile: 190 },
-  { month: '10月', desktop: 209, mobile: 130 },
-  { month: '11月', desktop: 264, mobile: 240 },
+  { month: 'Jun', desktop: 186, mobile: 80 },
+  { month: 'Jul', desktop: 305, mobile: 200 },
+  { month: 'Aug', desktop: 237, mobile: 120 },
+  { month: 'Sep', desktop: 173, mobile: 190 },
+  { month: 'Oct', desktop: 209, mobile: 130 },
+  { month: 'Nov', desktop: 264, mobile: 240 },
 ];
 
 const visitsConfig = {
-  desktop: { label: '桌面端', color: 'var(--chart-1)' },
-  mobile: { label: '移动端', color: 'var(--chart-2)' },
+  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
+  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
 } satisfies ChartConfig;
 
 export function ChartBarDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-lg">
       <CardHeader>
-        <CardTitle>文档站访问量</CardTitle>
-        <CardDescription>2026 年 6 月 – 11 月</CardDescription>
+        <CardTitle>Docs Traffic</CardTitle>
+        <CardDescription>June – November 2026</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={visitsConfig} className="aspect-auto h-56 w-full">
@@ -75,25 +75,25 @@ export function ChartBarDemo({ glass = true }: { glass?: boolean }) {
 /* -------------------------------------------------------------------------- */
 
 const activityData = [
-  { day: '周一', steps: 6200 },
-  { day: '周二', steps: 8400 },
-  { day: '周三', steps: 7100 },
-  { day: '周四', steps: 10200 },
-  { day: '周五', steps: 9300 },
-  { day: '周六', steps: 12800 },
-  { day: '周日', steps: 8900 },
+  { day: 'Mon', steps: 6200 },
+  { day: 'Tue', steps: 8400 },
+  { day: 'Wed', steps: 7100 },
+  { day: 'Thu', steps: 10200 },
+  { day: 'Fri', steps: 9300 },
+  { day: 'Sat', steps: 12800 },
+  { day: 'Sun', steps: 8900 },
 ];
 
 const activityConfig = {
-  steps: { label: '步数', color: 'var(--chart-3)' },
+  steps: { label: 'Steps', color: 'var(--chart-3)' },
 } satisfies ChartConfig;
 
 export function ChartAreaDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-lg">
       <CardHeader>
-        <CardTitle>本周步数</CardTitle>
-        <CardDescription>日均 8,986 步</CardDescription>
+        <CardTitle>Weekly Steps</CardTitle>
+        <CardDescription>Daily avg 8,986 steps</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={activityConfig} className="aspect-auto h-52 w-full">
@@ -134,11 +134,11 @@ const usageData = [
 ];
 
 const usageConfig = {
-  minutes: { label: '分钟' },
-  social: { label: '社交', color: 'var(--chart-1)' },
-  productivity: { label: '效率', color: 'var(--chart-4)' },
-  entertainment: { label: '娱乐', color: 'var(--chart-3)' },
-  reading: { label: '阅读', color: 'var(--chart-5)' },
+  minutes: { label: 'Minutes' },
+  social: { label: 'Social', color: 'var(--chart-1)' },
+  productivity: { label: 'Productivity', color: 'var(--chart-4)' },
+  entertainment: { label: 'Entertainment', color: 'var(--chart-3)' },
+  reading: { label: 'Reading', color: 'var(--chart-5)' },
 } satisfies ChartConfig;
 
 export function ChartDonutDemo({ glass = true }: { glass?: boolean }) {
@@ -150,8 +150,8 @@ export function ChartDonutDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>今日屏幕使用时间</CardTitle>
-        <CardDescription>按类别统计</CardDescription>
+        <CardTitle>Screen Time Today</CardTitle>
+        <CardDescription>By category</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={usageConfig} className="mx-auto aspect-square h-56">
@@ -177,14 +177,14 @@ export function ChartDonutDemo({ glass = true }: { glass?: boolean }) {
                         y={viewBox.cy}
                         className="fill-foreground text-[19px] font-semibold"
                       >
-                        {Math.floor(total / 60)}小时{total % 60}分
+                        {Math.floor(total / 60)}h {total % 60}m
                       </tspan>
                       <tspan
                         x={viewBox.cx}
                         y={(viewBox.cy ?? 0) + 20}
                         className="fill-muted-foreground text-[12px]"
                       >
-                        共计
+                        Total
                       </tspan>
                     </text>
                   );

@@ -10,11 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 
 const SECTIONS = [
-  { key: 'general', title: '通用', subtitle: '语言、日期与时间', icon: SettingsIcon, tile: 'bg-[#8e8e93]' },
-  { key: 'account', title: '账户', subtitle: '姓名、邮箱与密码', icon: UserRoundIcon, tile: 'bg-(--apple-blue)' },
-  { key: 'appearance', title: '外观', subtitle: '浅色、深色与强调色', icon: PaletteIcon, tile: 'bg-[#6155f5]' },
-  { key: 'notifications', title: '通知', subtitle: '横幅、声音与角标', icon: BellIcon, tile: 'bg-[#ff383c]' },
-  { key: 'privacy', title: '隐私与安全', subtitle: '定位、相机与麦克风', icon: HandIcon, tile: 'bg-[#0088ff]' },
+  { key: 'general', title: 'General', subtitle: 'Language, date, and time', icon: SettingsIcon, tile: 'bg-[#8e8e93]' },
+  { key: 'account', title: 'Account', subtitle: 'Name, email, and password', icon: UserRoundIcon, tile: 'bg-(--apple-blue)' },
+  { key: 'appearance', title: 'Appearance', subtitle: 'Light, dark, and accent color', icon: PaletteIcon, tile: 'bg-[#6155f5]' },
+  { key: 'notifications', title: 'Notifications', subtitle: 'Banners, sounds, and badges', icon: BellIcon, tile: 'bg-[#ff383c]' },
+  { key: 'privacy', title: 'Privacy & Security', subtitle: 'Location, camera, and microphone', icon: HandIcon, tile: 'bg-[#0088ff]' },
 ] as const;
 
 type SectionKey = (typeof SECTIONS)[number]['key'];
@@ -32,7 +32,7 @@ export function SettingsSplitDemo({ glass = true }: { glass?: boolean }) {
     badge:
       section.key === 'account' && dirty ? (
         <span className="rounded-full bg-[#ff8d28]/15 px-1.5 text-[11px] font-semibold text-[#c96a12] dark:text-[#ffb05c]">
-          未保存
+          Unsaved
         </span>
       ) : undefined,
   }));
@@ -40,7 +40,7 @@ export function SettingsSplitDemo({ glass = true }: { glass?: boolean }) {
 
   return (
     <SettingsSplit
-      label="设置"
+      label="Settings"
       items={items}
       glass={glass}
       className="w-full max-w-4xl md:h-[420px]"
@@ -54,24 +54,24 @@ export function SettingsSplitDemo({ glass = true }: { glass?: boolean }) {
           {active === 'account' ? (
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor={`${uid}-name`}>姓名</FieldLabel>
+                <FieldLabel htmlFor={`${uid}-name`}>Name</FieldLabel>
                 <Input id={`${uid}-name`} value={name} onChange={(event) => setName(event.target.value)} />
-                <FieldDescription>改动后左侧导航会出现「未保存」标记，收起时显示为橙色圆点。</FieldDescription>
+                <FieldDescription>Changes mark Account as unsaved in the sidebar.</FieldDescription>
               </Field>
             </FieldGroup>
           ) : (
             <FieldGroup>
               <Field orientation="horizontal">
                 <FieldContent>
-                  <FieldLabel htmlFor={`${uid}-${active}-a`}>启用{current.title}同步</FieldLabel>
-                  <FieldDescription>在所有设备间保持一致。</FieldDescription>
+                  <FieldLabel htmlFor={`${uid}-${active}-a`}>Sync {current.title}</FieldLabel>
+                  <FieldDescription>Keep settings up to date across all devices.</FieldDescription>
                 </FieldContent>
                 <Switch id={`${uid}-${active}-a`} defaultChecked />
               </Field>
               <Field orientation="horizontal">
                 <FieldContent>
-                  <FieldLabel htmlFor={`${uid}-${active}-b`}>显示在菜单栏</FieldLabel>
-                  <FieldDescription>拖动左右之间的竖条可调整导航宽度，往左拖到底收起为图标。</FieldDescription>
+                  <FieldLabel htmlFor={`${uid}-${active}-b`}>Show in Menu Bar</FieldLabel>
+                  <FieldDescription>Quickly access controls from the top menu bar.</FieldDescription>
                 </FieldContent>
                 <Switch id={`${uid}-${active}-b`} />
               </Field>

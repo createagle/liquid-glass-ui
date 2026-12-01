@@ -3,7 +3,6 @@
 import * as React from 'react';
 import { CalendarIcon } from 'lucide-react';
 import type { DateRange } from 'react-day-picker';
-import { zhCN } from 'react-day-picker/locale';
 
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
@@ -20,25 +19,25 @@ export function CalendarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   );
 
   const formattedDate = date
-    ? date.toLocaleDateString('zh-CN', {
+    ? date.toLocaleDateString('en-US', {
         year: 'numeric',
-        month: 'long',
+        month: 'short',
         day: 'numeric',
         weekday: 'short',
       })
-    : '未选择日期';
+    : 'No date selected';
 
   return (
     <div className="flex flex-col items-center gap-3.5">
-      <Calendar glass={glass}
+      <Calendar
+        glass={glass}
         mode="single"
-        locale={zhCN}
         defaultMonth={new Date(2026, 10, 1)}
         selected={date}
         onSelect={setDate}
       />
       <p className="rounded-full bg-background/75 px-3.5 py-1.5 text-[12px] font-medium text-muted-foreground shadow-xs backdrop-blur-md">
-        已选日期：{formattedDate}
+        Selected: {formattedDate}
       </p>
     </div>
   );
@@ -53,16 +52,16 @@ export function CalendarRangeDemo({ glass = true }: { glass?: boolean }) {
 
   const summary =
     range?.from && range?.to
-      ? `${range.from.toLocaleDateString('zh-CN')} — ${range.to.toLocaleDateString('zh-CN')}`
+      ? `${range.from.toLocaleDateString('en-US')} — ${range.to.toLocaleDateString('en-US')}`
       : range?.from
-        ? `起：${range.from.toLocaleDateString('zh-CN')}（请选择结束日期）`
-        : '点击任意起止日期选择行程区间';
+        ? `From ${range.from.toLocaleDateString('en-US')} (select end date)`
+        : 'No date range selected';
 
   return (
     <div className="flex flex-col items-center gap-3.5">
-      <Calendar glass={glass}
+      <Calendar
+        glass={glass}
         mode="range"
-        locale={zhCN}
         defaultMonth={new Date(2026, 10, 1)}
         selected={range}
         onSelect={setRange}
@@ -82,9 +81,9 @@ export function CalendarDropdownDemo({ glass = true }: { glass?: boolean }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <Calendar glass={glass}
+      <Calendar
+        glass={glass}
         mode="single"
-        locale={zhCN}
         captionLayout="dropdown"
         defaultMonth={date}
         selected={date}
@@ -103,12 +102,12 @@ export function CalendarDatePickerDemo({ glass = true }: { glass?: boolean }) {
   const [open, setOpen] = React.useState(false);
 
   const label = date
-    ? date.toLocaleDateString('zh-CN', {
+    ? date.toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
       })
-    : '选择日程日期';
+    : 'Pick a date';
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -121,14 +120,14 @@ export function CalendarDatePickerDemo({ glass = true }: { glass?: boolean }) {
             </Button>
           }
         />
-        <PopoverContent glass={glass}
+        <PopoverContent
+          glass={glass}
           align="center"
-          mobileTitle="选择日程日期"
+          mobileTitle="Select Date"
           className="w-auto p-3.5"
         >
           <Calendar
             mode="single"
-            locale={zhCN}
             selected={date}
             defaultMonth={date}
             onSelect={(next) => {

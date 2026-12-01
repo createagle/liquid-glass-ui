@@ -61,12 +61,12 @@ interface SampleGroup {
 }
 
 const SAMPLES: SampleFile[] = [
-  // 文档与办公
+  // Documents & Office
   {
     name: 'quarterly-report.pdf',
     mimeType: 'application/pdf',
-    kind: 'PDF 文稿',
-    group: '文档与办公',
+    kind: 'PDF Document',
+    group: 'Documents & Office',
     size: '5 KB',
     icon: FileTextIcon,
     tile: 'bg-[#ff383c]',
@@ -74,8 +74,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'project-plan.docx',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    kind: 'Word 文稿',
-    group: '文档与办公',
+    kind: 'Word Document',
+    group: 'Documents & Office',
     size: '37 KB',
     icon: FileTextIcon,
     tile: 'bg-(--apple-blue)',
@@ -83,8 +83,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'revenue.xlsx',
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    kind: 'Excel 表格',
-    group: '文档与办公',
+    kind: 'Excel Spreadsheet',
+    group: 'Documents & Office',
     size: '6 KB',
     icon: FileSpreadsheetIcon,
     tile: 'bg-[#34c759]',
@@ -92,8 +92,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'product-deck.pptx',
     mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    kind: 'PowerPoint 幻灯片',
-    group: '文档与办公',
+    kind: 'PowerPoint Presentation',
+    group: 'Documents & Office',
     size: '6 KB',
     icon: PresentationIcon,
     tile: 'bg-[#ff6b35]',
@@ -101,8 +101,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'revenue.csv',
     mimeType: 'text/csv',
-    kind: 'CSV 表格',
-    group: '文档与办公',
+    kind: 'CSV Spreadsheet',
+    group: 'Documents & Office',
     size: '1 KB',
     icon: FileSpreadsheetIcon,
     tile: 'bg-[#00c3d0]',
@@ -110,8 +110,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'notice.ofd',
     mimeType: 'application/ofd',
-    kind: 'OFD 版式文档',
-    group: '文档与办公',
+    kind: 'OFD Document',
+    group: 'Documents & Office',
     size: '2 KB',
     icon: FileTextIcon,
     tile: 'bg-[#e11d48]',
@@ -119,8 +119,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'handbook.epub',
     mimeType: 'application/epub+zip',
-    kind: 'EPUB 电子书',
-    group: '文档与办公',
+    kind: 'EPUB eBook',
+    group: 'Documents & Office',
     size: '2 KB',
     icon: BookOpenIcon,
     tile: 'bg-[#f59e0b]',
@@ -128,19 +128,19 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'spec-sheet.xps',
     mimeType: 'application/vnd.ms-xpsdocument',
-    kind: 'XPS 版式文档',
-    group: '文档与办公',
+    kind: 'XPS Document',
+    group: 'Documents & Office',
     size: '2 KB',
     icon: FileTextIcon,
     tile: 'bg-[#0284c7]',
   },
 
-  // 图像与音视频
+  // Images & Media
   {
     name: 'wallpaper.png',
     mimeType: 'image/png',
-    kind: 'PNG 图像',
-    group: '图像与音视频',
+    kind: 'PNG Image',
+    group: 'Images & Media',
     size: '267 KB',
     icon: FileImageIcon,
     tile: 'bg-[#6155f5]',
@@ -148,8 +148,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'liquid-badge.svg',
     mimeType: 'image/svg+xml',
-    kind: 'SVG 矢量图',
-    group: '图像与音视频',
+    kind: 'SVG Vector',
+    group: 'Images & Media',
     size: '2 KB',
     icon: FileImageIcon,
     tile: 'bg-[#a855f7]',
@@ -157,8 +157,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'demo-clip.webm',
     mimeType: 'video/webm',
-    kind: 'WebM 视频',
-    group: '图像与音视频',
+    kind: 'WebM Video',
+    group: 'Images & Media',
     size: '53 KB',
     icon: FileVideoIcon,
     tile: 'bg-[#ec4899]',
@@ -166,19 +166,19 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'chime.wav',
     mimeType: 'audio/wav',
-    kind: 'WAV 音频',
-    group: '图像与音视频',
+    kind: 'WAV Audio',
+    group: 'Images & Media',
     size: '64 KB',
     icon: FileAudioIcon,
     tile: 'bg-[#14b8a6]',
   },
 
-  // 代码与文本
+  // Code & Text
   {
     name: 'README.md',
     mimeType: 'text/markdown',
     kind: 'Markdown',
-    group: '代码与文本',
+    group: 'Code & Text',
     size: '1 KB',
     icon: FileCodeIcon,
     tile: 'bg-[#8e8e93]',
@@ -186,8 +186,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'report.tsx',
     mimeType: 'text/plain',
-    kind: 'TypeScript 源码',
-    group: '代码与文本',
+    kind: 'TypeScript Source',
+    group: 'Code & Text',
     size: '1 KB',
     icon: FileCodeIcon,
     tile: 'bg-[#0088ff]',
@@ -195,19 +195,19 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'tokens.json',
     mimeType: 'application/json',
-    kind: 'JSON 配置',
-    group: '代码与文本',
+    kind: 'JSON Config',
+    group: 'Code & Text',
     size: '1 KB',
     icon: FileCodeIcon,
     tile: 'bg-[#6366f1]',
   },
 
-  // 工程、图表与数据
+  // Engineering, Diagrams & Data
   {
     name: 'architecture.drawio',
     mimeType: 'application/vnd.jgraph.mxfile',
-    kind: 'draw.io 流程图',
-    group: '工程、图表与数据',
+    kind: 'draw.io Diagram',
+    group: 'Engineering, Diagrams & Data',
     size: '3 KB',
     icon: WorkflowIcon,
     tile: 'bg-[#f97316]',
@@ -215,8 +215,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'roadmap.xmind',
     mimeType: 'application/vnd.xmind.workbook',
-    kind: 'XMind 思维导图',
-    group: '工程、图表与数据',
+    kind: 'XMind Mind Map',
+    group: 'Engineering, Diagrams & Data',
     size: '1 KB',
     icon: GitBranchIcon,
     tile: 'bg-[#ef4444]',
@@ -224,8 +224,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'floorplan.dxf',
     mimeType: 'image/vnd.dxf',
-    kind: 'CAD DXF 图纸',
-    group: '工程、图表与数据',
+    kind: 'CAD DXF Drawing',
+    group: 'Engineering, Diagrams & Data',
     size: '2 KB',
     icon: CompassIcon,
     tile: 'bg-[#0ea5e9]',
@@ -233,8 +233,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'prism.stl',
     mimeType: 'model/stl',
-    kind: '3D STL 模型',
-    group: '工程、图表与数据',
+    kind: '3D STL Model',
+    group: 'Engineering, Diagrams & Data',
     size: '2 KB',
     icon: BoxIcon,
     tile: 'bg-[#8b5cf6]',
@@ -242,8 +242,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'campus.geojson',
     mimeType: 'application/geo+json',
-    kind: 'GIS GeoJSON 地图',
-    group: '工程、图表与数据',
+    kind: 'GIS GeoJSON Map',
+    group: 'Engineering, Diagrams & Data',
     size: '5 KB',
     icon: MapPinIcon,
     tile: 'bg-[#10b981]',
@@ -251,8 +251,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'metrics.sqlite',
     mimeType: 'application/vnd.sqlite3',
-    kind: 'SQLite 数据库',
-    group: '工程、图表与数据',
+    kind: 'SQLite Database',
+    group: 'Engineering, Diagrams & Data',
     size: '16 KB',
     icon: DatabaseIcon,
     tile: 'bg-[#22c55e]',
@@ -260,19 +260,19 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'geist-sample.woff2',
     mimeType: 'font/woff2',
-    kind: 'WOFF2 字体',
-    group: '工程、图表与数据',
+    kind: 'WOFF2 Font',
+    group: 'Engineering, Diagrams & Data',
     size: '28 KB',
     icon: TypeIcon,
     tile: 'bg-[#64748b]',
   },
 
-  // 压缩包与邮件
+  // Archives & Email
   {
     name: 'assets.zip',
     mimeType: 'application/zip',
-    kind: 'ZIP 压缩包',
-    group: '压缩包与邮件',
+    kind: 'ZIP Archive',
+    group: 'Archives & Email',
     size: '267 KB',
     icon: FileArchiveIcon,
     tile: 'bg-[#ff8d28]',
@@ -280,8 +280,8 @@ const SAMPLES: SampleFile[] = [
   {
     name: 'release-note.eml',
     mimeType: 'message/rfc822',
-    kind: 'EML 邮件',
-    group: '压缩包与邮件',
+    kind: 'EML Email',
+    group: 'Archives & Email',
     size: '1 KB',
     icon: MailIcon,
     tile: 'bg-[#3b82f6]',
@@ -337,12 +337,12 @@ export function FilePreviewDemo({ glass = true }: { glass?: boolean }) {
         >
           <ComboboxInput
             glass={glass}
-            placeholder="搜索文件名或格式（如 PDF、XMind、3D、CAD…）"
-            aria-label="示例文件"
+            placeholder="Search file or format (PDF, XMind, 3D, CAD…)"
+            aria-label="Sample files"
             showClear
           />
           <ComboboxContent glass={glass} className="w-full md:w-96">
-            <ComboboxEmpty>未找到匹配的示例文件</ComboboxEmpty>
+            <ComboboxEmpty>No matching sample files</ComboboxEmpty>
             <ComboboxList>
               {(group: SampleGroup) => (
                 <ComboboxGroup key={group.value} items={group.items}>
@@ -416,7 +416,7 @@ export function PreviewDialogDemo({ glass = true }: { glass?: boolean }) {
                 {sample.kind} · {sample.size}
               </ItemDescription>
             </ItemContent>
-            <ItemActions className="text-[13px] text-(--apple-blue)">预览</ItemActions>
+            <ItemActions className="text-[13px] text-(--apple-blue)">Preview</ItemActions>
           </Item>
         ))}
       </ItemGroup>

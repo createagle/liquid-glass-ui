@@ -39,25 +39,25 @@ function DirectionSample({ dir }: { dir: 'ltr' | 'rtl' }) {
     <DirectionProvider direction={dir}>
       <div dir={dir} className="flex flex-col gap-3">
         <p className="text-[13px] font-semibold text-muted-foreground md:text-[11px]">
-          {rtl ? 'RTL · من اليمين إلى اليسار' : 'LTR · 从左到右'}
+          {rtl ? 'RTL · من اليمين إلى اليسار' : 'LTR · Left to Right'}
         </p>
         <div className="flex items-center gap-3">
-          <Switch defaultChecked aria-label={rtl ? 'تشغيل' : '开关'} />
+          <Switch defaultChecked aria-label={rtl ? 'تشغيل' : 'Toggle'} />
           <Slider
             value={value}
             onValueChange={(val) => setValue(Array.isArray(val) ? (val[0] ?? 0) : val)}
             min={0}
             max={100}
-            aria-label={rtl ? 'المستوى' : '音量'}
+            aria-label={rtl ? 'المستوى' : 'Volume'}
           />
         </div>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm">
             {rtl ? <ChevronRightIcon /> : <ChevronLeftIcon />}
-            {rtl ? 'السابق' : '上一页'}
+            {rtl ? 'السابق' : 'Previous'}
           </Button>
           <Button size="sm" className="ms-auto">
-            {rtl ? 'التالي' : '下一页'}
+            {rtl ? 'التالي' : 'Next'}
             {rtl ? <ChevronLeftIcon /> : <ChevronRightIcon />}
           </Button>
         </div>

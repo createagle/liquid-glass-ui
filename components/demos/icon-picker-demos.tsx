@@ -12,27 +12,27 @@ export function IconPickerLiquidHeroDemo({ glass = true }: { glass?: boolean }) 
   return (
     <FieldGroup className="w-full max-w-xs">
       <Field>
-        <FieldLabel htmlFor={`${uid}-icon`}>菜单图标</FieldLabel>
+        <FieldLabel htmlFor={`${uid}-icon`}>Menu Icon</FieldLabel>
         <IconPicker
           id={`${uid}-icon`}
           name="icon"
           glass={glass}
           className="w-full"
-          title="菜单图标"
+          title="Menu Icon"
           value={icon}
           onValueChange={setIcon}
         />
-        <FieldDescription>搜索关键词，或在右上角切换图标集浏览。</FieldDescription>
+        <FieldDescription>Search by keyword or switch icon sets.</FieldDescription>
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${uid}-empty`}>未选择 · 默认浏览 Material Design Icons</FieldLabel>
+        <FieldLabel htmlFor={`${uid}-empty`}>Empty · Material Design Icons</FieldLabel>
         <IconPicker
           id={`${uid}-empty`}
           glass={glass}
           size="sm"
           className="w-full"
           defaultPrefix="mdi"
-          title="分类图标"
+          title="Category Icon"
         />
       </Field>
     </FieldGroup>

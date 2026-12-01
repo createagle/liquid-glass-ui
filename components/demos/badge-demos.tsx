@@ -19,11 +19,11 @@ export function BadgeLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
       <Badge glass={glass} variant="outline">iOS 27</Badge>
       <Badge glass={glass} variant="destructive">
         <AlertTriangleIcon />
-        需要更新
+        Update Required
       </Badge>
-      <Badge glass={glass} variant="ghost">草稿</Badge>
+      <Badge glass={glass} variant="ghost">Draft</Badge>
       <Badge glass={glass} variant="link" render={<a href="#props-api" />}>
-        查看文档
+        View Docs
       </Badge>
     </div>
   );
@@ -45,4 +45,3 @@ export function BadgeSizesDemo({ glass = true }: { glass?: boolean }) {
     </div>
   );
 }
-

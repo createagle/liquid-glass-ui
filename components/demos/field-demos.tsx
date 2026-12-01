@@ -28,42 +28,43 @@ export function FieldLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
       onSubmit={(e) => e.preventDefault()}
     >
       <FieldSet>
-        <FieldLegend>Apple 账户</FieldLegend>
-        <FieldDescription>用于登录 iCloud、App Store 与所有 Apple 服务。</FieldDescription>
+        <FieldLegend>Apple Account</FieldLegend>
+        <FieldDescription>Used for iCloud, App Store, and all Apple services.</FieldDescription>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor={`${uid}-field-name`}>姓名</FieldLabel>
+            <FieldLabel htmlFor={`${uid}-field-name`}>Full Name</FieldLabel>
             <Input glass={glass} id={`${uid}-field-name`} placeholder="Tim Apple" autoComplete="name" />
           </Field>
           <Field data-invalid="true">
-            <FieldLabel htmlFor={`${uid}-field-email`}>电子邮件</FieldLabel>
-            <Input glass={glass}
+            <FieldLabel htmlFor={`${uid}-field-email`}>Email</FieldLabel>
+            <Input
+              glass={glass}
               id={`${uid}-field-email`}
               type="email"
               defaultValue="tim@"
               aria-invalid
             />
-            <FieldError>请输入有效的电子邮件地址。</FieldError>
+            <FieldError>Please enter a valid email address.</FieldError>
           </Field>
-          <FieldSeparator>偏好设置</FieldSeparator>
+          <FieldSeparator>Preferences</FieldSeparator>
           <Field orientation="horizontal">
             <FieldContent>
-              <FieldLabel htmlFor={`${uid}-field-sync`}>iCloud 同步</FieldLabel>
-              <FieldDescription>在所有设备间同步照片与文稿。</FieldDescription>
+              <FieldLabel htmlFor={`${uid}-field-sync`}>iCloud Sync</FieldLabel>
+              <FieldDescription>Sync photos and documents across devices.</FieldDescription>
             </FieldContent>
             <Switch glass={glass} id={`${uid}-field-sync`} defaultChecked />
           </Field>
           <Field orientation="horizontal">
             <Checkbox glass={glass} id={`${uid}-field-news`} defaultChecked />
             <FieldLabel htmlFor={`${uid}-field-news`} className="font-normal">
-              接收 Apple 新闻与优惠
+              Receive Apple news and updates
             </FieldLabel>
           </Field>
           <Field orientation="horizontal" className="justify-end">
             <Button glass={glass} variant="secondary" type="button">
-              取消
+              Cancel
             </Button>
-            <Button glass={glass} type="submit">继续</Button>
+            <Button glass={glass} type="submit">Continue</Button>
           </Field>
         </FieldGroup>
       </FieldSet>
@@ -74,12 +75,12 @@ export function FieldLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 export function FieldChoiceCardDemo({ glass = true }: { glass?: boolean }) {
   return (
     <FieldSet className="w-full max-w-md">
-      <FieldLegend variant="label">iCloud+ 存储方案</FieldLegend>
+      <FieldLegend variant="label">iCloud+ Storage Plan</FieldLegend>
       <RadioGroup glass={glass} defaultValue="200">
         {[
-          { value: '50', title: '50 GB', desc: '适合个人照片与文稿' },
-          { value: '200', title: '200 GB', desc: '可与最多 5 位家人共享' },
-          { value: '2000', title: '2 TB', desc: '适合大量 4K 视频与资料库' },
+          { value: '50', title: '50 GB', desc: 'Great for personal photos and documents' },
+          { value: '200', title: '200 GB', desc: 'Share with up to 5 family members' },
+          { value: '2000', title: '2 TB', desc: 'Ideal for 4K video and large libraries' },
         ].map((plan) => (
           <FieldLabel key={plan.value} htmlFor={`plan-${plan.value}`}>
             <Field orientation="horizontal">
@@ -102,11 +103,11 @@ export function LabelDemo() {
     <div className="flex w-full max-w-xs flex-col gap-5">
       <div className="flex items-center gap-2.5">
         <Checkbox id={`${uid}-label-terms`} />
-        <Label htmlFor={`${uid}-label-terms`}>我已阅读并同意条款</Label>
+        <Label htmlFor={`${uid}-label-terms`}>I agree to the Terms of Service</Label>
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${uid}-label-device`}>设备名称</Label>
-        <Input id={`${uid}-label-device`} defaultValue="我的 MacBook Pro" />
+        <Label htmlFor={`${uid}-label-device`}>Device Name</Label>
+        <Input id={`${uid}-label-device`} defaultValue="My MacBook Pro" />
       </div>
     </div>
   );

@@ -7,23 +7,23 @@ import { Card } from '@/components/ui/card';
 
 export function TextareaLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [note, setNote] = React.useState(
-    'Apple 27 Liquid Glass 规范：桌面端保持 13px 紧凑信息密度与清晰蓝光聚焦环，移动端自动放大为 16px 防缩放触控输入体验。'
+    'Apple 27 Liquid Glass notes: compact 13px typography with a crisp focus ring on desktop, scaling to 16px on mobile for comfortable touch input.'
   );
 
   return (
     <Card glass={glass} className="w-full max-w-md p-4 gap-0">
       <div className="mb-2.5 flex items-center justify-between">
         <span className="text-[14px] font-semibold text-foreground md:text-[13px]">
-          快速备忘录
+          Quick Note
         </span>
         <span className="text-xs tabular-nums text-muted-foreground">
-          {note.length} 字
+          {note.length} chars
         </span>
       </div>
       <Textarea
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="输入设计评审记录或随手灵感…"
+        placeholder="Jot down design review notes or quick ideas…"
       />
       <div className="mt-3 flex justify-end gap-2">
         <Button
@@ -31,10 +31,10 @@ export function TextareaLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           variant="secondary"
           onClick={() => setNote('')}
         >
-          清空
+          Clear
         </Button>
         <Button size="sm" variant="default">
-          保存到备忘录
+          Save to Notes
         </Button>
       </div>
     </Card>
@@ -44,15 +44,21 @@ export function TextareaLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 export function TextareaStatesDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="grid w-full max-w-md gap-3">
-      <Textarea glass={glass}
+      <Textarea
+        glass={glass}
         size="sm"
-        placeholder="Small 紧凑多行输入（支持自动随内容增高）"
+        placeholder="Small auto-sizing textarea"
       />
-      <Textarea glass={glass}
+      <Textarea
+        glass={glass}
         aria-invalid
-        defaultValue="内容超出 200 字限制，请精简后再提交。"
+        defaultValue="Message exceeds the 200-character limit. Please shorten before submitting."
       />
-      <Textarea glass={glass} disabled defaultValue="该审核意见已归档，无法继续编辑。" />
+      <Textarea
+        glass={glass}
+        disabled
+        defaultValue="This review comment has been archived and can no longer be edited."
+      />
     </div>
   );
 }

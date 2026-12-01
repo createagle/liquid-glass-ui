@@ -4,7 +4,6 @@ import * as React from 'react';
 import {
   CompassIcon,
   SlidersHorizontalIcon,
-  SparklesIcon,
   SunIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,27 +32,28 @@ export function PopoverLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           render={
             <Button glass={glass} variant="secondary">
               <SunIcon />
-              显示与亮度
+              Display &amp; Brightness
             </Button>
           }
         />
         <PopoverContent glass={glass} className="w-80">
           <PopoverHeader>
-            <PopoverTitle>显示与亮度</PopoverTitle>
+            <PopoverTitle>Display &amp; Brightness</PopoverTitle>
             <PopoverDescription>
-              实时调节屏幕亮度与色彩自适应选项。
+              Adjust display brightness and adaptive color settings.
             </PopoverDescription>
           </PopoverHeader>
 
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-2 rounded-2xl bg-black/[0.045] px-3.5 py-3 dark:bg-white/[0.07]">
               <div className="flex items-center justify-between text-[13px]">
-                <span className="font-medium text-foreground">屏幕亮度</span>
+                <span className="font-medium text-foreground">Brightness</span>
                 <span className="tabular-nums text-muted-foreground">
                   {brightness}%
                 </span>
               </div>
-              <Slider glass={glass}
+              <Slider
+                glass={glass}
                 value={brightness}
                 onValueChange={(val) =>
                   setBrightness(Array.isArray(val) ? (val[0] ?? 76) : val)
@@ -68,10 +68,10 @@ export function PopoverLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               <div className="flex items-center justify-between px-3.5 py-2.5">
                 <div className="flex flex-col">
                   <span className="text-[14px] font-medium text-foreground md:text-[13px]">
-                    原彩显示
+                    True Tone
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    自动适应环境光线色温
+                    Automatically adapt to ambient lighting
                   </span>
                 </div>
                 <Switch glass={glass} checked={trueTone} onCheckedChange={setTrueTone} />
@@ -79,10 +79,10 @@ export function PopoverLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               <div className="flex items-center justify-between px-3.5 py-2.5">
                 <div className="flex flex-col">
                   <span className="text-[14px] font-medium text-foreground md:text-[13px]">
-                    夜览模式
+                    Night Shift
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    日落后自动调暖屏幕色调
+                    Shift display to warmer colors after sunset
                   </span>
                 </div>
                 <Switch glass={glass} checked={nightShift} onCheckedChange={setNightShift} />
@@ -93,7 +93,7 @@ export function PopoverLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
       </Popover>
 
       <p className="text-xs text-muted-foreground">
-        当前亮度 {brightness}% · 原彩显示{trueTone ? '开启' : '关闭'} · 夜览{nightShift ? '开启' : '关闭'}
+        Brightness {brightness}% · True Tone {trueTone ? 'On' : 'Off'} · Night Shift {nightShift ? 'On' : 'Off'}
       </p>
     </div>
   );
@@ -101,10 +101,10 @@ export function PopoverLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 
 export function PopoverAlignmentDemo({ glass = true }: { glass?: boolean }) {
   const placements = [
-    { side: 'top' as const, label: '上方弹出', desc: '固定在触发器正上方，适合底部工具栏快捷面板。' },
-    { side: 'bottom' as const, label: '下方弹出', desc: '默认方向，适合导航栏或头部操作区展开。' },
-    { side: 'left' as const, label: '左侧弹出', desc: '向左侧展开，避免遮挡右侧检查器内容。' },
-    { side: 'right' as const, label: '右侧弹出', desc: '适合左侧边栏的快捷属性悬浮卡片。' },
+    { side: 'top' as const, label: 'Top', desc: 'Anchored above the trigger for bottom toolbars.' },
+    { side: 'bottom' as const, label: 'Bottom', desc: 'Default placement for headers and navbars.' },
+    { side: 'left' as const, label: 'Left', desc: 'Opens to the left to avoid obscuring side panels.' },
+    { side: 'right' as const, label: 'Right', desc: 'Opens to the right for sidebar quick controls.' },
   ];
 
   return (
@@ -124,10 +124,6 @@ export function PopoverAlignmentDemo({ glass = true }: { glass?: boolean }) {
               <PopoverTitle>{item.label}</PopoverTitle>
               <PopoverDescription>{item.desc}</PopoverDescription>
             </PopoverHeader>
-            <div className="flex items-center gap-2 rounded-xl bg-black/[0.045] px-3 py-2 text-xs text-muted-foreground dark:bg-white/[0.07]">
-              <SparklesIcon className="size-3.5 shrink-0 text-(--apple-blue)" />
-              <span>桌面端按方向锚定，移动端自动切换底部抽屉。</span>
-            </div>
           </PopoverContent>
         </Popover>
       ))}
@@ -147,21 +143,21 @@ export function PopoverQuickFormDemo({ glass = true }: { glass?: boolean }) {
           render={
             <Button glass={glass} variant="outline">
               <SlidersHorizontalIcon />
-              调整图层尺寸
+              Layer Dimensions
             </Button>
           }
         />
         <PopoverContent glass={glass} align="start" className="w-76">
           <PopoverHeader>
-            <PopoverTitle>图层参数</PopoverTitle>
+            <PopoverTitle>Layer Dimensions</PopoverTitle>
             <PopoverDescription>
-              快速设定卡片容器的宽度、圆角与内边距（单位 px）。
+              Set card width, corner radius, and padding in pixels.
             </PopoverDescription>
           </PopoverHeader>
 
           <div className="grid gap-2.5">
             <label className="grid grid-cols-[4.5rem_1fr] items-center gap-2.5">
-              <span className="text-xs font-medium text-foreground/80">宽度</span>
+              <span className="text-xs font-medium text-foreground/80">Width</span>
               <Input
                 size="sm"
                 inputMode="numeric"
@@ -171,7 +167,7 @@ export function PopoverQuickFormDemo({ glass = true }: { glass?: boolean }) {
               />
             </label>
             <label className="grid grid-cols-[4.5rem_1fr] items-center gap-2.5">
-              <span className="text-xs font-medium text-foreground/80">圆角半径</span>
+              <span className="text-xs font-medium text-foreground/80">Radius</span>
               <Input
                 size="sm"
                 inputMode="numeric"
@@ -181,7 +177,7 @@ export function PopoverQuickFormDemo({ glass = true }: { glass?: boolean }) {
               />
             </label>
             <label className="grid grid-cols-[4.5rem_1fr] items-center gap-2.5">
-              <span className="text-xs font-medium text-foreground/80">内边距</span>
+              <span className="text-xs font-medium text-foreground/80">Padding</span>
               <Input
                 size="sm"
                 inputMode="numeric"
@@ -196,17 +192,17 @@ export function PopoverQuickFormDemo({ glass = true }: { glass?: boolean }) {
             <PopoverClose
               render={<Button size="sm" variant="secondary" />}
             >
-              取消
+              Cancel
             </PopoverClose>
             <PopoverClose render={<Button size="sm" variant="default" />}>
-              完成
+              Done
             </PopoverClose>
           </div>
         </PopoverContent>
       </Popover>
 
       <p className="text-xs tabular-nums text-muted-foreground">
-        当前配置：{width}px 宽 · 圆角 {radius}px · 内边距 {padding}px
+        {width}px W · {radius}px radius · {padding}px padding
       </p>
     </div>
   );

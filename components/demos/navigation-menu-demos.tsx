@@ -21,29 +21,27 @@ import {
 } from '@/components/ui/navigation-menu';
 
 export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
-  const [selectedDoc, setSelectedDoc] = React.useState(
-    '悬停或点击导航项体验动态视口玻璃浮层'
-  );
+  const [selectedDoc, setSelectedDoc] = React.useState<string | null>(null);
 
   const componentLinks = [
     {
-      title: 'Liquid Glass 基础包',
-      description: '动态通透度 Provider、Apple 8 色强调色与弹簧预设。',
+      title: 'Liquid Glass Core',
+      description: 'Dynamic opacity provider, Apple accents, and spring presets.',
       icon: SparklesIcon,
     },
     {
-      title: '浮层与菜单',
-      description: 'Dialog、Popover、DropdownMenu 与移动端底部 Drawer。',
+      title: 'Overlays & Menus',
+      description: 'Dialog, Popover, DropdownMenu, and mobile bottom Drawer.',
       icon: LayersIcon,
     },
     {
-      title: '表单与滑块',
-      description: 'Switch、Slider 光学折射水滴与高对比输入框。',
+      title: 'Forms & Sliders',
+      description: 'Optical refraction Switch, Slider, and high-contrast inputs.',
       icon: SlidersHorizontalIcon,
     },
     {
-      title: '色彩与材质规范',
-      description: 'Clear 透明与 Tinted 色调双态连续调节体系。',
+      title: 'Color & Material',
+      description: 'Continuous Clear to Tinted translucency system.',
       icon: PaletteIcon,
     },
   ];
@@ -53,7 +51,7 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
       <NavigationMenu glass={glass} align="center">
         <NavigationMenuList>
           <NavigationMenuItem>
-            <NavigationMenuTrigger>设计规范</NavigationMenuTrigger>
+            <NavigationMenuTrigger>Guidelines</NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul className="grid w-full gap-2 md:w-[460px] md:grid-cols-[0.85fr_1fr]">
                 <li className="row-span-3">
@@ -61,16 +59,16 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
                     href="#overview"
                     onClick={(e) => {
                       e.preventDefault();
-                      setSelectedDoc('已进入：Apple Liquid Glass 设计总览');
+                      setSelectedDoc('Selected: Apple Liquid Glass Overview');
                     }}
                     className="flex h-full w-full flex-col justify-end rounded-[16px]! bg-linear-to-br from-(--apple-blue)/18 via-(--apple-blue)/8 to-transparent p-4! shadow-[inset_0_0_0_0.5px_rgba(0,136,255,0.2)]"
                   >
                     <CompassIcon className="size-5 text-(--apple-blue)" />
                     <div className="mt-2 text-[14px] font-semibold text-foreground">
-                      Apple 27 规范
+                      Apple 27 Spec
                     </div>
                     <p className="text-[12px] leading-relaxed text-muted-foreground">
-                      macOS 27 桌面精密布局与 iOS 27 触控人体工学的原生融合。
+                      macOS 27 desktop precision paired with iOS 27 touch ergonomics.
                     </p>
                   </NavigationMenuLink>
                 </li>
@@ -79,12 +77,12 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
                     href="#refraction"
                     onClick={(e) => {
                       e.preventDefault();
-                      setSelectedDoc('已选择：光学边缘折射');
+                      setSelectedDoc('Selected: Optical Edge Refraction');
                     }}
                   >
-                    <div className="text-[13px] font-semibold">光学边缘折射</div>
+                    <div className="text-[13px] font-semibold">Optical Refraction</div>
                     <p className="text-[12px] leading-snug text-muted-foreground">
-                      基于 SDF 位移图的真实边框折射与色散。
+                      Real SDF displacement refraction along glass edges.
                     </p>
                   </NavigationMenuLink>
                 </li>
@@ -93,12 +91,12 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
                     href="#responsive"
                     onClick={(e) => {
                       e.preventDefault();
-                      setSelectedDoc('已选择：纯视口响应式');
+                      setSelectedDoc('Selected: Viewport Responsive');
                     }}
                   >
-                    <div className="text-[13px] font-semibold">纯视口响应式</div>
+                    <div className="text-[13px] font-semibold">Viewport Responsive</div>
                     <p className="text-[12px] leading-snug text-muted-foreground">
-                      无需手动判断平台，768px 自动切换交互形态。
+                      Adapts seamlessly between desktop and mobile layouts.
                     </p>
                   </NavigationMenuLink>
                 </li>
@@ -107,12 +105,12 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
                     href="#a11y"
                     onClick={(e) => {
                       e.preventDefault();
-                      setSelectedDoc('已选择：无障碍与减弱动态');
+                      setSelectedDoc('Selected: Accessibility');
                     }}
                   >
-                    <div className="text-[13px] font-semibold">无障碍支持</div>
+                    <div className="text-[13px] font-semibold">Accessibility</div>
                     <p className="text-[12px] leading-snug text-muted-foreground">
-                      完整键盘导航与 reduced-motion 降级保护。
+                      Full keyboard navigation and reduced-motion support.
                     </p>
                   </NavigationMenuLink>
                 </li>
@@ -121,7 +119,7 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
           </NavigationMenuItem>
 
           <NavigationMenuItem>
-            <NavigationMenuTrigger>组件库</NavigationMenuTrigger>
+            <NavigationMenuTrigger>Components</NavigationMenuTrigger>
             <NavigationMenuContent>
               <ul className="grid w-full gap-1.5 md:w-[480px] md:grid-cols-2">
                 {componentLinks.map((item) => {
@@ -132,7 +130,7 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
                         href={`#${item.title}`}
                         onClick={(e) => {
                           e.preventDefault();
-                          setSelectedDoc(`已浏览组件分组：${item.title}`);
+                          setSelectedDoc(`Selected group: ${item.title}`);
                         }}
                       >
                         <div className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
@@ -156,7 +154,7 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
               className={navigationMenuTriggerStyle()}
               onClick={(e) => {
                 e.preventDefault();
-                setSelectedDoc('已点击直达链接：Registry 分发说明');
+                setSelectedDoc('Opened: Registry');
               }}
             >
               <ShieldCheckIcon className="mr-1 size-3.5 text-(--apple-blue)" />
@@ -166,9 +164,11 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
         </NavigationMenuList>
       </NavigationMenu>
 
-      <p className="rounded-full bg-background/75 px-3.5 py-1.5 text-center text-[11.5px] text-muted-foreground shadow-xs backdrop-blur-md">
-        {selectedDoc}
-      </p>
+      {selectedDoc ? (
+        <p className="rounded-full bg-background/75 px-3.5 py-1.5 text-center text-[11.5px] text-muted-foreground shadow-xs backdrop-blur-md">
+          {selectedDoc}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -182,9 +182,9 @@ export function NavigationMenuCompactDemo({ glass = true }: { glass?: boolean })
         <NavigationMenu glass={glass}>
           <NavigationMenuList>
             {[
-              { key: 'overview', label: '概览' },
-              { key: 'tokens', label: '设计 Token' },
-              { key: 'changelog', label: '更新日志' },
+              { key: 'overview', label: 'Overview' },
+              { key: 'tokens', label: 'Design Tokens' },
+              { key: 'changelog', label: 'Changelog' },
             ].map((item) => (
               <NavigationMenuItem key={item.key}>
                 <NavigationMenuLink

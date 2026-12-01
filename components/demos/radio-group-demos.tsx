@@ -7,18 +7,18 @@ import { Card } from '@/components/ui/card';
 const AIRDROP_OPTIONS = [
   {
     value: 'off',
-    title: '接收关闭',
-    desc: '不会收到任何隔空投送请求。',
+    title: 'Receiving Off',
+    desc: 'You will not receive any AirDrop requests.',
   },
   {
     value: 'contacts',
-    title: '仅限联系人',
-    desc: '只有通讯录中的联系人可以看到你的设备。',
+    title: 'Contacts Only',
+    desc: 'Only people in your contacts can see your device.',
   },
   {
     value: 'everyone',
-    title: '所有人（10 分钟）',
-    desc: '附近所有 Apple 设备均可在 10 分钟内向你发送文件。',
+    title: 'Everyone for 10 Minutes',
+    desc: 'All nearby Apple devices can send files to you for 10 minutes.',
   },
 ] as const;
 
@@ -29,14 +29,15 @@ export function RadioGroupLiquidHeroDemo({ glass = true }: { glass?: boolean }) 
     <Card glass={glass} className="w-full max-w-sm p-4 gap-0">
       <div className="pb-2.5">
         <p className="text-[15px] font-semibold text-foreground md:text-[13.5px]">
-          隔空投送接收权限
+          AirDrop Receiving
         </p>
         <p className="text-xs text-muted-foreground">
-          选择允许向这台设备发起隔空投送的对象范围。
+          Choose who can send items to this device via AirDrop.
         </p>
       </div>
 
-      <RadioGroup glass={glass}
+      <RadioGroup
+        glass={glass}
         value={mode}
         onValueChange={(value) => setMode(String(value))}
         className="gap-0 divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-black/[0.04] dark:divide-white/[0.08] dark:bg-white/[0.06]"
@@ -70,11 +71,11 @@ export function RadioGroupSizesDemo({ glass = true }: { glass?: boolean }) {
         <RadioGroup glass={glass} size="sm" defaultValue="s1">
           <label className="flex cursor-pointer items-center gap-2">
             <RadioGroupItem value="s1" />
-            <span className="text-xs text-foreground">紧凑间距</span>
+            <span className="text-xs text-foreground">Compact</span>
           </label>
           <label className="flex cursor-pointer items-center gap-2">
             <RadioGroupItem value="s2" />
-            <span className="text-xs text-foreground">默认间距</span>
+            <span className="text-xs text-foreground">Default</span>
           </label>
         </RadioGroup>
       </div>
@@ -84,11 +85,11 @@ export function RadioGroupSizesDemo({ glass = true }: { glass?: boolean }) {
         <RadioGroup glass={glass} size="default" defaultValue="d1">
           <label className="flex cursor-pointer items-center gap-2.5">
             <RadioGroupItem value="d1" />
-            <span className="text-sm text-foreground">标准模式</span>
+            <span className="text-sm text-foreground">Standard</span>
           </label>
           <label className="flex cursor-pointer items-center gap-2.5">
             <RadioGroupItem value="d2" />
-            <span className="text-sm text-foreground">节能模式</span>
+            <span className="text-sm text-foreground">Low Power</span>
           </label>
         </RadioGroup>
       </div>
@@ -98,15 +99,14 @@ export function RadioGroupSizesDemo({ glass = true }: { glass?: boolean }) {
         <RadioGroup glass={glass} size="lg" defaultValue="l1">
           <label className="flex cursor-pointer items-center gap-2.5">
             <RadioGroupItem value="l1" />
-            <span className="text-sm text-foreground">高刷 120Hz</span>
+            <span className="text-sm text-foreground">ProMotion 120Hz</span>
           </label>
           <label className="flex cursor-not-allowed items-center gap-2.5 opacity-55">
             <RadioGroupItem value="l2" disabled />
-            <span className="text-sm text-foreground">锁定 60Hz（禁用）</span>
+            <span className="text-sm text-foreground">Locked 60Hz (Disabled)</span>
           </label>
         </RadioGroup>
       </div>
     </div>
   );
 }
-

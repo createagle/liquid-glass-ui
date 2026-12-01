@@ -37,7 +37,7 @@ export function InputGroupLiquidHeroDemo({ glass = true }: { glass?: boolean }) 
           <SearchIcon />
         </InputGroupAddon>
         <InputGroupInput
-          placeholder="搜索"
+          placeholder="Search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -45,7 +45,7 @@ export function InputGroupLiquidHeroDemo({ glass = true }: { glass?: boolean }) 
           {query ? (
             <InputGroupButton
               size="icon-xs"
-              aria-label="清除"
+              aria-label="Clear"
               onClick={() => setQuery('')}
             >
               <XIcon />
@@ -59,9 +59,9 @@ export function InputGroupLiquidHeroDemo({ glass = true }: { glass?: boolean }) 
         <InputGroupAddon>
           <LockIcon />
         </InputGroupAddon>
-        <InputGroupInput defaultValue="apple.com/design" aria-label="网址" />
+        <InputGroupInput defaultValue="apple.com/design" aria-label="URL" />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton size="icon-xs" aria-label="复制链接">
+          <InputGroupButton size="icon-xs" aria-label="Copy link">
             <CopyIcon />
           </InputGroupButton>
         </InputGroupAddon>
@@ -86,7 +86,7 @@ export function InputGroupAddonsDemo({ glass = true }: { glass?: boolean }) {
         <InputGroupAddon>
           <SearchIcon />
         </InputGroupAddon>
-        <InputGroupInput placeholder="快速打开…" />
+        <InputGroupInput placeholder="Quick open…" />
         <InputGroupAddon align="inline-end">
           <Kbd>⌘K</Kbd>
         </InputGroupAddon>
@@ -94,11 +94,11 @@ export function InputGroupAddonsDemo({ glass = true }: { glass?: boolean }) {
       <InputGroup glass={glass} size="sm">
         <InputGroupInput placeholder="0.00" inputMode="decimal" />
         <InputGroupAddon align="inline-end">
-          <InputGroupText>CNY</InputGroupText>
+          <InputGroupText>USD</InputGroupText>
         </InputGroupAddon>
       </InputGroup>
       <InputGroup glass={glass}>
-        <InputGroupInput placeholder="无效输入" aria-invalid defaultValue="hello@" />
+        <InputGroupInput placeholder="Invalid input" aria-invalid defaultValue="hello@" />
       </InputGroup>
     </div>
   );
@@ -107,13 +107,13 @@ export function InputGroupAddonsDemo({ glass = true }: { glass?: boolean }) {
 export function InputGroupTextareaDemo({ glass = true }: { glass?: boolean }) {
   return (
     <InputGroup glass={glass} className="w-full max-w-md">
-      <InputGroupTextarea placeholder="给 Siri 发消息…" rows={3} />
+      <InputGroupTextarea placeholder="Ask Siri…" rows={3} />
       <InputGroupAddon align="block-end" className="justify-between">
-        <InputGroupText>Return 换行，⌘ Return 发送</InputGroupText>
+        <InputGroupText>Return for new line, ⌘ Return to send</InputGroupText>
         <InputGroupButton
           variant="default"
           size="icon-xs"
-          aria-label="发送"
+          aria-label="Send"
           className="ml-auto"
         >
           <ArrowUpIcon />
@@ -127,15 +127,15 @@ export function InputGroupOverGlassDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>查找</CardTitle>
-        <CardDescription>位于玻璃卡片上时自动切换为 Over-Glass 平涂输入框</CardDescription>
+        <CardTitle>Find</CardTitle>
+        <CardDescription>Search across your documents.</CardDescription>
       </CardHeader>
       <CardContent>
         <InputGroup>
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
-          <InputGroupInput placeholder="搜索文稿" />
+          <InputGroupInput placeholder="Search documents" />
           <InputGroupAddon align="inline-end">
             <Kbd>⌘F</Kbd>
           </InputGroupAddon>

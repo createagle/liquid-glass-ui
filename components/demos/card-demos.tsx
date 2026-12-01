@@ -22,9 +22,9 @@ export function CardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} refract className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>iCloud+ 同步概览</CardTitle>
+        <CardTitle>iCloud+ Sync</CardTitle>
         <CardDescription>
-          独立背景层不会截断内部 Switch 的液态折射水滴效果。
+          Keep photos, notes, and files in sync across all your Apple devices.
         </CardDescription>
         <CardAction>
           <Badge glass={glass} variant="default">2 TB</Badge>
@@ -38,7 +38,7 @@ export function CardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               <div className="flex items-center gap-2.5">
                 <CloudIcon className="size-4 text-(--apple-blue)" />
                 <span className="text-[13.5px] font-medium text-foreground">
-                  照片与文稿自动同步
+                  Photos &amp; Documents Sync
                 </span>
               </div>
               <Switch glass={glass} checked={icloudSync} onCheckedChange={setIcloudSync} />
@@ -47,7 +47,7 @@ export function CardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               <div className="flex items-center gap-2.5">
                 <SparklesIcon className="size-4 text-(--apple-blue)" />
                 <span className="text-[13.5px] font-medium text-foreground">
-                  跨设备接力与剪贴板
+                  Handoff &amp; Universal Clipboard
                 </span>
               </div>
               <Switch glass={glass} checked={handoff} onCheckedChange={setHandoff} />
@@ -58,10 +58,10 @@ export function CardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 
       <CardFooter className="justify-end">
         <Button size="sm" variant="secondary">
-          管理空间
+          Manage Storage
         </Button>
         <Button size="sm" variant="default">
-          立即同步
+          Sync Now
         </Button>
       </CardFooter>
     </Card>
@@ -74,14 +74,14 @@ export function CardCompactDemo({ glass = true }: { glass?: boolean }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <BellIcon className="size-4 text-(--apple-blue)" />
-          <span>通知摘要 · 14:30</span>
+          <span>Notification Summary · 2:30 PM</span>
         </CardTitle>
         <CardDescription>
-          设计团队在“Apple Liquid UI”中新增了 3 条评论。
+          Design team added 3 new comments in “Apple Liquid UI”.
         </CardDescription>
         <CardAction>
           <Badge glass={glass} size="sm" variant="secondary">
-            刚刚
+            Just now
           </Badge>
         </CardAction>
       </CardHeader>

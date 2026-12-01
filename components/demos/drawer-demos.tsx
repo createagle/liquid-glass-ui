@@ -36,15 +36,15 @@ export function DrawerLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           render={
             <Button glass={glass} variant="secondary">
               <AirplayIcon className="size-4" />
-              打开音频输出抽屉
+              Audio Output
             </Button>
           }
         />
         <DrawerContent glass={glass}>
           <DrawerHeader>
-            <DrawerTitle>隔空播放与音频</DrawerTitle>
+            <DrawerTitle>AirPlay &amp; Audio</DrawerTitle>
             <DrawerDescription>
-              支持手势拖拽关闭的 iOS 27 贴边液态玻璃抽屉，内置独立折射层不截断子控件光学效果。
+              Adjust output volume and spatial audio settings for connected devices.
             </DrawerDescription>
           </DrawerHeader>
           <div className="flex flex-col gap-4 px-5 py-3">
@@ -52,13 +52,14 @@ export function DrawerLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               <div className="flex items-center justify-between text-xs font-medium">
                 <span className="inline-flex items-center gap-1.5 text-foreground">
                   <Volume2Icon className="size-3.5 text-muted-foreground" />
-                  输出音量
+                  Output Volume
                 </span>
                 <span className="tabular-nums text-muted-foreground">
                   {volume[0]}%
                 </span>
               </div>
-              <Slider glass={glass}
+              <Slider
+                glass={glass}
                 value={volume}
                 onValueChange={(v) => setVolume(Array.isArray(v) ? [...v] : [v])}
                 min={0}
@@ -68,20 +69,21 @@ export function DrawerLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             <div className="flex items-center justify-between rounded-2xl bg-black/[0.04] px-3.5 py-3 dark:bg-white/[0.07]">
               <div className="flex flex-col gap-0.5">
                 <span className="text-sm font-medium text-foreground">
-                  个性化空间音频
+                  Personalized Spatial Audio
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  头部追踪与自适应均衡器
+                  Head tracking and adaptive EQ
                 </span>
               </div>
-              <Switch glass={glass}
+              <Switch
+                glass={glass}
                 checked={spatialAudio}
                 onCheckedChange={setSpatialAudio}
               />
             </div>
           </div>
           <DrawerFooter>
-            <DrawerClose render={<Button variant="default">完成</Button>} />
+            <DrawerClose render={<Button variant="default">Done</Button>} />
           </DrawerFooter>
         </DrawerContent>
       </Drawer>
@@ -91,10 +93,10 @@ export function DrawerLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 
 export function DrawerDirectionsDemo({ glass = true }: { glass?: boolean }) {
   const directions = [
-    { dir: 'down' as const, label: '底部滑出' },
-    { dir: 'right' as const, label: '右侧滑出' },
-    { dir: 'left' as const, label: '左侧滑出' },
-    { dir: 'up' as const, label: '顶部滑出' },
+    { dir: 'down' as const, label: 'Bottom' },
+    { dir: 'right' as const, label: 'Right' },
+    { dir: 'left' as const, label: 'Left' },
+    { dir: 'up' as const, label: 'Top' },
   ];
 
   return (
@@ -111,24 +113,24 @@ export function DrawerDirectionsDemo({ glass = true }: { glass?: boolean }) {
           />
           <DrawerContent glass={glass}>
             <DrawerHeader>
-              <DrawerTitle>{label}（swipeDirection=&quot;{dir}&quot;）</DrawerTitle>
+              <DrawerTitle>{label} Drawer (swipeDirection=&quot;{dir}&quot;)</DrawerTitle>
               <DrawerDescription>
-                沿滑出反方向拖拽手柄即可自然跟手关闭，并自动适配对应方向的圆角与阴影。
+                Drag the handle to dismiss the drawer smoothly.
               </DrawerDescription>
             </DrawerHeader>
             <div className="flex flex-col gap-2 px-5 py-3 text-sm text-muted-foreground">
               <div className="flex items-center gap-2.5 rounded-xl bg-black/[0.04] px-3 py-2.5 dark:bg-white/[0.07]">
                 <WifiIcon className="size-4 text-(--apple-blue)" />
-                <span>无线局域网 · Studio 5G</span>
+                <span>Wi-Fi · Studio 5G</span>
               </div>
               <div className="flex items-center gap-2.5 rounded-xl bg-black/[0.04] px-3 py-2.5 dark:bg-white/[0.07]">
                 <BluetoothIcon className="size-4 text-(--apple-blue)" />
-                <span>蓝牙 · AirPods Pro</span>
+                <span>Bluetooth · AirPods Pro</span>
               </div>
             </div>
             <DrawerFooter>
               <DrawerClose
-                render={<Button variant="secondary">关闭</Button>}
+                render={<Button variant="secondary">Close</Button>}
               />
             </DrawerFooter>
           </DrawerContent>
@@ -146,23 +148,23 @@ export function DrawerSnapPointsDemo({ glass = true }: { glass?: boolean }) {
           render={
             <Button glass={glass} variant="secondary">
               <SlidersHorizontalIcon className="size-4" />
-              打开多段吸附抽屉
+              Open Snap Points Drawer
             </Button>
           }
         />
         <DrawerContent glass={glass}>
           <DrawerHeader>
-            <DrawerTitle>共享与快捷操作</DrawerTitle>
+            <DrawerTitle>Share &amp; Quick Actions</DrawerTitle>
             <DrawerDescription>
-              向上拖动可展开至 85% 高度，向下拖动可回到半屏或直接关闭。
+              Drag up to expand to 85% height or drag down to collapse.
             </DrawerDescription>
           </DrawerHeader>
           <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto px-5 py-3">
             {[
-              { title: '隔空投送至 MacBook Pro', desc: '附近设备已就绪' },
-              { title: '拷贝共享链接', desc: '任何拥有链接的人均可查看' },
-              { title: '导出为高分辨率 PDF', desc: '包含液态玻璃矢量分层' },
-              { title: '添加到快速备忘录', desc: '自动同步至 iCloud' },
+              { title: 'AirDrop to MacBook Pro', desc: 'Nearby device ready' },
+              { title: 'Copy Share Link', desc: 'Anyone with the link can view' },
+              { title: 'Export High-Res PDF', desc: 'Includes vector layers' },
+              { title: 'Add to Quick Note', desc: 'Syncs automatically with iCloud' },
             ].map((item) => (
               <div
                 key={item.title}
@@ -181,7 +183,7 @@ export function DrawerSnapPointsDemo({ glass = true }: { glass?: boolean }) {
             ))}
           </div>
           <DrawerFooter>
-            <DrawerClose render={<Button variant="default">完成</Button>} />
+            <DrawerClose render={<Button variant="default">Done</Button>} />
           </DrawerFooter>
         </DrawerContent>
       </Drawer>

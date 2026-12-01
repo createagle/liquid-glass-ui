@@ -16,23 +16,23 @@ export function ColorPickerLiquidHeroDemo({ glass = true }: { glass?: boolean })
   return (
     <div className="flex w-full max-w-xs flex-col gap-4">
       <Field>
-        <FieldLabel htmlFor={`${uid}-color`}>标签颜色</FieldLabel>
+        <FieldLabel htmlFor={`${uid}-color`}>Tag Color</FieldLabel>
         <ColorPicker
           id={`${uid}-color`}
           name="tagColor"
           glass={glass}
-          title="标签颜色"
+          title="Tag Color"
           value={color}
           onValueChange={setColor}
         />
-        <FieldDescription>点左侧色块打开取色面板，也可以直接输入十六进制色值。</FieldDescription>
+        <FieldDescription>Pick a swatch or enter a hex value.</FieldDescription>
       </Field>
       <span
         className="inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium text-white shadow-sm transition-colors"
         style={{ backgroundColor: valid ? color : '#8E8E93' }}
       >
         <TagIcon className="size-3.5" />
-        {valid ? '设计评审' : '未设置颜色'}
+        {valid ? 'Design Review' : 'No Color'}
       </span>
     </div>
   );
@@ -44,7 +44,7 @@ export function ColorPickerPanelDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-[18rem] gap-3">
       <CardHeader>
-        <CardTitle>文字颜色</CardTitle>
+        <CardTitle>Text Color</CardTitle>
         <CardDescription className="font-mono" style={{ color }}>
           {color}
         </CardDescription>
@@ -62,11 +62,11 @@ export function ColorPickerStatesDemo({ glass = true }: { glass?: boolean }) {
   return (
     <FieldGroup className="w-full max-w-xs">
       <Field>
-        <FieldLabel htmlFor={`${uid}-empty`}>未设置（默认尺寸）</FieldLabel>
-        <ColorPicker id={`${uid}-empty`} glass={glass} title="背景色" />
+        <FieldLabel htmlFor={`${uid}-empty`}>Empty (Default)</FieldLabel>
+        <ColorPicker id={`${uid}-empty`} glass={glass} title="Background Color" />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${uid}-sm`}>小尺寸 · 自定义预设</FieldLabel>
+        <FieldLabel htmlFor={`${uid}-sm`}>Small · Custom Presets</FieldLabel>
         <ColorPicker
           id={`${uid}-sm`}
           glass={glass}
@@ -76,11 +76,11 @@ export function ColorPickerStatesDemo({ glass = true }: { glass?: boolean }) {
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${uid}-readonly`}>只读</FieldLabel>
+        <FieldLabel htmlFor={`${uid}-readonly`}>Read-only</FieldLabel>
         <ColorPicker id={`${uid}-readonly`} glass={glass} defaultValue="#FF8D28" readOnly />
       </Field>
       <Field>
-        <FieldLabel htmlFor={`${uid}-disabled`}>禁用</FieldLabel>
+        <FieldLabel htmlFor={`${uid}-disabled`}>Disabled</FieldLabel>
         <ColorPicker id={`${uid}-disabled`} glass={glass} defaultValue="#FF383C" disabled />
       </Field>
     </FieldGroup>

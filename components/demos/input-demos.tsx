@@ -13,10 +13,11 @@ export function InputLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
     <div className="flex w-full max-w-sm flex-col gap-3">
       <div className="relative">
         <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-(--lq-text-dim) md:left-3 md:size-3.5" />
-        <Input glass={glass}
+        <Input
+          glass={glass}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="搜索 App、文稿或系统设置…"
+          placeholder="Search apps, docs, or settings…"
           className="pl-10 md:pl-8.5"
         />
       </div>
@@ -25,7 +26,7 @@ export function InputLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         <div className="grid gap-3">
           <label className="grid gap-1.5">
             <span className="text-xs font-medium text-foreground/80">
-              Apple 账户邮箱
+              Apple Account Email
             </span>
             <Input
               type="email"
@@ -35,10 +36,10 @@ export function InputLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           </label>
           <label className="grid gap-1.5">
             <span className="text-xs font-medium text-foreground/80">
-              设备名称
+              Device Name
             </span>
             <Input
-              defaultValue="MacBook Pro（Liquid Glass）"
+              defaultValue="MacBook Pro (Liquid Glass)"
             />
           </label>
         </div>
@@ -50,9 +51,9 @@ export function InputLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 export function InputSizesDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="grid w-full max-w-sm gap-3">
-      <Input glass={glass} size="sm" placeholder="Small 尺寸输入框" />
-      <Input glass={glass} size="default" placeholder="Default 标准输入框（默认）" />
-      <Input glass={glass} size="lg" placeholder="Large 大号输入框" />
+      <Input glass={glass} size="sm" placeholder="Small input" />
+      <Input glass={glass} size="default" placeholder="Default input" />
+      <Input glass={glass} size="lg" placeholder="Large input" />
     </div>
   );
 }
@@ -64,28 +65,29 @@ export function InputStatesDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="grid w-full max-w-sm gap-3">
       <div className="grid gap-1.5">
-        <Input glass={glass}
+        <Input
+          glass={glass}
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           aria-invalid={isInvalid}
-          placeholder="输入有效邮箱地址"
+          placeholder="Enter a valid email"
         />
         {isInvalid ? (
           <span className="text-xs text-(--apple-red)">
-            请输入包含 @ 的有效邮箱格式
+            Please enter a valid email address containing @
           </span>
         ) : (
-          <span className="text-xs text-muted-foreground">邮箱格式正确</span>
+          <span className="text-xs text-muted-foreground">Valid email format</span>
         )}
       </div>
 
-      <Input glass={glass} disabled defaultValue="已锁定的只读配置项" />
+      <Input glass={glass} disabled defaultValue="Locked read-only setting" />
 
       <div className="flex items-center gap-2">
         <Input glass={glass} type="password" defaultValue="liquid-glass-27" />
         <Button glass={glass} variant="secondary" size="sm">
-          验证
+          Verify
         </Button>
       </div>
     </div>

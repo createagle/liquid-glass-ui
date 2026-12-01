@@ -18,7 +18,7 @@ export function SliderLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       <Card glass={glass} className="w-full p-5 gap-0">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm font-semibold text-foreground">输出音量</span>
+          <span className="text-sm font-semibold text-foreground">Output Volume</span>
           <span className="tabular-nums text-xs font-medium text-muted-foreground">
             {volume}%
           </span>
@@ -31,23 +31,20 @@ export function SliderLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             <Volume1Icon className="size-4 shrink-0 text-muted-foreground" />
           )}
 
-          <Slider glass={glass}
+          <Slider
+            glass={glass}
             value={volume}
             onValueChange={(val) =>
               setVolume(Array.isArray(val) ? (val[0] ?? 0) : val)
             }
             min={0}
             max={100}
-            aria-label="输出音量"
+            aria-label="Output Volume"
           />
 
           <Volume2Icon className="size-4 shrink-0 text-muted-foreground" />
         </div>
       </Card>
-
-      <p className="rounded-full bg-background/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-md">
-        按住滑块左右拖动：白色胶囊滑块会膨胀为透明水滴透镜，透视并放大下方的蓝色进度轨道
-      </p>
     </div>
   );
 }
@@ -58,13 +55,14 @@ export function SliderTicksDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-md p-5 gap-0">
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-semibold text-foreground">触控板跟踪速度</span>
+        <span className="text-sm font-semibold text-foreground">Tracking Speed</span>
         <span className="tabular-nums text-xs text-muted-foreground">
-          档位 {speed} / 10
+          Level {speed} / 10
         </span>
       </div>
 
-      <Slider glass={glass}
+      <Slider
+        glass={glass}
         value={speed}
         onValueChange={(val) =>
           setSpeed(Array.isArray(val) ? (val[0] ?? 1) : val)
@@ -73,13 +71,13 @@ export function SliderTicksDemo({ glass = true }: { glass?: boolean }) {
         max={10}
         step={1}
         ticks
-        aria-label="触控板跟踪速度"
+        aria-label="Tracking Speed"
       />
 
       <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>慢</span>
-        <span>默认</span>
-        <span>快</span>
+        <span>Slow</span>
+        <span>Default</span>
+        <span>Fast</span>
       </div>
     </Card>
   );
@@ -91,13 +89,14 @@ export function SliderRangeDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-md p-5 gap-0">
       <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-semibold text-foreground">色温自适应区间</span>
+        <span className="text-sm font-semibold text-foreground">Color Temperature Range</span>
         <span className="tabular-nums text-xs font-medium text-(--apple-blue)">
           {range[0]}% – {range[1]}%
         </span>
       </div>
 
-      <Slider glass={glass}
+      <Slider
+        glass={glass}
         value={range}
         onValueChange={(val) => {
           if (Array.isArray(val) && val.length >= 2) {
@@ -106,7 +105,7 @@ export function SliderRangeDemo({ glass = true }: { glass?: boolean }) {
         }}
         min={0}
         max={100}
-        aria-label="色温自适应区间"
+        aria-label="Color Temperature Range"
       />
     </Card>
   );
@@ -120,7 +119,7 @@ export function SliderControlCenterDemo({ glass = true }: { glass?: boolean }) {
     <div className="flex w-full max-w-md flex-col gap-3">
       <Card glass={glass} className="p-4 gap-0">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-xs font-semibold text-foreground">显示器亮度</span>
+          <span className="text-xs font-semibold text-foreground">Display</span>
           <span className="tabular-nums text-xs text-muted-foreground">
             {brightness}%
           </span>
@@ -134,7 +133,7 @@ export function SliderControlCenterDemo({ glass = true }: { glass?: boolean }) {
             onValueChange={(val) =>
               setBrightness(Array.isArray(val) ? (val[0] ?? 0) : val)
             }
-            aria-label="显示器亮度"
+            aria-label="Display Brightness"
           />
           <SunIcon className="size-4 shrink-0 text-foreground" />
         </div>
@@ -142,7 +141,7 @@ export function SliderControlCenterDemo({ glass = true }: { glass?: boolean }) {
 
       <Card glass={glass} className="p-4 gap-0">
         <div className="mb-1.5 flex items-center justify-between">
-          <span className="text-xs font-semibold text-foreground">声音</span>
+          <span className="text-xs font-semibold text-foreground">Sound</span>
           <span className="tabular-nums text-xs text-muted-foreground">
             {sound}%
           </span>
@@ -156,7 +155,7 @@ export function SliderControlCenterDemo({ glass = true }: { glass?: boolean }) {
             onValueChange={(val) =>
               setSound(Array.isArray(val) ? (val[0] ?? 0) : val)
             }
-            aria-label="声音"
+            aria-label="Sound"
           />
           <Volume2Icon className="size-4 shrink-0 text-foreground" />
         </div>

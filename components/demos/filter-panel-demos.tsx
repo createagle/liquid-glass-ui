@@ -11,43 +11,43 @@ import {
 const ROWS: FilterPanelRow[] = [
   {
     key: 'status',
-    label: '订单状态',
+    label: 'Order Status',
     options: [
-      { value: 'pending', label: '待付款' },
-      { value: 'paid', label: '已付款' },
-      { value: 'shipped', label: '已发货' },
-      { value: 'refunded', label: '已退款' },
+      { value: 'pending', label: 'Pending' },
+      { value: 'paid', label: 'Paid' },
+      { value: 'shipped', label: 'Shipped' },
+      { value: 'refunded', label: 'Refunded' },
     ],
   },
   {
     key: 'channel',
-    label: '销售渠道',
+    label: 'Channel',
     multiple: true,
     options: [
       { value: 'store', label: 'Apple Store' },
-      { value: 'online', label: '官网' },
+      { value: 'online', label: 'Online' },
       { value: 'app', label: 'App' },
-      { value: 'reseller', label: '授权经销商' },
+      { value: 'reseller', label: 'Authorized Reseller' },
     ],
   },
   {
     key: 'region',
-    label: '地区',
+    label: 'Region',
     multiple: true,
     options: [
-      { value: 'north', label: '华北' },
-      { value: 'east', label: '华东' },
-      { value: 'south', label: '华南' },
-      { value: 'west', label: '西部' },
-      { value: 'overseas', label: '海外' },
+      { value: 'north', label: 'North America' },
+      { value: 'europe', label: 'Europe' },
+      { value: 'apac', label: 'Asia-Pacific' },
+      { value: 'latam', label: 'Latin America' },
+      { value: 'emea', label: 'Middle East' },
     ],
   },
-  { key: 'tag', label: '客户标签', options: [], loading: true },
-  { key: 'coupon', label: '优惠券', options: [], emptyText: '当前没有进行中的优惠活动' },
+  { key: 'tag', label: 'Customer Tags', options: [], loading: true },
+  { key: 'coupon', label: 'Coupons', options: [], emptyText: 'No active promotions' },
 ];
 
 export function FilterPanelDemo({ glass = true }: { glass?: boolean }) {
-  // 真实页面里 values 来自地址栏，onApply 再写回地址栏。
+  // In a real app, values come from URL search params and onApply writes them back.
   const [values, setValues] = React.useState<FilterPanelValues>({ channel: ['store', 'app'] });
 
   return (
@@ -58,11 +58,11 @@ export function FilterPanelDemo({ glass = true }: { glass?: boolean }) {
         onApply={setValues}
         rows={ROWS}
         searchKey="q"
-        searchPlaceholder="订单号、客户姓名或手机号"
+        searchPlaceholder="Order ID, customer name, or phone"
         alwaysVisible={2}
       />
       <pre className="overflow-x-auto rounded-2xl bg-black/[0.05] px-4 py-3 font-mono text-[12px] leading-relaxed text-foreground/80 dark:bg-white/[0.07]">
-        {`已生效：${JSON.stringify(values)}`}
+        {`Applied: ${JSON.stringify(values)}`}
       </pre>
     </div>
   );

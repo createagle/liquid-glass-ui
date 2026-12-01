@@ -35,7 +35,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export function DropdownMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
-  const [lastAction, setLastAction] = React.useState('点击按钮展开液态玻璃菜单');
+  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -43,27 +43,27 @@ export function DropdownMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }
         <DropdownMenuTrigger
           render={
             <Button glass={glass} variant="secondary">
-              文件操作
+              File Actions
               <ChevronDownIcon className="opacity-70" />
             </Button>
           }
         />
-        <DropdownMenuContent glass={glass} title="文件操作" className="w-60 md:w-56">
+        <DropdownMenuContent glass={glass} title="File Actions" className="w-60 md:w-56">
           <DropdownMenuGroup>
-            <DropdownMenuLabel>常用操作</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => setLastAction('已执行：快速查看')}>
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => setLastAction('Executed: Quick Look')}>
               <EyeIcon />
-              快速查看
+              Quick Look
               <DropdownMenuShortcut>Space</DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLastAction('已执行：重命名')}>
+            <DropdownMenuItem onClick={() => setLastAction('Executed: Rename')}>
               <FileEditIcon />
-              重命名
+              Rename
               <DropdownMenuShortcut>⌘E</DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setLastAction('已执行：制作副本')}>
+            <DropdownMenuItem onClick={() => setLastAction('Executed: Duplicate')}>
               <CopyIcon />
-              制作副本
+              Duplicate
               <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
             </DropdownMenuItem>
           </DropdownMenuGroup>
@@ -74,38 +74,38 @@ export function DropdownMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
                 <Share2Icon />
-                共享
+                Share
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 <DropdownMenuItem
-                  onClick={() => setLastAction('已通过 隔空投送 共享')}
+                  onClick={() => setLastAction('Shared via AirDrop')}
                 >
                   <WifiIcon />
-                  隔空投送
+                  AirDrop
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => setLastAction('已拷贝共享链接')}
+                  onClick={() => setLastAction('Copied share link')}
                 >
                   <CopyIcon />
-                  拷贝链接
+                  Copy Link
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onClick={() => setLastAction('已通过 邮件 发送')}
+                  onClick={() => setLastAction('Sent via Mail')}
                 >
                   <MailIcon />
-                  邮件发送
+                  Mail
                 </DropdownMenuItem>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
             <DropdownMenuItem
-              onClick={() => setLastAction('已在访达中显示')}
+              onClick={() => setLastAction('Revealed in Finder')}
             >
               <FolderOpenIcon />
-              在访达中显示
+              Show in Finder
             </DropdownMenuItem>
             <DropdownMenuItem disabled>
               <SparklesIcon />
-              智能摘要（需升级）
+              Smart Summary (Upgrade)
             </DropdownMenuItem>
           </DropdownMenuGroup>
 
@@ -113,18 +113,20 @@ export function DropdownMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }
 
           <DropdownMenuItem
             variant="destructive"
-            onClick={() => setLastAction('已移到废纸篓')}
+            onClick={() => setLastAction('Moved to Trash')}
           >
             <Trash2Icon />
-            移到废纸篓
+            Move to Trash
             <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <p className="rounded-full bg-background/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-md">
-        {lastAction}
-      </p>
+      {lastAction ? (
+        <p className="rounded-full bg-background/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-md">
+          {lastAction}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -135,9 +137,9 @@ export function DropdownMenuCheckboxesDemo({ glass = true }: { glass?: boolean }
   const [autoHideSidebar, setAutoHideSidebar] = React.useState(true);
 
   const activeLabels = [
-    showStatusBar && '状态栏',
-    showPathBar && '路径栏',
-    autoHideSidebar && '自动隐藏边栏',
+    showStatusBar && 'Status Bar',
+    showPathBar && 'Path Bar',
+    autoHideSidebar && 'Auto-Hide Sidebar',
   ].filter(Boolean);
 
   return (
@@ -146,31 +148,31 @@ export function DropdownMenuCheckboxesDemo({ glass = true }: { glass?: boolean }
         <DropdownMenuTrigger
           render={
             <Button glass={glass} variant="secondary">
-              显示选项
+              View Options
               <ChevronDownIcon className="opacity-70" />
             </Button>
           }
         />
-        <DropdownMenuContent glass={glass} title="显示选项" className="w-60 md:w-52">
+        <DropdownMenuContent glass={glass} title="View Options" className="w-60 md:w-52">
           <DropdownMenuGroup>
-            <DropdownMenuLabel>界面元素</DropdownMenuLabel>
+            <DropdownMenuLabel>Interface</DropdownMenuLabel>
             <DropdownMenuCheckboxItem
               checked={showStatusBar}
               onCheckedChange={(checked) => setShowStatusBar(Boolean(checked))}
             >
-              显示状态栏
+              Show Status Bar
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={showPathBar}
               onCheckedChange={(checked) => setShowPathBar(Boolean(checked))}
             >
-              显示路径栏
+              Show Path Bar
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               checked={autoHideSidebar}
               onCheckedChange={(checked) => setAutoHideSidebar(Boolean(checked))}
             >
-              自动隐藏边栏
+              Auto-Hide Sidebar
             </DropdownMenuCheckboxItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
@@ -186,7 +188,7 @@ export function DropdownMenuCheckboxesDemo({ glass = true }: { glass?: boolean }
           ))
         ) : (
           <Badge glass={glass} variant="secondary" size="sm" className="font-normal text-muted-foreground">
-            未启用任何界面元素
+            None enabled
           </Badge>
         )}
       </div>
@@ -195,10 +197,10 @@ export function DropdownMenuCheckboxesDemo({ glass = true }: { glass?: boolean }
 }
 
 const SORT_LABELS: Record<string, string> = {
-  name: '名称',
-  date: '修改日期',
-  size: '文件大小',
-  kind: '种类',
+  name: 'Name',
+  date: 'Date Modified',
+  size: 'Size',
+  kind: 'Kind',
 };
 
 export function DropdownMenuRadioGroupDemo({ glass = true }: { glass?: boolean }) {
@@ -211,29 +213,25 @@ export function DropdownMenuRadioGroupDemo({ glass = true }: { glass?: boolean }
           render={
             <Button glass={glass} variant="secondary">
               <ArrowDownUpIcon />
-              排序方式：{SORT_LABELS[sortBy] ?? sortBy}
+              Sort by: {SORT_LABELS[sortBy] ?? sortBy}
             </Button>
           }
         />
-        <DropdownMenuContent glass={glass} title="排序方式" className="w-56 md:w-48">
+        <DropdownMenuContent glass={glass} title="Sort By" className="w-56 md:w-48">
           <DropdownMenuGroup>
-            <DropdownMenuLabel>排序依据</DropdownMenuLabel>
+            <DropdownMenuLabel>Sort By</DropdownMenuLabel>
             <DropdownMenuRadioGroup
               value={sortBy}
               onValueChange={(value) => setSortBy(String(value))}
             >
-              <DropdownMenuRadioItem value="name">名称</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="date">修改日期</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="size">文件大小</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="kind">种类</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="date">Date Modified</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="size">Size</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="kind">Kind</DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <p className="rounded-full bg-background/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-md">
-        当前排列：{SORT_LABELS[sortBy] ?? sortBy}
-      </p>
     </div>
   );
 }

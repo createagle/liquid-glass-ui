@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 
 /* -------------------------------------------------------------------------- */
-/*  模拟服务端：分页、排序、筛选都在「接口」里做，表格只负责展示                     */
+/*  Mock server query: pagination, sorting, and filtering happen server-side  */
 /* -------------------------------------------------------------------------- */
 
 type OrderStatus = 'paid' | 'pending' | 'refunded' | 'shipped';
@@ -37,10 +37,10 @@ interface Order {
 }
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
-  paid: '已支付',
-  pending: '待支付',
-  shipped: '已发货',
-  refunded: '已退款',
+  paid: 'Paid',
+  pending: 'Pending',
+  shipped: 'Shipped',
+  refunded: 'Refunded',
 };
 
 const STATUS_VARIANT: Record<OrderStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {
@@ -50,7 +50,7 @@ const STATUS_VARIANT: Record<OrderStatus, 'default' | 'secondary' | 'outline' | 
   refunded: 'destructive',
 };
 
-const CUSTOMERS = ['林小雨', '陈思远', '王一鸣', '赵晓彤', '周子墨', '吴佳怡', '郑浩然', '孙梦琪'];
+const CUSTOMERS = ['Maya Lin', 'Ethan Chen', 'Liam Wang', 'Chloe Zhao', 'Noah Zhou', 'Ava Wu', 'Lucas Zheng', 'Mia Sun'];
 const STATUSES: OrderStatus[] = ['paid', 'pending', 'shipped', 'refunded'];
 
 const ORDERS: Order[] = Array.from({ length: 57 }, (_, index) => ({
@@ -68,7 +68,7 @@ function queryOrders(query: {
 }) {
   let rows = ORDERS.filter((order) =>
     query.filters.every(({ id, value }) => {
-      if (id === 'customer') return order.customer.includes(String(value));
+      if (id === 'customer') return order.customer.toLowerCase().includes(String(value).toLowerCase());
       if (id === 'status') return order.status === value;
       if (id === 'createdAt') {
         const { from, to } = value as DateRangeValue;
@@ -96,17 +96,17 @@ function queryOrders(query: {
 }
 
 const ORDER_FILTERS: DataFilterOptions<Order> = {
-  customer: { type: 'input', title: '客户', placeholder: '请输入客户姓名' },
+  customer: { type: 'input', title: 'Customer', placeholder: 'Enter customer name' },
   status: {
     type: 'select',
-    title: '状态',
-    placeholder: '请选择订单状态',
+    title: 'Status',
+    placeholder: 'Select order status',
     options: STATUSES.map((status) => ({ value: status, label: STATUS_LABEL[status] })),
   },
-  createdAt: { type: 'dateRange', title: '下单时间' },
+  createdAt: { type: 'dateRange', title: 'Order Date' },
 };
 
-const currency = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' });
+const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
 function useOrderColumns(): DataTableColumnDef<Order>[] {
   return React.useMemo<DataTableColumnDef<Order>[]>(
@@ -118,7 +118,7 @@ function useOrderColumns(): DataTableColumnDef<Order>[] {
         enableHiding: false,
         header: ({ table }) => (
           <Checkbox
-            aria-label="全选本页"
+            aria-label="Select all rows on this page"
             checked={table.getIsAllPageRowsSelected()}
             indeterminate={table.getIsSomePageRowsSelected()}
             onCheckedChange={(checked) => table.toggleAllPageRowsSelected(!!checked)}
@@ -126,7 +126,7 @@ function useOrderColumns(): DataTableColumnDef<Order>[] {
         ),
         cell: ({ row }) => (
           <Checkbox
-            aria-label={`选择 ${row.original.id}`}
+            aria-label={`Select ${row.original.id}`}
             checked={row.getIsSelected()}
             onCheckedChange={(checked) => row.toggleSelected(!!checked)}
           />
@@ -134,18 +134,18 @@ function useOrderColumns(): DataTableColumnDef<Order>[] {
       },
       {
         accessorKey: 'id',
-        header: '订单号',
+        header: 'Order ID',
         size: 120,
         enableSorting: false,
-        meta: { title: '订单号' },
+        meta: { title: 'Order ID' },
         cell: ({ row }) => <span className="font-mono text-[13px] md:text-[12px]">{row.original.id}</span>,
       },
-      { accessorKey: 'customer', header: '客户', size: 130, meta: { title: '客户' } },
+      { accessorKey: 'customer', header: 'Customer', size: 130, meta: { title: 'Customer' } },
       {
         accessorKey: 'status',
-        header: '状态',
+        header: 'Status',
         size: 110,
-        meta: { title: '状态' },
+        meta: { title: 'Status' },
         cell: ({ row }) => (
           <Badge size="sm" variant={STATUS_VARIANT[row.original.status]}>
             {STATUS_LABEL[row.original.status]}
@@ -154,16 +154,16 @@ function useOrderColumns(): DataTableColumnDef<Order>[] {
       },
       {
         accessorKey: 'amount',
-        header: '金额',
+        header: 'Amount',
         size: 120,
-        meta: { title: '金额' },
+        meta: { title: 'Amount' },
         cell: ({ row }) => <span className="tabular-nums">{currency.format(row.original.amount)}</span>,
       },
       {
         accessorKey: 'createdAt',
-        header: '下单时间',
+        header: 'Created At',
         size: 160,
-        meta: { title: '下单时间' },
+        meta: { title: 'Created At' },
         cell: ({ row }) => (
           <span className="tabular-nums text-muted-foreground">
             {format(row.original.createdAt, 'yyyy-MM-dd HH:mm')}
@@ -176,8 +176,8 @@ function useOrderColumns(): DataTableColumnDef<Order>[] {
 }
 
 /**
- * 页面掌管分页 / 排序 / 筛选（真实项目里可按需同步到地址栏或状态管理），
- * DataTable 通过 onChange 交还变化，这里用定时器模拟一次接口请求。
+ * The page owns pagination, sorting, and filtering state;
+ * DataTable reports updates via onChange and a timer simulates a network fetch.
  */
 export function DataTableDemo({ glass = true }: { glass?: boolean }) {
   const columns = useOrderColumns();
@@ -229,7 +229,7 @@ export function DataTableDemo({ glass = true }: { glass?: boolean }) {
         extraBars={
           <Button size="sm" variant="secondary">
             <PlusIcon />
-            <span className="hidden sm:inline">新建订单</span>
+            <span className="hidden sm:inline">New Order</span>
           </Button>
         }
       />
@@ -238,7 +238,7 @@ export function DataTableDemo({ glass = true }: { glass?: boolean }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*  树形表：getSubRows + 不分页                                                  */
+/*  Tree table: getSubRows without pagination                                 */
 /* -------------------------------------------------------------------------- */
 
 interface FileNode {
@@ -253,7 +253,7 @@ interface FileNode {
 const FILE_TREE: FileNode[] = [
   {
     id: 'design',
-    name: '设计稿',
+    name: 'Design',
     kind: 'folder',
     updatedAt: new Date(2026, 10, 18),
     children: [
@@ -263,11 +263,11 @@ const FILE_TREE: FileNode[] = [
   },
   {
     id: 'docs',
-    name: '文档',
+    name: 'Docs',
     kind: 'folder',
     updatedAt: new Date(2026, 10, 24),
     children: [
-      { id: 'docs-guide', name: '接入指南.md', kind: 'file', size: 18_200, updatedAt: new Date(2026, 10, 24) },
+      { id: 'docs-guide', name: 'getting-started.md', kind: 'file', size: 18_200, updatedAt: new Date(2026, 10, 24) },
       {
         id: 'docs-api',
         name: 'API',
@@ -301,10 +301,10 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
     () => [
       {
         accessorKey: 'name',
-        header: '名称',
+        header: 'Name',
         size: 300,
         enableSorting: false,
-        meta: { title: '名称' },
+        meta: { title: 'Name' },
         cell: ({ row }) => {
           const Icon = row.original.kind === 'folder' ? FolderIcon : FileTextIcon;
           return (
@@ -313,7 +313,7 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={row.getIsExpanded() ? '收起' : '展开'}
+                  aria-label={row.getIsExpanded() ? 'Collapse' : 'Expand'}
                   className="text-muted-foreground"
                   onClick={() => row.toggleExpanded()}
                 >
@@ -337,18 +337,18 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
       },
       {
         accessorKey: 'size',
-        header: '大小',
+        header: 'Size',
         size: 100,
         enableSorting: false,
-        meta: { title: '大小' },
+        meta: { title: 'Size' },
         cell: ({ row }) => <span className="tabular-nums text-muted-foreground">{formatBytes(row.original.size)}</span>,
       },
       {
         accessorKey: 'updatedAt',
-        header: '修改时间',
+        header: 'Modified',
         size: 130,
         enableSorting: false,
-        meta: { title: '修改时间' },
+        meta: { title: 'Modified' },
         cell: ({ row }) => (
           <span className="tabular-nums text-muted-foreground">{format(row.original.updatedAt, 'yyyy-MM-dd')}</span>
         ),

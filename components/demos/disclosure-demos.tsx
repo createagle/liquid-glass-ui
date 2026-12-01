@@ -18,18 +18,18 @@ import { Card, CardContent } from '@/components/ui/card';
 const FAQ = [
   {
     value: 'glass',
-    title: '什么是 Liquid Glass？',
-    body: 'Liquid Glass 是 Apple 27 系统的全新材质，会实时折射并反射背后的内容，让控件与导航层浮在内容之上。',
+    title: 'What is Liquid Glass?',
+    body: 'Liquid Glass is Apple 27’s translucent material that refracts and reflects surrounding content so controls float naturally above the canvas.',
   },
   {
     value: 'tint',
-    title: '可以调整玻璃的通透度吗？',
-    body: '可以。在左侧边栏拖动「玻璃通透度」滑块，即可在透明（Clear）与色调（Tinted）之间连续切换全站玻璃材质。',
+    title: 'Can I adjust glass opacity?',
+    body: 'Yes. Use the Glass Opacity slider in Appearance settings to smoothly transition between Clear and Tinted.',
   },
   {
     value: 'install',
-    title: '如何在自己的项目中安装？',
-    body: '使用 shadcn CLI 运行 npx shadcn@latest add @apple-liquid/accordion，即可连同依赖一起安装到你的项目。',
+    title: 'How do I install it in my project?',
+    body: 'Run npx shadcn@latest add @apple-liquid/accordion with the shadcn CLI to install the component and its dependencies.',
   },
 ];
 

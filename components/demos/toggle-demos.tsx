@@ -28,23 +28,23 @@ import {
 export function ToggleLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-3">
-      <Toggle glass={glass} aria-label="切换侧边栏" defaultPressed>
+      <Toggle glass={glass} aria-label="Toggle sidebar" defaultPressed>
         <SidebarIcon />
       </Toggle>
       <ToggleGroup glass={glass} multiple defaultValue={['bold']}>
-        <ToggleGroupItem value="bold" aria-label="粗体">
+        <ToggleGroupItem value="bold" aria-label="Bold">
           <BoldIcon />
         </ToggleGroupItem>
-        <ToggleGroupItem value="italic" aria-label="斜体">
+        <ToggleGroupItem value="italic" aria-label="Italic">
           <ItalicIcon />
         </ToggleGroupItem>
-        <ToggleGroupItem value="underline" aria-label="下划线">
+        <ToggleGroupItem value="underline" aria-label="Underline">
           <UnderlineIcon />
         </ToggleGroupItem>
       </ToggleGroup>
-      <Toggle glass={glass} aria-label="收藏">
+      <Toggle glass={glass} aria-label="Favorite">
         <StarIcon />
-        收藏
+        Favorite
       </Toggle>
     </div>
   );
@@ -54,30 +54,30 @@ export function ToggleVariantsDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Toggle glass={glass} aria-label="书签（默认）">
+        <Toggle glass={glass} aria-label="Bookmark (default)">
           <BookmarkIcon />
-          默认
+          Default
         </Toggle>
-        <Toggle glass={glass} variant="outline" aria-label="书签（描边）">
+        <Toggle glass={glass} variant="outline" aria-label="Bookmark (outline)">
           <BookmarkIcon />
-          描边
+          Outline
         </Toggle>
-        <Toggle glass={glass} aria-label="书签（玻璃）">
+        <Toggle glass={glass} aria-label="Bookmark (glass)">
           <BookmarkIcon />
-          玻璃
+          Glass
         </Toggle>
-        <Toggle glass={glass} variant="outline" disabled aria-label="禁用">
-          禁用
+        <Toggle glass={glass} variant="outline" disabled aria-label="Disabled">
+          Disabled
         </Toggle>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Toggle glass={glass} size="sm" variant="outline" defaultPressed aria-label="小号">
+        <Toggle glass={glass} size="sm" variant="outline" defaultPressed aria-label="Small">
           <StarIcon />
         </Toggle>
-        <Toggle glass={glass} size="default" variant="outline" defaultPressed aria-label="默认">
+        <Toggle glass={glass} size="default" variant="outline" defaultPressed aria-label="Default">
           <StarIcon />
         </Toggle>
-        <Toggle glass={glass} size="lg" variant="outline" defaultPressed aria-label="大号">
+        <Toggle glass={glass} size="lg" variant="outline" defaultPressed aria-label="Large">
           <StarIcon />
         </Toggle>
       </div>
@@ -90,38 +90,39 @@ export function ToggleGroupSegmentedDemo({ glass = true }: { glass?: boolean }) 
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <ToggleGroup glass={glass}
+      <ToggleGroup
+        glass={glass}
         value={view}
         onValueChange={(next) => {
           // Keep one segment selected like a native segmented control
           if (next.length > 0) setView(next);
         }}
       >
-        <ToggleGroupItem value="list" aria-label="列表">
+        <ToggleGroupItem value="list" aria-label="List">
           <ListIcon />
         </ToggleGroupItem>
-        <ToggleGroupItem value="grid" aria-label="网格">
+        <ToggleGroupItem value="grid" aria-label="Grid">
           <GridIcon />
         </ToggleGroupItem>
-        <ToggleGroupItem value="columns" aria-label="分栏">
+        <ToggleGroupItem value="columns" aria-label="Columns">
           <Columns3Icon />
         </ToggleGroupItem>
       </ToggleGroup>
       <ToggleGroup glass={glass} size="sm" multiple defaultValue={['left']}>
         <ToggleGroupItem value="left">
           <AlignLeftIcon />
-          左对齐
+          Left
         </ToggleGroupItem>
         <ToggleGroupItem value="center">
           <AlignCenterIcon />
-          居中
+          Center
         </ToggleGroupItem>
         <ToggleGroupItem value="right">
           <AlignRightIcon />
-          右对齐
+          Right
         </ToggleGroupItem>
       </ToggleGroup>
-      <p className="text-muted-foreground text-xs">当前视图：{view.join('、')}</p>
+      <p className="text-muted-foreground text-xs">View: {view.join(', ')}</p>
     </div>
   );
 }
@@ -130,28 +131,28 @@ export function ToggleGroupSpacingDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-4">
       <ToggleGroup glass={glass} variant="outline" spacing={2} multiple defaultValue={['b']}>
-        <ToggleGroupItem value="b" aria-label="粗体">
+        <ToggleGroupItem value="b" aria-label="Bold">
           <BoldIcon />
         </ToggleGroupItem>
-        <ToggleGroupItem value="i" aria-label="斜体">
+        <ToggleGroupItem value="i" aria-label="Italic">
           <ItalicIcon />
         </ToggleGroupItem>
-        <ToggleGroupItem value="u" aria-label="下划线">
+        <ToggleGroupItem value="u" aria-label="Underline">
           <UnderlineIcon />
         </ToggleGroupItem>
       </ToggleGroup>
       <ToggleGroup glass={glass} orientation="vertical" defaultValue={['left']}>
         <ToggleGroupItem value="left">
           <AlignLeftIcon />
-          左对齐
+          Left
         </ToggleGroupItem>
         <ToggleGroupItem value="center">
           <AlignCenterIcon />
-          居中
+          Center
         </ToggleGroupItem>
         <ToggleGroupItem value="right">
           <AlignRightIcon />
-          右对齐
+          Right
         </ToggleGroupItem>
       </ToggleGroup>
     </div>
@@ -162,24 +163,24 @@ export function ToggleOverGlassDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>文本样式</CardTitle>
-        <CardDescription>玻璃卡片上的切换按钮自动改用 Over-Glass 平涂样式</CardDescription>
+        <CardTitle>Text Style</CardTitle>
+        <CardDescription>Format your selected text.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-3">
         <ToggleGroup glass multiple defaultValue={['italic']}>
-          <ToggleGroupItem value="bold" aria-label="粗体">
+          <ToggleGroupItem value="bold" aria-label="Bold">
             <BoldIcon />
           </ToggleGroupItem>
-          <ToggleGroupItem value="italic" aria-label="斜体">
+          <ToggleGroupItem value="italic" aria-label="Italic">
             <ItalicIcon />
           </ToggleGroupItem>
-          <ToggleGroupItem value="underline" aria-label="下划线">
+          <ToggleGroupItem value="underline" aria-label="Underline">
             <UnderlineIcon />
           </ToggleGroupItem>
         </ToggleGroup>
-        <Toggle glass variant="outline" aria-label="收藏">
+        <Toggle glass variant="outline" aria-label="Favorite">
           <StarIcon />
-          收藏
+          Favorite
         </Toggle>
       </CardContent>
     </Card>

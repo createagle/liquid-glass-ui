@@ -37,31 +37,29 @@ export function MenubarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [showStatusBar, setShowStatusBar] = React.useState(true);
   const [showPathBar, setShowPathBar] = React.useState(false);
   const [layoutMode, setLayoutMode] = React.useState('columns');
-  const [lastAction, setLastAction] = React.useState(
-    '点击菜单项体验 macOS 27 悬浮菜单栏与 iOS 27 底部抽屉'
-  );
+  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   return (
     <div className="flex flex-col items-center gap-4">
       <Menubar glass={glass}>
         <MenubarMenu>
-          <MenubarTrigger>文件</MenubarTrigger>
-          <MenubarContent title="文件" className="w-60 md:w-56">
+          <MenubarTrigger>File</MenubarTrigger>
+          <MenubarContent title="File" className="w-60 md:w-56">
             <MenubarGroup>
-              <MenubarLabel>文稿</MenubarLabel>
-              <MenubarItem onClick={() => setLastAction('已新建空白文稿')}>
+              <MenubarLabel>Document</MenubarLabel>
+              <MenubarItem onClick={() => setLastAction('Created new document')}>
                 <FilePlus2Icon />
-                新建文稿
+                New Document
                 <MenubarShortcut>⌘N</MenubarShortcut>
               </MenubarItem>
-              <MenubarItem onClick={() => setLastAction('已打开最近项目')}>
+              <MenubarItem onClick={() => setLastAction('Opened recent project')}>
                 <FolderOpenIcon />
-                打开…
+                Open…
                 <MenubarShortcut>⌘O</MenubarShortcut>
               </MenubarItem>
-              <MenubarItem onClick={() => setLastAction('已保存当前修改')}>
+              <MenubarItem onClick={() => setLastAction('Saved changes')}>
                 <SaveIcon />
-                存储
+                Save
                 <MenubarShortcut>⌘S</MenubarShortcut>
               </MenubarItem>
             </MenubarGroup>
@@ -72,23 +70,23 @@ export function MenubarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               <MenubarSub>
                 <MenubarSubTrigger>
                   <Share2Icon />
-                  共享与导出
+                  Share &amp; Export
                 </MenubarSubTrigger>
                 <MenubarSubContent>
-                  <MenubarItem onClick={() => setLastAction('已通过 隔空投送 共享')}>
-                    隔空投送
+                  <MenubarItem onClick={() => setLastAction('Shared via AirDrop')}>
+                    AirDrop
                   </MenubarItem>
-                  <MenubarItem onClick={() => setLastAction('已导出为 PDF 文稿')}>
-                    导出为 PDF…
+                  <MenubarItem onClick={() => setLastAction('Exported as PDF')}>
+                    Export as PDF…
                   </MenubarItem>
-                  <MenubarItem onClick={() => setLastAction('已拷贝协作链接')}>
-                    拷贝协作链接
+                  <MenubarItem onClick={() => setLastAction('Copied collaboration link')}>
+                    Copy Collaboration Link
                   </MenubarItem>
                 </MenubarSubContent>
               </MenubarSub>
-              <MenubarItem onClick={() => setLastAction('已准备打印预览')}>
+              <MenubarItem onClick={() => setLastAction('Opened print preview')}>
                 <PrinterIcon />
-                打印…
+                Print…
                 <MenubarShortcut>⌘P</MenubarShortcut>
               </MenubarItem>
             </MenubarGroup>
@@ -96,106 +94,108 @@ export function MenubarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger>编辑</MenubarTrigger>
-          <MenubarContent title="编辑" className="w-60 md:w-52">
+          <MenubarTrigger>Edit</MenubarTrigger>
+          <MenubarContent title="Edit" className="w-60 md:w-52">
             <MenubarGroup>
-              <MenubarItem onClick={() => setLastAction('已撤销上一步操作')}>
+              <MenubarItem onClick={() => setLastAction('Undid last action')}>
                 <Undo2Icon />
-                撤销
+                Undo
                 <MenubarShortcut>⌘Z</MenubarShortcut>
               </MenubarItem>
-              <MenubarItem onClick={() => setLastAction('已重做操作')}>
+              <MenubarItem onClick={() => setLastAction('Redid action')}>
                 <Redo2Icon />
-                重做
+                Redo
                 <MenubarShortcut>⇧⌘Z</MenubarShortcut>
               </MenubarItem>
             </MenubarGroup>
             <MenubarSeparator />
             <MenubarGroup>
-              <MenubarItem onClick={() => setLastAction('已剪切选中内容')}>
+              <MenubarItem onClick={() => setLastAction('Cut selection')}>
                 <ScissorsIcon />
-                剪切
+                Cut
                 <MenubarShortcut>⌘X</MenubarShortcut>
               </MenubarItem>
-              <MenubarItem onClick={() => setLastAction('已拷贝选中内容')}>
+              <MenubarItem onClick={() => setLastAction('Copied selection')}>
                 <CopyIcon />
-                拷贝
+                Copy
                 <MenubarShortcut>⌘C</MenubarShortcut>
               </MenubarItem>
               <MenubarItem disabled>
                 <SparklesIcon />
-                智能润色（未选中文本）
+                Rewrite (No selection)
               </MenubarItem>
             </MenubarGroup>
           </MenubarContent>
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger>视图</MenubarTrigger>
-          <MenubarContent title="显示选项" className="w-60 md:w-56">
+          <MenubarTrigger>View</MenubarTrigger>
+          <MenubarContent title="View Options" className="w-60 md:w-56">
             <MenubarGroup>
-              <MenubarLabel>窗口布局</MenubarLabel>
+              <MenubarLabel>Layout</MenubarLabel>
               <MenubarRadioGroup
                 value={layoutMode}
                 onValueChange={(value) => {
                   const next = String(value);
                   setLayoutMode(next);
-                  setLastAction(`已切换视图模式：${next}`);
+                  setLastAction(`View mode: ${next}`);
                 }}
               >
-                <MenubarRadioItem value="icons">图标</MenubarRadioItem>
-                <MenubarRadioItem value="list">列表</MenubarRadioItem>
-                <MenubarRadioItem value="columns">分栏</MenubarRadioItem>
+                <MenubarRadioItem value="icons">Icons</MenubarRadioItem>
+                <MenubarRadioItem value="list">List</MenubarRadioItem>
+                <MenubarRadioItem value="columns">Columns</MenubarRadioItem>
               </MenubarRadioGroup>
             </MenubarGroup>
 
             <MenubarSeparator />
 
             <MenubarGroup>
-              <MenubarLabel>界面元素</MenubarLabel>
+              <MenubarLabel>Interface</MenubarLabel>
               <MenubarCheckboxItem
                 checked={showStatusBar}
                 onCheckedChange={(checked) => {
                   const next = Boolean(checked);
                   setShowStatusBar(next);
-                  setLastAction(next ? '已显示状态栏' : '已隐藏状态栏');
+                  setLastAction(next ? 'Status bar shown' : 'Status bar hidden');
                 }}
               >
-                显示状态栏
+                Show Status Bar
               </MenubarCheckboxItem>
               <MenubarCheckboxItem
                 checked={showPathBar}
                 onCheckedChange={(checked) => {
                   const next = Boolean(checked);
                   setShowPathBar(next);
-                  setLastAction(next ? '已显示路径栏' : '已隐藏路径栏');
+                  setLastAction(next ? 'Path bar shown' : 'Path bar hidden');
                 }}
               >
-                显示路径栏
+                Show Path Bar
               </MenubarCheckboxItem>
             </MenubarGroup>
           </MenubarContent>
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger>窗口</MenubarTrigger>
-          <MenubarContent title="窗口" className="w-56 md:w-48">
-            <MenubarItem onClick={() => setLastAction('已最小化当前窗口')}>
-              最小化
+          <MenubarTrigger>Window</MenubarTrigger>
+          <MenubarContent title="Window" className="w-56 md:w-48">
+            <MenubarItem onClick={() => setLastAction('Minimized window')}>
+              Minimize
               <MenubarShortcut>⌘M</MenubarShortcut>
             </MenubarItem>
-            <MenubarItem onClick={() => setLastAction('已进入全屏模式')}>
+            <MenubarItem onClick={() => setLastAction('Entered full screen')}>
               <Maximize2Icon />
-              进入全屏
+              Enter Full Screen
               <MenubarShortcut>⌃⌘F</MenubarShortcut>
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
 
-      <p className="rounded-full bg-background/75 px-3.5 py-1.5 text-center text-[11.5px] text-muted-foreground shadow-xs backdrop-blur-md">
-        {lastAction}
-      </p>
+      {lastAction ? (
+        <p className="rounded-full bg-background/75 px-3.5 py-1.5 text-center text-[11.5px] text-muted-foreground shadow-xs backdrop-blur-md">
+          {lastAction}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -210,26 +210,26 @@ export function MenubarCompactDemo({ glass = true }: { glass?: boolean }) {
       <div className="flex flex-col items-center gap-1.5">
         <Menubar glass={glass}>
           <MenubarMenu>
-            <MenubarTrigger>格式</MenubarTrigger>
-            <MenubarContent title="文字格式" className="w-56 md:w-52">
+            <MenubarTrigger>Format</MenubarTrigger>
+            <MenubarContent title="Text Format" className="w-56 md:w-52">
               <MenubarGroup>
-                <MenubarLabel>字体风格</MenubarLabel>
+                <MenubarLabel>Style</MenubarLabel>
                 <MenubarCheckboxItem
                   checked={bold}
                   onCheckedChange={(v) => setBold(Boolean(v))}
                 >
-                  粗体
+                  Bold
                 </MenubarCheckboxItem>
                 <MenubarCheckboxItem
                   checked={italic}
                   onCheckedChange={(v) => setItalic(Boolean(v))}
                 >
-                  斜体
+                  Italic
                 </MenubarCheckboxItem>
               </MenubarGroup>
               <MenubarSeparator />
               <MenubarGroup>
-                <MenubarLabel>字族</MenubarLabel>
+                <MenubarLabel>Font Family</MenubarLabel>
                 <MenubarRadioGroup
                   value={fontFamily}
                   onValueChange={(v) => setFontFamily(String(v))}
@@ -243,11 +243,11 @@ export function MenubarCompactDemo({ glass = true }: { glass?: boolean }) {
           </MenubarMenu>
 
           <MenubarMenu>
-            <MenubarTrigger>对齐</MenubarTrigger>
-            <MenubarContent title="文本对齐" className="w-52 md:w-44">
-              <MenubarItem>左对齐</MenubarItem>
-              <MenubarItem>居中</MenubarItem>
-              <MenubarItem>右对齐</MenubarItem>
+            <MenubarTrigger>Align</MenubarTrigger>
+            <MenubarContent title="Text Alignment" className="w-52 md:w-44">
+              <MenubarItem>Align Left</MenubarItem>
+              <MenubarItem>Center</MenubarItem>
+              <MenubarItem>Align Right</MenubarItem>
             </MenubarContent>
           </MenubarMenu>
         </Menubar>

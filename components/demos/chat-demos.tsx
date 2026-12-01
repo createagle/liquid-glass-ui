@@ -62,10 +62,10 @@ export function BubbleDemo({ glass = true }: { glass?: boolean }) {
     <div className="flex w-full max-w-md flex-col gap-3">
       <BubbleGroup>
         <Bubble glass={glass} variant="secondary">
-          <BubbleContent>周末一起去看液态玻璃展吗？</BubbleContent>
+          <BubbleContent>Want to visit the Liquid Glass exhibit this weekend?</BubbleContent>
         </Bubble>
         <Bubble glass={glass} variant="secondary">
-          <BubbleContent>听说现场有整面折射墙 ✨</BubbleContent>
+          <BubbleContent>Heard there is a full refraction wall ✨</BubbleContent>
           <BubbleReactions side="top" align="end">
             ❤️
           </BubbleReactions>
@@ -73,10 +73,10 @@ export function BubbleDemo({ glass = true }: { glass?: boolean }) {
       </BubbleGroup>
       <BubbleGroup>
         <Bubble glass={glass} variant="default" align="end">
-          <BubbleContent>好呀！周六下午怎么样？</BubbleContent>
+          <BubbleContent>Sounds great! How about Saturday afternoon?</BubbleContent>
         </Bubble>
         <Bubble glass={glass} variant="default" align="end">
-          <BubbleContent>我顺便把新拍的照片发你</BubbleContent>
+          <BubbleContent>I&apos;ll send over the new photos too</BubbleContent>
           <BubbleReactions side="bottom" align="start">
             👍 2
           </BubbleReactions>
@@ -90,31 +90,31 @@ export function BubbleVariantsDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md flex-col gap-2">
       <Bubble glass={glass} variant="default" align="end">
-        <BubbleContent>default · 发送的消息（强调色）</BubbleContent>
+        <BubbleContent>default · Outgoing message (accent)</BubbleContent>
       </Bubble>
       <Bubble glass={glass} variant="secondary">
-        <BubbleContent>secondary · 收到的消息</BubbleContent>
+        <BubbleContent>secondary · Incoming message</BubbleContent>
       </Bubble>
       <Bubble glass={glass} variant="muted">
-        <BubbleContent>muted · 次要填充</BubbleContent>
+        <BubbleContent>muted · Subtle fill</BubbleContent>
       </Bubble>
       <Bubble glass={glass} variant="tinted" align="end">
-        <BubbleContent>tinted · 强调色浅底</BubbleContent>
+        <BubbleContent>tinted · Accent tint</BubbleContent>
       </Bubble>
       <Bubble glass={glass} variant="outline">
-        <BubbleContent>outline · 细描边</BubbleContent>
+        <BubbleContent>outline · Hairline border</BubbleContent>
       </Bubble>
       <Bubble glass={glass} variant="destructive" align="end">
-        <BubbleContent>destructive · 未能送达</BubbleContent>
+        <BubbleContent>destructive · Not delivered</BubbleContent>
       </Bubble>
       <Bubble glass={glass} variant="ghost">
         <BubbleContent>
-          ghost · 无底色的整行文字，适合 AI 回复等长内容，宽度可铺满整行。
+          ghost · Borderless full-width text, ideal for long AI responses.
         </BubbleContent>
       </Bubble>
       <Bubble glass={glass} variant="secondary">
         <BubbleContent render={<button type="button" />}>
-          可点击气泡（render 为 button）
+          Interactive bubble (rendered as button)
         </BubbleContent>
       </Bubble>
     </div>
@@ -126,22 +126,22 @@ export function BubbleGlassDemo({ glass = true }: { glass?: boolean }) {
     <div className="flex w-full max-w-md flex-col gap-3">
       <BubbleGroup>
         <Bubble variant="secondary" glass={glass}>
-          <BubbleContent>聊天背景上的气泡会变成液态玻璃</BubbleContent>
+          <BubbleContent>Incoming bubbles adapt to the backdrop behind them</BubbleContent>
         </Bubble>
         <Bubble variant="secondary" glass={glass}>
-          <BubbleContent>拖动左侧「玻璃通透度」看看变化</BubbleContent>
+          <BubbleContent>Looks great over colorful wallpapers</BubbleContent>
           <BubbleReactions side="top">😮</BubbleReactions>
         </Bubble>
       </BubbleGroup>
       <Bubble variant="outline" glass={glass}>
-        <BubbleContent>outline 玻璃气泡带一圈细描边</BubbleContent>
+        <BubbleContent>Outline glass bubble with hairline border</BubbleContent>
       </Bubble>
       <BubbleGroup>
         <Bubble variant="default" align="end" glass={glass}>
-          <BubbleContent>发送的气泡保持实色强调色</BubbleContent>
+          <BubbleContent>Sent messages keep a crisp accent fill</BubbleContent>
         </Bubble>
         <Bubble variant="default" align="end" glass={glass}>
-          <BubbleContent>这样始终清晰可读 👀</BubbleContent>
+          <BubbleContent>Always clear and legible 👀</BubbleContent>
         </Bubble>
       </BubbleGroup>
     </div>
@@ -156,30 +156,30 @@ export function MessageDemo({ glass = true }: { glass?: boolean }) {
   return (
     <MessageGroup className="w-full max-w-md">
       <Message>
-        <MessageAvatar>林</MessageAvatar>
+        <MessageAvatar>EL</MessageAvatar>
         <MessageContent>
-          <MessageHeader>林晓</MessageHeader>
+          <MessageHeader>Elena Lin</MessageHeader>
           <Bubble glass={glass} variant="secondary">
-            <BubbleContent>设计稿更新了，大家看一下</BubbleContent>
+            <BubbleContent>Updated the design specs—take a look when you can</BubbleContent>
           </Bubble>
         </MessageContent>
       </Message>
       <Message>
-        <MessageAvatar>林</MessageAvatar>
+        <MessageAvatar>EL</MessageAvatar>
         <MessageContent>
           <Bubble glass={glass} variant="secondary">
-            <BubbleContent>主要改了侧边栏和工具栏的玻璃材质</BubbleContent>
+            <BubbleContent>Mostly refined the sidebar and toolbar glass materials</BubbleContent>
           </Bubble>
         </MessageContent>
       </Message>
       <Message>
         <MessageAvatar className="bg-[linear-gradient(180deg,#ffb347,#ff8a3d)]">
-          周
+          NZ
         </MessageAvatar>
         <MessageContent>
-          <MessageHeader>周宁</MessageHeader>
+          <MessageHeader>Noah Zhou</MessageHeader>
           <Bubble glass={glass} variant="secondary">
-            <BubbleContent>收到，我下午过一遍</BubbleContent>
+            <BubbleContent>Got it, I&apos;ll review this afternoon</BubbleContent>
             <BubbleReactions side="top" align="end">
               👍
             </BubbleReactions>
@@ -188,23 +188,23 @@ export function MessageDemo({ glass = true }: { glass?: boolean }) {
       </Message>
       <Message align="end">
         <MessageAvatar className="bg-[linear-gradient(180deg,#5ac8fa,#0088ff)]">
-          我
+          ME
         </MessageAvatar>
         <MessageContent>
           <Bubble glass={glass} variant="default">
-            <BubbleContent>好的，我先合并 Toolbar 那部分</BubbleContent>
+            <BubbleContent>Sounds good, I&apos;ll merge the toolbar PR first</BubbleContent>
           </Bubble>
         </MessageContent>
       </Message>
       <Message align="end">
         <MessageAvatar className="bg-[linear-gradient(180deg,#5ac8fa,#0088ff)]">
-          我
+          ME
         </MessageAvatar>
         <MessageContent>
           <Bubble glass={glass} variant="default">
-            <BubbleContent>晚点发预览链接</BubbleContent>
+            <BubbleContent>Will share the preview link shortly</BubbleContent>
           </Bubble>
-          <MessageFooter>已读 14:32</MessageFooter>
+          <MessageFooter>Read 2:32 PM</MessageFooter>
         </MessageContent>
       </Message>
     </MessageGroup>
@@ -223,11 +223,11 @@ export function AttachmentDemo({ glass = true }: { glass?: boolean }) {
           <FileTextIcon />
         </AttachmentMedia>
         <AttachmentContent>
-          <AttachmentTitle>设计规范 v27.pdf</AttachmentTitle>
-          <AttachmentDescription>PDF 文稿 · 2.4 MB</AttachmentDescription>
+          <AttachmentTitle>Design Spec v27.pdf</AttachmentTitle>
+          <AttachmentDescription>PDF Document · 2.4 MB</AttachmentDescription>
         </AttachmentContent>
         <AttachmentActions>
-          <AttachmentAction aria-label="移除">
+          <AttachmentAction aria-label="Remove">
             <XIcon />
           </AttachmentAction>
         </AttachmentActions>
@@ -237,8 +237,8 @@ export function AttachmentDemo({ glass = true }: { glass?: boolean }) {
           <Spinner />
         </AttachmentMedia>
         <AttachmentContent>
-          <AttachmentTitle>屏幕录制 2026-11-29.mov</AttachmentTitle>
-          <AttachmentDescription>正在上传 · 64%</AttachmentDescription>
+          <AttachmentTitle>Screen Recording 2026-11-29.mov</AttachmentTitle>
+          <AttachmentDescription>Uploading · 64%</AttachmentDescription>
         </AttachmentContent>
       </Attachment>
       <Attachment glass={glass} state="error">
@@ -246,23 +246,23 @@ export function AttachmentDemo({ glass = true }: { glass?: boolean }) {
           <MusicIcon />
         </AttachmentMedia>
         <AttachmentContent>
-          <AttachmentTitle>语音备忘录.m4a</AttachmentTitle>
-          <AttachmentDescription>上传失败，请重试</AttachmentDescription>
+          <AttachmentTitle>Voice Memo.m4a</AttachmentTitle>
+          <AttachmentDescription>Upload failed, tap to retry</AttachmentDescription>
         </AttachmentContent>
         <AttachmentActions>
-          <AttachmentAction aria-label="重试">
+          <AttachmentAction aria-label="Retry">
             <RotateCwIcon />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
       <Attachment glass={glass} state="idle">
-        <AttachmentTrigger aria-label="添加附件" />
+        <AttachmentTrigger aria-label="Add attachment" />
         <AttachmentMedia>
           <PlusIcon />
         </AttachmentMedia>
         <AttachmentContent>
-          <AttachmentTitle>添加附件</AttachmentTitle>
-          <AttachmentDescription>拖入文件或点击选择</AttachmentDescription>
+          <AttachmentTitle>Add Attachment</AttachmentTitle>
+          <AttachmentDescription>Drop files here or click to browse</AttachmentDescription>
         </AttachmentContent>
       </Attachment>
     </div>
@@ -281,7 +281,7 @@ export function AttachmentGalleryDemo({ glass = true }: { glass?: boolean }) {
       <AttachmentGroup>
         {PHOTO_GRADIENTS.map((gradient, index) => (
           <Attachment glass={glass} key={gradient} orientation="vertical">
-            <AttachmentTrigger aria-label={`查看照片 ${index + 1}`} />
+            <AttachmentTrigger aria-label={`View photo ${index + 1}`} />
             <AttachmentMedia variant="image">
               <div className={`size-full bg-gradient-to-br ${gradient}`} />
             </AttachmentMedia>
@@ -298,7 +298,7 @@ export function AttachmentGalleryDemo({ glass = true }: { glass?: boolean }) {
             <ImageIcon />
           </AttachmentMedia>
           <AttachmentContent>
-            <AttachmentTitle>sm · 截图.png</AttachmentTitle>
+            <AttachmentTitle>sm · Screenshot.png</AttachmentTitle>
           </AttachmentContent>
         </Attachment>
         <Attachment glass={glass} size="xs">
@@ -306,7 +306,7 @@ export function AttachmentGalleryDemo({ glass = true }: { glass?: boolean }) {
             <FileTextIcon />
           </AttachmentMedia>
           <AttachmentContent>
-            <AttachmentTitle>xs · 备注.txt</AttachmentTitle>
+            <AttachmentTitle>xs · Notes.txt</AttachmentTitle>
           </AttachmentContent>
         </Attachment>
       </div>
@@ -315,8 +315,8 @@ export function AttachmentGalleryDemo({ glass = true }: { glass?: boolean }) {
 }
 
 const COMPOSER_FILES = [
-  { name: '季度报告.key', meta: 'Keynote · 18 MB', icon: FileTextIcon },
-  { name: '封面.png', meta: 'PNG 图像 · 1.2 MB', icon: ImageIcon },
+  { name: 'Q4 Report.key', meta: 'Keynote · 18 MB', icon: FileTextIcon },
+  { name: 'Cover.png', meta: 'PNG Image · 1.2 MB', icon: ImageIcon },
 ];
 
 export function AttachmentComposerDemo({ glass = true }: { glass?: boolean }) {
@@ -338,7 +338,7 @@ export function AttachmentComposerDemo({ glass = true }: { glass?: boolean }) {
                 </AttachmentContent>
                 <AttachmentActions>
                   <AttachmentAction
-                    aria-label={`移除 ${file.name}`}
+                    aria-label={`Remove ${file.name}`}
                     onClick={() =>
                       setFiles((current) =>
                         current.filter((item) => item.name !== file.name)
@@ -353,16 +353,16 @@ export function AttachmentComposerDemo({ glass = true }: { glass?: boolean }) {
           </AttachmentGroup>
         </InputGroupAddon>
       ) : null}
-      <InputGroupTextarea placeholder="iMessage 信息" rows={2} />
+      <InputGroupTextarea placeholder="iMessage" rows={2} />
       <InputGroupAddon align="block-end" className="justify-between">
         <InputGroupButton
           size="icon-xs"
-          aria-label="添加附件"
+          aria-label="Add attachment"
           onClick={() => setFiles(COMPOSER_FILES)}
         >
           <PlusIcon />
         </InputGroupButton>
-        <InputGroupButton variant="default" size="icon-xs" aria-label="发送">
+        <InputGroupButton variant="default" size="icon-xs" aria-label="Send">
           <ArrowUpIcon />
         </InputGroupButton>
       </InputGroupAddon>
@@ -381,20 +381,20 @@ interface ChatEntry {
 }
 
 const SEED_CONVERSATION: [mine: boolean, text: string][] = [
-  [false, '在吗？液态玻璃组件库的聊天组件做好了吗'],
-  [true, '刚改完，气泡、消息、附件和滚动容器都按「信息」App 调过了'],
-  [true, '发送的气泡用强调色，收到的是系统灰'],
-  [false, '放到壁纸上呢？'],
-  [true, '传 glass 就行，收到的气泡会变成液态玻璃'],
-  [false, '那这个滚动容器有什么特别的？'],
-  [true, '往上翻的时候，底部会浮出一个玻璃按钮'],
-  [true, '点一下就回到最新消息'],
-  [false, '深色模式也调过了吗？'],
-  [true, '调过了，收到的气泡在深色下是 #262629'],
-  [false, '完美 👍 我在下面试试发消息'],
+  [false, 'Hey! Are the Liquid Glass chat components ready?'],
+  [true, 'Just finished—bubbles, messages, attachments, and scroller are all tuned to Messages.'],
+  [true, 'Outgoing bubbles use the accent color and incoming ones use system gray.'],
+  [false, 'What about over wallpapers?'],
+  [true, 'Just pass glass and incoming bubbles switch to Liquid Glass.'],
+  [false, 'Anything special about the scroller?'],
+  [true, 'When you scroll up, a floating glass button appears at the bottom.'],
+  [true, 'Tap it to jump straight back to the latest message.'],
+  [false, 'Did you tune dark mode too?'],
+  [true, 'Yes, incoming bubbles use #262629 in dark mode.'],
+  [false, 'Awesome 👍 Let me try sending a message below'],
 ];
 
-const AUTO_REPLIES = ['收到！', '好的 👌', '明白了', '没问题，稍后回复你'];
+const AUTO_REPLIES = ['Got it!', 'Sounds good 👌', 'Makes sense', 'Sure, I will reply shortly'];
 
 export function MessageScrollerDemo({ glass = true }: { glass?: boolean }) {
   const [entries, setEntries] = React.useState<ChatEntry[]>(() =>
@@ -441,17 +441,17 @@ export function MessageScrollerDemo({ glass = true }: { glass?: boolean }) {
     >
       <MessageScrollerProvider autoScroll defaultScrollPosition="end">
         <MessageScroller className="flex-1">
-          <MessageScrollerViewport aria-label="对话记录">
+          <MessageScrollerViewport aria-label="Conversation">
             <MessageScrollerContent className="gap-3 px-3 py-4 md:gap-2.5">
               {entries.map((entry) => (
                 <MessageScrollerItem key={entry.id} messageId={entry.id}>
                   <Message align={entry.mine ? 'end' : 'start'}>
                     {entry.mine ? (
                       <MessageAvatar className="bg-[linear-gradient(180deg,#5ac8fa,#0088ff)]">
-                        我
+                        ME
                       </MessageAvatar>
                     ) : (
-                      <MessageAvatar>林</MessageAvatar>
+                      <MessageAvatar>EL</MessageAvatar>
                     )}
                     <MessageContent>
                       <Bubble variant={entry.mine ? 'default' : 'secondary'}>
@@ -477,15 +477,15 @@ export function MessageScrollerDemo({ glass = true }: { glass?: boolean }) {
           <InputGroupInput
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder="iMessage 信息"
-            aria-label="输入消息"
+            placeholder="iMessage"
+            aria-label="Message"
           />
           <InputGroupAddon align="inline-end">
             <InputGroupButton
               type="submit"
               variant="default"
               size="icon-xs"
-              aria-label="发送"
+              aria-label="Send"
               disabled={!draft.trim()}
             >
               <ArrowUpIcon />

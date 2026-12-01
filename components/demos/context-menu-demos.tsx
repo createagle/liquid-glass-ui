@@ -36,9 +36,7 @@ import { Badge } from '@/components/ui/badge';
 
 export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [starred, setStarred] = React.useState(false);
-  const [lastAction, setLastAction] = React.useState(
-    '右键点击（移动端长按）上方卡片呼出菜单'
-  );
+  const [lastAction, setLastAction] = React.useState<string | null>(null);
 
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-3">
@@ -57,7 +55,7 @@ export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean })
                   Apple Liquid Glass 27.fig
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  42.8 MB · 修改于 10:24
+                  42.8 MB · Modified 10:24 AM
                 </p>
               </div>
             </div>
@@ -66,25 +64,25 @@ export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean })
             ) : null}
           </div>
           <div className="mt-4 rounded-xl border border-dashed border-foreground/15 bg-black/[0.03] px-3 py-2 text-center text-xs text-muted-foreground dark:bg-white/[0.05]">
-            桌面端右键点击 · 移动端长按此处打开菜单
+            Right-click or long-press here
           </div>
         </ContextMenuTrigger>
 
         <ContextMenuContent glass={glass} title="Apple Liquid Glass 27.fig" className="w-60 md:w-56">
           <ContextMenuGroup>
-            <ContextMenuItem onClick={() => setLastAction('正在快速查看文档')}>
+            <ContextMenuItem onClick={() => setLastAction('Opening Quick Look')}>
               <EyeIcon />
-              快速查看
+              Quick Look
               <ContextMenuShortcut>Space</ContextMenuShortcut>
             </ContextMenuItem>
-            <ContextMenuItem onClick={() => setLastAction('已进入重命名模式')}>
+            <ContextMenuItem onClick={() => setLastAction('Renaming file')}>
               <PencilIcon />
-              重命名
+              Rename
               <ContextMenuShortcut>↩</ContextMenuShortcut>
             </ContextMenuItem>
-            <ContextMenuItem onClick={() => setLastAction('已拷贝文件')}>
+            <ContextMenuItem onClick={() => setLastAction('Copied file')}>
               <CopyIcon />
-              拷贝
+              Copy
               <ContextMenuShortcut>⌘C</ContextMenuShortcut>
             </ContextMenuItem>
           </ContextMenuGroup>
@@ -95,37 +93,37 @@ export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean })
             <ContextMenuSub>
               <ContextMenuSubTrigger>
                 <FolderInputIcon />
-                打开方式
+                Open With
               </ContextMenuSubTrigger>
               <ContextMenuSubContent>
                 <ContextMenuItem
-                  onClick={() => setLastAction('已使用 Figma 打开')}
+                  onClick={() => setLastAction('Opened with Figma')}
                 >
                   <LayersIcon />
-                  Figma（默认）
+                  Figma (Default)
                 </ContextMenuItem>
                 <ContextMenuItem
-                  onClick={() => setLastAction('已使用 Sketch 打开')}
+                  onClick={() => setLastAction('Opened with Sketch')}
                 >
                   <AppWindowIcon />
                   Sketch
                 </ContextMenuItem>
                 <ContextMenuItem
-                  onClick={() => setLastAction('已在浏览器预览中打开')}
+                  onClick={() => setLastAction('Opened in Browser Preview')}
                 >
                   <FileCode2Icon />
-                  浏览器预览
+                  Browser Preview
                 </ContextMenuItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
             <ContextMenuItem
               onClick={() => {
                 setStarred((prev) => !prev);
-                setLastAction(starred ? '已取消收藏' : '已添加到个人收藏');
+                setLastAction(starred ? 'Removed from Favorites' : 'Added to Favorites');
               }}
             >
               <StarIcon />
-              {starred ? '取消收藏' : '添加到收藏'}
+              {starred ? 'Remove from Favorites' : 'Add to Favorites'}
             </ContextMenuItem>
           </ContextMenuGroup>
 
@@ -133,18 +131,20 @@ export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean })
 
           <ContextMenuItem
             variant="destructive"
-            onClick={() => setLastAction('已移到废纸篓')}
+            onClick={() => setLastAction('Moved to Trash')}
           >
             <Trash2Icon />
-            移到废纸篓
+            Move to Trash
             <ContextMenuShortcut>⌘⌫</ContextMenuShortcut>
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
 
-      <p className="rounded-full bg-background/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-md">
-        {lastAction}
-      </p>
+      {lastAction ? (
+        <p className="rounded-full bg-background/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-md">
+          {lastAction}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -193,49 +193,46 @@ export function ContextMenuViewOptionsDemo({ glass = true }: { glass?: boolean }
             {locked ? (
               <LockIcon data-icon="inline-start" className="text-(--apple-blue)" />
             ) : null}
-            画布视图 · {zoom}%
+            Canvas · {zoom}%
           </Badge>
-          <p className="mt-2 rounded-full bg-background/60 px-2.5 py-0.5 text-[11px] text-muted-foreground backdrop-blur-sm">
-            右键或长按调整网格、标尺与缩放比例
-          </p>
         </ContextMenuTrigger>
 
-        <ContextMenuContent glass={glass} title="画布选项" className="w-60 md:w-52">
+        <ContextMenuContent glass={glass} title="Canvas Options" className="w-60 md:w-52">
           <ContextMenuGroup>
-            <ContextMenuLabel>画布辅助</ContextMenuLabel>
+            <ContextMenuLabel>Guides</ContextMenuLabel>
             <ContextMenuCheckboxItem
               checked={showGrid}
               onCheckedChange={(checked) => setShowGrid(Boolean(checked))}
             >
               <Grid3x3Icon />
-              显示参考网格
+              Show Grid
             </ContextMenuCheckboxItem>
             <ContextMenuCheckboxItem
               checked={showRulers}
               onCheckedChange={(checked) => setShowRulers(Boolean(checked))}
             >
               <RulerIcon />
-              显示标尺
+              Show Rulers
             </ContextMenuCheckboxItem>
             <ContextMenuCheckboxItem
               checked={locked}
               onCheckedChange={(checked) => setLocked(Boolean(checked))}
             >
               <LockIcon />
-              锁定画布
+              Lock Canvas
             </ContextMenuCheckboxItem>
           </ContextMenuGroup>
 
           <ContextMenuSeparator />
 
           <ContextMenuGroup>
-            <ContextMenuLabel>缩放比例</ContextMenuLabel>
+            <ContextMenuLabel>Zoom</ContextMenuLabel>
             <ContextMenuRadioGroup
               value={zoom}
               onValueChange={(value) => setZoom(String(value))}
             >
               <ContextMenuRadioItem value="75">75%</ContextMenuRadioItem>
-              <ContextMenuRadioItem value="100">100%（实际大小）</ContextMenuRadioItem>
+              <ContextMenuRadioItem value="100">100% (Actual Size)</ContextMenuRadioItem>
               <ContextMenuRadioItem value="150">150%</ContextMenuRadioItem>
             </ContextMenuRadioGroup>
           </ContextMenuGroup>

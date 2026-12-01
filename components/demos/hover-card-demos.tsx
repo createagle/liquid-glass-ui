@@ -42,16 +42,16 @@ export function HoverCardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                 <Badge glass={glass} size="sm">v27</Badge>
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                基于 shadcn/ui 与 Tailwind v4 打造的 macOS 27 &amp; iOS 27 响应式液态玻璃组件库。
+                Responsive macOS 27 &amp; iOS 27 Liquid Glass component library built on shadcn/ui and Tailwind v4.
               </p>
               <div className="mt-1.5 flex items-center gap-3 text-[11px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <CalendarIcon className="size-3" />
-                  2026 年 11 月更新
+                  Updated Nov 2026
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <StarIcon className="size-3 text-[#FF9500]" />
-                  23 个组件已上线
+                  23 components
                 </span>
               </div>
             </div>
@@ -65,11 +65,12 @@ export function HoverCardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 export function HoverCardProfileDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
-      <span>由</span>
+      <span>Maintained by</span>
       <HoverCard>
         <HoverCardTrigger
           render={
-            <Button glass={glass}
+            <Button
+              glass={glass}
               variant="link"
               className="h-auto p-0 font-medium text-foreground underline-offset-4"
             >
@@ -93,16 +94,16 @@ export function HoverCardProfileDemo({ glass = true }: { glass?: boolean }) {
               </div>
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              专注光学折射、跨端触控人体工学与零侵入 shadcn Registry 分发体验。
+              Focused on optical refraction, adaptive touch ergonomics, and seamless shadcn Registry distribution.
             </p>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <GitBranchIcon className="size-3.5" />
-              <span>master · 静态导出就绪</span>
+              <span>master · Static export ready</span>
             </div>
           </div>
         </HoverCardContent>
       </HoverCard>
-      <span>维护并持续同步 Apple 官方设计规范。</span>
+      <span>in sync with Apple design guidelines.</span>
     </div>
   );
 }
@@ -115,7 +116,7 @@ export function HoverCardLinkPreviewDemo({ glass = true }: { glass?: boolean }) 
           render={
             <Button glass={glass} variant="secondary" size="sm">
               <ExternalLinkIcon className="size-3.5" />
-              悬停预览光学规范
+              Preview Optical Spec
             </Button>
           }
         />
@@ -130,10 +131,10 @@ export function HoverCardLinkPreviewDemo({ glass = true }: { glass?: boolean }) 
               </Badge>
             </div>
             <p className="text-sm font-medium text-foreground">
-              边缘光学折射 + 中心清晰可读
+              Refracted edges with crisp center legibility
             </p>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              通过独立层 LiquidSurfaceBackdrop 渲染真实 SVG 位移折射，并随全局 --liquid-glass-tint 平滑过渡。
+              Renders real SVG displacement refraction via LiquidSurfaceBackdrop and transitions smoothly with --liquid-glass-tint.
             </p>
           </div>
         </HoverCardContent>

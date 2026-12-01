@@ -27,25 +27,25 @@ export function TabsLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         <TabsList glass={glass}>
           <TabsTrigger value="glass">
             <SparklesIcon />
-            液态玻璃
+            Liquid Glass
           </TabsTrigger>
           <TabsTrigger value="optics">
             <LayersIcon />
-            光学折射
+            Optics
           </TabsTrigger>
           <TabsTrigger value="motion">
             <SlidersHorizontalIcon />
-            弹簧动效
+            Motion
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="glass" className="w-full">
           <Card glass={glass} className="p-5 text-left gap-0">
             <p className="text-sm font-semibold text-foreground">
-              静止干净通透 · 按住左右拖动浮起棱镜水滴
+              Clean at Rest · Prismatic Droplet in Motion
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              静止状态下四边与四角干净利落；按住滑块左右拖动或切换时，透明折射透镜水滴会突出悬浮在标签之上，以零灰底和彩虹色散边缘实时折弯下方图标与文字。
+              Stays crisp when idle; pressing and dragging lifts a translucent lens droplet with subtle chromatic edge refraction across tabs.
             </p>
           </Card>
         </TabsContent>
@@ -53,10 +53,10 @@ export function TabsLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         <TabsContent value="optics" className="w-full">
           <Card glass={glass} className="p-5 text-left gap-0">
             <p className="text-sm font-semibold text-foreground">
-              纯向内 SDF 折射贴图（零脏边、零灰底）
+              Inward SDF Refraction Map
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              通过向内采样圆角 SDF 并在最外沿平滑归零，配合 toneLift=0 / toneRoll=0 跳过灰阶压缩，彻底消除边缘采样脏色与四角发灰。
+              Samples inward along the rounded SDF contour and tapers cleanly at the edge to prevent corner artifacts and muddy contrast.
             </p>
           </Card>
         </TabsContent>
@@ -64,10 +64,10 @@ export function TabsLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         <TabsContent value="motion" className="w-full">
           <Card glass={glass} className="p-5 text-left gap-0">
             <p className="text-sm font-semibold text-foreground">
-              速度感应液态拉伸（Squash &amp; Stretch）
+              Velocity-Driven Squash &amp; Stretch
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              基于 Motion useVelocity 与 useSpring，快速拖拽或点击切换时水滴会沿运动方向自然拉长，松手后弹回目标位并平滑融入干净激活态。
+              Powered by Motion springs so the active pill stretches naturally along the drag direction and settles smoothly on release.
             </p>
           </Card>
         </TabsContent>
@@ -79,7 +79,6 @@ export function TabsLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
 export function TabsFloatingTabBarDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-3">
-      {/* Realistic iOS App Feed backdrop matching native Apple Liquid Glass comparison */}
       <div className="relative flex w-full flex-col justify-end overflow-hidden rounded-3xl border border-black/[0.06] bg-white px-5 pt-7 pb-5 shadow-xs dark:border-white/10 dark:bg-neutral-950">
         <div
           aria-hidden="true"
@@ -87,10 +86,10 @@ export function TabsFloatingTabBarDemo({ glass = true }: { glass?: boolean }) {
         >
           <div className="space-y-1.5 text-left">
             <p className="text-xl font-bold tracking-tight text-neutral-950 dark:text-white">
-              《源起》是一款长线运营的视觉作品
+              Origin: A Visual Journey in Motion
             </p>
             <p className="text-xs text-neutral-400">
-              2 小时前 · 按住下方 Tab Bar 左右拖动查看棱镜折射
+              2 hours ago · Featured Story
             </p>
           </div>
           <div className="h-16 w-32 shrink-0 rounded-2xl bg-[linear-gradient(135deg,#18181b_0%,#3f3f46_45%,#92400e_100%)] shadow-inner" />
@@ -101,11 +100,11 @@ export function TabsFloatingTabBarDemo({ glass = true }: { glass?: boolean }) {
             <TabsList glass={glass} variant="tab-bar">
               <TabsTrigger value="home">
                 <HomeIcon />
-                <span>首页</span>
+                <span>Home</span>
               </TabsTrigger>
               <TabsTrigger value="hot">
                 <CompassIcon />
-                <span>热门</span>
+                <span>Explore</span>
               </TabsTrigger>
               <TabsTrigger value="create">
                 <span className="inline-flex size-7 items-center justify-center rounded-lg bg-neutral-800 text-white dark:bg-white dark:text-neutral-950">
@@ -114,20 +113,16 @@ export function TabsFloatingTabBarDemo({ glass = true }: { glass?: boolean }) {
               </TabsTrigger>
               <TabsTrigger value="library">
                 <Gamepad2Icon />
-                <span>游戏库</span>
+                <span>Library</span>
               </TabsTrigger>
               <TabsTrigger value="me">
                 <UserIcon />
-                <span>我</span>
+                <span>Profile</span>
               </TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
       </div>
-
-      <p className="rounded-full bg-background/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-md">
-        按住上方导航栏左右拖动：透明水滴透镜会越过边沿放大并产生彩虹棱镜折射，松手后恢复干净激活态
-      </p>
     </div>
   );
 }
@@ -137,10 +132,10 @@ export function TabsSegmentedDemo({ glass = true }: { glass?: boolean }) {
     <div className="flex flex-col items-center gap-4">
       <Tabs defaultValue="day" className="items-center">
         <TabsList glass={glass} variant="default">
-          <TabsTrigger value="day">日</TabsTrigger>
-          <TabsTrigger value="week">周</TabsTrigger>
-          <TabsTrigger value="month">月</TabsTrigger>
-          <TabsTrigger value="year">年</TabsTrigger>
+          <TabsTrigger value="day">Day</TabsTrigger>
+          <TabsTrigger value="week">Week</TabsTrigger>
+          <TabsTrigger value="month">Month</TabsTrigger>
+          <TabsTrigger value="year">Year</TabsTrigger>
         </TabsList>
       </Tabs>
     </div>
@@ -153,23 +148,23 @@ export function TabsLineDemo({ glass = true }: { glass?: boolean }) {
       <Tabs defaultValue="overview">
         <TabsList glass={glass} variant="line" className="w-full justify-start">
           <TabsTrigger value="overview" className="flex-none">
-            概览
+            Overview
           </TabsTrigger>
           <TabsTrigger value="specs" className="flex-none">
-            设计规格
+            Specs
           </TabsTrigger>
           <TabsTrigger value="api" className="flex-none">
-            API 参数
+            API
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="pt-3 text-muted-foreground">
-          极简下划线变体适合常规内容区或表单设置页，内置 Apple Blue 弹簧滑动指示条。
+          Minimal underline tabs with a spring-animated Apple Blue indicator for settings and content panes.
         </TabsContent>
         <TabsContent value="specs" className="pt-3 text-muted-foreground">
-          移动端采用 40px 触控高度与 15px 字体；桌面端自动切换为 36px 高度与 13.5px 字体。
+          Uses 40px touch height on mobile and 36px compact height on desktop viewports.
         </TabsContent>
         <TabsContent value="api" className="pt-3 text-muted-foreground">
-          100% 兼容 @base-ui/react/tabs 与 shadcn/ui 标准受控/非受控 API，支持键盘方向键切换。
+          Compatible with @base-ui/react/tabs and shadcn/ui controlled and uncontrolled APIs.
         </TabsContent>
       </Tabs>
     </Card>
@@ -187,39 +182,39 @@ export function TabsVerticalDemo({ glass = true }: { glass?: boolean }) {
         <TabsList glass={glass} className="w-40">
           <TabsTrigger value="appearance">
             <SparklesIcon />
-            外观与玻璃
+            Appearance
           </TabsTrigger>
           <TabsTrigger value="layout">
             <LayersIcon />
-            响应式断点
+            Layout
           </TabsTrigger>
           <TabsTrigger value="prefs">
             <SettingsIcon />
-            高级设置
+            Advanced
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="appearance">
           <Card glass={glass} className="h-full p-5 gap-0">
-            <p className="text-sm font-semibold">外观与液态玻璃</p>
+            <p className="text-sm font-semibold">Appearance &amp; Glass</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              支持纵向侧边玻璃选项卡（orientation=&quot;vertical&quot;），点击切换时玻璃透镜沿纵轴顺滑弹跳。
+              Vertical glass tabs with smooth vertical spring transitions between sections.
             </p>
           </Card>
         </TabsContent>
         <TabsContent value="layout">
           <Card glass={glass} className="h-full p-5 gap-0">
-            <p className="text-sm font-semibold">响应式断点</p>
+            <p className="text-sm font-semibold">Responsive Layout</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              通过原生 Tailwind md: 断点与 useIsMobile()，无需手传任何平台属性即可适配桌面与移动端。
+              Adapts automatically across desktop and mobile viewports using Tailwind breakpoints.
             </p>
           </Card>
         </TabsContent>
         <TabsContent value="prefs">
           <Card glass={glass} className="h-full p-5 gap-0">
-            <p className="text-sm font-semibold">高级设置</p>
+            <p className="text-sm font-semibold">Advanced Settings</p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              自动尊重系统 prefers-reduced-motion 无障碍偏好，并可通过 refraction / dispersion 调节棱镜色散强度。
+              Respects prefers-reduced-motion and supports custom refraction and dispersion settings.
             </p>
           </Card>
         </TabsContent>

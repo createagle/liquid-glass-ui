@@ -17,7 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 
 export function AlertDialogLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
-  const [status, setStatus] = React.useState<string>('点击触发 Apple 27 液态警示框');
+  const [status, setStatus] = React.useState<string | null>(null);
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -26,7 +26,7 @@ export function AlertDialogLiquidHeroDemo({ glass = true }: { glass?: boolean })
           render={
             <Button glass={glass} variant="secondary">
               <MailIcon />
-              关闭未发送邮件
+              Close Unsent Message
             </Button>
           }
         />
@@ -35,23 +35,23 @@ export function AlertDialogLiquidHeroDemo({ glass = true }: { glass?: boolean })
             <AlertDialogMedia className="bg-(--apple-blue)/12 text-(--apple-blue)">
               <MailIcon />
             </AlertDialogMedia>
-            <AlertDialogTitle>将此信息存储为草稿？</AlertDialogTitle>
+            <AlertDialogTitle>Save this message as a draft?</AlertDialogTitle>
             <AlertDialogDescription>
-              此信息尚未发送。你可以将其存储到草稿箱，稍后在任意设备上继续编辑。
+              This message has not been sent. You can save it to Drafts and continue editing later on any device.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setStatus('已取消关闭')}>
-              取消
+            <AlertDialogCancel onClick={() => setStatus('Canceled')}>
+              Cancel
             </AlertDialogCancel>
-            <AlertDialogAction onClick={() => setStatus('已存储为草稿')}>
-              存储
+            <AlertDialogAction onClick={() => setStatus('Saved as draft')}>
+              Save
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <p className="text-xs text-muted-foreground">{status}</p>
+      {status ? <p className="text-xs text-muted-foreground">{status}</p> : null}
     </div>
   );
 }
@@ -66,7 +66,7 @@ export function AlertDialogDestructiveDemo({ glass = true }: { glass?: boolean }
           render={
             <Button glass={glass} variant="destructive">
               <Trash2Icon />
-              删除 iCloud 备份
+              Delete iCloud Backup
             </Button>
           }
         />
@@ -75,32 +75,32 @@ export function AlertDialogDestructiveDemo({ glass = true }: { glass?: boolean }
             <AlertDialogMedia className="bg-(--apple-red)/14 text-(--apple-red)">
               <CloudOffIcon />
             </AlertDialogMedia>
-            <AlertDialogTitle>永久删除此备份？</AlertDialogTitle>
+            <AlertDialogTitle>Permanently delete this backup?</AlertDialogTitle>
             <AlertDialogDescription>
-              删除后将无法恢复该设备的 18.4 GB 历史快照与照片索引，此操作不可撤销。
+              Deleting removes 18.4 GB of device snapshots and photo indexes. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>保留</AlertDialogCancel>
+            <AlertDialogCancel>Keep</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => setDeleted(true)}
             >
-              删除
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
       {deleted ? (
-        <p className="text-xs text-(--apple-red)">备份已移出 iCloud（演示状态）</p>
+        <p className="text-xs text-(--apple-red)">Backup removed from iCloud</p>
       ) : null}
     </div>
   );
 }
 
 export function AlertDialogStackedDemo({ glass = true }: { glass?: boolean }) {
-  const [choice, setChoice] = React.useState<string>('支持 3+ 按钮自动纵向堆叠');
+  const [choice, setChoice] = React.useState<string | null>(null);
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -108,35 +108,35 @@ export function AlertDialogStackedDemo({ glass = true }: { glass?: boolean }) {
         <AlertDialogTrigger
           render={
             <Button glass={glass} variant="outline">
-              三操作堆叠警示框
+              Save Document Changes
             </Button>
           }
         />
         <AlertDialogContent glass={glass}>
           <AlertDialogHeader>
-            <AlertDialogTitle>是否保存对文稿的更改？</AlertDialogTitle>
+            <AlertDialogTitle>Do you want to save changes?</AlertDialogTitle>
             <AlertDialogDescription>
-              你对“macOS 27 设计规范.sketch”的修改尚未保存。
+              Your changes to “macOS 27 Design Kit.sketch” have not been saved.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogAction onClick={() => setChoice('选择了：存储并关闭')}>
-              存储并关闭
+            <AlertDialogAction onClick={() => setChoice('Selected: Save & Close')}>
+              Save &amp; Close
             </AlertDialogAction>
             <AlertDialogAction
               variant="destructive"
-              onClick={() => setChoice('选择了：不存储')}
+              onClick={() => setChoice("Selected: Don't Save")}
             >
-              不存储
+              Don&apos;t Save
             </AlertDialogAction>
-            <AlertDialogCancel onClick={() => setChoice('选择了：取消')}>
-              取消
+            <AlertDialogCancel onClick={() => setChoice('Selected: Cancel')}>
+              Cancel
             </AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
-      <p className="text-xs text-muted-foreground">{choice}</p>
+      {choice ? <p className="text-xs text-muted-foreground">{choice}</p> : null}
     </div>
   );
 }

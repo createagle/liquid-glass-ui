@@ -38,9 +38,9 @@ export function ComboboxLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         value={value}
         onValueChange={(next) => setValue(next)}
       >
-        <ComboboxInput glass={glass} placeholder="搜索或选择技术栈…" showClear />
+        <ComboboxInput glass={glass} placeholder="Search or select framework…" showClear />
         <ComboboxContent glass={glass}>
-          <ComboboxEmpty>未找到匹配项</ComboboxEmpty>
+          <ComboboxEmpty>No matches found</ComboboxEmpty>
           <ComboboxList>
             {(item: string) => (
               <ComboboxItem key={item} value={item}>
@@ -51,7 +51,7 @@ export function ComboboxLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         </ComboboxContent>
       </Combobox>
       <p className="px-1 text-xs text-muted-foreground">
-        当前已选：{value ?? '未选择'}
+        Selected: {value ?? 'None'}
       </p>
     </div>
   );
@@ -89,14 +89,14 @@ export function ComboboxMultipleDemo({ glass = true }: { glass?: boolean }) {
                   <ComboboxChip key={item}>{item}</ComboboxChip>
                 ))}
                 <ComboboxChipsInput
-                  placeholder={selected.length === 0 ? '搜索并添加同步设备…' : ''}
+                  placeholder={selected.length === 0 ? 'Search and add devices…' : ''}
                 />
               </>
             )}
           </ComboboxValue>
         </ComboboxChips>
         <ComboboxContent glass={glass} anchor={anchor}>
-          <ComboboxEmpty>未找到对应设备</ComboboxEmpty>
+          <ComboboxEmpty>No matching devices</ComboboxEmpty>
           <ComboboxList>
             {(item: string) => (
               <ComboboxItem key={item} value={item}>
@@ -117,21 +117,21 @@ interface TimezoneGroup {
 
 const TIMEZONE_GROUPS: TimezoneGroup[] = [
   {
-    value: '亚洲',
-    items: ['上海 (UTC+8)', '新加坡 (UTC+8)', '东京 (UTC+9)'],
+    value: 'Asia',
+    items: ['Shanghai (UTC+8)', 'Singapore (UTC+8)', 'Tokyo (UTC+9)'],
   },
   {
-    value: '美洲',
-    items: ['库比蒂诺 (UTC-8)', '纽约 (UTC-5)'],
+    value: 'Americas',
+    items: ['Cupertino (UTC-8)', 'New York (UTC-5)'],
   },
   {
-    value: '欧洲',
-    items: ['伦敦 (UTC+0)', '苏黎世 (UTC+1)'],
+    value: 'Europe',
+    items: ['London (UTC+0)', 'Zurich (UTC+1)'],
   },
 ];
 
 export function ComboboxGroupedDemo({ glass = true }: { glass?: boolean }) {
-  const [tz, setTz] = React.useState<string | null>('新加坡 (UTC+8)');
+  const [tz, setTz] = React.useState<string | null>('Singapore (UTC+8)');
 
   return (
     <div className="w-full max-w-xs">
@@ -140,9 +140,9 @@ export function ComboboxGroupedDemo({ glass = true }: { glass?: boolean }) {
         value={tz}
         onValueChange={(next) => setTz(next)}
       >
-        <ComboboxInput glass={glass} placeholder="搜索城市或时区…" showClear />
+        <ComboboxInput glass={glass} placeholder="Search city or time zone…" showClear />
         <ComboboxContent glass={glass}>
-          <ComboboxEmpty>未找到匹配的时区</ComboboxEmpty>
+          <ComboboxEmpty>No matching time zones</ComboboxEmpty>
           <ComboboxList>
             {(group: TimezoneGroup) => (
               <ComboboxGroup key={group.value} items={group.items}>

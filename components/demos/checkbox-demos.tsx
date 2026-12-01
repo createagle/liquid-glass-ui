@@ -5,9 +5,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Card } from '@/components/ui/card';
 
 const SYNC_ITEMS = [
-  { id: 'photos', label: 'iCloud 照片', desc: '自动同步原片与实况照片' },
-  { id: 'notes', label: '备忘录与提醒事项', desc: '在所有设备间保持实时一致' },
-  { id: 'keychain', label: '密码与钥匙串', desc: '端到端加密自动填充登录凭证' },
+  { id: 'photos', label: 'iCloud Photos', desc: 'Automatically sync originals and Live Photos' },
+  { id: 'notes', label: 'Notes & Reminders', desc: 'Stay up to date across all devices' },
+  { id: 'keychain', label: 'Passwords & Keychain', desc: 'End-to-end encrypted autofill credentials' },
 ] as const;
 
 export function CheckboxLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
@@ -29,13 +29,14 @@ export function CheckboxLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-sm p-4 gap-0">
       <label className="flex cursor-pointer items-center gap-3 pb-3">
-        <Checkbox glass={glass}
+        <Checkbox
+          glass={glass}
           checked={allChecked}
           indeterminate={isIndeterminate}
           onCheckedChange={(checked) => toggleAll(Boolean(checked))}
         />
         <span className="text-[15px] font-semibold text-foreground md:text-[13.5px]">
-          同步全部 iCloud 数据（{selected.length}/{SYNC_ITEMS.length}）
+          Sync All iCloud Data ({selected.length}/{SYNC_ITEMS.length})
         </span>
       </label>
 
@@ -47,7 +48,8 @@ export function CheckboxLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
               key={item.id}
               className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.04]"
             >
-              <Checkbox glass={glass}
+              <Checkbox
+                glass={glass}
                 checked={isChecked}
                 onCheckedChange={(checked) =>
                   toggleItem(item.id, Boolean(checked))
@@ -89,14 +91,13 @@ export function CheckboxSizesDemo({ glass = true }: { glass?: boolean }) {
 
       <label className="flex cursor-not-allowed items-center gap-2.5 opacity-60">
         <Checkbox glass={glass} disabled defaultChecked />
-        <span className="text-sm font-medium text-foreground">禁用已选</span>
+        <span className="text-sm font-medium text-foreground">Disabled Checked</span>
       </label>
 
       <label className="flex cursor-not-allowed items-center gap-2.5 opacity-60">
         <Checkbox glass={glass} disabled />
-        <span className="text-sm font-medium text-foreground">禁用未选</span>
+        <span className="text-sm font-medium text-foreground">Disabled Unchecked</span>
       </label>
     </div>
   );
 }
-
