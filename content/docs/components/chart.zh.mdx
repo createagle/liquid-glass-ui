@@ -25,7 +25,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/chart
+npx shadcn@latest add @liquid-glass/chart
 ```
 
 ## 面积图
@@ -35,40 +35,6 @@ npx shadcn@latest add @apple-liquid/chart
 ## 环形图
 
 <ComponentPreview name="chart-donut-demo" />
-
-## 使用方式
-
-```tsx
-import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart';
-
-const data = [
-  { month: '6月', desktop: 186 },
-  { month: '7月', desktop: 305 },
-];
-
-const config = {
-  desktop: { label: '桌面端', color: 'var(--chart-1)' },
-} satisfies ChartConfig;
-
-export function Example() {
-  return (
-    <ChartContainer config={config} className="h-56 w-full">
-      <BarChart data={data}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={6} />
-      </BarChart>
-    </ChartContainer>
-  );
-}
-```
 
 ## Props API
 

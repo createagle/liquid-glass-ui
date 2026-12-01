@@ -25,11 +25,11 @@ Open the dialog to try the centered Liquid Glass modal and top-right maximize to
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (includes button and liquid-glass)
-npx shadcn@latest add @apple-liquid/dialog
+# Install via the configured @liquid-glass namespace (includes button and liquid-glass)
+npx shadcn@latest add @liquid-glass/dialog
 
 # Or install directly via URL
-npx shadcn@latest add https://your-domain.com/r/dialog.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dialog.json
 ```
 
 ## Share Settings Dialog
@@ -43,46 +43,6 @@ Compose `Switch`, `Button`, and subtle grouped cards cleanly inside the Liquid G
 Extend width via `className` (e.g. `md:max-w-lg`) while the header and footer stay fixed and the middle content fills the remaining height with independent scrolling:
 
 <ComponentPreview name="dialog-scrollable" />
-
-## Usage
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-
-export function Example() {
-  return (
-    <Dialog>
-      <DialogTrigger render={<Button variant="secondary">Open Dialog</Button>} />
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit Profile</DialogTitle>
-          <DialogDescription>
-            Changes will sync across all of your devices.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose render={<Button variant="secondary" />}>
-            Cancel
-          </DialogClose>
-          <DialogClose render={<Button variant="default" />}>
-            Save Changes
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-```
 
 ## Props API
 
@@ -108,7 +68,7 @@ export function Example() {
 
 ## Language & Text
 
-`Dialog` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.dialog` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`Dialog` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.dialog` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

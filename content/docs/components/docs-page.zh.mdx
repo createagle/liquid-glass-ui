@@ -1,0 +1,74 @@
+---
+title: DocsPage 文档页目录导航
+description: 与 fumadocs-ui 交互一致的文档页与目录导航：桌面端为固定无外框纯文本侧边栏并支持内部滚动，移动端自动切换为带阅读进度环的垂直展开/收起目录栏。
+keywords:
+  - DocsPage
+  - 目录导航
+  - 页内目录
+  - 锚点导航
+  - TOC
+  - ScrollSpy
+---
+
+`DocsPage` 完整复刻了 `fumadocs-ui` 文档页与目录大纲的交互体验，布局按页面自身宽度（容器查询）切换，并采用 Apple 强调色高亮体系：
+
+- **桌面端（页面宽度 `>= breakpoint`，默认 `768px`）**：右侧固定无外框纯文本侧边栏，支持独立内部滚动；内置贝塞尔曲线（`default`）与折线（`clerk`）两种层级 SVG 导轨，支持 `clip-path` 滚动高亮区间与沿路径移动的指示圆点。
+- **移动端（页面宽度 `< breakpoint`）**：顶部粘性目录栏，点击通过 `Collapsible` 垂直展开/收起完整目录；左侧显示环形阅读进度指示器，收起时自动切换显示当前激活章节标题。
+- **滚动追踪与自定义容器**：内置 `IntersectionObserver` 锚点追踪引擎，兼容整页滚动和指定 `scrollContainer` 容器滚动，支持 `single` 单项高亮与 `step` 步骤圆标。
+
+<ComponentPreview name="docs-page-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @liquid-glass/docs-page
+```
+
+## Clerk 折线导轨与步骤标记
+
+通过 `tableOfContent={{ style: 'clerk', single: true }}` 可切换为直线折角导轨与单标题高亮模式，并可在 `DocsPageTOCItem` 中传入 `step` 在导轨上渲染步骤编号。
+
+<ComponentPreview name="docs-page-clerk-style" />
+
+## 断点（breakpoint）
+
+`breakpoint` 指 DocsPage **自身**（而非视口）的宽度：达到该宽度时显示右侧目录栏，低于它则使用顶部可折叠目录栏。可传数字（px）或任意 CSS 长度。取值时让正文在约 300px 的目录栏（含间距）旁仍有足够宽度。本站使用 `960`：展开 16rem 侧边栏时，窗口宽度 ≥ 1280px 才显示目录栏；收起侧边栏后会更早出现。
+
+```tsx
+<DocsPage toc={toc} breakpoint={960}>
+  …
+</DocsPage>
+```
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `toc` | `DocsPageTOCItem[]` | `[]` | 目录项数组（`{ title, url, depth, step? }`） |
+| `full` | `boolean` | `false` | 铺满正文宽度，默认隐藏桌面端右侧目录 |
+| `tableOfContent` | `DocsPageTableOfContentOptions` | `{}` | 桌面端侧边栏目录配置（`enabled` / `single` / `style` / `thumbBox` / `title` / `header` / `footer` / `className`） |
+| `tableOfContentPopover` | `DocsPageTableOfContentPopoverOptions` | `{}` | 移动端垂直展开收起目录配置（`enabled` / `style` / `thumbBox` / `title` / `header` / `footer` / `className`） |
+| `scrollContainer` | `RefObject<HTMLElement \| null> \| HTMLElement \| null` | `null` | 自定义滚动容器（缺省监听视口滚动） |
+| `breadcrumb` | `ReactNode` | — | 正文顶部可选面包屑槽位 |
+| `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | 正文底部上一页 / 下一页导航卡片 |
+| `breakpoint` | `number \| string` | `768` | DocsPage 自身宽度达到该值时，以右侧目录栏取代顶部折叠目录栏（px 或任意 CSS 长度） |
+| `disableMotion` | `boolean` | 继承（`false`） | 关闭导轨与折叠过渡动效 |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`DocsPage` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.docsPage` 下。详见 [多语言](/zh/docs/i18n)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<DocsPageMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.docsPage` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `onThisPage` | 本页目录 |
+| `noHeadings` | 暂无目录 |
+| `previousPage` | 上一页 |
+| `nextPage` | 下一页 |
+| `tocLabel` | 页面目录 |

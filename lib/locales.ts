@@ -2,12 +2,6 @@ import type { AppLocale } from './i18n';
 
 export interface SiteMessages {
   metaDescription: string;
-  home: {
-    badge: string;
-    description: string;
-    primaryCta: string;
-    secondaryCta: string;
-  };
   search: {
     dialogTitle: string;
     dialogDescription: string;
@@ -17,6 +11,7 @@ export interface SiteMessages {
     quickStart: string;
     liquidGlass: string;
     componentsOverview: string;
+    blocksOverview: string;
     loading: string;
     error: string;
     empty: (query: string) => string;
@@ -68,14 +63,6 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
   en: {
     metaDescription:
       'Responsive Liquid Glass component library built on shadcn/ui, with static docs and one-command shadcn Registry installation.',
-    home: {
-      badge:
-        'macOS 27 & iOS 27 Responsive · @liqui-design/glass · Motion · shadcn Registry',
-      description:
-        'A responsive Liquid Glass component library built on shadcn/ui. Follows macOS 27 proportions on desktop, adapts to iOS 27 touch ergonomics on mobile, and installs cleanly via the shadcn Registry.',
-      primaryCta: 'Try Liquid Button',
-      secondaryCta: 'Browse Docs',
-    },
     search: {
       dialogTitle: 'Search Documentation',
       dialogDescription: 'Search components, props, or documentation content',
@@ -83,8 +70,9 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       clearAriaLabel: 'Clear search query',
       quickLinksHeading: 'Quick Links',
       quickStart: 'Quick Start',
-      liquidGlass: 'Liquid Glass Opacity',
+      liquidGlass: 'Global Settings',
       componentsOverview: 'Components Overview',
+      blocksOverview: 'Blocks Overview',
       loading: 'Searching docs…',
       error: 'Search failed. Please try again later.',
       empty: (query) => `No documentation found for "${query}"`,
@@ -121,8 +109,8 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       colorModeSystem: 'System',
       tabsAriaLabel: 'Switch between preview and code',
       deviceAriaLabel: 'Switch device viewport',
-      desktopLabel: 'Desktop (MacBook · macOS 27)',
-      mobileLabel: 'Mobile (iPhone · iOS 27)',
+      desktopLabel: 'Desktop (MacBook · macOS)',
+      mobileLabel: 'Mobile (iPhone · iOS)',
       openNewTab: 'Open preview in new tab',
       refreshPreview: 'Refresh preview',
       copyCode: 'Copy code',
@@ -135,14 +123,6 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
   zh: {
     metaDescription:
       '基于 shadcn/ui 构建的 Liquid Glass 风格组件库，支持纯静态文档站与 shadcn Registry 一键安装。',
-    home: {
-      badge:
-        'macOS 27 & iOS 27 响应式 · @liqui-design/glass · Motion · shadcn Registry',
-      description:
-        '基于 shadcn/ui 构建的响应式 Liquid Glass 组件库。桌面端遵循 macOS 27 交互与比例，移动端自动切换 iOS 27 触控形态，所有组件均可通过 shadcn Registry 一键安装。',
-      primaryCta: '体验 Liquid Button',
-      secondaryCta: '浏览文档',
-    },
     search: {
       dialogTitle: '搜索文档',
       dialogDescription: '搜索组件名称、关键词或文档内容',
@@ -150,8 +130,9 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       clearAriaLabel: '清空搜索关键词',
       quickLinksHeading: '快速跳转',
       quickStart: '快速开始',
-      liquidGlass: 'Liquid Glass 通透度',
+      liquidGlass: '全局设置',
       componentsOverview: '组件总览',
+      blocksOverview: '区块总览',
       loading: '正在检索文档…',
       error: '检索失败，请稍后重试',
       empty: (query) => `未找到与“${query}”相关的文档`,
@@ -187,8 +168,8 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       colorModeSystem: '跟随系统',
       tabsAriaLabel: '预览与代码切换',
       deviceAriaLabel: '设备视口切换',
-      desktopLabel: 'PC 端 (MacBook · macOS 27)',
-      mobileLabel: '移动端 (iPhone · iOS 27)',
+      desktopLabel: 'PC 端 (MacBook · macOS)',
+      mobileLabel: '移动端 (iPhone · iOS)',
       openNewTab: '在新标签页打开预览',
       refreshPreview: '刷新预览',
       copyCode: '复制代码',
@@ -201,14 +182,6 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
   ja: {
     metaDescription:
       'shadcn/ui ベースのレスポンシブ Liquid Glass コンポーネントライブラリ。静的ドキュメントと shadcn Registry によるワンコマンド導入に対応。',
-    home: {
-      badge:
-        'macOS 27 & iOS 27 レスポンシブ · @liqui-design/glass · Motion · shadcn Registry',
-      description:
-        'shadcn/ui をベースに構築されたレスポンシブな Liquid Glass コンポーネントライブラリ。デスクトップでは macOS 27 の比率と操作感に準拠し、モバイルでは iOS 27 のタッチ操作へ自動適応します。',
-      primaryCta: 'Liquid Button を試す',
-      secondaryCta: 'ドキュメントを見る',
-    },
     search: {
       dialogTitle: 'ドキュメントを検索',
       dialogDescription: 'コンポーネント名、プロパティ、ドキュメント内容を検索',
@@ -216,8 +189,9 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       clearAriaLabel: '検索キーワードをクリア',
       quickLinksHeading: 'クイックリンク',
       quickStart: 'クイックスタート',
-      liquidGlass: 'Liquid Glass 透過度',
+      liquidGlass: 'グローバル設定',
       componentsOverview: 'コンポーネント一覧',
+      blocksOverview: 'ブロック一覧',
       loading: 'ドキュメントを検索中…',
       error: '検索に失敗しました。しばらくしてから再試行してください。',
       empty: (query) => `「${query}」に一致するドキュメントが見つかりません`,
@@ -254,8 +228,8 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       colorModeSystem: 'システム',
       tabsAriaLabel: 'プレビューとコードを切り替え',
       deviceAriaLabel: 'デバイス表示を切り替え',
-      desktopLabel: 'デスクトップ (MacBook · macOS 27)',
-      mobileLabel: 'モバイル (iPhone · iOS 27)',
+      desktopLabel: 'デスクトップ (MacBook · macOS)',
+      mobileLabel: 'モバイル (iPhone · iOS)',
       openNewTab: '新しいタブでプレビューを開く',
       refreshPreview: 'プレビューを再読み込み',
       copyCode: 'コードをコピー',
@@ -268,14 +242,6 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
   ko: {
     metaDescription:
       'shadcn/ui 기반의 반응형 Liquid Glass 컴포넌트 라이브러리. 정적 문서 사이트와 shadcn Registry 원클릭 설치를 지원합니다.',
-    home: {
-      badge:
-        'macOS 27 & iOS 27 반응형 · @liqui-design/glass · Motion · shadcn Registry',
-      description:
-        'shadcn/ui 기반으로 구축된 반응형 Liquid Glass 컴포넌트 라이브러리입니다. 데스크톱에서는 macOS 27 비율과 인터랙션을 따르고, 모바일에서는 iOS 27 터치 형태로 자동 전환됩니다.',
-      primaryCta: 'Liquid Button 체험하기',
-      secondaryCta: '문서 둘러보기',
-    },
     search: {
       dialogTitle: '문서 검색',
       dialogDescription: '컴포넌트 이름, 속성 또는 문서 내용 검색',
@@ -283,8 +249,9 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       clearAriaLabel: '검색어 지우기',
       quickLinksHeading: '빠른 이동',
       quickStart: '빠른 시작',
-      liquidGlass: 'Liquid Glass 투명도',
+      liquidGlass: '전역 설정',
       componentsOverview: '컴포넌트 개요',
+      blocksOverview: '블록 개요',
       loading: '문서 검색 중…',
       error: '검색에 실패했습니다. 잠시 후 다시 시도해 주세요.',
       empty: (query) => `"${query}"와 일치하는 문서를 찾을 수 없습니다`,
@@ -321,8 +288,8 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       colorModeSystem: '시스템',
       tabsAriaLabel: '미리보기와 코드 전환',
       deviceAriaLabel: '디바이스 뷰포트 전환',
-      desktopLabel: '데스크톱 (MacBook · macOS 27)',
-      mobileLabel: '모바일 (iPhone · iOS 27)',
+      desktopLabel: '데스크톱 (MacBook · macOS)',
+      mobileLabel: '모바일 (iPhone · iOS)',
       openNewTab: '새 탭에서 미리보기 열기',
       refreshPreview: '미리보기 새로고침',
       copyCode: '코드 복사',

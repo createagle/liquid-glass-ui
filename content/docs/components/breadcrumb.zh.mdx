@@ -19,43 +19,14 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/breadcrumb
-```
-
-## 使用方式
-
-```tsx
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
-
-export function Example() {
-  return (
-    <Breadcrumb>
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink href="/">首页</BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>组件</BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
-  );
-}
+npx shadcn@latest add @liquid-glass/breadcrumb
 ```
 
 {/* i18n:auto */}
 
 ## 语言与文案
 
-`Breadcrumb` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.breadcrumb` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`Breadcrumb` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.breadcrumb` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

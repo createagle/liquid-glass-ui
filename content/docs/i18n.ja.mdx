@@ -1,0 +1,139 @@
+---
+title: 多言語対応
+description: 12 の内蔵言語、言語の設定、テキストの上書き、カスタム言語、右から左のレイアウト、文言キー一覧。
+keywords:
+  - 多言語対応
+  - 国際化
+  - i18n
+  - 言語
+  - locale
+  - messages
+  - 翻訳
+  - RTL
+  - アラビア語
+  - カスタム言語
+  - 文言キー
+---
+
+テキストを持つコンポーネントはそれぞれ 12 言語の辞書を内蔵しており、i18n フレームワークは不要です。Provider で言語を一度設定し、必要に応じて個別の文言や言語全体を上書きします。
+
+| コード | 言語 |
+| :--- | :--- |
+| `en` | 英語 |
+| `zh-CN` | 簡体字中国語 |
+| `zh-TW` | 繁体字中国語 |
+| `ja` | 日本語 |
+| `ko` | 韓国語 |
+| `es` | スペイン語 |
+| `fr` | フランス語 |
+| `de` | ドイツ語 |
+| `pt` | ポルトガル語 |
+| `ru` | ロシア語 |
+| `it` | イタリア語 |
+| `ar` | アラビア語（右から左） |
+
+任意の BCP 47 タグを使え、上の表のいずれかに正規化されます。`zh`、`zh-Hans`、`zh-SG` は `zh-CN`、`zh-TW`、`zh-HK`、`zh-MO`、`zh-Hant` は `zh-TW` に、`en-US` や `pt-BR` などは基本言語に一致します。内蔵されていない言語は英語で表示され、`messages` で文言を補えます。
+
+## 言語を設定する
+
+全体、単一のコンポーネント、特定の領域のいずれにも設定でき、コンポーネント自身の値が優先されます：
+
+```tsx
+<LiquidGlassProvider locale="ja">
+  <Select>…</Select> {/* 日本語 */}
+  <Select locale="en">…</Select> {/* 英語。ポップアップも英語 */}
+  <LiquidGlassConfig locale="ko">
+    <DataTable … /> {/* 領域内はすべて韓国語 */}
+  </LiquidGlassConfig>
+</LiquidGlassProvider>
+```
+
+コンポーネントの `locale` はすべての子パーツと開いたオーバーレイに適用されます。`<DataTable locale="en">` の中の Select やボタンも英語になります。
+
+## テキストを上書きする
+
+`messages` は全体（コンポーネントごとのキー）にも、単一のコンポーネントにも渡せます。文言は「内蔵テキスト → 全体の `messages.<キー>` → コンポーネントの `messages`」の順に深くマージされるため、変更したい文言だけを書けば十分です：
+
+```tsx
+<LiquidGlassProvider
+  locale="ja"
+  messages={{
+    select: { title: '1 つ選択' },
+    dataTable: { empty: 'まだ記録がありません' },
+  }}
+>
+  <Dialog messages={{ close: 'しまう' }}>…</Dialog> {/* このダイアログのみ */}
+</LiquidGlassProvider>
+```
+
+`messages` は書いたときの言語に属します。コンポーネントや `<LiquidGlassConfig>` が別の `locale` に切り替わると、外側の `messages` はその中では適用されません。
+
+## カスタム言語
+
+組み込みでない言語タグ（例：`vi`）は英語テキストで表示されるので、`messages` で言語全体を渡します。各コンポーネントは型チェック用に文言の型（`SelectMessages`、`DialogMessages` など）をエクスポートしています：
+
+```tsx
+import type { DialogMessages } from '@/components/ui/dialog';
+import type { SelectMessages } from '@/components/ui/select';
+import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
+
+const vi = {
+  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
+  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
+} satisfies LiquidGlassMessages;
+
+<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
+```
+
+## 日付と数値の書式
+
+コンポーネントは `Intl` で日付や数値を書式化する際、正規化後のキーではなく、渡された元のタグ（例：`pt-BR`）を使います。独自のコンポーネントでは `useLiquidGlassLocaleTag()` で取得できます。`Calendar` の `locale` には react-day-picker の `Locale` オブジェクトも渡せます。
+
+## 右から左（RTL）
+
+アラビア語（`ar`）の文言は内蔵済みです。レイアウトも反転させるには、ページに `dir="rtl"` を設定し、[Direction](/ja/docs/components/direction) の `DirectionProvider` で囲みます。Slider やキーボードの矢印キーなど Base UI の操作も方向に従います：
+
+```tsx
+import { DirectionProvider } from '@/components/ui/direction';
+
+<html lang="ar" dir="rtl">
+  <body>
+    <DirectionProvider direction="rtl">
+      <LiquidGlassProvider locale="ar">{children}</LiquidGlassProvider>
+    </DirectionProvider>
+  </body>
+</html>
+```
+
+## 文言キー一覧
+
+| キー | コンポーネント | 文言の型 |
+| :--- | :--- | :--- |
+| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
+| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
+| `carousel` | `Carousel` | `CarouselMessages` |
+| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
+| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
+| `combobox` | `Combobox` | `ComboboxMessages` |
+| `command` | `Command` / `CommandDialog` | `CommandMessages` |
+| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
+| `dialog` | `Dialog` | `DialogMessages` |
+| `docsPage` | `DocsPage` | `DocsPageMessages` |
+| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
+| `iconPicker` | `IconPicker` | `IconPickerMessages` |
+| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
+| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
+| `pagination` | `Pagination` | `PaginationMessages` |
+| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
+| `select` | `Select` | `SelectMessages` |
+| `sheet` | `Sheet` | `SheetMessages` |
+| `sidebar` | `SidebarProvider` | `SidebarMessages` |
+| `spinner` | `Spinner` | `SpinnerMessages` |
+| `toast` | `Toaster` | `ToastMessages` |
+| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
+| `upload` | `Upload` | `UploadMessages` |
+| `dataTable` | `DataTable` | `DataTableMessages` |
+| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
+| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
+| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
+| `vellum` | `VellumEditor` / `VellumRenderer` / `EditorToolbar` | `VellumMessages` |

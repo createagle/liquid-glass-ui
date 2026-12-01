@@ -1134,7 +1134,7 @@ function SidebarSeparator({
       data-slot="sidebar-separator"
       data-sidebar="separator"
       className={cn(
-        "mx-3 w-auto bg-black/[0.07] dark:bg-white/[0.1]",
+        "mx-3 data-horizontal:w-auto bg-black/[0.07] dark:bg-white/[0.1]",
         className
       )}
       {...props}
@@ -1148,7 +1148,7 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="sidebar-content"
       data-sidebar="content"
       className={cn(
-        "no-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
+        "no-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-x-hidden overflow-y-auto group-data-[collapsible=icon]:overflow-hidden",
         className
       )}
       {...props}

@@ -24,7 +24,7 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/toggle-group
+npx shadcn@latest add @liquid-glass/toggle-group
 ```
 
 ## 세그먼트 컨트롤
@@ -38,26 +38,6 @@ npx shadcn@latest add @apple-liquid/toggle-group
 ## Over-Glass 표면 적응
 
 <ComponentPreview name="toggle-over-glass" />
-
-## 사용 방법
-
-```tsx
-import { BoldIcon, ItalicIcon } from 'lucide-react';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-
-export function Example() {
-  return (
-    <ToggleGroup glass multiple defaultValue={['bold']}>
-      <ToggleGroupItem value="bold" aria-label="굵게">
-        <BoldIcon />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="italic" aria-label="기울임꼴">
-        <ItalicIcon />
-      </ToggleGroupItem>
-    </ToggleGroup>
-  );
-}
-```
 
 ## Props API
 

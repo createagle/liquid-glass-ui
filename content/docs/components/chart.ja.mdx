@@ -23,7 +23,7 @@ shadcn/ui 標準 Chart API（`ChartContainer` / `ChartTooltip` / `ChartTooltipCo
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/chart
+npx shadcn@latest add @liquid-glass/chart
 ```
 
 ## 面グラフ
@@ -33,40 +33,6 @@ npx shadcn@latest add @apple-liquid/chart
 ## ドーナツグラフ
 
 <ComponentPreview name="chart-donut-demo" />
-
-## 使い方
-
-```tsx
-import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart';
-
-const data = [
-  { month: '6月', desktop: 186 },
-  { month: '7月', desktop: 305 },
-];
-
-const config = {
-  desktop: { label: 'デスクトップ', color: 'var(--chart-1)' },
-} satisfies ChartConfig;
-
-export function Example() {
-  return (
-    <ChartContainer config={config} className="h-56 w-full">
-      <BarChart data={data}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={6} />
-      </BarChart>
-    </ChartContainer>
-  );
-}
-```
 
 ## Props API
 

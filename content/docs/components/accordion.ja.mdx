@@ -25,7 +25,7 @@ shadcn/ui 標準 JSX API（`Accordion` / `AccordionItem` / `AccordionTrigger` / 
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/accordion
+npx shadcn@latest add @liquid-glass/accordion
 ```
 
 ## 複数項目の同時展開
@@ -37,28 +37,6 @@ npx shadcn@latest add @apple-liquid/accordion
 ガラス `Card` 内に配置すると、ガラス同士の重なりを避けるため自動的にプレーンリストになります：
 
 <ComponentPreview name="accordion-plain" />
-
-## 使い方
-
-```tsx
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-
-export function Example() {
-  return (
-    <Accordion defaultValue={['a']}>
-      <AccordionItem value="a">
-        <AccordionTrigger>Liquid Glass とは何ですか？</AccordionTrigger>
-        <AccordionContent>Apple 27 システムの新しいダイナミックマテリアルです。</AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  );
-}
-```
 
 ## Props API
 

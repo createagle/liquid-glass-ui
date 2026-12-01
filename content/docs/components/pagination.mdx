@@ -18,47 +18,14 @@ Fully compatible with the standard shadcn/ui JSX API (`Pagination` / `Pagination
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/pagination
-```
-
-## Usage
-
-```tsx
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination';
-
-export function Example() {
-  return (
-    <Pagination>
-      <PaginationContent>
-        <PaginationItem>
-          <PaginationPrevious href="#" />
-        </PaginationItem>
-        <PaginationItem>
-          <PaginationLink href="#" isActive>
-            1
-          </PaginationLink>
-        </PaginationItem>
-        <PaginationItem>
-          <PaginationNext href="#" />
-        </PaginationItem>
-      </PaginationContent>
-    </Pagination>
-  );
-}
+npx shadcn@latest add @liquid-glass/pagination
 ```
 
 {/* i18n:auto */}
 
 ## Language & Text
 
-`Pagination` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.pagination` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`Pagination` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.pagination` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

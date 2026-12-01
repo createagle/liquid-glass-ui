@@ -29,8 +29,8 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 dropdown-menu、liquid-surface 与 liquid-glass）
-npx shadcn@latest add @apple-liquid/menubar
+# 通过配置好的 @liquid-glass 命名空间安装（自动关联 dropdown-menu、liquid-surface 与 liquid-glass）
+npx shadcn@latest add @liquid-glass/menubar
 ```
 
 ## 文本格式菜单栏
@@ -38,47 +38,6 @@ npx shadcn@latest add @apple-liquid/menubar
 单选菜单项（字体）与普通菜单项组合的紧凑菜单栏：
 
 <ComponentPreview name="menubar-compact" />
-
-## 使用方式
-
-```tsx
-import {
-  Menubar,
-  MenubarContent,
-  MenubarGroup,
-  MenubarItem,
-  MenubarLabel,
-  MenubarMenu,
-  MenubarSeparator,
-  MenubarShortcut,
-  MenubarTrigger,
-} from '@/components/ui/menubar';
-
-export function Example() {
-  return (
-    <Menubar>
-      <MenubarMenu>
-        <MenubarTrigger>文件</MenubarTrigger>
-        <MenubarContent title="文件">
-          <MenubarGroup>
-            <MenubarLabel>文稿</MenubarLabel>
-            <MenubarItem>
-              新建文稿
-              <MenubarShortcut>⌘N</MenubarShortcut>
-            </MenubarItem>
-            <MenubarItem>
-              存储
-              <MenubarShortcut>⌘S</MenubarShortcut>
-            </MenubarItem>
-          </MenubarGroup>
-          <MenubarSeparator />
-          <MenubarItem>打印…</MenubarItem>
-        </MenubarContent>
-      </MenubarMenu>
-    </Menubar>
-  );
-}
-```
 
 ## Props API
 

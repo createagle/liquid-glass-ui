@@ -1,51 +1,113 @@
 ---
 title: Quick Start
-description: A Liquid Glass component library built on shadcn/ui, with static documentation and shadcn Registry distribution.
+description: Register the Liquid Glass UI shadcn Registry, install your first component, and add global settings when you need them.
 keywords:
+  - Quick Start
+  - Installation
+  - Getting started
   - Liquid Glass UI
-  - Liquid Glass
-  - frosted glass
   - shadcn registry
-  - installation guide
+  - components.json
+  - Namespace
 ---
 
-Welcome to **Liquid Glass UI**. Built with **Next.js + Fumadocs + Tailwind CSS v4 + shadcn/ui (`base-nova`)**, all component source code lives in `components/ui/` and compiles automatically into a static shadcn Registry (`/r/*.json`).
+Liquid Glass UI is distributed through a shadcn Registry: the CLI installs the component source, style tokens and dependencies into your project. New to the library? Start with the [Introduction](/docs/introduction).
 
-## Install via shadcn Registry
+## Prerequisites
 
-### Option 1: Configure Namespace (Recommended)
+- A **React 19** project with **Tailwind CSS v4** (Next.js, Vite and others all work).
+- `npx shadcn@latest init` has been run, so the project has a `components.json` with CSS variables enabled.
 
-Register the `@liquid-glass` namespace in your project's `components.json`:
+## 1. Register the Registry
+
+Add the `@liquid-glass` namespace to your project:
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+This writes the following to `components.json`; you can also add it by hand:
 
 ```json
 {
   "registries": {
-    "@liquid-glass": "https://your-domain.com/r/{name}.json"
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
   }
 }
 ```
 
-Then install any component directly by name:
+## 2. Install a Component
 
 ```bash
 npx shadcn@latest add @liquid-glass/button
 ```
 
-### Option 2: Install Directly via URL
+The first install also brings in the pieces every component shares:
+
+- **`liquid-glass`**: CSS variables for transparency, glass and Apple system colors (dark mode included), plus the motion presets in `lib/liquid-motion.ts`;
+- **`liquid-glass-provider`** and **`liquid-surface`**: global settings and the glass optics kernel;
+- the npm packages they use, such as `@base-ui/react`, `motion` and `cn`.
+
+Blocks install the same way, e.g. `npx shadcn@latest add @liquid-glass/data-table`. To skip the namespace, install by URL:
 
 ```bash
-npx shadcn@latest add https://your-domain.com/r/button.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
 ```
 
-## Local Development & Build
+## 3. Use It
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>Continue</Button>
+      <Button variant="secondary">Later</Button>
+      {/* glass={false}: fully opaque */}
+      <Button variant="secondary" glass={false}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+```
+
+Glass shows and refracts whatever is behind it, so it looks best over images, gradients or content; on a flat background it reads as frosted white (frosted black in dark mode).
+
+## 4. Add Global Settings (Optional)
+
+Without a provider, components use the default transparency (`0.75`), English text and motion enabled. To tune transparency, accent color or language, wrap your root layout in `LiquidGlassProvider`:
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <LiquidGlassProvider locale="en">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+The transparency slider, accent colors, scoped settings and every prop are covered in [Global Settings](/docs/liquid-glass).
+
+## FAQ
+
+- **No refraction in Safari / Firefox?** They don't support SVG backdrop filters, so glass falls back to frosted glass with the same color and blur. This is expected — see [Core Concepts](/docs/concepts#browser-support).
+- **How do I enable dark mode?** Same as shadcn/ui: add the `dark` class to `html`, for example with `next-themes`.
+- **Does it work outside Next.js, e.g. with Vite?** Yes, components do not depend on Next.js.
+- **How do I teach AI coding tools about the library?** See [AI & LLMs](/docs/ai).
+
+## Contributing to This Project
+
+After cloning the repository:
 
 ```bash
-# Start the docs development server
-pnpm dev
-
-# Sync registry.json and compile public/r/*.json only
-pnpm registry:build
-
-# Full build (compile Registry + export static site to out/)
-pnpm build
+pnpm dev             # start the docs site
+pnpm registry:build  # regenerate public/r/*.json
+pnpm build           # full build and static export to out/
 ```

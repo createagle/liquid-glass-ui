@@ -23,7 +23,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/upload
+npx shadcn@latest add @liquid-glass/upload
 ```
 
 ## 自定义触发器样式
@@ -43,37 +43,6 @@ npx shadcn@latest add @apple-liquid/upload
 为 `UploadList` 设置 `layout="grid"`，即可切换为横向吸附滚动的竖向缩略图卡片画廊：
 
 <ComponentPreview name="upload-gallery" />
-
-## 用法
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  Upload,
-  UploadError,
-  UploadList,
-  UploadTrigger,
-} from '@/components/ui/upload';
-
-export function Example() {
-  return (
-    <Upload accept="image/*,.pdf" maxSize={10 * 1024 * 1024}>
-      <UploadTrigger />
-      <UploadError />
-      <UploadList />
-    </Upload>
-  );
-}
-
-export function CustomButtonTrigger() {
-  return (
-    <Upload accept=".pdf,.md">
-      <UploadTrigger render={<Button glass>选择文件</Button>} />
-      <UploadList size="sm" />
-    </Upload>
-  );
-}
-```
 
 ## Props API
 
@@ -122,7 +91,7 @@ export function CustomButtonTrigger() {
 
 ## 语言与文案
 
-`Upload` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.upload` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`Upload` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.upload` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

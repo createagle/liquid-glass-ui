@@ -1,10 +1,11 @@
 {
   "title": "区块",
   "pages": [
+    "index",
     "data-table",
     "file-preview",
     "filter-panel",
     "settings-split",
-    "tiptap-editor"
+    "vellum"
   ]
 }

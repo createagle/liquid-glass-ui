@@ -28,8 +28,8 @@ keywords:
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間経由でインストール（button、select、liquid-surface、liquid-glass を自動連携）
-npx shadcn@latest add @apple-liquid/calendar
+# @liquid-glass 名前空間経由でインストール（button、select、liquid-surface、liquid-glass を自動連携）
+npx shadcn@latest add @liquid-glass/calendar
 ```
 
 ## 範囲選択（Range）
@@ -49,25 +49,6 @@ npx shadcn@latest add @apple-liquid/calendar
 `Popover` と組み合わせるだけで、デスクトップは `20px` 角丸ポップオーバー、モバイルは `32px` 角丸ボトム Drawer となるレスポンシブ日付ピッカーになります：
 
 <ComponentPreview name="calendar-date-picker" />
-
-## 使い方
-
-```tsx
-import * as React from 'react';
-import { Calendar } from '@/components/ui/calendar';
-
-export function Example() {
-  const [date, setDate] = React.useState<Date | undefined>(new Date());
-
-  return (
-    <Calendar
-      mode="single"
-      selected={date}
-      onSelect={setDate}
-    />
-  );
-}
-```
 
 ## Props API
 

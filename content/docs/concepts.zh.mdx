@@ -1,0 +1,90 @@
+---
+title: 核心概念
+description: 玻璃材质与 glass 属性、材质继承、Over-Glass、桌面 / 手机两种形态、浏览器兼容、动效与设置优先级。
+keywords:
+  - 核心概念
+  - glass
+  - 玻璃材质
+  - 不透明
+  - 材质继承
+  - Over-Glass
+  - 响应式
+  - 浏览器兼容
+  - Safari
+  - Firefox
+  - 减少动态效果
+  - 优先级
+---
+
+这一页解释贯穿所有组件的几条规则。理解它们之后，任何组件的行为都可以预期。
+
+## 玻璃材质：`glass` 属性
+
+所有带玻璃的组件都有同一个布尔属性 `glass`：
+
+- **默认是玻璃**：半透明、背景模糊，边缘带折射与高光。
+- **`glass={false}` 是 100% 不透明**：
+  - 面板类（Card、Dialog、Popover、菜单、Sidebar……）保留同样的外形，只是锁定为不透明的底色；
+  - 控件类（Button、Input、Switch、Tabs……）回到 Apple 设计稿中带描边的实色样式。
+
+`variant` 只表示语义或颜色（例如 `secondary`、`destructive`），不会再有 `variant="glass"` 这样的写法。
+
+```tsx
+<Button>玻璃（默认）</Button>
+<Button glass={false}>不透明</Button>
+```
+
+## 材质继承
+
+组件没有显式传 `glass` 时，会继承所在表面的材质：
+
+- 放在不透明的 Card、Dialog、菜单等表面里的组件会自动不透明；
+- 从不透明表面里打开的浮层（Select 弹出层、子菜单、Tooltip……）也会不透明；
+- 不在任何表面里时，取全局设置（`<LiquidGlassProvider glass>`），默认为玻璃。
+
+```tsx
+<Card glass={false}>
+  {/* 未传 glass：继承 Card，Select 本身和它的弹出层都是不透明的 */}
+  <Select>…</Select>
+</Card>
+```
+
+只要显式传了 `glass`，就始终以组件自己的值为准。
+
+## Over-Glass：玻璃上不叠玻璃
+
+玻璃叠在玻璃上会让画面发灰、文字难读，所以在玻璃表面内部，Button、Input、Textarea、Card 等会自动换成设计稿中的 **Over-Glass** 平涂样式：浅色下是淡淡的灰色填充，强调按钮是实色强调色。这一切自动发生，不需要你处理。确实需要指定时，可以用组件的 `surface` 属性覆盖。
+
+## 桌面与手机两种形态
+
+断点固定为 **`768px`**，由屏幕宽度决定，没有 `platform` 之类的属性：
+
+- **`768px` 及以上**：遵循 macOS 的尺寸、密度与悬停交互；
+- **`768px` 以下**：切换为 iOS 的触控尺寸（更大的点击区域、16px 起的字号避免 Safari 自动放大）。
+
+当两端的交互容器完全不同时，组件会换一种结构。例如 Select、DropdownMenu 在手机上变成可下滑关闭的底部抽屉，并按 iOS 分组列表排布；HoverCard、Tooltip 这类靠悬停打开的组件在触屏上支持轻点与长按。
+
+## 浏览器兼容
+
+玻璃的折射来自 SVG 背景滤镜，目前只有 Chromium 内核支持。不支持的浏览器会自动退回颜色、模糊程度一致的毛玻璃，布局与交互完全相同：
+
+| 浏览器 | 效果 |
+| :--- | :--- |
+| Chrome、Edge、Arc 等 Chromium 内核（含 Android） | 边缘折射 + 背景模糊 |
+| Safari（macOS / iOS） | 毛玻璃（无折射） |
+| Firefox | 毛玻璃（无折射） |
+
+## 动效与无障碍
+
+动效基于 Motion 的弹簧参数，按 macOS 与 iOS 分别调校。带动效的组件都支持 `disableMotion`；用户在系统中开启「减少动态效果」时，动效会自动关闭。各组件基于 Base UI，键盘操作、焦点管理与读屏标注都由它提供。
+
+## 设置的优先级
+
+`glass`、`disableMotion`、`locale`、`messages` 等设置可以在多个层级给出，生效顺序从高到低：
+
+1. **组件自身的属性**：作用于它的所有子部件和它打开的浮层；
+2. **最近的外层作用域**：所在的不透明表面、外层组件的 `locale` / `messages`、`<LiquidGlassConfig>`；
+3. **全局 `<LiquidGlassProvider>`**；
+4. **内置默认值**：玻璃、开启动效、英文。
+
+Provider 与 `LiquidGlassConfig` 的用法见 [全局设置](/zh/docs/liquid-glass)，12 种语言见 [多语言](/zh/docs/i18n)。

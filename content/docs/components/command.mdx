@@ -28,8 +28,8 @@ Triggered via the search button or `shortcut="j"` (`⌘J` / `Ctrl+J`, avoiding g
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (includes dialog, drawer, liquid-surface, use-mobile, and liquid-glass)
-npx shadcn@latest add @apple-liquid/command
+# Install via the configured @liquid-glass namespace (includes dialog, drawer, liquid-surface, use-mobile, and liquid-glass)
+npx shadcn@latest add @liquid-glass/command
 ```
 
 ## Modifier Shortcuts (`shortcut="shift+k"`)
@@ -64,7 +64,7 @@ npx shadcn@latest add @apple-liquid/command
 
 ## Language & Text
 
-`Command`, `CommandDialog` accept `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.command` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`Command`, `CommandDialog` accept `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.command` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

@@ -1,0 +1,67 @@
+---
+title: 블록 개요
+description: Liquid Glass UI 컴포넌트로 조립한 바로 쓸 수 있는 완성 기능입니다. 데이터 테이블, 파일 미리보기, 필터, 설정 레이아웃, 리치 텍스트 에디터를 shadcn Registry 명령어 하나로 설치할 수 있습니다.
+keywords:
+  - 블록
+  - Block
+  - DataTable
+  - FilePreview
+  - FilterPanel
+  - SettingsSplit
+  - Vellum
+  - 리치 텍스트 에디터
+  - 템플릿
+---
+
+블록은 Liquid Glass UI 컴포넌트로 조립한 완성된 기능입니다. 컴포넌트가 하나의 컨트롤이라면, 블록은 페이지의 한 부분——관리자 표, 파일 뷰어, 설정 화면, 에디터——으로 상태·상호작용·문구까지 연결되어 있습니다.
+
+- **명령어 하나, 여러 파일**: 각 블록은 하나의 `registry:block`입니다. CLI가 폴더 전체를 `components/blocks/<name>/`에 복사하고 필요한 컴포넌트와 npm 패키지를 설치합니다.
+- **컴포넌트와 같은 규칙**: `glass` 속성과 재질 상속을 따르고, `768px`에서 macOS 27 / iOS 27 레이아웃을 전환하며, `locale` / `messages`로 12개 언어 문구를 내장합니다.
+- **코드는 당신의 것**: shadcn/ui처럼 파일을 자유롭게 읽고 수정할 수 있습니다. 데이터·저장소·라우팅은 앱에 두고 props와 콜백으로 전달합니다.
+
+## 전체 블록
+
+<Cards>
+  <Card
+    title="DataTable 데이터 테이블"
+    description="TanStack Table v9 기반 관리자 목록: 서버 사이드 페이지네이션·정렬·필터, 열 표시 전환, 행 선택, 트리 행."
+    href="/ko/docs/blocks/data-table"
+  />
+  <Card
+    title="FilePreview 파일 미리보기"
+    description="이미지, 동영상, PDF, Office, 압축 파일, 이메일, CAD, 3D, 지도, 코드를 유리 툴바와 전체 화면 대화상자로 미리보기."
+    href="/ko/docs/blocks/file-preview"
+  />
+  <Card
+    title="FilterPanel 필터 패널"
+    description="목록 페이지의 접이식 필터: 검색 필드와 단일/다중 선택 칩, ‘검색’을 눌러야 초안이 적용."
+    href="/ko/docs/blocks/filter-panel"
+  />
+  <Card
+    title="SettingsSplit 설정 분할"
+    description="‘시스템 설정’ 스타일 2열 레이아웃: 너비 조절·접기가 가능한 유리 내비게이션, 휴대폰에서는 iOS 세그먼트 탭."
+    href="/ko/docs/blocks/settings-split"
+  />
+  <Card
+    title="Vellum Editor"
+    description="Tiptap 3 기반 Notion 스타일 에디터: 슬래시 메뉴, 서식 버블, 블록 드래그, 표, 수식, 다이어그램, 읽기 전용 렌더러."
+    href="/ko/docs/blocks/vellum"
+  />
+</Cards>
+
+## 설치
+
+이름으로 블록을 설치하면 의존성도 자동으로 함께 설치됩니다.
+
+```bash
+npx shadcn@latest add @liquid-glass/data-table
+```
+
+## 블록이 처리하는 것
+
+| 항목 | 내용 |
+| :--- | :--- |
+| **재질** | 기본은 유리. `glass={false}`면 블록이 여는 메뉴와 대화상자까지 모두 불투명 |
+| **반응형** | 데스크톱은 macOS 27, `768px` 미만에서는 메뉴와 셀렉트가 iOS 27 드로어로 바뀌고 툴바가 재배치 |
+| **언어** | 블록 루트에 `locale`과 `messages`를 전달하면 모든 부분과 오버레이에 적용 |
+| **데이터** | 블록은 스스로 가져오거나 저장하지 않습니다. 페이지네이션, 필터, 업로드, 저장은 콜백과 어댑터를 거칩니다 |

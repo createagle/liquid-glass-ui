@@ -24,7 +24,7 @@ Fully compatible with the standard shadcn/ui JSX API (`Accordion` / `AccordionIt
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/accordion
+npx shadcn@latest add @liquid-glass/accordion
 ```
 
 ## Multiple Expanded Items
@@ -36,28 +36,6 @@ npx shadcn@latest add @apple-liquid/accordion
 Automatically switches to a plain list inside a glass `Card` to avoid glass-on-glass stacking:
 
 <ComponentPreview name="accordion-plain" />
-
-## Usage
-
-```tsx
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-
-export function Example() {
-  return (
-    <Accordion defaultValue={['a']}>
-      <AccordionItem value="a">
-        <AccordionTrigger>What is Liquid Glass?</AccordionTrigger>
-        <AccordionContent>The new dynamic material system introduced in Apple 27.</AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  );
-}
-```
 
 ## Props API
 

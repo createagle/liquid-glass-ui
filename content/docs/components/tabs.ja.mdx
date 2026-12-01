@@ -23,7 +23,7 @@ keywords:
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/tabs
+npx shadcn@latest add @liquid-glass/tabs
 ```
 
 ## フローティング Tab Bar（iOS 27 ↔ macOS / iPad 27）
@@ -43,25 +43,6 @@ npx shadcn@latest add @apple-liquid/tabs
 ## 縦並びタブ（Vertical）
 
 <ComponentPreview name="tabs-vertical" />
-
-## 使い方
-
-```tsx
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
-export function Example() {
-  return (
-    <Tabs defaultValue="glass">
-      <TabsList glass>
-        <TabsTrigger value="glass">Liquid Glass</TabsTrigger>
-        <TabsTrigger value="optics">光学屈折</TabsTrigger>
-        <TabsTrigger value="motion">モーション</TabsTrigger>
-      </TabsList>
-      <TabsContent value="glass">コンテンツ領域...</TabsContent>
-    </Tabs>
-  );
-}
-```
 
 ## Props API
 

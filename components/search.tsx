@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  BlocksIcon,
   ChevronRightIcon,
   HashIcon,
   LayoutGridIcon,
@@ -56,6 +57,11 @@ const QUICK_LINK_ITEMS = [
     key: 'componentsOverview' as const,
     path: '/docs/components',
     icon: LayoutGridIcon,
+  },
+  {
+    key: 'blocksOverview' as const,
+    path: '/docs/blocks',
+    icon: BlocksIcon,
   },
 ] as const;
 

@@ -25,7 +25,7 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/accordion
+npx shadcn@latest add @liquid-glass/accordion
 ```
 
 ## 여러 항목 동시 펼치기
@@ -37,28 +37,6 @@ npx shadcn@latest add @apple-liquid/accordion
 글래스 `Card` 안에 배치하면 유리 중첩을 피하기 위해 자동으로 일반 리스트로 전환됩니다:
 
 <ComponentPreview name="accordion-plain" />
-
-## 사용 방법
-
-```tsx
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-
-export function Example() {
-  return (
-    <Accordion defaultValue={['a']}>
-      <AccordionItem value="a">
-        <AccordionTrigger>Liquid Glass란 무엇인가요?</AccordionTrigger>
-        <AccordionContent>Apple 27 시스템의 새로운 다이내믹 머티리얼입니다.</AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  );
-}
-```
 
 ## Props API
 

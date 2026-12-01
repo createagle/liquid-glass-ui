@@ -27,11 +27,11 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动安装 @liqui-design/glass、motion 并写入相关 CSS Token）
-npx shadcn@latest add @apple-liquid/button
+# 通过配置好的 @liquid-glass 命名空间安装（自动安装 @liqui-design/glass、motion 并写入相关 CSS Token）
+npx shadcn@latest add @liquid-glass/button
 
 # 或直接通过 URL 安装
-npx shadcn@latest add https://your-domain.com/r/button.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
 ```
 
 ## 响应式规范：macOS 27 vs iOS 27
@@ -66,25 +66,6 @@ npx shadcn@latest add https://your-domain.com/r/button.json
 Apple 不会在玻璃上再叠一层玻璃：按钮放在 Liquid Glass 表面（Dialog、Popover、Sheet、Drawer、玻璃 Card、Toast 或自定义的 `<OverGlass>` 区域）内时，会自动切换为 Sketch 设计稿中的 **Over-Glass** 平涂样式（`Prominent` 为实色强调色、`Bordered` 为浅/深色半透明填充），此时 `glass` 不生效。单独放在内容区时仍按 `glass` 渲染液态玻璃。如需强制指定，可传入 `surface="content" | "over-glass"`：
 
 <ComponentPreview name="button-over-glass" />
-
-## 使用方式
-
-```tsx
-import { Button } from '@/components/ui/button';
-
-export function Example() {
-  return (
-    <div className="flex items-center gap-3">
-      <Button glass>立即体验</Button>
-      <Button variant="secondary" glass>了解更多</Button>
-      <Button variant="destructive" glass>删除项目</Button>
-      <Button variant="secondary" glass glassProps={{ refraction: 1.4, bezel: 14 }}>
-        加强边缘折射
-      </Button>
-    </div>
-  );
-}
-```
 
 ## Props API
 

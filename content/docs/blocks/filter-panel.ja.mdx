@@ -25,23 +25,7 @@ keywords:
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/filter-panel
-```
-
-## 使い方
-
-```tsx
-import { FilterPanel } from '@/components/blocks/filter-panel';
-
-<FilterPanel
-  values={values}
-  onApply={setValues}
-  searchKey="q"
-  rows={[
-    { key: 'status', label: 'ステータス', options: [{ value: 'paid', label: '支払済み' }] },
-    { key: 'region', label: '地域', multiple: true, options: [{ value: 'east', label: '東日本' }] },
-  ]}
-/>;
+npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
 ## Props API

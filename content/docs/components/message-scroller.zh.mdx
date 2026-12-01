@@ -24,47 +24,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/message-scroller
-```
-
-## 使用方式
-
-```tsx
-import { Bubble, BubbleContent } from '@/components/ui/bubble';
-import { Message, MessageContent } from '@/components/ui/message';
-import {
-  MessageScroller,
-  MessageScrollerButton,
-  MessageScrollerContent,
-  MessageScrollerItem,
-  MessageScrollerProvider,
-  MessageScrollerViewport,
-} from '@/components/ui/message-scroller';
-
-export function Example({ messages }: { messages: { id: string; text: string }[] }) {
-  return (
-    <MessageScrollerProvider autoScroll defaultScrollPosition="end">
-      <MessageScroller className="h-96">
-        <MessageScrollerViewport aria-label="对话记录">
-          <MessageScrollerContent className="p-3">
-            {messages.map((message) => (
-              <MessageScrollerItem key={message.id} messageId={message.id}>
-                <Message>
-                  <MessageContent>
-                    <Bubble variant="secondary">
-                      <BubbleContent>{message.text}</BubbleContent>
-                    </Bubble>
-                  </MessageContent>
-                </Message>
-              </MessageScrollerItem>
-            ))}
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-        <MessageScrollerButton />
-      </MessageScroller>
-    </MessageScrollerProvider>
-  );
-}
+npx shadcn@latest add @liquid-glass/message-scroller
 ```
 
 ## Props API
@@ -96,7 +56,7 @@ export function Example({ messages }: { messages: { id: string; text: string }[]
 
 ## 语言与文案
 
-`MessageScroller` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.messageScroller` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`MessageScroller` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.messageScroller` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

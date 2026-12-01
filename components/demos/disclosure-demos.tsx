@@ -29,7 +29,7 @@ const FAQ = [
   {
     value: 'install',
     title: 'How do I install it in my project?',
-    body: 'Run npx shadcn@latest add @apple-liquid/accordion with the shadcn CLI to install the component and its dependencies.',
+    body: 'Run npx shadcn@latest add @liquid-glass/accordion with the shadcn CLI to install the component and its dependencies.',
   },
 ];
 

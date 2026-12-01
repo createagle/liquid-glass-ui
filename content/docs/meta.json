@@ -1,8 +1,12 @@
 {
   "title": "Docs",
   "pages": [
+    "introduction",
     "index",
+    "concepts",
     "liquid-glass",
+    "i18n",
+    "ai",
     "components",
     "blocks"
   ]

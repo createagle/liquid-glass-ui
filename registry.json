@@ -782,6 +782,27 @@
       ]
     },
     {
+      "name": "docs-page",
+      "type": "registry:ui",
+      "title": "Docs Page",
+      "description": "Docs Page component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/docs-page.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/collapsible.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
+      ]
+    },
+    {
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
@@ -2024,591 +2045,591 @@
       ]
     },
     {
-      "name": "tiptap-editor",
+      "name": "vellum",
       "type": "registry:block",
-      "title": "Tiptap Editor",
+      "title": "Vellum",
       "description": "Liquid Glass rich-text editor on Tiptap 3: slash menu, selection bubble, block drag handle, tables, columns, cards, toggles, icons, KaTeX math, code highlighting, embeds, file attachments and Mermaid / Excalidraw / mind map / draw.io diagrams, plus a read-only renderer. Diagram runtimes load on demand.",
       "files": [
         {
-          "path": "components/blocks/tiptap-editor/blocks/block-node-events.ts",
+          "path": "components/blocks/vellum/blocks/block-node-events.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/blocks/block-node-events.ts"
+          "target": "@components/blocks/vellum/blocks/block-node-events.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/blocks/drag-handle.tsx",
+          "path": "components/blocks/vellum/blocks/drag-handle.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/blocks/drag-handle.tsx"
+          "target": "@components/blocks/vellum/blocks/drag-handle.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/blocks/turn-into.ts",
+          "path": "components/blocks/vellum/blocks/turn-into.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/blocks/turn-into.ts"
+          "target": "@components/blocks/vellum/blocks/turn-into.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/controls/color-field.tsx",
+          "path": "components/blocks/vellum/controls/color-field.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/controls/color-field.tsx"
+          "target": "@components/blocks/vellum/controls/color-field.tsx"
         },
         {
           "path": "hooks/use-mobile.ts",
           "type": "registry:hook"
         },
         {
-          "path": "components/blocks/tiptap-editor/controls/color.ts",
+          "path": "components/blocks/vellum/controls/color.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/controls/color.ts"
+          "target": "@components/blocks/vellum/controls/color.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/controls/text-color-panel.tsx",
+          "path": "components/blocks/vellum/controls/text-color-panel.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/controls/text-color-panel.tsx"
+          "target": "@components/blocks/vellum/controls/text-color-panel.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/controls/text-size-panel.tsx",
+          "path": "components/blocks/vellum/controls/text-size-panel.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/controls/text-size-panel.tsx"
+          "target": "@components/blocks/vellum/controls/text-size-panel.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/document/doc.ts",
+          "path": "components/blocks/vellum/document/doc.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/document/doc.ts"
+          "target": "@components/blocks/vellum/document/doc.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/document/normalize.ts",
+          "path": "components/blocks/vellum/document/normalize.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/document/normalize.ts"
+          "target": "@components/blocks/vellum/document/normalize.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/document/sanitize-html.ts",
+          "path": "components/blocks/vellum/document/sanitize-html.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/document/sanitize-html.ts"
+          "target": "@components/blocks/vellum/document/sanitize-html.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/document/storage.ts",
+          "path": "components/blocks/vellum/document/storage.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/document/storage.ts"
+          "target": "@components/blocks/vellum/document/storage.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/block-vertical-align.ts",
+          "path": "components/blocks/vellum/extensions/block-vertical-align.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/block-vertical-align.ts"
+          "target": "@components/blocks/vellum/extensions/block-vertical-align.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/chart/chart-canvas.tsx",
+          "path": "components/blocks/vellum/extensions/chart/chart-canvas.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/chart/chart-canvas.tsx"
+          "target": "@components/blocks/vellum/extensions/chart/chart-canvas.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/chart/chart-edit-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/chart/chart-edit-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/chart/chart-edit-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/chart/chart-edit-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/chart/chart-view.tsx",
+          "path": "components/blocks/vellum/extensions/chart/chart-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/chart/chart-view.tsx"
+          "target": "@components/blocks/vellum/extensions/chart/chart-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/chart/chart.ts",
+          "path": "components/blocks/vellum/extensions/chart/chart.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/chart/chart.ts"
+          "target": "@components/blocks/vellum/extensions/chart/chart.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/chart/index.ts",
+          "path": "components/blocks/vellum/extensions/chart/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/chart/index.ts"
+          "target": "@components/blocks/vellum/extensions/chart/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/chart/schema.ts",
+          "path": "components/blocks/vellum/extensions/chart/schema.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/chart/schema.ts"
+          "target": "@components/blocks/vellum/extensions/chart/schema.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/code-block/code-block-view.tsx",
+          "path": "components/blocks/vellum/extensions/code-block/code-block-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/code-block/code-block-view.tsx"
+          "target": "@components/blocks/vellum/extensions/code-block/code-block-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/code-block/code-block.ts",
+          "path": "components/blocks/vellum/extensions/code-block/code-block.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/code-block/code-block.ts"
+          "target": "@components/blocks/vellum/extensions/code-block/code-block.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/code-block/index.ts",
+          "path": "components/blocks/vellum/extensions/code-block/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/code-block/index.ts"
+          "target": "@components/blocks/vellum/extensions/code-block/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/card-view.tsx",
+          "path": "components/blocks/vellum/extensions/content-blocks/card-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/card-view.tsx"
+          "target": "@components/blocks/vellum/extensions/content-blocks/card-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/card.ts",
+          "path": "components/blocks/vellum/extensions/content-blocks/card.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/card.ts"
+          "target": "@components/blocks/vellum/extensions/content-blocks/card.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/columns-node-view.ts",
+          "path": "components/blocks/vellum/extensions/content-blocks/columns-node-view.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/columns-node-view.ts"
+          "target": "@components/blocks/vellum/extensions/content-blocks/columns-node-view.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/columns-settings-menu.tsx",
+          "path": "components/blocks/vellum/extensions/content-blocks/columns-settings-menu.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/columns-settings-menu.tsx"
+          "target": "@components/blocks/vellum/extensions/content-blocks/columns-settings-menu.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/columns.ts",
+          "path": "components/blocks/vellum/extensions/content-blocks/columns.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/columns.ts"
+          "target": "@components/blocks/vellum/extensions/content-blocks/columns.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/enhance-icons.ts",
+          "path": "components/blocks/vellum/extensions/content-blocks/enhance-icons.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/enhance-icons.ts"
+          "target": "@components/blocks/vellum/extensions/content-blocks/enhance-icons.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/icon.ts",
+          "path": "components/blocks/vellum/extensions/content-blocks/icon.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/icon.ts"
+          "target": "@components/blocks/vellum/extensions/content-blocks/icon.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/index.ts",
+          "path": "components/blocks/vellum/extensions/content-blocks/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/index.ts"
+          "target": "@components/blocks/vellum/extensions/content-blocks/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/toggle-view.tsx",
+          "path": "components/blocks/vellum/extensions/content-blocks/toggle-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/toggle-view.tsx"
+          "target": "@components/blocks/vellum/extensions/content-blocks/toggle-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/content-blocks/toggle.ts",
+          "path": "components/blocks/vellum/extensions/content-blocks/toggle.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/content-blocks/toggle.ts"
+          "target": "@components/blocks/vellum/extensions/content-blocks/toggle.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/diagram-node.ts",
+          "path": "components/blocks/vellum/extensions/diagram/diagram-node.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/diagram-node.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/diagram-node.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/diagram-sizing.ts",
+          "path": "components/blocks/vellum/extensions/diagram/diagram-sizing.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/diagram-sizing.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/diagram-sizing.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/diagram-view.tsx",
+          "path": "components/blocks/vellum/extensions/diagram/diagram-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/diagram-view.tsx"
+          "target": "@components/blocks/vellum/extensions/diagram/diagram-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/drawio/drawio-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/diagram/drawio/drawio-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/drawio/drawio-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/diagram/drawio/drawio-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/drawio/drawio-svg.ts",
+          "path": "components/blocks/vellum/extensions/diagram/drawio/drawio-svg.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/drawio/drawio-svg.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/drawio/drawio-svg.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/excalidraw-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/diagram/excalidraw-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/excalidraw-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/diagram/excalidraw-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/index.ts",
+          "path": "components/blocks/vellum/extensions/diagram/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/index.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/mind-map/mindmap-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/diagram/mind-map/mindmap-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/mind-map/mindmap-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/diagram/mind-map/mindmap-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/mind-map/mindmap-node-viewer.tsx",
+          "path": "components/blocks/vellum/extensions/diagram/mind-map/mindmap-node-viewer.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/mind-map/mindmap-node-viewer.tsx"
+          "target": "@components/blocks/vellum/extensions/diagram/mind-map/mindmap-node-viewer.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/mind-map/mindmap-shared.ts",
+          "path": "components/blocks/vellum/extensions/diagram/mind-map/mindmap-shared.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/mind-map/mindmap-shared.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/mind-map/mindmap-shared.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/mind-map/mindmap-viewer.ts",
+          "path": "components/blocks/vellum/extensions/diagram/mind-map/mindmap-viewer.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/mind-map/mindmap-viewer.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/mind-map/mindmap-viewer.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/mind-map/simple-mind-map.d.ts",
+          "path": "components/blocks/vellum/extensions/diagram/mind-map/simple-mind-map.d.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/mind-map/simple-mind-map.d.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/mind-map/simple-mind-map.d.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/viewer/pannable-svg-view.tsx",
+          "path": "components/blocks/vellum/extensions/diagram/viewer/pannable-svg-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/viewer/pannable-svg-view.tsx"
+          "target": "@components/blocks/vellum/extensions/diagram/viewer/pannable-svg-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/viewer/pannable-svg.ts",
+          "path": "components/blocks/vellum/extensions/diagram/viewer/pannable-svg.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/viewer/pannable-svg.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/viewer/pannable-svg.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/viewer/svg-utils.ts",
+          "path": "components/blocks/vellum/extensions/diagram/viewer/svg-utils.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/viewer/svg-utils.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/viewer/svg-utils.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/diagram/viewer/viewer-fullscreen.ts",
+          "path": "components/blocks/vellum/extensions/diagram/viewer/viewer-fullscreen.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/diagram/viewer/viewer-fullscreen.ts"
+          "target": "@components/blocks/vellum/extensions/diagram/viewer/viewer-fullscreen.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/embed/embed-aspect-ratio-menu.tsx",
+          "path": "components/blocks/vellum/extensions/embed/embed-aspect-ratio-menu.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/embed/embed-aspect-ratio-menu.tsx"
+          "target": "@components/blocks/vellum/extensions/embed/embed-aspect-ratio-menu.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/embed/embed-input-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/embed/embed-input-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/embed/embed-input-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/embed/embed-input-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/embed/embed-sizing.ts",
+          "path": "components/blocks/vellum/extensions/embed/embed-sizing.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/embed/embed-sizing.ts"
+          "target": "@components/blocks/vellum/extensions/embed/embed-sizing.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/embed/embed-view.tsx",
+          "path": "components/blocks/vellum/extensions/embed/embed-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/embed/embed-view.tsx"
+          "target": "@components/blocks/vellum/extensions/embed/embed-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/embed/embed.ts",
+          "path": "components/blocks/vellum/extensions/embed/embed.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/embed/embed.ts"
+          "target": "@components/blocks/vellum/extensions/embed/embed.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/embed/index.ts",
+          "path": "components/blocks/vellum/extensions/embed/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/embed/index.ts"
+          "target": "@components/blocks/vellum/extensions/embed/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/embed/providers.ts",
+          "path": "components/blocks/vellum/extensions/embed/providers.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/embed/providers.ts"
+          "target": "@components/blocks/vellum/extensions/embed/providers.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/file-paste.ts",
+          "path": "components/blocks/vellum/extensions/file-paste.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/file-paste.ts"
+          "target": "@components/blocks/vellum/extensions/file-paste.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/file/file-input-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/file/file-input-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/file/file-input-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/file/file-input-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/file/file-preview-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/file/file-preview-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/file/file-preview-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/file/file-preview-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/file/index.tsx",
+          "path": "components/blocks/vellum/extensions/file/index.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/file/index.tsx"
+          "target": "@components/blocks/vellum/extensions/file/index.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/file/schema.ts",
+          "path": "components/blocks/vellum/extensions/file/schema.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/file/schema.ts"
+          "target": "@components/blocks/vellum/extensions/file/schema.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/highlight.ts",
+          "path": "components/blocks/vellum/extensions/highlight.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/highlight.ts"
+          "target": "@components/blocks/vellum/extensions/highlight.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/image/image-input-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/image/image-input-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/image/image-input-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/image/image-input-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/image/index.tsx",
+          "path": "components/blocks/vellum/extensions/image/index.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/image/index.tsx"
+          "target": "@components/blocks/vellum/extensions/image/index.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/index.ts",
+          "path": "components/blocks/vellum/extensions/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/index.ts"
+          "target": "@components/blocks/vellum/extensions/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/inline-icon/index.ts",
+          "path": "components/blocks/vellum/extensions/inline-icon/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/inline-icon/index.ts"
+          "target": "@components/blocks/vellum/extensions/inline-icon/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/inline-icon/inline-icon-view.tsx",
+          "path": "components/blocks/vellum/extensions/inline-icon/inline-icon-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/inline-icon/inline-icon-view.tsx"
+          "target": "@components/blocks/vellum/extensions/inline-icon/inline-icon-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/inline-icon/inline-icon.ts",
+          "path": "components/blocks/vellum/extensions/inline-icon/inline-icon.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/inline-icon/inline-icon.ts"
+          "target": "@components/blocks/vellum/extensions/inline-icon/inline-icon.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/markdown-clipboard.ts",
+          "path": "components/blocks/vellum/extensions/markdown-clipboard.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/markdown-clipboard.ts"
+          "target": "@components/blocks/vellum/extensions/markdown-clipboard.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/math/index.ts",
+          "path": "components/blocks/vellum/extensions/math/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/math/index.ts"
+          "target": "@components/blocks/vellum/extensions/math/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/math/math-input-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/math/math-input-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/math/math-input-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/math/math-input-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/math/math-view.tsx",
+          "path": "components/blocks/vellum/extensions/math/math-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/math/math-view.tsx"
+          "target": "@components/blocks/vellum/extensions/math/math-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/math/math.ts",
+          "path": "components/blocks/vellum/extensions/math/math.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/math/math.ts"
+          "target": "@components/blocks/vellum/extensions/math/math.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/math/render-katex.ts",
+          "path": "components/blocks/vellum/extensions/math/render-katex.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/math/render-katex.ts"
+          "target": "@components/blocks/vellum/extensions/math/render-katex.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/mermaid/index.ts",
+          "path": "components/blocks/vellum/extensions/mermaid/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/mermaid/index.ts"
+          "target": "@components/blocks/vellum/extensions/mermaid/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/mermaid/mermaid-input-dialog.tsx",
+          "path": "components/blocks/vellum/extensions/mermaid/mermaid-input-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/mermaid/mermaid-input-dialog.tsx"
+          "target": "@components/blocks/vellum/extensions/mermaid/mermaid-input-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/mermaid/mermaid-view.tsx",
+          "path": "components/blocks/vellum/extensions/mermaid/mermaid-view.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/mermaid/mermaid-view.tsx"
+          "target": "@components/blocks/vellum/extensions/mermaid/mermaid-view.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/mermaid/mermaid.ts",
+          "path": "components/blocks/vellum/extensions/mermaid/mermaid.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/mermaid/mermaid.ts"
+          "target": "@components/blocks/vellum/extensions/mermaid/mermaid.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/mermaid/render.ts",
+          "path": "components/blocks/vellum/extensions/mermaid/render.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/mermaid/render.ts"
+          "target": "@components/blocks/vellum/extensions/mermaid/render.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/resource-storage.ts",
+          "path": "components/blocks/vellum/extensions/resource-storage.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/resource-storage.ts"
+          "target": "@components/blocks/vellum/extensions/resource-storage.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/slash-command/index.ts",
+          "path": "components/blocks/vellum/extensions/slash-command/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/slash-command/index.ts"
+          "target": "@components/blocks/vellum/extensions/slash-command/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/slash-command/slash-command.tsx",
+          "path": "components/blocks/vellum/extensions/slash-command/slash-command.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/slash-command/slash-command.tsx"
+          "target": "@components/blocks/vellum/extensions/slash-command/slash-command.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/table/index.ts",
+          "path": "components/blocks/vellum/extensions/table/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/table/index.ts"
+          "target": "@components/blocks/vellum/extensions/table/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/table/table-controls-overlay.tsx",
+          "path": "components/blocks/vellum/extensions/table/table-controls-overlay.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/table/table-controls-overlay.tsx"
+          "target": "@components/blocks/vellum/extensions/table/table-controls-overlay.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/extensions/table/table-controls.ts",
+          "path": "components/blocks/vellum/extensions/table/table-controls.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/extensions/table/table-controls.ts"
+          "target": "@components/blocks/vellum/extensions/table/table-controls.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/index.ts",
+          "path": "components/blocks/vellum/i18n/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/index.ts"
+          "target": "@components/blocks/vellum/i18n/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/ar.ts",
+          "path": "components/blocks/vellum/i18n/locales/ar.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/ar.ts"
+          "target": "@components/blocks/vellum/i18n/locales/ar.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/de.ts",
+          "path": "components/blocks/vellum/i18n/locales/de.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/de.ts"
+          "target": "@components/blocks/vellum/i18n/locales/de.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/en.ts",
+          "path": "components/blocks/vellum/i18n/locales/en.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/en.ts"
+          "target": "@components/blocks/vellum/i18n/locales/en.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/es.ts",
+          "path": "components/blocks/vellum/i18n/locales/es.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/es.ts"
+          "target": "@components/blocks/vellum/i18n/locales/es.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/fr.ts",
+          "path": "components/blocks/vellum/i18n/locales/fr.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/fr.ts"
+          "target": "@components/blocks/vellum/i18n/locales/fr.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/it.ts",
+          "path": "components/blocks/vellum/i18n/locales/it.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/it.ts"
+          "target": "@components/blocks/vellum/i18n/locales/it.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/ja.ts",
+          "path": "components/blocks/vellum/i18n/locales/ja.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/ja.ts"
+          "target": "@components/blocks/vellum/i18n/locales/ja.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/ko.ts",
+          "path": "components/blocks/vellum/i18n/locales/ko.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/ko.ts"
+          "target": "@components/blocks/vellum/i18n/locales/ko.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/pt.ts",
+          "path": "components/blocks/vellum/i18n/locales/pt.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/pt.ts"
+          "target": "@components/blocks/vellum/i18n/locales/pt.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/ru.ts",
+          "path": "components/blocks/vellum/i18n/locales/ru.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/ru.ts"
+          "target": "@components/blocks/vellum/i18n/locales/ru.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/zh-CN.ts",
+          "path": "components/blocks/vellum/i18n/locales/zh-CN.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/zh-CN.ts"
+          "target": "@components/blocks/vellum/i18n/locales/zh-CN.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/locales/zh-TW.ts",
+          "path": "components/blocks/vellum/i18n/locales/zh-TW.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/locales/zh-TW.ts"
+          "target": "@components/blocks/vellum/i18n/locales/zh-TW.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/i18n/messages.ts",
+          "path": "components/blocks/vellum/i18n/messages.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/i18n/messages.ts"
+          "target": "@components/blocks/vellum/i18n/messages.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/index.tsx",
+          "path": "components/blocks/vellum/index.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/index.tsx"
+          "target": "@components/blocks/vellum/index.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/media/fullscreen.ts",
+          "path": "components/blocks/vellum/media/fullscreen.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/media/fullscreen.ts"
+          "target": "@components/blocks/vellum/media/fullscreen.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/media/image-display.tsx",
+          "path": "components/blocks/vellum/media/image-display.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/media/image-display.tsx"
+          "target": "@components/blocks/vellum/media/image-display.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/media/image-upload.tsx",
+          "path": "components/blocks/vellum/media/image-upload.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/media/image-upload.tsx"
+          "target": "@components/blocks/vellum/media/image-upload.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/media/observe-in-view.ts",
+          "path": "components/blocks/vellum/media/observe-in-view.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/media/observe-in-view.ts"
+          "target": "@components/blocks/vellum/media/observe-in-view.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/remote-files/index.ts",
+          "path": "components/blocks/vellum/remote-files/index.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/remote-files/index.ts"
+          "target": "@components/blocks/vellum/remote-files/index.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/remote-files/remote-files-dialog.tsx",
+          "path": "components/blocks/vellum/remote-files/remote-files-dialog.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/remote-files/remote-files-dialog.tsx"
+          "target": "@components/blocks/vellum/remote-files/remote-files-dialog.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/renderer/index.tsx",
+          "path": "components/blocks/vellum/renderer/index.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/renderer/index.tsx"
+          "target": "@components/blocks/vellum/renderer/index.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/renderer/server/render-html.ts",
+          "path": "components/blocks/vellum/renderer/server/render-html.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/renderer/server/render-html.ts"
+          "target": "@components/blocks/vellum/renderer/server/render-html.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/renderer/server/sanitize-html.ts",
+          "path": "components/blocks/vellum/renderer/server/sanitize-html.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/renderer/server/sanitize-html.ts"
+          "target": "@components/blocks/vellum/renderer/server/sanitize-html.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/renderer/server/static-extension-kit.ts",
+          "path": "components/blocks/vellum/renderer/server/static-extension-kit.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/renderer/server/static-extension-kit.ts"
+          "target": "@components/blocks/vellum/renderer/server/static-extension-kit.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/resources.ts",
+          "path": "components/blocks/vellum/resources.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/resources.ts"
+          "target": "@components/blocks/vellum/resources.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/storage.ts",
+          "path": "components/blocks/vellum/storage.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/storage.ts"
+          "target": "@components/blocks/vellum/storage.ts"
         },
         {
-          "path": "components/blocks/tiptap-editor/styles.css",
+          "path": "components/blocks/vellum/styles.css",
           "type": "registry:file",
-          "target": "@components/blocks/tiptap-editor/styles.css"
+          "target": "@components/blocks/vellum/styles.css"
         },
         {
-          "path": "components/blocks/tiptap-editor/toolbar/index.tsx",
+          "path": "components/blocks/vellum/toolbar/index.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/toolbar/index.tsx"
+          "target": "@components/blocks/vellum/toolbar/index.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/toolbar/selection-bubble-menu.tsx",
+          "path": "components/blocks/vellum/toolbar/selection-bubble-menu.tsx",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/toolbar/selection-bubble-menu.tsx"
+          "target": "@components/blocks/vellum/toolbar/selection-bubble-menu.tsx"
         },
         {
-          "path": "components/blocks/tiptap-editor/use-document-theme.ts",
+          "path": "components/blocks/vellum/use-document-theme.ts",
           "type": "registry:component",
-          "target": "@components/blocks/tiptap-editor/use-document-theme.ts"
+          "target": "@components/blocks/vellum/use-document-theme.ts"
         }
       ],
       "categories": [
         "editor",
         "form"
       ],
-      "docs": "Import from \"@/components/blocks/tiptap-editor\". `value` / `onChange` use ProseMirror JSON strings. Pass a `fileStorageAdapter` (`upload` + `resolve`; every callback receives the `nodeType`) to enable uploads; the document stores only the durable value. Image and diagram nodes embed their whole resource inline or upload it (diagrams as one JSON file), set by `resourceMode` and switchable per node from the block menu. UI text follows `<LiquidGlassProvider locale>`. draw.io needs network access to embed.diagrams.net.",
+      "docs": "Import from \"@/components/blocks/vellum\". `value` / `onChange` use ProseMirror JSON strings. Pass a `fileStorageAdapter` (`upload` + `resolve`; every callback receives the `nodeType`) to enable uploads; the document stores only the durable value. Image and diagram nodes embed their whole resource inline or upload it (diagrams as one JSON file), set by `resourceMode` and switchable per node from the block menu. UI text follows `<LiquidGlassProvider locale>`. draw.io needs network access to embed.diagrams.net.",
       "dependencies": [
         "@excalidraw/excalidraw@^0.18.1",
         "@iconify/react",

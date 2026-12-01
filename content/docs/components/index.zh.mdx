@@ -269,6 +269,11 @@ keywords:
     href="/zh/docs/components/direction"
   />
   <Card
+    title="DocsPage 文档页目录导航"
+    description="与 fumadocs-ui 一致的文档页与目录导轨：桌面端固定无外框纯文本侧边栏并支持内部滚动，移动端垂直展开收起栏与环形阅读进度条。"
+    href="/zh/docs/components/docs-page"
+  />
+  <Card
     title="Drawer 抽屉"
     description="遵循 iOS 27 贴边大圆角液态玻璃规范的手势抽屉，支持四向滑出、多段吸附点与独立层光学折射。"
     href="/zh/docs/components/drawer"
@@ -493,29 +498,29 @@ keywords:
 - `public/r/registry.json`：完整组件目录清单
 - `public/r/liquid-glass.json`：Apple 系统色、`@liqui-design/glass` Token 与 Motion 弹簧预设
 - `public/r/button.json`：响应式 Liquid Glass Button
-- `public/r/tabs.json`：响应式 Liquid Glass Tabs（自动关联 `@apple-liquid/liquid-lens`）
-- `public/r/select.json`：响应式 Select（自动关联 `@apple-liquid/drawer`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/switch.json`：响应式 Liquid Glass Switch（自动关联 `@apple-liquid/liquid-lens`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/slider.json`：响应式 Liquid Glass Slider（自动关联 `@apple-liquid/liquid-lens`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/dialog.json`：响应式 Liquid Glass Dialog（自动关联 `@apple-liquid/drawer`、`@apple-liquid/button`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/alert-dialog.json`：响应式 Liquid Glass AlertDialog（自动关联 `@apple-liquid/button` 与 `@apple-liquid/liquid-glass`）
-- `public/r/dropdown-menu.json`：响应式 Liquid Glass DropdownMenu（自动关联 `@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/context-menu.json`：响应式 Liquid Glass ContextMenu（自动关联 `@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/popover.json`：响应式 Liquid Glass Popover（自动关联 `@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/checkbox.json`：响应式 Liquid Glass Checkbox（自动关联 `lib/liquid-motion.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/radio-group.json`：响应式 Liquid Glass RadioGroup（自动关联 `lib/liquid-motion.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/input.json`：响应式 Liquid Glass Input（自动关联 `@apple-liquid/liquid-glass`）
-- `public/r/textarea.json`：响应式 Liquid Glass Textarea（自动关联 `@apple-liquid/liquid-glass`）
-- `public/r/card.json`：响应式 Liquid Glass Card（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/badge.json`：响应式 Liquid Glass Badge（自动关联 `@apple-liquid/liquid-glass`）
-- `public/r/drawer.json`：响应式 Liquid Glass Drawer（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/sheet.json`：响应式 Liquid Glass Sheet（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/toast.json`：响应式 Liquid Glass Toast（自动关联 `@apple-liquid/button`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/tooltip.json`：Liquid Glass Tooltip（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/hover-card.json`：Liquid Glass HoverCard（自动关联 `@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/command.json`：Spotlight 风格 Liquid Glass Command（自动关联 `@apple-liquid/dialog`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/combobox.json`：响应式 Liquid Glass Combobox（自动关联 `@apple-liquid/button`、`@apple-liquid/input-group`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/menubar.json`：响应式 Liquid Glass Menubar（自动关联 `@apple-liquid/dropdown-menu`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/navigation-menu.json`：响应式 Liquid Glass NavigationMenu（自动关联 `@apple-liquid/drawer`、`@apple-liquid/liquid-surface`、`hooks/use-mobile.ts` 与 `@apple-liquid/liquid-glass`）
-- `public/r/calendar.json`：响应式 Liquid Glass Calendar（自动关联 `@apple-liquid/button`、`@apple-liquid/select`、`@apple-liquid/liquid-surface` 与 `@apple-liquid/liquid-glass`）
-- `public/r/sidebar.json`：响应式 Liquid Glass Sidebar（自动关联 `@apple-liquid/sheet`、`@apple-liquid/input`、`@apple-liquid/button`、`@apple-liquid/tooltip`、`@apple-liquid/liquid-surface` 等）
+- `public/r/tabs.json`：响应式 Liquid Glass Tabs（自动关联 `@liquid-glass/liquid-lens`）
+- `public/r/select.json`：响应式 Select（自动关联 `@liquid-glass/drawer`、`hooks/use-mobile.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/switch.json`：响应式 Liquid Glass Switch（自动关联 `@liquid-glass/liquid-lens`、`hooks/use-mobile.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/slider.json`：响应式 Liquid Glass Slider（自动关联 `@liquid-glass/liquid-lens`、`hooks/use-mobile.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/dialog.json`：响应式 Liquid Glass Dialog（自动关联 `@liquid-glass/drawer`、`@liquid-glass/button`、`hooks/use-mobile.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/alert-dialog.json`：响应式 Liquid Glass AlertDialog（自动关联 `@liquid-glass/button` 与 `@liquid-glass/liquid-glass`）
+- `public/r/dropdown-menu.json`：响应式 Liquid Glass DropdownMenu（自动关联 `@liquid-glass/drawer`、`@liquid-glass/liquid-surface`、`hooks/use-mobile.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/context-menu.json`：响应式 Liquid Glass ContextMenu（自动关联 `@liquid-glass/drawer`、`@liquid-glass/liquid-surface`、`hooks/use-mobile.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/popover.json`：响应式 Liquid Glass Popover（自动关联 `@liquid-glass/drawer`、`@liquid-glass/liquid-surface`、`hooks/use-mobile.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/checkbox.json`：响应式 Liquid Glass Checkbox（自动关联 `lib/liquid-motion.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/radio-group.json`：响应式 Liquid Glass RadioGroup（自动关联 `lib/liquid-motion.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/input.json`：响应式 Liquid Glass Input（自动关联 `@liquid-glass/liquid-glass`）
+- `public/r/textarea.json`：响应式 Liquid Glass Textarea（自动关联 `@liquid-glass/liquid-glass`）
+- `public/r/card.json`：响应式 Liquid Glass Card（自动关联 `@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/badge.json`：响应式 Liquid Glass Badge（自动关联 `@liquid-glass/liquid-glass`）
+- `public/r/drawer.json`：响应式 Liquid Glass Drawer（自动关联 `@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/sheet.json`：响应式 Liquid Glass Sheet（自动关联 `@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/toast.json`：响应式 Liquid Glass Toast（自动关联 `@liquid-glass/button`、`@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/tooltip.json`：Liquid Glass Tooltip（自动关联 `@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/hover-card.json`：Liquid Glass HoverCard（自动关联 `@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/command.json`：Spotlight 风格 Liquid Glass Command（自动关联 `@liquid-glass/dialog`、`@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/combobox.json`：响应式 Liquid Glass Combobox（自动关联 `@liquid-glass/button`、`@liquid-glass/input-group`、`@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/menubar.json`：响应式 Liquid Glass Menubar（自动关联 `@liquid-glass/dropdown-menu`、`@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/navigation-menu.json`：响应式 Liquid Glass NavigationMenu（自动关联 `@liquid-glass/drawer`、`@liquid-glass/liquid-surface`、`hooks/use-mobile.ts` 与 `@liquid-glass/liquid-glass`）
+- `public/r/calendar.json`：响应式 Liquid Glass Calendar（自动关联 `@liquid-glass/button`、`@liquid-glass/select`、`@liquid-glass/liquid-surface` 与 `@liquid-glass/liquid-glass`）
+- `public/r/sidebar.json`：响应式 Liquid Glass Sidebar（自动关联 `@liquid-glass/sheet`、`@liquid-glass/input`、`@liquid-glass/button`、`@liquid-glass/tooltip`、`@liquid-glass/liquid-surface` 等）

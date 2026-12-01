@@ -26,7 +26,7 @@ shadcn/ui 標準 JSX API（`<Badge>`、`<a>` などへの `render` 多態レン�
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/badge
+npx shadcn@latest add @liquid-glass/badge
 ```
 
 ## サイズバリエーション
@@ -34,22 +34,6 @@ npx shadcn@latest add @apple-liquid/badge
 `sm`、`default`、`lg` の 3 サイズを提供します：
 
 <ComponentPreview name="badge-sizes" />
-
-## 使い方
-
-```tsx
-import { Badge } from '@/components/ui/badge';
-
-export function Example() {
-  return (
-    <div className="flex gap-2">
-      <Badge>Liquid Glass</Badge>
-      <Badge variant="secondary">macOS 27</Badge>
-      <Badge variant="destructive">アップデート必須</Badge>
-    </div>
-  );
-}
-```
 
 ## Props API
 

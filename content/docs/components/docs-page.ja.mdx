@@ -1,0 +1,59 @@
+---
+title: DocsPage
+description: Fumadocs 互換のドキュメントページと目次ナビゲーション。デスクトップでは固定サイドバー、モバイルでは進捗リング付きの縦方向開閉バーに切り替わります。
+keywords:
+  - DocsPage
+  - 目次
+  - TOC
+  - アンカーナビゲーション
+  - Liquid Glass
+---
+
+`DocsPage` は `fumadocs-ui` と同等の目次インタラクションを Apple Liquid UI のマテリアル仕様とレスポンシブ設計で実装したコンポーネントです。
+
+- **デスクトップ（ページ幅 `>= breakpoint`、既定 `768px`）**：曲線ベジェ（`default`）または折れ線（`clerk`）の SVG レールと追従ドットを備えた固定 Liquid Glass サイドバー。
+- **モバイル（ページ幅 `< breakpoint`）**：`Collapsible` により縦方向に開閉するスティッキーヘッダー。円形進捗リングと現在の見出しタイトルを表示します。
+- **スクロール連動**：`IntersectionObserver` によるアンカー追跡を内蔵し、ページ全体だけでなく任意の `scrollContainer` にも対応します。
+
+<ComponentPreview name="docs-page-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @liquid-glass/docs-page
+```
+
+## ブレークポイント
+
+`breakpoint` は（ビューポートではなく）DocsPage **自身**の幅で、この幅以上になると右側の目次カラムを表示し、未満では上部の折りたたみ目次バーを使います。数値（px）または任意の CSS 長さを指定できます。約 300px の目次カラム（間隔込み）の横に本文の幅が十分残る値を選んでください。本サイトは `960` を使用しています。
+
+```tsx
+<DocsPage toc={toc} breakpoint={960}>
+  …
+</DocsPage>
+```
+
+## Clerk レールとステップ表示
+
+`tableOfContent={{ style: 'clerk', single: true }}` を指定すると折れ線レールと単一ハイライトモードに切り替わり、`step` で番号バッジを表示できます。
+
+<ComponentPreview name="docs-page-clerk-style" />
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`DocsPage` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.docsPage` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<DocsPageMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.docsPage` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `onThisPage` | このページの内容 |
+| `noHeadings` | 見出しはありません |
+| `previousPage` | 前のページ |
+| `nextPage` | 次のページ |
+| `tocLabel` | 目次 |

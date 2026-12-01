@@ -25,47 +25,12 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/code-block
+npx shadcn@latest add @liquid-glass/code-block
 ```
 
 ## 差异行、终端与错误
 
 <ComponentPreview name="code-block-diff" />
-
-## 使用方式
-
-```tsx
-import { FileCodeIcon } from 'lucide-react';
-import {
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockContent,
-  CodeBlockCopyButton,
-  CodeBlockHeader,
-  CodeBlockTitle,
-  CodeBlockWrapButton,
-} from '@/components/ui/code-block';
-
-const code = `npx shadcn@latest add @apple-liquid/button`;
-
-export function Example() {
-  return (
-    <CodeBlock>
-      <CodeBlockHeader>
-        <CodeBlockTitle>
-          <FileCodeIcon />
-          终端
-        </CodeBlockTitle>
-        <CodeBlockActions>
-          <CodeBlockWrapButton />
-          <CodeBlockCopyButton value={code} />
-        </CodeBlockActions>
-      </CodeBlockHeader>
-      <CodeBlockContent language="bash">{code}</CodeBlockContent>
-    </CodeBlock>
-  );
-}
-```
 
 ## Props API
 
@@ -104,7 +69,7 @@ export function Example() {
 
 ## 语言与文案
 
-`CodeBlock` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.codeBlock` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`CodeBlock` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.codeBlock` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

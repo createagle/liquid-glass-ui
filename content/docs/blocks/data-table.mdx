@@ -27,73 +27,10 @@ Below, default Liquid Glass (`glass`) and 100% opaque (`glass={false}`) are show
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/data-table
+npx shadcn@latest add @liquid-glass/data-table
 ```
 
 Source files install into `components/blocks/data-table/` (following `aliases.components` in `components.json`), automatically installing dependent components (`table`, `popover`, `select`, `calendar`, etc.) and `@tanstack/react-table@^9`.
-
-## Usage
-
-```tsx
-'use client';
-
-import * as React from 'react';
-import {
-  DataTable,
-  type DataFilterOptions,
-  type DataTableColumnDef,
-  type DataTableQuery,
-} from '@/components/blocks/data-table';
-
-interface Order {
-  id: string;
-  customer: string;
-  status: 'paid' | 'pending';
-}
-
-const columns: DataTableColumnDef<Order>[] = [
-  { accessorKey: 'id', header: 'Order ID', size: 120, enableSorting: false },
-  { accessorKey: 'customer', header: 'Customer', size: 140, meta: { title: 'Customer' } },
-  { accessorKey: 'status', header: 'Status', size: 100, meta: { title: 'Status' } },
-];
-
-const filterOptions: DataFilterOptions<Order> = {
-  customer: { type: 'input', title: 'Customer', placeholder: 'Enter customer name' },
-  status: {
-    type: 'select',
-    title: 'Status',
-    options: [
-      { value: 'paid', label: 'Paid' },
-      { value: 'pending', label: 'Pending' },
-    ],
-  },
-};
-
-export function Orders({ data, total, loading, query, onQueryChange }: {
-  data: Order[];
-  total: number;
-  loading: boolean;
-  query: DataTableQuery;
-  onQueryChange: (query: DataTableQuery) => void;
-}) {
-  return (
-    <div className="flex h-[calc(100dvh-8rem)] flex-col">
-      <DataTable
-        columns={columns}
-        data={data}
-        total={total}
-        getRowId={(row) => row.id}
-        loading={loading}
-        pagination={query.pagination}
-        sorting={query.sorting}
-        columnFilters={Object.entries(query.filters).map(([id, value]) => ({ id, value }))}
-        onChange={onQueryChange}
-        filterOptions={filterOptions}
-      />
-    </div>
-  );
-}
-```
 
 ## Syncing with URL Search Params
 

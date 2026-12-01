@@ -1,8 +1,12 @@
 {
   "title": "문서",
   "pages": [
+    "introduction",
     "index",
+    "concepts",
     "liquid-glass",
+    "i18n",
+    "ai",
     "components",
     "blocks"
   ]

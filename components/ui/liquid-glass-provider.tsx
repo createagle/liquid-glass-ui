@@ -202,7 +202,7 @@ export type LiquidGlassDeepPartial<T> = T extends (...args: never[]) => unknown
 
 /**
  * Text overrides for any component, keyed by component (`select`, `dialog`,
- * `dropdownMenu`, `dataTable`, `tiptapEditor`, ...). Each value is a partial of
+ * `dropdownMenu`, `dataTable`, `vellum`, ...). Each value is a partial of
  * that component's exported `XxxMessages` type and is deep-merged over the
  * built-in translations of the active locale, so it can tweak a few labels or
  * supply a whole language that is not built in (pair it with that `locale`).

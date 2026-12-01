@@ -24,7 +24,7 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/bubble
+npx shadcn@latest add @liquid-glass/bubble
 ```
 
 ## 전체 변형
@@ -36,31 +36,6 @@ npx shadcn@latest add @apple-liquid/bubble
 왼쪽 사이드바에서 미리보기 배경을 바꾸고 유리 투명도 슬라이더를 드래그해 투명에서 틴트까지의 연속 변화를 확인해 보세요:
 
 <ComponentPreview name="bubble-glass" />
-
-## 사용 방법
-
-```tsx
-import {
-  Bubble,
-  BubbleContent,
-  BubbleGroup,
-  BubbleReactions,
-} from '@/components/ui/bubble';
-
-export function Example() {
-  return (
-    <BubbleGroup>
-      <Bubble variant="secondary">
-        <BubbleContent>주말에 같이 전시 보러 갈래요?</BubbleContent>
-      </Bubble>
-      <Bubble variant="default" align="end">
-        <BubbleContent>좋아요!</BubbleContent>
-        <BubbleReactions side="bottom" align="start">❤️</BubbleReactions>
-      </Bubble>
-    </BubbleGroup>
-  );
-}
-```
 
 ## 플랫폼별 차이
 

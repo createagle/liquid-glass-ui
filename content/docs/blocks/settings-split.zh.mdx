@@ -26,36 +26,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/settings-split
-```
-
-## 使用方式
-
-```tsx
-'use client';
-
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { BellIcon, UserRoundIcon } from 'lucide-react';
-import { SettingsSplit } from '@/components/blocks/settings-split';
-
-export function SettingsLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  return (
-    <SettingsSplit
-      label="设置"
-      linkComponent={Link}
-      onWidthChange={(width) => (document.cookie = `settings_nav_width=${width}; path=/`)}
-      onCollapsedChange={(collapsed) => (document.cookie = `settings_nav_collapsed=${collapsed}; path=/`)}
-      items={[
-        { key: 'account', title: '账户', subtitle: '姓名与邮箱', icon: UserRoundIcon, tile: 'bg-(--apple-blue)', href: '/settings/account', active: pathname === '/settings/account' },
-        { key: 'notifications', title: '通知', icon: BellIcon, tile: 'bg-[#ff383c]', href: '/settings/notifications', active: pathname === '/settings/notifications' },
-      ]}
-    >
-      {children}
-    </SettingsSplit>
-  );
-}
+npx shadcn@latest add @liquid-glass/settings-split
 ```
 
 ## Props API

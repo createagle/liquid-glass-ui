@@ -1,7 +1,8 @@
 ---
-title: Liquid Glass Opacity
-description: Provides a reusable LiquidGlassProvider, useLiquidGlass hook, and Apple System Settings-style Clear ↔ Tinted opacity slider to control Liquid Glass translucency, frost, and contrast globally.
+title: Global Settings
+description: Set site-wide glass opacity, accent color, material, motion and language with LiquidGlassProvider, or apply them to one region with LiquidGlassConfig.
 keywords:
+  - Global settings
   - LiquidGlassProvider
   - useLiquidGlass
   - LiquidGlassTintSlider
@@ -30,11 +31,11 @@ Drag the slider below (or the global Glass Opacity slider in the sidebar footer)
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install Provider, Hook, and built-in slider via the @apple-liquid namespace
-npx shadcn@latest add @apple-liquid/liquid-glass-provider
+# Install Provider, Hook, and built-in slider via the @liquid-glass namespace
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
 
 # Or install directly via URL
-npx shadcn@latest add https://your-domain.com/r/liquid-glass-provider.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
 ```
 
 > All components render normally even **without** wrapping `<LiquidGlassProvider>` via the default CSS token (`--liquid-glass-tint: 0.75`). Wrapping with the provider unlocks runtime global switching, `localStorage` persistence, and built-in multi-language localization via `locale`.
@@ -110,7 +111,7 @@ Tint and accent follow the same global / local model as the other settings. The 
 
 `LiquidGlassConfig` values are fixed (you control them). For a local tint the user can change with its own slider, nest a second `<LiquidGlassProvider>`: a nested provider is automatically local, so `syncToRoot={false}` is no longer needed.
 
-## Global Settings & Per-Component Overrides
+## Per-Component Overrides & Priority
 
 `<LiquidGlassProvider>` sets the defaults every component inherits — `locale`, `messages`, `glass` and `disableMotion` — and every component can override them with its own props. Highest priority first:
 
@@ -149,24 +150,7 @@ Settings passed to a component reach everything it renders: its parts, its child
 
 Text overrides are deep-merged: built-in text for the language → global `messages.<key>` → the component's `messages`, so you only list the labels you change.
 
-### Custom Languages
-
-Language tags that are not built in (e.g. `vi`) render the English text; supply the language through `messages`. Each component exports its messages type (`SelectMessages`, `DialogMessages`, …) for type checking:
-
-```tsx
-import type { DialogMessages } from '@/components/ui/dialog';
-import type { SelectMessages } from '@/components/ui/select';
-import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
-
-const vi = {
-  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
-  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
-} satisfies LiquidGlassMessages;
-
-<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
-```
-
-`messages` belong to the language they were written for: when a component or `<LiquidGlassConfig>` switches to another `locale`, the outer `messages` no longer apply there.
+Setting the language, overriding text, adding custom languages and the full list of message keys are covered in [Internationalization](/docs/i18n).
 
 ### Scoped Settings (`LiquidGlassConfig`)
 
@@ -179,38 +163,6 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
   {/* Arabic (RTL) text, opaque components */}
 </LiquidGlassConfig>
 ```
-
-### Message Keys
-
-| Key | Components | Messages type |
-| :--- | :--- | :--- |
-| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
-| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
-| `carousel` | `Carousel` | `CarouselMessages` |
-| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
-| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
-| `combobox` | `Combobox` | `ComboboxMessages` |
-| `command` | `Command` / `CommandDialog` | `CommandMessages` |
-| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
-| `dialog` | `Dialog` | `DialogMessages` |
-| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
-| `iconPicker` | `IconPicker` | `IconPickerMessages` |
-| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
-| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
-| `pagination` | `Pagination` | `PaginationMessages` |
-| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
-| `select` | `Select` | `SelectMessages` |
-| `sheet` | `Sheet` | `SheetMessages` |
-| `sidebar` | `SidebarProvider` | `SidebarMessages` |
-| `spinner` | `Spinner` | `SpinnerMessages` |
-| `toast` | `Toaster` | `ToastMessages` |
-| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
-| `upload` | `Upload` | `UploadMessages` |
-| `dataTable` | `DataTable` | `DataTableMessages` |
-| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
-| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
-| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
-| `tiptapEditor` | `TiptapEditor` / `TiptapContentRenderer` / `EditorToolbar` | `TiptapEditorMessages` |
 
 ## API Reference
 

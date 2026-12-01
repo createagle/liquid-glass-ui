@@ -1,7 +1,8 @@
 ---
-title: Liquid Glass 透過度
-description: 再利用可能な LiquidGlassProvider、useLiquidGlass フック、および Apple システム設定と同じ「クリア ↔ ティント」透過度スライダーを提供し、サイト全体のガラス不透明度とコントラストを統一制御します。
+title: グローバル設定
+description: LiquidGlassProvider でサイト全体のガラスの透過度、アクセントカラー、マテリアル、モーション、言語をまとめて設定し、LiquidGlassConfig で特定の領域だけに適用することもできます。
 keywords:
+  - グローバル設定
   - LiquidGlassProvider
   - useLiquidGlass
   - LiquidGlassTintSlider
@@ -30,11 +31,11 @@ Apple iOS / macOS システム設定の **外観 → Liquid Glass** に合わせ
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間から Provider・Hook・スライダーを一括インストール
-npx shadcn@latest add @apple-liquid/liquid-glass-provider
+# @liquid-glass 名前空間から Provider・Hook・スライダーを一括インストール
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
 
 # または URL から直接インストール
-npx shadcn@latest add https://your-domain.com/r/liquid-glass-provider.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
 ```
 
 > `<LiquidGlassProvider>` でラップしなくても、デフォルトの CSS トークン（`--liquid-glass-tint: 0.75`）によりすべてのコンポーネントが正常に描画されます。ラップすることでランタイム切り替え、`localStorage` 永続化、`locale` による組み込み多言語対応が有効になります。
@@ -108,7 +109,7 @@ export function AppearanceSettings() {
 
 `LiquidGlassConfig` の値は固定（あなたが制御）です。ユーザーが独自のスライダーで調整できるローカルなティントが必要なら `<LiquidGlassProvider>` をもう一つ入れ子にします。入れ子の Provider は自動的にローカルになるため、`syncToRoot={false}` を書く必要はありません。
 
-## グローバル設定とコンポーネント単位の上書き
+## コンポーネント単位の上書きと優先順位
 
 `<LiquidGlassProvider>` はすべてのコンポーネントが継承する既定値（`locale`・`messages`・`glass`・`disableMotion`）を提供し、各コンポーネントは同名のプロパティで上書きできます。優先度の高い順：
 
@@ -147,24 +148,7 @@ export function AppearanceSettings() {
 
 テキストは「その言語の組み込みテキスト → グローバルの `messages.<キー>` → コンポーネントの `messages`」の順にディープマージされるため、変更したいラベルだけを書けば十分です。
 
-### カスタム言語
-
-組み込みでない言語タグ（例：`vi`）は英語テキストで表示されるので、`messages` で言語全体を渡します。各コンポーネントは型チェック用に文言の型（`SelectMessages`、`DialogMessages` など）をエクスポートしています：
-
-```tsx
-import type { DialogMessages } from '@/components/ui/dialog';
-import type { SelectMessages } from '@/components/ui/select';
-import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
-
-const vi = {
-  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
-  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
-} satisfies LiquidGlassMessages;
-
-<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
-```
-
-`messages` は書かれた言語に属します。コンポーネントや `<LiquidGlassConfig>` が別の `locale` に切り替えると、外側の `messages` はその中では適用されません。
+言語の設定、テキストの上書き、カスタム言語の追加、文言キーの一覧は [多言語対応](/ja/docs/i18n) を参照してください。
 
 ### スコープ設定（`LiquidGlassConfig`）
 
@@ -177,38 +161,6 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
   {/* アラビア語（RTL）テキスト、不透明なコンポーネント */}
 </LiquidGlassConfig>
 ```
-
-### 文言キー一覧
-
-| キー | コンポーネント | 文言の型 |
-| :--- | :--- | :--- |
-| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
-| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
-| `carousel` | `Carousel` | `CarouselMessages` |
-| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
-| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
-| `combobox` | `Combobox` | `ComboboxMessages` |
-| `command` | `Command` / `CommandDialog` | `CommandMessages` |
-| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
-| `dialog` | `Dialog` | `DialogMessages` |
-| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
-| `iconPicker` | `IconPicker` | `IconPickerMessages` |
-| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
-| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
-| `pagination` | `Pagination` | `PaginationMessages` |
-| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
-| `select` | `Select` | `SelectMessages` |
-| `sheet` | `Sheet` | `SheetMessages` |
-| `sidebar` | `SidebarProvider` | `SidebarMessages` |
-| `spinner` | `Spinner` | `SpinnerMessages` |
-| `toast` | `Toaster` | `ToastMessages` |
-| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
-| `upload` | `Upload` | `UploadMessages` |
-| `dataTable` | `DataTable` | `DataTableMessages` |
-| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
-| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
-| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
-| `tiptapEditor` | `TiptapEditor` / `TiptapContentRenderer` / `EditorToolbar` | `TiptapEditorMessages` |
 
 ## API リファレンス
 

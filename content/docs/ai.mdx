@@ -1,0 +1,79 @@
+---
+title: AI & LLMs
+description: Help Cursor, Claude Code and other AI coding tools understand Liquid Glass UI — llms.txt, per-page Markdown, the shadcn MCP server and project rules.
+keywords:
+  - AI
+  - LLM
+  - llms.txt
+  - llms-full.txt
+  - Markdown
+  - MCP
+  - shadcn MCP
+  - Cursor
+  - Claude Code
+  - Codex
+  - Prompts
+---
+
+The docs site ships plain-text versions for AI coding tools, and the shadcn CLI lets an AI search and install components directly. Give your AI tool any of the options below and it can write code that follows this library's conventions.
+
+## Docs for AI
+
+| URL | Contents |
+| :--- | :--- |
+| [`/llms.txt`](https://liquid-glass-ui.createagle.top/llms.txt) | Index of every docs page: title, one-line summary and Markdown link, grouped by component category |
+| [`/llms-full.txt`](https://liquid-glass-ui.createagle.top/llms-full.txt) | The entire docs site as one plain-text file, ready to hand to an AI in one go |
+| `/llms.mdx/<page path>.md` | A single page as Markdown, e.g. [`/llms.mdx/docs/components/button.md`](https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/button.md) |
+
+Use per-page Markdown when you only need a few components — it saves context. Use `llms-full.txt` for the big picture.
+
+## Page Buttons
+
+Every docs page has two buttons under the title:
+
+- **Copy Markdown** copies the page as Markdown so you can paste it into a chat;
+- **Open** → **View Markdown** opens the page's `.md` URL in a new tab, **Open in GitHub** shows the source file, and under **Open in AI**, ChatGPT, Claude and Cursor start a new chat pre-filled with a prompt to read this page's Markdown before answering; Gemini has no way to pre-fill, so the prompt is copied to your clipboard and Gemini opens for you to paste it.
+
+## Using It in AI Coding Tools
+
+- **Paste a link**: attach `llms-full.txt` or a page's `.md` URL in the chat and ask the AI to read it before writing code.
+- **Cursor**: add `https://liquid-glass-ui.createagle.top/llms-full.txt` as a doc under `@Docs`, then reference it with `@Docs` in chats.
+- **Project rules**: add a short section to `AGENTS.md`, `CLAUDE.md` or `.cursor/rules` so the AI follows it every time:
+
+```md title="AGENTS.md"
+## UI components
+
+- The UI uses Liquid Glass UI (shadcn Registry namespace `@liquid-glass`);
+  install with `npx shadcn@latest add @liquid-glass/<name>`.
+- Docs index: https://liquid-glass-ui.createagle.top/llms.txt
+  One component: https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/<name>.md
+- Material is controlled only by the `glass` prop: glass by default, opaque with
+  `glass={false}`. Never write `variant="glass"`.
+- Never add a `platform` prop: desktop / mobile forms switch at the 768px breakpoint.
+```
+
+## shadcn MCP: Let the AI Find and Install Components
+
+The shadcn CLI includes an MCP server. Register `@liquid-glass` in `components.json` as in the [Quick Start](/docs#1-register-the-registry), then generate the config for your tool:
+
+```bash
+npx shadcn@latest mcp init --client claude
+```
+
+`--client` accepts `claude`, `cursor`, `vscode`, `codex` and `opencode`. Once set up, the AI can browse and search the components and blocks in `@liquid-glass` and install them into your project, for example:
+
+- "List every overlay component in @liquid-glass"
+- "Build a sign-in dialog with Dialog, Field and Input from @liquid-glass"
+- "Install @liquid-glass/data-table and wire it to my paginated /api/orders endpoint"
+
+## Querying the Registry from the CLI
+
+Without MCP, you can query from a terminal:
+
+```bash
+# search by keyword
+npx shadcn@latest search @liquid-glass -q dialog
+
+# inspect a component's files and dependencies
+npx shadcn@latest view @liquid-glass/button
+```

@@ -22,45 +22,7 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/message
-```
-
-## 사용 방법
-
-```tsx
-import { Bubble, BubbleContent } from '@/components/ui/bubble';
-import {
-  Message,
-  MessageAvatar,
-  MessageContent,
-  MessageFooter,
-  MessageGroup,
-  MessageHeader,
-} from '@/components/ui/message';
-
-export function Example() {
-  return (
-    <MessageGroup>
-      <Message>
-        <MessageAvatar>김</MessageAvatar>
-        <MessageContent>
-          <MessageHeader>김민수</MessageHeader>
-          <Bubble variant="secondary">
-            <BubbleContent>디자인 시안 업데이트했어요</BubbleContent>
-          </Bubble>
-        </MessageContent>
-      </Message>
-      <Message align="end">
-        <MessageContent>
-          <Bubble variant="default">
-            <BubbleContent>확인했습니다!</BubbleContent>
-          </Bubble>
-          <MessageFooter>읽음 14:32</MessageFooter>
-        </MessageContent>
-      </Message>
-    </MessageGroup>
-  );
-}
+npx shadcn@latest add @liquid-glass/message
 ```
 
 ## 플랫폼별 차이

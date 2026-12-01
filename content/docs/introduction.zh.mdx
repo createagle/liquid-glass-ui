@@ -1,0 +1,53 @@
+---
+title: 介绍
+description: Liquid Glass UI 是什么、为什么做，以及它包含哪些东西。
+keywords:
+  - 介绍
+  - Liquid Glass UI
+  - 液态玻璃
+  - shadcn/ui
+  - Base UI
+  - 设计原则
+  - 组件库
+---
+
+**Liquid Glass UI** 是一套把 Apple macOS 与 iOS 的 **Liquid Glass（液态玻璃）** 材质带到 Web 的 React 组件库。它基于 shadcn/ui 的做法构建（Base UI + Tailwind CSS v4），和 shadcn/ui 一样不是一个 npm 包：你通过 shadcn CLI 把组件源码复制进自己的项目，之后可以随意阅读和修改。
+
+## 它提供什么
+
+- **67 个组件 + 5 个区块**：覆盖 shadcn/ui 的完整组件目录，并补充了聊天、开发者工具、文件上传、富文本编辑器、数据表等完整功能。
+- **真实的光学折射**：玻璃表面带有边缘折射与高光；在 Safari、Firefox 等不支持 SVG 背景滤镜的浏览器中，自动退回同色同模糊的毛玻璃。
+- **桌面与手机两套形态**：宽度 `768px` 以上遵循 macOS 的尺寸与交互，以下自动切换为 iOS 的触控尺寸——例如 Select、DropdownMenu 在手机上变成可下滑关闭的底部抽屉。
+- **全局可调的通透度与强调色**：像系统设置一样，在「透明（Clear）↔ 色调（Tinted）」之间连续调节整站的玻璃，并切换强调色。
+- **内置 12 种语言**：每个组件自带文案词典，不依赖任何 i18n 框架。
+- **弹簧动效**：基于 Motion，按 macOS / iOS 调校，自动遵循系统的「减少动态效果」。
+
+## 设计原则
+
+- **与 shadcn/ui 的 API 保持一致**：同样的导出名、受控 / 非受控用法与表单属性；`variant` 只表示语义，例如 Button 仍是 `default`、`secondary`、`outline`、`ghost`、`destructive`、`link` 六种。
+- **材质只由 `glass` 决定**：带玻璃的组件都有 `glass` 属性，默认是玻璃，`glass={false}` 就是完全不透明；不会因为放进某个容器而「自动变玻璃」。
+- **按视口响应**：没有 `platform` 之类的属性，桌面 / 手机形态完全由屏幕宽度决定。
+- **不接 Provider 也能用**：所有组件都有默认的样式变量，`LiquidGlassProvider` 只是在你需要调节通透度、强调色或语言时才用到。
+- **代码归你所有**：数据、存储和路由始终留在你的应用里，组件和区块通过属性与回调接入。
+
+## 技术栈
+
+| 依赖 | 用途 |
+| :--- | :--- |
+| React 19 | 组件运行时；组件不依赖 Next.js，任何 React 19 + Tailwind CSS v4 项目都能使用 |
+| Base UI（`@base-ui/react`） | 无样式的可访问性基础组件 |
+| Tailwind CSS v4 | 样式与响应式断点 |
+| Motion（`motion/react`） | 弹簧动效 |
+| shadcn CLI | 通过 Registry 安装组件 |
+
+## 接下来
+
+<Cards>
+  <Card title="快速开始" description="注册 Registry，安装第一个组件。" href="/zh/docs" />
+  <Card title="核心概念" description="玻璃材质、材质继承、Over-Glass 与双端响应式。" href="/zh/docs/concepts" />
+  <Card title="全局设置" description="为全站或某个区域设置通透度、强调色、材质与动效。" href="/zh/docs/liquid-glass" />
+  <Card title="多语言" description="内置 12 种语言、覆盖文案与从右到左布局。" href="/zh/docs/i18n" />
+  <Card title="AI 与 LLM" description="让 Cursor、Claude Code 等 AI 工具读懂这套组件库。" href="/zh/docs/ai" />
+  <Card title="组件总览" description="浏览全部 67 个组件。" href="/zh/docs/components" />
+  <Card title="区块总览" description="开箱即用的完整功能。" href="/zh/docs/blocks" />
+</Cards>

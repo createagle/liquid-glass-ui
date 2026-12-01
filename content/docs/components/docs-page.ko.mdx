@@ -1,0 +1,59 @@
+---
+title: DocsPage
+description: "Fumadocs와 동일한 방식의 문서 페이지 및 목차 내비게이션: 데스크톱에서는 고정 사이드바, 모바일에서는 진행률 링이 포함된 세로 접기/펼치기 바로 전환됩니다."
+keywords:
+  - DocsPage
+  - 목차
+  - TOC
+  - 앵커 내비게이션
+  - Liquid Glass
+---
+
+`DocsPage`는 `fumadocs-ui`의 문서 페이지 및 목차 인터랙션을 Apple Liquid UI의 단일 머티리얼 커널과 반응형 규칙에 맞춰 구현했습니다.
+
+- **데스크톱 (페이지 너비 `>= breakpoint`, 기본 `768px`)**: 곡선 베지어(`default`) 또는 각진(`clerk`) SVG 레일과 이동 인디케이터 점을 갖춘 고정 Liquid Glass 사이드바.
+- **모바일 (페이지 너비 `< breakpoint`)**: `Collapsible` 기반의 세로 접기/펼치기 상단 바. 원형 읽기 진행률 링과 현재 활성 제목을 표시합니다.
+- **스크롤 연동**: `IntersectionObserver` 기반 앵커 추적을 내장하며, 창 스크롤뿐 아니라 사용자 지정 `scrollContainer`도 지원합니다.
+
+<ComponentPreview name="docs-page-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @liquid-glass/docs-page
+```
+
+## 브레이크포인트
+
+`breakpoint`는 (뷰포트가 아닌) DocsPage **자체**의 너비입니다. 이 너비 이상이면 오른쪽 목차 열을 표시하고, 미만이면 상단의 접이식 목차 바를 사용합니다. 숫자(px) 또는 임의의 CSS 길이를 지정할 수 있습니다. 약 300px의 목차 열(간격 포함) 옆에 본문 너비가 충분히 남는 값을 고르세요. 이 사이트는 `960`을 사용합니다.
+
+```tsx
+<DocsPage toc={toc} breakpoint={960}>
+  …
+</DocsPage>
+```
+
+## Clerk 레일 및 단계 배지
+
+`tableOfContent={{ style: 'clerk', single: true }}`로 각진 레일과 단일 강조 모드를 사용할 수 있으며, 항목의 `step` 속성으로 단계 번호를 표시할 수 있습니다.
+
+<ComponentPreview name="docs-page-clerk-style" />
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`DocsPage`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.docsPage`에 지정하세요. 자세한 내용은 [다국어](/ko/docs/i18n)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<DocsPageMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.docsPage` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `onThisPage` | 이 페이지의 내용 |
+| `noHeadings` | 제목이 없습니다 |
+| `previousPage` | 이전 |
+| `nextPage` | 다음 |
+| `tocLabel` | 목차 |

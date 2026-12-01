@@ -23,7 +23,7 @@ A composable file upload component (`Upload` / `UploadTrigger` / `UploadList` / 
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/upload
+npx shadcn@latest add @liquid-glass/upload
 ```
 
 ## Custom Trigger Styles
@@ -43,37 +43,6 @@ Use `size="compact"` for a sleek single-row dropzone that adapts to Over-Glass a
 Set `layout="grid"` on `UploadList` to display uploaded files as a snap-scrollable gallery of vertical thumbnail cards:
 
 <ComponentPreview name="upload-gallery" />
-
-## Usage
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  Upload,
-  UploadError,
-  UploadList,
-  UploadTrigger,
-} from '@/components/ui/upload';
-
-export function Example() {
-  return (
-    <Upload accept="image/*,.pdf" maxSize={10 * 1024 * 1024}>
-      <UploadTrigger />
-      <UploadError />
-      <UploadList />
-    </Upload>
-  );
-}
-
-export function CustomButtonTrigger() {
-  return (
-    <Upload accept=".pdf,.md">
-      <UploadTrigger render={<Button glass>Choose File</Button>} />
-      <UploadList size="sm" />
-    </Upload>
-  );
-}
-```
 
 ## Props API
 
@@ -122,7 +91,7 @@ export function CustomButtonTrigger() {
 
 ## Language & Text
 
-`Upload` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.upload` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`Upload` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.upload` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

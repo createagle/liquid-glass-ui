@@ -20,30 +20,14 @@ Fully compatible with the standard shadcn/ui JSX API (`<Spinner className="size-
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/spinner
-```
-
-## Usage
-
-```tsx
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
-
-export function Example() {
-  return (
-    <Button disabled>
-      <Spinner className="text-current" />
-      Submitting…
-    </Button>
-  );
-}
+npx shadcn@latest add @liquid-glass/spinner
 ```
 
 {/* i18n:auto */}
 
 ## Language & Text
 
-`Spinner` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.spinner` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`Spinner` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.spinner` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

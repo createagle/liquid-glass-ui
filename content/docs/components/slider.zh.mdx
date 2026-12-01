@@ -29,8 +29,8 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装
-npx shadcn@latest add @apple-liquid/slider
+# 通过配置好的 @liquid-glass 命名空间安装
+npx shadcn@latest add @liquid-glass/slider
 ```
 
 ## macOS 刻度吸附（Ticks）
@@ -50,16 +50,6 @@ npx shadcn@latest add @apple-liquid/slider
 默认的 `glass` 轨道配合 `size="lg"` 即可构建 Apple 控制中心风格的半透明液态玻璃亮度/音量调节条：
 
 <ComponentPreview name="slider-control-center" />
-
-## 使用方式
-
-```tsx
-import { Slider } from '@/components/ui/slider';
-
-export function Example() {
-  return <Slider defaultValue={60} min={0} max={100} />;
-}
-```
 
 ## Props API
 

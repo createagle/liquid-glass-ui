@@ -1,0 +1,73 @@
+---
+title: DocsPage
+description: "Fumadocs-compatible documentation page layout with responsive table of contents: sticky borderless sidebar with internal scrolling on desktop, and vertical collapsible bar with circular progress on mobile."
+keywords:
+  - DocsPage
+  - Table of Contents
+  - TOC
+  - Anchor Navigation
+  - ScrollSpy
+---
+
+`DocsPage` brings the Fumadocs documentation page and outline experience into Apple Liquid UI. Its layout follows the page's own width (a container query), so a page squeezed by a sidebar still gets a usable layout:
+
+- **Desktop (page `>= breakpoint`, default `768px`)**: Sticky borderless plain-text right sidebar with internal scrolling (`min-h-0 flex-1 overflow-y-auto`), curved Bezier (`default`) or angled (`clerk`) SVG hierarchy rail, animated `clip-path` active highlight, and a moving indicator dot (`offset-path`).
+- **Mobile (page `< breakpoint`)**: Sticky top bar that expands and collapses vertically via `Collapsible`, displaying a circular reading progress ring and crossfading between `"On this page"` and the current active heading.
+- **ScrollSpy & Custom Containers**: Built-in `IntersectionObserver` anchor tracking supporting both document scrolling and custom `scrollContainer` elements, with optional `single` mode and numbered `step` badges.
+
+<ComponentPreview name="docs-page-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @liquid-glass/docs-page
+```
+
+## Clerk Rail & Step Markers
+
+Set `tableOfContent={{ style: 'clerk', single: true }}` to switch to the straight angled rail and single-heading highlight mode, with optional `step` badges on `DocsPageTOCItem`.
+
+<ComponentPreview name="docs-page-clerk-style" />
+
+## Breakpoint
+
+`breakpoint` is the width of the DocsPage **itself** (not the viewport) at which the TOC column appears; below it the page uses the collapsible TOC bar. Pass a number (px) or any CSS length. Pick it so the article keeps enough room next to the ~300px TOC column (column + gap). This site uses `960`: with the 16rem sidebar open that means a window of 1280px or wider, and collapsing the sidebar brings the column back sooner.
+
+```tsx
+<DocsPage toc={toc} breakpoint={960}>
+  …
+</DocsPage>
+```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `toc` | `DocsPageTOCItem[]` | `[]` | Heading entries (`{ title, url, depth, step? }`) |
+| `full` | `boolean` | `false` | Expand article width and hide the desktop TOC by default |
+| `tableOfContent` | `DocsPageTableOfContentOptions` | `{}` | Desktop sidebar TOC config (`enabled`, `single`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`) |
+| `tableOfContentPopover` | `DocsPageTableOfContentPopoverOptions` | `{}` | Mobile collapsible TOC bar config (`enabled`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`) |
+| `scrollContainer` | `RefObject<HTMLElement \| null> \| HTMLElement \| null` | `null` | Custom scroll container for ScrollSpy and anchor scrolling |
+| `breadcrumb` | `ReactNode` | — | Optional breadcrumb rendered above the article title |
+| `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Optional previous/next navigation cards |
+| `breakpoint` | `number \| string` | `768` | DocsPage's own width at which the desktop TOC column replaces the mobile TOC bar (px, or any CSS length) |
+| `disableMotion` | `boolean` | inherited (`false`) | Disable rail/popover transitions |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`DocsPage` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.docsPage` on the provider. See [Internationalization](/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<DocsPageMessages>` | Text overrides, merged over the built-in text and the global `messages.docsPage` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `onThisPage` | On this page |
+| `noHeadings` | No headings |
+| `previousPage` | Previous |
+| `nextPage` | Next |
+| `tocLabel` | Table of contents |

@@ -28,8 +28,8 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-# @apple-liquid 네임스페이스로 설치 (button, select, liquid-surface, liquid-glass 자동 포함)
-npx shadcn@latest add @apple-liquid/calendar
+# @liquid-glass 네임스페이스로 설치 (button, select, liquid-surface, liquid-glass 자동 포함)
+npx shadcn@latest add @liquid-glass/calendar
 ```
 
 ## 기간 선택 (Range)
@@ -49,25 +49,6 @@ npx shadcn@latest add @apple-liquid/calendar
 `Popover`와 조합하면 데스크톱 `20px` 플로팅 글래스 팝오버, 모바일 `32px` 하단 제스처 Drawer로 자동 전환되는 반응형 날짜 선택기가 완성됩니다:
 
 <ComponentPreview name="calendar-date-picker" />
-
-## 사용 방법
-
-```tsx
-import * as React from 'react';
-import { Calendar } from '@/components/ui/calendar';
-
-export function Example() {
-  const [date, setDate] = React.useState<Date | undefined>(new Date());
-
-  return (
-    <Calendar
-      mode="single"
-      selected={date}
-      onSelect={setDate}
-    />
-  );
-}
-```
 
 ## Props API
 

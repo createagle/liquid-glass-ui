@@ -21,45 +21,7 @@ Fully compatible with the standard shadcn/ui JSX API (`MessageGroup` / `Message`
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/message
-```
-
-## Usage
-
-```tsx
-import { Bubble, BubbleContent } from '@/components/ui/bubble';
-import {
-  Message,
-  MessageAvatar,
-  MessageContent,
-  MessageFooter,
-  MessageGroup,
-  MessageHeader,
-} from '@/components/ui/message';
-
-export function Example() {
-  return (
-    <MessageGroup>
-      <Message>
-        <MessageAvatar>AL</MessageAvatar>
-        <MessageContent>
-          <MessageHeader>Alex Lin</MessageHeader>
-          <Bubble variant="secondary">
-            <BubbleContent>The design spec is updated.</BubbleContent>
-          </Bubble>
-        </MessageContent>
-      </Message>
-      <Message align="end">
-        <MessageContent>
-          <Bubble variant="default">
-            <BubbleContent>Got it!</BubbleContent>
-          </Bubble>
-          <MessageFooter>Read 2:32 PM</MessageFooter>
-        </MessageContent>
-      </Message>
-    </MessageGroup>
-  );
-}
+npx shadcn@latest add @liquid-glass/message
 ```
 
 ## Platform Differences

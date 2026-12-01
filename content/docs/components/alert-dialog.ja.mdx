@@ -27,11 +27,11 @@ Apple 公式の macOS 27 / iOS 27 Sketch UI Kit に準拠し、`@base-ui/react/a
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間経由でインストール（button と liquid-glass を自動連携）
-npx shadcn@latest add @apple-liquid/alert-dialog
+# @liquid-glass 名前空間経由でインストール（button と liquid-glass を自動連携）
+npx shadcn@latest add @liquid-glass/alert-dialog
 
 # または URL から直接インストール
-npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
 ```
 
 ## 破壊的操作の確認（Destructive）
@@ -45,43 +45,6 @@ npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
 `<AlertDialogFooter>` 内に **3 つ以上** のボタンが含まれる場合、2 列横並びから縦積みレイアウトへ自動切替します（Apple 27 Sketch `Stacked` 仕様準拠）：
 
 <ComponentPreview name="alert-dialog-stacked" />
-
-## 使い方
-
-```tsx
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-
-export function Example() {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive">バックアップを削除</Button>} />
-      <AlertDialogContent size="sm">
-        <AlertDialogHeader>
-          <AlertDialogTitle>このバックアップを完全に削除しますか？</AlertDialogTitle>
-          <AlertDialogDescription>
-            削除すると履歴スナップショットは復元できません。この操作は取り消せません。
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>保持</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">削除</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-```
 
 ## Props API
 

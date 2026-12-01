@@ -27,11 +27,11 @@ shadcn/ui 標準 JSX API（`<ContextMenu>` / `<ContextMenuTrigger>` / `<ContextM
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
-npx shadcn@latest add @apple-liquid/context-menu
+# @liquid-glass 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
+npx shadcn@latest add @liquid-glass/context-menu
 
 # または URL から直接インストール
-npx shadcn@latest add https://your-domain.com/r/context-menu.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/context-menu.json
 ```
 
 ## キャンバスオプション（チェック＆ラジオ）
@@ -39,49 +39,6 @@ npx shadcn@latest add https://your-domain.com/r/context-menu.json
 `ContextMenuCheckboxItem` と `ContextMenuRadioGroup` のチェックマークは右端に統一配置されます：
 
 <ComponentPreview name="context-menu-view-options" />
-
-## 使い方
-
-```tsx
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
-
-export function Example() {
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger className="flex h-36 w-64 items-center justify-center rounded-2xl border border-dashed text-sm">
-        ここを右クリック（または長押し）
-      </ContextMenuTrigger>
-      <ContextMenuContent title="アクション" className="w-56">
-        <ContextMenuGroup>
-          <ContextMenuLabel>編集</ContextMenuLabel>
-          <ContextMenuItem>
-            コピー
-            <ContextMenuShortcut>⌘C</ContextMenuShortcut>
-          </ContextMenuItem>
-          <ContextMenuItem>
-            名称変更
-            <ContextMenuShortcut>↩</ContextMenuShortcut>
-          </ContextMenuItem>
-        </ContextMenuGroup>
-        <ContextMenuSeparator />
-        <ContextMenuItem variant="destructive">
-          削除
-          <ContextMenuShortcut>⌘⌫</ContextMenuShortcut>
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
-  );
-}
-```
 
 ## Props API
 
@@ -116,7 +73,7 @@ export function Example() {
 
 ## 言語とテキスト
 
-`ContextMenu` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.contextMenu` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+`ContextMenu` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.contextMenu` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
 
 | プロパティ | 型 | 説明 |
 | :--- | :--- | :--- |

@@ -25,47 +25,12 @@ shadcn/ui 標準 JSX API（`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / 
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/code-block
+npx shadcn@latest add @liquid-glass/code-block
 ```
 
 ## 差分行・ターミナル・エラー
 
 <ComponentPreview name="code-block-diff" />
-
-## 使い方
-
-```tsx
-import { FileCodeIcon } from 'lucide-react';
-import {
-  CodeBlock,
-  CodeBlockActions,
-  CodeBlockContent,
-  CodeBlockCopyButton,
-  CodeBlockHeader,
-  CodeBlockTitle,
-  CodeBlockWrapButton,
-} from '@/components/ui/code-block';
-
-const code = `npx shadcn@latest add @apple-liquid/button`;
-
-export function Example() {
-  return (
-    <CodeBlock>
-      <CodeBlockHeader>
-        <CodeBlockTitle>
-          <FileCodeIcon />
-          ターミナル
-        </CodeBlockTitle>
-        <CodeBlockActions>
-          <CodeBlockWrapButton />
-          <CodeBlockCopyButton value={code} />
-        </CodeBlockActions>
-      </CodeBlockHeader>
-      <CodeBlockContent language="bash">{code}</CodeBlockContent>
-    </CodeBlock>
-  );
-}
-```
 
 ## Props API
 
@@ -104,7 +69,7 @@ export function Example() {
 
 ## 言語とテキスト
 
-`CodeBlock` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.codeBlock` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+`CodeBlock` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.codeBlock` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
 
 | プロパティ | 型 | 説明 |
 | :--- | :--- | :--- |

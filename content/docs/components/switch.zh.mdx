@@ -28,8 +28,8 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装
-npx shadcn@latest add @apple-liquid/switch
+# 通过配置好的 @liquid-glass 命名空间安装
+npx shadcn@latest add @liquid-glass/switch
 ```
 
 ## 色彩变体与无障碍标识
@@ -49,22 +49,6 @@ npx shadcn@latest add @apple-liquid/switch
 结合受控状态（`checked` / `onCheckedChange`）构建类似 Apple 系统设置的液态玻璃面板，开启「飞行模式」时自动联动关闭无线网络、蓝牙与隔空投送：
 
 <ComponentPreview name="switch-settings-panel" />
-
-## 使用方式
-
-```tsx
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-
-export function Example() {
-  return (
-    <div className="flex items-center gap-3">
-      <Switch id="liquid-mode" defaultChecked />
-      <Label htmlFor="liquid-mode">启用液态玻璃</Label>
-    </div>
-  );
-}
-```
 
 ## Props API
 

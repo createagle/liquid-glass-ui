@@ -1,0 +1,90 @@
+---
+title: Core Concepts
+description: The glass prop and material, inheritance, Over-Glass, the desktop / mobile forms, browser support, motion and settings priority.
+keywords:
+  - Core concepts
+  - glass
+  - Material
+  - Opaque
+  - Inheritance
+  - Over-Glass
+  - Responsive
+  - Browser support
+  - Safari
+  - Firefox
+  - Reduce Motion
+  - Priority
+---
+
+This page explains the few rules every component follows. Once you know them, any component's behavior is predictable.
+
+## Glass Material: the `glass` Prop
+
+Every glass component has the same boolean `glass` prop:
+
+- **Glass by default**: translucent, blurred backdrop, with refraction and highlights at the edges.
+- **`glass={false}` is 100% opaque**:
+  - panels (Card, Dialog, Popover, menus, Sidebar…) keep the same shape, locked to an opaque fill;
+  - controls (Button, Input, Switch, Tabs…) return to the bordered solid style from Apple's design kits.
+
+`variant` only describes meaning or color (e.g. `secondary`, `destructive`); there is no `variant="glass"`.
+
+```tsx
+<Button>Glass (default)</Button>
+<Button glass={false}>Opaque</Button>
+```
+
+## Material Inheritance
+
+When a component gets no explicit `glass`, it inherits the material of the surface it sits on:
+
+- components inside an opaque Card, Dialog, menu or other surface become opaque;
+- overlays opened from an opaque surface (a Select popup, a submenu, a Tooltip…) are opaque too;
+- outside any surface, the global setting applies (`<LiquidGlassProvider glass>`), which defaults to glass.
+
+```tsx
+<Card glass={false}>
+  {/* no glass prop: inherits from the Card, so Select and its popup are opaque */}
+  <Select>…</Select>
+</Card>
+```
+
+An explicit `glass` value on a component always wins.
+
+## Over-Glass: No Glass on Glass
+
+Glass stacked on glass turns muddy and hard to read, so inside a glass surface, Button, Input, Textarea, Card and others automatically switch to the design kits' **Over-Glass** style: a subtle tinted fill in light mode, and a solid accent color for prominent buttons. It happens on its own; when you really need a specific look, override it with the component's `surface` prop.
+
+## Desktop and Mobile Forms
+
+The breakpoint is fixed at **`768px`** and depends only on screen width — there is no `platform` prop:
+
+- **`768px` and up**: macOS sizing, density and hover interactions;
+- **below `768px`**: iOS touch sizes (larger hit areas, 16px-and-up text so Safari does not zoom in).
+
+When the two platforms use entirely different containers, the component switches structure. Select and DropdownMenu, for example, become swipe-to-dismiss bottom drawers laid out as iOS grouped lists on phones, and hover-only components such as HoverCard and Tooltip open with a tap or long press on touch screens.
+
+## Browser Support
+
+Glass refraction comes from SVG backdrop filters, which only Chromium supports today. Other browsers automatically fall back to frosted glass with the same color and blur; layout and interactions are identical:
+
+| Browser | Result |
+| :--- | :--- |
+| Chrome, Edge, Arc and other Chromium browsers (Android included) | Edge refraction + backdrop blur |
+| Safari (macOS / iOS) | Frosted glass (no refraction) |
+| Firefox | Frosted glass (no refraction) |
+
+## Motion and Accessibility
+
+Animations use Motion spring settings tuned separately for macOS and iOS. Every animated component accepts `disableMotion`, and animations turn off automatically when the user enables Reduce Motion in the system. Components are built on Base UI, which handles keyboard interaction, focus management and screen reader semantics.
+
+## Settings Priority
+
+Settings such as `glass`, `disableMotion`, `locale` and `messages` can be given at several levels. From highest to lowest priority:
+
+1. **The component's own prop** — applies to all its parts and the overlays it opens;
+2. **The nearest outer scope** — the opaque surface it sits on, an outer component's `locale` / `messages`, or `<LiquidGlassConfig>`;
+3. **The global `<LiquidGlassProvider>`**;
+4. **Built-in defaults** — glass, motion on, English.
+
+See [Global Settings](/docs/liquid-glass) for the provider and `LiquidGlassConfig`, and [Internationalization](/docs/i18n) for the 12 languages.

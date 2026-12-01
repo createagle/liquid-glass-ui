@@ -24,7 +24,7 @@ Fully compatible with the standard shadcn/ui Chart API (`ChartContainer` / `Char
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/chart
+npx shadcn@latest add @liquid-glass/chart
 ```
 
 ## Area Chart
@@ -34,40 +34,6 @@ npx shadcn@latest add @apple-liquid/chart
 ## Donut Chart
 
 <ComponentPreview name="chart-donut-demo" />
-
-## Usage
-
-```tsx
-import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from '@/components/ui/chart';
-
-const data = [
-  { month: 'Jun', desktop: 186 },
-  { month: 'Jul', desktop: 305 },
-];
-
-const config = {
-  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-} satisfies ChartConfig;
-
-export function Example() {
-  return (
-    <ChartContainer config={config} className="h-56 w-full">
-      <BarChart data={data}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <Bar dataKey="desktop" fill="var(--color-desktop)" radius={6} />
-      </BarChart>
-    </ChartContainer>
-  );
-}
-```
 
 ## Props API
 

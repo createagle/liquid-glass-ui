@@ -24,7 +24,7 @@ keywords:
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/switch
+npx shadcn@latest add @liquid-glass/switch
 ```
 
 ## カラーバリアント＆アクセシビリティ表示
@@ -38,22 +38,6 @@ npx shadcn@latest add @apple-liquid/switch
 ## 設定パネル連動例
 
 <ComponentPreview name="switch-settings-panel" />
-
-## 使い方
-
-```tsx
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-
-export function Example() {
-  return (
-    <div className="flex items-center gap-3">
-      <Switch id="liquid-mode" defaultChecked />
-      <Label htmlFor="liquid-mode">Liquid Glass を有効にする</Label>
-    </div>
-  );
-}
-```
 
 ## Props API
 

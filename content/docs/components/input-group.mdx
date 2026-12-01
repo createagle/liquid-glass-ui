@@ -27,7 +27,7 @@ Fully compatible with the standard shadcn/ui JSX API (`InputGroup` / `InputGroup
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/input-group
+npx shadcn@latest add @liquid-glass/input-group
 ```
 
 ## Prefix & Suffix Addons
@@ -43,28 +43,6 @@ Text prefix, keyboard shortcut suffix, `size="sm"` unit suffix, and invalid stat
 ## Over-Glass Surface Adaptation
 
 <ComponentPreview name="input-group-over-glass" />
-
-## Usage
-
-```tsx
-import { SearchIcon } from 'lucide-react';
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from '@/components/ui/input-group';
-
-export function Example() {
-  return (
-    <InputGroup>
-      <InputGroupAddon>
-        <SearchIcon />
-      </InputGroupAddon>
-      <InputGroupInput placeholder="Search" />
-    </InputGroup>
-  );
-}
-```
 
 ## Props API
 

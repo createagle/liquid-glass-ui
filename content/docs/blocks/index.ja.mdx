@@ -1,0 +1,67 @@
+---
+title: ブロック一覧
+description: Liquid Glass UI のコンポーネントで組み立てた、すぐに使える完成済み機能。データテーブル、ファイルプレビュー、フィルタ、設定レイアウト、リッチテキストエディタを shadcn Registry のコマンド一つで導入できます。
+keywords:
+  - ブロック
+  - Block
+  - DataTable
+  - FilePreview
+  - FilterPanel
+  - SettingsSplit
+  - Vellum
+  - リッチテキストエディタ
+  - テンプレート
+---
+
+ブロックは Liquid Glass UI のコンポーネントで組み立てた完成済みの機能です。コンポーネントが一つのコントロールなら、ブロックはページの一部分——管理画面の表、ファイルビューア、設定画面、エディタ——で、状態・操作・テキストまで接続済みです。
+
+- **コマンド一つで複数ファイル**：各ブロックは一つの `registry:block`。CLI がフォルダごと `components/blocks/<name>/` にコピーし、必要なコンポーネントと npm パッケージも導入します。
+- **コンポーネントと同じ約束事**：`glass` プロパティとマテリアル継承に従い、`768px` で macOS 27 / iOS 27 のレイアウトを切り替え、`locale` / `messages` で 12 言語のテキストを内蔵します。
+- **コードはあなたのもの**：shadcn/ui と同様に、ファイルは自由に読んで変更できます。データ・ストレージ・ルーティングはアプリ側に残し、props とコールバックで渡します。
+
+## すべてのブロック
+
+<Cards>
+  <Card
+    title="DataTable データテーブル"
+    description="TanStack Table v9 ベースの管理リスト。サーバーサイドのページング・並び替え・フィルタ、列の表示切替、行選択、ツリー行。"
+    href="/ja/docs/blocks/data-table"
+  />
+  <Card
+    title="FilePreview ファイルプレビュー"
+    description="画像、動画、PDF、Office、アーカイブ、メール、CAD、3D、地図、コードをプレビュー。ガラスのツールバーと全画面ダイアログ付き。"
+    href="/ja/docs/blocks/file-preview"
+  />
+  <Card
+    title="FilterPanel フィルタパネル"
+    description="一覧ページの折りたたみ式フィルタ。検索欄と単一／複数選択チップ、「検索」で下書きを適用。"
+    href="/ja/docs/blocks/filter-panel"
+  />
+  <Card
+    title="SettingsSplit 設定スプリット"
+    description="「システム設定」風の 2 ペイン。幅変更・折りたたみ可能なガラスナビ、スマホでは iOS のセグメントタブに。"
+    href="/ja/docs/blocks/settings-split"
+  />
+  <Card
+    title="Vellum Editor"
+    description="Tiptap 3 ベースの Notion 風エディタ。スラッシュメニュー、書式バブル、ブロックのドラッグ、表、数式、図、閲覧用レンダラー。"
+    href="/ja/docs/blocks/vellum"
+  />
+</Cards>
+
+## インストール
+
+名前を指定して導入すると、依存関係も自動で追加されます。
+
+```bash
+npx shadcn@latest add @liquid-glass/data-table
+```
+
+## ブロックが引き受けること
+
+| 項目 | 内容 |
+| :--- | :--- |
+| **マテリアル** | 既定はガラス。`glass={false}` で開くメニューやダイアログも含めブロック全体が不透明に |
+| **レスポンシブ** | デスクトップは macOS 27。`768px` 未満ではメニューやセレクトが iOS 27 のドロワーになり、ツールバーも再配置 |
+| **言語** | ブロックのルートに `locale` と `messages`。すべてのパーツとオーバーレイに適用されます |
+| **データ** | ブロックが独自に取得・保存することはありません。ページング、フィルタ、アップロード、永続化はコールバックとアダプター経由 |

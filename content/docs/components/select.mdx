@@ -27,11 +27,11 @@ Displays the macOS 27 dropdown by default; click the **Mobile icon** top-right t
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (includes drawer, use-mobile, and liquid-glass)
-npx shadcn@latest add @apple-liquid/select
+# Install via the configured @liquid-glass namespace (includes drawer, use-mobile, and liquid-glass)
+npx shadcn@latest add @liquid-glass/select
 
 # Or install directly via URL
-npx shadcn@latest add https://your-domain.com/r/select.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/select.json
 ```
 
 ## Trigger Styles & Sizes
@@ -51,37 +51,6 @@ Renders compact section headers and hairline dividers on desktop, and automatica
 Fully supports controlled `value` / `onValueChange` and native form submission via `name` / `required` (automatically syncs a hidden `<input>` in mobile Drawer mode):
 
 <ComponentPreview name="select-controlled" />
-
-## Usage
-
-```tsx
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-
-export function Example() {
-  return (
-    <Select defaultValue="macbook">
-      <SelectTrigger className="w-56">
-        <SelectValue placeholder="Choose a device..." />
-      </SelectTrigger>
-      <SelectContent title="Select Apple Device">
-        <SelectGroup>
-          <SelectLabel>Desktop & Mobile</SelectLabel>
-          <SelectItem value="macbook">MacBook Pro</SelectItem>
-          <SelectItem value="iphone">iPhone 18 Pro</SelectItem>
-        </SelectGroup>
-      </SelectContent>
-    </Select>
-  );
-}
-```
 
 ## Props API
 
@@ -106,7 +75,7 @@ export function Example() {
 
 ## Language & Text
 
-`Select` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.select` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`Select` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.select` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

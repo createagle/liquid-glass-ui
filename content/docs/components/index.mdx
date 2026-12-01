@@ -205,6 +205,11 @@ All 63 base components are initialized via `shadcn@latest init --defaults` (`bas
     href="/docs/components/direction"
   />
   <Card
+    title="DocsPage"
+    description="Fumadocs-compatible documentation page layout with a sticky borderless sidebar TOC (internal scrolling) on desktop and a vertical collapsible bar on mobile."
+    href="/docs/components/docs-page"
+  />
+  <Card
     title="Drawer"
     description="Gesture-driven drawer following iOS 27 edge-hugging rounded Liquid Glass guidelines, with four-way edges, snap points, and isolated optical refraction."
     href="/docs/components/drawer"
@@ -429,29 +434,29 @@ Running `pnpm registry:build` syncs the base `liquid-glass` style package and al
 - `public/r/registry.json`: Full component catalog manifest
 - `public/r/liquid-glass.json`: Apple system colors, `@liqui-design/glass` tokens, and Motion spring presets
 - `public/r/button.json`: Responsive Liquid Glass Button
-- `public/r/tabs.json`: Responsive Liquid Glass Tabs (includes `@apple-liquid/liquid-lens`)
-- `public/r/select.json`: Responsive Select (includes `@apple-liquid/drawer`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
-- `public/r/switch.json`: Responsive Liquid Glass Switch (includes `@apple-liquid/liquid-lens`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
-- `public/r/slider.json`: Responsive Liquid Glass Slider (includes `@apple-liquid/liquid-lens`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
-- `public/r/dialog.json`: Responsive Liquid Glass Dialog (includes `@apple-liquid/drawer`, `@apple-liquid/button`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
-- `public/r/alert-dialog.json`: Responsive Liquid Glass AlertDialog (includes `@apple-liquid/button` and `@apple-liquid/liquid-glass`)
-- `public/r/dropdown-menu.json`: Responsive Liquid Glass DropdownMenu (includes `@apple-liquid/drawer`, `@apple-liquid/liquid-surface`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
-- `public/r/context-menu.json`: Responsive Liquid Glass ContextMenu (includes `@apple-liquid/drawer`, `@apple-liquid/liquid-surface`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
-- `public/r/popover.json`: Responsive Liquid Glass Popover (includes `@apple-liquid/drawer`, `@apple-liquid/liquid-surface`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
-- `public/r/checkbox.json`: Responsive Liquid Glass Checkbox (includes `lib/liquid-motion.ts` and `@apple-liquid/liquid-glass`)
-- `public/r/radio-group.json`: Responsive Liquid Glass RadioGroup (includes `lib/liquid-motion.ts` and `@apple-liquid/liquid-glass`)
-- `public/r/input.json`: Responsive Liquid Glass Input (includes `@apple-liquid/liquid-glass`)
-- `public/r/textarea.json`: Responsive Liquid Glass Textarea (includes `@apple-liquid/liquid-glass`)
-- `public/r/card.json`: Responsive Liquid Glass Card (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
-- `public/r/badge.json`: Responsive Liquid Glass Badge (includes `@apple-liquid/liquid-glass`)
-- `public/r/drawer.json`: Responsive Liquid Glass Drawer (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
-- `public/r/sheet.json`: Responsive Liquid Glass Sheet (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
-- `public/r/toast.json`: Responsive Liquid Glass Toast (includes `@apple-liquid/button`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
-- `public/r/tooltip.json`: Liquid Glass Tooltip (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
-- `public/r/hover-card.json`: Liquid Glass HoverCard (includes `@apple-liquid/liquid-surface` and `@apple-liquid/liquid-glass`)
-- `public/r/command.json`: Spotlight-style Liquid Glass Command (includes `@apple-liquid/dialog`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
-- `public/r/combobox.json`: Responsive Liquid Glass Combobox (includes `@apple-liquid/button`, `@apple-liquid/input-group`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
-- `public/r/menubar.json`: Responsive Liquid Glass Menubar (includes `@apple-liquid/dropdown-menu`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
-- `public/r/navigation-menu.json`: Responsive Liquid Glass NavigationMenu (includes `@apple-liquid/drawer`, `@apple-liquid/liquid-surface`, `hooks/use-mobile.ts`, and `@apple-liquid/liquid-glass`)
-- `public/r/calendar.json`: Responsive Liquid Glass Calendar (includes `@apple-liquid/button`, `@apple-liquid/select`, `@apple-liquid/liquid-surface`, and `@apple-liquid/liquid-glass`)
-- `public/r/sidebar.json`: Responsive Liquid Glass Sidebar (includes `@apple-liquid/sheet`, `@apple-liquid/input`, `@apple-liquid/button`, `@apple-liquid/tooltip`, `@apple-liquid/liquid-surface`, etc.)
+- `public/r/tabs.json`: Responsive Liquid Glass Tabs (includes `@liquid-glass/liquid-lens`)
+- `public/r/select.json`: Responsive Select (includes `@liquid-glass/drawer`, `hooks/use-mobile.ts`, and `@liquid-glass/liquid-glass`)
+- `public/r/switch.json`: Responsive Liquid Glass Switch (includes `@liquid-glass/liquid-lens`, `hooks/use-mobile.ts`, and `@liquid-glass/liquid-glass`)
+- `public/r/slider.json`: Responsive Liquid Glass Slider (includes `@liquid-glass/liquid-lens`, `hooks/use-mobile.ts`, and `@liquid-glass/liquid-glass`)
+- `public/r/dialog.json`: Responsive Liquid Glass Dialog (includes `@liquid-glass/drawer`, `@liquid-glass/button`, `hooks/use-mobile.ts`, and `@liquid-glass/liquid-glass`)
+- `public/r/alert-dialog.json`: Responsive Liquid Glass AlertDialog (includes `@liquid-glass/button` and `@liquid-glass/liquid-glass`)
+- `public/r/dropdown-menu.json`: Responsive Liquid Glass DropdownMenu (includes `@liquid-glass/drawer`, `@liquid-glass/liquid-surface`, `hooks/use-mobile.ts`, and `@liquid-glass/liquid-glass`)
+- `public/r/context-menu.json`: Responsive Liquid Glass ContextMenu (includes `@liquid-glass/drawer`, `@liquid-glass/liquid-surface`, `hooks/use-mobile.ts`, and `@liquid-glass/liquid-glass`)
+- `public/r/popover.json`: Responsive Liquid Glass Popover (includes `@liquid-glass/drawer`, `@liquid-glass/liquid-surface`, `hooks/use-mobile.ts`, and `@liquid-glass/liquid-glass`)
+- `public/r/checkbox.json`: Responsive Liquid Glass Checkbox (includes `lib/liquid-motion.ts` and `@liquid-glass/liquid-glass`)
+- `public/r/radio-group.json`: Responsive Liquid Glass RadioGroup (includes `lib/liquid-motion.ts` and `@liquid-glass/liquid-glass`)
+- `public/r/input.json`: Responsive Liquid Glass Input (includes `@liquid-glass/liquid-glass`)
+- `public/r/textarea.json`: Responsive Liquid Glass Textarea (includes `@liquid-glass/liquid-glass`)
+- `public/r/card.json`: Responsive Liquid Glass Card (includes `@liquid-glass/liquid-surface` and `@liquid-glass/liquid-glass`)
+- `public/r/badge.json`: Responsive Liquid Glass Badge (includes `@liquid-glass/liquid-glass`)
+- `public/r/drawer.json`: Responsive Liquid Glass Drawer (includes `@liquid-glass/liquid-surface` and `@liquid-glass/liquid-glass`)
+- `public/r/sheet.json`: Responsive Liquid Glass Sheet (includes `@liquid-glass/liquid-surface` and `@liquid-glass/liquid-glass`)
+- `public/r/toast.json`: Responsive Liquid Glass Toast (includes `@liquid-glass/button`, `@liquid-glass/liquid-surface`, and `@liquid-glass/liquid-glass`)
+- `public/r/tooltip.json`: Liquid Glass Tooltip (includes `@liquid-glass/liquid-surface` and `@liquid-glass/liquid-glass`)
+- `public/r/hover-card.json`: Liquid Glass HoverCard (includes `@liquid-glass/liquid-surface` and `@liquid-glass/liquid-glass`)
+- `public/r/command.json`: Spotlight-style Liquid Glass Command (includes `@liquid-glass/dialog`, `@liquid-glass/liquid-surface`, and `@liquid-glass/liquid-glass`)
+- `public/r/combobox.json`: Responsive Liquid Glass Combobox (includes `@liquid-glass/button`, `@liquid-glass/input-group`, `@liquid-glass/liquid-surface`, and `@liquid-glass/liquid-glass`)
+- `public/r/menubar.json`: Responsive Liquid Glass Menubar (includes `@liquid-glass/dropdown-menu`, `@liquid-glass/liquid-surface`, and `@liquid-glass/liquid-glass`)
+- `public/r/navigation-menu.json`: Responsive Liquid Glass NavigationMenu (includes `@liquid-glass/drawer`, `@liquid-glass/liquid-surface`, `hooks/use-mobile.ts`, and `@liquid-glass/liquid-glass`)
+- `public/r/calendar.json`: Responsive Liquid Glass Calendar (includes `@liquid-glass/button`, `@liquid-glass/select`, `@liquid-glass/liquid-surface`, and `@liquid-glass/liquid-glass`)
+- `public/r/sidebar.json`: Responsive Liquid Glass Sidebar (includes `@liquid-glass/sheet`, `@liquid-glass/input`, `@liquid-glass/button`, `@liquid-glass/tooltip`, `@liquid-glass/liquid-surface`, etc.)

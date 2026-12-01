@@ -24,7 +24,7 @@ shadcn/ui 標準 JSX API（`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleR
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/bubble
+npx shadcn@latest add @liquid-glass/bubble
 ```
 
 ## 全バリアント
@@ -36,31 +36,6 @@ npx shadcn@latest add @apple-liquid/bubble
 左サイドバーでプレビュー背景を切り替え、「ガラス透過度」をドラッグして透明から色調までの連続変化を確認できます：
 
 <ComponentPreview name="bubble-glass" />
-
-## 使い方
-
-```tsx
-import {
-  Bubble,
-  BubbleContent,
-  BubbleGroup,
-  BubbleReactions,
-} from '@/components/ui/bubble';
-
-export function Example() {
-  return (
-    <BubbleGroup>
-      <Bubble variant="secondary">
-        <BubbleContent>週末に展示を見に行きませんか？</BubbleContent>
-      </Bubble>
-      <Bubble variant="default" align="end">
-        <BubbleContent>ぜひ行きましょう！</BubbleContent>
-        <BubbleReactions side="bottom" align="start">❤️</BubbleReactions>
-      </Bubble>
-    </BubbleGroup>
-  );
-}
-```
 
 ## プラットフォーム間の差異
 

@@ -23,45 +23,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/message
-```
-
-## 使用方式
-
-```tsx
-import { Bubble, BubbleContent } from '@/components/ui/bubble';
-import {
-  Message,
-  MessageAvatar,
-  MessageContent,
-  MessageFooter,
-  MessageGroup,
-  MessageHeader,
-} from '@/components/ui/message';
-
-export function Example() {
-  return (
-    <MessageGroup>
-      <Message>
-        <MessageAvatar>林</MessageAvatar>
-        <MessageContent>
-          <MessageHeader>林晓</MessageHeader>
-          <Bubble variant="secondary">
-            <BubbleContent>设计稿更新了</BubbleContent>
-          </Bubble>
-        </MessageContent>
-      </Message>
-      <Message align="end">
-        <MessageContent>
-          <Bubble variant="default">
-            <BubbleContent>收到</BubbleContent>
-          </Bubble>
-          <MessageFooter>已读 14:32</MessageFooter>
-        </MessageContent>
-      </Message>
-    </MessageGroup>
-  );
-}
+npx shadcn@latest add @liquid-glass/message
 ```
 
 ## 双端差异

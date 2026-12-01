@@ -27,54 +27,13 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-# @apple-liquid 네임스페이스로 설치 (dropdown-menu, liquid-surface, liquid-glass 자동 포함)
-npx shadcn@latest add @apple-liquid/menubar
+# @liquid-glass 네임스페이스로 설치 (dropdown-menu, liquid-surface, liquid-glass 자동 포함)
+npx shadcn@latest add @liquid-glass/menubar
 ```
 
 ## 텍스트 서식 메뉴바
 
 <ComponentPreview name="menubar-compact" />
-
-## 사용 방법
-
-```tsx
-import {
-  Menubar,
-  MenubarContent,
-  MenubarGroup,
-  MenubarItem,
-  MenubarLabel,
-  MenubarMenu,
-  MenubarSeparator,
-  MenubarShortcut,
-  MenubarTrigger,
-} from '@/components/ui/menubar';
-
-export function Example() {
-  return (
-    <Menubar>
-      <MenubarMenu>
-        <MenubarTrigger>파일</MenubarTrigger>
-        <MenubarContent title="파일">
-          <MenubarGroup>
-            <MenubarLabel>문서</MenubarLabel>
-            <MenubarItem>
-              새 문서
-              <MenubarShortcut>⌘N</MenubarShortcut>
-            </MenubarItem>
-            <MenubarItem>
-              저장
-              <MenubarShortcut>⌘S</MenubarShortcut>
-            </MenubarItem>
-          </MenubarGroup>
-          <MenubarSeparator />
-          <MenubarItem>프린트…</MenubarItem>
-        </MenubarContent>
-      </MenubarMenu>
-    </Menubar>
-  );
-}
-```
 
 ## Props API
 

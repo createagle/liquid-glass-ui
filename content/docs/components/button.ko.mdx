@@ -25,11 +25,11 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-# @apple-liquid 네임스페이스로 설치 (@liqui-design/glass, motion, CSS 토큰 자동 설치)
-npx shadcn@latest add @apple-liquid/button
+# @liquid-glass 네임스페이스로 설치 (@liqui-design/glass, motion, CSS 토큰 자동 설치)
+npx shadcn@latest add @liquid-glass/button
 
 # 또는 URL로 직접 설치
-npx shadcn@latest add https://your-domain.com/r/button.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
 ```
 
 ## 반응형 규격: macOS 27 vs iOS 27
@@ -64,25 +64,6 @@ npx shadcn@latest add https://your-domain.com/r/button.json
 Apple은 유리 위에 유리를 중첩하지 않습니다. Liquid Glass 표면(Dialog, Popover, Sheet, Drawer, 글래스 Card, Toast, `<OverGlass>`) 안의 버튼은 자동으로 **Over-Glass** 플랫 스타일로 전환됩니다. 강제 지정이 필요하면 `surface="content" | "over-glass"`를 전달하세요:
 
 <ComponentPreview name="button-over-glass" />
-
-## 사용 방법
-
-```tsx
-import { Button } from '@/components/ui/button';
-
-export function Example() {
-  return (
-    <div className="flex items-center gap-3">
-      <Button glass>시작하기</Button>
-      <Button variant="secondary" glass>자세히 보기</Button>
-      <Button variant="destructive" glass>프로젝트 삭제</Button>
-      <Button variant="secondary" glass glassProps={{ refraction: 1.4, bezel: 14 }}>
-        가장자리 굴절 강화
-      </Button>
-    </div>
-  );
-}
-```
 
 ## Props API
 

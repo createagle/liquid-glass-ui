@@ -25,11 +25,11 @@ Toggle **Preview / Code** at the top of the preview bar to inspect the source, o
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (automatically installs @liqui-design/glass, motion, and CSS tokens)
-npx shadcn@latest add @apple-liquid/button
+# Install via the configured @liquid-glass namespace (automatically installs @liqui-design/glass, motion, and CSS tokens)
+npx shadcn@latest add @liquid-glass/button
 
 # Or install directly via URL
-npx shadcn@latest add https://your-domain.com/r/button.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
 ```
 
 ## Responsive Spec: macOS 27 vs iOS 27
@@ -64,25 +64,6 @@ A single `xs / sm / default / lg` and icon button scale adapts automatically to 
 Apple never stacks glass on glass: buttons inside Liquid Glass surfaces (Dialog, Popover, Sheet, Drawer, glass Card, Toast, or a custom `<OverGlass>` container) automatically switch to Sketch's **Over-Glass** flat fills (`Prominent` solid accent, `Bordered` translucent neutral), ignoring `glass`. Override explicitly with `surface="content" | "over-glass"` when needed:
 
 <ComponentPreview name="button-over-glass" />
-
-## Usage
-
-```tsx
-import { Button } from '@/components/ui/button';
-
-export function Example() {
-  return (
-    <div className="flex items-center gap-3">
-      <Button glass>Get Started</Button>
-      <Button variant="secondary" glass>Learn More</Button>
-      <Button variant="destructive" glass>Delete Project</Button>
-      <Button variant="secondary" glass glassProps={{ refraction: 1.4, bezel: 14 }}>
-        Stronger Edge Refraction
-      </Button>
-    </div>
-  );
-}
-```
 
 ## Props API
 

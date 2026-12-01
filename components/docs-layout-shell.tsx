@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 import { source } from '@/lib/source';
-import { DocsLayout } from 'fumadocs-ui/layouts/docs';
-import { baseOptions } from '@/lib/layout.shared';
-import { SiteToolbarControls } from '@/components/preview-settings';
-import { MobileSearchTrigger, SidebarSearchTrigger } from '@/components/search';
-import { DEFAULT_LANGUAGE, type AppLocale } from '@/lib/i18n';
+import { DocsSidebarNav } from '@/components/docs-sidebar-nav';
+import { DEFAULT_LANGUAGE, localizeHref, type AppLocale } from '@/lib/i18n';
+import { appName } from '@/lib/shared';
 
 export function DocsLayoutShell({
   lang = DEFAULT_LANGUAGE,
@@ -13,22 +11,15 @@ export function DocsLayoutShell({
   lang?: AppLocale;
   children: ReactNode;
 }) {
-  const options = baseOptions(lang);
+  const tree = source.getPageTree(lang);
 
   return (
-    <DocsLayout
-      tree={source.getPageTree(lang)}
-      {...options}
-      themeSwitch={{ enabled: false }}
-      sidebar={{ footer: <SiteToolbarControls placement="sidebar" /> }}
-      searchToggle={{
-        components: {
-          lg: <SidebarSearchTrigger />,
-          sm: <MobileSearchTrigger />,
-        },
-      }}
+    <DocsSidebarNav
+      tree={tree}
+      homeHref={localizeHref('/', lang)}
+      brandName={appName}
     >
       {children}
-    </DocsLayout>
+    </DocsSidebarNav>
   );
 }

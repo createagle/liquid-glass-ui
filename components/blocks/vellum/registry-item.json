@@ -1,0 +1,31 @@
+{
+  "title": "Vellum",
+  "description": "Liquid Glass rich-text editor on Tiptap 3: slash menu, selection bubble, block drag handle, tables, columns, cards, toggles, icons, KaTeX math, code highlighting, embeds, file attachments and Mermaid / Excalidraw / mind map / draw.io diagrams, plus a read-only renderer. Diagram runtimes load on demand.",
+  "categories": ["editor", "form"],
+  "dependencies": [
+    "@tiptap/core@^3.35.1",
+    "@tiptap/react@^3.35.1",
+    "@tiptap/pm@^3.35.1",
+    "@tiptap/starter-kit@^3.35.1",
+    "@tiptap/extension-code-block-lowlight@^3.35.1",
+    "@tiptap/extension-drag-handle-react@^3.35.1",
+    "@tiptap/extension-highlight@^3.35.1",
+    "@tiptap/extension-image@^3.35.1",
+    "@tiptap/extension-list@^3.35.1",
+    "@tiptap/extension-table@^3.35.1",
+    "@tiptap/extension-text-align@^3.35.1",
+    "@tiptap/extension-text-style@^3.35.1",
+    "@tiptap/extensions@^3.35.1",
+    "@tiptap/markdown@^3.35.1",
+    "@tiptap/static-renderer@^3.35.1",
+    "@tiptap/suggestion@^3.35.1",
+    "@excalidraw/excalidraw@^0.18.1",
+    "highlight.js@~11.11.2",
+    "katex@^0.17.0",
+    "lowlight@^3.3.0",
+    "mermaid@^11.17.2",
+    "sanitize-html@^2.18.2",
+    "simple-mind-map@0.14.0-fix.2"
+  ],
+  "docs": "Import from \"@/components/blocks/vellum\". `value` / `onChange` use ProseMirror JSON strings. Pass a `fileStorageAdapter` (`upload` + `resolve`; every callback receives the `nodeType`) to enable uploads; the document stores only the durable value. Image and diagram nodes embed their whole resource inline or upload it (diagrams as one JSON file), set by `resourceMode` and switchable per node from the block menu. UI text follows `<LiquidGlassProvider locale>`. draw.io needs network access to embed.diagrams.net."
+}

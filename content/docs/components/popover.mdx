@@ -26,8 +26,8 @@ Combines `Slider` and `Switch` directly inside a Liquid Glass popover; toggle **
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (includes drawer, liquid-surface, use-mobile, and liquid-glass)
-npx shadcn@latest add @apple-liquid/popover
+# Install via the configured @liquid-glass namespace (includes drawer, liquid-surface, use-mobile, and liquid-glass)
+npx shadcn@latest add @liquid-glass/popover
 ```
 
 ## Multi-Side Placement
@@ -41,40 +41,6 @@ Supports `side="top" | "bottom" | "left" | "right"` and `align="start" | "center
 Ideal for toolbar or inspector controls, paired with `PopoverClose` to dismiss after applying changes:
 
 <ComponentPreview name="popover-quick-form" />
-
-## Usage
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  Popover,
-  PopoverClose,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-
-export function Example() {
-  return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="secondary">Open Settings</Button>} />
-      <PopoverContent>
-        <PopoverHeader>
-          <PopoverTitle>Quick Settings</PopoverTitle>
-          <PopoverDescription>Adjust display options for the current view.</PopoverDescription>
-        </PopoverHeader>
-        <div className="flex justify-end gap-2">
-          <PopoverClose render={<Button size="sm" variant="default" />}>
-            Done
-          </PopoverClose>
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-```
 
 ## Props API
 

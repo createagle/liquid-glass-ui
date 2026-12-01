@@ -1,51 +1,114 @@
 ---
 title: 快速开始
-description: 基于 shadcn/ui 构建的 Liquid Glass 组件库，支持纯静态文档站与 shadcn Registry 分发。
+description: 注册 Liquid Glass UI 的 shadcn Registry，安装第一个组件，并按需接入全局设置。
 keywords:
+  - 快速开始
+  - 安装
+  - 安装指南
   - Liquid Glass UI
   - 液态玻璃
-  - 毛玻璃
   - shadcn registry
-  - 安装指南
+  - components.json
+  - 命名空间
 ---
 
-欢迎使用 **Liquid Glass UI**。本项目基于 **Next.js + Fumadocs + Tailwind CSS v4 + shadcn/ui (`base-nova`)** 构建，所有组件源码统一维护在 `components/ui/` 中，并自动编译为静态的 shadcn Registry（`/r/*.json`）。
+Liquid Glass UI 通过 shadcn Registry 分发：CLI 会把组件源码、样式变量和依赖一起装进你的项目。如果还不了解这套库，可以先读 [介绍](/zh/docs/introduction)。
 
-## 通过 shadcn Registry 安装
+## 准备
 
-### 方式一：配置 Namespace（推荐）
+- 一个 **React 19** 项目，已接入 **Tailwind CSS v4**（Next.js、Vite 等均可）。
+- 已执行过 `npx shadcn@latest init`，项目里有 `components.json`，并启用了 CSS 变量。
 
-在目标项目的 `components.json` 中注册 `@liquid-glass` 命名空间：
+## 1. 注册 Registry
+
+把 `@liquid-glass` 命名空间加入项目：
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+它会在 `components.json` 中写入下面这段，你也可以手动添加：
 
 ```json
 {
   "registries": {
-    "@liquid-glass": "https://your-domain.com/r/{name}.json"
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
   }
 }
 ```
 
-随后即可按名称直接安装任意组件：
+## 2. 安装组件
 
 ```bash
 npx shadcn@latest add @liquid-glass/button
 ```
 
-### 方式二：直接通过 URL 安装
+第一次安装时，CLI 还会一并装好所有组件共用的基础部分：
+
+- **`liquid-glass`**：通透度、玻璃与 Apple 系统色的 CSS 变量（含深色模式），以及动效预设 `lib/liquid-motion.ts`；
+- **`liquid-glass-provider`** 与 **`liquid-surface`**：全局设置与玻璃光学内核；
+- 用到的 npm 包，例如 `@base-ui/react`、`motion`、`cn`。
+
+区块的安装方式相同，例如 `npx shadcn@latest add @liquid-glass/data-table`。不想注册命名空间时，也可以直接用地址安装：
 
 ```bash
-npx shadcn@latest add https://your-domain.com/r/button.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
 ```
 
-## 本地构建与开发
+## 3. 使用
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>继续</Button>
+      <Button variant="secondary">稍后</Button>
+      {/* glass={false}：完全不透明 */}
+      <Button variant="secondary" glass={false}>
+        取消
+      </Button>
+    </div>
+  );
+}
+```
+
+玻璃会透出并折射背后的内容，放在彩色图片、渐变或内容之上效果最明显；在纯色背景上看起来接近磨砂白（深色模式下为磨砂黑）。
+
+## 4. 接入全局设置（可选）
+
+不接 Provider 时，组件使用默认的通透度（`0.75`）、英文文案并开启动效。需要调节通透度、强调色或语言时，在根布局包裹 `LiquidGlassProvider`：
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="zh-CN">
+      <body>
+        <LiquidGlassProvider locale="zh-CN">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+通透度滑块、强调色、局部设置与全部属性见 [全局设置](/zh/docs/liquid-glass)。
+
+## 常见问题
+
+- **Safari / Firefox 里没有折射效果？** 这两个浏览器不支持 SVG 背景滤镜，玻璃会自动退回颜色、模糊一致的毛玻璃，属于预期行为，详见 [核心概念](/zh/docs/concepts#浏览器兼容)。
+- **深色模式怎么开？** 与 shadcn/ui 相同，在 `html` 上加 `dark` 类即可，例如使用 `next-themes`。
+- **能在 Vite 等非 Next.js 项目里用吗？** 可以，组件不依赖 Next.js。
+- **怎么让 AI 编程工具了解这套组件？** 见 [AI 与 LLM](/zh/docs/ai)。
+
+## 参与本项目开发
+
+克隆本仓库后：
 
 ```bash
-# 启动文档开发服务器
-pnpm dev
-
-# 仅重新同步 registry.json 并编译 public/r/*.json
-pnpm registry:build
-
-# 完整构建（自动编译 Registry + 导出纯静态站点到 out/）
-pnpm build
+pnpm dev             # 启动文档站
+pnpm registry:build  # 重新生成 public/r/*.json
+pnpm build           # 完整构建并静态导出到 out/
 ```

@@ -23,7 +23,7 @@ shadcn/ui 標準 JSX API（`Attachment` / `AttachmentMedia` / `AttachmentContent
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/attachment
+npx shadcn@latest add @liquid-glass/attachment
 ```
 
 ## 画像添付とサイズ
@@ -35,40 +35,6 @@ npx shadcn@latest add @apple-liquid/attachment
 Liquid Glass `InputGroup` 内では自動的に Over-Glass へ切り替わります。添付の `×` で削除、`+` で復元できます：
 
 <ComponentPreview name="attachment-composer" />
-
-## 使い方
-
-```tsx
-import { FileTextIcon, XIcon } from 'lucide-react';
-import {
-  Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from '@/components/ui/attachment';
-
-export function Example() {
-  return (
-    <Attachment>
-      <AttachmentMedia>
-        <FileTextIcon />
-      </AttachmentMedia>
-      <AttachmentContent>
-        <AttachmentTitle>デザイン仕様書.pdf</AttachmentTitle>
-        <AttachmentDescription>PDF ドキュメント · 2.4 MB</AttachmentDescription>
-      </AttachmentContent>
-      <AttachmentActions>
-        <AttachmentAction aria-label="削除">
-          <XIcon />
-        </AttachmentAction>
-      </AttachmentActions>
-    </Attachment>
-  );
-}
-```
 
 ## Props API
 

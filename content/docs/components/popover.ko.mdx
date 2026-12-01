@@ -24,8 +24,8 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-# @apple-liquid 네임스페이스로 설치 (drawer, liquid-surface, use-mobile, liquid-glass 자동 포함)
-npx shadcn@latest add @apple-liquid/popover
+# @liquid-glass 네임스페이스로 설치 (drawer, liquid-surface, use-mobile, liquid-glass 자동 포함)
+npx shadcn@latest add @liquid-glass/popover
 ```
 
 ## 다방향 앵커 배치 (Placement)
@@ -37,40 +37,6 @@ npx shadcn@latest add @apple-liquid/popover
 ## 컴팩트 설정 폼
 
 <ComponentPreview name="popover-quick-form" />
-
-## 사용 방법
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  Popover,
-  PopoverClose,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-
-export function Example() {
-  return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="secondary">설정 열기</Button>} />
-      <PopoverContent>
-        <PopoverHeader>
-          <PopoverTitle>빠른 설정</PopoverTitle>
-          <PopoverDescription>현재 보기의 표시 옵션을 조정합니다.</PopoverDescription>
-        </PopoverHeader>
-        <div className="flex justify-end gap-2">
-          <PopoverClose render={<Button size="sm" variant="default" />}>
-            완료
-          </PopoverClose>
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-```
 
 ## Props API
 

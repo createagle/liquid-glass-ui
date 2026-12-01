@@ -27,7 +27,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/accordion
+npx shadcn@latest add @liquid-glass/accordion
 ```
 
 ## 多项同时展开
@@ -39,28 +39,6 @@ npx shadcn@latest add @apple-liquid/accordion
 放在玻璃 `Card` 中时自动改为纯列表，避免玻璃叠玻璃：
 
 <ComponentPreview name="accordion-plain" />
-
-## 使用方式
-
-```tsx
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-
-export function Example() {
-  return (
-    <Accordion defaultValue={['a']}>
-      <AccordionItem value="a">
-        <AccordionTrigger>什么是 Liquid Glass？</AccordionTrigger>
-        <AccordionContent>Apple 27 系统的全新动态材质。</AccordionContent>
-      </AccordionItem>
-    </Accordion>
-  );
-}
-```
 
 ## Props API
 

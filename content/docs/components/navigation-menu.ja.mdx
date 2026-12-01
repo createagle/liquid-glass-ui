@@ -26,8 +26,8 @@ keywords:
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
-npx shadcn@latest add @apple-liquid/navigation-menu
+# @liquid-glass 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
+npx shadcn@latest add @liquid-glass/navigation-menu
 ```
 
 ## アクティブ状態ハイライト
@@ -35,47 +35,6 @@ npx shadcn@latest add @apple-liquid/navigation-menu
 `active` で現在のページを Apple Blue カプセルで強調表示します：
 
 <ComponentPreview name="navigation-menu-compact" />
-
-## 使い方
-
-```tsx
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from '@/components/ui/navigation-menu';
-
-export function Example() {
-  return (
-    <NavigationMenu>
-      <NavigationMenuList>
-        <NavigationMenuItem>
-          <NavigationMenuTrigger>ガイドライン</NavigationMenuTrigger>
-          <NavigationMenuContent>
-            <div className="grid w-80 gap-2">
-              <NavigationMenuLink href="/ja/docs">
-                <div className="font-semibold">クイックスタート</div>
-                <p className="text-xs text-muted-foreground">
-                  Apple Liquid Glass マテリアルと導入手順を確認します。
-                </p>
-              </NavigationMenuLink>
-            </div>
-          </NavigationMenuContent>
-        </NavigationMenuItem>
-        <NavigationMenuItem>
-          <NavigationMenuLink href="/ja/docs/components" className={navigationMenuTriggerStyle()}>
-            コンポーネント
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      </NavigationMenuList>
-    </NavigationMenu>
-  );
-}
-```
 
 ## Props API
 
@@ -99,7 +58,7 @@ export function Example() {
 
 ## 言語とテキスト
 
-`NavigationMenu` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.navigationMenu` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+`NavigationMenu` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.navigationMenu` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
 
 | プロパティ | 型 | 説明 |
 | :--- | :--- | :--- |

@@ -28,11 +28,11 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 button 与 liquid-glass）
-npx shadcn@latest add @apple-liquid/alert-dialog
+# 通过配置好的 @liquid-glass 命名空间安装（自动关联 button 与 liquid-glass）
+npx shadcn@latest add @liquid-glass/alert-dialog
 
 # 或直接通过 URL 安装
-npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
 ```
 
 ## 危险操作确认（Destructive）
@@ -46,43 +46,6 @@ npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
 当 `<AlertDialogFooter>` 内包含 **3 个及以上**操作按钮时，组件会自动从 2 列并排切换为纵向堆叠布局（还原 Apple 27 Sketch `Stacked` 规范）：
 
 <ComponentPreview name="alert-dialog-stacked" />
-
-## 使用方式
-
-```tsx
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-
-export function Example() {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive">删除备份</Button>} />
-      <AlertDialogContent size="sm">
-        <AlertDialogHeader>
-          <AlertDialogTitle>永久删除此备份？</AlertDialogTitle>
-          <AlertDialogDescription>
-            删除后将无法恢复历史快照，此操作不可撤销。
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>保留</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">删除</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-```
 
 ## Props API
 

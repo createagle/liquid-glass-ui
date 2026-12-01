@@ -26,11 +26,11 @@ Displays the macOS 27 alert by default; click the **Mobile icon** in the top-rig
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (automatically includes button and liquid-glass)
-npx shadcn@latest add @apple-liquid/alert-dialog
+# Install via the configured @liquid-glass namespace (automatically includes button and liquid-glass)
+npx shadcn@latest add @liquid-glass/alert-dialog
 
 # Or install directly via URL
-npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
 ```
 
 ## Destructive Confirmation
@@ -44,43 +44,6 @@ Pass `variant="destructive"` to `<AlertDialogAction>` for macOS 27's soft-red de
 When `<AlertDialogFooter>` contains **3 or more** action buttons, the layout automatically switches from a 2-column row to a vertical stack (matching Apple 27's Sketch `Stacked` spec):
 
 <ComponentPreview name="alert-dialog-stacked" />
-
-## Usage
-
-```tsx
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-
-export function Example() {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive">Delete Backup</Button>} />
-      <AlertDialogContent size="sm">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Permanently delete this backup?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Historical snapshots cannot be recovered once deleted. This action cannot be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Keep</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">Delete</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-```
 
 ## Props API
 

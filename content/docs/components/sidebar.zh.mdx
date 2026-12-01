@@ -31,8 +31,8 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 sheet、dropdown-menu、input、button、tooltip、liquid-surface 等）
-npx shadcn@latest add @apple-liquid/sidebar
+# 通过配置好的 @liquid-glass 命名空间安装（自动关联 sheet、dropdown-menu、input、button、tooltip、liquid-surface 等）
+npx shadcn@latest add @liquid-glass/sidebar
 ```
 
 ## 内嵌分栏工作台（Inset）
@@ -46,53 +46,6 @@ npx shadcn@latest add @apple-liquid/sidebar
 设置 `side="right"` 即可作为设计工具右侧检查器栏使用；由于玻璃材质位于独立 `-z-10` 图层，内部嵌入 `Switch` 光学水滴时仍能正常采样折射：
 
 <ComponentPreview name="sidebar-right" />
-
-## 使用方式
-
-```tsx
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarTrigger,
-} from '@/components/ui/sidebar';
-
-export function AppLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <SidebarProvider>
-      <Sidebar variant="floating" collapsible="icon">
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>导航</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton isActive tooltip="首页">
-                    <span>首页</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-12 items-center px-4">
-          <SidebarTrigger />
-        </header>
-        {children}
-      </SidebarInset>
-    </SidebarProvider>
-  );
-}
-```
 
 ## Props API
 
@@ -141,7 +94,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
 ## 语言与文案
 
-`SidebarProvider` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.sidebar` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`SidebarProvider` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.sidebar` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

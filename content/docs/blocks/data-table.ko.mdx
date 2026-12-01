@@ -27,73 +27,10 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/data-table
+npx shadcn@latest add @liquid-glass/data-table
 ```
 
 소스는 `components/blocks/data-table/`에 설치되며 의존 컴포넌트(`table`, `popover`, `select`, `calendar` 등)와 `@tanstack/react-table@^9`가 함께 설치됩니다.
-
-## 사용 방법
-
-```tsx
-'use client';
-
-import * as React from 'react';
-import {
-  DataTable,
-  type DataFilterOptions,
-  type DataTableColumnDef,
-  type DataTableQuery,
-} from '@/components/blocks/data-table';
-
-interface Order {
-  id: string;
-  customer: string;
-  status: 'paid' | 'pending';
-}
-
-const columns: DataTableColumnDef<Order>[] = [
-  { accessorKey: 'id', header: '주문번호', size: 120, enableSorting: false },
-  { accessorKey: 'customer', header: '고객', size: 140, meta: { title: '고객' } },
-  { accessorKey: 'status', header: '상태', size: 100, meta: { title: '상태' } },
-];
-
-const filterOptions: DataFilterOptions<Order> = {
-  customer: { type: 'input', title: '고객', placeholder: '고객명을 입력하세요' },
-  status: {
-    type: 'select',
-    title: '상태',
-    options: [
-      { value: 'paid', label: '결제 완료' },
-      { value: 'pending', label: '결제 대기' },
-    ],
-  },
-};
-
-export function Orders({ data, total, loading, query, onQueryChange }: {
-  data: Order[];
-  total: number;
-  loading: boolean;
-  query: DataTableQuery;
-  onQueryChange: (query: DataTableQuery) => void;
-}) {
-  return (
-    <div className="flex h-[calc(100dvh-8rem)] flex-col">
-      <DataTable
-        columns={columns}
-        data={data}
-        total={total}
-        getRowId={(row) => row.id}
-        loading={loading}
-        pagination={query.pagination}
-        sorting={query.sorting}
-        columnFilters={Object.entries(query.filters).map(([id, value]) => ({ id, value }))}
-        onChange={onQueryChange}
-        filterOptions={filterOptions}
-      />
-    </div>
-  );
-}
-```
 
 ## URL 쿼리 동기화
 

@@ -32,11 +32,11 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过 @apple-liquid 命名空间安装（自动关联 checkbox、popover、select 与 liquid-glass）
-npx shadcn@latest add @apple-liquid/tree
+# 通过 @liquid-glass 命名空间安装（自动关联 checkbox、popover、select 与 liquid-glass）
+npx shadcn@latest add @liquid-glass/tree
 
 # 或直接通过 URL 安装
-npx shadcn@latest add https://your-domain.com/r/tree.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
 ```
 
 ## 勾选
@@ -52,42 +52,6 @@ npx shadcn@latest add https://your-domain.com/r/tree.json
 `multiple` 开启多选，改为与 `Tree` 相同的父子联动勾选（`checkStrictly` 关闭联动），`value` 变为 `string[]`。触发器只显示最上层的已选项（父级全选时代表整棵子树），即第一项加 `+N` 计数。桌面端勾选时菜单保持打开；移动端 Drawer 底部有「完成」按钮；`name` 会为每个 id 提交一个隐藏 input：
 
 <ComponentPreview name="tree-select" />
-
-## 使用方式
-
-```tsx
-import { Tree, TreeSelect } from '@/components/ui/tree';
-
-const data = [
-  {
-    id: 'eng',
-    name: '工程部',
-    children: [
-      { id: 'web', name: 'Web 组' },
-      { id: 'ios', name: 'iOS 组' },
-    ],
-  },
-];
-
-export function Example() {
-  const [checked, setChecked] = React.useState<string[]>([]);
-  const [team, setTeam] = React.useState<string | null>(null);
-
-  return (
-    <>
-      <Tree data={data} checkable checkedIds={checked} onCheckedChange={setChecked} />
-      <TreeSelect
-        data={data}
-        value={team}
-        onValueChange={setTeam}
-        placeholder="请选择小组"
-        title="小组"
-        allowClear
-      />
-    </>
-  );
-}
-```
 
 ## Props API
 
@@ -131,7 +95,7 @@ export function Example() {
 
 ## 语言与文案
 
-`Tree`、`TreeSelect` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.tree` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`Tree`、`TreeSelect` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.tree` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

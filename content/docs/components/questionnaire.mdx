@@ -24,49 +24,14 @@ Built on `@shadcn/react/questionnaire` primitives and fully compatible with the 
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/questionnaire
+npx shadcn@latest add @liquid-glass/questionnaire
 ```
 
 ## Inside a Glass Card
 
 <ComponentPreview name="questionnaire-card" />
 
-## Usage
-
-```tsx
-import {
-  Questionnaire,
-  QuestionnaireActions,
-  QuestionnaireChoice,
-  QuestionnaireChoices,
-  QuestionnaireItem,
-  QuestionnaireNext,
-  QuestionnairePrevious,
-  QuestionnaireProgress,
-  QuestionnaireSubmit,
-  QuestionnaireTitle,
-} from '@/components/ui/questionnaire';
-
-export function Example() {
-  return (
-    <Questionnaire shortcuts="letters" onSubmit={(event) => event.preventDefault()}>
-      <QuestionnaireProgress />
-      <QuestionnaireItem name="platform" required>
-        <QuestionnaireTitle>Which platform do you primarily use?</QuestionnaireTitle>
-        <QuestionnaireChoices>
-          <QuestionnaireChoice value="macos">macOS</QuestionnaireChoice>
-          <QuestionnaireChoice value="ios">iOS</QuestionnaireChoice>
-        </QuestionnaireChoices>
-      </QuestionnaireItem>
-      <QuestionnaireActions>
-        <QuestionnairePrevious>Previous</QuestionnairePrevious>
-        <QuestionnaireNext>Next</QuestionnaireNext>
-        <QuestionnaireSubmit>Submit</QuestionnaireSubmit>
-      </QuestionnaireActions>
-    </Questionnaire>
-  );
-}
-```
+## Notes
 
 `QuestionnaireProgress` displays `"Question 1 of 3"` by default and can be customized via its `render` prop, e.g. `render={(props, state) => <div {...props}>Step {state.current} / {state.total}</div>}`. Navigation buttons follow `<LiquidGlassProvider locale={lang}>`.
 
@@ -104,7 +69,7 @@ Navigation buttons (`QuestionnairePrevious` / `QuestionnaireSkip` / `Questionnai
 
 ## Language & Text
 
-`Questionnaire` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.questionnaire` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`Questionnaire` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.questionnaire` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

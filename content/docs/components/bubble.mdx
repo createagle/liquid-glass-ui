@@ -23,7 +23,7 @@ Fully compatible with the standard shadcn/ui JSX API (`BubbleGroup` / `Bubble` /
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/bubble
+npx shadcn@latest add @liquid-glass/bubble
 ```
 
 ## All Variants
@@ -35,31 +35,6 @@ npx shadcn@latest add @apple-liquid/bubble
 Switch the preview backdrop and drag the Glass Tint slider in the left sidebar to observe the continuous shift from clear to tinted glass:
 
 <ComponentPreview name="bubble-glass" />
-
-## Usage
-
-```tsx
-import {
-  Bubble,
-  BubbleContent,
-  BubbleGroup,
-  BubbleReactions,
-} from '@/components/ui/bubble';
-
-export function Example() {
-  return (
-    <BubbleGroup>
-      <Bubble variant="secondary">
-        <BubbleContent>Want to visit the exhibition this weekend?</BubbleContent>
-      </Bubble>
-      <Bubble variant="default" align="end">
-        <BubbleContent>Count me in!</BubbleContent>
-        <BubbleReactions side="bottom" align="start">❤️</BubbleReactions>
-      </Bubble>
-    </BubbleGroup>
-  );
-}
-```
 
 ## Platform Differences
 

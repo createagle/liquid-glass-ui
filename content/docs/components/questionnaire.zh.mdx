@@ -25,49 +25,14 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/questionnaire
+npx shadcn@latest add @liquid-glass/questionnaire
 ```
 
 ## 放在玻璃卡片中
 
 <ComponentPreview name="questionnaire-card" />
 
-## 使用方式
-
-```tsx
-import {
-  Questionnaire,
-  QuestionnaireActions,
-  QuestionnaireChoice,
-  QuestionnaireChoices,
-  QuestionnaireItem,
-  QuestionnaireNext,
-  QuestionnairePrevious,
-  QuestionnaireProgress,
-  QuestionnaireSubmit,
-  QuestionnaireTitle,
-} from '@/components/ui/questionnaire';
-
-export function Example() {
-  return (
-    <Questionnaire shortcuts="letters" onSubmit={(event) => event.preventDefault()}>
-      <QuestionnaireProgress />
-      <QuestionnaireItem name="platform" required>
-        <QuestionnaireTitle>你主要在哪个平台使用？</QuestionnaireTitle>
-        <QuestionnaireChoices>
-          <QuestionnaireChoice value="macos">macOS</QuestionnaireChoice>
-          <QuestionnaireChoice value="ios">iOS</QuestionnaireChoice>
-        </QuestionnaireChoices>
-      </QuestionnaireItem>
-      <QuestionnaireActions>
-        <QuestionnairePrevious>上一题</QuestionnairePrevious>
-        <QuestionnaireNext>下一题</QuestionnaireNext>
-        <QuestionnaireSubmit>提交</QuestionnaireSubmit>
-      </QuestionnaireActions>
-    </Questionnaire>
-  );
-}
-```
+## 说明
 
 `QuestionnaireProgress` 默认显示英文「Question 1 of 3」，可以用 `render` 读取进度状态自定义文案，例如 `render={(props, state) => <div {...props}>第 {state.current} / {state.total} 题</div>}`。
 
@@ -105,7 +70,7 @@ export function Example() {
 
 ## 语言与文案
 
-`Questionnaire` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.questionnaire` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`Questionnaire` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.questionnaire` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

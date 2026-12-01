@@ -22,45 +22,7 @@ shadcn/ui 標準 JSX API（`MessageGroup` / `Message` / `MessageAvatar` / `Messa
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/message
-```
-
-## 使い方
-
-```tsx
-import { Bubble, BubbleContent } from '@/components/ui/bubble';
-import {
-  Message,
-  MessageAvatar,
-  MessageContent,
-  MessageFooter,
-  MessageGroup,
-  MessageHeader,
-} from '@/components/ui/message';
-
-export function Example() {
-  return (
-    <MessageGroup>
-      <Message>
-        <MessageAvatar>林</MessageAvatar>
-        <MessageContent>
-          <MessageHeader>林 暁</MessageHeader>
-          <Bubble variant="secondary">
-            <BubbleContent>デザイン仕様書を更新しました</BubbleContent>
-          </Bubble>
-        </MessageContent>
-      </Message>
-      <Message align="end">
-        <MessageContent>
-          <Bubble variant="default">
-            <BubbleContent>了解しました</BubbleContent>
-          </Bubble>
-          <MessageFooter>既読 14:32</MessageFooter>
-        </MessageContent>
-      </Message>
-    </MessageGroup>
-  );
-}
+npx shadcn@latest add @liquid-glass/message
 ```
 
 ## プラットフォーム間の差異

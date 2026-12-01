@@ -22,37 +22,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/trace
-```
-
-## 使用方式
-
-```tsx
-import { CheckCircle2Icon } from 'lucide-react';
-import {
-  Trace,
-  TraceDescription,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from '@/components/ui/trace';
-
-export function Example() {
-  return (
-    <Trace>
-      <TraceLine>
-        <TraceIcon>
-          <CheckCircle2Icon />
-        </TraceIcon>
-        <TraceTitle>读取 button.tsx</TraceTitle>
-        <TraceDescription>0.4s</TraceDescription>
-      </TraceLine>
-      <TraceLine status="running">
-        <TraceTitle>正在修复类型错误…</TraceTitle>
-      </TraceLine>
-    </Trace>
-  );
-}
+npx shadcn@latest add @liquid-glass/trace
 ```
 
 ## Props API

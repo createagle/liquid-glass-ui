@@ -30,8 +30,8 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 drawer、liquid-surface、use-mobile 与 liquid-glass）
-npx shadcn@latest add @apple-liquid/navigation-menu
+# 通过配置好的 @liquid-glass 命名空间安装（自动关联 drawer、liquid-surface、use-mobile 与 liquid-glass）
+npx shadcn@latest add @liquid-glass/navigation-menu
 ```
 
 ## 激活态高亮
@@ -39,47 +39,6 @@ npx shadcn@latest add @apple-liquid/navigation-menu
 通过 `active` 标记当前页面（恒定 Apple Blue 柔和胶囊，不随通透度变透）：
 
 <ComponentPreview name="navigation-menu-compact" />
-
-## 使用方式
-
-```tsx
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from '@/components/ui/navigation-menu';
-
-export function Example() {
-  return (
-    <NavigationMenu>
-      <NavigationMenuList>
-        <NavigationMenuItem>
-          <NavigationMenuTrigger>设计规范</NavigationMenuTrigger>
-          <NavigationMenuContent>
-            <div className="grid w-80 gap-2">
-              <NavigationMenuLink href="/zh/docs">
-                <div className="font-semibold">快速开始</div>
-                <p className="text-xs text-muted-foreground">
-                  了解 Apple Liquid Glass 材质与组件安装流程。
-                </p>
-              </NavigationMenuLink>
-            </div>
-          </NavigationMenuContent>
-        </NavigationMenuItem>
-        <NavigationMenuItem>
-          <NavigationMenuLink href="/zh/docs/components" className={navigationMenuTriggerStyle()}>
-            全部组件
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      </NavigationMenuList>
-    </NavigationMenu>
-  );
-}
-```
 
 ## Props API
 
@@ -108,7 +67,7 @@ export function Example() {
 
 ## 语言与文案
 
-`NavigationMenu` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.navigationMenu` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`NavigationMenu` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.navigationMenu` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

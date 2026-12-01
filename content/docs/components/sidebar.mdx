@@ -29,8 +29,8 @@ Includes `SidebarInput` search filtering, badge counters, 3-level nested submenu
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (includes sheet, dropdown-menu, input, button, tooltip, liquid-surface, etc.)
-npx shadcn@latest add @apple-liquid/sidebar
+# Install via the configured @liquid-glass namespace (includes sheet, dropdown-menu, input, button, tooltip, liquid-surface, etc.)
+npx shadcn@latest add @liquid-glass/sidebar
 ```
 
 ## Inset Split Workbench
@@ -44,53 +44,6 @@ Ideal for Mail or Notes master-detail layouts with an elevated rounded main pane
 Set `side="right"` for a trailing design-tool inspector while keeping full optical droplet refraction for embedded `Switch` controls:
 
 <ComponentPreview name="sidebar-right" />
-
-## Usage
-
-```tsx
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarTrigger,
-} from '@/components/ui/sidebar';
-
-export function AppLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <SidebarProvider>
-      <Sidebar variant="floating" collapsible="icon">
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton isActive tooltip="Home">
-                    <span>Home</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-12 items-center px-4">
-          <SidebarTrigger />
-        </header>
-        {children}
-      </SidebarInset>
-    </SidebarProvider>
-  );
-}
-```
 
 ## Props API
 
@@ -139,7 +92,7 @@ Forwards all `Button` props. Pass `<SidebarTrigger glass />` outside glass conta
 
 ## Language & Text
 
-`SidebarProvider` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.sidebar` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`SidebarProvider` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.sidebar` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

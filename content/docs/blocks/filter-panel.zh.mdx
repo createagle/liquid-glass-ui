@@ -27,55 +27,12 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/filter-panel
+npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
 源码装到 `components/blocks/filter-panel/`，同时自动安装 `card`、`input-group`、`toggle-group`、`badge`、`skeleton`。
 
-## 使用方式
-
-```tsx
-'use client';
-
-import { FilterPanel, type FilterPanelValues } from '@/components/blocks/filter-panel';
-
-export function OrdersFilters({
-  values,
-  onApply,
-}: {
-  values: FilterPanelValues;
-  onApply: (values: FilterPanelValues) => void;
-}) {
-  return (
-    <FilterPanel
-      values={values}
-      onApply={onApply}
-      searchKey="q"
-      searchPlaceholder="订单号或客户"
-      alwaysVisible={1}
-      rows={[
-        {
-          key: 'status',
-          label: '订单状态',
-          options: [
-            { value: 'paid', label: '已付款' },
-            { value: 'shipped', label: '已发货' },
-          ],
-        },
-        {
-          key: 'region',
-          label: '地区',
-          multiple: true,
-          options: [
-            { value: 'east', label: '华东' },
-            { value: 'west', label: '西部' },
-          ],
-        },
-      ]}
-    />
-  );
-}
-```
+## 说明
 
 与 [DataTable 数据表](/zh/docs/blocks/data-table) 区块天然搭配：两者的状态都放在地址栏里。
 

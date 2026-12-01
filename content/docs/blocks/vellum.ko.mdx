@@ -1,0 +1,187 @@
+---
+title: Vellum Editor
+description: Tiptap 3 기반의 Notion 스타일 리치 텍스트 편집기. Liquid Glass 표면에 슬래시 메뉴, 선택 버블, 블록 드래그, 표, 다단, 카드, 토글, 수식, 코드, 임베드, 첨부 파일, 네 가지 다이어그램을 갖추었으며 읽기 전용 렌더러도 함께 제공합니다.
+keywords:
+  - VellumEditor
+  - VellumRenderer
+  - 리치 텍스트
+  - 편집기
+  - 에디터
+  - WYSIWYG
+  - Markdown
+  - 슬래시 메뉴
+  - 수식
+  - 순서도
+  - 마인드맵
+  - 화이트보드
+  - 블록
+  - Block
+---
+
+`VellumEditor`는 [Tiptap 3](https://tiptap.dev) 기반의 블록(`registry:block`)입니다.
+
+- **블록 종류**: 제목, 목록과 할 일, 인용, 하이라이트된 코드, 표(행 / 열 핸들), 반응형 다단, 카드, 토글(읽기 화면에서는 `details`), 크기 조절 가능한 아이콘, KaTeX 수식, 이미지, 첨부 파일, 동영상 / Figma / 웹 페이지 임베드, 그리고 Mermaid·Excalidraw·마인드맵·draw.io 다이어그램.
+- **편집 동작**: `/`로 슬래시 메뉴, 텍스트 선택 시 서식 버블, 핸들로 블록 드래그, Markdown 붙여넣기, 문서 파일 가져오기 / 내보내기.
+- **Liquid Glass 표면**: 편집기 전체가 `Card`와 같은 `medium` 소재의 글래스 패널이며 툴바는 그 위에 놓입니다. 슬래시 메뉴와 선택 버블은 `menu` 소재 글래스이고, 편집기에서 여는 모든 메뉴와 대화상자가 그 소재를 이어받습니다. `glass={false}`는 100% 불투명입니다.
+- **양 플랫폼 대응**: iPhone(`< 768px`)에서는 툴바가 iOS 크기의 여러 줄로 접히고, 슬래시 메뉴는 하단 드로어로, 선택 버블은 화면 하단에 고정됩니다.
+- **다이어그램 지연 로딩**: Mermaid, Excalidraw, simple-mind-map, highlight.js는 동적 import이며, 해당 블록이 처음 나타날 때 내려받습니다. draw.io는 diagrams.net 공식 임베드를 사용하므로 `embed.diagrams.net`에 접근할 수 있어야 합니다.
+
+<ComponentPreview name="vellum-editor-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @liquid-glass/vellum
+```
+
+## 참고
+
+- `value` / `onChange`는 **ProseMirror JSON 문자열**을 사용하며, 기존 HTML 입력도 받습니다. Markdown이 필요하면 `onChangeMarkdown`을 쓰세요.
+- 입력하는 동안에는 편집기가 내용을 유지합니다. 외부 `value`는 현재 문서와 다를 때만 반영되므로 커서가 튀지 않습니다.
+- 편집 영역 높이는 `contentClassName`(예: `h-[480px]`, `max-h-[60vh]`)으로 정합니다. 본문은 글래스 패널 안에서 스크롤되고 툴바는 상단에 남습니다.
+
+## 파일 업로드
+
+이미지와 첨부 파일은 사용하는 쪽에서 제공하는 `FileStorageAdapter`로 업로드됩니다. 문서에는 `upload`가 반환한 영구 `value`만 저장되고, 표시용 URL(대개 만료되는 서명 URL)은 렌더링할 때 `resolve`로 얻습니다.
+
+```tsx
+import type { FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  async upload(file, { nodeType, signal, onProgress }) {
+    const { key, url } = await uploadToYourStorage(`${nodeType}/${file.name}`, file, { signal, onProgress });
+    return { value: key, url };
+  },
+  resolve: (key, { signal }) => getSignedUrl(key, { signal }),
+  validate: (file, { nodeType }) =>
+    nodeType === 'image' && file.size > 20 * 1024 * 1024 ? '이미지는 20MB 이하여야 합니다' : undefined,
+};
+
+<VellumEditor value={content} onChange={setContent} fileStorageAdapter={storage} />;
+```
+
+모든 콜백은 `nodeType`(`image`, `file`, `excalidraw`, `drawio`, `mindMap`)을 받으므로 노드 종류별로 폴더, 크기 제한, 권한을 다르게 둘 수 있습니다. 외부 파일 링크를 다시 저장할 때는 `file`로 전달됩니다.
+
+어댑터가 있으면 편집기는 다음 작업도 수행합니다.
+
+- 붙여넣은 스크린샷, 끌어다 놓은 파일, `blob:` / `data:` 이미지를 자동으로 저장합니다. 이미지는 저장 방식에 따라 업로드해 저장 키로 바꾸거나 data URL로 포함하고(아래 참고), 첨부 파일은 항상 업로드합니다.
+- 붙여넣기나 가져오기로 들어온 외부 파일(이미지, 첨부, 파일 링크)을 목록으로 보여 주고, 체크한 항목을 저장소에 저장합니다. 브라우저는 교차 출처 읽기를 허용한 파일만 내려받을 수 있으므로, 나머지는 `fetchRemote`(보통 자체 서버 프록시)로 가져옵니다. 이미 내 것인 URL(공개 버킷 도메인 등)은 `isOwnUrl`로 제외합니다.
+
+편집기는 저장된 파일을 삭제하지 않습니다. 이미지 노드를 지워도 마찬가지입니다(실행 취소로 되돌릴 수 있기 때문). 쓰지 않는 파일 정리는 저장 흐름에서 처리하세요.
+
+> **라이브 데모의 저장소 구현 안내**: 이 문서 사이트는 백엔드가 없는 정적 사이트이므로, 위 데모에서는 브라우저의 **IndexedDB**로 서버 업로드를 시뮬레이션합니다(`idb:<nodeType>/…` 키, 파일당 최대 10 MB). 업로드한 파일은 현재 브라우저에만 저장되어 업로드 진행률, 저장 키, 포함/업로드 전환을 바로 테스트할 수 있으며, 실제 서비스에서는 자체 서버나 오브젝트 스토리지(Cloudflare R2, S3, Supabase Storage 등)로 교체해 사용하세요.
+
+## 포함과 업로드
+
+이미지, Excalidraw, draw.io, 마인드맵 노드의 **리소스 전체**는 문서에 포함할 수도, 저장소에 업로드할 수도 있습니다.
+
+| 노드 | 포함 | 업로드 |
+| :--- | :--- | :--- |
+| 이미지 | `src`가 data URL | 원본 이미지를 업로드하고 `src`는 저장 키 |
+| Excalidraw / draw.io / 마인드맵 | 원본 `data`와 SVG 캐시 `svg`를 노드에 보관 | 다이어그램 전체를 하나의 JSON 파일(`{ type, data, svg }`)로 업로드하고 노드에는 `src` 키만 저장 |
+
+- `resourceMode`(기본값 `"upload"`)가 새 노드의 저장 방식을 정합니다. 각 노드는 블록 메뉴의 ‘저장 방식’에서 전환할 수 있으며 리소스 전체가 변환됩니다(실행 취소 가능).
+- 기존 노드는 자신의 방식을 유지합니다. 업로드된 다이어그램을 편집하면 새 파일을 업로드하고, 포함된 다이어그램은 계속 포함됩니다. 업로드에 실패하면 포함 방식으로 저장하므로 내용이 사라지지 않습니다.
+- 저장소 어댑터가 없으면 모든 노드가 포함됩니다. 포함할 수 있는 이미지는 PNG, JPEG, GIF, WebP, AVIF뿐입니다(읽기 화면은 data URL 형식의 SVG를 제거).
+- 편집기와 읽기 화면은 업로드된 다이어그램을 `resolve`로 가져옵니다. `renderVellumHtml`은 저장 키만 출력하고 다이어그램은 브라우저에서 불러오므로 읽기 화면에도 `fileStorageAdapter`를 넘기세요.
+- 다이어그램 안에 추가한 이미지는 항상 data URL로 다이어그램 데이터에 포함됩니다. 네트워크에 접속하는 곳은 두 군데입니다. draw.io 편집기는 `embed.diagrams.net`의 iframe에서 동작하며(다이어그램 XML이 전달됨), Excalidraw는 손글씨 글꼴을 `esm.sh`에서 불러와 사용한 글리프를 SVG 캐시에 포함합니다.
+- 방식을 바꾸거나 다시 업로드해도 이전 파일은 삭제되지 않습니다. 정리는 저장 흐름에서 처리하세요.
+- 업로드 실패와 저장 방식 전환은 라이브러리의 `toast`로 알립니다. 앱에 `<Toaster />`를 한 번 배치하세요.
+
+## 읽기 화면
+
+<ComponentPreview name="vellum-renderer-demo" />
+
+`VellumRenderer`는 저장된 내용을 같은 스타일로 렌더링하고, 복사 버튼이 있는 코드, Mermaid, 이동·확대할 수 있는 다이어그램, 마인드맵, 임베드, 토글 같은 상호작용 부분을 되살립니다. 배경이 투명하므로 페이지에 바로 두거나 `Card` 안에 넣으세요.
+
+```tsx
+import { VellumRenderer } from '@/components/blocks/vellum';
+
+<VellumRenderer content={article.content} fileStorageAdapter={storage} />;
+```
+
+독자용 페이지에서는 서버에서 정제된 HTML을 만들어 `html`로 넘기면 첫 화면이 편집기 스키마를 기다리지 않습니다.
+
+```tsx
+// app/articles/[id]/page.tsx (Server Component)
+import { renderVellumHtml } from '@/components/blocks/vellum/renderer/server/render-html';
+import { VellumRenderer } from '@/components/blocks/vellum';
+
+export default async function Page() {
+  const article = await getArticle();
+  return <VellumRenderer html={renderVellumHtml(article.content)} />;
+}
+```
+
+서버 진입점은 `server-only`를 import합니다. 클라이언트 코드에서 불러오지 마세요.
+
+## 언어
+
+툴바, 메뉴, 대화상자, 자리 표시자 등 모든 내장 문구는 `<LiquidGlassProvider locale>`를 따르며 12개 언어를 지원합니다. Excalidraw와 draw.io의 UI 언어도 함께 바뀝니다. 개별 문구는 `messages`로 덮어쓸 수 있습니다.
+
+```tsx
+<VellumEditor messages={{ placeholder: '답변을 입력하세요…' }} />
+```
+
+## 툴바 배치
+
+`showToolbar={false}`로 내장 툴바를 숨기고 `EditorToolbar`를 다른 곳(고정 헤더 등)에 둘 수 있습니다. 편집기 인스턴스는 `onCreate`에서 받습니다.
+
+```tsx
+const [editor, setEditor] = React.useState<Editor | null>(null);
+
+<>
+  {editor && <EditorToolbar editor={editor} />}
+  <VellumEditor showToolbar={false} onCreate={(instance) => setEditor(instance)} />
+</>;
+```
+
+## Props API
+
+### `VellumEditor`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | ProseMirror JSON 문자열(기존 HTML 허용) |
+| `onChange` | `(doc: string, context) => void` | — | 변경할 때마다 최신 문서 JSON |
+| `onChangeMarkdown` | `(markdown: string) => void` | — | 변경할 때마다 파생된 Markdown |
+| `onCreate` | `(editor: Editor, context) => void` | — | 편집기 인스턴스가 준비되면 한 번 호출 |
+| `placeholder` | `string` | 내장 문구 | 빈 단락 안내 문구 |
+| `editable` | `boolean` | `true` | `false`면 읽기 전용이 되고 툴바를 숨김 |
+| `showToolbar` | `boolean` | `true` | 내장 툴바 표시 여부 |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | 업로드를 켜고 저장 키를 해석 |
+| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 어댑터가 있을 때 새 이미지와 다이어그램 노드의 저장 방식, 노드마다 전환 가능 |
+| `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
+| `messages` | `Partial<VellumMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.vellum` 위에 깊은 병합 |
+| `glass` | `boolean` | `true` | Liquid Glass 표면(`Card`와 같은 `medium`). `glass={false}`는 100% 불투명 |
+| `className` / `toolbarClassName` / `contentClassName` | `string` | — | 루트, 툴바, 스크롤되는 본문 영역 |
+
+### `VellumRenderer`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `content` | `string` | — | 문서 JSON(또는 기존 HTML), 브라우저에서 변환 |
+| `html` | `string` | — | `renderVellumHtml`이 서버에서 만든 HTML, 읽기 페이지에 권장 |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | 이미지, 첨부, 업로드된 다이어그램의 저장 키를 해석 |
+| `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
+| `messages` | `Partial<VellumMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.vellum` 위에 깊은 병합 |
+| `className` | `string` | — | 루트 요소 |
+
+### `FileStorageAdapter`
+
+| 멤버 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `upload` | `(file, { nodeType, signal, onProgress }) => Promise<{ value, url }>` | 파일을 저장하고 `value`를 문서에 기록 |
+| `resolve` | `(value, { nodeType, signal }) => Promise<string>` | 저장 값을 표시용 URL로 변환 |
+| `validate` | `(file, { nodeType }) => string \| undefined` | 선택. 오류 메시지를 반환하면 파일을 거부 |
+| `fetchRemote` | `(url, { nodeType, signal }) => Promise<Blob>` | 선택. 브라우저가 읽지 못하는 외부 파일을 내려받음 |
+| `isOwnUrl` | `(url: URL, { nodeType }) => boolean` | 선택. 다시 저장을 제안하지 않을 자체 URL |
+
+### 문서 도우미
+
+| 내보내기 | 설명 |
+| :--- | :--- |
+| `docToHtml(json)` / `htmlToDoc(html)` | 문서 JSON과 HTML 상호 변환(브라우저 전용) |
+| `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | 다이어그램 원본을 포함한 버전 있는 문서 파일 |
+| `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | 로컬 파일로 저장 및 열기 |
+| `requestRemoteFileScan(editor)` | 문서 전체를 바꾼 뒤 외부 파일을 다시 검사 |

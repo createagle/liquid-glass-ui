@@ -28,7 +28,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/card
+npx shadcn@latest add @liquid-glass/card
 ```
 
 ## 紧凑通知卡片（Small）
@@ -36,30 +36,6 @@ npx shadcn@latest add @apple-liquid/card
 通过 `size="sm"` 缩小圆角与内边距，适合通知摘要、侧边栏小组件等高密度场景：
 
 <ComponentPreview name="card-compact" />
-
-## 使用方式
-
-```tsx
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-
-export function Example() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>iCloud+ 同步</CardTitle>
-        <CardDescription>跨设备保持文稿与照片实时一致。</CardDescription>
-      </CardHeader>
-      <CardContent>已使用 128 GB / 2 TB</CardContent>
-    </Card>
-  );
-}
-```
 
 ## Props API
 

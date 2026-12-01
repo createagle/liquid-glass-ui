@@ -26,7 +26,7 @@ shadcn/ui 標準 JSX API（`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDes
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/card
+npx shadcn@latest add @liquid-glass/card
 ```
 
 ## コンパクト通知カード（Small）
@@ -34,30 +34,6 @@ npx shadcn@latest add @apple-liquid/card
 `size="sm"` で角丸と余白を引き締め、通知要約やサイドバーウィジェットに最適化します：
 
 <ComponentPreview name="card-compact" />
-
-## 使い方
-
-```tsx
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-
-export function Example() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>iCloud+ 同期</CardTitle>
-        <CardDescription>すべてのデバイス間で書類と写真を最新に保ちます。</CardDescription>
-      </CardHeader>
-      <CardContent>2 TB 中 128 GB 使用済み</CardContent>
-    </Card>
-  );
-}
-```
 
 ## Props API
 

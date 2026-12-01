@@ -1,51 +1,113 @@
 ---
 title: 빠른 시작
-description: shadcn/ui 기반으로 구축된 Liquid Glass 컴포넌트 라이브러리로, 정적 문서 사이트와 shadcn Registry 배포를 지원합니다.
+description: Liquid Glass UI의 shadcn Registry를 등록하고, 첫 컴포넌트를 설치하고, 필요할 때 전역 설정을 추가합니다.
 keywords:
+  - 빠른 시작
+  - 설치
+  - 시작하기
   - Liquid Glass UI
-  - 리퀴드 글래스
-  - 반투명 유리
   - shadcn registry
-  - 설치 가이드
+  - components.json
+  - 네임스페이스
 ---
 
-**Liquid Glass UI**에 오신 것을 환영합니다. 이 프로젝트는 **Next.js + Fumadocs + Tailwind CSS v4 + shadcn/ui (`base-nova`)** 기반으로 구축되었으며, 모든 컴포넌트 소스는 `components/ui/`에서 통합 관리되고 정적 shadcn Registry(`/r/*.json`)로 자동 빌드됩니다.
+Liquid Glass UI는 shadcn Registry로 배포됩니다. CLI가 컴포넌트 소스, 스타일 변수, 의존성을 함께 프로젝트에 설치합니다. 처음이라면 먼저 [소개](/ko/docs/introduction)를 읽어 보세요.
 
-## shadcn Registry로 설치
+## 준비
 
-### 방법 1: Namespace 설정 (권장)
+- **Tailwind CSS v4**가 적용된 **React 19** 프로젝트(Next.js, Vite 등).
+- `npx shadcn@latest init`을 실행해 CSS 변수를 켠 `components.json`이 있어야 합니다.
 
-대상 프로젝트의 `components.json`에 `@liquid-glass` 네임스페이스를 등록합니다:
+## 1. Registry 등록
+
+`@liquid-glass` 네임스페이스를 프로젝트에 추가합니다:
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+`components.json`에 다음 내용이 기록됩니다. 직접 추가해도 됩니다:
 
 ```json
 {
   "registries": {
-    "@liquid-glass": "https://your-domain.com/r/{name}.json"
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
   }
 }
 ```
 
-이후 이름으로 원하는 컴포넌트를 바로 설치할 수 있습니다:
+## 2. 컴포넌트 설치
 
 ```bash
 npx shadcn@latest add @liquid-glass/button
 ```
 
-### 방법 2: URL로 직접 설치
+처음 설치할 때 모든 컴포넌트가 공유하는 기반도 함께 설치됩니다:
+
+- **`liquid-glass`**: 투명도·유리·Apple 시스템 색상의 CSS 변수(다크 모드 포함)와 모션 프리셋 `lib/liquid-motion.ts`
+- **`liquid-glass-provider`**와 **`liquid-surface`**: 전역 설정과 유리 광학 커널
+- 사용하는 npm 패키지(`@base-ui/react`, `motion`, `cn` 등)
+
+블록도 같은 방법으로 설치합니다(예: `npx shadcn@latest add @liquid-glass/data-table`). 네임스페이스 없이 URL로 설치할 수도 있습니다:
 
 ```bash
-npx shadcn@latest add https://your-domain.com/r/button.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
 ```
 
-## 로컬 개발 및 빌드
+## 3. 사용하기
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>계속</Button>
+      <Button variant="secondary">나중에</Button>
+      {/* glass={false}: 완전히 불투명 */}
+      <Button variant="secondary" glass={false}>
+        취소
+      </Button>
+    </div>
+  );
+}
+```
+
+유리는 뒤의 내용을 비추고 굴절시키므로 이미지, 그라디언트, 콘텐츠 위에서 가장 잘 보입니다. 단색 배경에서는 반투명한 흰색(다크 모드에서는 검은색)처럼 보입니다.
+
+## 4. 전역 설정 추가(선택)
+
+Provider가 없으면 컴포넌트는 기본 투명도(`0.75`), 영어 문구, 애니메이션 켜짐으로 동작합니다. 투명도·강조 색상·언어를 조절하려면 루트 레이아웃을 `LiquidGlassProvider`로 감쌉니다:
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ko">
+      <body>
+        <LiquidGlassProvider locale="ko">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+투명도 슬라이더, 강조 색상, 부분 설정, 전체 속성은 [전역 설정](/ko/docs/liquid-glass)를 참고하세요.
+
+## 자주 묻는 질문
+
+- **Safari / Firefox에서 굴절이 안 보이나요?** 두 브라우저는 SVG 배경 필터를 지원하지 않아 같은 색과 블러의 반투명 유리로 자동 전환됩니다. 의도된 동작이며, [핵심 개념](/ko/docs/concepts#브라우저-지원)을 참고하세요.
+- **다크 모드는 어떻게 켜나요?** shadcn/ui와 같이 `html`에 `dark` 클래스를 추가합니다(예: `next-themes`).
+- **Vite 등 Next.js 외의 환경에서도 쓸 수 있나요?** 네, 컴포넌트는 Next.js에 의존하지 않습니다.
+- **AI 코딩 도구에 라이브러리를 알려 주려면?** [AI와 LLM](/ko/docs/ai)을 참고하세요.
+
+## 이 프로젝트 개발에 참여하기
+
+저장소를 클론한 뒤:
 
 ```bash
-# 문서 개발 서버 실행
-pnpm dev
-
-# registry.json 동기화 및 public/r/*.json 빌드만 수행
-pnpm registry:build
-
-# 전체 빌드 (Registry 컴파일 + out/ 정적 사이트 내보내기)
-pnpm build
+pnpm dev             # 문서 사이트 실행
+pnpm registry:build  # public/r/*.json 다시 생성
+pnpm build           # 전체 빌드 및 out/으로 정적 내보내기
 ```

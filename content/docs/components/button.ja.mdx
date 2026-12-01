@@ -25,11 +25,11 @@ keywords:
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間経由でインストール（@liqui-design/glass、motion、CSS トークンを自動導入）
-npx shadcn@latest add @apple-liquid/button
+# @liquid-glass 名前空間経由でインストール（@liqui-design/glass、motion、CSS トークンを自動導入）
+npx shadcn@latest add @liquid-glass/button
 
 # または URL から直接インストール
-npx shadcn@latest add https://your-domain.com/r/button.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
 ```
 
 ## レスポンシブ仕様：macOS 27 vs iOS 27
@@ -64,25 +64,6 @@ Tailwind モバイルファースト設計（`< 768px` は iOS 27、`md:` 以上
 Apple はガラスの上にさらにガラスを重ねません。Liquid Glass 表面（Dialog、Popover、Sheet、Drawer、ガラス Card、Toast、`<OverGlass>`）内に配置されたボタンは自動的に **Over-Glass** 平塗りへ切り替わります。手動指定したい場合は `surface="content" | "over-glass"` を渡します：
 
 <ComponentPreview name="button-over-glass" />
-
-## 使い方
-
-```tsx
-import { Button } from '@/components/ui/button';
-
-export function Example() {
-  return (
-    <div className="flex items-center gap-3">
-      <Button glass>今すぐ試す</Button>
-      <Button variant="secondary" glass>詳しく見る</Button>
-      <Button variant="destructive" glass>プロジェクトを削除</Button>
-      <Button variant="secondary" glass glassProps={{ refraction: 1.4, bezel: 14 }}>
-        縁の屈折を強調
-      </Button>
-    </div>
-  );
-}
-```
 
 ## Props API
 

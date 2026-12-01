@@ -30,11 +30,11 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过 @apple-liquid 命名空间安装（自动关联 button、input、popover、react-colorful 与 liquid-glass）
-npx shadcn@latest add @apple-liquid/color-picker
+# 通过 @liquid-glass 命名空间安装（自动关联 button、input、popover、react-colorful 与 liquid-glass）
+npx shadcn@latest add @liquid-glass/color-picker
 
 # 或直接通过 URL 安装
-npx shadcn@latest add https://your-domain.com/r/color-picker.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/color-picker.json
 ```
 
 ## 内嵌面板
@@ -48,23 +48,6 @@ npx shadcn@latest add https://your-domain.com/r/color-picker.json
 `size="sm"` 与小号 `Input` 对齐；`presets` 替换色板（传 `[]` 隐藏）。`readOnly` 时色块保持原色但不会打开面板；`disabled` 整体变暗。输入 `#abc` 失焦后自动补全为 `#AABBCC`：
 
 <ComponentPreview name="color-picker-states" />
-
-## 使用方式
-
-```tsx
-import { ColorPicker, ColorPickerPanel } from '@/components/ui/color-picker';
-
-export function Example() {
-  const [color, setColor] = React.useState('#0088FF');
-
-  return (
-    <>
-      <ColorPicker name="tagColor" title="标签颜色" value={color} onValueChange={setColor} />
-      <ColorPickerPanel value={color} onValueChange={setColor} />
-    </>
-  );
-}
-```
 
 ## Props API
 
@@ -97,7 +80,7 @@ export function Example() {
 
 ## 语言与文案
 
-`ColorPicker`、`ColorPickerPanel` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.colorPicker` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`ColorPicker`、`ColorPickerPanel` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.colorPicker` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

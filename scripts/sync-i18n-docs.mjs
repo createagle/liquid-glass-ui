@@ -19,6 +19,7 @@ const items = [
   ["command", "command", "COMMAND_MESSAGES", "CommandMessages", ["Command", "CommandDialog"]],
   ["context-menu", "contextMenu", "CONTEXT_MENU_MESSAGES", "ContextMenuMessages", ["ContextMenu"]],
   ["dialog", "dialog", "DIALOG_MESSAGES", "DialogMessages", ["Dialog"]],
+  ["docs-page", "docsPage", "DOCS_PAGE_MESSAGES", "DocsPageMessages", ["DocsPage"]],
   ["dropdown-menu", "dropdownMenu", "DROPDOWN_MENU_MESSAGES", "DropdownMenuMessages", ["DropdownMenu"]],
   ["icon-picker", "iconPicker", "ICON_PICKER_MESSAGES", "IconPickerMessages", ["IconPicker", "IconPickerPanel"]],
   ["message-scroller", "messageScroller", "MESSAGE_SCROLLER_MESSAGES", "MessageScrollerMessages", ["MessageScroller"]],
@@ -58,16 +59,16 @@ function readTable(file, name) {
 }
 const LANGS = {
   "": { loc: "en", h: "Language & Text", intro: (roots, key, M) =>
-    `${roots} accept${roots.includes(",") ? "" : "s"} \`locale\` and \`messages\`, which apply to all of its parts and the overlays it opens and win over the global \`<LiquidGlassProvider locale messages>\`. To override the text globally, put it under \`messages.${key}\` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).`,
+    `${roots} accept${roots.includes(",") ? "" : "s"} \`locale\` and \`messages\`, which apply to all of its parts and the overlays it opens and win over the global \`<LiquidGlassProvider locale messages>\`. To override the text globally, put it under \`messages.${key}\` on the provider. See [Internationalization](/docs/i18n).`,
     cols: ["Key", "Built-in text (English)"], extra: ["| Prop | Type | Description |", "| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |", "| `messages` | `Partial<M>` | Text overrides, merged over the built-in text and the global `messages.KEY` |"] },
   ".zh": { loc: "zh-CN", h: "语言与文案", intro: (roots, key) =>
-    `${roots} 支持 \`locale\` 与 \`messages\`，作用于其全部子部件及打开的浮层，优先级高于全局 \`<LiquidGlassProvider locale messages>\`。全局覆盖文案时写在 Provider 的 \`messages.${key}\` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。`,
+    `${roots} 支持 \`locale\` 与 \`messages\`，作用于其全部子部件及打开的浮层，优先级高于全局 \`<LiquidGlassProvider locale messages>\`。全局覆盖文案时写在 Provider 的 \`messages.${key}\` 下。详见 [多语言](/zh/docs/i18n)。`,
     cols: ["键", "内置文案（简体中文）"], extra: ["| 属性 | 类型 | 说明 |", "| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |", "| `messages` | `Partial<M>` | 覆盖文案，深合并在内置文案与全局 `messages.KEY` 之上 |"] },
   ".ja": { loc: "ja", h: "言語とテキスト", intro: (roots, key) =>
-    `${roots} は \`locale\` と \`messages\` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの \`<LiquidGlassProvider locale messages>\` より優先されます。全体でテキストを上書きする場合は Provider の \`messages.${key}\` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。`,
+    `${roots} は \`locale\` と \`messages\` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの \`<LiquidGlassProvider locale messages>\` より優先されます。全体でテキストを上書きする場合は Provider の \`messages.${key}\` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。`,
     cols: ["キー", "組み込みテキスト（日本語）"], extra: ["| プロパティ | 型 | 説明 |", "| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |", "| `messages` | `Partial<M>` | テキストの上書き。組み込みテキストとグローバルの `messages.KEY` の上にマージ |"] },
   ".ko": { loc: "ko", h: "언어와 텍스트", intro: (roots, key) =>
-    `${roots}는 \`locale\`과 \`messages\`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 \`<LiquidGlassProvider locale messages>\`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 \`messages.${key}\`에 지정하세요. 자세한 내용은 [Liquid Glass → 전역 설정과 컴포넌트별 재정의](/ko/docs/liquid-glass#전역-설정과-컴포넌트별-재정의)를 참고하세요.`,
+    `${roots}는 \`locale\`과 \`messages\`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 \`<LiquidGlassProvider locale messages>\`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 \`messages.${key}\`에 지정하세요. 자세한 내용은 [다국어](/ko/docs/i18n)를 참고하세요.`,
     cols: ["키", "기본 텍스트 (한국어)"], extra: ["| 속성 | 타입 | 설명 |", "| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |", "| `messages` | `Partial<M>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.KEY` 위에 병합 |"] },
 }
 /** Table-cell text for MDX: `{…}` would run as JS and `<` open JSX. */

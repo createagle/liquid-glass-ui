@@ -27,73 +27,10 @@ keywords:
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/data-table
+npx shadcn@latest add @liquid-glass/data-table
 ```
 
 ソースは `components/blocks/data-table/` に配置され、依存する `table`・`popover`・`select`・`calendar` 等と `@tanstack/react-table@^9` が自動インストールされます。
-
-## 基本的な使い方
-
-```tsx
-'use client';
-
-import * as React from 'react';
-import {
-  DataTable,
-  type DataFilterOptions,
-  type DataTableColumnDef,
-  type DataTableQuery,
-} from '@/components/blocks/data-table';
-
-interface Order {
-  id: string;
-  customer: string;
-  status: 'paid' | 'pending';
-}
-
-const columns: DataTableColumnDef<Order>[] = [
-  { accessorKey: 'id', header: '注文番号', size: 120, enableSorting: false },
-  { accessorKey: 'customer', header: '顧客', size: 140, meta: { title: '顧客' } },
-  { accessorKey: 'status', header: 'ステータス', size: 100, meta: { title: 'ステータス' } },
-];
-
-const filterOptions: DataFilterOptions<Order> = {
-  customer: { type: 'input', title: '顧客', placeholder: '顧客名を入力' },
-  status: {
-    type: 'select',
-    title: 'ステータス',
-    options: [
-      { value: 'paid', label: '支払済' },
-      { value: 'pending', label: '未払い' },
-    ],
-  },
-};
-
-export function Orders({ data, total, loading, query, onQueryChange }: {
-  data: Order[];
-  total: number;
-  loading: boolean;
-  query: DataTableQuery;
-  onQueryChange: (query: DataTableQuery) => void;
-}) {
-  return (
-    <div className="flex h-[calc(100dvh-8rem)] flex-col">
-      <DataTable
-        columns={columns}
-        data={data}
-        total={total}
-        getRowId={(row) => row.id}
-        loading={loading}
-        pagination={query.pagination}
-        sorting={query.sorting}
-        columnFilters={Object.entries(query.filters).map(([id, value]) => ({ id, value }))}
-        onChange={onQueryChange}
-        filterOptions={filterOptions}
-      />
-    </div>
-  );
-}
-```
 
 ## URL クエリとの同期
 

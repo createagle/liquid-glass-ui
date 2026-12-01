@@ -29,7 +29,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/checkbox
+npx shadcn@latest add @liquid-glass/checkbox
 ```
 
 ## 尺寸阶梯与禁用态
@@ -37,21 +37,6 @@ npx shadcn@latest add @apple-liquid/checkbox
 提供 `sm`、`default`、`lg` 三档响应式尺寸，移动端与桌面端分别对应各自的触控与精密点击规格：
 
 <ComponentPreview name="checkbox-sizes" />
-
-## 使用方式
-
-```tsx
-import { Checkbox } from '@/components/ui/checkbox';
-
-export function Example() {
-  return (
-    <label className="flex items-center gap-2.5">
-      <Checkbox defaultChecked />
-      <span className="text-sm">自动同步 iCloud 数据</span>
-    </label>
-  );
-}
-```
 
 ## Props API
 

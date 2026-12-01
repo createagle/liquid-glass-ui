@@ -24,7 +24,7 @@ shadcn/ui 標準 JSX API（`<ToggleGroup>` + `<ToggleGroupItem value>`、`multip
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/toggle-group
+npx shadcn@latest add @liquid-glass/toggle-group
 ```
 
 ## セグメントコントロール
@@ -38,26 +38,6 @@ npx shadcn@latest add @apple-liquid/toggle-group
 ## Over-Glass サーフェス適応
 
 <ComponentPreview name="toggle-over-glass" />
-
-## 使い方
-
-```tsx
-import { BoldIcon, ItalicIcon } from 'lucide-react';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-
-export function Example() {
-  return (
-    <ToggleGroup glass multiple defaultValue={['bold']}>
-      <ToggleGroupItem value="bold" aria-label="太字">
-        <BoldIcon />
-      </ToggleGroupItem>
-      <ToggleGroupItem value="italic" aria-label="斜体">
-        <ItalicIcon />
-      </ToggleGroupItem>
-    </ToggleGroup>
-  );
-}
-```
 
 ## Props API
 

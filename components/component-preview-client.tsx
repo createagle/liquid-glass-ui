@@ -6,11 +6,9 @@ import { normalizeLocale } from '@/lib/i18n';
 import { SITE_MESSAGES } from '@/lib/locales';
 import { LiquiBackdrop } from '@liqui-design/glass';
 import {
-  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   Code2Icon,
-  CopyIcon,
   ExternalLinkIcon,
   EyeIcon,
   LockIcon,
@@ -38,6 +36,14 @@ import {
   useLiquidGlass,
 } from '@/components/ui/liquid-glass-provider';
 import { Button } from '@/components/ui/button';
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockLine,
+  CodeBlockWrapButton,
+} from '@/components/ui/code-block';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type PreviewTab = 'preview' | 'code';
@@ -108,7 +114,6 @@ export function ComponentPreviewClient({
   const [tab, setTab] = React.useState<PreviewTab>('preview');
   const [device, setDevice] = React.useState<DeviceMode>('desktop');
   const [refreshKey, setRefreshKey] = React.useState(0);
-  const [copied, setCopied] = React.useState(false);
   const [stageWidth, setStageWidth] = React.useState<number>(0);
 
   const hasUserSelectedDeviceRef = React.useRef(false);
@@ -203,28 +208,51 @@ export function ComponentPreviewClient({
     return () => observer.disconnect();
   }, [usesScaledFrame, tab, device]);
 
-  React.useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 1800);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
   const handleSelectDevice = (next: DeviceMode) => {
     hasUserSelectedDeviceRef.current = true;
     setDevice(next);
   };
 
-  const handleCopyCode = () => {
-    if (!code) return;
-    navigator.clipboard
-      .writeText(code)
-      .then(() => setCopied(true))
-      .catch(() => {});
-  };
-
   const scaledWidth = Math.round(targetFrameWidth * scale);
   const scaledHeight = Math.round(targetFrameHeight * scale);
-  const scaleBadge = scale < 0.995 ? `${Math.round(scale * 100)}%` : null;
+
+  const renderShellActions = (compact = false) => (
+    <div className="flex shrink-0 items-center gap-0.5">
+      {previewUrl ? (
+        <Button
+          glass={false}
+          variant="ghost"
+          size="icon-xs"
+          nativeButton={false}
+          aria-label={t.openNewTab}
+          title={t.openNewTab}
+          className={cn(
+            'rounded-full text-muted-foreground hover:text-foreground',
+            compact ? 'size-6 md:size-6' : 'size-7 md:size-7'
+          )}
+          render={
+            <a href={previewUrl} target="_blank" rel="noopener noreferrer" />
+          }
+        >
+          <ExternalLinkIcon className={compact ? 'size-3' : 'size-3.5'} />
+        </Button>
+      ) : null}
+      <Button
+        glass={false}
+        variant="ghost"
+        size="icon-xs"
+        aria-label={t.refreshPreview}
+        title={t.refreshPreview}
+        onClick={() => setRefreshKey((k) => k + 1)}
+        className={cn(
+          'rounded-full text-muted-foreground hover:text-foreground',
+          compact ? 'size-6 md:size-6' : 'size-7 md:size-7'
+        )}
+      >
+        <RotateCwIcon className={compact ? 'size-3' : 'size-3.5'} />
+      </Button>
+    </div>
+  );
 
   const inlineStage = (
     <LiquiBackdrop
@@ -333,59 +361,9 @@ export function ComponentPreviewClient({
                 </Tabs>
               ) : null}
 
-              <div className="inline-flex h-8 items-center gap-0.5 rounded-full border border-border/80 bg-background/80 p-0.5">
-                {previewUrl ? (
-                  <Button glass={false}
-                    variant="ghost"
-                    size="icon-xs"
-                    nativeButton={false}
-                    aria-label={t.openNewTab}
-                    title={t.openNewTab}
-                    className="size-7 rounded-full text-muted-foreground hover:text-foreground md:size-7"
-                    render={
-                      <a
-                        href={previewUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      />
-                    }
-                  >
-                    <ExternalLinkIcon className="size-3.5" />
-                  </Button>
-                ) : null}
-                <Button glass={false}
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={t.refreshPreview}
-                  title={t.refreshPreview}
-                  onClick={() => setRefreshKey((k) => k + 1)}
-                  className="size-7 rounded-full text-muted-foreground hover:text-foreground md:size-7"
-                >
-                  <RotateCwIcon className="size-3.5" />
-                </Button>
-              </div>
+
             </>
-          ) : (
-            <Button glass={false}
-              variant="secondary"
-              size="xs"
-              onClick={handleCopyCode}
-              aria-label={copied ? t.copiedAriaLabel : t.copyCode}
-              className="h-8 md:h-8"
-            >
-              {copied ? (
-                <>
-                  <CheckIcon className="size-3.5 text-emerald-500" />
-                  <span>{t.copiedCode}</span>
-                </>
-              ) : (
-                <>
-                  <CopyIcon className="size-3.5 text-muted-foreground" />
-                  <span>{t.copyCode}</span>
-                </>
-              )}
-            </Button>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -417,9 +395,7 @@ export function ComponentPreviewClient({
                   <span className="truncate">{displayAddress}</span>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-                  <span>MacBook · 16:10</span>
-                </div>
+                {renderShellActions()}
               </div>
 
               <div className="relative min-h-0 flex-1 overflow-hidden rounded-b-[15px]">
@@ -471,14 +447,7 @@ export function ComponentPreviewClient({
                         <span className="truncate">{displayAddress}</span>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] text-muted-foreground">
-                        <span>MacBook · 16:10</span>
-                        {scaleBadge ? (
-                          <span className="rounded bg-background/80 px-1.5 py-0.5 text-[10px] text-foreground/80">
-                            {scaleBadge}
-                          </span>
-                        ) : null}
-                      </div>
+                      {renderShellActions()}
                     </div>
 
                     <iframe
@@ -571,15 +540,13 @@ export function ComponentPreviewClient({
 
                       {/* iOS 27 Safari Bottom Floating URL Bar + Home Indicator (68px) */}
                       <div className="flex h-[68px] shrink-0 flex-col items-center justify-between rounded-b-[44px] border-t border-border/60 bg-muted/45 px-5 pt-2.5 pb-2">
-                        <div className="flex h-8 w-full items-center justify-between rounded-full border border-border/60 bg-background/85 px-3 text-[11px] font-medium text-muted-foreground shadow-2xs">
-                          <ChevronLeftIcon className="size-3.5 opacity-55" />
-                          <span className="flex items-center gap-1 truncate">
+                        <div className="flex h-8 w-full items-center justify-between gap-1 rounded-full border border-border/60 bg-background/85 ps-3 pe-1 text-[11px] font-medium text-muted-foreground shadow-2xs">
+                          <ChevronLeftIcon className="size-3.5 shrink-0 opacity-55" />
+                          <span className="flex min-w-0 items-center gap-1 truncate">
                             <LockIcon className="size-2.5 shrink-0 opacity-65" />
                             <span className="truncate">apple-liquid-ui</span>
                           </span>
-                          <span className="font-mono text-[10px] opacity-65">
-                            {scaleBadge ?? '9:19.5'}
-                          </span>
+                          {renderShellActions(true)}
                         </div>
                         <div
                           aria-hidden="true"
@@ -594,34 +561,22 @@ export function ComponentPreviewClient({
           )}
         </div>
       ) : (
-        <div className="relative bg-background">
-          <pre
-            dir="ltr"
-            tabIndex={0}
-            className="max-h-[460px] overflow-auto px-4 py-4 font-mono text-[13px] leading-relaxed outline-none"
-          >
-            <code className="grid min-w-max grid-cols-[auto_1fr] gap-x-4">
-              {(highlightedLines ?? code?.split('\n') ?? []).map(
-                (line, index) => (
-                  <React.Fragment key={index}>
-                    <span
-                      aria-hidden="true"
-                      className="min-w-6 text-right text-xs text-muted-foreground/55 select-none"
-                    >
-                      {index + 1}
-                    </span>
-                    <span className="min-w-0 whitespace-pre">
-                      {line === '' ||
-                      (Array.isArray(line) && line.length === 0)
-                        ? '\n'
-                        : line}
-                    </span>
-                  </React.Fragment>
-                )
-              )}
-            </code>
-          </pre>
-        </div>
+        <CodeBlock
+          glass={false}
+          className="rounded-none border-0 bg-background shadow-none md:rounded-none"
+        >
+          <CodeBlockActions className="opacity-100">
+            <CodeBlockWrapButton />
+            {code ? <CodeBlockCopyButton value={code} /> : null}
+          </CodeBlockActions>
+          <CodeBlockContent lineNumbers className="max-h-[460px]">
+            {(highlightedLines ?? code?.split('\n') ?? []).map(
+              (line, index) => (
+                <CodeBlockLine key={index}>{line}</CodeBlockLine>
+              )
+            )}
+          </CodeBlockContent>
+        </CodeBlock>
       )}
     </div>
   );

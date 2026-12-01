@@ -28,8 +28,8 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 drawer、liquid-surface、use-mobile 与 liquid-glass）
-npx shadcn@latest add @apple-liquid/popover
+# 通过配置好的 @liquid-glass 命名空间安装（自动关联 drawer、liquid-surface、use-mobile 与 liquid-glass）
+npx shadcn@latest add @liquid-glass/popover
 ```
 
 ## 多方向锚定（Placement）
@@ -43,40 +43,6 @@ npx shadcn@latest add @apple-liquid/popover
 适合工具栏或检查器中的轻量参数设置，搭配 `PopoverClose` 可在点击“取消 / 完成”后直接关闭浮层：
 
 <ComponentPreview name="popover-quick-form" />
-
-## 使用方式
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  Popover,
-  PopoverClose,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-
-export function Example() {
-  return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="secondary">打开设置</Button>} />
-      <PopoverContent>
-        <PopoverHeader>
-          <PopoverTitle>快速设置</PopoverTitle>
-          <PopoverDescription>调整当前视图的显示参数。</PopoverDescription>
-        </PopoverHeader>
-        <div className="flex justify-end gap-2">
-          <PopoverClose render={<Button size="sm" variant="default" />}>
-            完成
-          </PopoverClose>
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-```
 
 ## Props API
 

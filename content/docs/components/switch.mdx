@@ -26,8 +26,8 @@ Click to toggle, or **press and drag the thumb slowly left and right** to watch 
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace
-npx shadcn@latest add @apple-liquid/switch
+# Install via the configured @liquid-glass namespace
+npx shadcn@latest add @liquid-glass/switch
 ```
 
 ## Color Variants & Accessibility Labels
@@ -47,22 +47,6 @@ Includes `sm`, `default`, and `lg` responsive sizes, disabled states, and keyboa
 Controlled `checked` / `onCheckedChange` example modeled after Apple System Settings where enabling Airplane Mode automatically disables Wi-Fi, Bluetooth, and AirDrop:
 
 <ComponentPreview name="switch-settings-panel" />
-
-## Usage
-
-```tsx
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-
-export function Example() {
-  return (
-    <div className="flex items-center gap-3">
-      <Switch id="liquid-mode" defaultChecked />
-      <Label htmlFor="liquid-mode">Enable Liquid Glass</Label>
-    </div>
-  );
-}
-```
 
 ## Props API
 

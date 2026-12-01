@@ -26,7 +26,7 @@ keywords:
 ## 설치 (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/card
+npx shadcn@latest add @liquid-glass/card
 ```
 
 ## 컴팩트 알림 카드 (Small)
@@ -34,30 +34,6 @@ npx shadcn@latest add @apple-liquid/card
 `size="sm"`으로 모서리와 여백을 줄여 알림 요약이나 사이드바 위젯에 적합하게 구성합니다:
 
 <ComponentPreview name="card-compact" />
-
-## 사용 방법
-
-```tsx
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-
-export function Example() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>iCloud+ 동기화</CardTitle>
-        <CardDescription>모든 기기에서 문서와 사진을 실시간으로 동기화합니다.</CardDescription>
-      </CardHeader>
-      <CardContent>2 TB 중 128 GB 사용됨</CardContent>
-    </Card>
-  );
-}
-```
 
 ## Props API
 

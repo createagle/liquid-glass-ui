@@ -27,11 +27,11 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 button 与 liquid-glass）
-npx shadcn@latest add @apple-liquid/dialog
+# 通过配置好的 @liquid-glass 命名空间安装（自动关联 button 与 liquid-glass）
+npx shadcn@latest add @liquid-glass/dialog
 
 # 或直接通过 URL 安装
-npx shadcn@latest add https://your-domain.com/r/dialog.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dialog.json
 ```
 
 ## 共享设置弹窗
@@ -45,46 +45,6 @@ npx shadcn@latest add https://your-domain.com/r/dialog.json
 支持通过 `className` 灵活扩展最大宽度（如 `md:max-w-lg`）；顶部标题与底部操作栏始终固定，中间内容自动占满剩余高度并支持独立滚动：
 
 <ComponentPreview name="dialog-scrollable" />
-
-## 使用方式
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-
-export function Example() {
-  return (
-    <Dialog>
-      <DialogTrigger render={<Button variant="secondary">打开弹窗</Button>} />
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>编辑个人资料</DialogTitle>
-          <DialogDescription>
-            修改后的信息将同步到你的所有设备。
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose render={<Button variant="secondary" />}>
-            取消
-          </DialogClose>
-          <DialogClose render={<Button variant="default" />}>
-            存储更改
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-```
 
 ## Props API
 
@@ -110,7 +70,7 @@ export function Example() {
 
 ## 语言与文案
 
-`Dialog` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.dialog` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`Dialog` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.dialog` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

@@ -1,7 +1,8 @@
 ---
-title: Liquid Glass 通透度
-description: 提供可复用的 LiquidGlassProvider、useLiquidGlass Hook 与 Apple 系统同款「透明 ↔ 色调」通透度滑块，统一调节全站液态玻璃的不透明度、雾化强度与对比度。
+title: 全局设置
+description: 用 LiquidGlassProvider 统一设置全站的玻璃通透度、强调色、材质、动效与语言，也可以用 LiquidGlassConfig 只作用于某个区域。
 keywords:
+  - 全局设置
   - LiquidGlassProvider
   - useLiquidGlass
   - LiquidGlassTintSlider
@@ -31,11 +32,11 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过 @apple-liquid 命名空间一键安装 Provider、Hook 与内置滑块
-npx shadcn@latest add @apple-liquid/liquid-glass-provider
+# 通过 @liquid-glass 命名空间一键安装 Provider、Hook 与内置滑块
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
 
 # 或直接通过 URL 安装
-npx shadcn@latest add https://your-domain.com/r/liquid-glass-provider.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
 ```
 
 > 所有组件在**不包裹** `<LiquidGlassProvider>` 时也会通过默认 CSS Token（`--liquid-glass-tint: 0.75`）正常渲染；包裹后即可解锁运行时全局切换、`localStorage` 持久化与用户自定义设置。
@@ -111,7 +112,7 @@ export function AppearanceSettings() {
 
 `LiquidGlassConfig` 的值是固定的（由你控制）。如果局部区域需要用户用自己的滑块调节，再嵌套一层 `<LiquidGlassProvider>`：嵌套的 Provider 会自动变为局部，不再需要手写 `syncToRoot={false}`。
 
-## 全局设置与组件覆盖
+## 组件覆盖与优先级
 
 `<LiquidGlassProvider>` 提供所有组件共同继承的默认设置——`locale`（语言）、`messages`（文案）、`glass`（材质，玻璃自带边缘折射）与 `disableMotion`（关闭动效），每个组件都可以用自己的同名属性覆盖。优先级从高到低：
 
@@ -150,24 +151,7 @@ export function AppearanceSettings() {
 
 文案按「该语言内置文案 → 全局 `messages.<键>` → 组件 `messages`」逐层深合并，只需写出要改的那几条。
 
-### 自定义语言
-
-未内置的语言标签（如 `vi`）会先显示英文，再通过 `messages` 提供整套文案。每个组件都导出了自己的文案类型（`SelectMessages`、`DialogMessages` 等）便于类型检查：
-
-```tsx
-import type { DialogMessages } from '@/components/ui/dialog';
-import type { SelectMessages } from '@/components/ui/select';
-import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
-
-const vi = {
-  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
-  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
-} satisfies LiquidGlassMessages;
-
-<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
-```
-
-`messages` 属于编写它时的语言：组件或 `<LiquidGlassConfig>` 切换到其他 `locale` 后，外层的 `messages` 在其中不再生效。
+设置语言、覆盖文案、添加自定义语言以及完整的文案键列表，见 [多语言](/zh/docs/i18n)。
 
 ### 局部设置（`LiquidGlassConfig`）
 
@@ -180,38 +164,6 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
   {/* 阿拉伯语（RTL）文案、不透明组件 */}
 </LiquidGlassConfig>
 ```
-
-### 文案键一览
-
-| 键 | 组件 | 文案类型 |
-| :--- | :--- | :--- |
-| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
-| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
-| `carousel` | `Carousel` | `CarouselMessages` |
-| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
-| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
-| `combobox` | `Combobox` | `ComboboxMessages` |
-| `command` | `Command` / `CommandDialog` | `CommandMessages` |
-| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
-| `dialog` | `Dialog` | `DialogMessages` |
-| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
-| `iconPicker` | `IconPicker` | `IconPickerMessages` |
-| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
-| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
-| `pagination` | `Pagination` | `PaginationMessages` |
-| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
-| `select` | `Select` | `SelectMessages` |
-| `sheet` | `Sheet` | `SheetMessages` |
-| `sidebar` | `SidebarProvider` | `SidebarMessages` |
-| `spinner` | `Spinner` | `SpinnerMessages` |
-| `toast` | `Toaster` | `ToastMessages` |
-| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
-| `upload` | `Upload` | `UploadMessages` |
-| `dataTable` | `DataTable` | `DataTableMessages` |
-| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
-| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
-| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
-| `tiptapEditor` | `TiptapEditor` / `TiptapContentRenderer` / `EditorToolbar` | `TiptapEditorMessages` |
 
 ## API 参考
 

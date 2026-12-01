@@ -27,11 +27,11 @@ shadcn/ui 標準 JSX API（`<DropdownMenu>` / `<DropdownMenuTrigger>` / `<Dropdo
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
-npx shadcn@latest add @apple-liquid/dropdown-menu
+# @liquid-glass 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
+npx shadcn@latest add @liquid-glass/dropdown-menu
 
 # または URL から直接インストール
-npx shadcn@latest add https://your-domain.com/r/dropdown-menu.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dropdown-menu.json
 ```
 
 ## チェックボックス項目（Checkbox Items）
@@ -46,47 +46,7 @@ Apple 27 仕様に従いチェックマークは**右側**に統一され、モ�
 
 <ComponentPreview name="dropdown-menu-radio-group" />
 
-## 使い方
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-
-export function Example() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="secondary">アクション</Button>} />
-      <DropdownMenuContent title="ファイル操作" className="w-56">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>ファイル</DropdownMenuLabel>
-          <DropdownMenuItem>
-            名称変更
-            <DropdownMenuShortcut>⌘E</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            複製
-            <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive">
-          ゴミ箱に入れる
-          <DropdownMenuShortcut>⌘⌫</DropdownMenuShortcut>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-```
+## 補足
 
 > **ヒント**：Base UI では、`DropdownMenuLabel` を `<DropdownMenuGroup>` 内に配置することでデスクトップのアクセシビリティとモバイルのグループ見出しが正しく連携します。
 
@@ -123,7 +83,7 @@ export function Example() {
 
 ## 言語とテキスト
 
-`DropdownMenu` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.dropdownMenu` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+`DropdownMenu` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.dropdownMenu` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
 
 | プロパティ | 型 | 説明 |
 | :--- | :--- | :--- |

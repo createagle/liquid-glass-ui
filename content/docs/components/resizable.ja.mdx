@@ -18,25 +18,6 @@ shadcn/ui 標準 JSX API（`ResizablePanelGroup` / `ResizablePanel` / `Resizable
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/resizable
+npx shadcn@latest add @liquid-glass/resizable
 ```
 
-## 使い方
-
-```tsx
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from '@/components/ui/resizable';
-
-export function Example() {
-  return (
-    <ResizablePanelGroup orientation="horizontal">
-      <ResizablePanel defaultSize="30%">サイドバー</ResizablePanel>
-      <ResizableHandle withHandle />
-      <ResizablePanel>コンテンツ</ResizablePanel>
-    </ResizablePanelGroup>
-  );
-}
-```

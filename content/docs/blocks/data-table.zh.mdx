@@ -30,73 +30,10 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/data-table
+npx shadcn@latest add @liquid-glass/data-table
 ```
 
 源码会装到 `components/blocks/data-table/`（`@components/blocks/…`，跟随项目 `components.json` 的 `aliases.components`），同时自动安装依赖的 `table`、`popover`、`select`、`calendar` 等组件与 `@tanstack/react-table@^9`。
-
-## 使用方式
-
-```tsx
-'use client';
-
-import * as React from 'react';
-import {
-  DataTable,
-  type DataFilterOptions,
-  type DataTableColumnDef,
-  type DataTableQuery,
-} from '@/components/blocks/data-table';
-
-interface Order {
-  id: string;
-  customer: string;
-  status: 'paid' | 'pending';
-}
-
-const columns: DataTableColumnDef<Order>[] = [
-  { accessorKey: 'id', header: '订单号', size: 120, enableSorting: false },
-  { accessorKey: 'customer', header: '客户', size: 140, meta: { title: '客户' } },
-  { accessorKey: 'status', header: '状态', size: 100, meta: { title: '状态' } },
-];
-
-const filterOptions: DataFilterOptions<Order> = {
-  customer: { type: 'input', title: '客户', placeholder: '请输入客户姓名' },
-  status: {
-    type: 'select',
-    title: '状态',
-    options: [
-      { value: 'paid', label: '已支付' },
-      { value: 'pending', label: '待支付' },
-    ],
-  },
-};
-
-export function Orders({ data, total, loading, query, onQueryChange }: {
-  data: Order[];
-  total: number;
-  loading: boolean;
-  query: DataTableQuery;
-  onQueryChange: (query: DataTableQuery) => void;
-}) {
-  return (
-    <div className="flex h-[calc(100dvh-8rem)] flex-col">
-      <DataTable
-        columns={columns}
-        data={data}
-        total={total}
-        getRowId={(row) => row.id}
-        loading={loading}
-        pagination={query.pagination}
-        sorting={query.sorting}
-        columnFilters={Object.entries(query.filters).map(([id, value]) => ({ id, value }))}
-        onChange={onQueryChange}
-        filterOptions={filterOptions}
-      />
-    </div>
-  );
-}
-```
 
 ## 与地址栏同步
 

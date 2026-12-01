@@ -24,8 +24,8 @@ shadcn/ui 標準 JSX API（`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>`
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
-npx shadcn@latest add @apple-liquid/popover
+# @liquid-glass 名前空間経由でインストール（drawer、liquid-surface、use-mobile、liquid-glass を自動連携）
+npx shadcn@latest add @liquid-glass/popover
 ```
 
 ## 配置方向（Placement）
@@ -37,40 +37,6 @@ npx shadcn@latest add @apple-liquid/popover
 ## コンパクト設定フォーム
 
 <ComponentPreview name="popover-quick-form" />
-
-## 使い方
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  Popover,
-  PopoverClose,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-
-export function Example() {
-  return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="secondary">設定を開く</Button>} />
-      <PopoverContent>
-        <PopoverHeader>
-          <PopoverTitle>クイック設定</PopoverTitle>
-          <PopoverDescription>現在の表示パラメータを調整します。</PopoverDescription>
-        </PopoverHeader>
-        <div className="flex justify-end gap-2">
-          <PopoverClose render={<Button size="sm" variant="default" />}>
-            完了
-          </PopoverClose>
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-```
 
 ## Props API
 

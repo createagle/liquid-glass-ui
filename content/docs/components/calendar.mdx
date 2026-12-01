@@ -27,8 +27,8 @@ Supports single selection, month navigation, and localized labels; toggle the **
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (automatically includes button, select, liquid-surface, and liquid-glass)
-npx shadcn@latest add @apple-liquid/calendar
+# Install via the configured @liquid-glass namespace (automatically includes button, select, liquid-surface, and liquid-glass)
+npx shadcn@latest add @liquid-glass/calendar
 ```
 
 ## Range Selection
@@ -48,25 +48,6 @@ Setting `captionLayout="dropdown"` renders month and year selectors using the li
 Pair with `Popover` for a zero-config responsive date picker: a floating `20px`-radius Liquid Glass popover on desktop that automatically becomes a swipe-to-dismiss `32px`-radius bottom Drawer on mobile:
 
 <ComponentPreview name="calendar-date-picker" />
-
-## Usage
-
-```tsx
-import * as React from 'react';
-import { Calendar } from '@/components/ui/calendar';
-
-export function Example() {
-  const [date, setDate] = React.useState<Date | undefined>(new Date());
-
-  return (
-    <Calendar
-      mode="single"
-      selected={date}
-      onSelect={setDate}
-    />
-  );
-}
-```
 
 ## Props API
 

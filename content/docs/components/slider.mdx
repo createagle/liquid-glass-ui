@@ -26,8 +26,8 @@ Press and drag the horizontal capsule thumb left or right to watch the liquid dr
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace
-npx shadcn@latest add @apple-liquid/slider
+# Install via the configured @liquid-glass namespace
+npx shadcn@latest add @liquid-glass/slider
 ```
 
 ## macOS Ticks
@@ -47,16 +47,6 @@ Pass a two-number array for range selection, giving each thumb its own independe
 Pair the default `glass` track with `size="lg"` for Apple Control Center-style brightness and volume sliders:
 
 <ComponentPreview name="slider-control-center" />
-
-## Usage
-
-```tsx
-import { Slider } from '@/components/ui/slider';
-
-export function Example() {
-  return <Slider defaultValue={60} min={0} max={100} />;
-}
-```
 
 ## Props API
 

@@ -27,11 +27,11 @@ Fully compatible with the standard shadcn/ui JSX API (`<ContextMenu>` / `<Contex
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (includes drawer, liquid-surface, use-mobile, and liquid-glass)
-npx shadcn@latest add @apple-liquid/context-menu
+# Install via the configured @liquid-glass namespace (includes drawer, liquid-surface, use-mobile, and liquid-glass)
+npx shadcn@latest add @liquid-glass/context-menu
 
 # Or install directly via URL
-npx shadcn@latest add https://your-domain.com/r/context-menu.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/context-menu.json
 ```
 
 ## Canvas Options (Checkbox & Radio)
@@ -39,49 +39,6 @@ npx shadcn@latest add https://your-domain.com/r/context-menu.json
 Combine `ContextMenuCheckboxItem` and `ContextMenuRadioGroup` for canvas guides and zoom levels, with checkmarks consistently aligned on the right:
 
 <ComponentPreview name="context-menu-view-options" />
-
-## Usage
-
-```tsx
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuSeparator,
-  ContextMenuShortcut,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
-
-export function Example() {
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger className="flex h-36 w-64 items-center justify-center rounded-2xl border border-dashed text-sm">
-        Right-click (or long-press) here
-      </ContextMenuTrigger>
-      <ContextMenuContent title="Actions" className="w-56">
-        <ContextMenuGroup>
-          <ContextMenuLabel>Edit</ContextMenuLabel>
-          <ContextMenuItem>
-            Copy
-            <ContextMenuShortcut>⌘C</ContextMenuShortcut>
-          </ContextMenuItem>
-          <ContextMenuItem>
-            Rename
-            <ContextMenuShortcut>↩</ContextMenuShortcut>
-          </ContextMenuItem>
-        </ContextMenuGroup>
-        <ContextMenuSeparator />
-        <ContextMenuItem variant="destructive">
-          Delete
-          <ContextMenuShortcut>⌘⌫</ContextMenuShortcut>
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
-  );
-}
-```
 
 ## Props API
 
@@ -116,7 +73,7 @@ export function Example() {
 
 ## Language & Text
 
-`ContextMenu` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.contextMenu` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`ContextMenu` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.contextMenu` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

@@ -1,0 +1,78 @@
+---
+title: AI 与 LLM
+description: 让 Cursor、Claude Code 等 AI 编程工具读懂 Liquid Glass UI：llms.txt、单页 Markdown、shadcn MCP 与项目规则。
+keywords:
+  - AI
+  - LLM
+  - llms.txt
+  - llms-full.txt
+  - Markdown
+  - MCP
+  - shadcn MCP
+  - Cursor
+  - Claude Code
+  - Codex
+  - 提示词
+---
+
+文档站为 AI 编程工具准备了纯文本版本，shadcn CLI 也能让 AI 直接查找和安装组件。把下面任意一种方式交给你的 AI 工具，它就能按这套组件库的约定写代码。
+
+## 给 AI 读的文档
+
+| 地址 | 内容 |
+| :--- | :--- |
+| [`/llms.txt`](https://liquid-glass-ui.createagle.top/llms.txt) | 所有文档页的索引：标题、一句话简介与对应的 Markdown 链接，按组件分类排列 |
+| [`/llms-full.txt`](https://liquid-glass-ui.createagle.top/llms-full.txt) | 全站文档合成的一个纯文本文件，适合一次性交给 AI |
+| `/llms.mdx/<页面路径>.md` | 单页 Markdown，例如 [`/llms.mdx/zh/docs/components/button.md`](https://liquid-glass-ui.createagle.top/llms.mdx/zh/docs/components/button.md) |
+
+只关心某几个组件时，用单页 Markdown 更省上下文；需要整体了解时，用 `llms-full.txt`。
+
+## 页面上的按钮
+
+每篇文档标题下方都有两个按钮：
+
+- **复制 Markdown**：把本页内容以 Markdown 复制到剪贴板，直接粘贴进对话；
+- **打开**：「查看 Markdown」在新标签页打开本页的 `.md` 地址，「在 GitHub 中查看」打开源文件；「在 AI 中打开」下的 ChatGPT、Claude、Cursor 会新开对话，并自动带上「阅读本页 Markdown 后回答问题」的提示词；Gemini 不支持预填，点击后提示词会复制到剪贴板，在打开的 Gemini 中粘贴即可。
+
+## 在 AI 编程工具中使用
+
+- **直接贴链接**：在对话里附上 `llms-full.txt` 或某一页的 `.md` 地址，让 AI 先读文档再写代码。
+- **Cursor**：在 `@Docs` 中添加文档地址 `https://liquid-glass-ui.createagle.top/llms-full.txt`，之后对话里用 `@Docs` 引用。
+- **写进项目规则**：在 `AGENTS.md`、`CLAUDE.md` 或 `.cursor/rules` 里加一段说明，AI 每次都会遵守：
+
+```md title="AGENTS.md"
+## UI 组件
+
+- 界面使用 Liquid Glass UI（shadcn Registry 命名空间 `@liquid-glass`），
+  用 `npx shadcn@latest add @liquid-glass/<name>` 安装。
+- 文档索引：https://liquid-glass-ui.createagle.top/llms.txt
+  单个组件：https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/<name>.md
+- 材质只用 `glass` 属性控制：默认玻璃，`glass={false}` 为不透明；不要写 `variant="glass"`。
+- 不要加 `platform` 属性：桌面 / 手机形态由 768px 断点自动切换。
+```
+
+## shadcn MCP：让 AI 直接查找和安装组件
+
+shadcn CLI 自带 MCP 服务器。先按 [快速开始](/zh/docs#1-注册-registry) 在 `components.json` 中注册 `@liquid-glass`，再为你的工具生成配置：
+
+```bash
+npx shadcn@latest mcp init --client claude
+```
+
+`--client` 可选 `claude`、`cursor`、`vscode`、`codex`、`opencode`。配置完成后，AI 可以浏览、搜索 `@liquid-glass` 中的组件和区块，并直接把它们安装进项目，例如：
+
+- 「列出 @liquid-glass 里所有浮层类组件」
+- 「用 @liquid-glass 的 Dialog、Field 和 Input 做一个登录弹窗」
+- 「安装 @liquid-glass/data-table，并接上我的 /api/orders 分页接口」
+
+## 用 CLI 查询 Registry
+
+不接 MCP 时，也可以在终端里查：
+
+```bash
+# 按关键词搜索
+npx shadcn@latest search @liquid-glass -q dialog
+
+# 查看某个组件的文件与依赖
+npx shadcn@latest view @liquid-glass/button
+```

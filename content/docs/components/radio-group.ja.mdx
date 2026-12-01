@@ -23,33 +23,12 @@ shadcn/ui 標準 JSX API（`<RadioGroup>` / `<RadioGroupItem>`）に完全互換
 ## インストール（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/radio-group
+npx shadcn@latest add @liquid-glass/radio-group
 ```
 
 ## サイズと無効状態
 
 <ComponentPreview name="radio-group-sizes" />
-
-## 使い方
-
-```tsx
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-
-export function Example() {
-  return (
-    <RadioGroup defaultValue="contacts">
-      <label className="flex items-center gap-2.5">
-        <RadioGroupItem value="contacts" />
-        <span className="text-sm">連絡先のみ</span>
-      </label>
-      <label className="flex items-center gap-2.5">
-        <RadioGroupItem value="everyone" />
-        <span className="text-sm">すべての人</span>
-      </label>
-    </RadioGroup>
-  );
-}
-```
 
 ## Props API
 

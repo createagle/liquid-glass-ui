@@ -27,11 +27,11 @@ Apple 공식 macOS 27 및 iOS 27 Sketch UI Kit 규격에 맞춰 `@base-ui/react/
 ## 설치 (Shadcn Registry)
 
 ```bash
-# 설정된 @apple-liquid 네임스페이스로 설치 (button, liquid-glass 자동 포함)
-npx shadcn@latest add @apple-liquid/alert-dialog
+# 설정된 @liquid-glass 네임스페이스로 설치 (button, liquid-glass 자동 포함)
+npx shadcn@latest add @liquid-glass/alert-dialog
 
 # 또는 URL로 직접 설치
-npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
 ```
 
 ## 위험 작업 확인 (Destructive)
@@ -45,43 +45,6 @@ npx shadcn@latest add https://your-domain.com/r/alert-dialog.json
 `<AlertDialogFooter>` 안에 **3개 이상**의 액션 버튼이 들어가면 2열 병렬에서 세로 스택 레이아웃으로 자동 전환됩니다(Apple 27 Sketch `Stacked` 규격 준수):
 
 <ComponentPreview name="alert-dialog-stacked" />
-
-## 사용 방법
-
-```tsx
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-
-export function Example() {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive">백업 삭제</Button>} />
-      <AlertDialogContent size="sm">
-        <AlertDialogHeader>
-          <AlertDialogTitle>이 백업을 영구 삭제하시겠습니까?</AlertDialogTitle>
-          <AlertDialogDescription>
-            삭제하면 과거 스냅샷을 복구할 수 없으며 이 작업은 되돌릴 수 없습니다.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>유지</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">삭제</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-```
 
 ## Props API
 

@@ -25,7 +25,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/bubble
+npx shadcn@latest add @liquid-glass/bubble
 ```
 
 ## 全部变体
@@ -37,31 +37,6 @@ npx shadcn@latest add @apple-liquid/bubble
 在左侧边栏切换预览背景并拖动「玻璃通透度」，可以看到玻璃气泡从透明到色调的连续变化。
 
 <ComponentPreview name="bubble-glass" />
-
-## 使用方式
-
-```tsx
-import {
-  Bubble,
-  BubbleContent,
-  BubbleGroup,
-  BubbleReactions,
-} from '@/components/ui/bubble';
-
-export function Example() {
-  return (
-    <BubbleGroup>
-      <Bubble variant="secondary">
-        <BubbleContent>周末一起去看展吗？</BubbleContent>
-      </Bubble>
-      <Bubble variant="default" align="end">
-        <BubbleContent>好呀！</BubbleContent>
-        <BubbleReactions side="bottom" align="start">❤️</BubbleReactions>
-      </Bubble>
-    </BubbleGroup>
-  );
-}
-```
 
 ## 双端差异
 

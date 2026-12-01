@@ -1,0 +1,1253 @@
+/* ============================================================
+   Vellum editor content styles.
+   Everything is scoped under [data-slot="vellum"] and uses
+   the design tokens from globals.css, so light/dark mode follows
+   the `dark` class set on the editor root.
+   ============================================================ */
+
+/* Fixed Apple system colors for user-chosen content colors (card / toggle
+   accents, syntax highlighting). Interactive accents use `--apple-blue`, which
+   the Liquid Glass tokens alias to the theme accent (`--apple-accent`) and
+   re-resolve on every `[data-liquid-glass-scope]`, so they follow accent
+   switching like the library components. */
+:root {
+  /* Over-Glass well: a flat translucent fill that reads on glass and on
+     opaque surfaces alike (same values as the library's Over-Glass Card). */
+  --vellum-well: rgba(0, 0, 0, 0.04);
+  --vellum-blue: #0088ff;
+  --vellum-green: #34c759;
+  --vellum-orange: #ff8d28;
+  --vellum-yellow: #ffcc00;
+  --vellum-pink: #ff2d55;
+  --vellum-purple: #cb30e0;
+  --vellum-teal: #00c3d0;
+  --vellum-red: var(--destructive, #ff383c);
+}
+
+.dark {
+  --vellum-well: rgba(255, 255, 255, 0.06);
+  --vellum-blue: #0091ff;
+  --vellum-green: #30d158;
+  --vellum-orange: #ff9f0a;
+  --vellum-yellow: #ffd60a;
+  --vellum-pink: #ff375f;
+  --vellum-purple: #da51f2;
+  --vellum-teal: #40cbe0;
+}
+
+
+/* 左右留白对称（各 2.25rem）：悬浮的块手柄现在只有拖拽一个 24px 图标，
+   左侧留白只需刚好容纳它（含间距约 28px）+ 少量安全边距，不越出容器；
+   右侧等宽留白让内容读作居中的内容列，而非被手柄挤偏。 */
+[data-slot="vellum"] .vellum-content {
+  outline: none;
+  min-height: 100%;
+  padding: 1.25rem 1.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  caret-color: var(--apple-blue);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* macOS text selection: a translucent accent wash, text keeps its color. */
+[data-slot="vellum"] .vellum-content ::selection {
+  background: color-mix(in srgb, var(--apple-blue) 28%, transparent);
+}
+
+/* ---------- Blocks ---------- */
+
+[data-slot="vellum"] .vellum-content > * + * {
+  margin-top: 0.375rem;
+}
+
+/* Outside cards, inline icons remain part of normal text flow so marks and
+   wrapping keep native paragraph behavior. */
+[data-slot="vellum"]
+  .vellum-content
+  :is(p, h1, h2, h3, h4, h5, h6):has(
+    [data-content-type="inline-icon"],
+    .node-inlineIcon
+  ):not(:has(> br)) {
+  --inline-icon-vertical-align: middle;
+}
+
+/* ReactNodeViewRenderer adds `.node-inlineIcon`; static HTML has the
+   `[data-content-type]` element directly, so both shapes are covered. */
+[data-slot="vellum"]
+  .vellum-content
+  :is(p, h1, h2, h3, h4, h5, h6)
+  > :is([data-content-type="inline-icon"], .node-inlineIcon) {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  vertical-align: var(--inline-icon-vertical-align, middle);
+}
+
+/* A text-style mark (color, bold, etc.) can wrap the icon atom. In that DOM
+   shape the mark itself is the paragraph's flex item, so collapse its line
+   box to the icon's intrinsic height as well. */
+[data-slot="vellum"]
+  .vellum-content
+  :is(p, h1, h2, h3, h4, h5, h6)
+  > :has([data-content-type="inline-icon"], .node-inlineIcon) {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  vertical-align: var(--inline-icon-vertical-align, middle);
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  :is(p, h1, h2, h3, h4, h5, h6)
+  .node-inlineIcon {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  :is(p, h1, h2, h3, h4, h5, h6)
+  .node-inlineIcon
+  > [data-content-type="inline-icon"] {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+/* A card's icon/text line is an intentional flex row. Tiptap persists
+   horizontal alignment as `text-align`; mirror those values onto the flex
+   main axis while vertical alignment controls the cross axis. Scoping this
+   behavior to cards prevents ordinary rich-text paragraphs from being split
+   into separate flex items. */
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="card"]
+  :is(p, h1, h2, h3, h4, h5, h6):has(
+    [data-content-type="inline-icon"],
+    .node-inlineIcon
+  ):not(:has(> br)) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="card"]
+  :is(p, h1, h2, h3, h4, h5, h6)[style*="text-align: center"]:has(
+    [data-content-type="inline-icon"],
+    .node-inlineIcon
+  ):not(:has(> br)) {
+  justify-content: center;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="card"]
+  :is(p, h1, h2, h3, h4, h5, h6)[style*="text-align: right"]:has(
+    [data-content-type="inline-icon"],
+    .node-inlineIcon
+  ):not(:has(> br)) {
+  justify-content: flex-end;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="card"]
+  :is(p, h1, h2, h3, h4, h5, h6)[style*="text-align: justify"]:has(
+    [data-content-type="inline-icon"],
+    .node-inlineIcon
+  ):not(:has(> br)) {
+  justify-content: space-between;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  :is(p, h1, h2, h3, h4, h5, h6)[data-block-vertical-align="top"]:has(
+    [data-content-type="inline-icon"],
+    .node-inlineIcon
+  ):not(:has(> br)) {
+  --inline-icon-vertical-align: top;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="card"]
+  :is(p, h1, h2, h3, h4, h5, h6)[data-block-vertical-align="top"]:has(
+    [data-content-type="inline-icon"],
+    .node-inlineIcon
+  ):not(:has(> br)) {
+  align-items: flex-start;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  :is(p, h1, h2, h3, h4, h5, h6)[data-block-vertical-align="bottom"]:has(
+    [data-content-type="inline-icon"],
+    .node-inlineIcon
+  ):not(:has(> br)) {
+  --inline-icon-vertical-align: bottom;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="card"]
+  :is(p, h1, h2, h3, h4, h5, h6)[data-block-vertical-align="bottom"]:has(
+    [data-content-type="inline-icon"],
+    .node-inlineIcon
+  ):not(:has(> br)) {
+  align-items: flex-end;
+}
+
+[data-slot="vellum"] .vellum-content h1,
+[data-slot="vellum"] .vellum-content h2,
+[data-slot="vellum"] .vellum-content h3,
+[data-slot="vellum"] .vellum-content h4,
+[data-slot="vellum"] .vellum-content h5,
+[data-slot="vellum"] .vellum-content h6 {
+  font-family: var(--font-heading, inherit);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+[data-slot="vellum"] .vellum-content h1 {
+  font-size: 1.75em;
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+[data-slot="vellum"] .vellum-content h2 {
+  font-size: 1.4em;
+  margin-top: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+[data-slot="vellum"] .vellum-content h3 {
+  font-size: 1.2em;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+[data-slot="vellum"] .vellum-content h4 {
+  font-size: 1.1em;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+[data-slot="vellum"] .vellum-content h5 {
+  font-size: 1em;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+[data-slot="vellum"] .vellum-content h6 {
+  font-size: 0.95em;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+[data-slot="vellum"] .vellum-content h1:first-child,
+[data-slot="vellum"] .vellum-content h2:first-child,
+[data-slot="vellum"] .vellum-content h3:first-child,
+[data-slot="vellum"] .vellum-content h4:first-child,
+[data-slot="vellum"] .vellum-content h5:first-child,
+[data-slot="vellum"] .vellum-content h6:first-child {
+  margin-top: 0;
+}
+
+/* ---------- Lists ---------- */
+
+[data-slot="vellum"] .vellum-content ul,
+[data-slot="vellum"] .vellum-content ol {
+  padding-left: 1.5rem;
+}
+
+[data-slot="vellum"] .vellum-content ul {
+  list-style: disc;
+}
+
+[data-slot="vellum"] .vellum-content ol {
+  list-style: decimal;
+}
+
+[data-slot="vellum"] .vellum-content li > p {
+  margin: 0.125rem 0;
+}
+
+[data-slot="vellum"] .vellum-content li::marker {
+  color: var(--muted-foreground);
+}
+
+/* Task list */
+[data-slot="vellum"] .vellum-content ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+
+[data-slot="vellum"] .vellum-content ul[data-type="taskList"] li {
+  display: flex;
+  gap: 0.5rem;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  ul[data-type="taskList"]
+  li
+  > label {
+  flex-shrink: 0;
+  margin-top: 0.3rem;
+  user-select: none;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  ul[data-type="taskList"]
+  input[type="checkbox"] {
+  appearance: none;
+  display: block;
+  margin: 0;
+  cursor: pointer;
+  width: 1rem;
+  height: 1rem;
+  border: 0;
+  border-radius: 5px;
+  /* Same Bordered well as the library Checkbox. */
+  background-color: color-mix(in srgb, black 8%, var(--background));
+  box-shadow:
+    inset 0 1px 1.5px rgba(0, 0, 0, 0.08),
+    0 0 0 0.5px rgba(0, 0, 0, 0.14);
+  opacity: 1;
+}
+
+.dark [data-slot="vellum"]
+  .vellum-content
+  ul[data-type="taskList"]
+  input[type="checkbox"]:not(:checked) {
+  background-color: color-mix(in srgb, white 11%, var(--background));
+  box-shadow:
+    inset 0 1px 1.5px rgba(0, 0, 0, 0.32),
+    0 0 0 0.5px rgba(255, 255, 255, 0.18);
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  ul[data-type="taskList"]
+  input[type="checkbox"]:checked {
+  background-color: var(--apple-blue);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 1px 3px color-mix(in srgb, var(--apple-blue) 36%, transparent);
+  background-size: 11px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  ul[data-type="taskList"]
+  input[type="checkbox"]:disabled {
+  cursor: default;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  ul[data-type="taskList"]
+  input[type="checkbox"]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--apple-blue) 45%, transparent);
+  outline-offset: 2px;
+}
+
+[data-slot="vellum"] .vellum-content ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  ul[data-type="taskList"]
+  li[data-checked="true"]
+  > div {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+
+/* ---------- Quote / code / divider ---------- */
+
+[data-slot="vellum"] .vellum-content blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 1rem;
+  color: var(--muted-foreground);
+}
+
+[data-slot="vellum"] .vellum-content code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85em;
+  background: var(--vellum-well);
+  border-radius: 0.3rem;
+  padding: 0.15em 0.35em;
+}
+
+/* Only bare <pre> blocks (e.g. read-only render); the code-block node view
+   brings its own chrome. */
+[data-slot="vellum"] .vellum-content > pre {
+  background: var(--vellum-well);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.875rem 1rem;
+  margin: 0.5rem 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+[data-slot="vellum"] .vellum-content pre code {
+  background: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: 0.875em;
+}
+
+[data-slot="vellum"] .vellum-content hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.25rem 0;
+  cursor: pointer;
+}
+
+[data-slot="vellum"] .vellum-content hr.ProseMirror-selectednode {
+  border-top-color: var(--apple-blue);
+}
+
+/* ---------- Inline ---------- */
+
+[data-slot="vellum"] .vellum-content a {
+  color: var(--apple-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+[data-slot="vellum"] .vellum-content mark {
+  background: color-mix(
+    in oklab,
+    var(--vellum-yellow, #eab308) 35%,
+    transparent
+  );
+  color: inherit;
+  border-radius: 0.2rem;
+  padding: 0.05em 0.1em;
+}
+
+/* ---------- Images ---------- */
+
+[data-slot="vellum"] .vellum-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+  display: block;
+  margin: 0.5rem 0;
+}
+
+[data-slot="vellum"] .vellum-content img.ProseMirror-selectednode {
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 2px;
+}
+
+/* Images that haven't loaded yet — an object-storage key still being
+   exchanged for a signed URL, or bytes still downloading — show a pulsing
+   skeleton, matching the Skeleton component. An <img> without loaded content
+   collapses, so give the placeholder a visible box. A key that couldn't be
+   resolved (or no adapter is configured) keeps the box with a dashed border. */
+
+[data-slot="vellum"] .vellum-content img[data-image-loading],
+[data-slot="vellum"] .vellum-content img[data-storage-image] {
+  min-width: min(100%, 12rem);
+  min-height: 6rem;
+  background: var(--vellum-well);
+}
+
+[data-slot="vellum"] .vellum-content img[data-image-loading] {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; /* Tailwind animate-pulse */
+}
+
+[data-slot="vellum"] .vellum-content img[data-storage-image="error"] {
+  border: 1px dashed var(--destructive);
+}
+
+/* ---------- Placeholder ---------- */
+
+[data-slot="vellum"] .vellum-content .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+
+[data-slot="vellum"] .vellum-content pre .is-empty::before {
+  content: none;
+}
+
+/* ---------- Drag & selection chrome ---------- */
+
+[data-slot="vellum"] .ProseMirror-selectednode {
+  border-radius: 0.3rem;
+  background: color-mix(in oklab, var(--apple-blue) 10%, transparent);
+}
+
+[data-slot="vellum"] .node-chart.ProseMirror-selectednode {
+  border-radius: 0.75rem;
+  background: transparent;
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 2px;
+}
+
+[data-slot="vellum"] [data-drag-handle] {
+  transition: opacity 120ms ease;
+}
+
+/* Blocks highlighted while dragging over them */
+[data-slot="vellum"] .vellum-content .ProseMirror-hideselection {
+  caret-color: transparent;
+}
+
+[data-slot="vellum"]
+  .vellum-content:not(.ProseMirror-focused)
+  .is-empty::before {
+  opacity: 0.5;
+}
+
+/* ---------- Read-only (preview) mode ---------- */
+/* Node-view editing controls disappear when the editor is not editable;
+   informative ones (e.g. the language label) just become inert. */
+
+[data-slot="vellum"]
+  .vellum-content[contenteditable="false"]
+  .vellum-edit-only {
+  display: none;
+}
+
+[data-slot="vellum"]
+  .vellum-content[contenteditable="false"]
+  .vellum-edit-interactive {
+  pointer-events: none;
+}
+
+/* Task checkboxes are display-only outside the editor. */
+[data-slot="vellum"]
+  .vellum-content[contenteditable="false"]
+  ul[data-type="taskList"]
+  input[type="checkbox"] {
+  pointer-events: none;
+}
+
+/* ---------- Static renderer ---------- */
+/* Same typography as the editor, minus the editing chrome. */
+
+[data-slot="vellum"].vellum-renderer .vellum-content {
+  caret-color: transparent;
+}
+
+[data-slot="vellum"].vellum-renderer [data-content-type="mermaid"] svg,
+[data-slot="vellum"].vellum-renderer [data-source] svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Diagram blocks (excalidraw / mindMap / drawio) in any context. */
+[data-slot="vellum"].vellum-renderer [data-content-type="mermaid"] {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--vellum-well);
+  overflow-x: auto;
+}
+
+/* Apply the card body layout only to its own contentDOM, not nested node views. */
+[data-slot="vellum"]
+  [data-content-type="card"]
+  > [data-node-view-content]
+  > [data-node-view-content-react] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+[data-slot="vellum"]
+  [data-content-type="card"]
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > :first-child {
+  margin-top: 0 !important;
+}
+[data-slot="vellum"]
+  [data-content-type="card"]
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > :last-child {
+  margin-bottom: 0 !important;
+}
+
+[data-slot="vellum"] .vellum-content [data-source] {
+  margin: 0.75rem 0;
+}
+
+/* Toggle blocks: native details for readers, local visibility in the editor. */
+[data-slot="vellum"] .vellum-toggle {
+  min-width: 0;
+  margin: 0.75rem 0;
+}
+
+[data-slot="vellum"] .vellum-toggle-summary {
+  position: relative;
+  min-height: 3.75rem;
+  padding: 1rem 1rem 1rem 2.25rem;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+}
+
+[data-slot="vellum"] .vellum-toggle-summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-slot="vellum"] details > .vellum-toggle-summary::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  position: absolute;
+  left: 1rem;
+  top: 1.625rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+[data-slot="vellum"] details[open] > .vellum-toggle-summary::before {
+  transform: rotate(45deg);
+}
+
+[data-slot="vellum"] .vellum-toggle-summary:focus-visible {
+  border-radius: 1rem;
+  outline: 3px solid color-mix(in srgb, var(--apple-blue) 45%, transparent);
+  outline-offset: -2px;
+}
+
+[data-slot="vellum"]
+  .vellum-toggle[data-expanded]
+  > .vellum-toggle-content
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > .vellum-toggle-summary {
+  padding-left: 3.75rem;
+  cursor: text;
+}
+
+[data-slot="vellum"]
+  .vellum-toggle[data-expanded="false"]
+  > .vellum-toggle-content
+  > [data-node-view-content]
+  > [data-node-view-content-react]
+  > [data-toggle-body] {
+  display: none;
+}
+
+[data-slot="vellum"]
+  .vellum-toggle-summary
+  :is([data-content-type="inline-icon"], .node-inlineIcon) {
+  display: inline-flex;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+[data-slot="vellum"]
+  .vellum-toggle-summary
+  > :has([data-content-type="inline-icon"]) {
+  display: inline-flex;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+[data-slot="vellum"] .vellum-toggle-body {
+  min-width: 0;
+  padding: 0 1rem 1rem;
+}
+
+[data-slot="vellum"] .vellum-toggle-body > :first-child,
+[data-slot="vellum"]
+  .vellum-toggle-body
+  > [data-node-view-content-react]
+  > :first-child {
+  margin-top: 0 !important;
+}
+
+[data-slot="vellum"] .vellum-toggle-body > :last-child,
+[data-slot="vellum"]
+  .vellum-toggle-body
+  > [data-node-view-content-react]
+  > :last-child {
+  margin-bottom: 0 !important;
+}
+
+/* ---------- Math (KaTeX) ---------- */
+
+[data-slot="vellum"] .vellum-content [data-content-type="math"] {
+  font-size: 1.05em;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="math"][data-display="true"] {
+  display: block;
+  margin: 0.5rem 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* ---------- Tables ---------- */
+
+[data-slot="vellum"] .vellum-content .tableWrapper {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+}
+
+[data-slot="vellum"] .vellum-content table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  overflow: hidden;
+}
+
+[data-slot="vellum"] .vellum-content th,
+[data-slot="vellum"] .vellum-content td {
+  position: relative;
+  min-width: 4rem;
+  border: 1px solid var(--border);
+  padding: 0.375rem 0.625rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+[data-slot="vellum"] .vellum-content th {
+  background: var(--vellum-well);
+  font-weight: 600;
+}
+
+[data-slot="vellum"] .vellum-content th > p,
+[data-slot="vellum"] .vellum-content td > p {
+  margin: 0;
+}
+
+[data-slot="vellum"] .vellum-content .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--apple-blue) 12%, transparent);
+}
+
+[data-slot="vellum"] .vellum-content .column-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  right: -2px;
+  width: 4px;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--apple-blue);
+}
+
+[data-slot="vellum"] .vellum-content.resize-cursor {
+  cursor: col-resize;
+}
+
+/* ---------- Code block syntax highlighting ---------- */
+/* Token colors come from the design system's iOS palette, which already
+   swaps values under `.dark`, so no separate dark theme is needed. */
+
+[data-slot="vellum"] .vellum-content pre .hljs-comment,
+[data-slot="vellum"] .vellum-content pre .hljs-quote {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+[data-slot="vellum"] .vellum-content pre .hljs-doctag,
+[data-slot="vellum"] .vellum-content pre .hljs-keyword,
+[data-slot="vellum"] .vellum-content pre .hljs-formula {
+  color: var(--vellum-purple, #a855f7);
+}
+
+[data-slot="vellum"] .vellum-content pre .hljs-section,
+[data-slot="vellum"] .vellum-content pre .hljs-name,
+[data-slot="vellum"] .vellum-content pre .hljs-selector-tag,
+[data-slot="vellum"] .vellum-content pre .hljs-deletion,
+[data-slot="vellum"] .vellum-content pre .hljs-subst {
+  color: var(--vellum-red, #ef4444);
+}
+
+[data-slot="vellum"] .vellum-content pre .hljs-literal,
+[data-slot="vellum"] .vellum-content pre .hljs-number,
+[data-slot="vellum"] .vellum-content pre .hljs-type,
+[data-slot="vellum"] .vellum-content pre .hljs-attribute,
+[data-slot="vellum"] .vellum-content pre .hljs-variable,
+[data-slot="vellum"] .vellum-content pre .hljs-template-variable {
+  color: var(--vellum-orange, #f97316);
+}
+
+[data-slot="vellum"] .vellum-content pre .hljs-string,
+[data-slot="vellum"] .vellum-content pre .hljs-regexp,
+[data-slot="vellum"] .vellum-content pre .hljs-addition,
+[data-slot="vellum"] .vellum-content pre .hljs-meta .hljs-string {
+  color: var(--vellum-green, #22c55e);
+}
+
+[data-slot="vellum"] .vellum-content pre .hljs-built_in,
+[data-slot="vellum"] .vellum-content pre .hljs-class .hljs-title,
+[data-slot="vellum"] .vellum-content pre .hljs-title,
+[data-slot="vellum"] .vellum-content pre .hljs-title.class_,
+[data-slot="vellum"] .vellum-content pre .hljs-title.function_ {
+  color: var(--vellum-blue, #3b82f6);
+}
+
+[data-slot="vellum"] .vellum-content pre .hljs-symbol,
+[data-slot="vellum"] .vellum-content pre .hljs-bullet,
+[data-slot="vellum"] .vellum-content pre .hljs-link,
+[data-slot="vellum"] .vellum-content pre .hljs-meta,
+[data-slot="vellum"] .vellum-content pre .hljs-selector-id,
+[data-slot="vellum"] .vellum-content pre .hljs-selector-class,
+[data-slot="vellum"] .vellum-content pre .hljs-selector-attr,
+[data-slot="vellum"] .vellum-content pre .hljs-selector-pseudo {
+  color: var(--vellum-teal, #14b8a6);
+}
+
+[data-slot="vellum"] .vellum-content pre .hljs-emphasis {
+  font-style: italic;
+}
+
+[data-slot="vellum"] .vellum-content pre .hljs-strong {
+  font-weight: 700;
+}
+
+/* ---------- simple-mind-map body-mounted overlays ---------- */
+/* Node text editing and associative-line label editing are appended
+   directly to <body> (fixed positioning breaks if re-parented under the
+   dialog's transformed container), so they sit outside the
+   [data-slot="vellum"] scope above. The library defaults their
+   background to a hardcoded white and derives text color from the node's
+   own (themed) color, which goes invisible once the theme's foreground is
+   a near-white tone in dark mode. Force both from design tokens instead. */
+
+.smm-node-edit-wrap,
+.associative-line-text-edit-warp {
+  background-color: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+}
+
+/* ---------- Mind map node-image edit chip (editing dialog only) ---------- */
+/* Attached into each image node's SVG group by mindmap-dialog.tsx, so it
+   inherits canvas pan/zoom. Hidden until the node is hovered; touch
+   devices have no hover, so there it stays visible. */
+
+.vellum-mm-img-edit {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  cursor: pointer;
+}
+
+.smm-node:hover .vellum-mm-img-edit {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (any-hover: none) {
+  .vellum-mm-img-edit {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.vellum-mm-img-edit rect {
+  fill: var(--background);
+  stroke: var(--border);
+}
+
+.vellum-mm-img-edit path {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Mind map node-image resize handle (editing dialog only) ---------- */
+/* simple-mind-map's NodeImgAdjust plugin appends this handle (resize grip +
+   remove button) to <body>. Two problems to correct:
+   1. No z-index → it renders behind the Radix editor dialog (z-50). Lift it
+      above, matching the note tooltip's stacking (z-index: 3000).
+   2. The plugin positions it `position: fixed` using coordinates from svg.js
+      `rbox()`, which are DOCUMENT coords (getBoundingClientRect + scroll
+      offset). Fixed positioning is viewport-relative, so on a scrolled page
+      the handle is pushed off-screen by exactly scrollY. Switch to
+      `position: absolute` so those document coords resolve correctly (the
+      body-level element's containing block is the document origin). */
+.node-img-handle {
+  position: absolute !important;
+  z-index: 3000;
+}
+
+/* ---------- Mind map node-image view chip (read-only viewers) ---------- */
+/* Same technique as the edit chip above, attached by mindmap-viewer.ts:
+   centered over the image, click opens the fullscreen lightbox. */
+
+.vellum-mm-img-view {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  cursor: zoom-in;
+}
+
+.smm-node:hover .vellum-mm-img-view {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (any-hover: none) {
+  .vellum-mm-img-view {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.vellum-mm-img-view rect {
+  fill: rgb(0 0 0 / 0.55);
+}
+
+.vellum-mm-img-view path,
+.vellum-mm-img-view circle {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The images themselves are click targets in read-only viewers. */
+[data-diagram-viewport] .smm-node image {
+  cursor: zoom-in;
+}
+
+/* ---------- Saved diagram SVGs: follow the app theme ---------- */
+/* drawio exports are theme-adaptive: every themed color is a CSS
+   light-dark() and the SVG root carries an inline
+   `color-scheme: light dark`, which resolves against the OS
+   prefers-color-scheme — not the app's `.dark` class. Force the scheme to
+   the app theme instead (!important to beat the inline style). */
+
+[data-content-type="drawio"] [data-diagram-svg] svg {
+  color-scheme: light !important;
+  --ge-adaptive-bg: #ffffff;
+}
+
+.dark [data-content-type="drawio"] [data-diagram-svg] svg {
+  color-scheme: dark !important;
+  --ge-adaptive-bg: var(--ge-dark-color, #121212);
+}
+
+/* Excalidraw exports bake light-canvas literal colors (we export with
+   exportWithDarkMode: false, and element colors don't depend on the editor
+   theme). Adapt them in dark mode with the same filter Excalidraw's own
+   dark theme applies to its canvas. Scoped via [data-diagram-svg]
+   (pannable-svg.ts) so the hover edit buttons' icons — also SVGs under the
+   same node — don't get inverted into invisibility. */
+
+.dark [data-content-type="excalidraw"] [data-diagram-svg] svg {
+  filter: invert(93%) hue-rotate(180deg);
+}
+
+/* The invert above would also negate embedded bitmap images (photos turn
+   into color negatives). Excalidraw's dark mode counter-inverts each image
+   for exactly this reason (IMAGE_INVERT_FILTER in renderElement.ts, applied
+   to the <use> that draws it); mirror that here. Every <use> in an export
+   is an image reference — the renderer creates them nowhere else — and the
+   symbol ids it points at always start with "image-". */
+
+.dark
+  [data-content-type="excalidraw"]
+  [data-diagram-svg]
+  svg
+  use[href^="#image-"] {
+  filter: invert(100%) hue-rotate(180deg) saturate(1.25);
+}
+
+/* ---------- Diagram preview fullscreen ---------- */
+/* The fullscreen root is the whole diagram block (node view wrapper or the
+   static renderer's [data-content-type] div). A fullscreened element gets
+   the viewport size but a transparent background over a black backdrop, so
+   paint the app background; the inner viewport carries a fixed inline
+   pixel height (the node's `height` attribute), overridden here to fill
+   the screen — flex-basis wins over the inline height for the flex main
+   size. The mind map's ResizeObserver re-fits content on the size change. */
+
+[data-diagram-fullscreen-root]:fullscreen {
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  padding: 1rem;
+}
+
+[data-diagram-fullscreen-root]:fullscreen [data-diagram-viewport] {
+  flex: 1 1 0%;
+  height: auto !important;
+  min-height: 0;
+}
+
+/* Diagram blocks (excalidraw / mindMap / drawio) in the static renderer:
+   match the editor DiagramView's rounded well surface and hairline ring. */
+[data-slot="vellum"].vellum-renderer
+  :is(
+    [data-content-type="excalidraw"],
+    [data-content-type="mindMap"],
+    [data-content-type="drawio"]
+  ) {
+  position: relative;
+  margin: 0.75rem 0;
+  border-radius: 0.75rem;
+  background: var(--vellum-well);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+}
+
+.dark
+  [data-slot="vellum"].vellum-renderer
+  :is(
+    [data-content-type="excalidraw"],
+    [data-content-type="mindMap"],
+    [data-content-type="drawio"]
+  ) {
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+}
+
+/* Embed blocks (bilibili / YouTube / Figma …) in the static renderer: the
+   persisted div carries only data attributes, so the chrome the editor node
+   view gets from its own classes is recreated here. */
+[data-slot="vellum"].vellum-renderer [data-content-type="embed"] {
+  margin: 0.75rem 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--vellum-well);
+}
+
+/* Responsive column layout (分栏). The column-per-row count is device-scoped:
+   the node stores three integers exposed as CSS custom properties, and the
+   media queries pick the one for the current viewport. Used identically by
+   the editor node view's grid contentDOM and the static renderer's div, so
+   editing and reading render the same. */
+.vellum-columns {
+  display: grid;
+  row-gap: var(--row-gap, 1rem);
+  column-gap: var(--col-gap, 1rem);
+  align-items: stretch;
+  /* Explicit per-column ratios (`--tpl-*`, set only when the user has dragged a
+     column edge) override the equal-track fallback; mobile has no ratios, so it
+     always uses the equal fallback. */
+  grid-template-columns: repeat(var(--cols-m, 1), minmax(0, 1fr));
+}
+
+/* Cards used as column items should fill the full height of their grid row.
+   Editor node views add a `.react-renderer.node-card` wrapper, while the
+   static renderer places the card element directly in the grid. */
+.vellum-columns > [data-content-type="card"],
+.vellum-columns > * > [data-content-type="card"] {
+  height: 100%;
+}
+
+@media (min-width: 768px) {
+  .vellum-columns {
+    grid-template-columns: var(
+      --tpl-t,
+      repeat(var(--cols-t, 2), minmax(0, 1fr))
+    );
+  }
+}
+@media (min-width: 1024px) {
+  .vellum-columns {
+    grid-template-columns: var(
+      --tpl-d,
+      repeat(var(--cols-d, 3), minmax(0, 1fr))
+    );
+  }
+}
+
+/* Column-edge resize bars (editor only). Purely visual markers over each
+   inter-column gap — `pointer-events: none` is essential: if these caught the
+   pointer they would block `elementFromPoint`, hiding the shared block
+   drag-handle that appears in the very same gap. The actual resize gesture is
+   driven by a pointerdown on the grid itself (see columns-node-view.ts), which
+   also positions these bars from live track geometry. The line shows while the
+   columns block is hovered and brightens while its boundary is being dragged. */
+.vellum-col-resizer {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  /* Centered on the gap; translateX(-50%) puts the strip over the boundary. */
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vellum-col-resizer::before {
+  content: "";
+  width: 3px;
+  /* A compact grab-bar centered in the divider — the handle element itself
+     spans the full column height (so the hit target does too), but the visible
+     pill stays a fixed size instead of stretching to the block's height. */
+  height: 1.5rem;
+  max-height: 100%;
+  border-radius: 9999px;
+  background-color: var(--apple-blue);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.group\/columns:hover .vellum-col-resizer::before,
+.vellum-col-resizer[data-dragging="true"]::before {
+  opacity: 0.7;
+}
+.vellum-col-resizer[data-dragging="true"]::before {
+  opacity: 1;
+}
+
+/* On-table row/column grips (Notion-style). An absolutely-positioned overlay
+   injected next to the table by the tableControls plugin; grips are
+   positioned from live cell geometry (recomputed on every doc update), so
+   they track resizes and edits. The overlay only exists in the DOM while the
+   table is hovered (or one of its grip menus is open), so grips don't need a
+   separate `:hover`-to-reveal trick — see table-controls.ts. */
+.vellum-table-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+.vellum-table-grip {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+.vellum-table-grip:hover,
+.vellum-table-grip.vellum-table-grip-active {
+  background: var(--apple-blue);
+  border-color: var(--apple-blue);
+  color: #fff;
+}
+
+/* Left-edge resize strip: prosemirror-tables only puts drag handles on cell
+   RIGHT edges, so the table's left border gets this custom one (resizes the
+   first column). Invisible until hovered/dragged, then a slim primary bar
+   centered on the border — same look as .column-resize-handle. */
+.vellum-table-resize-edge {
+  position: absolute;
+  cursor: col-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.vellum-table-resize-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 4px;
+  transform: translateX(-50%);
+  background: var(--apple-blue);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.vellum-table-resize-edge:hover::after,
+.vellum-table-resize-edge-active::after {
+  opacity: 1;
+}
+
+/* File attachments share the editor card layout in read-only content. */
+[data-slot="vellum"] .vellum-content [data-content-type="file"] > a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  height: 34px;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="file"]
+  > a:hover {
+  background: var(--vellum-well);
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="file"]
+  > a
+  > svg {
+  flex-shrink: 0;
+}
+
+[data-slot="vellum"]
+  .vellum-content
+  [data-content-type="file"]
+  > a
+  > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Excalidraw's own UI accent (selected tool, buttons, selection box) follows
+   the Liquid Glass theme accent like the rest of the editor. The doubled class
+   outranks Excalidraw's `.excalidraw.theme--dark` palette. */
+[data-vellum-excalidraw] .excalidraw.excalidraw {
+  --color-primary: var(--apple-blue);
+  --color-primary-hover: var(--apple-blue-pressed, var(--apple-blue));
+  --color-primary-darker: var(--apple-blue-pressed, var(--apple-blue));
+  --color-primary-darkest: color-mix(in srgb, var(--apple-blue) 78%, black);
+  --color-primary-light: color-mix(in srgb, var(--apple-blue) 16%, white);
+  --color-primary-light-darker: color-mix(in srgb, var(--apple-blue) 26%, white);
+  --color-surface-primary-container: color-mix(in srgb, var(--apple-blue) 16%, white);
+  --color-on-primary-container: color-mix(in srgb, var(--apple-blue) 70%, black);
+  --color-selection: var(--apple-blue);
+  --color-brand-hover: var(--apple-blue-pressed, var(--apple-blue));
+  --color-brand-active: color-mix(in srgb, var(--apple-blue) 78%, black);
+}
+
+[data-vellum-excalidraw] .excalidraw.excalidraw.theme--dark {
+  --color-primary-darkest: color-mix(in srgb, var(--apple-blue) 78%, white);
+  --color-primary-light: color-mix(in srgb, var(--apple-blue) 32%, #232329);
+  --color-primary-light-darker: color-mix(in srgb, var(--apple-blue) 42%, #232329);
+  --color-surface-primary-container: color-mix(in srgb, var(--apple-blue) 32%, #232329);
+  --color-on-primary-container: color-mix(in srgb, var(--apple-blue) 35%, white);
+  --color-brand-active: color-mix(in srgb, var(--apple-blue) 78%, white);
+}

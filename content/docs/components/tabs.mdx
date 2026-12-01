@@ -25,11 +25,11 @@ Click to switch, or **press and drag the active capsule left and right** to watc
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace
-npx shadcn@latest add @apple-liquid/tabs
+# Install via the configured @liquid-glass namespace
+npx shadcn@latest add @liquid-glass/tabs
 
 # Or install directly via URL
-npx shadcn@latest add https://your-domain.com/r/tabs.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tabs.json
 ```
 
 ## Floating Tab Bar (iOS 27 ↔ macOS / iPad 27)
@@ -57,25 +57,6 @@ Ideal for content sections, forms, and settings pages with an Apple Blue spring 
 Pass `orientation="vertical"` for a floating vertical Liquid Glass tab rail:
 
 <ComponentPreview name="tabs-vertical" />
-
-## Usage
-
-```tsx
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
-export function Example() {
-  return (
-    <Tabs defaultValue="glass">
-      <TabsList glass>
-        <TabsTrigger value="glass">Liquid Glass</TabsTrigger>
-        <TabsTrigger value="optics">Refraction</TabsTrigger>
-        <TabsTrigger value="motion">Motion</TabsTrigger>
-      </TabsList>
-      <TabsContent value="glass">Tab panel content...</TabsContent>
-    </Tabs>
-  );
-}
-```
 
 ## Props API
 

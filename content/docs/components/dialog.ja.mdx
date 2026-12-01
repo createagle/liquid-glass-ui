@@ -26,11 +26,11 @@ shadcn/ui 標準 JSX API（`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / 
 ## インストール（Shadcn Registry）
 
 ```bash
-# @apple-liquid 名前空間経由でインストール（button、liquid-glass を自動連携）
-npx shadcn@latest add @apple-liquid/dialog
+# @liquid-glass 名前空間経由でインストール（button、liquid-glass を自動連携）
+npx shadcn@latest add @liquid-glass/dialog
 
 # または URL から直接インストール
-npx shadcn@latest add https://your-domain.com/r/dialog.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dialog.json
 ```
 
 ## 共有設定ダイアログ
@@ -44,46 +44,6 @@ Liquid Glass 表面内に `Switch`・`Button`・グループカードを自然�
 `className`（例：`md:max-w-lg`）で最大幅を拡張でき、ヘッダーとフッターを固定したまま中央コンテンツが残り高さ全体を使ってスクロールします：
 
 <ComponentPreview name="dialog-scrollable" />
-
-## 使い方
-
-```tsx
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-
-export function Example() {
-  return (
-    <Dialog>
-      <DialogTrigger render={<Button variant="secondary">ダイアログを開く</Button>} />
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>プロフィールを編集</DialogTitle>
-          <DialogDescription>
-            変更内容はすべてのデバイスに同期されます。
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose render={<Button variant="secondary" />}>
-            キャンセル
-          </DialogClose>
-          <DialogClose render={<Button variant="default" />}>
-            変更を保存
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-```
 
 ## Props API
 
@@ -109,7 +69,7 @@ export function Example() {
 
 ## 言語とテキスト
 
-`Dialog` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.dialog` に指定します。詳しくは [Liquid Glass → グローバル設定とコンポーネント単位の上書き](/ja/docs/liquid-glass#グローバル設定とコンポーネント単位の上書き) を参照してください。
+`Dialog` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.dialog` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
 
 | プロパティ | 型 | 説明 |
 | :--- | :--- | :--- |

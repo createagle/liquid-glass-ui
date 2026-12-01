@@ -24,7 +24,7 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/attachment
+npx shadcn@latest add @liquid-glass/attachment
 ```
 
 ## 图片附件与尺寸
@@ -36,40 +36,6 @@ npx shadcn@latest add @apple-liquid/attachment
 位于液态玻璃 `InputGroup` 内时自动切换为 Over-Glass 样式。点击附件上的 `×` 可以移除，点击 `+` 恢复。
 
 <ComponentPreview name="attachment-composer" />
-
-## 使用方式
-
-```tsx
-import { FileTextIcon, XIcon } from 'lucide-react';
-import {
-  Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from '@/components/ui/attachment';
-
-export function Example() {
-  return (
-    <Attachment>
-      <AttachmentMedia>
-        <FileTextIcon />
-      </AttachmentMedia>
-      <AttachmentContent>
-        <AttachmentTitle>设计规范.pdf</AttachmentTitle>
-        <AttachmentDescription>PDF 文稿 · 2.4 MB</AttachmentDescription>
-      </AttachmentContent>
-      <AttachmentActions>
-        <AttachmentAction aria-label="移除">
-          <XIcon />
-        </AttachmentAction>
-      </AttachmentActions>
-    </Attachment>
-  );
-}
-```
 
 ## Props API
 

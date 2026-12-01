@@ -1,0 +1,249 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  CopyIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+} from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import {
+  DocsPageFooter,
+  type DocsPageNavLink,
+} from '@/components/ui/docs-page';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AnthropicIcon,
+  CursorIcon,
+  OpenAIIcon,
+  GeminiIcon,
+} from '@/components/ai-brand-icons';
+import { siteUrl } from '@/lib/shared';
+import { useI18n } from 'fumadocs-ui/contexts/i18n';
+import { normalizeLocale, type AppLocale } from '@/lib/i18n';
+
+const ACTION_LABELS: Record<
+  AppLocale,
+  {
+    copyMarkdown: string;
+    copied: string;
+    open: string;
+    viewMarkdown: string;
+    openGitHub: string;
+    openInAI: string;
+    promptCopied: string;
+    aiPrompt: (url: string) => string;
+  }
+> = {
+  en: {
+    copyMarkdown: 'Copy Markdown',
+    copied: 'Copied',
+    open: 'Open',
+    viewMarkdown: 'View Markdown',
+    openGitHub: 'Open in GitHub',
+    openInAI: 'Open in AI',
+    promptCopied: 'Prompt copied',
+    aiPrompt: (url) => `Read ${url}, I want to ask questions about it.`,
+  },
+  zh: {
+    copyMarkdown: '复制 Markdown',
+    copied: '已复制',
+    open: '打开',
+    viewMarkdown: '查看 Markdown',
+    openGitHub: '在 GitHub 中查看',
+    openInAI: '在 AI 中打开',
+    promptCopied: '提示词已复制',
+    aiPrompt: (url) => `阅读 ${url}，我想就其中的内容提问。`,
+  },
+  ja: {
+    copyMarkdown: 'Markdown をコピー',
+    copied: 'コピー済み',
+    open: '開く',
+    viewMarkdown: 'Markdown を表示',
+    openGitHub: 'GitHub で開く',
+    openInAI: 'AI で開く',
+    promptCopied: 'プロンプトをコピーしました',
+    aiPrompt: (url) => `${url} を読んで、内容について質問させてください。`,
+  },
+  ko: {
+    copyMarkdown: 'Markdown 복사',
+    copied: '복사됨',
+    open: '열기',
+    viewMarkdown: 'Markdown 보기',
+    openGitHub: 'GitHub에서 열기',
+    openInAI: 'AI에서 열기',
+    promptCopied: '프롬프트 복사됨',
+    aiPrompt: (url) => `${url} 문서를 읽고, 내용에 대해 질문하고 싶어요.`,
+  },
+};
+
+export function DocsPageActions({
+  markdownUrl,
+  githubUrl,
+}: {
+  markdownUrl: string;
+  githubUrl: string;
+}) {
+  const { locale } = useI18n();
+  const t = ACTION_LABELS[normalizeLocale(locale)];
+
+  // External AI chats need a public, absolute URL to read the page.
+  const aiLinks = React.useMemo(() => {
+    const q = t.aiPrompt(`${siteUrl}${markdownUrl}`);
+    return [
+      {
+        title: 'ChatGPT',
+        href: `https://chatgpt.com/?${new URLSearchParams({ prompt: q, hints: 'search' })}`,
+        icon: OpenAIIcon,
+      },
+      {
+        title: 'Claude',
+        href: `https://claude.ai/new?${new URLSearchParams({ q })}`,
+        icon: AnthropicIcon,
+      },
+      {
+        title: 'Cursor',
+        href: `https://cursor.com/link/prompt?${new URLSearchParams({ text: q })}`,
+        icon: CursorIcon,
+      },
+      {
+        // Gemini has no official prompt parameter: copy the prompt, then open it.
+        title: 'Gemini',
+        href: 'https://gemini.google.com/app',
+        icon: GeminiIcon,
+        copyPrompt: q,
+      },
+    ] as { title: string; href: string; icon: typeof OpenAIIcon; copyPrompt?: string }[];
+  }, [markdownUrl, t]);
+  const [copied, setCopied] = React.useState<false | 'markdown' | 'prompt'>(false);
+  const [loading, setLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  const handleCopy = async () => {
+    if (loading) return;
+    setLoading(true);
+    try {
+      const res = await fetch(markdownUrl);
+      const text = await res.text();
+      await navigator.clipboard.writeText(text);
+      setCopied('markdown');
+    } catch {
+      // Ignore clipboard / fetch errors
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-row flex-wrap items-center gap-2 border-b border-border/70 pb-6">
+      <Button
+        glass={false}
+        variant="secondary"
+        size="sm"
+        disabled={loading}
+        onClick={handleCopy}
+        className="gap-1.5"
+      >
+        {copied ? (
+          <>
+            <CheckIcon className="size-3.5 text-emerald-500" />
+            <span>{copied === 'prompt' ? t.promptCopied : t.copied}</span>
+          </>
+        ) : (
+          <>
+            <CopyIcon className="size-3.5" />
+            <span>{t.copyMarkdown}</span>
+          </>
+        )}
+      </Button>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              glass={false}
+              variant="secondary"
+              size="sm"
+              className="gap-1"
+            />
+          }
+        >
+          <span>{t.open}</span>
+          <ChevronDownIcon className="size-3.5 opacity-70" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem
+            render={
+              <a href={markdownUrl} target="_blank" rel="noreferrer noopener" />
+            }
+          >
+            <FileTextIcon className="size-4" />
+            <span>{t.viewMarkdown}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            render={
+              <a href={githubUrl} target="_blank" rel="noreferrer noopener" />
+            }
+          >
+            <ExternalLinkIcon className="size-4" />
+            <span>{t.openGitHub}</span>
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{t.openInAI}</DropdownMenuLabel>
+            {aiLinks.map(({ title, href, icon: Icon, copyPrompt }) => (
+              <DropdownMenuItem
+                key={title}
+                render={
+                  <a href={href} target="_blank" rel="noreferrer noopener" />
+                }
+                onClick={
+                  copyPrompt
+                    ? () => {
+                        navigator.clipboard
+                          .writeText(copyPrompt)
+                          .then(() => setCopied('prompt'))
+                          .catch(() => {});
+                      }
+                    : undefined
+                }
+              >
+                <Icon className="size-4" />
+                <span>{title}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+export function DocsPageFooterClient({
+  previous,
+  next,
+}: {
+  previous?: DocsPageNavLink;
+  next?: DocsPageNavLink;
+}) {
+  return (
+    <DocsPageFooter previous={previous} next={next} linkComponent={Link} />
+  );
+}

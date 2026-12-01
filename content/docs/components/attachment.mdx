@@ -23,7 +23,7 @@ Fully compatible with the standard shadcn/ui JSX API (`Attachment` / `Attachment
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/attachment
+npx shadcn@latest add @liquid-glass/attachment
 ```
 
 ## Image Attachments & Sizes
@@ -35,40 +35,6 @@ npx shadcn@latest add @apple-liquid/attachment
 Automatically adapts to Over-Glass inside a Liquid Glass `InputGroup`. Click `×` on an attachment to remove it, or `+` to restore:
 
 <ComponentPreview name="attachment-composer" />
-
-## Usage
-
-```tsx
-import { FileTextIcon, XIcon } from 'lucide-react';
-import {
-  Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentMedia,
-  AttachmentTitle,
-} from '@/components/ui/attachment';
-
-export function Example() {
-  return (
-    <Attachment>
-      <AttachmentMedia>
-        <FileTextIcon />
-      </AttachmentMedia>
-      <AttachmentContent>
-        <AttachmentTitle>Design Spec.pdf</AttachmentTitle>
-        <AttachmentDescription>PDF Document · 2.4 MB</AttachmentDescription>
-      </AttachmentContent>
-      <AttachmentActions>
-        <AttachmentAction aria-label="Remove">
-          <XIcon />
-        </AttachmentAction>
-      </AttachmentActions>
-    </Attachment>
-  );
-}
-```
 
 ## Props API
 

@@ -29,11 +29,11 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 drawer、use-mobile 与 liquid-glass）
-npx shadcn@latest add @apple-liquid/select
+# 通过配置好的 @liquid-glass 命名空间安装（自动关联 drawer、use-mobile 与 liquid-glass）
+npx shadcn@latest add @liquid-glass/select
 
 # 或直接通过 URL 安装
-npx shadcn@latest add https://your-domain.com/r/select.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/select.json
 ```
 
 ## 触发器样式与尺寸
@@ -53,37 +53,6 @@ npx shadcn@latest add https://your-domain.com/r/select.json
 完全支持 `value` / `onValueChange` 受控模式及 `name` / `required` 原生表单提交（移动端 Drawer 模式下自动同步隐藏 `<input>`）：
 
 <ComponentPreview name="select-controlled" />
-
-## 使用方式
-
-```tsx
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-
-export function Example() {
-  return (
-    <Select defaultValue="macbook">
-      <SelectTrigger className="w-56">
-        <SelectValue placeholder="选择设备..." />
-      </SelectTrigger>
-      <SelectContent title="选择 Apple 设备">
-        <SelectGroup>
-          <SelectLabel>桌面与移动设备</SelectLabel>
-          <SelectItem value="macbook">MacBook Pro</SelectItem>
-          <SelectItem value="iphone">iPhone 18 Pro</SelectItem>
-        </SelectGroup>
-      </SelectContent>
-    </Select>
-  );
-}
-```
 
 ## Props API
 
@@ -108,7 +77,7 @@ export function Example() {
 
 ## 语言与文案
 
-`Select` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.select` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`Select` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.select` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

@@ -22,47 +22,7 @@ Scroll up in the preview below to reveal the Jump to Latest button, or type a me
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/message-scroller
-```
-
-## Usage
-
-```tsx
-import { Bubble, BubbleContent } from '@/components/ui/bubble';
-import { Message, MessageContent } from '@/components/ui/message';
-import {
-  MessageScroller,
-  MessageScrollerButton,
-  MessageScrollerContent,
-  MessageScrollerItem,
-  MessageScrollerProvider,
-  MessageScrollerViewport,
-} from '@/components/ui/message-scroller';
-
-export function Example({ messages }: { messages: { id: string; text: string }[] }) {
-  return (
-    <MessageScrollerProvider autoScroll defaultScrollPosition="end">
-      <MessageScroller className="h-96">
-        <MessageScrollerViewport aria-label="Conversation">
-          <MessageScrollerContent className="p-3">
-            {messages.map((message) => (
-              <MessageScrollerItem key={message.id} messageId={message.id}>
-                <Message>
-                  <MessageContent>
-                    <Bubble variant="secondary">
-                      <BubbleContent>{message.text}</BubbleContent>
-                    </Bubble>
-                  </MessageContent>
-                </Message>
-              </MessageScrollerItem>
-            ))}
-          </MessageScrollerContent>
-        </MessageScrollerViewport>
-        <MessageScrollerButton />
-      </MessageScroller>
-    </MessageScrollerProvider>
-  );
-}
+npx shadcn@latest add @liquid-glass/message-scroller
 ```
 
 ## Props API
@@ -94,7 +54,7 @@ export function Example({ messages }: { messages: { id: string; text: string }[]
 
 ## Language & Text
 
-`MessageScroller` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.messageScroller` on the provider. See [Liquid Glass → Global settings](/docs/liquid-glass#global-settings--per-component-overrides).
+`MessageScroller` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.messageScroller` on the provider. See [Internationalization](/docs/i18n).
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |

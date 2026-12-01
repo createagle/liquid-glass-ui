@@ -29,11 +29,11 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装
-npx shadcn@latest add @apple-liquid/tabs
+# 通过配置好的 @liquid-glass 命名空间安装
+npx shadcn@latest add @liquid-glass/tabs
 
 # 或直接通过 URL 安装
-npx shadcn@latest add https://your-domain.com/r/tabs.json
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tabs.json
 ```
 
 ## 悬浮导航栏（Tab Bar：iOS 27 ↔ macOS / iPad 27）
@@ -61,25 +61,6 @@ npx shadcn@latest add https://your-domain.com/r/tabs.json
 传入 `orientation="vertical"` 即可呈现侧边悬浮液态玻璃选项卡：
 
 <ComponentPreview name="tabs-vertical" />
-
-## 使用方式
-
-```tsx
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
-export function Example() {
-  return (
-    <Tabs defaultValue="glass">
-      <TabsList glass>
-        <TabsTrigger value="glass">液态玻璃</TabsTrigger>
-        <TabsTrigger value="optics">光学折射</TabsTrigger>
-        <TabsTrigger value="motion">弹簧动效</TabsTrigger>
-      </TabsList>
-      <TabsContent value="glass">内容区域...</TabsContent>
-    </Tabs>
-  );
-}
-```
 
 ## Props API
 

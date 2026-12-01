@@ -29,8 +29,8 @@ PC 端与移动端均通过搜索触发器唤起，并传入 `shortcut="j"` 支�
 ## 安装（Shadcn Registry）
 
 ```bash
-# 通过配置好的 @apple-liquid 命名空间安装（自动关联 dialog、drawer、liquid-surface、use-mobile 与 liquid-glass）
-npx shadcn@latest add @apple-liquid/command
+# 通过配置好的 @liquid-glass 命名空间安装（自动关联 dialog、drawer、liquid-surface、use-mobile 与 liquid-glass）
+npx shadcn@latest add @liquid-glass/command
 ```
 
 ## 组合键快捷键（shortcut="shift+k"）
@@ -65,7 +65,7 @@ npx shadcn@latest add @apple-liquid/command
 
 ## 语言与文案
 
-`Command`、`CommandDialog` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.command` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`Command`、`CommandDialog` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.command` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

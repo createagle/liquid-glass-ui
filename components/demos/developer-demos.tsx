@@ -72,7 +72,7 @@ export function CodeBlockDemo({ glass = true }: { glass?: boolean }) {
   );
 }
 
-const INSTALL_COMMAND = 'npx shadcn@latest add @apple-liquid/code-block';
+const INSTALL_COMMAND = 'npx shadcn@latest add @liquid-glass/code-block';
 
 export function CodeBlockDiffDemo({ glass = true }: { glass?: boolean }) {
   return (

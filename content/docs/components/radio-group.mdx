@@ -26,7 +26,7 @@ Switch AirDrop visibility inside a Liquid Glass panel; toggle **Desktop / Mobile
 ## Installation (Shadcn Registry)
 
 ```bash
-npx shadcn@latest add @apple-liquid/radio-group
+npx shadcn@latest add @liquid-glass/radio-group
 ```
 
 ## Size Scale & Disabled States
@@ -34,27 +34,6 @@ npx shadcn@latest add @apple-liquid/radio-group
 Includes `sm`, `default`, and `lg` responsive sizes and disabled state previews:
 
 <ComponentPreview name="radio-group-sizes" />
-
-## Usage
-
-```tsx
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-
-export function Example() {
-  return (
-    <RadioGroup defaultValue="contacts">
-      <label className="flex items-center gap-2.5">
-        <RadioGroupItem value="contacts" />
-        <span className="text-sm">Contacts Only</span>
-      </label>
-      <label className="flex items-center gap-2.5">
-        <RadioGroupItem value="everyone" />
-        <span className="text-sm">Everyone</span>
-      </label>
-    </RadioGroup>
-  );
-}
-```
 
 ## Props API
 

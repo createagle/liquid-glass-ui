@@ -22,30 +22,14 @@ keywords:
 ## 安装（Shadcn Registry）
 
 ```bash
-npx shadcn@latest add @apple-liquid/spinner
-```
-
-## 使用方式
-
-```tsx
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
-
-export function Example() {
-  return (
-    <Button disabled>
-      <Spinner className="text-current" />
-      正在提交…
-    </Button>
-  );
-}
+npx shadcn@latest add @liquid-glass/spinner
 ```
 
 {/* i18n:auto */}
 
 ## 语言与文案
 
-`Spinner` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.spinner` 下。详见 [Liquid Glass → 全局设置与组件覆盖](/zh/docs/liquid-glass#全局设置与组件覆盖)。
+`Spinner` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.spinner` 下。详见 [多语言](/zh/docs/i18n)。
 
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |

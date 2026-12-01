@@ -28,8 +28,8 @@ Includes shortcuts, nested submenus, radio groups, checkboxes, and disabled item
 ## Installation (Shadcn Registry)
 
 ```bash
-# Install via the configured @apple-liquid namespace (includes dropdown-menu, liquid-surface, and liquid-glass)
-npx shadcn@latest add @apple-liquid/menubar
+# Install via the configured @liquid-glass namespace (includes dropdown-menu, liquid-surface, and liquid-glass)
+npx shadcn@latest add @liquid-glass/menubar
 ```
 
 ## Formatting Menubar
@@ -37,47 +37,6 @@ npx shadcn@latest add @apple-liquid/menubar
 Compact menubar combining radio font choices and standard menu items:
 
 <ComponentPreview name="menubar-compact" />
-
-## Usage
-
-```tsx
-import {
-  Menubar,
-  MenubarContent,
-  MenubarGroup,
-  MenubarItem,
-  MenubarLabel,
-  MenubarMenu,
-  MenubarSeparator,
-  MenubarShortcut,
-  MenubarTrigger,
-} from '@/components/ui/menubar';
-
-export function Example() {
-  return (
-    <Menubar>
-      <MenubarMenu>
-        <MenubarTrigger>File</MenubarTrigger>
-        <MenubarContent title="File">
-          <MenubarGroup>
-            <MenubarLabel>Document</MenubarLabel>
-            <MenubarItem>
-              New Document
-              <MenubarShortcut>⌘N</MenubarShortcut>
-            </MenubarItem>
-            <MenubarItem>
-              Save
-              <MenubarShortcut>⌘S</MenubarShortcut>
-            </MenubarItem>
-          </MenubarGroup>
-          <MenubarSeparator />
-          <MenubarItem>Print…</MenubarItem>
-        </MenubarContent>
-      </MenubarMenu>
-    </Menubar>
-  );
-}
-```
 
 ## Props API
 
