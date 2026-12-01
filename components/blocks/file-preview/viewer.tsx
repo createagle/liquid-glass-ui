@@ -940,8 +940,6 @@ function FilePreviewToolbar({
       type="button"
       variant="ghost"
       size="icon-sm"
-      // Same neutral tint on phones as on Mac (ghost buttons default to the iOS accent).
-      className="text-foreground"
       aria-label={label}
       title={label}
       aria-pressed={pressed}
@@ -998,7 +996,7 @@ function FilePreviewToolbar({
               aria-label={text.zoomReset}
               disabled={!can("zoom-reset")}
               onClick={() => ctx?.command("zoom-reset")}
-              className="min-w-14 px-2 text-foreground tabular-nums"
+              className="min-w-14 px-2 tabular-nums"
             >
               {ctx?.zoomLabel ?? "100%"}
             </Button>

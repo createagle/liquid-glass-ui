@@ -1,0 +1,196 @@
+---
+title: Tiptap Editor
+description: Tiptap 3 ベースの Notion 風リッチテキストエディタ。Liquid Glass サーフェスに、スラッシュメニュー、選択バブル、ブロックのドラッグ、表、段組み、カード、折りたたみ、数式、コード、埋め込み、添付ファイル、4 種類の図を備え、読み取り専用レンダラーも付属します。
+keywords:
+  - TiptapEditor
+  - TiptapContentRenderer
+  - リッチテキスト
+  - エディタ
+  - WYSIWYG
+  - Markdown
+  - スラッシュメニュー
+  - 数式
+  - フローチャート
+  - マインドマップ
+  - ホワイトボード
+  - ブロック
+  - Block
+---
+
+`TiptapEditor` は [Tiptap 3](https://tiptap.dev) をベースにしたブロック（`registry:block`）です。
+
+- **ブロック**：見出し、リストと ToDo、引用、ハイライト付きコード、表（行 / 列ハンドル）、レスポンシブ段組み、カード、折りたたみ（閲覧時は `details`）、サイズ変更できるアイコン、KaTeX 数式、画像、添付ファイル、動画 / Figma / Web ページの埋め込み、そして Mermaid・Excalidraw・マインドマップ・draw.io の図。
+- **編集操作**：`/` でスラッシュメニュー、テキスト選択で書式バブル、ハンドルでブロックをドラッグ、Markdown の貼り付け、ドキュメントファイルの読み込み / 書き出し。
+- **Liquid Glass サーフェス**：エディタ全体は `Card` と同じ `medium` 素材のガラスパネルで、ツールバーはその上に載ります。スラッシュメニューと選択バブルは `menu` 素材のガラスで、エディタから開くメニューやダイアログはすべてその素材を引き継ぎます。`glass={false}` で 100% 不透明になります。
+- **両プラットフォーム**：iPhone（`< 768px`）ではツールバーが iOS サイズの複数行に折り返し、スラッシュメニューは下部ドロワーに、選択バブルは画面下部に固定されます。
+- **図の遅延読み込み**：Mermaid、Excalidraw、simple-mind-map、highlight.js は動的インポートで、該当ブロックが初めて現れたときに取得されます。draw.io は diagrams.net 公式の埋め込みを使うため、`embed.diagrams.net` へのアクセスが必要です。
+
+<ComponentPreview name="tiptap-editor-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/tiptap-editor
+```
+
+## 使い方
+
+```tsx
+'use client';
+
+import * as React from 'react';
+import { TiptapEditor } from '@/components/blocks/tiptap-editor';
+
+export function ArticleForm() {
+  const [content, setContent] = React.useState('');
+  return <TiptapEditor value={content} onChange={setContent} contentClassName="h-[480px]" />;
+}
+```
+
+- `value` / `onChange` は **ProseMirror JSON 文字列**を扱い、従来の HTML 入力も受け付けます。Markdown が必要なら `onChangeMarkdown` を使います。
+- 入力中はエディタが内容を保持します。外部の `value` は現在のドキュメントと異なる場合だけ反映されるため、キャレットが飛びません。
+- 編集領域の高さは `contentClassName`（例：`h-[480px]`、`max-h-[60vh]`）で指定します。本文はガラスパネル内でスクロールし、ツールバーは上部に残ります。
+
+## ファイルのアップロード
+
+画像と添付ファイルは、利用側が用意する `FileStorageAdapter` を通じてアップロードされます。ドキュメントには `upload` が返す永続的な `value` だけが保存され、表示用 URL（多くは期限付きの署名 URL）は描画時に `resolve` で取得します。
+
+```tsx
+import type { FileStorageAdapter } from '@/components/blocks/tiptap-editor';
+
+const storage: FileStorageAdapter = {
+  async upload(file, { nodeType, signal, onProgress }) {
+    const { key, url } = await uploadToYourStorage(`${nodeType}/${file.name}`, file, { signal, onProgress });
+    return { value: key, url };
+  },
+  resolve: (key, { signal }) => getSignedUrl(key, { signal }),
+  validate: (file, { nodeType }) =>
+    nodeType === 'image' && file.size > 20 * 1024 * 1024 ? '画像は 20 MB までです' : undefined,
+};
+
+<TiptapEditor value={content} onChange={setContent} fileStorageAdapter={storage} />;
+```
+
+すべてのコールバックは `nodeType`（`image`、`file`、`excalidraw`、`drawio`、`mindMap`）を受け取るので、ノードの種類ごとに保存先フォルダ、サイズ上限、権限を変えられます。外部のファイルリンクを保存し直すときは `file` として渡されます。
+
+アダプタがあると、エディタはさらに次のことを行います。
+
+- 貼り付けたスクリーンショット、ドロップしたファイル、`blob:` / `data:` 画像を自動で保存します。画像は保存方法に従ってアップロードして保存キーに置き換えるか、data URL として埋め込みます（後述）。添付ファイルは常にアップロードします。
+- 貼り付けや読み込みで入ってきた外部ファイル（画像、添付、ファイルへのリンク）を一覧にし、チェックしたものをストレージへ保存します。ブラウザがダウンロードできるのはクロスオリジン読み取りを許可したファイルだけなので、残りは `fetchRemote`（通常は自前のサーバープロキシ）で取得します。自分のものと分かっている URL（公開バケットのドメインなど）は `isOwnUrl` で除外します。
+
+エディタは保存済みのファイルを削除しません。画像ノードを削除しても同様です（取り消しで戻せるため）。不要になったファイルの整理は保存処理側で行ってください。
+
+> **デモのストレージ実装について**：このドキュメントサイトはバックエンドを持たない静的サイトのため、上のデモではブラウザの **IndexedDB** でサーバーアップロードを模擬しています（保存キーは `idb:<nodeType>/…`、1 ファイル最大 10 MB）。アップロードしたファイルはお使いのブラウザ内にのみ保存され、進捗表示・保存キー・埋め込み／アップロード切り替えをそのまま試せます。本番環境では自前のサーバーやオブジェクトストレージ（Cloudflare R2、S3、Supabase Storage など）に置き換えてください。
+
+## 埋め込みとアップロード
+
+画像、Excalidraw、draw.io、マインドマップのノードは、**リソース全体**をドキュメントに埋め込むことも、ストレージにアップロードすることもできます。
+
+| ノード | 埋め込み | アップロード |
+| :--- | :--- | :--- |
+| 画像 | `src` が data URL | 元の画像をアップロードし、`src` は保存キー |
+| Excalidraw / draw.io / マインドマップ | ソース `data` と SVG キャッシュ `svg` をノードに保持 | 図全体を 1 つの JSON ファイル（`{ type, data, svg }`）としてアップロードし、ノードには `src` キーだけを保存 |
+
+- `resourceMode`（既定は `"upload"`）で新しいノードの保存方法を決めます。各ノードはブロックメニューの「保存方法」で切り替えられ、リソース全体が変換されます（元に戻せます）。
+- 既存のノードは自分の方法を保ちます。アップロード済みの図を編集すると新しいファイルをアップロードし、埋め込みの図は埋め込みのままです。アップロードに失敗した場合は埋め込みで保存するので、内容は失われません。
+- ストレージアダプタがない場合はすべて埋め込みです。埋め込める画像は PNG、JPEG、GIF、WebP、AVIF のみです（閲覧ページは data URL の SVG を除去します）。
+- エディタと閲覧ビューはアップロードされた図を `resolve` で取得します。`renderTiptapHtml` は保存キーだけを出力し図はブラウザで読み込むため、閲覧ページにも `fileStorageAdapter` を渡してください。
+- 図の中に追加した画像は常に data URL として図のデータに埋め込まれます。ネットワークに接続するのは 2 か所です。draw.io エディタは `embed.diagrams.net` の iframe で動作し（図の XML が送られます）、Excalidraw は手書きフォントを `esm.sh` から読み込み、使用した字形を SVG キャッシュに埋め込みます。
+- 保存方法の切り替えや再アップロードで古いファイルは削除されません。整理は保存処理側で行ってください。
+- アップロードの失敗や保存方法の切り替えはライブラリの `toast` で通知されます。アプリに `<Toaster />` を 1 つ配置してください。
+
+## 閲覧ビュー
+
+<ComponentPreview name="tiptap-renderer-demo" />
+
+`TiptapContentRenderer` は保存済みの内容を同じスタイルで描画し、コピーボタン付きのコード、Mermaid、パン・ズームできる図、マインドマップ、埋め込み、折りたたみといったインタラクティブな部分を復元します。背景は透明なので、ページに直接置くか `Card` の中に入れてください。
+
+```tsx
+import { TiptapContentRenderer } from '@/components/blocks/tiptap-editor';
+
+<TiptapContentRenderer content={article.content} fileStorageAdapter={storage} />;
+```
+
+読者向けページでは、サーバー側でサニタイズ済み HTML を生成して `html` に渡すと、初回描画がエディタのスキーマを待たずに済みます。
+
+```tsx
+// app/articles/[id]/page.tsx（Server Component）
+import { renderTiptapHtml } from '@/components/blocks/tiptap-editor/renderer/server/render-html';
+import { TiptapContentRenderer } from '@/components/blocks/tiptap-editor';
+
+export default async function Page() {
+  const article = await getArticle();
+  return <TiptapContentRenderer html={renderTiptapHtml(article.content)} />;
+}
+```
+
+サーバー用エントリは `server-only` をインポートしています。クライアントコードから読み込まないでください。
+
+## 言語
+
+組み込みテキスト（ツールバー、メニュー、ダイアログ、プレースホルダー）はすべて `<LiquidGlassProvider locale>` に従い 12 言語に対応します。Excalidraw と draw.io の UI 言語も連動します。個別の文言は `messages` で上書きできます。
+
+```tsx
+<TiptapEditor messages={{ placeholder: '回答を入力…' }} />
+```
+
+## ツールバーの配置
+
+`showToolbar={false}` で組み込みツールバーを隠し、`EditorToolbar` を別の場所（固定ヘッダーなど）に置けます。エディタのインスタンスは `onCreate` で受け取ります。
+
+```tsx
+const [editor, setEditor] = React.useState<Editor | null>(null);
+
+<>
+  {editor && <EditorToolbar editor={editor} />}
+  <TiptapEditor showToolbar={false} onCreate={(instance) => setEditor(instance)} />
+</>;
+```
+
+## Props API
+
+### `TiptapEditor`
+
+| Prop | 型 | 既定値 | 説明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | ProseMirror JSON 文字列（従来の HTML も可） |
+| `onChange` | `(doc: string, context) => void` | — | 変更ごとの最新ドキュメント JSON |
+| `onChangeMarkdown` | `(markdown: string) => void` | — | 変更ごとに派生する Markdown |
+| `onCreate` | `(editor: Editor, context) => void` | — | エディタの準備ができたときに 1 回呼ばれる |
+| `placeholder` | `string` | 組み込みテキスト | 空の段落のヒント |
+| `editable` | `boolean` | `true` | `false` で読み取り専用になりツールバーを隠す |
+| `showToolbar` | `boolean` | `true` | 組み込みツールバーを表示する |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | アップロードを有効にし保存キーを解決する |
+| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | アダプタがあるとき新しい画像と図のノードの保存方法。ノードごとに切り替え可能 |
+| `messages` | `Partial<TiptapEditorMessages>` | `locale` に従う | インスタンスごとの文言の上書き |
+| `glass` / `refract` | `boolean` | `true` | Liquid Glass サーフェス（`Card` と同じ `medium`）。`glass={false}` は 100% 不透明 |
+| `className` / `toolbarClassName` / `contentClassName` | `string` | — | ルート、ツールバー、スクロールする本文領域 |
+
+### `TiptapContentRenderer`
+
+| Prop | 型 | 既定値 | 説明 |
+| :--- | :--- | :--- | :--- |
+| `content` | `string` | — | ドキュメント JSON（または従来の HTML）。ブラウザで変換 |
+| `html` | `string` | — | `renderTiptapHtml` がサーバーで生成した HTML。閲覧ページで推奨 |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | 画像、添付、アップロードされた図の保存キーを解決する |
+| `messages` | `Partial<TiptapEditorMessages>` | `locale` に従う | 文言の上書き |
+| `className` | `string` | — | ルート要素 |
+
+### `FileStorageAdapter`
+
+| メンバー | 型 | 説明 |
+| :--- | :--- | :--- |
+| `upload` | `(file, { nodeType, signal, onProgress }) => Promise<{ value, url }>` | ファイルを保存し、`value` をドキュメントに書き込む |
+| `resolve` | `(value, { nodeType, signal }) => Promise<string>` | 保存値を表示用 URL に変換する |
+| `validate` | `(file, { nodeType }) => string \| undefined` | 任意。エラーメッセージを返すとそのファイルを拒否 |
+| `fetchRemote` | `(url, { nodeType, signal }) => Promise<Blob>` | 任意。ブラウザが読めない外部ファイルを取得する |
+| `isOwnUrl` | `(url: URL, { nodeType }) => boolean` | 任意。保存し直しを提案しない自前の URL |
+
+### ドキュメント用ヘルパー
+
+| エクスポート | 説明 |
+| :--- | :--- |
+| `docToHtml(json)` / `htmlToDoc(html)` | ドキュメント JSON と HTML の相互変換（ブラウザのみ） |
+| `serializeTiptapDocument(editor)` / `parseTiptapDocument(raw)` | 図のソースを含むバージョン付きドキュメントファイル |
+| `downloadTiptapDocument(editor, name)` / `pickTiptapDocument()` / `loadTiptapDocument(editor, file)` | ローカルファイルへの保存と読み込み |
+| `requestRemoteFileScan(editor)` | ドキュメント全体を置き換えた後に外部ファイルを再検出する |

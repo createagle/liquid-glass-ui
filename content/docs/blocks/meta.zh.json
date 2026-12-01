@@ -4,6 +4,7 @@
     "data-table",
     "file-preview",
     "filter-panel",
-    "settings-split"
+    "settings-split",
+    "tiptap-editor"
   ]
 }

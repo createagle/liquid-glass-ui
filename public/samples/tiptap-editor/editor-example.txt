@@ -1,0 +1,4 @@
+Apple Liquid UI — file attachment example
+
+This text file demonstrates attachment rendering and preview in the Tiptap editor.
+文件附件支持保存文件名、类型和存储标识；点击卡片可预览。
