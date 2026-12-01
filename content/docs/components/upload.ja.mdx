@@ -1,0 +1,37 @@
+---
+title: Upload
+description: Apple Liquid Glass スタイルのファイルアップロードコンポーネント。美しいデフォルトのドロップゾーン、バリデーション、進捗表示、自由なカスタムトリガーに対応しています。
+keywords:
+  - Upload
+  - アップロード
+  - ファイルアップロード
+  - ドロップゾーン
+  - ドラッグ＆ドロップ
+---
+
+Apple macOS 27 & iOS 27 Liquid Glass に合わせた合成可能なファイルアップロードコンポーネント（`Upload` / `UploadTrigger` / `UploadList` / `UploadItem` / `UploadError` / `UploadClear` / `useUpload`）：
+
+- **洗練されたデフォルト Liquid Glass ドロップゾーン**：SDF エッジ屈折を備えたガラスパネル、内側の破線フレーム、アクセントカラーのアイコンバッジ、ドラッグ時のハイライト演出を標準装備。
+- **自由なカスタムトリガー対応**：`render` プロップで任意の要素（`Button`、アバターピッカー、アイコンボタンなど）に置き換え可能。`unstyled` や `children`（render-prop 対応）でのカスタマイズもできます。
+- **3 種類のサイズ**：`default`、`sm`、横並びの `compact` を用意。ガラス `Card` 内では自動的に Over-Glass へ切り替わります。
+- **バリデーションと非同期アップロード**：`accept` / `maxSize` / `maxFiles` をクリック・ドロップの両方で検証し、`onUpload` による進捗・リトライ・画像サムネイルプレビューに対応します。
+
+<ComponentPreview name="upload-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/upload
+```
+
+## カスタムトリガー
+
+<ComponentPreview name="upload-custom-trigger" />
+
+## コンパクト表示とガラスカード内での利用
+
+<ComponentPreview name="upload-compact" />
+
+## 画像ギャラリー表示
+
+<ComponentPreview name="upload-gallery" />

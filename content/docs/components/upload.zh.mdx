@@ -1,0 +1,120 @@
+---
+title: Upload
+description: Apple 液态玻璃风格文件上传组件，内置精致默认拖拽上传区、文件校验、上传进度与完全可自定义的触发器样式。
+keywords:
+  - Upload
+  - 上传
+  - 文件上传
+  - 拖拽上传
+  - Dropzone
+  - 自定义触发器
+---
+
+组合式文件上传组件（`Upload` / `UploadTrigger` / `UploadList` / `UploadItem` / `UploadError` / `UploadClear` / `useUpload`），遵循 Apple macOS 27 与 iOS 27 液态玻璃视觉规范：
+
+- **精致默认液态玻璃拖拽区**：默认提供带 SDF 光学边缘折射的液态玻璃面板、内嵌虚线拖放框、主题色圆角图标徽章与拖拽悬停高亮动效。
+- **全面支持自定义 Trigger 样式**：可通过 `render` 属性替换为任意自定义元素（如 `Button`、头像选择器、图标按钮），通过 `unstyled` 去除默认外框自由编写样式，或通过 `children`（支持 render-prop）定制玻璃拖拽区内部内容。
+- **三种密度尺寸**：支持 `default`、`sm` 与单行横向 `compact`，放入玻璃 `Card` 或 `Dialog` 时自动切换为 Over-Glass 平涂表面。
+- **内置校验与异步上传生命周期**：点击选择与拖拽均自动校验 `accept`、`maxSize`、`maxFiles`；传入 `onUpload` 即可自动管理上传进度条、移除时中断、失败重试与图片缩略图预览（复用 `Attachment` 与 `Progress`）。
+- **内置 12 种语言 i18n**：自动跟随 `<LiquidGlassProvider locale>` 切换文案，并支持通过 `messages` 局部覆盖。
+
+<ComponentPreview name="upload-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash
+npx shadcn@latest add @apple-liquid/upload
+```
+
+## 自定义触发器样式
+
+通过 `render` 属性可将任意元素（按钮、头像上传、图标按钮等）变为支持点击与拖拽的上传触发器；也可以向 `UploadTrigger` 传入 `children` 函数实时响应拖拽状态与文件数量：
+
+<ComponentPreview name="upload-custom-trigger" />
+
+## 紧凑模式与卡片内嵌
+
+使用 `size="compact"` 获得单行横向上传条；置于液态玻璃 `Card` 内时会自动适配 Over-Glass 表面：
+
+<ComponentPreview name="upload-compact" />
+
+## 图片画廊模式
+
+为 `UploadList` 设置 `layout="grid"`，即可切换为横向吸附滚动的竖向缩略图卡片画廊：
+
+<ComponentPreview name="upload-gallery" />
+
+## 用法
+
+```tsx
+import { Button } from '@/components/ui/button';
+import {
+  Upload,
+  UploadError,
+  UploadList,
+  UploadTrigger,
+} from '@/components/ui/upload';
+
+export function Example() {
+  return (
+    <Upload accept="image/*,.pdf" maxSize={10 * 1024 * 1024}>
+      <UploadTrigger />
+      <UploadError />
+      <UploadList />
+    </Upload>
+  );
+}
+
+export function CustomButtonTrigger() {
+  return (
+    <Upload accept=".pdf,.md">
+      <UploadTrigger render={<Button glass>选择文件</Button>} />
+      <UploadList size="sm" />
+    </Upload>
+  );
+}
+```
+
+## Props API
+
+### Upload
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `UploadFileItem[]` | — | 受控文件列表 |
+| `defaultValue` | `UploadFileItem[]` | `[]` | 非受控初始文件列表 |
+| `onValueChange` | `(files: UploadFileItem[]) => void` | — | 文件列表变化回调 |
+| `onFilesAdded` | `(items: UploadFileItem[], rawFiles: File[]) => void` | — | 校验通过的新增文件回调 |
+| `onUpload` | `UploadHandler` | — | 异步上传处理函数，接收 `(item, { setProgress, setStatus, signal })` |
+| `onRemove` | `(item: UploadFileItem) => void` | — | 移除文件回调 |
+| `onReject` | `(rejections: UploadRejection[]) => void` | — | 文件校验未通过时的回调 |
+| `accept` | `string` | — | 允许的 MIME 类型或扩展名（如 `"image/*,.pdf"`） |
+| `multiple` | `boolean` | `true` | 是否允许多选或批量拖拽 |
+| `maxFiles` | `number` | — | 最大文件数量限制 |
+| `maxSize` | `number` | — | 单文件最大字节数 |
+| `disabled` | `boolean` | `false` | 禁用选择、拖拽与移除 |
+| `glass` | `boolean` | `true` | 液态玻璃材质；`false` 渲染 100% 不透明表面 |
+| `refract` | `boolean` | `true` | 是否开启边缘 SDF 光学折射 |
+| `messages` | `Partial<UploadMessages>` | — | 局部覆盖内置多语言文案 |
+
+### UploadTrigger
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `render` | `RenderProp<UploadTriggerRenderState>` | — | 用任意自定义元素完全替换默认拖拽区 |
+| `children` | `ReactNode \| ((state) => ReactNode)` | — | 自定义内部内容，支持函数式渲染以读取 `{ isDragging, disabled, fileCount }` |
+| `unstyled` | `boolean` | `false` | 移除默认玻璃拖拽区样式，便于通过 `className` 从零定制 |
+| `size` | `'default' \| 'sm' \| 'compact'` | `'default'` | 拖拽区密度（`compact` 为单行横向样式） |
+| `title` / `draggingTitle` | `ReactNode` | 内置文案 | 默认态与拖拽悬停态主标题 |
+| `description` | `ReactNode` | 自动生成 | 辅助说明（未传时根据 `accept` / `maxSize` / `maxFiles` 自动生成） |
+| `icon` | `ReactNode` | `<CloudUploadIcon />` | 圆角图标徽章内容 |
+| `browseLabel` | `ReactNode \| null` | 内置文案 | 内部胶囊按钮文案，传 `null` 可隐藏 |
+| `disableDrop` | `boolean` | `false` | 禁用拖拽，仅保留点击选择 |
+
+### UploadList
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `layout` | `'list' \| 'grid'` | `'list'` | 纵向列表行或横向滚动缩略图网格 |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | 透传给内部 `Attachment` 的尺寸密度 |
+| `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | 可选自定义列表项渲染器 |

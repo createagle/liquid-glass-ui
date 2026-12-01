@@ -1,0 +1,120 @@
+---
+title: Upload
+description: Apple Liquid Glass file upload component with a refined default dropzone, drag-and-drop, file validation, upload progress, and full custom trigger support.
+keywords:
+  - Upload
+  - File Upload
+  - Dropzone
+  - Drag and Drop
+  - Attachment
+  - Custom Trigger
+---
+
+A composable file upload component (`Upload` / `UploadTrigger` / `UploadList` / `UploadItem` / `UploadError` / `UploadClear` / `useUpload`) styled for Apple macOS 27 & iOS 27 Liquid Glass:
+
+- **Refined default Liquid Glass dropzone**: Features a translucent glass surface with SDF optical edge refraction, an inset dashed drop frame, an accent-tinted icon squircle, and an interactive drag-over highlight.
+- **Full custom trigger support**: Replace the trigger element completely via the polymorphic `render` prop (e.g. a `Button`, avatar picker, or icon button), pass `unstyled` to style from scratch, or pass custom/render-prop `children` inside the Liquid Glass dropzone.
+- **Three dropzone densities**: `default`, `sm`, and single-row `compact`, automatically switching to Over-Glass when placed inside a glass `Card` or `Dialog`.
+- **Built-in file validation & async upload lifecycle**: Validates `accept`, `maxSize`, and `maxFiles` on both click and drag-and-drop; supports `onUpload` with progress tracking, abort-on-remove, retry, and automatic image thumbnail previews via `Attachment`.
+- **Built-in 12-locale i18n**: Automatically follows `<LiquidGlassProvider locale>` and supports local overrides via `messages`.
+
+<ComponentPreview name="upload-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash
+npx shadcn@latest add @apple-liquid/upload
+```
+
+## Custom Trigger Styles
+
+Use `render` to turn any element (`Button`, avatar, icon button, etc.) into a clickable and drop-enabled upload trigger, or pass a render-prop function as `children` to customize the content inside the Liquid Glass dropzone:
+
+<ComponentPreview name="upload-custom-trigger" />
+
+## Compact & Inside a Glass Card
+
+Use `size="compact"` for a sleek single-row dropzone that adapts to Over-Glass automatically inside a Liquid Glass `Card`:
+
+<ComponentPreview name="upload-compact" />
+
+## Image Gallery Grid
+
+Set `layout="grid"` on `UploadList` to display uploaded files as a snap-scrollable gallery of vertical thumbnail cards:
+
+<ComponentPreview name="upload-gallery" />
+
+## Usage
+
+```tsx
+import { Button } from '@/components/ui/button';
+import {
+  Upload,
+  UploadError,
+  UploadList,
+  UploadTrigger,
+} from '@/components/ui/upload';
+
+export function Example() {
+  return (
+    <Upload accept="image/*,.pdf" maxSize={10 * 1024 * 1024}>
+      <UploadTrigger />
+      <UploadError />
+      <UploadList />
+    </Upload>
+  );
+}
+
+export function CustomButtonTrigger() {
+  return (
+    <Upload accept=".pdf,.md">
+      <UploadTrigger render={<Button glass>Choose File</Button>} />
+      <UploadList size="sm" />
+    </Upload>
+  );
+}
+```
+
+## Props API
+
+### Upload
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `UploadFileItem[]` | — | Controlled list of files |
+| `defaultValue` | `UploadFileItem[]` | `[]` | Initial file list for uncontrolled usage |
+| `onValueChange` | `(files: UploadFileItem[]) => void` | — | Called whenever the file list changes |
+| `onFilesAdded` | `(items: UploadFileItem[], rawFiles: File[]) => void` | — | Called with newly accepted files after validation |
+| `onUpload` | `UploadHandler` | — | Async upload handler receiving `(item, { setProgress, setStatus, signal })` |
+| `onRemove` | `(item: UploadFileItem) => void` | — | Called when a file is removed |
+| `onReject` | `(rejections: UploadRejection[]) => void` | — | Called when files fail validation |
+| `accept` | `string` | — | Allowed MIME types / extensions (e.g. `"image/*,.pdf"`) |
+| `multiple` | `boolean` | `true` | Allow selecting or dropping multiple files |
+| `maxFiles` | `number` | — | Maximum number of files allowed |
+| `maxSize` | `number` | — | Maximum size per file in bytes |
+| `disabled` | `boolean` | `false` | Disables picking, dropping, and removing files |
+| `glass` | `boolean` | `true` | Liquid Glass material; `false` renders 100% opaque surfaces |
+| `refract` | `boolean` | `true` | Enables SDF optical edge refraction on glass surfaces |
+| `messages` | `Partial<UploadMessages>` | — | Override built-in localized labels and validation messages |
+
+### UploadTrigger
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `render` | `RenderProp<UploadTriggerRenderState>` | — | Replace the default dropzone with any custom trigger element |
+| `children` | `ReactNode \| ((state) => ReactNode)` | — | Custom content inside the dropzone (or `render` element), with live `{ isDragging, disabled, fileCount }` state |
+| `unstyled` | `boolean` | `false` | Strip default glass dropzone styling so you can style via `className` |
+| `size` | `'default' \| 'sm' \| 'compact'` | `'default'` | Dropzone density (`compact` renders a horizontal single-row bar) |
+| `title` / `draggingTitle` | `ReactNode` | Localized | Primary heading in idle and drag-over states |
+| `description` | `ReactNode` | Auto-generated | Helper text (auto-built from `accept`, `maxSize`, `maxFiles` when omitted) |
+| `icon` | `ReactNode` | `<CloudUploadIcon />` | Custom icon inside the squircle badge |
+| `browseLabel` | `ReactNode \| null` | Localized | Label on the visual browse pill (`null` hides it) |
+| `disableDrop` | `boolean` | `false` | Disable drag-and-drop while keeping click-to-browse |
+
+### UploadList
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `layout` | `'list' \| 'grid'` | `'list'` | Vertical list rows or horizontal snap-scrollable thumbnail cards |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | Density forwarded to `Attachment` items |
+| `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | Optional custom item renderer |

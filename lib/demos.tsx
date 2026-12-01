@@ -37,6 +37,7 @@ import {
 import { FilterPanelDemo } from '@/components/demos/filter-panel-demos';
 import { SettingsSplitDemo } from '@/components/demos/settings-split-demos';
 import { FilePreviewDemo, PreviewDialogDemo } from '@/components/demos/file-preview-demos';
+import { TiptapEditorDemo, TiptapRendererDemo } from '@/components/demos/tiptap-editor-demos';
 import {
   DynamicIconDemo,
   IconPickerLiquidHeroDemo,
@@ -234,6 +235,12 @@ import {
   AspectRatioDemo,
   DirectionDemo,
 } from '@/components/demos/utility-demos';
+import {
+  UploadCompactDemo,
+  UploadCustomTriggerDemo,
+  UploadGalleryDemo,
+  UploadLiquidHeroDemo,
+} from '@/components/demos/upload-demos';
 
 export interface DemoRegistryEntry {
   title: string;
@@ -454,6 +461,28 @@ export const DEMO_REGISTRY = {
     installCommand: 'npx shadcn@latest add @apple-liquid/settings-split',
     mobileHeight: 720,
     tabletHeight: 520,
+  },
+  'tiptap-editor-demo': {
+    title: '富文本编辑器',
+    component: TiptapEditorDemo,
+    filePath: 'components/demos/tiptap-editor-demos.tsx',
+    exportName: 'TiptapEditorDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @apple-liquid/tiptap-editor',
+    mobileHeight: 760,
+    tabletHeight: 760,
+  },
+  'tiptap-renderer-demo': {
+    title: '阅读态渲染',
+    component: TiptapRendererDemo,
+    filePath: 'components/demos/tiptap-editor-demos.tsx',
+    exportName: 'TiptapRendererDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @apple-liquid/tiptap-editor',
+    mobileHeight: 900,
+    tabletHeight: 900,
   },
   'file-preview-demo': {
     title: '在页面中预览文件',
@@ -1647,6 +1676,43 @@ export const DEMO_REGISTRY = {
     installCommand: 'npx shadcn@latest add @apple-liquid/direction',
     mobileHeight: 360,
     tabletHeight: 320,
+  },
+  'upload-liquid-hero': {
+    title: '液态玻璃拖拽上传',
+    component: UploadLiquidHeroDemo,
+    filePath: 'components/demos/upload-demos.tsx',
+    exportName: 'UploadLiquidHeroDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @apple-liquid/upload',
+    mobileHeight: 460,
+    tabletHeight: 400,
+  },
+  'upload-custom-trigger': {
+    title: '自定义触发器样式',
+    component: UploadCustomTriggerDemo,
+    filePath: 'components/demos/upload-demos.tsx',
+    exportName: 'UploadCustomTriggerDemo',
+    glassCompare: true,
+    mobileHeight: 540,
+    tabletHeight: 460,
+  },
+  'upload-compact': {
+    title: '紧凑模式与卡片内嵌（Over-Glass）',
+    component: UploadCompactDemo,
+    filePath: 'components/demos/upload-demos.tsx',
+    exportName: 'UploadCompactDemo',
+    glassCompare: true,
+    mobileHeight: 360,
+    tabletHeight: 320,
+  },
+  'upload-gallery': {
+    title: '图片画廊预览',
+    component: UploadGalleryDemo,
+    filePath: 'components/demos/upload-demos.tsx',
+    exportName: 'UploadGalleryDemo',
+    glassCompare: true,
+    mobileHeight: 420,
+    tabletHeight: 360,
   },
 } as const satisfies Record<string, DemoRegistryEntry>;
 
