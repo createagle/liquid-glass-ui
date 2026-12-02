@@ -468,7 +468,10 @@ export interface LensFilterProps {
    * vividly defined while the flat interior remains softly frosted.
    */
   rimBlur?: number
-  /** Strength (`0..1`) of the crisper bezel blend. Ignored when `<= 0`. */
+  /**
+   * Strength (`0..1`) of the crisper bezel blend. The second blur + displacement
+   * pass it takes is skipped where it would not be visible (Regular -> Tinted).
+   */
   rimFocus?: number
   specularOpacity: number
   specularSaturation: number
@@ -506,7 +509,18 @@ const ISOLATE = {
 } as const
 
 /**
+ * Least visible rim sharpening (`rimFocus` x blur difference in px). Every glass
+ * size falls below it from Regular (tint 0.5) on.
+ */
+const MIN_RIM_SHARPENING = 0.3
+
+/**
  * SVG refraction + wet coloured specular rim filter.
+ *
+ * Runs for every glass surface on screen in every scrolled frame, so each
+ * primitive counts. A result used twice is computed twice: keep the expensive
+ * ones (blur, displacement) on a single path to the output.
+ *
  * Deliberately omits fixed `x/y/width/height/filterUnits` so Chromium retains
  * the default 10% overflow margin for outward-sampling concave / high-scale rims.
  */
@@ -535,7 +549,7 @@ export function LensFilter({
   const toned = toneLift > 0 || toneRoll > 0
   const base = toned ? "toned" : "bent"
   const dualRim =
-    rimBlur !== undefined && rimFocus > 0.01 && blur > rimBlur + 0.1
+    rimBlur !== undefined && rimFocus * (blur - rimBlur) > MIN_RIM_SHARPENING
 
   React.useImperativeHandle(
     scaleRef,
@@ -559,6 +573,10 @@ export function LensFilter({
       : "SourceGraphic"
   const rimSource =
     rimBlur !== undefined && rimBlur > 0 ? "softRim" : "SourceGraphic"
+  // The hairline rim only picks up color. On frosted surfaces (`rimBlur`) the
+  // unbent backdrop gives the same one without a second displacement; the clear
+  // Switch / Slider / Tabs lenses keep the bent one.
+  const rimColorSource = rimBlur !== undefined && !toned ? inputSource : base
 
   const renderPass = (k: number, i: number, result: string, source = inputSource) => (
     <feDisplacementMap
@@ -716,7 +734,7 @@ export function LensFilter({
           ) : null}
 
           <feColorMatrix
-            in={base}
+            in={rimColorSource}
             type="saturate"
             values={String(specularSaturation)}
             result="vivid"
