@@ -28,6 +28,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { CodeBlock, CodeBlockContent } from '@/components/ui/code-block';
 import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -41,7 +42,7 @@ import {
   type HomeCategoryKey,
 } from '@/lib/home-messages';
 import { DEFAULT_LANGUAGE, localizeHref, type AppLocale } from '@/lib/i18n';
-import { appName, gitConfig } from '@/lib/shared';
+import { appName, gitConfig, siteUrl } from '@/lib/shared';
 import { cn } from '@/lib/utils';
 
 const CATEGORY_ICONS: Record<HomeCategoryKey, { icon: typeof LayersIcon; color: string }> = {
@@ -128,10 +129,10 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
 
   return (
     <main className="relative isolate flex flex-1 flex-col overflow-x-clip">
-      {/* Ambient page glow */}
+      {/* Ambient page glow, starting under the transparent desktop bar (80px) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1100px] bg-[radial-gradient(ellipse_60%_45%_at_18%_8%,oklch(0.86_0.13_245/0.45),transparent),radial-gradient(ellipse_55%_40%_at_85%_12%,oklch(0.86_0.13_330/0.38),transparent),radial-gradient(ellipse_60%_40%_at_50%_60%,oklch(0.9_0.1_70/0.3),transparent)] dark:bg-[radial-gradient(ellipse_60%_45%_at_18%_8%,oklch(0.42_0.18_255/0.45),transparent),radial-gradient(ellipse_55%_40%_at_85%_12%,oklch(0.4_0.2_320/0.38),transparent),radial-gradient(ellipse_60%_40%_at_50%_60%,oklch(0.4_0.12_60/0.22),transparent)]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1100px] md:-top-20 bg-[radial-gradient(ellipse_60%_45%_at_18%_8%,oklch(0.86_0.13_245/0.45),transparent),radial-gradient(ellipse_55%_40%_at_85%_12%,oklch(0.86_0.13_330/0.38),transparent),radial-gradient(ellipse_60%_40%_at_50%_60%,oklch(0.9_0.1_70/0.3),transparent)] dark:bg-[radial-gradient(ellipse_60%_45%_at_18%_8%,oklch(0.42_0.18_255/0.45),transparent),radial-gradient(ellipse_55%_40%_at_85%_12%,oklch(0.4_0.2_320/0.38),transparent),radial-gradient(ellipse_60%_40%_at_50%_60%,oklch(0.4_0.12_60/0.22),transparent)]"
       />
 
       {/* Hero */}
@@ -176,10 +177,10 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
         </div>
         <div className="mt-6 flex flex-col items-center gap-2">
           <InstallCommand
-            command="npx shadcn@latest add @liquid-glass/button"
+            command={`npx shadcn@latest add ${siteUrl}/r/button.json`}
             copyLabel={t.copy}
             copiedLabel={t.copied}
-            className="w-full max-w-md"
+            className="w-fit max-w-full"
           />
           <p className="text-xs text-muted-foreground">{t.installHint}</p>
         </div>
@@ -244,10 +245,10 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
             {t.editor.docsCta}
           </Button>
           <InstallCommand
-            command="npx shadcn@latest add @liquid-glass/vellum"
+            command={`npx shadcn@latest add ${siteUrl}/r/vellum.json`}
             copyLabel={t.copy}
             copiedLabel={t.copied}
-            className="w-full max-w-md"
+            className="w-fit max-w-full"
           />
         </div>
       </section>
@@ -366,14 +367,16 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
                   <p className="mt-1 text-sm text-muted-foreground">{f.registry.description}</p>
                 </div>
               </div>
-              <pre className="mt-auto overflow-x-auto rounded-[16px] bg-[#1c1c1e] p-4 font-mono text-[12px] leading-6 text-white/85">
-                {['button', 'sidebar', 'data-table'].map((name) => (
-                  <div key={name} className="whitespace-nowrap">
-                    <span className="text-[#ff9f0a]">npx</span> shadcn add{' '}
-                    <span className="text-[#64d2ff]">@liquid-glass/{name}</span>
-                  </div>
-                ))}
-              </pre>
+              <CodeBlock className="mt-auto rounded-[16px] md:rounded-[16px]">
+                <CodeBlockContent language="bash" className="leading-6">
+                  {[
+                    `npx shadcn@latest registry add "@liquid-glass=${siteUrl}/r/{name}.json"`,
+                    'npx shadcn@latest add @liquid-glass/button',
+                    'npx shadcn@latest add @liquid-glass/sidebar',
+                    'npx shadcn@latest add @liquid-glass/data-table',
+                  ].join('\n')}
+                </CodeBlockContent>
+              </CodeBlock>
             </CardContent>
           </Card>
 
@@ -389,12 +392,9 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
               </div>
               <div className="mt-auto flex flex-wrap gap-1.5">
                 {LANGUAGE_NAMES.map((name) => (
-                  <span
-                    key={name}
-                    className="rounded-full bg-black/[0.05] px-2.5 py-1 text-[12px] font-medium text-foreground/80 dark:bg-white/[0.08]"
-                  >
+                  <Badge key={name} variant="secondary" glass={false}>
                     {name}
-                  </span>
+                  </Badge>
                 ))}
               </div>
             </CardContent>
@@ -452,13 +452,16 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {cat.items.map((item) => (
-                      <Link
+                      <Badge
                         key={item.slug}
-                        href={href(`/docs/${cat.base}/${item.slug}`)}
-                        className="rounded-full bg-black/[0.05] px-2.5 py-1 text-[13px] font-medium text-foreground/85 transition-colors hover:bg-(--apple-blue) hover:text-white dark:bg-white/[0.08] dark:hover:bg-(--apple-blue)"
+                        variant="secondary"
+                        size="lg"
+                        glass={false}
+                        render={<Link href={href(`/docs/${cat.base}/${item.slug}`)} />}
+                        className="[a]:hover:bg-(--apple-blue) [a]:hover:text-white dark:[a]:hover:bg-(--apple-blue)"
                       >
                         {item.name}
-                      </Link>
+                      </Badge>
                     ))}
                   </div>
                 </CardContent>

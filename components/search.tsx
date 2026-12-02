@@ -7,7 +7,6 @@ import {
   ChevronRightIcon,
   HashIcon,
   LayoutGridIcon,
-  Loader2Icon,
   RocketIcon,
   SearchIcon,
   SparklesIcon,
@@ -31,6 +30,7 @@ import { SITE_MESSAGES } from '@/lib/locales';
 import { withBasePath } from '@/lib/shared';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
+import { Spinner } from '@/components/ui/spinner';
 import {
   Command,
   CommandDialog,
@@ -445,17 +445,20 @@ export default function DefaultSearchDialog({
   const inputEndAdornment = (
     <div className="flex shrink-0 items-center gap-1.5">
       {search.isLoading && hasQuery && (
-        <Loader2Icon className="size-3.5 animate-spin text-muted-foreground" />
+        <Spinner className="size-4 text-muted-foreground" />
       )}
       {hasQuery && (
-        <button
+        <Button
+          glass={false}
           type="button"
+          variant="secondary"
+          size="icon-xs"
           aria-label={t.clearAriaLabel}
           onClick={() => search.onSearchChange('')}
-          className="inline-flex size-5 items-center justify-center rounded-full bg-black/[0.08] text-muted-foreground transition-colors hover:bg-black/[0.14] hover:text-foreground dark:bg-white/[0.14] dark:hover:bg-white/[0.22]"
+          className="text-muted-foreground hover:text-foreground md:size-5"
         >
           <XIcon className="size-3" />
-        </button>
+        </Button>
       )}
       <Kbd className="hidden md:inline-flex">ESC</Kbd>
     </div>
@@ -534,7 +537,7 @@ export default function DefaultSearchDialog({
             </div>
           ) : search.isLoading && !search.data ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-              <Loader2Icon className="size-4 animate-spin" />
+              <Spinner aria-hidden="true" className="size-4" />
               <span>{t.loading}</span>
             </div>
           ) : search.error ? (
@@ -568,7 +571,10 @@ export function SidebarSearchTrigger() {
           {t.triggerPlaceholder}
         </span>
       </span>
-      <Kbd className="ml-auto shrink-0 border-0 bg-black/[0.06] text-[11px] dark:bg-white/[0.1]">
+      <Kbd
+        dir="ltr"
+        className="ms-auto shrink-0 border-0 bg-black/[0.06] text-[11px] dark:bg-white/[0.1]"
+      >
         ⌘K
       </Kbd>
     </Button>
