@@ -1,0 +1,65 @@
+---
+title: Drawer 抽屜
+description: 遵循 iOS 27 貼邊大圓角液態玻璃規範的手勢抽屜元件，支援四向滑出、多段吸附點（Snap Points）與獨立層 SDF 光學折射。
+keywords:
+  - Drawer
+  - 抽屜
+  - 底部抽屜
+  - 手勢拖曳
+  - Snap Points
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Drawer>` / `<DrawerTrigger>` / `<DrawerContent>` / `<DrawerHeader>` / `<DrawerFooter>` / `<DrawerTitle>` / `<DrawerDescription>` / `<DrawerClose>`），同時也是本庫 `Select`、`Dialog`、`Popover`、`DropdownMenu` 與 `ContextMenu` 在行動端（`< 768px`）的底層手勢容器：
+
+- **預設開啓液態玻璃折射**：`DrawerContent` 預設掛載獨立層 `<LiquidSurfaceBackdrop />`（`glass={true}`），底部滑出時自動應用 `32px` 頂部大圓角與 `openBottom` 無底角折射，且不截斷內部 `Switch`、`Slider` 等 `LiquidLens` 子控件的採樣。
+- **原生手勢交互**：內置 Apple 27 風格頂部拖曳手柄（`showSwipeHandle` 預設開啓），支援 `swipeDirection="down" | "up" | "left" | "right"` 與 `snapPoints` 多段高度吸附。
+
+## 液態玻璃抽屜預覽
+
+拖動頂部手柄可跟手下拉關閉，內置 `Slider` 與 `Switch` 在液態玻璃表面上仍保持完整光學折射；拖動左側「玻璃通透度」可實時預覽透明 ↔ 色調過渡：
+
+<ComponentPreview name="drawer-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/drawer.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/drawer
+```
+
+## 四向滑出（Directions）
+
+透過 `swipeDirection` 支援底部、頂部、左側、右側四個方向滑出，並自動切換對應邊緣的圓角與手柄方向：
+
+<ComponentPreview name="drawer-directions" />
+
+## 多段吸附點（Snap Points）
+
+傳入 `snapPoints={[0.45, 0.85]}` 可實現類似 Apple 地圖與共享表單的半屏 ↔ 展開多段手勢吸附：
+
+<ComponentPreview name="drawer-snap-points" />
+
+## Props API
+
+### `Drawer`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `swipeDirection` | `'down' \| 'up' \| 'left' \| 'right'` | `'down'` | 抽屜滑出與手勢關閉方向 |
+| `showSwipeHandle` | `boolean` | `true` | 是否顯示頂部/側邊拖曳指示手柄 |
+| `snapPoints` | `(number \| string)[]` | — | 多段吸附高度點（如 `[0.45, 0.85]`） |
+| `modal` | `boolean` | `true` | 是否以模態遮罩模式打開 |
+
+### `DrawerContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `backdrop` | `React.ReactNode` | — | 自訂底層折射節點（供復合元件覆蓋預設參數） |

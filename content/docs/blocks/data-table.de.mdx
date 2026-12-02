@@ -1,0 +1,90 @@
+---
+title: DataTable Datentabelle
+description: Ein Admin-Listenblock auf Basis von TanStack Table v9 mit serverseitiger Paginierung, Sortierung, Filterung (Text, Auswahl, Datumsbereich), Spaltensichtbarkeit, Zeilenauswahl und Baumzeilen im Apple 27 Liquid Glass-Stil.
+keywords:
+  - DataTable
+  - Datentabelle
+  - Admin-Tabelle
+  - Paginierung
+  - Sortierung
+  - Filterung
+  - Baumtabelle
+  - TanStack Table
+  - Block
+---
+
+`DataTable` ist ein mehrteiliger Block (`registry:block`) für das gängigste Admin-Listenlayout — **Symbolleiste + Tabelle + Paginierung**:
+
+- **Serverseitiger Modus**: Paginierung, Sortierung und Filterung werden von der Seite verwaltet (meist mit URL-Query-Parametern synchronisiert). Die Tabelle rendert die aktuelle Seite und meldet Änderungen über `onChange`.
+- **Entwurfsfilter**: Sowohl die Filter-Popovers im Spaltenkopf als auch das Filterpanel der Symbolleiste bearbeiten einen lokalen Entwurf; Änderungen werden erst beim Klick auf **Suchen** übernommen (ein Klick ohne Änderungen löst `refresh` aus).
+- **Liquid Glass**: Die Tabelle liegt in einem `medium`-Glaspanel, die Paginierung ist in einer gemeinsamen Glaskapsel (`ButtonGroup`) gebündelt. Mit `glass={false}` wird der gesamte Block (Tabelle, Schaltflächen, Popovers) 100 % deckend.
+- **Scrollen mit fester Höhe**: In einem Flex-Container mit fester Höhe füllt die Tabelle den verfügbaren Platz mit eigenständig scrollbarem Körper und fixiertem Kopf; andernfalls wächst sie mit dem Inhalt.
+
+Unten sind das Standard-Liquid Glass (`glass`) und 100 % deckend (`glass={false}`) nebeneinander dargestellt:
+
+<ComponentPreview name="data-table-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/data-table
+```
+
+Die Quelldateien werden in `components/blocks/data-table/` installiert (gemäß `aliases.components` in `components.json`), inklusive abhängiger Komponenten (`table`, `popover`, `select`, `calendar` usw.) und `@tanstack/react-table@^9`.
+
+## Synchronisation mit URL-Suchparametern
+
+`DataTable` ist router- und protokollunabhängig: Die Kommunikation erfolgt ausschließlich über `pagination` / `sorting` / `columnFilters` sowie `onChange(query)`. Serialisieren und deserialisieren Sie `DataTableQuery` in Ihren Seiten mit dem gewünschten Router oder State-Tool (`useSearchParams`, `nuqs`, Route-Loader usw.).
+
+## Baumtabelle
+
+Übergeben Sie `getSubRows`, um hierarchische Baumzeilen zu aktivieren (standardmäßig aufgeklappt; vom Nutzer eingeklappte Zeilen bleiben beim Aktualisieren erhalten). Nutzen Sie `showPageOptions={false}` bei unpaginierten Tabellen, um nur die Gesamtanzahl anzuzeigen.
+
+<ComponentPreview name="data-table-tree" />
+
+## Responsives Verhalten
+
+| | Desktop (macOS 27, `≥ 768px`) | Mobil (iOS 27, `< 768px`) |
+| :--- | :--- | :--- |
+| Filter / Sortierung / Spalten | Verankertes Glas-Popover / Menü | Liquid Glass-Drawer von unten (Popover / DropdownMenu / Select passen sich automatisch an) |
+| Datumsbereich | Zweimonats-Kalender | Einmonats-Kalender |
+| Symbolleisten-Buttons | Symbol + Beschriftung | Nur Symbol (mit `aria-label`) |
+| Erste / Letzte Seite | Sichtbar (`≥ 1024px`) | Ausgeblendet (nur Zurück / Weiter) |
+
+## Props-API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `columns` | `DataTableColumnDef<TData>[]` | — | Spaltendefinitionen; `meta.title` benennt das Spaltenmenü, `size` steuert die Breitenproportion |
+| `data` | `TData[]` | — | Zeilen der aktuellen Seite |
+| `total` | `number` | — | Gesamtanzahl der Zeilen über alle Seiten |
+| `getRowId` | `(row) => string` | — | Eindeutige Zeilen-ID für seitenübergreifende Auswahl |
+| `loading` | `boolean` | `false` | Zeigt ein Lade-Overlay und dreht das Aktualisieren-Symbol |
+| `pagination` / `sorting` / `columnFilters` | TanStack-Zustand | Seite 1 · 10 Zeilen / keine / keine | Kontrollierter Abfragezustand der Seite |
+| `onChange` | `(query: DataTableQuery) => void` | — | Wird bei Paginierung, Sortierung oder Klick auf Suchen ausgelöst (setzt `pageIndex` bei Filteränderung auf `0`) |
+| `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Übergeben Sie `onRowSelectionChange` für seitenübergreifende Zeilenauswahl |
+| `filterOptions` | `DataFilterOptions<TData>` | — | Zuordnung von Spalten-ID zur Filterkonfiguration (`input` / `select` / `dateRange`) |
+| `extraBars` | `ReactNode` | — | Zusätzliche Aktionen rechts in der Symbolleiste (z. B. „Erstellen“) |
+| `refresh` | `() => void` | — | Zeigt den Aktualisieren-Button; wird auch bei unveränderter Suche aufgerufen |
+| `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor für verschachtelte Baumzeilen |
+| `showPageOptions` | `boolean` | `true` | Seitengrößen-Auswahl und Paginierungs-Buttons anzeigen |
+| `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Verfügbare Seitengrößen |
+| `locale` | `LiquidGlassLocaleInput` | Globales `locale` | UI-Sprache dieser Instanz; überschreibt `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<DataTableMessages>` | Standardtexte | Textüberschreibungen, tief zusammengeführt mit Standardtexten und globalem `messages.dataTable` |
+| `glass` | `boolean` | `true` | Liquid Glass-Material für Tabelle und Symbolleiste; `false` rendert 100 % deckend |
+| `className` | `string` | — | CSS-Klasse des Root-Containers |
+
+### `DataFilterOption`
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `type` | `'input' \| 'select' \| 'dateRange'` | Textsuche / Einzelauswahl / Datumsbereich (`{ from?: Date; to?: Date }`) |
+| `title` | `ReactNode` | Beschriftung des Filterfelds |
+| `description` | `string` | Hilfetext unter dem Popover-Titel (standardmäßig nach Filtertyp) |
+| `placeholder` | `string` | Platzhalter für Eingabe- / Auswahlfelder |
+| `options` | `{ label; value }[]` | Auswahlmöglichkeiten für `select`-Filter |

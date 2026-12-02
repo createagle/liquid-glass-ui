@@ -1,0 +1,53 @@
+---
+title: Introduction
+description: Ce qu’est Liquid Glass UI, pourquoi elle existe et ce qu’elle inclut.
+keywords:
+  - Introduction
+  - Liquid Glass UI
+  - Liquid Glass
+  - shadcn/ui
+  - Base UI
+  - Principes de conception
+  - Bibliothèque de composants
+---
+
+**Liquid Glass UI** est une bibliothèque de composants React qui transpose la matière **Liquid Glass** d’Apple (macOS et iOS) sur le web. Conçue à la manière de shadcn/ui (Base UI + Tailwind CSS v4), elle n’est pas un paquet npm : la CLI shadcn copie le code source du composant directement dans votre projet afin que vous puissiez le lire et le modifier librement.
+
+## Ce que vous obtenez
+
+- **67 composants + 5 blocs** : tout le catalogue shadcn/ui, plus le chat, des outils développeur, le téléversement de fichiers, un éditeur riche, un tableau de données et d’autres modules complets.
+- **Réfraction optique réelle** : les surfaces en verre réfractent et soulignent leurs bords ; sur les navigateurs sans filtres SVG d’arrière-plan (Safari, Firefox), elles basculent automatiquement sur un verre dépoli de même teinte et même flou.
+- **Deux formes natives** : à partir de `768px`, les composants adoptent les dimensions et interactions macOS ; en dessous, ils passent aux formats tactiles iOS — Select et DropdownMenu deviennent par exemple des tiroirs inférieurs glissables.
+- **Transparence et couleur d’accentuation globales** : comme dans Réglages Système, ajustez tout le verre en continu de Clair à Teinté et choisissez une couleur d’accentuation.
+- **12 langues intégrées** : chaque composant embarque son propre dictionnaire, sans framework i18n requis.
+- **Animations à ressort** : ressorts Motion calibrés pour macOS et iOS, respectant automatiquement le réglage Réduire les animations.
+
+## Principes de conception
+
+- **Même API que shadcn/ui** : mêmes noms d’export, usage contrôlé / non contrôlé et props de formulaire. `variant` exprime uniquement la sémantique — Button conserve `default`, `secondary`, `outline`, `ghost`, `destructive` et `link`.
+- **La matière vient uniquement de `glass`** : chaque composant vitré dispose d’une prop `glass`, en verre par défaut et 100 % opaque avec `glass={false}`. Rien ne devient vitré par simple placement.
+- **Adaptatif selon le viewport** : aucune prop `platform` ; la forme bureau ou mobile dépend uniquement de la largeur d’écran.
+- **Fonctionne sans provider** : chaque composant inclut des jetons par défaut. `LiquidGlassProvider` ne sert qu’à régler la transparence, la couleur d’accentuation ou la langue.
+- **Vous possédez le code** : données, stockage et routage restent dans votre application ; les composants et blocs s’y connectent via props et callbacks.
+
+## Stack technique
+
+| Dépendance | Rôle |
+| :--- | :--- |
+| React 19 | Environnement d’exécution. Les composants ne dépendent pas de Next.js et fonctionnent dans tout projet React 19 + Tailwind CSS v4 |
+| Base UI (`@base-ui/react`) | Primitives accessibles sans style |
+| Tailwind CSS v4 | Styles et points de rupture adaptatifs |
+| Motion (`motion/react`) | Animations à ressort |
+| shadcn CLI | Installe les composants depuis le Registry |
+
+## Étapes suivantes
+
+<Cards>
+  <Card title="Démarrage rapide" description="Enregistrez le Registry et installez votre premier composant." href="/fr/docs" />
+  <Card title="Concepts clés" description="Matière vitrée, héritage, Over-Glass et les deux formes adaptatives." href="/fr/docs/concepts" />
+  <Card title="Paramètres globaux" description="Configurez opacité, couleur d’accentuation, matière et animations pour tout le site ou une zone." href="/fr/docs/liquid-glass" />
+  <Card title="Internationalisation" description="12 langues intégrées, surcharges de texte et mise en page RTL." href="/fr/docs/i18n" />
+  <Card title="IA et LLMs" description="Aidez Cursor, Claude Code et d’autres outils d’IA à comprendre la bibliothèque." href="/fr/docs/ai" />
+  <Card title="Composants" description="Parcourez les 67 composants." href="/fr/docs/components" />
+  <Card title="Blocs" description="Fonctionnalités complètes prêtes à l’emploi." href="/fr/docs/blocks" />
+</Cards>

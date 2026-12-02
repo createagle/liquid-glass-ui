@@ -1,0 +1,44 @@
+---
+title: Carousel 輪播
+description: 基於 Embla 的輪播，前後翻頁按鈕預設為 Apple 27 液態玻璃圓形按鈕（glass secondary），支援橫向與縱向。
+keywords:
+  - Carousel
+  - 輪播
+  - 幻燈片
+  - Slider
+  - Embla
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Carousel` / `CarouselContent` / `CarouselItem` / `CarouselPrevious` / `CarouselNext`，基於 Embla Carousel）：
+
+- **液態玻璃翻頁按鈕**：`CarouselPrevious` / `CarouselNext` 預設為 `glass` + `secondary` 圓形按鈕，可透過 `glass={false}` 關閉。
+- **方向**：支援 `orientation="horizontal" | "vertical"`。
+
+<ComponentPreview name="carousel-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/carousel.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/carousel
+```
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Carousel` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.carousel` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<CarouselMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.carousel` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `previous` | 上一張 |
+| `next` | 下一張 |

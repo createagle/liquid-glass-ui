@@ -1,0 +1,33 @@
+---
+title: Avatar 頭像
+description: Apple 27 聯繫人頭像：0.5px 內描邊防止照片與背景融合，缺省時顯示 iOS 通訊錄風格灰色漸變姓名縮寫，行動端 40px ↔ 桌面端 32px，支援在線徽標與頭像組。
+keywords:
+  - Avatar
+  - 頭像
+  - 聯繫人
+  - 頭像組
+  - AvatarGroup
+  - macOS 27
+  - iOS 27
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Avatar` / `AvatarImage` / `AvatarFallback` / `AvatarBadge` / `AvatarGroup` / `AvatarGroupCount`）：
+
+- **0.5px 內描邊**：避免淺色照片與背景融為一體，深淺色模式各自適配。
+- **通訊錄縮寫**：`AvatarFallback` 使用 iOS 通訊錄的灰色漸變底與白色粗體縮寫。
+- **雙端尺寸**：`sm` 28px ↔ 24px、`default` 40px ↔ 32px、`lg` 56px ↔ 40px（行動端 ↔ 桌面端）。
+- **在線徽標**：`AvatarBadge` 預設使用 Apple Green 並帶背景色描邊。
+
+<ComponentPreview name="avatar-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/avatar.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/avatar
+```
+

@@ -1,13 +1,13 @@
-From: Design Systems <design@apple-liquid.ui>
-To: Engineering Team <eng@apple-liquid.ui>
-Subject: Apple Liquid UI · FilePreview Block Release Notes
+From: Design Systems <design@liquid-glass.ui>
+To: Engineering Team <eng@liquid-glass.ui>
+Subject: Liquid Glass UI · FilePreview Block Release Notes
 Date: Mon, 30 Nov 2026 10:30:00 +0800
 MIME-Version: 1.0
 Content-Type: text/plain; charset="utf-8"
 
 Hi team,
 
-The FilePreview block is now live in the Apple Liquid UI registry.
+The FilePreview block is now live in the Liquid Glass UI registry.
 
 Highlights:
 - Supports PDF, Office (Word / Excel / PowerPoint / CSV), OFD, EPUB, XPS
@@ -18,4 +18,4 @@ Highlights:
 Every format engine loads on demand via dynamic import, keeping initial pages fast and compatible with static export.
 
 Best regards,
-Apple Liquid UI Team
+Liquid Glass UI Team

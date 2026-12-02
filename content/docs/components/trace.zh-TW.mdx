@@ -1,0 +1,41 @@
+---
+title: Trace 執行追蹤
+description: 展示 AI 或任務執行步驟的追蹤列表：執行中流光、失敗紅色、等待半透明，可折疊查看每一步的詳情。
+keywords:
+  - Trace
+  - 追蹤
+  - 執行步驟
+  - 進度
+  - AI
+  - 日誌
+  - 折疊
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Trace` / `TraceLine` / `TraceIcon` / `TraceTitle` / `TraceDescription` / `TraceCollapsible` / `TraceCollapsibleTrigger` / `TraceCollapsibleContent`）：
+
+- **雙端排版**：步驟文字為次要標籤，行動端 15px ↔ 桌面端 13px，懸停或聚焦時變為主文字色；耗時等說明文字使用等寬數字。
+- **狀態**：`status="running"` 標題帶流光動畫（開啓「減弱動態效果」時關閉），`error` 使用系統紅色，`pending` 半透明。
+- **可折疊詳情**：`TraceCollapsible` 復用本庫的 `Collapsible`，以 Apple 曲線展開收起，右側箭頭同步旋轉；詳情區左側帶一條細引導線，與步驟圖標對齊。
+
+<ComponentPreview name="trace-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/trace.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/trace
+```
+
+## Props API
+
+### TraceLine
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `status` | `'running' \| 'error' \| 'pending'` | — | 執行中（流光）、失敗（紅色）或等待（半透明） |
+
+`TraceCollapsible` 支援 `defaultOpen`，或成對傳入受控的 `open` 與 `onOpenChange`。

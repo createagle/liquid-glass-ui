@@ -1,0 +1,68 @@
+---
+title: Chart 圖表
+description: 基於 Recharts 的 Apple 風格圖表：系統色調色板、細分隔網格、液態玻璃 Tooltip 與圓點圖例。
+keywords:
+  - Chart
+  - 圖表
+  - 柱狀圖
+  - 面積圖
+  - 折線圖
+  - 環形圖
+  - 餅圖
+  - Recharts
+  - 資料可視化
+---
+
+完全相容 shadcn/ui 標準 Chart API（`ChartContainer` / `ChartTooltip` / `ChartTooltipContent` / `ChartLegend` / `ChartLegendContent` / `ChartStyle` 與 `ChartConfig`），圖表本身直接使用 Recharts 元件：
+
+- **Apple 系統色調色板**：`--chart-1` ~ `--chart-5` 依次為系統藍、綠、橙、紫、青，淺色與深色分別對應 iOS 27 / macOS 27 的系統色，隨 `liquid-glass` 基礎包一起安裝。
+- **液態玻璃 Tooltip**：提示框與選單使用同一套 `menu` 檔玻璃材質，隨「玻璃通透度」變化，標題加粗、數值使用等寬數字，指示器為圓點或圓角竪線。
+- **克制的坐標軸**：刻度文字為次要標籤（行動端 12px ↔ 桌面端 11px），網格與參考線使用系統分隔線顏色，懸停光標為極淡的底色。
+- **圓點圖例**：`ChartLegendContent` 使用圓形色點與次要文字，空間不足時自動換行。
+
+<ComponentPreview name="chart-bar-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/chart.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/chart
+```
+
+## 面積圖
+
+<ComponentPreview name="chart-area-demo" />
+
+## 環形圖
+
+<ComponentPreview name="chart-donut-demo" />
+
+## Props API
+
+### ChartContainer
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `config` | `ChartConfig` | — | 每個資料鍵的 `label`、`icon` 與 `color`（或按 `light` / `dark` 分別配置的 `theme`），會生成 `--color-<key>` 變量 |
+| `initialDimension` | `{ width: number; height: number }` | `320 × 200` | 首次測量前的初始尺寸 |
+
+### ChartTooltipContent
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `indicator` | `'dot' \| 'line' \| 'dashed'` | `'dot'` | 指示器樣式 |
+| `hideLabel` | `boolean` | `false` | 隱藏標題行 |
+| `hideIndicator` | `boolean` | `false` | 隱藏指示器 |
+| `nameKey` / `labelKey` | `string` | — | 從資料中讀取名稱 / 標題所用的鍵 |
+
+### ChartLegendContent
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `hideIcon` | `boolean` | `false` | 隱藏 `config` 中配置的圖標，改用圓點 |
+| `nameKey` | `string` | — | 從資料中讀取圖例名稱所用的鍵 |

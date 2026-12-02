@@ -1,0 +1,72 @@
+---
+title: Blocchi
+description: Funzionalità complete pronte all’uso costruite con Liquid Glass UI — tabelle dati, anteprima file, filtri, layout impostazioni ed editor ricco — installabili con un solo comando da shadcn Registry.
+keywords:
+  - Blocchi
+  - Block
+  - DataTable
+  - FilePreview
+  - FilterPanel
+  - SettingsSplit
+  - Vellum
+  - Editor di testo ricco
+  - Modelli
+---
+
+I blocchi sono funzionalità complete assemblate con i componenti Liquid Glass UI. Se un componente è un singolo controllo, un blocco è un’intera sezione di pagina — tabella admin, visualizzatore file, schermata impostazioni o editor — con stato, interazioni e testi già collegati.
+
+- **Un comando, più file**: ogni blocco è una voce `registry:block`. La CLI copia l’intera cartella in `components/blocks/<name>/` e installa componenti e pacchetti npm necessari.
+- **Stesse convenzioni dei componenti**: seguono `glass` ed ereditarietà del materiale, passano tra macOS 27 e iOS 27 a `768px` e includono tutte le 12 lingue via `locale` / `messages`.
+- **Il tuo codice**: come in shadcn/ui, puoi leggere e modificare liberamente i file. Dati, storage e routing restano nella tua app.
+
+## Tutti i blocchi
+
+<Cards>
+  <Card
+    title="DataTable"
+    description="Tabella admin su TanStack Table v9: paginazione, ordinamento e filtri lato server, visibilità colonne, selezione e righe ad albero."
+    href="/it/docs/blocks/data-table"
+  />
+  <Card
+    title="FilePreview"
+    description="Anteprima di immagini, video, PDF, Office, archivi, email, CAD, modelli 3D, mappe e codice con toolbar in vetro e dialogo a schermo intero."
+    href="/it/docs/blocks/file-preview"
+  />
+  <Card
+    title="FilterPanel"
+    description="Area filtri richiudibile per elenchi: campo di ricerca e chip a scelta singola o multipla applicati al clic su Cerca."
+    href="/it/docs/blocks/filter-panel"
+  />
+  <Card
+    title="SettingsSplit"
+    description="Layout a due pannelli stile Impostazioni di Sistema con navigazione in vetro ridimensionabile e richiudibile; diventa schede segmentate iOS su mobile."
+    href="/it/docs/blocks/settings-split"
+  />
+  <Card
+    title="Vellum Editor"
+    description="Editor ricco stile Notion su Tiptap 3: menu /, bolla di formattazione, trascinamento blocchi, tabelle, matematica, diagrammi e renderer di sola lettura."
+    href="/it/docs/blocks/vellum"
+  />
+</Cards>
+
+## Installazione
+
+Installa qualsiasi blocco per nome; le dipendenze vengono aggiunte automaticamente.
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/data-table
+```
+
+## Di cosa si occupa un blocco
+
+| Area | Comportamento |
+| :--- | :--- |
+| **Materiale** | Vetro di default; `glass={false}` rende opaco l’intero blocco, inclusi menu e dialoghi |
+| **Responsive** | Desktop segue macOS 27; sotto `768px` menu e select diventano drawer iOS 27 e le toolbar si riadattano |
+| **Lingua** | `locale` e `messages` sulla radice del blocco si propagano a tutte le parti e agli overlay. Vedi [Internazionalizzazione](/it/docs/i18n) |
+| **Dati** | I blocchi non eseguono fetch né salvano da soli: paginazione, filtri, upload e persistenza passano dalle tue callback |

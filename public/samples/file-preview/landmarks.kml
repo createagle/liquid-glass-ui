@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Cupertino Design Landmarks</name>
+    <Placemark>
+      <name>Glass Ring Center</name>
+      <description>Central courtyard pavilion.</description>
+      <Point><coordinates>-122.0090,37.3346,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Visitor Gallery</name>
+      <description>Public showcase space.</description>
+      <Point><coordinates>-122.0054,37.3328,0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Walkway Loop</name>
+      <LineString>
+        <coordinates>
+          -122.0090,37.3346,0
+          -122.0072,37.3337,0
+          -122.0054,37.3328,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+  </Document>
+</kml>

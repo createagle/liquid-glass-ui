@@ -1,0 +1,76 @@
+---
+title: Tabs 分頁
+description: 參考 Apple iOS 27 與 macOS 27 打造的液態玻璃 Tabs / Segmented Control / Floating Tab Bar，支援按住拖動水滴透鏡實時放大折射與響應式形態切換。
+keywords:
+  - Tabs
+  - 分頁
+  - 分段控制器
+  - Segmented Control
+  - Tab Bar
+  - 懸浮導覽欄
+  - Liquid Glass
+  - 液態玻璃
+  - 拖曳折射
+  - 光學透鏡
+  - Motion
+---
+
+基於 `@base-ui/react/tabs`、`@liqui-design/glass` 與 `motion/react` 建構，嚴格對照 **Apple iOS 27（Segmented Controls / Tab Bars）** 與 **Apple macOS 27（Segmented Controls）** 設計規範。
+
+- **動態液態水滴透鏡**：點擊切換或**按住滑桿左右拖動**時，滑桿會浮起為高透光學透鏡（`blur: 0`、`dispersion: 0.06`），掠過標籤上方時真實放大並折彎底層文字與圖標，並隨移動速度產生液態拉伸（Squash & Stretch）。
+- **原生視口響應式**：無需額外 Provider，自動按 `< 768px`（iOS 27）與 `>= 768px`（macOS 27）切換尺寸、圓角、堆疊方向與彈簧阻尼。
+
+## 懸浮液態玻璃（Glass）
+
+試試直接點擊切換，或者**按住當前選中的膠囊左右拖動**，觀察玻璃透鏡掠過文字時的放大折射和色散效果：
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tabs.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tabs
+```
+
+## 懸浮導覽欄（Tab Bar：iOS 27 ↔ macOS / iPad 27）
+
+同一個 `variant="tab-bar"` 在不同螢幕寬度下自動切換結構：
+- **行動端（`< 768px`）**：iOS 27 標誌性的 `62px` 懸浮玻璃膠囊，圖標在上、文字在下（`11px`），選中態使用 Apple Blue `#0088FF` / `#0091FF`，支援手指左右滑動擦洗切換。
+- **桌面端（`>= 768px`）**：自動舒展為 iPad / macOS 27 風格的 `44px` 橫向圖標+文字懸浮膠囊導覽欄。
+
+<ComponentPreview name="tabs-floating-tab-bar" />
+
+## 分段控制器（Segmented Control · Default）
+
+對照 iOS 27 `Segmented Controls`（`44px` 全膠囊軌道）與 macOS 27 `Segmented Controls`（`32px` 緊湊全膠囊軌道），拖動時滑桿同樣會化作透明折射玻璃水滴：
+
+<ComponentPreview name="tabs-segmented" />
+
+## 極簡下划線（Line）
+
+適合常規內容區域、表單與設定頁，保留 Apple Blue 彈簧滑動指示條：
+
+<ComponentPreview name="tabs-line" />
+
+## 縱向玻璃分頁（Vertical）
+
+傳入 `orientation="vertical"` 即可呈現側邊懸浮液態玻璃分頁：
+
+<ComponentPreview name="tabs-vertical" />
+
+## Props API
+
+### `TabsList`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | 佈局：`default` 為分段控制器，`tab-bar` 為響應式圖標導覽欄，`line` 為極簡下划線 |
+| `glass` | `boolean` | `true` | 液態玻璃材質：`default` 為懸浮玻璃膠囊（`false` 為 100% 不透明的分段控制器），`tab-bar` 為玻璃導覽欄（`false` 為不透明導覽欄），`line` 忽略。`glass={false}` 時指示器同步去掉液態玻璃水滴折射，保持純實體彈簧滑動 |
+| `refraction` | `number` | `28` | 拖動/切換時懸浮液態玻璃水滴的凸透鏡折射強度（px） |
+| `dispersion` | `number` | `0.055` | 懸浮液態水滴邊緣微弱 RGB 光學色散強度（`0` 為純無色折射） |
+| `disableMotion` | `boolean` | `false` | 停用拖曳擦洗與液態折射透鏡動效（自動尊重 `prefers-reduced-motion`） |

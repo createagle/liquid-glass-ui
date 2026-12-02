@@ -24,7 +24,12 @@ shadcn/ui 標準 JSX API（`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / 
 
 ## インストール（Shadcn Registry）
 
-```bash
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/code-block.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/code-block
 ```
 

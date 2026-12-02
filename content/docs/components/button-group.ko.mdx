@@ -1,6 +1,6 @@
 ---
 title: ButtonGroup 버튼 그룹
-description: 기본적으로 여러 버튼을 Apple 27 툴바의 공유 Liquid Glass 캡슐로 결합하며, glass={false}일 때는 양 끝이 둥근 Bordered 분할 행으로 연결합니다.
+description: 여러 버튼을 Apple 27 툴바의 공유 캡슐(가로 풀 필, 세로 22px ↔ 14px)로 통합하며, 기본은 Liquid Glass, glass={false}일 때도 동일한 캡슐 형태를 유지한 채 100% 불투명으로 렌더링합니다.
 keywords:
   - ButtonGroup
   - 버튼 그룹
@@ -10,9 +10,9 @@ keywords:
 
 표준 shadcn/ui JSX API(`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`, `orientation` 지원)와 완벽히 호환됩니다:
 
-- **캡슐 연결**: 가로 배치 시 양 끝 버튼은 풀 캡슐을 유지하고 안쪽 경계는 직선으로 이어지며, 세로 배치 시 양 끝은 18px ↔ 12px 둥근 모서리가 적용됩니다.
-- **텍스트 접두사**: `ButtonGroupText`는 Bordered 중립 채움 캡슐을 렌더링합니다.
-- **공유 글래스 캡슐(기본)**: iOS 27 `Toolbars / Buttons` 및 macOS 27 툴바 그룹 규격에 맞춰 전체 그룹을 하나의 `Regular - Small` Liquid Glass 캡슐로 감싸며(안쪽 여백 iOS 4px / macOS 2px) 내부 버튼은 자동으로 Over-Glass로 전환됩니다(`variant="ghost"` 권장). 이미 유리 표면 위에 놓이면 캡슐이 자동 해제됩니다.
+- **통일된 공유 캡슐**: 가로 배치에서는 항상 풀 캡슐, 세로 배치에서는 `22px ↔ 14px` 둥근 모서리로 렌더링되며 안쪽 여백(iOS 4px / macOS 2px)으로 단일 버튼과 높이를 맞춥니다.
+- **텍스트 접두사**: `ButtonGroupText`는 내부 버튼 높이에 맞춘 Bordered 중립 채움 캡슐을 렌더링합니다.
+- **Liquid Glass 및 불투명 전환**: 기본값은 `Regular - Small` Liquid Glass 캡슐이며 내부 버튼은 자동으로 Over-Glass로 전환됩니다(`variant="ghost"` 권장). `glass={false}`에서도 동일한 둥근 캡슐 규격을 유지한 채 100% 불투명으로 렌더링되며, 유리 표면 위에서는 자동으로 Over-Glass 캡슐로 전환됩니다.
 
 <ComponentPreview name="button-group-demo" />
 
@@ -33,7 +33,12 @@ keywords:
 
 ## 설치 (Shadcn Registry)
 
-```bash
+```bash title="1. 전체 URL로 직접 설치"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/button-group
 ```
 
@@ -44,4 +49,4 @@ npx shadcn@latest add @liquid-glass/button-group
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 배치 방향 |
-| `glass` | `boolean` | `true` | 공유 Liquid Glass 캡슐로 병합하며 내부 버튼을 Over-Glass로 전환. `false`는 Bordered 분할 행(내부 `Button`도 자동으로 불투명 상속). 유리 표면 위에서는 자동 해제 |
+| `glass` | `boolean` | `true` | 공유 Liquid Glass 캡슐(내부 버튼은 자동으로 Over-Glass 전환). `false`에서도 동일한 둥근 캡슐 규격의 100% 불투명 캡슐로 렌더링. 유리 표면 위에서는 Over-Glass 캡슐로 전환 |

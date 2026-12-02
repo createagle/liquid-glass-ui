@@ -1,0 +1,37 @@
+---
+title: Direction 文字方向
+description: 為阿拉伯語、希伯來語等從右到左（RTL）界面提供文字方向上下文，讓 Slider、Switch 等元件自動鏡像。
+keywords:
+  - Direction
+  - 文字方向
+  - RTL
+  - LTR
+  - 從右到左
+  - 國際化
+  - 多語言
+---
+
+完全相容 shadcn/ui 標準 API，直接匯出 `@base-ui/react` 的 `DirectionProvider` 與 `useDirection()`。在外層包裹 `DirectionProvider`（並給容器設定相同的 `dir`）後，基於 Base UI 的元件會按方向鏡像交互：例如 `Slider` 從右側開始填充、鍵盤方向鍵反轉，`Switch` 等元件的佈局隨 `dir` 一起翻轉。本庫元件的間距與位置大多使用邏輯屬性（`ms-*` / `me-*` / `start-*` / `end-*`），在 RTL 下也能正確對齊。
+
+<ComponentPreview name="direction-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/direction.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/direction
+```
+
+## Props API
+
+### DirectionProvider
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'ltr' \| 'rtl'` | `'ltr'` | 子樹的文字方向 |
+
+`useDirection()` 返回當前的文字方向，供自訂元件讀取。

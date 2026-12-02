@@ -1,0 +1,117 @@
+---
+title: Sidebar 側邊欄
+description: 響應式 Apple Liquid Glass 側邊欄系統：桌面端呈現 macOS 27 懸浮圓角玻璃邊欄與圖標折疊模式，行動端自動切換為 iOS 27 側滑液態玻璃 Sheet。
+keywords:
+  - Sidebar
+  - 側邊欄
+  - 導覽邊欄
+  - 懸浮邊欄
+  - Floating Sidebar
+  - 折疊邊欄
+  - 快捷鍵 ⌘B
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 24 個組合子元件（`<SidebarProvider>` / `<Sidebar>` / `<SidebarInset>` / `<SidebarHeader>` / `<SidebarContent>` / `<SidebarFooter>` / `<SidebarGroup>` / `<SidebarMenu>` / `<SidebarMenuButton>` / `<SidebarMenuSub>` / `<SidebarTrigger>` / `<SidebarRail>` 等）：
+
+- **macOS 27 懸浮液態玻璃（`variant="floating"`）**：側邊欄以 `22px` 大圓角懸空浮於主畫布之上，內置 `<LiquidSurfaceBackdrop />` 真實折射壁紙邊緣與柔和內高光；`variant="inset"` 與 `variant="sidebar"` 同樣採用獨立 `-z-10` 玻璃層，不截斷內部控件光學效果。
+- **拖曳句柄動態調整分欄佔比**：側邊欄與主內容區之間預設提供自適應拖曳句柄（`resizable` 預設開啓），展開態與收起態均在滑鼠懸停、鍵盤聚焦或拖曳時淡入顯示，支援實時拖動調整兩欄比例、拖動至最小寬度後繼續向內超拉自動收起、收起態向外拖曳平滑展開、雙擊重置預設寬度，以及焦點狀態下透過左右方向鍵微調；拖曳過程中自動停用寬度過渡動畫並限制最大佔比（預設不超過容器 `55%`）。
+- **雙端交互自適應**：桌面端支援 `⌘B` / `Ctrl+B` 快捷鍵或 `<SidebarTrigger>` 一鍵在展開態與 `icon` 圖標折疊態（僅居中顯示單個主圖標，懸停自動顯示 Liquid Glass Tooltip）之間切換；含 `<SidebarMenuSub>` 的選單項在 `icon` 收起態點擊後會直接在右側以 Liquid Glass `DropdownMenu` 形式級聯彈出，支援任意深層嵌套；行動端（`< 768px`）自動接管為原生 `Sheet` 液態玻璃側滑抽屜。
+- **Apple Blue 恆定激活膠囊**：選中的選單項、子選單與角標均使用恆定 Apple Blue 柔和膠囊高亮，確保在任意玻璃通透度下保持清晰層次。
+
+## 響應式實時預覽
+
+包含內置 `SidebarInput` 搜索過濾、角標計數器、3 級深層嵌套子選單與 `icon` 折疊右側 Dropdown 級聯選單；點擊左上角按鈕收起後點擊「專案目錄」圖標，或切換 **行動端圖標** 查看側滑玻璃 Sheet：
+
+<ComponentPreview name="sidebar-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sidebar.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sidebar
+```
+
+## 內嵌分欄工作台（Inset）
+
+適合郵件、筆記等雙欄主從視圖應用，主內容區自動帶圓角卡片抬升效果：
+
+<ComponentPreview name="sidebar-inset" />
+
+## 右側屬性檢查器（Side Right）
+
+設定 `side="right"` 即可作為設計工具右側檢查器欄使用；由於玻璃材質位於獨立 `-z-10` 圖層，內部嵌入 `Switch` 光學水滴時仍能正常採樣折射：
+
+<ComponentPreview name="sidebar-right" />
+
+## Props API
+
+### `SidebarProvider`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `defaultOpen` | `boolean` | `true` | 非受控模式下桌面端初始展開狀態 |
+| `open` | `boolean` | — | 受控展開狀態 |
+| `onOpenChange` | `(open: boolean) => void` | — | 展開狀態變更回調（同步寫入 Cookie） |
+| `defaultWidth` | `number` | `256` | 非受控模式下桌面端初始側邊欄寬度（px） |
+| `width` | `number` | — | 受控模式下桌面端側邊欄寬度（px） |
+| `onWidthChange` | `(width: number) => void` | — | 拖曳或重置寬度時的回調 |
+| `minWidth` | `number` | `180` | 拖曳允許的最小寬度（px） |
+| `maxWidth` | `number` | `480` | 拖曳允許的最大寬度（px，同時受容器 `55%` 佔比上限約束） |
+
+### `Sidebar`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'left' \| 'right'` | `'left'` | 側邊欄停靠方向 |
+| `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | 佈局形態（停靠邊欄 / 懸浮玻璃面板 / 內嵌分欄） |
+| `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | 收起模式（滑出隱藏 / 縮為圖標列 / 不可折疊） |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `resizable` | `boolean` | `true` | 是否在側邊欄與主內容區之間顯示可拖曳句柄以調整兩欄佔比 |
+
+### `SidebarInset`
+
+主內容區容器（`<main>`）。預設與懸浮 `Sidebar` 共用同一 `large` 液態玻璃材質（`LiquidSurfaceBackdrop`，圓角自動讀取 `className` 中的 `rounded-*`），內部內容自動切換為 Over-Glass 樣式。
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+
+### `SidebarMenuSub`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `true` | 控制展開態下子選單樹是否顯示；傳入 `open`（而非條件卸載）可確保收起至 `icon` 模式後仍能在右側 `DropdownMenu` 中完整彈出多級嵌套子選單 |
+
+### `SidebarTrigger`
+
+繼承 `Button` 的全部屬性。在非玻璃容器上可傳入 `<SidebarTrigger glass />` 開啓液態玻璃材質；位於玻璃 `SidebarInset` 內時自動切換為 Over-Glass 樣式。
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`SidebarProvider` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.sidebar` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<SidebarMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.sidebar` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `title` | 側邊欄 |
+| `toggle` | 切換側邊欄 |
+| `expandDragAriaLabel` | 拖曳展開側邊欄 |
+| `resizeAriaLabel` | 調整側邊欄寬度 |
+| `expandDragTitle` | 拖曳展開側邊欄，雙擊重設 |
+| `resizeTitle` | 拖曳調整寬度，雙擊重設 |
+| `railAriaLabel` | 調整側邊欄寬度或切換折疊 |
+| `railTitle` | 拖曳調整寬度，點擊切換折疊，雙擊重設 |

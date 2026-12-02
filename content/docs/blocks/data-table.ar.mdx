@@ -1,0 +1,90 @@
+---
+title: DataTable جدول البيانات
+description: قالب قائمة إدارية مبني على TanStack Table v9 يدعم الترقيم والفرز والتصفية من جهة الخادم (نص، اختيار، نطاق تاريخ)، وإظهار الأعمدة، وتحديد الصفوف، والصفوف الشجرية بتصميم Apple 27 Liquid Glass.
+keywords:
+  - DataTable
+  - جدول البيانات
+  - جدول إداري
+  - ترقيم الصفحات
+  - الفرز
+  - التصفية
+  - جدول شجري
+  - TanStack Table
+  - Block
+---
+
+`DataTable` قالب متعدد الملفات (`registry:block`) يجمع التخطيط الأكثر شيوعاً لقوائم الإدارة — **شريط الأدوات + الجدول + الترقيم**:
+
+- **وضع الخادم**: تتولى الصفحة إدارة الترقيم والفرز والتصفية (عادةً بمزامنتها مع معاملات URL). يعرض الجدول الصفحة الحالية ويرسل تغييرات المستخدم عبر `onChange`.
+- **مسودة التصفية**: تعدّل نوافذ التصفية في رؤوس الأعمدة ولوحة التصفية في شريط الأدوات مسودة محلية؛ ولا تُرسل التغييرات إلا عند النقر على **بحث** (النقر دون تغييرات يستدعي `refresh`).
+- **Liquid Glass**: يظهر الجدول داخل لوحة زجاجية `medium` مع تجميع عناصر الترقيم في كبسولة زجاجية واحدة (`ButtonGroup`). تمرير `glass={false}` يحوّل القالب بالكامل (الجدول والأزرار والنوافذ المنبثقة) إلى معتم بنسبة 100%.
+- **تمرير بارتفاع ثابت**: عند وضعه داخل حاوية flex بارتفاع ثابت، يملأ الجدول المساحة المتاحة بجسم قابل للتمرير ورأس ثابت؛ وإلا يتمدد تلقائياً مع المحتوى.
+
+فيما يلي مقارنة جنبًا إلى جنب بين Liquid Glass الافتراضي (`glass`) والوضع المعتم (`glass={false}`):
+
+<ComponentPreview name="data-table-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/data-table
+```
+
+تُثبّت الملفات المصدرية في `components/blocks/data-table/` (وفق `aliases.components` في `components.json`)، مع تثبيت المكوّنات التابعة تلقائياً (`table` و`popover` و`select` و`calendar` وغيرها) و`@tanstack/react-table@^9`.
+
+## المزامنة مع معاملات البحث في URL
+
+يعمل `DataTable` باستقلالية عن الموجّه والبروتوكول؛ فهو يتواصل حصراً عبر `pagination` / `sorting` / `columnFilters` و`onChange(query)`. يمكنك تحويل `DataTableQuery` من وإلى معاملات URL باستخدام `useSearchParams` أو `nuqs` أو محمّلات المسارات.
+
+## الجدول الشجري
+
+مرّر `getSubRows` لتفعيل الصفوف الشجرية المتداخلة (مفتوحة افتراضياً مع حفظ الصفوف المطوية عند التحديث). مرّر `showPageOptions={false}` للجداول غير المرقّمة لعرض العدد الإجمالي فقط.
+
+<ComponentPreview name="data-table-tree" />
+
+## السلوك المتجاوب
+
+| | سطح المكتب (macOS 27، `≥ 768px`) | الهاتف (iOS 27، `< 768px`) |
+| :--- | :--- | :--- |
+| التصفية / الفرز / الأعمدة | نافذة / قائمة زجاجية مثبتة | درج سفلي بـ Liquid Glass (يتكيّف Popover / DropdownMenu / Select تلقائياً) |
+| نطاق التاريخ | تقويم بشهرين | تقويم بشهر واحد |
+| أزرار شريط الأدوات | أيقونة + نص | أيقونة فقط (مع `aria-label`) |
+| أزرار الصفحة الأولى / الأخيرة | ظاهرة (`≥ 1024px`) | مخفية (السابق / التالي فقط) |
+
+## واجهة الخصائص (Props API)
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `columns` | `DataTableColumnDef<TData>[]` | — | تعريفات الأعمدة؛ `meta.title` لتسمية قائمة الأعمدة و`size` لنسبة العرض |
+| `data` | `TData[]` | — | صفوف الصفحة الحالية |
+| `total` | `number` | — | العدد الإجمالي للصفوف عبر جميع الصفحات |
+| `getRowId` | `(row) => string` | — | معرّف فريد للصف لحفظ التحديد بين الصفحات |
+| `loading` | `boolean` | `false` | يعرض طبقة تحميل ويدير أيقونة التحديث |
+| `pagination` / `sorting` / `columnFilters` | حالة TanStack | الصفحة 1 · 10 صفوف / لا شيء / لا شيء | حالة الاستعلام النشطة التي تديرها الصفحة |
+| `onChange` | `(query: DataTableQuery) => void` | — | يُستدعى عند الترقيم أو الفرز أو النقر على بحث (يعيد `pageIndex` إلى `0` عند تغيّر الفلاتر) |
+| `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | مرّر `onRowSelectionChange` لتفعيل تحديد الصفوف عبر الصفحات |
+| `filterOptions` | `DataFilterOptions<TData>` | — | ربط معرّف العمود بإعدادات التصفية (`input` / `select` / `dateRange`) |
+| `extraBars` | `ReactNode` | — | إجراءات إضافية على طرف شريط الأدوات (مثل "إنشاء") |
+| `refresh` | `() => void` | — | يُظهر زر التحديث؛ ويُستدعى أيضاً عند النقر على بحث دون تغييرات |
+| `getSubRows` | `(row) => TData[] \| undefined` | — | دالة جلب الصفوف الفرعية الشجرية |
+| `showPageOptions` | `boolean` | `true` | عرض محدد حجم الصفحة وأزرار الترقيم |
+| `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | أحجام الصفحات المتاحة |
+| `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<DataTableMessages>` | النصوص المدمجة | تخصيص النصوص مع دمج عميق فوق النصوص المدمجة و`messages.dataTable` العام |
+| `glass` | `boolean` | `true` | خامة Liquid Glass للجدول وشريط الأدوات؛ `false` يعرضه معتماً 100% |
+| `className` | `string` | — | فئة CSS للحاوية الجذرية |
+
+### `DataFilterOption`
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `type` | `'input' \| 'select' \| 'dateRange'` | بحث نصي / اختيار فردي / نطاق تاريخ (`{ from?: Date; to?: Date }`) |
+| `title` | `ReactNode` | تسمية حقل التصفية |
+| `description` | `string` | نص مساعد تحت عنوان النافذة (تلميح افتراضي حسب النوع) |
+| `placeholder` | `string` | نص نائب لحقول الإدخال / الاختيار |
+| `options` | `{ label; value }[]` | خيارات فلاتر `select` |

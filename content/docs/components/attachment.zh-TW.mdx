@@ -1,0 +1,63 @@
+---
+title: Attachment 附件
+description: 檔案與圖片附件卡片：預設液態玻璃，支援上傳中、處理中、失敗與待添加狀態，放進消息輸入框時自動切換為 Over-Glass。
+keywords:
+  - Attachment
+  - 附件
+  - 檔案
+  - 上傳
+  - 圖片
+  - 輸入框
+  - 聊天
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`）：
+
+- **預設液態玻璃**：附件卡片預設掛載液態玻璃底板，隨「玻璃通透度」變化；傳入 `glass={false}` 為 100% 不透明卡片（色調端配色）。
+- **Over-Glass 自動切換**：放進消息輸入框（`InputGroup`）、玻璃 Card 或 Dialog 內時，自動改為 Over-Glass 平塗底色，內部的移除按鈕同步切換。
+- **狀態**：`uploading` / `processing` 時標題帶流光動畫，`error` 時使用系統紅色描邊與說明文字，`idle` 為虛線邊框的「添加附件」佔位。
+- **雙端圓角與字號**：行動端 14px 圓角、15px 字號 ↔ 桌面端 10px 圓角、13px 字號；縮略圖使用 iOS / macOS `Bordered` 系統填充色。
+- **橫向捲動分組**：`AttachmentGroup` 支援橫向吸附捲動，兩端漸隱，並隱藏捲動條。
+
+<ComponentPreview name="attachment-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/attachment.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/attachment
+```
+
+## 圖片附件與尺寸
+
+<ComponentPreview name="attachment-gallery" />
+
+## 放在消息輸入框中
+
+位於液態玻璃 `InputGroup` 內時自動切換為 Over-Glass 樣式。點擊附件上的 `×` 可以移除，點擊 `+` 恢復。
+
+<ComponentPreview name="attachment-composer" />
+
+## Props API
+
+### Attachment
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | 附件狀態 |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | 卡片密度 |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 橫向檔案條或縱向縮略圖卡片 |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |
+
+### AttachmentMedia
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'icon' \| 'image'` | `'icon'` | 圖標縮略圖或圖片縮略圖（上傳中半透明） |
+
+`AttachmentAction` 透傳 `Button` 的全部屬性（預設 `variant="ghost"`、`size="icon-xs"`）；`AttachmentTrigger` 是覆蓋整張卡片的透明按鈕，支援 `render` 渲染為連結。

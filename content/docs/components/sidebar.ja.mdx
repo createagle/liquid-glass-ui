@@ -25,8 +25,12 @@ shadcn/ui 標準の 24 サブコンポーネント（`<SidebarProvider>` / `<Sid
 
 ## インストール（Shadcn Registry）
 
-```bash
-# @liquid-glass 名前空間経由でインストール（sheet、dropdown-menu、input、button、tooltip、liquid-surface 等を自動連携）
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sidebar.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/sidebar
 ```
 

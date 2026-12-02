@@ -53,7 +53,12 @@ keywords:
 
 名前を指定して導入すると、依存関係も自動で追加されます。
 
-```bash
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/data-table
 ```
 

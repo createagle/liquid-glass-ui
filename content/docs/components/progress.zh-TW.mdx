@@ -1,0 +1,41 @@
+---
+title: Progress 進度條
+description: 還原 Apple 27 Progress Indicators 線性進度條：膠囊軌道加 0.5px 細描邊、強調色實心進度，支援 sm / default 雙檔尺寸與不確定進度掃光動畫。
+keywords:
+  - Progress
+  - 進度條
+  - 加載進度
+  - 下載進度
+  - 不確定進度
+  - Indeterminate
+  - macOS 27
+  - iOS 27
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Progress` / `ProgressLabel` / `ProgressValue` / `ProgressTrack` / `ProgressIndicator`），按設計稿 `Progress Indicators / Linear / Determinate` 還原：
+
+- **膠囊軌道**：淺色 `rgba(0,0,0,.06)` 加 0.5px 細描邊（深色為 `rgba(255,255,255,.1)`），進度條為主題強調色實心膠囊，寬度不會小於自身高度（`0%` 時顯示為圓點）。
+- **雙端尺寸**：`sm` 行動端 4px ↔ 桌面端 6px（`2 Sm`）；`default` 行動端 6px ↔ 桌面端 10px（`3 Rg`）。
+- **不確定進度**：`value={null}` 時顯示橫向掃光動畫；開啓「減弱動態效果」後放慢掃光速度。
+
+<ComponentPreview name="progress-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/progress.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/progress
+```
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `number \| null` | — | 當前進度；`null` 為不確定進度 |
+| `size` | `'sm' \| 'default'` | `'default'` | 軌道粗細 |
+| `min` / `max` | `number` | `0` / `100` | 取值範圍 |
+| `format` | `Intl.NumberFormatOptions` | — | `ProgressValue` 的數字格式 |

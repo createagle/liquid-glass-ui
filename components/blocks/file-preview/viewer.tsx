@@ -818,7 +818,7 @@ export default function Viewer({
 
   return (
     <>
-      <style href="apple-liquid-file-preview" precedence="default">
+      <style href="liquid-glass-file-preview" precedence="default">
         {VIEWER_THEME_CSS}
       </style>
       <FilePreviewToolbar ctx={ctx} text={text} glass={glass} />

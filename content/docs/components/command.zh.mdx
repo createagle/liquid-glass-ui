@@ -28,8 +28,12 @@ PC 端与移动端均通过搜索触发器唤起，并传入 `shortcut="j"` 支�
 
 ## 安装（Shadcn Registry）
 
-```bash
-# 通过配置好的 @liquid-glass 命名空间安装（自动关联 dialog、drawer、liquid-surface、use-mobile 与 liquid-glass）
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/command.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/command
 ```
 

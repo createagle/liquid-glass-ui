@@ -1,0 +1,90 @@
+---
+title: Grundkonzepte
+description: Die glass-Prop und das Material, Vererbung, Over-Glass, Desktop-/Mobilformen, Browser-Support, Animationen und Einstellungspriorität.
+keywords:
+  - Grundkonzepte
+  - glass
+  - Material
+  - Deckend
+  - Vererbung
+  - Over-Glass
+  - Responsiv
+  - Browser-Support
+  - Safari
+  - Firefox
+  - Bewegung reduzieren
+  - Priorität
+---
+
+Diese Seite erklärt die wenigen Regeln, denen jede Komponente folgt. Wenn du sie kennst, ist das Verhalten jeder Komponente sofort vorhersehbar.
+
+## Glasmaterial: die `glass`-Prop
+
+Jede Glaskomponente besitzt dieselbe boolesche Prop `glass`:
+
+- **Standardmäßig Glas**: durchscheinend, weichgezeichneter Hintergrund mit Kantenbrechung und Glanzlichtern.
+- **`glass={false}` ist 100 % deckend**:
+  - Panels (Card, Dialog, Popover, Menüs, Sidebar…) behalten ihre Form mit deckender Füllung;
+  - Steuerelemente (Button, Input, Switch, Tabs…) wechseln zum umrandeten, deckenden Stil der Apple-Design-Kits.
+
+`variant` beschreibt ausschließlich Bedeutung oder Farbe (z. B. `secondary`, `destructive`); es gibt kein `variant="glass"`.
+
+```tsx
+<Button>Glass (default)</Button>
+<Button glass={false}>Opaque</Button>
+```
+
+## Materialvererbung
+
+Erhält eine Komponente keinen expliziten `glass`-Wert, erbt sie das Material ihrer umgebenden Fläche:
+
+- Komponenten innerhalb einer deckenden Card, eines Dialogs oder Menüs werden ebenfalls deckend;
+- Overlays, die aus einer deckenden Fläche geöffnet werden (Select-Menü, Untermenü, Tooltip…), sind ebenfalls deckend;
+- außerhalb solcher Flächen gilt die globale Einstellung (`<LiquidGlassProvider glass>`), standardmäßig Glas.
+
+```tsx
+<Card glass={false}>
+  {/* keine glass-Prop: erbt von Card, daher sind Select und Popup deckend */}
+  <Select>…</Select>
+</Card>
+```
+
+Ein expliziter `glass`-Wert an der Komponente gewinnt immer.
+
+## Over-Glass: Kein Glas auf Glas
+
+Glas auf Glas wirkt trüb und schwer lesbar. Deshalb wechseln Button, Input, Textarea, Card und weitere innerhalb einer Glasfläche automatisch in den **Over-Glass**-Stil der Apple-Kits: dezente Fläche im Hellmodus und vollflächige Akzentfarbe bei hervorgehobenen Buttons. Bei Bedarf lässt sich dies über `surface` überschreiben.
+
+## Desktop- und Mobilformen
+
+Der Breakpoint liegt fest bei **`768px`** und richtet sich nur nach der Bildschirmbreite — es gibt keine `platform`-Prop:
+
+- **ab `768px`**: macOS-Größen, -Dichte und Hover-Interaktionen;
+- **unter `768px`**: iOS-Touch-Größen (größere Klickflächen, Schrift ≥ 16px gegen automatisches Safari-Zoomen).
+
+Nutzen beide Plattformen unterschiedliche Container, passt die Komponente ihre Struktur an. Select und DropdownMenu werden auf Smartphones z. B. zu wischbaren Bottom-Drawern im iOS-Listenstil, und Hover-Komponenten wie HoverCard oder Tooltip öffnen per Tippen oder langem Drücken.
+
+## Browser-Support
+
+Die optische Brechung nutzt SVG-Backdrop-Filter, die derzeit nur Chromium unterstützt. Andere Browser wechseln automatisch auf Milchglas mit identischer Farbe und Unschärfe; Layout und Bedienung bleiben gleich:
+
+| Browser | Ergebnis |
+| :--- | :--- |
+| Chrome, Edge, Arc und weitere Chromium-Browser (inkl. Android) | Kantenbrechung + Hintergrundunschärfe |
+| Safari (macOS / iOS) | Milchglas (ohne Brechung) |
+| Firefox | Milchglas (ohne Brechung) |
+
+## Bewegung & Barrierefreiheit
+
+Animationen verwenden separat für macOS und iOS abgestimmte Motion-Federn. Jede animierte Komponente unterstützt `disableMotion`, und bei aktivierter Systemoption „Bewegung reduzieren“ schalten sich Animationen automatisch ab. Base UI übernimmt Tastaturnavigation, Fokusführung und Screenreader-Semantik.
+
+## Einstellungspriorität
+
+Optionen wie `glass`, `disableMotion`, `locale` und `messages` können auf mehreren Ebenen gesetzt werden (von höchster zu niedrigster Priorität):
+
+1. **Eigene Prop der Komponente** — gilt für alle Teile und geöffneten Overlays;
+2. **Nächster äußerer Bereich** — umgebende deckende Fläche, `locale` / `messages` einer äußeren Komponente oder `<LiquidGlassConfig>`;
+3. **Der globale `<LiquidGlassProvider>`**;
+4. **Eingebaute Standards** — Glas, Animationen aktiv, Englisch.
+
+Siehe [Globale Einstellungen](/de/docs/liquid-glass) für Provider und `LiquidGlassConfig` sowie [Internationalisierung](/de/docs/i18n) für alle 12 Sprachen.

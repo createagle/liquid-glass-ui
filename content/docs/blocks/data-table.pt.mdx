@@ -1,0 +1,90 @@
+---
+title: DataTable Tabela de dados
+description: Um bloco de lista administrativa baseado em TanStack Table v9 com paginação, ordenação e filtragem no servidor (texto, seleção, intervalo de datas), visibilidade de colunas, seleção de linhas e linhas em árvore em Apple 27 Liquid Glass.
+keywords:
+  - DataTable
+  - tabela de dados
+  - tabela administrativa
+  - paginação
+  - ordenação
+  - filtragem
+  - tabela em árvore
+  - TanStack Table
+  - Block
+---
+
+`DataTable` é um bloco multiarquivo (`registry:block`) que reúne o layout administrativo mais comum — **Barra de ferramentas + Tabela + Paginação**:
+
+- **Modo servidor**: paginação, ordenação e filtragem pertencem à página (normalmente sincronizadas com parâmetros de URL). A tabela renderiza a página atual e emite alterações via `onChange`.
+- **Filtros em rascunho**: tanto os popovers no cabeçalho das colunas quanto o painel de filtros da barra editam um rascunho local; as alterações só são enviadas ao clicar em **Pesquisar** (clicar sem alterações aciona `refresh`).
+- **Liquid Glass**: a tabela fica em um painel de vidro `medium` com os controles de paginação unificados em uma cápsula de vidro (`ButtonGroup`). Passar `glass={false}` torna todo o bloco (tabela, botões, popovers) 100% opaco.
+- **Rolagem de altura fixa**: dentro de um contêiner flex de altura fixa, a tabela ocupa o espaço disponível com corpo rolável independente e cabeçalho fixo; caso contrário, cresce naturalmente com o conteúdo.
+
+Abaixo, Liquid Glass padrão (`glass`) e 100% opaco (`glass={false}`) lado a lado:
+
+<ComponentPreview name="data-table-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/data-table
+```
+
+Os arquivos-fonte são instalados em `components/blocks/data-table/` (conforme `aliases.components` em `components.json`), instalando automaticamente os componentes dependentes (`table`, `popover`, `select`, `calendar`, etc.) e `@tanstack/react-table@^9`.
+
+## Sincronização com parâmetros de busca da URL
+
+`DataTable` é independente de roteador e protocolo: comunica-se apenas por `pagination` / `sorting` / `columnFilters` e `onChange(query)`. Nas páginas da sua aplicação, serialize e desserialize `DataTableQuery` com seu roteador ou biblioteca de estado preferida (`useSearchParams`, `nuqs` ou loaders de rota).
+
+## Tabela em árvore
+
+Passe `getSubRows` para ativar linhas hierárquicas em árvore (expandidas por padrão, preservando linhas recolhidas pelo usuário após atualizações). Passe `showPageOptions={false}` em tabelas sem paginação para exibir apenas o total.
+
+<ComponentPreview name="data-table-tree" />
+
+## Comportamento responsivo
+
+| | Desktop (macOS 27, `≥ 768px`) | Celular (iOS 27, `< 768px`) |
+| :--- | :--- | :--- |
+| Filtros / Ordenação / Colunas | Popover / menu de vidro ancorado | Gaveta inferior Liquid Glass (Popover / DropdownMenu / Select adaptam-se automaticamente) |
+| Intervalo de datas | Calendário de dois meses | Calendário de um mês |
+| Botões da barra | Ícone + rótulo | Apenas ícone (com `aria-label`) |
+| Botões Primeira / Última página | Visíveis (`≥ 1024px`) | Ocultos (apenas Anterior / Próxima) |
+
+## API de Props
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `columns` | `DataTableColumnDef<TData>[]` | — | Definições de colunas; `meta.title` rotula o menu Colunas e `size` controla a proporção de largura |
+| `data` | `TData[]` | — | Linhas da página atual |
+| `total` | `number` | — | Total de linhas em todas as páginas |
+| `getRowId` | `(row) => string` | — | ID único da linha para preservar a seleção entre páginas |
+| `loading` | `boolean` | `false` | Exibe sobreposição de carregamento e gira o ícone Atualizar |
+| `pagination` / `sorting` / `columnFilters` | Estado TanStack | Página 1 · 10 linhas / nenhum / nenhum | Estado controlado da consulta ativa pertencente à página |
+| `onChange` | `(query: DataTableQuery) => void` | — | Disparado ao paginar, ordenar ou clicar em Pesquisar (redefine `pageIndex` para `0` quando os filtros mudam) |
+| `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passe `onRowSelectionChange` para habilitar seleção de linhas entre páginas |
+| `filterOptions` | `DataFilterOptions<TData>` | — | Mapa de ID de coluna para configuração de filtro (`input` / `select` / `dateRange`) |
+| `extraBars` | `ReactNode` | — | Ações extras à direita da barra de ferramentas (ex.: "Criar") |
+| `refresh` | `() => void` | — | Exibe o botão Atualizar; também invocado ao clicar em Pesquisar sem alterações |
+| `getSubRows` | `(row) => TData[] \| undefined` | — | Acessor para linhas aninhadas em árvore |
+| `showPageOptions` | `boolean` | `true` | Exibir seletor de tamanho de página e botões de paginação |
+| `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tamanhos de página disponíveis |
+| `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interface desta instância; sobrescreve `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<DataTableMessages>` | Texto padrão | Sobrescritas de texto mescladas em profundidade com o texto padrão e `messages.dataTable` global |
+| `glass` | `boolean` | `true` | Material Liquid Glass para tabela e barra; `false` renderiza 100% opaco |
+| `className` | `string` | — | Classe CSS do contêiner raiz |
+
+### `DataFilterOption`
+
+| Prop | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `type` | `'input' \| 'select' \| 'dateRange'` | Texto difuso / seleção única / intervalo de datas (`{ from?: Date; to?: Date }`) |
+| `title` | `ReactNode` | Rótulo do campo de filtro |
+| `description` | `string` | Texto auxiliar abaixo do título do popover (padrão por tipo) |
+| `placeholder` | `string` | Placeholder para campos de texto / seleção |
+| `options` | `{ label; value }[]` | Opções para filtros `select` |

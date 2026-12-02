@@ -1,0 +1,13 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('ViewDefinition [CoordinationView]'),'2;1');
+FILE_NAME('pavilion.ifc','2026-12-02T00:00:00',('Architect'),('Liquid Glass UI'),'','','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCPROJECT('0YvctVUKr0kugbFTf53O9L',$,'Glass Pavilion','Sample BIM IFC4 model',$,$,$,$,$);
+#2=IFCSITE('20FpndE793r9A6L2M8P1Q4',$,'Main Campus',$,$,$,$,$,.ELEMENT.,$,$,$,$,$);
+#3=IFCBUILDING('31GpneF804s0B7M3N9Q2R5',$,'Pavilion A',$,$,$,$,$,.ELEMENT.,$,$,$);
+#4=IFCWALL('42HqofG915t1C8N4O0R3S6',$,'North Glass Curtain Wall',$,$,$,$,$);
+ENDSEC;
+END-ISO-10303-21;

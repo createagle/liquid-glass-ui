@@ -1,0 +1,71 @@
+---
+title: Switch 開關
+description: 參考 Apple iOS 27 與 macOS 27 打造的液態玻璃開關元件，按住或拖動滑桿時膨脹為透明光學折射水滴，並隨拖曳進度實時漸變軌道顏色。
+keywords:
+  - Switch
+  - 開關
+  - Toggle
+  - Liquid Glass
+  - 液態玻璃
+  - 拖曳折射
+  - 光學透鏡
+  - 響應式
+  - Motion
+---
+
+基於 `@base-ui/react/switch`、`LiquidLens` 與 `motion/react` 建構，完整還原 **Apple iOS 27** 與 **macOS 27** Liquid Glass 開關的標誌性交互體驗。
+
+- **按壓/拖曳液態水滴折射**：點擊切換或**按住滑桿左右拖動**時，純白膠囊滑桿會膨脹浮起為透明光學透鏡（`LiquidLens`），透視並實時折彎底層軌道與背景，同時隨拖動進度連續漸變軌道色彩。
+- **速度感應拉伸與彈簧回彈**：結合 Motion `useVelocity` 與 `useSpring`，快速滑動時水滴自然拉伸，鬆手後按閾值彈性吸附回目標位置。
+- **原生視口響應式**：自動按 `< 768px`（iOS 27 寬膠囊 `60×28px` · Apple Green）與 `>= 768px`（macOS 27 緊湊膠囊 `40×22px` · Apple Blue）切換尺寸、預設強調色與彈簧阻尼。
+
+## 液態玻璃折射開關
+
+試試直接點擊切換，或者**按住滑桿不放並左右緩慢拖動**，觀察透明水滴透鏡越過軌道邊緣時的光學折射與色彩漸變：
+
+<ComponentPreview name="switch-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/switch.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/switch
+```
+
+## 色彩變體與無障礙標識
+
+支援 `default`（按視口自動切換 iOS 綠 ↔ macOS 藍）、`green`、`blue` 三種顏色變體，並可用正交的 `glass` 參數切換為半透明液態玻璃軌道，並可透過 `showLabels` 開啓 Apple 無障礙 `I / O` 軌道標識：
+
+<ComponentPreview name="switch-variants" />
+
+## 尺寸階梯與停用態
+
+提供 `sm`、`default`、`lg` 三檔響應式尺寸，完整保留停用態（`disabled`）與鍵盤焦點環（`focus-visible`）：
+
+<ComponentPreview name="switch-sizes" />
+
+## 設定面板聯動示例
+
+結合受控狀態（`checked` / `onCheckedChange`）建構類似 Apple 系統設定的液態玻璃面板，開啓「飛行模式」時自動聯動關閉無線網絡、藍牙與隔空投送：
+
+<ComponentPreview name="switch-settings-panel" />
+
+## Props API
+
+### `Switch`
+
+相容 `@base-ui/react/switch` `Switch.Root` 的全部標準屬性（`checked`、`defaultChecked`、`onCheckedChange`、`disabled`、`readOnly`、`name`、`required` 等），並擴展以下屬性：
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'green' \| 'blue'` | `'default'` | 開啓態顏色；`default` 自動按視口切換（iOS 綠 ↔ macOS 藍） |
+| `glass` | `boolean` | `true` | 半透明液態玻璃軌道與按壓/拖曳液態水滴透鏡拇指（可與任意顏色變體組合）；`false` 為 100% 不透明軌道與純實色白色拇指（不帶液態透鏡折射） |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 響應式尺寸階梯，行動端與桌面端自動匹配對應觸控比例 |
+| `showLabels` | `boolean` | `false` | 是否在軌道內顯示 Apple 風格無障礙 `I / O` 開關指示符 |
+| `refraction` | `number` | `1` | 按壓/拖動時 Lip 曲面斯涅耳折射倍率（預設 `1`，可按需微調） |
+| `dispersion` | `number` | `0.055` | 液態水滴邊緣的微弱 RGB 色散強度（`0` 為關閉色散） |
+| `disableMotion` | `boolean` | `false` | 停用液態透鏡折射與彈簧動效（自動尊重 `prefers-reduced-motion`） |

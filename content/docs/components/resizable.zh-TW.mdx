@@ -1,0 +1,29 @@
+---
+title: Resizable 可調整分欄
+description: macOS 27 分欄視圖風格的可調整面板：1px 系統分隔線，懸停與拖動時高亮為強調色，可選膠囊拖動手柄。
+keywords:
+  - Resizable
+  - 可調整分欄
+  - Split View
+  - 分欄
+  - 拖動
+---
+
+完全相容 shadcn/ui 標準 JSX API（`ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle`，基於 `react-resizable-panels`）：
+
+- **系統分隔線**：1px 細分隔線，懸停時顯示半透明強調色，拖動或聚焦時變為實心強調色。
+- **拖動手柄**：`withHandle` 顯示圓角膠囊手柄（行動端 32px ↔ 桌面端 24px）。
+
+<ComponentPreview name="resizable-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/resizable.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/resizable
+```
+

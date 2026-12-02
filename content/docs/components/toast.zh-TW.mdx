@@ -1,0 +1,72 @@
+---
+title: Toast 輕提示通知
+description: Apple macOS 27 右上角與 iOS 27 頂部居中液態玻璃通知橫幅，支援多條堆疊展開、手勢滑動關閉與語義狀態圖標。
+keywords:
+  - Toast
+  - 通知
+  - 輕提示
+  - 橫幅通知
+  - Notification
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+基於 `@base-ui/react/toast` 建構，完全相容 `Toaster`、`toast`、`createToastManager` 與 `useToastManager` API，預設還原 Apple 27 系統通知橫幅體驗：
+
+- **桌面端（`>= 768px` · macOS 27）**：預設錨定在右上角（`position="top-right"`），採用 `20px` 圓角液態玻璃卡片，多條通知自動層疊縮放並在懸停時優雅展開。
+- **行動端（`< 768px` · iOS 27）**：自動在螢幕頂部居中顯示 `24px` 圓角液態玻璃通知橫幅，支援上滑或左右滑動快速關閉。
+
+## 響應式實時預覽
+
+點擊按鈕連續觸發多條通知，懸停在通知卡片上可展開堆疊隊列，切換 **桌面 / 行動端** 查看右上角 ↔ 頂部居中的自動適配：
+
+<ComponentPreview name="toast-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toast.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toast
+```
+
+## 語義狀態類型（Types）
+
+內置 Apple 系統色徽章圖標，覆蓋 `success`、`info`、`warning`、`error` 與 `loading` 五種常見通知狀態：
+
+<ComponentPreview name="toast-types" />
+
+## 帶操作按鈕的通知（Action）
+
+透過 `actionProps` 在通知右側嵌入 `over-glass` 膠囊操作按鈕（如「撤銷」、「查看」），適合非阻塞式快捷反饋：
+
+<ComponentPreview name="toast-action" />
+
+## Props API
+
+### `Toaster`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `position` | `'top-right' \| 'top-center' \| 'bottom-right'` | `'top-right'` | 通知視口錨定位置（`top-right` 在行動端自動居中） |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `toastManager` | `ToastManager` | 內置全局 `toast` | 可選自訂局部通知管理器（透過 `createToastManager()` 創建） |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Toaster` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.toast` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<ToastMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.toast` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `close` | 關閉通知 |

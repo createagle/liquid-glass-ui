@@ -1,0 +1,53 @@
+---
+title: Checkbox 核取方塊
+description: 響應式 Apple Liquid Glass 核取方塊：全端統一圓角方框語義（方框復選、圓圈單選），行動端放大觸控尺寸，桌面端對齊 macOS 27 精密比例，支援半選（Indeterminate）、正交 glass 材質與彈簧勾選動效。
+keywords:
+  - Checkbox
+  - 核取方塊
+  - 多選框
+  - Indeterminate
+  - 半選
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Checkbox>`），採用純 CSS 視口斷點（`md:` / `768px`）自動還原雙端原生規範：
+
+- **語義統一**：全端保持**圓角方框**造型，與圓形的 `RadioGroup`（單選）形成清晰直覺區分。
+- **桌面端（`>= 768px` · macOS 27）**：對齊 Apple macOS 27 UI Kit `3 Rg` 規範，預設 `16×16` 圓角方框（`5px` 圓角），未選中態採用柔和半透明底色與細微內陰影，選中及半選態使用恆定高對比度的 Apple Blue 液態光澤填充。
+- **行動端（`< 768px` · iOS 27）**：保持一致的圓角方框形態，自動放大至 `22×22`（`6px` 圓角）並擴展點擊熱區，單手點按更輕鬆。
+- **半選態與動效**：原生支援 `indeterminate`（居中圓角短橫線）與 `motion/react` 彈簧指示器彈出，並自動尊重系統 `prefers-reduced-motion`。
+
+## 響應式實時預覽（含全選 / 半選聯動）
+
+嘗試勾選或取消下方子項觀察頂部「全選」核取方塊的半選（Mixed）狀態變化；切換右上角 **桌面 / 行動端** 設備框即可對比雙端尺寸與觸控適配：
+
+<ComponentPreview name="checkbox-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/checkbox.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/checkbox
+```
+
+## 尺寸階梯與停用態
+
+提供 `sm`、`default`、`lg` 三檔響應式尺寸，行動端與桌面端分別對應各自的觸控與精密點擊規格：
+
+<ComponentPreview name="checkbox-sizes" />
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 尺寸階梯（全端圓角方框：移動 `18/22/26px` ↔ 桌面 `14/16/20px`） |
+| `glass` | `boolean` | `true` | 未選中態為響應全局通透度的液態玻璃表面；`false` 為 100% 不透明的 Bordered 填充 |
+| `indeterminate` | `boolean` | `false` | 顯示 macOS 27 風格居中短橫線半選態 |
+| `disableMotion` | `boolean` | `false` | 停用勾選指示器的彈簧縮放動效 |

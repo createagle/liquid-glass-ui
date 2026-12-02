@@ -1,0 +1,133 @@
+---
+title: FilePreview Aperçu de fichiers
+description: Prévisualisez presque tous les fichiers dans le navigateur — images, vidéo, PDF, Office, archives, e-mails, CAO, modèles 3D, cartes et code — avec une barre Liquid Glass et une boîte de dialogue dédiée. Chaque bibliothèque se charge à la demande.
+keywords:
+  - FilePreview
+  - PreviewDialog
+  - Visionneuse de fichiers
+  - PDF
+  - Office
+  - Word
+  - Excel
+  - Block
+---
+
+`FilePreview` est un bloc (`registry:block`) basé sur [open-file-viewer](https://www.npmjs.com/package/@open-file-viewer/core) :
+
+- **Formats** : images (y compris HEIC, PSD, TIFF), vidéo (y compris HLS), audio, PDF, Word / Excel / PowerPoint, OFD, EPUB, XPS, archives (ZIP et formats apparentés), e-mails (`.eml` / `.msg`), schémas (draw.io, Visio, EMF), XMind, CAO (DWG / DXF), modèles 3D, données SIG (GeoJSON, KML, GPX), Markdown et code source. Tout autre fichier ou erreur affiche une carte de téléchargement.
+- **Imports dynamiques à chaque niveau** : la visionneuse est un chunk `React.lazy` chargé au premier rendu, et chaque bibliothèque de format (pdf.js, mammoth, rendu PPTX, moteur CAO…) est importée via `import()` uniquement lors de l'ouverture d'un fichier correspondant. Une page affichant uniquement des PDF ne télécharge jamais le code Office ou CAO. Fonctionne tel quel avec `output: 'export'`.
+- **Surface Liquid Glass** : en ligne, la visionneuse est un panneau en verre comme `Card` (`medium`) ; les pages du document restent blanc papier entourées de verre. `glass={false}` la rend 100 % opaque.
+- **Barre d'outils Liquid Glass** : précédent / suivant, zoom, rotation, recherche de texte avec compteur, téléchargement et impression ; les contrôles non pris en charge par un format sont masqués.
+- **`PreviewDialog`** : une boîte de dialogue entièrement dédiée à la visionneuse. Agrandir et fermer sont les derniers boutons ; l'agrandissement remplit la fenêtre même sur iPhone sans Fullscreen API.
+
+<ComponentPreview name="file-preview-demo" />
+
+## Formats pris en charge
+
+Basé sur `@open-file-viewer/core` avec 6 grandes familles et plus de 110 extensions — chaque analyseur est chargé à la demande :
+
+<FilePreviewFormatMatrix locale="fr" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/file-preview.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/file-preview
+```
+
+### Configuration Next.js
+
+`pdfjs-dist` installe `@napi-rs/canvas` (module natif Node) en dépendance optionnelle, et le convertisseur EMF / WMF l'importe en secours côté Node. Redirigez-le vers le stub fourni pour l'exclure du bundle navigateur :
+
+```js title="next.config.mjs"
+const config = {
+  turbopack: {
+    resolveAlias: {
+      '@napi-rs/canvas': './components/blocks/file-preview/browser-canvas.ts',
+    },
+  },
+};
+```
+
+Avec webpack, utilisez `webpack: (config) => { config.resolve.alias['@napi-rs/canvas'] = false; return config; }`. Vite et les autres bundlers nécessitent le même alias.
+
+## Dans une boîte de dialogue
+
+<ComponentPreview name="preview-dialog-demo" />
+
+```tsx
+'use client';
+
+import * as React from 'react';
+import { FilePreview, PreviewDialog } from '@/components/blocks/file-preview';
+
+export function Attachment({ url, name, mimeType }: { url: string; name: string; mimeType: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>{name}</button>
+      <PreviewDialog open={open} onOpenChange={setOpen} title={name}>
+        <FilePreview bare source={url} name={name} mimeType={mimeType} />
+      </PreviewDialog>
+    </>
+  );
+}
+```
+
+## Sources et CORS
+
+- `source` accepte `http(s):`, `blob:` et les chemins de même origine ; tout autre schéma est refusé, même comme lien de téléchargement.
+- Les fichiers sur une autre origine (stockage objet, CDN) doivent renvoyer `Access-Control-Allow-Origin`. En cas d'échec, la carte de téléchargement s'affiche et `onError` est appelé ; passez `notice` à `PreviewDialog` pour proposer une action « Actualiser le lien » sur les URL signées expirables.
+- Un `File` local fonctionne via `URL.createObjectURL(file)` (pensez à le révoquer).
+
+## Exclure des formats
+
+Tous les plugins sont enregistrés par défaut. `excludePlugins` retire des familles de formats qui basculent alors sur la carte de téléchargement :
+
+```tsx
+<FilePreview source={url} name={name} mimeType={mimeType} excludePlugins={['cad', 'model3d', 'gis']} />
+```
+
+Noms des plugins : `image`, `video`, `audio`, `pdf`, `office`, `ofd`, `epub`, `xps`, `archive`, `email`, `drawing`, `xmind`, `cad`, `model3d`, `gis`, `asset`, `text`, `fallback`.
+
+Les plugins exclus ne chargent jamais leurs bibliothèques, mais restent dans le chunk de la visionneuse. Pour un contrôle complet, créez votre propre liste via les fabriques d'open-file-viewer et passez-la à `plugins` — **une seule fois au niveau du module**, car un nouveau tableau recrée la visionneuse.
+
+## Ressources hébergées en externe
+
+Deux ressources proviennent de jsDelivr par défaut pour éviter toute copie dans `public/` :
+
+- **Worker pdf.js** — `pdfjs-dist@<version>/build/pdf.worker.mjs`.
+- **CAO (LibreDWG WASM + worker)** — `@mlightcad/libredwg-web@0.7.4`. Auto-hébergez-le avec `cadAssets={{ wasmBaseUrl, workerModuleUrl }}`.
+
+## API des Props
+
+### `FilePreview`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `source` | `string` | — | `http(s):`, `blob:` ou chemin de même origine |
+| `name` | `string` | — | Nom du fichier ; affiché en secours et utile à la détection du format |
+| `mimeType` | `string` | — | Type MIME du fichier |
+| `onError` | `(error: Error) => void` | — | Erreur de chargement, délai de 120 s dépassé ou format non pris en charge |
+| `excludePlugins` | `FilePreviewPluginName[]` | `[]` | Familles de formats à exclure |
+| `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | Ressources LibreDWG pour le plugin CAO |
+| `plugins` | `PreviewPlugin[]` | tous | Remplace la liste des plugins (avancé) |
+| `viewerLocale` | `'zh-CN' \| 'en-US'` | depuis `<html lang>` | Langue des panneaux internes de la visionneuse |
+| `bare` | `boolean` | `false` | Sans bordure et remplissant son parent (dans `PreviewDialog`) |
+| `glass` | `boolean` | `true` | Surface Liquid Glass (`medium`, comme `Card`) et barre ; `glass={false}` est 100 % opaque |
+| `locale` | `LiquidGlassLocaleInput` | `locale` global | Langue d'interface de cette instance ; remplace `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilePreviewMessages>` | Texte intégré | Surcharges de texte fusionnées avec le texte intégré et `messages.filePreview` global |
+
+### `PreviewDialog`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `open` / `onOpenChange` | `boolean` / `(open) => void` | — | État d'ouverture contrôlé |
+| `title` | `ReactNode` | — | Uniquement pour les lecteurs d'écran |
+| `notice` | `ReactNode` | — | Affiché sous la visionneuse, ex. « Actualiser le lien » |
+| `glass` | `boolean` | `true` | Surface de boîte de dialogue en verre ; `glass={false}` est 100 % opaque |
+| `children` | `ReactNode` | — | Généralement `<FilePreview bare … />` |

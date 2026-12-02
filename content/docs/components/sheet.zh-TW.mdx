@@ -1,0 +1,73 @@
+---
+title: Sheet 側邊抽屜
+description: 響應式 Apple Liquid Glass 側邊與底部面板：桌面端呈現 macOS 27 懸浮 26px 圓角液態玻璃檢查器，行動端自動切換為 iOS 27 貼邊大圓角抽屜。
+keywords:
+  - Sheet
+  - 側邊抽屜
+  - 側邊欄面板
+  - 檢查器
+  - Inspector
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+基於 `@base-ui/react/dialog` 實現，完全相容 shadcn/ui 標準 JSX API（`<Sheet>` / `<SheetTrigger>` / `<SheetContent>` / `<SheetHeader>` / `<SheetFooter>` / `<SheetTitle>` / `<SheetDescription>` / `<SheetClose>`）：
+
+- **桌面端（`>= 768px` · macOS 27）**：四周保留 `12px` 懸浮邊距，以 `26px` 圓角液態玻璃面板浮於內容之上，還原 macOS 27 檢查器（Inspector）的通透層次。
+- **行動端（`< 768px` · iOS 27）**：自動貼邊停靠並切換為 `28px` / `32px` 大圓角與安全區底部留白，觸控與閱讀空間更充裕。
+
+## 響應式實時預覽
+
+在面板中直接嵌入 `Input`（自動切換為 Over-Glass）、`Slider` 與 `Switch`；點擊右上角切換 **桌面 / 平板 / 行動端** 查看懸浮與貼邊形態切換：
+
+<ComponentPreview name="sheet-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sheet.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sheet
+```
+
+## 四向彈出（Sides）
+
+支援 `side="right" | "left" | "bottom" | "top"`，桌面端均為懸浮液態玻璃卡片，行動端自動貼合對應邊緣：
+
+<ComponentPreview name="sheet-sides" />
+
+## 檔案詳情檢查器（Inspector）
+
+適合作為訪達（Finder）或設計工具的右側屬性與元資料詳情面板：
+
+<ComponentPreview name="sheet-inspector" />
+
+## Props API
+
+### `SheetContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | 面板滑入方向 |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `showCloseButton` | `boolean` | `true` | 是否在右上角顯示圓形關閉按鈕 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Sheet` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.sheet` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<SheetMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.sheet` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `close` | 關閉 |

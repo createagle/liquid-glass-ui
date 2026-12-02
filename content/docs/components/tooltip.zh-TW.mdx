@@ -1,0 +1,69 @@
+---
+title: Tooltip 文字提示
+description: macOS 27 懸浮液態玻璃提示膠囊，支援快捷鍵徽標、四向錨定，glass={false} 為 100% 不透明提示。
+keywords:
+  - Tooltip
+  - 文字提示
+  - 懸停提示
+  - 長按提示
+  - 觸屏
+  - 氣泡提示
+  - 快捷鍵
+  - macOS 27
+  - Liquid Glass
+---
+
+基於 `@base-ui/react/tooltip` 建構，採用 macOS 27 極簡懸浮液態玻璃膠囊（預設不顯示尖銳三角箭頭，保留 `showArrow` 可選開啓），並透過 `<LiquidSurfaceBackdrop tone="menu" />` 響應全站 `--liquid-glass-tint` 通透度設定。
+
+## 工具列快捷鍵提示
+
+將滑鼠懸停（或鍵盤聚焦）在按鈕上即可喚起液態玻璃提示，內置對 `<Kbd>` 快捷鍵徽標的間距適配：
+
+<ComponentPreview name="tooltip-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tooltip.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tooltip
+```
+
+## 多方向錨定（Placements）
+
+支援 `side="top" | "bottom" | "left" | "right"` 與 `align` 對齊，靠近視口邊緣時自動翻轉避讓：
+
+<ComponentPreview name="tooltip-placements" />
+
+## 方向箭頭
+
+預設採用 macOS 27 無箭頭液態玻璃膠囊；需要指向特定錨點時可開啓 `showArrow`：
+
+<ComponentPreview name="tooltip-shortcut" />
+
+## 雙端交互差異
+
+觸屏沒有懸停，`TooltipTrigger` 會按輸入方式切換交互（按手指 / 觸控筆判斷，與視口寬度無關）：
+
+| 輸入方式 | 顯示 | 隱藏 |
+| :--- | :--- | :--- |
+| 滑鼠 / 觸控板（macOS 27） | 懸停或鍵盤聚焦，延遲後顯示 | 移出觸發器，或按 `Esc` |
+| 手指 / 觸控筆（iOS 27） | **長按**（約 0.45 秒）顯示 | 鬆手約 1.5 秒後自動隱藏，或輕點他處 |
+
+- 手機上**輕點**仍執行按鈕本身的動作，不彈提示，與 iOS 工具列按鈕長按顯示標籤的習慣一致。
+- 長按顯示提示後會吞掉隨後的點擊，避免鬆手時誤觸按鈕動作，同時屏蔽系統長按選單。
+- 提示只是補充資訊，圖標按鈕請同時提供 `aria-label`，保證觸屏和讀屏用戶都能獲知用途。
+
+## Props API
+
+### `TooltipContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | 提示相對觸發元素的彈出方向 |
+| `sideOffset` | `number` | `7` | 提示與觸發元素之間的間距（px） |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `showArrow` | `boolean` | `false` | 是否顯示方向指示箭頭 |

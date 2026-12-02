@@ -1,0 +1,75 @@
+---
+title: InputGroup 輸入框組合
+description: 對齊 Apple 27 Text Fields 規範的帶附件輸入框：搜索框、地址欄與消息輸入框共用一個膠囊表面，預設液態玻璃材質，玻璃表面上自動切換為 Over-Glass 平塗樣式。
+keywords:
+  - InputGroup
+  - 輸入框組合
+  - 搜索框
+  - Search Field
+  - 地址欄
+  - 前綴
+  - 後綴
+  - 附件
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`InputGroup` / `InputGroupAddon` / `InputGroupInput` / `InputGroupTextarea` / `InputGroupButton` / `InputGroupText`）：
+
+- **統一膠囊表面**：由 `InputGroup` 渲染輸入框表面，尺寸與 `Input` 完全一致（行動端 44px ↔ 桌面端 34px），內部輸入控件透明，圖標、文字與按鈕都在同一個膠囊內。
+- **預設液態玻璃**：與玻璃 `Input` / `Button` 使用同一 `Regular - Small` 材質和 SDF 折射；傳入 `glass={false}` 為 100% 不透明的白色輸入框。
+- **Over-Glass 自動切換**：放在玻璃表面上時改用 Over-Glass 平塗樣式，組內的 `InputGroupButton` 也隨之切換。
+- **多行佈局**：包含 `InputGroupTextarea` 或 `block-start` / `block-end` 附件時自動變為圓角矩形（行動端 18px ↔ 桌面端 12px）。
+
+## 液態玻璃搜索框與地址欄
+
+<ComponentPreview name="input-group-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input-group.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input-group
+```
+
+## 前後綴附件
+
+依次為文字前綴、快捷鍵後綴、`size="sm"` 單位後綴與校驗錯誤態（均為 `glass={false}`）：
+
+<ComponentPreview name="input-group-addons" />
+
+## 多行輸入與底部操作欄
+
+<ComponentPreview name="input-group-textarea" />
+
+## Over-Glass 表面適配
+
+<ComponentPreview name="input-group-over-glass" />
+
+## Props API
+
+### InputGroup
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 輸入框高度，自動同步給 `InputGroupInput` |
+| `glass` | `boolean` | `true` | 液態玻璃控件材質；`false` 為設計稿 Bordered 樣式的 100% 不透明等效實色；位於玻璃表面上時自動改為 Over-Glass 平塗 |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |
+
+### InputGroupAddon
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | 附件位置；點擊附件空白處會聚焦輸入框 |
+
+### InputGroupButton
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'` | `'xs'` | 沿用 `Button` 尺寸階梯 |
+| `variant` | `Button['variant']` | `'ghost'` | 按鈕語義變體 |

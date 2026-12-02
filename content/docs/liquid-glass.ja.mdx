@@ -30,12 +30,13 @@ Apple iOS / macOS システム設定の **外観 → Liquid Glass** に合わせ
 
 ## インストール（Shadcn Registry）
 
-```bash
-# @liquid-glass 名前空間から Provider・Hook・スライダーを一括インストール
-npx shadcn@latest add @liquid-glass/liquid-glass-provider
-
-# または URL から直接インストール
+```bash title="1. URL から直接インストール"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
 ```
 
 > `<LiquidGlassProvider>` でラップしなくても、デフォルトの CSS トークン（`--liquid-glass-tint: 0.75`）によりすべてのコンポーネントが正常に描画されます。ラップすることでランタイム切り替え、`localStorage` 永続化、`locale` による組み込み多言語対応が有効になります。
@@ -177,7 +178,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `messages` | `LiquidGlassMessages` | — | コンポーネントごとのキーで指定するグローバルな文言の上書き（`{ select: { … }, dataTable: { … } }`）。コンポーネント自身の `messages` が優先 |
 | `glass` | `boolean` | `true` | `glass` 未指定のすべてのコンポーネントの既定素材。`false` ですべて不透明。コンポーネント自身の `glass` が優先 |
 | `disableMotion` | `boolean` | `false` | `disableMotion` 未指定のすべてのコンポーネントの Motion スプリングアニメーション（押下スケール、リキッドインジケーター、メニュー遷移）をオフ。コンポーネント自身の `disableMotion` が優先、OS の「視差効果を減らす」は常に適用 |
-| `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 保存キー。`false` で永続化を無効化 |
+| `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage` 保存キー。`false` で永続化を無効化 |
 | `syncToRoot` | `boolean` | 最も外側は `true`、入れ子は `false` | ティントとアクセントを `:root`（グローバル）に書くか、Provider のサブツリーとそのオーバーレイ（ローカル）に限定するか。自動判定のため通常は不要 |
 
 ### `useLiquidGlass()`

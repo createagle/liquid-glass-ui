@@ -1,0 +1,139 @@
+---
+title: Internacionalización
+description: 12 idiomas integrados, configuración de idioma, sobrescritura de textos, idiomas personalizados, diseño RTL y lista de claves de mensajes.
+keywords:
+  - i18n
+  - Internacionalización
+  - Idioma
+  - locale
+  - messages
+  - Traducción
+  - RTL
+  - Árabe
+  - Idioma personalizado
+  - Claves de mensajes
+---
+
+Cada componente con textos incluye su propio diccionario en 12 idiomas, sin necesidad de ningún framework i18n. Configura el idioma una vez en el provider y sobrescribe cadenas sueltas o idiomas completos cuando lo necesites.
+
+| Código | Idioma |
+| :--- | :--- |
+| `en` | Inglés |
+| `zh-CN` | Chino simplificado |
+| `zh-TW` | Chino tradicional |
+| `ja` | Japonés |
+| `ko` | Coreano |
+| `es` | Español |
+| `fr` | Francés |
+| `de` | Alemán |
+| `pt` | Portugués |
+| `ru` | Ruso |
+| `it` | Italiano |
+| `ar` | Árabe (de derecha a izquierda) |
+
+Cualquier etiqueta BCP 47 funciona y se normaliza a una de estas: `zh`, `zh-Hans` y `zh-SG` pasan a `zh-CN`; `zh-TW`, `zh-HK`, `zh-MO` y `zh-Hant` a `zh-TW`; `en-US`, `pt-BR` y similares coinciden con su idioma base. Los idiomas no integrados recurren al inglés hasta que suministres textos vía `messages`.
+
+## Configurar el idioma
+
+Defínelo globalmente en el provider, en un solo componente o en una región; el valor del propio componente siempre gana:
+
+```tsx
+<LiquidGlassProvider locale="es">
+  <Select>…</Select> {/* Español */}
+  <Select locale="ja">…</Select> {/* Japonés, incluido su desplegable */}
+  <LiquidGlassConfig locale="ko">
+    <DataTable … /> {/* Coreano para todo su contenido */}
+  </LiquidGlassConfig>
+</LiquidGlassProvider>
+```
+
+El `locale` de un componente se aplica a todas sus partes y superposiciones: dentro de `<DataTable locale="ja">`, el Select y los botones también usan japonés.
+
+## Sobrescribir textos
+
+Pasa `messages` globalmente (una clave por componente) o a un componente concreto. Los textos se combinan en profundidad en el orden integrados → `messages.<key>` global → `messages` del componente:
+
+```tsx
+<LiquidGlassProvider
+  locale="es"
+  messages={{
+    select: { title: 'Elige una opción' },
+    dataTable: { empty: 'Aún no hay registros' },
+  }}
+>
+  <Dialog messages={{ close: 'Cerrar' }}>…</Dialog> {/* solo este diálogo */}
+</LiquidGlassProvider>
+```
+
+`messages` pertenece al idioma en el que fue escrito: si un componente o `<LiquidGlassConfig>` cambia a otro `locale`, los `messages` externos dejan de aplicarse dentro.
+
+## Idiomas personalizados
+
+Las etiquetas no integradas (p. ej. `vi`) muestran texto en inglés; proporciona el idioma mediante `messages`. Cada componente exporta su tipo (`SelectMessages`, `DialogMessages`, …):
+
+```tsx
+import type { DialogMessages } from '@/components/ui/dialog';
+import type { SelectMessages } from '@/components/ui/select';
+import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
+
+const vi = {
+  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
+  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
+} satisfies LiquidGlassMessages;
+
+<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
+```
+
+## Fechas y números
+
+Los componentes formatean fechas y números con `Intl` usando la etiqueta original que pasaste (p. ej. `es-MX` o `pt-BR`), no la clave normalizada. Léela con `useLiquidGlassLocaleTag()`. `Calendar` también acepta un objeto `Locale` de `react-day-picker` en `locale`.
+
+## De derecha a izquierda (RTL)
+
+El árabe (`ar`) viene integrado. Para reflejar también el diseño, añade `dir="rtl"` a la página y envuélvela con `DirectionProvider` de [Direction](/es/docs/components/direction) para que interacciones de Base UI como Slider y las flechas de teclado sigan la dirección:
+
+```tsx
+import { DirectionProvider } from '@/components/ui/direction';
+
+<html lang="ar" dir="rtl">
+  <body>
+    <DirectionProvider direction="rtl">
+      <LiquidGlassProvider locale="ar">{children}</LiquidGlassProvider>
+    </DirectionProvider>
+  </body>
+</html>
+```
+
+## Claves de mensajes
+
+| Clave | Componentes | Tipo de mensajes |
+| :--- | :--- | :--- |
+| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
+| `appBar` | `AppBar` | `AppBarMessages` |
+| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
+| `carousel` | `Carousel` | `CarouselMessages` |
+| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
+| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
+| `combobox` | `Combobox` | `ComboboxMessages` |
+| `command` | `Command` / `CommandDialog` | `CommandMessages` |
+| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
+| `dialog` | `Dialog` | `DialogMessages` |
+| `docsPage` | `DocsPage` | `DocsPageMessages` |
+| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
+| `iconPicker` | `IconPicker` | `IconPickerMessages` |
+| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
+| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
+| `pagination` | `Pagination` | `PaginationMessages` |
+| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
+| `select` | `Select` | `SelectMessages` |
+| `sheet` | `Sheet` | `SheetMessages` |
+| `sidebar` | `SidebarProvider` | `SidebarMessages` |
+| `spinner` | `Spinner` | `SpinnerMessages` |
+| `toast` | `Toaster` | `ToastMessages` |
+| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
+| `upload` | `Upload` | `UploadMessages` |
+| `dataTable` | `DataTable` | `DataTableMessages` |
+| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
+| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
+| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
+| `vellum` | `VellumEditor` / `VellumRenderer` / `EditorToolbar` | `VellumMessages` |

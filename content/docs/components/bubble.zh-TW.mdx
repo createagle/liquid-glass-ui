@@ -1,0 +1,72 @@
+---
+title: Bubble 消息氣泡
+description: Apple Messages 風格的聊天氣泡：發送消息使用強調色實色、收到消息使用系統灰，可選液態玻璃氣泡與 Tapback 回應徽標。
+keywords:
+  - Bubble
+  - 氣泡
+  - 消息氣泡
+  - 聊天
+  - iMessage
+  - 資訊
+  - Tapback
+  - 回應
+---
+
+完全相容 shadcn/ui 標準 JSX API（`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`，`BubbleContent` 支援 `render` 多態渲染為按鈕或連結），按 Apple iOS 27 / macOS 27「資訊」App 的氣泡規格重做：
+
+- **雙端排版**：行動端 iOS 27 `Body` 17/22、18px 圓角膠囊 ↔ 桌面端 macOS 27 13/18、14px 圓角；連續氣泡用 `BubbleGroup` 緊密堆疊（4px ↔ 2px）。
+- **語義配色**：`default` 為發送消息（跟隨主題強調色，預設 iMessage 藍），`secondary` 為收到消息（淺色 `#E9E9EB` / 深色 `#262629`），其餘變體沿用 shadcn 語義並映射到 Apple 系統填充色。
+- **Tapback 回應**：`BubbleReactions` 是掛在氣泡角上的實色浮起膠囊，氣泡會自動為它預留上下間距。
+- **可選液態玻璃**：與「資訊」App 一致，氣泡預設是實色；放在壁紙或圖片上時傳入 `glass`，中性氣泡（`secondary` / `muted` / `outline`）會變成隨「玻璃通透度」變化的液態玻璃，發送氣泡保持實色強調色以保證可讀性。
+- **Over-Glass 自動切換**：放在玻璃表面（玻璃 Card、Dialog、Sheet 等）內時，中性氣泡自動改為設計稿 Over-Glass 平塗底色，不會玻璃疊玻璃。
+
+<ComponentPreview name="bubble-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/bubble.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/bubble
+```
+
+## 全部變體
+
+<ComponentPreview name="bubble-variants" />
+
+## 液態玻璃氣泡
+
+在左側邊欄切換預覽背景並拖動「玻璃通透度」，可以看到玻璃氣泡從透明到色調的連續變化。
+
+<ComponentPreview name="bubble-glass" />
+
+## 雙端差異
+
+| 專案 | 行動端（`< 768px`，iOS 27） | 桌面端（`>= 768px`，macOS 27） |
+| :--- | :--- | :--- |
+| 字號 / 行高 | 17px / 22px | 13px / 18px |
+| 圓角 | 18px | 14px |
+| 內邊距 | 12px × 7px | 10px × 5px |
+| 連續氣泡間距 | 4px | 2px |
+| 最大寬度 | 80% | 72% |
+
+## Props API
+
+### Bubble
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | 氣泡語義樣式；`default` 為發送消息、`secondary` 為收到消息 |
+| `align` | `'start' \| 'end'` | `'start'` | 氣泡對齊方向，放在 `Message align="end"` 內時自動靠右 |
+| `glass` | `boolean` | `true` | 中性氣泡（`secondary` / `muted` / `outline`）渲染為液態玻璃；`false` 為 Apple 資訊的實色氣泡（100% 不透明）。`default` / `tinted` / `destructive` 保持各自的顏色填充 |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面；位於玻璃表面內時自動為 `'over-glass'` |
+
+### BubbleReactions
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | 回應徽標掛在氣泡的上邊還是下邊 |
+| `align` | `'start' \| 'end'` | `'end'` | 回應徽標靠左還是靠右 |

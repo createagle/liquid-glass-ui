@@ -1,0 +1,29 @@
+---
+title: ScrollArea 捲動區域
+description: macOS 27 / iOS 27 懸浮捲動條：靜止時隱藏，捲動或懸停時淡入，懸停時滑桿加粗，不佔用內容寬度。
+keywords:
+  - ScrollArea
+  - 捲動區域
+  - 捲動條
+  - Overlay Scroller
+---
+
+完全相容 shadcn/ui 標準 JSX API（`ScrollArea` / `ScrollBar`）：
+
+- **懸浮捲動條**：靜止時完全隱藏，捲動或滑鼠懸停時淡入，停止後緩慢淡出。
+- **懸停加粗**：滑桿平時為細條，懸停時加粗並加深顏色，便於拖動。
+- **不佔內容寬度**：捲動條疊在內容之上，與系統懸浮捲動條一致。
+
+<ComponentPreview name="scroll-area-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/scroll-area.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/scroll-area
+```
+

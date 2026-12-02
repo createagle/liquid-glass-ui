@@ -14,9 +14,9 @@ keywords:
 
 Fully compatible with the standard shadcn/ui JSX API (`<ToggleGroup>` + `<ToggleGroupItem value>`, supporting `multiple`, `value` / `defaultValue` / `onValueChange`, and `orientation`):
 
-- **Segmented Control (default `spacing={0}`)**: Items share a single capsule surface (`Segmented Controls / Content Area`) with hairline dividers that automatically hide next to hovered or pressed items; pressed items fill with solid theme accent.
-- **Spaced buttons (`spacing > 0`)**: Renders discrete `Toggle` buttons, compatible with `variant="outline"`.
-- **Liquid Glass toolbar (`glass`)**: Renders the group inside a shared `Regular - Small` Liquid Glass capsule with Over-Glass child items and solid accent pressed states.
+- **Segmented Control (default `spacing={0}`)**: Items share a single capsule (`4px` iOS / `2px` macOS inset, matching `ButtonGroup` height) with hairline dividers that automatically hide next to hovered or pressed items; pressed items fill with solid theme accent.
+- **Spaced buttons (`spacing > 0`)**: Renders discrete `Toggle` buttons inheriting the group's `glass` prop (compatible with `variant="outline"`).
+- **Liquid Glass & Opaque (`glass`)**: At `spacing={0}`, defaults to a shared `Regular - Small` Liquid Glass capsule with Over-Glass child items, while `glass={false}` keeps the exact same capsule geometry rendered 100% opaque. At `spacing > 0`, child toggles render as spaced glass or solid buttons. Automatically switches to Over-Glass when placed inside another glass surface.
 
 ## Liquid Glass Toolbar
 
@@ -24,7 +24,12 @@ Fully compatible with the standard shadcn/ui JSX API (`<ToggleGroup>` + `<Toggle
 
 ## Installation (Shadcn Registry)
 
-```bash
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle-group.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/toggle-group
 ```
 
@@ -49,7 +54,7 @@ First group is controlled single-select; second group is `size="sm"` multi-selec
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `spacing` | `number` | `0` | Gap between items (Tailwind spacing scale); `0` renders a Segmented Control |
-| `glass` | `boolean` | `true` | Renders as a shared Liquid Glass capsule; `false` renders 100% opaque Bordered Segmented Control; auto-disabled on glass surfaces |
+| `glass` | `boolean` | `true` | At `spacing={0}`, renders a shared Liquid Glass capsule (or the exact same capsule 100% opaque when `false`); at `spacing > 0`, forwarded to spaced child `Toggle` items; auto-switches to Over-Glass on glass surfaces |
 | `variant` | `'default' \| 'outline'` | — | Forwarded to items (applies when `spacing > 0`) |
 | `size` | `'sm' \| 'default' \| 'lg'` | — | Forwarded item size |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout orientation |

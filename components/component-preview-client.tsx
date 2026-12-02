@@ -126,8 +126,8 @@ export function ComponentPreviewClient({
   const DemoComponent = demoEntry?.component ?? null;
   const fullBleed = Boolean(demoEntry?.fullBleed);
   const displayAddress = name
-    ? `apple-liquid-ui/preview/${name}`
-    : 'apple-liquid-ui';
+    ? `liquid-glass-ui/preview/${name}`
+    : 'liquid-glass-ui';
 
   // Keep default device aligned with host viewport until the user explicitly switches.
   React.useEffect(() => {
@@ -422,9 +422,8 @@ export function ComponentPreviewClient({
                       width: MACBOOK_FRAME_WIDTH,
                       height: MACBOOK_TOTAL_HEIGHT,
                       transform: scale < 1 ? `scale(${scale})` : undefined,
-                      transformOrigin: 'top left',
                     }}
-                    className="flex flex-col overflow-hidden rounded-[18px] border border-black/15 bg-background shadow-[0_28px_70px_-16px_rgba(0,0,0,0.28),0_4px_16px_-4px_rgba(0,0,0,0.1)] dark:border-white/15 dark:shadow-[0_32px_80px_-14px_rgba(0,0,0,0.75)]"
+                    className="flex origin-top-left flex-col overflow-hidden rounded-[18px] border border-black/15 bg-background shadow-[0_28px_70px_-16px_rgba(0,0,0,0.28),0_4px_16px_-4px_rgba(0,0,0,0.1)] rtl:origin-top-right dark:border-white/15 dark:shadow-[0_32px_80px_-14px_rgba(0,0,0,0.75)]"
                   >
                     <div className="flex h-10 shrink-0 items-center justify-between gap-4 rounded-t-[17px] border-b border-border/70 bg-muted/65 px-4">
                       <div className="flex shrink-0 items-center gap-3">
@@ -472,9 +471,8 @@ export function ComponentPreviewClient({
                       height: IPHONE_TOTAL_HEIGHT,
                       padding: IPHONE_BEZEL,
                       transform: scale < 1 ? `scale(${scale})` : undefined,
-                      transformOrigin: 'top left',
                     }}
-                    className="rounded-[52px] bg-neutral-900 shadow-[0_32px_80px_-18px_rgba(0,0,0,0.38),0_0_0_1px_rgba(255,255,255,0.14)_inset] dark:bg-neutral-800 dark:shadow-[0_36px_90px_-14px_rgba(0,0,0,0.82),0_0_0_1px_rgba(255,255,255,0.16)_inset]"
+                    className="origin-top-left rounded-[52px] bg-neutral-900 shadow-[0_32px_80px_-18px_rgba(0,0,0,0.38),0_0_0_1px_rgba(255,255,255,0.14)_inset] rtl:origin-top-right dark:bg-neutral-800 dark:shadow-[0_36px_90px_-14px_rgba(0,0,0,0.82),0_0_0_1px_rgba(255,255,255,0.16)_inset]"
                   >
                     <div className="flex size-full flex-col overflow-hidden rounded-[44px] bg-background">
                       {/* iPhone Status Bar + Dynamic Island (48px) */}
@@ -544,7 +542,7 @@ export function ComponentPreviewClient({
                           <ChevronLeftIcon className="size-3.5 shrink-0 opacity-55" />
                           <span className="flex min-w-0 items-center gap-1 truncate">
                             <LockIcon className="size-2.5 shrink-0 opacity-65" />
-                            <span className="truncate">apple-liquid-ui</span>
+                            <span className="truncate">liquid-glass-ui</span>
                           </span>
                           {renderShellActions(true)}
                         </div>

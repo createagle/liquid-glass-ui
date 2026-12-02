@@ -1,0 +1,53 @@
+---
+title: Card 卡片
+description: 響應式 Apple Liquid Glass 容器卡片：預設開啓獨立層液態玻璃（避免截斷內部 Switch / Slider 的光學水滴折射），自帶邊緣折射，支援 glass={false} 實體模式，嵌套在玻璃表面內時自動切換為 Over-Glass 分組卡片。
+keywords:
+  - Card
+  - 卡片
+  - 容器
+  - 分組卡片
+  - Group Box
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`），按 Apple macOS 27 & iOS 27 視覺規範打造：
+
+- **預設液態玻璃 + 獨立背景層**：預設開啓 `glass={true}` 並使用獨立的 `-z-10` 同級背景層渲染模糊，避免在 Chromium 中形成嵌套 Backdrop Root，確保卡片內部的 `Switch`、`Slider`、`Tabs` 液態水滴折射不受截斷。
+- **真實光學邊緣折射**：玻璃始終掛載 `<LiquidSurfaceBackdrop />`，為卡片邊緣提供實時 SDF 折射高光（不支援 SVG 背景濾鏡的瀏覽器自動退回毛玻璃）。
+- **實體與嵌套分組適配**：傳入 `glass={false}` 為 100% 不透明卡片（色調端配色，不受通透度影響），嵌套在另一層玻璃表面（玻璃 Card、Dialog、Popover 等）內時自動切換為 Over-Glass（對齊 macOS 27 `Group Boxes` 柔和底色）；玻璃卡片內部的 `Button` / `Input` / `Textarea` 也會自動使用 Over-Glass 樣式。
+
+## 響應式實時預覽（內嵌分組卡片與 Switch）
+
+外層卡片帶光學邊緣折射，內部組合自動 Over-Glass 的緊湊分組卡片與 `Switch`；拖動左側邊欄的「玻璃通透度」與「主題強調色」可實時聯動查看效果：
+
+<ComponentPreview name="card-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/card.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/card
+```
+
+## 緊湊通知卡片（Small）
+
+透過 `size="sm"` 縮小圓角與內邊距，適合通知摘要、側邊欄小元件等高密度場景：
+
+<ComponentPreview name="card-compact" />
+
+## Props API
+
+### `Card`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'default' \| 'sm'` | `'default'` | 密度與圓角規格（預設 `26px/22px`，`sm` 為 `20px/16px`） |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 所處表面語境；嵌套在玻璃表面內時自動為 `'over-glass'`，傳入可強制覆蓋 |

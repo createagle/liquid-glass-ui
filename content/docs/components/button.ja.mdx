@@ -24,12 +24,13 @@ keywords:
 
 ## インストール（Shadcn Registry）
 
-```bash
-# @liquid-glass 名前空間経由でインストール（@liqui-design/glass、motion、CSS トークンを自動導入）
-npx shadcn@latest add @liquid-glass/button
-
-# または URL から直接インストール
+```bash title="1. URL から直接インストール"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button
 ```
 
 ## レスポンシブ仕様：macOS 27 vs iOS 27

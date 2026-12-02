@@ -58,7 +58,12 @@ keywords:
 
 按名称安装任意区块，依赖会自动一并安装。
 
-```bash
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/data-table
 ```
 

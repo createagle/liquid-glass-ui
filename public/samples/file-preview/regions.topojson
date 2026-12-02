@@ -1,0 +1,55 @@
+{
+  "type": "Topology",
+  "objects": {
+    "zones": {
+      "type": "GeometryCollection",
+      "geometries": [
+        {
+          "type": "Polygon",
+          "properties": {
+            "name": "North Plaza"
+          },
+          "arcs": [
+            [
+              0
+            ]
+          ]
+        },
+        {
+          "type": "Point",
+          "properties": {
+            "name": "Center Hub"
+          },
+          "coordinates": [
+            103.858,
+            1.286
+          ]
+        }
+      ]
+    }
+  },
+  "arcs": [
+    [
+      [
+        103.855,
+        1.284
+      ],
+      [
+        103.861,
+        1.284
+      ],
+      [
+        103.861,
+        1.289
+      ],
+      [
+        103.855,
+        1.289
+      ],
+      [
+        103.855,
+        1.284
+      ]
+    ]
+  ]
+}

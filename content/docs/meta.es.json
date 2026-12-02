@@ -1,0 +1,13 @@
+{
+  "title": "Documentación",
+  "pages": [
+    "introduction",
+    "index",
+    "concepts",
+    "liquid-glass",
+    "i18n",
+    "ai",
+    "components",
+    "blocks"
+  ]
+}

@@ -1,0 +1,37 @@
+---
+title: Table 表格
+description: Apple 27 列表表格：細分隔線行、輕柔懸停底色、強調色選中行，表頭為小號半粗體次要文字，行動端 15px ↔ 桌面端 13px。
+keywords:
+  - Table
+  - 表格
+  - 資料表
+  - 列表
+  - Finder 列表
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`）：
+
+- **Finder 列表風格**：行之間為細分隔線，懸停顯示輕柔底色。
+- **選中行**：在 `TableRow` 上設定 `data-state="selected"` 顯示主題強調色淺底。
+- **表頭**：小號半粗體次要文字（行動端 13px ↔ 桌面端 11.5px）。
+- **預設液態玻璃**：表格預設放在圓角液態玻璃面板中（玻璃層位於橫向捲動容器之外，不會隨捲動移走）；傳入 `glass={false}` 改為無背景表格。
+
+<ComponentPreview name="table-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/table.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/table
+```
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |

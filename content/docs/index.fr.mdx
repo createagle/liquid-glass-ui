@@ -1,0 +1,113 @@
+---
+title: Démarrage rapide
+description: Enregistrez le shadcn Registry de Liquid Glass UI, installez votre premier composant et ajoutez les paramètres globaux au besoin.
+keywords:
+  - Démarrage rapide
+  - Installation
+  - Premiers pas
+  - Liquid Glass UI
+  - shadcn registry
+  - components.json
+  - Namespace
+---
+
+Liquid Glass UI est distribuée via un shadcn Registry : la CLI installe le code source du composant, les jetons de style et les dépendances directement dans votre projet. Vous découvrez la bibliothèque ? Commencez par l’[Introduction](/fr/docs/introduction).
+
+## Prérequis
+
+- Un projet **React 19** avec **Tailwind CSS v4** (Next.js, Vite et autres sont compatibles).
+- Avoir exécuté `npx shadcn@latest init` afin de disposer d’un `components.json` avec les variables CSS activées.
+
+## 1. Enregistrer le Registry
+
+Ajoutez l’espace de noms `@liquid-glass` à votre projet :
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+Cela ajoute le bloc suivant à `components.json` (vous pouvez aussi l’ajouter manuellement) :
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
+  }
+}
+```
+
+## 2. Installer un composant
+
+```bash
+npx shadcn@latest add @liquid-glass/button
+```
+
+La première installation apporte aussi les éléments partagés par tous les composants :
+
+- **`liquid-glass`** : variables CSS de transparence, verre et couleurs système Apple (mode sombre inclus), ainsi que les presets d’animation dans `lib/liquid-motion.ts` ;
+- **`liquid-glass-provider`** et **`liquid-surface`** : paramètres globaux et noyau optique du verre ;
+- les paquets npm requis tels que `@base-ui/react`, `motion` et `cn`.
+
+Les blocs s’installent de la même façon, par exemple `npx shadcn@latest add @liquid-glass/data-table`. Sans espace de noms, installez par URL :
+
+```bash
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+## 3. L’utiliser
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>Continue</Button>
+      <Button variant="secondary">Later</Button>
+      {/* glass={false} : 100 % opaque */}
+      <Button variant="secondary" glass={false}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+```
+
+Le verre laisse apparaître et réfracte ce qui se trouve derrière lui ; il est donc idéal sur des images, dégradés ou contenus. Sur un fond uni, il prend l’aspect d’un verre dépoli blanc (noir dépoli en mode sombre).
+
+## 4. Ajouter les paramètres globaux (optionnel)
+
+Sans provider, les composants utilisent la transparence par défaut (`0.75`), les textes anglais et les animations actives. Pour ajuster la transparence, la couleur d’accentuation ou la langue, enveloppez votre layout racine avec `LiquidGlassProvider` :
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="fr">
+      <body>
+        <LiquidGlassProvider locale="fr">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+Le curseur de transparence, les couleurs d’accentuation, les portées locales et chaque prop sont présentés dans [Paramètres globaux](/fr/docs/liquid-glass).
+
+## FAQ
+
+- **Pas de réfraction sur Safari / Firefox ?** Ils ne prennent pas en charge les filtres SVG d’arrière-plan ; le verre bascule donc en verre dépoli de même teinte et flou. C’est attendu — voir [Concepts clés](/fr/docs/concepts#browser-support).
+- **Comment activer le mode sombre ?** Comme avec shadcn/ui : ajoutez la classe `dark` sur `html`, par exemple via `next-themes`.
+- **Cela fonctionne-t-il hors de Next.js, par ex. avec Vite ?** Oui, les composants ne dépendent pas de Next.js.
+- **Comment faire connaître la bibliothèque aux outils d’IA ?** Voir [IA et LLMs](/fr/docs/ai).
+
+## Contribuer à ce projet
+
+Après avoir cloné le dépôt :
+
+```bash
+pnpm dev             # lancer le site de documentation
+pnpm registry:build  # régénérer public/r/*.json
+pnpm build           # build complet et export statique vers out/
+```

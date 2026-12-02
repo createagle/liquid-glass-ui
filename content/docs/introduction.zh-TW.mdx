@@ -1,0 +1,53 @@
+---
+title: 介紹
+description: Liquid Glass UI 是什麼、為什麼做，以及它包含哪些東西。
+keywords:
+  - 介紹
+  - Liquid Glass UI
+  - 液態玻璃
+  - shadcn/ui
+  - Base UI
+  - 設計原則
+  - 元件庫
+---
+
+**Liquid Glass UI** 是一套把 Apple macOS 與 iOS 的 **Liquid Glass（液態玻璃）** 材質帶到 Web 的 React 元件庫。它基於 shadcn/ui 的做法建構（Base UI + Tailwind CSS v4），和 shadcn/ui 一樣不是一個 npm 包：你透過 shadcn CLI 把元件源碼複製進自己的專案，之後可以隨意閱讀和修改。
+
+## 它提供什麼
+
+- **67 個元件 + 5 個區塊**：覆蓋 shadcn/ui 的完整元件目錄，並補充了聊天、開發者工具、檔案上傳、富文字編輯器、資料表等完整功能。
+- **真實的光學折射**：玻璃表面帶有邊緣折射與高光；在 Safari、Firefox 等不支援 SVG 背景濾鏡的瀏覽器中，自動退回同色同模糊的毛玻璃。
+- **桌面與手機兩套形態**：寬度 `768px` 以上遵循 macOS 的尺寸與交互，以下自動切換為 iOS 的觸控尺寸——例如 Select、DropdownMenu 在手機上變成可下滑關閉的底部抽屜。
+- **全局可調的通透度與強調色**：像系統設定一樣，在「透明（Clear）↔ 色調（Tinted）」之間連續調節整站的玻璃，並切換強調色。
+- **內置 12 種語言**：每個元件自帶文案詞典，不依賴任何 i18n 框架。
+- **彈簧動效**：基於 Motion，按 macOS / iOS 調校，自動遵循系統的「減少動態效果」。
+
+## 設計原則
+
+- **與 shadcn/ui 的 API 保持一致**：同樣的匯出名、受控 / 非受控用法與表單屬性；`variant` 只表示語義，例如 Button 仍是 `default`、`secondary`、`outline`、`ghost`、`destructive`、`link` 六種。
+- **材質只由 `glass` 決定**：帶玻璃的元件都有 `glass` 屬性，預設是玻璃，`glass={false}` 就是完全不透明；不會因為放進某個容器而「自動變玻璃」。
+- **按視口響應**：沒有 `platform` 之類的屬性，桌面 / 手機形態完全由螢幕寬度決定。
+- **不接 Provider 也能用**：所有元件都有預設的樣式變量，`LiquidGlassProvider` 只是在你需要調節通透度、強調色或語言時才用到。
+- **程式碼歸你所有**：資料、存儲和路由始終留在你的應用里，元件和區塊透過屬性與回調接入。
+
+## 技術棧
+
+| 依賴 | 用途 |
+| :--- | :--- |
+| React 19 | 元件執行時；元件不依賴 Next.js，任何 React 19 + Tailwind CSS v4 專案都能使用 |
+| Base UI（`@base-ui/react`） | 無樣式的可訪問性基礎元件 |
+| Tailwind CSS v4 | 樣式與響應式斷點 |
+| Motion（`motion/react`） | 彈簧動效 |
+| shadcn CLI | 透過 Registry 安裝元件 |
+
+## 接下來
+
+<Cards>
+  <Card title="快速開始" description="註冊 Registry，安裝第一個元件。" href="/zh/docs" />
+  <Card title="核心概念" description="玻璃材質、材質繼承、Over-Glass 與雙端響應式。" href="/zh-TW/docs/concepts" />
+  <Card title="全局設定" description="為全站或某個區域設定通透度、強調色、材質與動效。" href="/zh-TW/docs/liquid-glass" />
+  <Card title="多語言" description="內置 12 種語言、覆蓋文案與從右到左佈局。" href="/zh-TW/docs/i18n" />
+  <Card title="AI 與 LLM" description="讓 Cursor、Claude Code 等 AI 工具讀懂這套元件庫。" href="/zh-TW/docs/ai" />
+  <Card title="元件總覽" description="瀏覽全部 67 個元件。" href="/zh-TW/docs/components" />
+  <Card title="區塊總覽" description="開箱即用的完整功能。" href="/zh-TW/docs/blocks" />
+</Cards>

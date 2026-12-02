@@ -28,12 +28,13 @@ keywords:
 
 ## インストール（Shadcn Registry）
 
-```bash
-# @liquid-glass 名前空間経由でインストール（checkbox、popover、select、liquid-glass を自動連携）
-npx shadcn@latest add @liquid-glass/tree
-
-# または URL から直接インストール
+```bash title="1. URL から直接インストール"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tree
 ```
 
 ## チェック

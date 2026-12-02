@@ -1,0 +1,205 @@
+---
+title: Глобальные настройки
+description: Управляйте прозрачностью стекла, акцентным цветом, материалом, анимациями и языком всего сайта через LiquidGlassProvider или для отдельной области через LiquidGlassConfig.
+keywords:
+  - Глобальные настройки
+  - LiquidGlassProvider
+  - useLiquidGlass
+  - LiquidGlassTintSlider
+  - прозрачность
+  - Clear
+  - Tinted
+  - Liquid Glass
+  - Provider
+  - locale
+  - i18n
+---
+
+По аналогии с разделом **Оформление → Liquid Glass** в Системных настройках Apple iOS / macOS предоставляются **`LiquidGlassProvider`**, хук `useLiquidGlass()` и готовый ползунок **`LiquidGlassTintSlider`**, устанавливаемые через shadcn Registry.
+
+- **Прозрачный (`tint = 0`)**: меньше непрозрачности, фон лучше просвечивает.
+- **Обычный (`tint = 0.5`)**: баланс прозрачности и читаемости.
+- **По умолчанию (`tint = 0.75`)**: между обычным и тонированным — начальное значение без провайдера для лучшего контраста.
+- **Тонированный (`tint = 1`)**: повышенная непрозрачность для сложных фонов.
+
+## Интерактивное демо: Прозрачный ↔ Тонированный
+
+Передвигайте ползунок ниже (или в нижней части боковой панели), чтобы в реальном времени менять все `Button`, `Tabs`, `Select` и стеклянные поверхности:
+
+<ComponentPreview name="liquid-glass-settings" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
+```
+
+> Все компоненты работают и **без** `<LiquidGlassProvider>` за счёт CSS-токена `--liquid-glass-tint: 0.75`. Провайдер добавляет переключение в рантайме, сохранение в `localStorage` и локализацию через `locale`.
+
+## Использование в проекте
+
+### 1. Оберните корневой макет в `LiquidGlassProvider`
+
+```tsx
+// app/layout.tsx
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="ru">
+      <body>
+        <LiquidGlassProvider defaultTint="regular" locale="ru">
+          {children}
+        </LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+### 2. Добавьте встроенный ползунок или используйте `useLiquidGlass()`
+
+```tsx
+'use client';
+
+import { Button } from '@/components/ui/button';
+import {
+  LiquidGlassTintSlider,
+  useLiquidGlass,
+} from '@/components/ui/liquid-glass-provider';
+
+export function AppearanceSettings() {
+  const { tint, preset, setPreset, resetTint } = useLiquidGlass();
+
+  return (
+    <div className="space-y-4">
+      <LiquidGlassTintSlider showDescription />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setPreset('clear')}>Clear</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('regular')}>Regular</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('tinted')}>Tinted</Button>
+        <Button size="sm" variant="ghost" onClick={resetTint}>
+          Reset ({Math.round(tint * 100)}% / {preset})
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+## Локальная прозрачность и акцент
+
+Внешний `<LiquidGlassProvider>` записывает токены в `:root`. Чтобы задать собственные значения для области (например, сравнить **Прозрачный** и **Тонированный**), оберните её в `<LiquidGlassConfig tint accent>`. Всплывающие слои (Popover, Select, Dialog, Drawer…) автоматически сохраняют локальные значения:
+
+<ComponentPreview name="liquid-glass-scoped-compare" />
+
+```tsx
+<LiquidGlassConfig tint="clear">…</LiquidGlassConfig>
+<LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
+```
+
+Для интерактивной локальной прозрачности вложите второй `<LiquidGlassProvider>` — он автоматически станет локальным.
+
+## Переопределения и приоритет
+
+От высшего к низшему:
+
+1. **Собственный проп компонента**: `glass`, `disableMotion`, `locale`, `messages`.
+2. **Ближайшая внешняя область**: непрозрачная поверхность (`glass={false}`), `locale` / `messages` родителя или `<LiquidGlassConfig>`.
+3. **`<LiquidGlassProvider>`**: `glass`, `disableMotion`, `locale`, `messages`.
+4. **Встроенные значения по умолчанию**: стекло, анимации включены, английский (системная опция Reduce Motion всегда отключает анимации).
+
+| Настройка | Глобально | На компоненте |
+| :--- | :--- | :--- |
+| `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
+| `messages` | `messages={{ select: { title: '…' } }}` | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | Внешний `<LiquidGlassProvider>` | `<LiquidGlassConfig tint accent>` или вложенный провайдер |
+
+<ComponentPreview name="liquid-glass-config" />
+
+См. [Интернационализация](/ru/docs/i18n) для полного списка ключей сообщений и собственных языков.
+
+### Локальные настройки (`LiquidGlassConfig`)
+
+```tsx
+import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
+
+<LiquidGlassConfig locale="ar" glass={false}>
+  {/* Арабский текст (RTL), непрозрачные компоненты */}
+</LiquidGlassConfig>
+```
+
+## Справочник API
+
+### `LiquidGlassProvider`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | Начальная прозрачность (`0` прозрачный, `1` тонированный) |
+| `tint` | `number` | — | Управляемое значение прозрачности (`0`–`1`) |
+| `onTintChange` | `(tint: number) => void` | — | Коллбэк при изменении прозрачности |
+| `locale` | `LiquidGlassLocaleInput` | — | Язык интерфейса или тег BCP 47 |
+| `defaultLocale` | `LiquidGlassLocaleInput` | От родителя или `'en'` | Начальный неуправляемый язык |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Коллбэк при смене языка |
+| `messages` | `LiquidGlassMessages` | — | Глобальные переопределения текстов по компонентам |
+| `glass` | `boolean` | `true` | Материал по умолчанию, если `glass` не задан |
+| `disableMotion` | `boolean` | `false` | Отключает пружинные анимации по умолчанию |
+| `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | Ключ `localStorage`; `false` отключает сохранение |
+| `syncToRoot` | `boolean` | `true` внешний, `false` вложенный | Записывать в `:root` или только локально |
+
+### `useLiquidGlass()`
+
+| Поле | Тип | Описание |
+| :--- | :--- | :--- |
+| `tint` | `number` | Текущая прозрачность (`0`–`1`) |
+| `setTint` | `(next: number \| LiquidGlassPreset) => void` | Задать прозрачность или пресет |
+| `preset` | `'clear' \| 'regular' \| 'tinted' \| 'custom'` | Активный пресет |
+| `setPreset` | `(preset: LiquidGlassPreset) => void` | Перейти к пресету |
+| `resetTint` | `() => void` | Сбросить к `defaultTint` |
+| `locale` | `LiquidGlassLocale` | Активный нормализованный язык |
+| `localeTag` | `string` | Исходный тег языка (например, `'vi'`) |
+| `setLocale` | `(next: LiquidGlassLocaleInput) => void` | Сменить язык в рантайме |
+
+### `LiquidGlassTintSlider`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `compact` | `boolean` | `false` | Компактный вид для боковых панелей |
+| `showDescription` | `boolean` | `false` | Показать пояснение под ползунком |
+| `showLabel` | `boolean` | `true` | Показать заголовок и проценты |
+| `label` | `React.ReactNode` | `'Liquid Glass Opacity'` | Пользовательская подпись |
+| `locale` | `LiquidGlassLocaleInput` | — | Язык этого ползунка |
+| `messages` | `Partial<LiquidGlassProviderMessages>` | — | Переопределения текстов |
+
+### `LiquidGlassConfig`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Наследуется | Язык поддерева |
+| `messages` | `LiquidGlassMessages` | Наследуется | Переопределения текстов по компонентам |
+| `glass` | `boolean` | Наследуется | Материал по умолчанию для поддерева |
+| `disableMotion` | `boolean` | Наследуется | `disableMotion` по умолчанию для поддерева |
+| `tint` | `number \| 'clear' \| 'regular' \| 'tinted'` | Наследуется | Фиксированная прозрачность поддерева и оверлеев |
+| `accent` | `LiquidGlassAccent` | Наследуется | Акцентный цвет поддерева и оверлеев |
+
+### Хуки для собственных компонентов
+
+| Хук | Возвращает | Описание |
+| :--- | :--- | :--- |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | Активный встроенный язык |
+| `useLiquidGlassLocaleTag()` | `string` | Исходный тег для `Intl` |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | Тексты компонента поверх глобального `messages[key]` |
+| `useInheritedGlass(glass?)` | `boolean` | Вычисляет `glass` по цепочке наследования |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true`, если анимации нужно пропустить |
+| `useLiquidGlassPortalProps()` | `object` | Передайте в собственный Portal для сохранения локальных tint/accent |

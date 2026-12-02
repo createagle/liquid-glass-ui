@@ -22,12 +22,13 @@ keywords:
 
 ## 설치 (Shadcn Registry)
 
-```bash
-# @liquid-glass 네임스페이스로 설치 (drawer, use-mobile, liquid-glass 자동 포함)
-npx shadcn@latest add @liquid-glass/select
-
-# 또는 URL로 직접 설치
+```bash title="1. 전체 URL로 직접 설치"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/select.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/select
 ```
 
 ## 트리거 스타일 및 크기

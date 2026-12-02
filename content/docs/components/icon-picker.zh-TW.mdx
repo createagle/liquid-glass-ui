@@ -1,0 +1,89 @@
+---
+title: IconPicker 圖標選擇器
+description: 從 Iconify 20 萬+ 開源圖標里按關鍵詞搜索或按圖標集瀏覽挑選圖標；觸發器與 Select 一致，桌面端彈出液態玻璃氣泡、行動端為 iOS 27 底部 Drawer。DynamicIcon 可按名字渲染任意圖標。
+keywords:
+  - IconPicker
+  - DynamicIcon
+  - 圖標選擇器
+  - 圖標
+  - 圖標庫
+  - Iconify
+  - Lucide
+  - 圖標搜索
+  - Liquid Glass
+---
+
+一個檔案匯出兩個元件：
+
+- **`DynamicIcon`**：按名字渲染任意 Iconify 圖標（`"mdi:home"`，或不帶前綴的 Lucide 名稱如 `"BookOpen"` / `"book-open"`）。圖標資料在首次使用時從 Iconify API 獲取並緩存，資料庫里存的圖標名直接就能顯示，不必把整套圖標打進包里；加載期間顯示同尺寸的脈衝佔位，佈局不跳動。
+- **`IconPicker`**：表單控件。觸發器與 `SelectTrigger` 完全一致（玻璃膠囊、Bordered 或 Over-Glass），帶清除按鈕。面板包含搜索框（300ms 防抖）、圖標集 `Select`（200+ 套，按分類分組）與虛擬捲動網格——只渲染可見的幾行，7000 個圖標的圖標集也能順滑捲動。
+  - **桌面端（`>= 768px` · macOS 27）**：液態玻璃氣泡，8 列 32px 單元格。
+  - **行動端（`< 768px` · iOS 27）**：統一規範的底部 Drawer，7 列 44pt 單元格；搜索框不自動聚焦，避免鍵盤擋住面板。
+
+請求在頁面內緩存並在多個選擇器之間共享；請求失敗時顯示「重試」。
+
+<ComponentPreview name="icon-picker-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-picker.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-picker
+```
+
+會同時安裝 `@iconify/react` 以及 `popover`、`select`、`input-group`、`empty`、`skeleton`、`spinner`。
+
+## DynamicIcon 按名字渲染
+
+<ComponentPreview name="dynamic-icon" />
+
+## Props API
+
+### `IconPicker`
+
+其餘屬性（`id`、`aria-*`、`onBlur`、`disabled` 等）落在觸發按鈕上，可直接放進 `Field`。
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | Iconify 全名，清除時為 `''` |
+| `defaultPrefix` | `string` | `'lucide'` | 搜索框為空時瀏覽的圖標集 |
+| `title` | `ReactNode` | `'图标'` | 行動端 Drawer 標題 |
+| `placeholder` | `string` | `'请选择图标'` | 未選擇時觸發器上的文字 |
+| `size` | `'default' \| 'sm'` | `'default'` | 與 `SelectTrigger` 相同的尺寸階梯 |
+| `glass` | `boolean` | `true` | 玻璃觸發器與氣泡；`glass={false}` 為 100% 不透明 |
+| `name` | `string` | — | 透過隱藏 input 參與表單提交 |
+
+### `DynamicIcon`
+
+接收 `@iconify/react` 的 `Icon` 除 `icon` 外的所有屬性，另加 `name`（Iconify 全名或不帶前綴的 Lucide 名稱）。
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`IconPicker`、`IconPickerPanel` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.iconPicker` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<IconPickerMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.iconPicker` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `placeholder` | 請選擇圖示 |
+| `label` | 圖示 |
+| `searchPlaceholder` | 搜尋圖示 |
+| `collection` | 圖示集 |
+| `allCollections` | 全部圖示集 |
+| `searchTitle` | 搜尋 Iconify 圖示 |
+| `searchDescription` | 輸入關鍵字，在 20 萬+ 開源圖示中搜尋。 |
+| `loadFailedTitle` | 載入失敗 |
+| `loadFailedDescription` | 無法連線到 Iconify，請檢查網路後重試。 |
+| `retry` | 重試 |
+| `emptyTitle` | 沒有符合的圖示 |
+| `emptyDescription` | 換個關鍵字，或在全部圖示集中搜尋。 |
+| `clear` | 清除 |

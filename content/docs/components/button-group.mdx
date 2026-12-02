@@ -1,6 +1,6 @@
 ---
 title: ButtonGroup
-description: Merges multiple buttons into a shared Apple 27 toolbar Liquid Glass capsule by default, or joins them into a pill-ended Bordered segmented row when glass={false}.
+description: Merges multiple buttons into a shared Apple 27 toolbar capsule (`rounded-full` horizontally, `22px / 14px` vertically), using Liquid Glass by default or the exact same capsule rendered 100% opaque when `glass={false}`.
 keywords:
   - ButtonGroup
   - Toolbar
@@ -10,9 +10,9 @@ keywords:
 
 Fully compatible with the standard shadcn/ui JSX API (`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`, supporting `orientation`):
 
-- **Segmented pill joining**: Outer buttons keep full pill radii horizontally while inner edges meet cleanly; vertically, outer buttons use 18px ↔ 12px radii.
-- **Text prefix**: `ButtonGroupText` renders a neutral Bordered capsule.
-- **Shared glass capsule (default)**: Matches iOS 27 `Toolbars / Buttons` and macOS 27 toolbar groups—the entire group shares one `Regular - Small` Liquid Glass capsule with 4px (iOS) / 2px (macOS) inner inset matching single glass button height. Child buttons automatically switch to Over-Glass (best paired with `variant="ghost"`). The capsule automatically disables when placed on an existing glass surface.
+- **Shared capsule geometry**: Horizontal groups always render as a `rounded-full` capsule and vertical groups use `22px ↔ 14px` rounded corners, keeping 4px (iOS) / 2px (macOS) inner inset matching single button height.
+- **Text prefix**: `ButtonGroupText` renders a neutral Bordered capsule matching the inset height.
+- **Liquid Glass & Opaque (`glass`)**: Defaults to a `Regular - Small` Liquid Glass capsule whose child buttons automatically switch to Over-Glass (best paired with `variant="ghost"`). Passing `glass={false}` keeps the exact same capsule geometry rendered 100% opaque; inside another glass surface it switches to a flat Over-Glass capsule automatically.
 
 <ComponentPreview name="button-group-demo" />
 
@@ -33,7 +33,12 @@ Fully compatible with the standard shadcn/ui JSX API (`ButtonGroup` / `ButtonGro
 
 ## Installation (Shadcn Registry)
 
-```bash
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/button-group
 ```
 
@@ -44,4 +49,4 @@ npx shadcn@latest add @liquid-glass/button-group
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout direction |
-| `glass` | `boolean` | `true` | Merges into a single shared Liquid Glass toolbar capsule with Over-Glass child buttons; `false` joins buttons into a Bordered segmented row (child buttons inherit opaque rendering unless overridden). Automatically disabled on glass surfaces |
+| `glass` | `boolean` | `true` | Shared Liquid Glass toolbar capsule with Over-Glass child buttons; `false` keeps the exact same rounded capsule rendered 100% opaque; inside another glass surface it switches to a flat Over-Glass capsule |

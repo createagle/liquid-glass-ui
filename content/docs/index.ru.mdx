@@ -1,0 +1,113 @@
+---
+title: Быстрый старт
+description: Подключите shadcn Registry для Liquid Glass UI, установите первый компонент и при необходимости добавьте глобальные настройки.
+keywords:
+  - Быстрый старт
+  - Установка
+  - Начало работы
+  - Liquid Glass UI
+  - shadcn registry
+  - components.json
+  - Namespace
+---
+
+Liquid Glass UI распространяется через shadcn Registry: CLI копирует исходный код компонента, стилевые токены и зависимости в ваш проект. Впервые здесь? Начните с [Введения](/ru/docs/introduction).
+
+## Предварительные требования
+
+- Проект на **React 19** с **Tailwind CSS v4** (подходят Next.js, Vite и любые другие сборщики).
+- Выполнен `npx shadcn@latest init`, чтобы в проекте был `components.json` с включёнными CSS-переменными.
+
+## 1. Подключите Registry
+
+Добавьте пространство имён `@liquid-glass` в проект:
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+Команда запишет в `components.json` следующее (можно добавить и вручную):
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
+  }
+}
+```
+
+## 2. Установите компонент
+
+```bash
+npx shadcn@latest add @liquid-glass/button
+```
+
+Первая установка также добавит общие модули библиотеки:
+
+- **`liquid-glass`**: CSS-переменные прозрачности, стекла и системных цветов Apple (включая тёмную тему), а также пресеты анимации в `lib/liquid-motion.ts`;
+- **`liquid-glass-provider`** и **`liquid-surface`**: глобальные настройки и оптическое ядро стекла;
+- необходимые npm-пакеты: `@base-ui/react`, `motion` и `cn`.
+
+Блоки устанавливаются так же, например `npx shadcn@latest add @liquid-glass/data-table`. Без namespace можно установить по URL:
+
+```bash
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+## 3. Использование
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>Continue</Button>
+      <Button variant="secondary">Later</Button>
+      {/* glass={false}: 100% непрозрачная */}
+      <Button variant="secondary" glass={false}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+```
+
+Стекло пропускает и преломляет фон, поэтому лучше всего смотрится поверх изображений, градиентов или контента; на однотонном фоне оно выглядит как матовое белое стекло (и матовое чёрное в тёмной теме).
+
+## 4. Добавьте глобальные настройки (необязательно)
+
+Без провайдера компоненты используют прозрачность по умолчанию (`0.75`), английский язык и включённые анимации. Чтобы настроить прозрачность, акцентный цвет или язык, оберните корневой макет в `LiquidGlassProvider`:
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ru">
+      <body>
+        <LiquidGlassProvider locale="ru">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+Ползунок прозрачности, акцентные цвета, локальные области и все пропсы описаны в разделе [Глобальные настройки](/ru/docs/liquid-glass).
+
+## Частые вопросы
+
+- **Нет преломления в Safari / Firefox?** Эти браузеры не поддерживают SVG backdrop-фильтры, поэтому используется матовое стекло с тем же цветом и размытием. Это ожидаемо — см. [Базовые концепции](/ru/docs/concepts#browser-support).
+- **Как включить тёмную тему?** Как в shadcn/ui: добавьте класс `dark` к `html`, например через `next-themes`.
+- **Работает ли без Next.js, например с Vite?** Да, компоненты не зависят от Next.js.
+- **Как познакомить ИИ-инструменты с библиотекой?** См. [ИИ и LLM](/ru/docs/ai).
+
+## Участие в разработке
+
+После клонирования репозитория:
+
+```bash
+pnpm dev             # запустить сайт документации
+pnpm registry:build  # пересобрать public/r/*.json
+pnpm build           # полная сборка и статический экспорт в out/
+```

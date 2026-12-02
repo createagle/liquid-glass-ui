@@ -1,0 +1,35 @@
+---
+title: Collapsible 可折疊區域
+description: 無樣式的展開 / 收起容器，內置 Apple 27 曲線高度動畫與減弱動態效果適配，適用於側邊欄檔案夾、詳細資訊等自訂折疊區域。
+keywords:
+  - Collapsible
+  - 可折疊
+  - 展開收起
+  - Disclosure
+  - 檔案夾
+  - macOS 27
+  - iOS 27
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Collapsible` / `CollapsibleTrigger` / `CollapsibleContent`）。觸發器保持無樣式便於自由組合，`CollapsibleContent` 內置高度與透明度過渡（Apple 27 曲線 `cubic-bezier(.32,.72,0,1)`，開啓「減弱動態效果」後立即切換）。
+
+<ComponentPreview name="collapsible-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/collapsible.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/collapsible
+```
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `open` / `defaultOpen` | `boolean` | — | 受控 / 非受控展開狀態 |
+| `onOpenChange` | `(open: boolean) => void` | — | 展開狀態變化回調 |
+| `disabled` | `boolean` | `false` | 停用觸發器 |

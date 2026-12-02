@@ -27,6 +27,7 @@ import {
   CommandIcon,
   CompassIcon,
   CreditCardIcon,
+  DockIcon,
   EllipsisIcon,
   EllipsisVerticalIcon,
   FileSearchIcon,
@@ -166,6 +167,7 @@ const COMPONENT_ICONS: Record<string, DocsIcon> = {
   command: CommandIcon,
   // Navigation
   sidebar: PanelLeftIcon,
+  'app-bar': DockIcon,
   tabs: PanelTopIcon,
   menubar: MenuIcon,
   'navigation-menu': CompassIcon,

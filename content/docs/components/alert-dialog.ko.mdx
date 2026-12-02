@@ -26,12 +26,13 @@ Apple 공식 macOS 27 및 iOS 27 Sketch UI Kit 규격에 맞춰 `@base-ui/react/
 
 ## 설치 (Shadcn Registry)
 
-```bash
-# 설정된 @liquid-glass 네임스페이스로 설치 (button, liquid-glass 자동 포함)
-npx shadcn@latest add @liquid-glass/alert-dialog
-
-# 또는 URL로 직접 설치
+```bash title="1. 전체 URL로 직접 설치"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/alert-dialog
 ```
 
 ## 위험 작업 확인 (Destructive)

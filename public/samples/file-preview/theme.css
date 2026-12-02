@@ -1,0 +1,11 @@
+:root {
+  --apple-blue: #007aff;
+  --glass-radius: 20px;
+  --glass-blur: 24px;
+}
+
+.liquid-panel {
+  border-radius: var(--glass-radius);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}

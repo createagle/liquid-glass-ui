@@ -1,0 +1,74 @@
+---
+title: MessageScroller 對話捲動容器
+description: 聊天記錄捲動容器：自動吸附到最新消息、保持閱讀位置，並在向上翻閱時浮現液態玻璃「回到底部」按鈕。
+keywords:
+  - MessageScroller
+  - 捲動
+  - 對話
+  - 聊天記錄
+  - 回到底部
+  - 自動捲動
+  - 消息列表
+---
+
+基於 `@shadcn/react/message-scroller` 無樣式原語，完全相容 shadcn/ui 標準 JSX API（`MessageScrollerProvider` / `MessageScroller` / `MessageScrollerViewport` / `MessageScrollerContent` / `MessageScrollerItem` / `MessageScrollerButton`，以及 `useMessageScroller()` 等 Hook）：
+
+- **自動吸附**：停在底部時新消息自動滾入視野，向上翻閱時保持當前閱讀位置，不會被新消息打斷。
+- **液態玻璃回到底部按鈕**：`MessageScrollerButton` 屬於浮在內容之上的控件層，預設渲染為液態玻璃圓形按鈕，按 Apple 的緩動曲線縮放與淡入淡出；整個對話放在玻璃表面上時自動改為 Over-Glass 樣式；開啓「減弱動態效果」時去掉過渡動畫。
+- **底部漸隱**：視口底部邊緣柔和漸隱，捲動條使用系統細捲動條，自動捲動期間隱藏。
+
+在下方預覽中向上捲動對話，底部會出現「回到底部」按鈕；輸入消息並按 Enter 發送，會收到一條自動回復。
+
+<ComponentPreview name="message-scroller-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message-scroller.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message-scroller
+```
+
+## Props API
+
+### MessageScrollerProvider
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `defaultScrollPosition` | `'start' \| 'end' \| 'last-anchor'` | — | 首次渲染時的捲動位置 |
+| `autoScroll` | `boolean` | — | 停在底部時是否自動跟隨新消息 |
+| `scrollEdgeThreshold` | `number` | — | 距邊緣多少像素內視為「在底部 / 頂部」 |
+
+### MessageScrollerItem
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `messageId` | `string` | — | 消息 ID，供 `scrollToMessage()` 與可見性追蹤使用 |
+| `scrollAnchor` | `boolean` | `false` | 作為 `last-anchor` 捲動定位的錨點 |
+
+### MessageScrollerButton
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'start' \| 'end'` | `'end'` | 捲動到最新消息或最早消息 |
+| `variant` | `Button['variant']` | `'secondary'` | 透傳給液態玻璃 `Button` 的語義變體 |
+| `size` | `Button['size']` | `'icon-sm'` | 透傳給 `Button` 的尺寸 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`MessageScroller` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.messageScroller` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<MessageScrollerMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.messageScroller` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `scrollToEnd` | 捲動到底部 |
+| `scrollToStart` | 捲動到頂部 |

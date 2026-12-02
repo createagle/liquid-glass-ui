@@ -1,0 +1,53 @@
+---
+title: Introdução
+description: O que é a Liquid Glass UI, por que ela existe e o que inclui.
+keywords:
+  - Introdução
+  - Liquid Glass UI
+  - Liquid Glass
+  - shadcn/ui
+  - Base UI
+  - Princípios de design
+  - Biblioteca de componentes
+---
+
+**Liquid Glass UI** é uma biblioteca de componentes React que traz o material **Liquid Glass** da Apple (macOS e iOS) para a web. Ela segue o modelo do shadcn/ui (Base UI + Tailwind CSS v4) e, assim como o shadcn/ui, não é um pacote npm: a CLI do shadcn copia o código-fonte diretamente para o seu projeto para você ler e personalizar livremente.
+
+## O que você recebe
+
+- **67 componentes + 5 blocos**: todo o catálogo do shadcn/ui, além de chat, ferramentas para desenvolvedores, upload de arquivos, editor de texto rico, tabela de dados e outros recursos completos.
+- **Refração óptica real**: superfícies de vidro refratam e destacam as bordas; em navegadores sem filtros SVG de fundo (Safari, Firefox), fazem fallback automático para vidro fosco com a mesma cor e desfoque.
+- **Duas formas nativas**: a partir de `768px`, seguem as dimensões e interações do macOS; abaixo disso, adotam tamanhos táteis do iOS — Select e DropdownMenu, por exemplo, viram gavetas inferiores deslizáveis.
+- **Transparência e cor de destaque globais**: como nos Ajustes do Sistema, ajuste todo o vidro continuamente entre Claro e Colorido e escolha uma cor de destaque.
+- **12 idiomas integrados**: cada componente traz seu próprio dicionário, sem exigir framework i18n.
+- **Animações com física de mola**: molas do Motion calibradas para macOS e iOS que respeitam automaticamente Reduzir Movimento.
+
+## Princípios de design
+
+- **Mesma API do shadcn/ui**: mesmos nomes de exportação, uso controlado / não controlado e props de formulário. `variant` expressa apenas semântica — Button mantém `default`, `secondary`, `outline`, `ghost`, `destructive` e `link`.
+- **Material controlado só por `glass`**: cada componente de vidro tem a prop `glass`, vidro por padrão e 100% opaco com `glass={false}`. Nada vira vidro apenas por onde está posicionado.
+- **Responsivo pelo viewport**: não há prop `platform`; a forma desktop ou mobile depende somente da largura da tela.
+- **Funciona sem provider**: todo componente traz tokens padrão. `LiquidGlassProvider` só é necessário para ajustar transparência, cor de destaque ou idioma.
+- **Você é dono do código**: dados, armazenamento e roteamento ficam no seu app; componentes e blocos se integram via props e callbacks.
+
+## Stack
+
+| Dependência | Papel |
+| :--- | :--- |
+| React 19 | Runtime. Os componentes não dependem do Next.js e funcionam em qualquer projeto React 19 + Tailwind CSS v4 |
+| Base UI (`@base-ui/react`) | Primitivas acessíveis sem estilo |
+| Tailwind CSS v4 | Estilização e breakpoints responsivos |
+| Motion (`motion/react`) | Animações de mola |
+| shadcn CLI | Instala componentes a partir do Registry |
+
+## Próximos passos
+
+<Cards>
+  <Card title="Início rápido" description="Registre o Registry e instale seu primeiro componente." href="/pt/docs" />
+  <Card title="Conceitos básicos" description="Material de vidro, herança, Over-Glass e as duas formas responsivas." href="/pt/docs/concepts" />
+  <Card title="Configurações globais" description="Defina opacidade, cor de destaque, material e animações para todo o site ou uma região." href="/pt/docs/liquid-glass" />
+  <Card title="Internacionalização" description="12 idiomas integrados, substituição de textos e layout RTL." href="/pt/docs/i18n" />
+  <Card title="IA e LLMs" description="Ajude o Cursor, Claude Code e outras ferramentas de IA a entender a biblioteca." href="/pt/docs/ai" />
+  <Card title="Componentes" description="Explore todos os 67 componentes." href="/pt/docs/components" />
+  <Card title="Blocos" description="Recursos completos prontos para uso." href="/pt/docs/blocks" />
+</Cards>

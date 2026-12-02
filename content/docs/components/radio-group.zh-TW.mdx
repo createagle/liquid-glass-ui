@@ -1,0 +1,60 @@
+---
+title: RadioGroup 單選框組
+description: 響應式 Apple Liquid Glass 單選框組：行動端 22px 觸控圓環 ↔ 桌面端 16px macOS 27 精密單選圓環，支援組級 size / glass 屬性透傳與彈性立體內圓點。
+keywords:
+  - RadioGroup
+  - Radio
+  - 單選框
+  - 單選按鈕
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<RadioGroup>` / `<RadioGroupItem>`），採用純視口斷點（`md:` / `768px`）實現雙端尺寸自適應：
+
+- **桌面端（`>= 768px` · macOS 27）**：對齊 macOS 27 UI Kit `3 Rg` 規範，`16×16` 圓形單選框配 `6px` 白色立體高光內圓點與 Apple Blue 液態光澤底。
+- **行動端（`< 768px` · iOS 27）**：自動放大至 `22×22` 圓形觸控尺寸並擴展點擊熱區，適合在設定面板與表單列表中單手切換。
+- **組級屬性透傳**：直接在 `<RadioGroup>` 上設定 `size`、`glass` 或 `disableMotion`，子級所有 `<RadioGroupItem>` 將自動繼承，也可按需在單個選項上覆蓋。
+
+## 響應式實時預覽
+
+在液態玻璃分組面板中切換隔空投送權限；點擊預覽欄右上角切換 **桌面 / 行動端** 設備框查看雙端尺寸適配：
+
+<ComponentPreview name="radio-group-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/radio-group.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/radio-group
+```
+
+## 尺寸階梯與停用態
+
+支援 `sm`、`default`、`lg` 三檔響應式尺寸及停用態展示：
+
+<ComponentPreview name="radio-group-sizes" />
+
+## Props API
+
+### `RadioGroup`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 透傳給子項的預設尺寸（移動 `18/22/26px` ↔ 桌面 `14/16/20px`） |
+| `glass` | `boolean` | `true` | 透傳給子項的液態玻璃開關；`false` 為 100% 不透明的 Bordered 填充 |
+| `disableMotion` | `boolean` | `false` | 停用子項選中內圓點的彈簧縮放動效 |
+
+### `RadioGroupItem`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | 繼承自 `RadioGroup` | 單獨覆蓋當前單選項的尺寸 |
+| `glass` | `boolean` | 繼承自 `RadioGroup` | 單獨覆蓋當前單選項的玻璃材質 |
+| `disableMotion` | `boolean` | 繼承自 `RadioGroup` | 單獨覆蓋當前單選項的動效開關 |

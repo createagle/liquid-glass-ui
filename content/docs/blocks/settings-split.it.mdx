@@ -1,0 +1,52 @@
+---
+title: SettingsSplit Vista divisa impostazioni
+description: Layout a due pannelli in stile Impostazioni di Sistema — navigazione Liquid Glass ridimensionabile e comprimibile con icone iOS accanto al contenuto, che su telefono diventa una barra a schede segmentate iOS 27.
+keywords:
+  - SettingsSplit
+  - SettingsTabs
+  - Impostazioni
+  - Vista divisa
+  - Navigazione
+  - Ridimensionabile
+  - Block
+---
+
+`SettingsSplit` è un blocco (`registry:block`) per pagine di impostazioni e preferenze:
+
+- **iPad / Mac (`>= 768px`)**: navigazione flottante Liquid Glass (lo stesso vetro `large` della `Sidebar` flottante) con righe in stile Impostazioni iOS — icona colorata, nome e descrizione — accanto al contenuto, entrambi della stessa altezza. La riga attiva usa la tinta d'accento della Sidebar.
+- **Maniglia di ridimensionamento**: la maniglia da 12px tra i pannelli funziona come quella di `Sidebar`: trascina tra `minWidth` e `maxWidth`, trascina 32px oltre il minimo per comprimere alle sole icone (e indietro per espandere), clicca per alternare o usa `← →` da tastiera. Le righe compresse mostrano il nome in un tooltip e i badge come punto arancione.
+- **Telefono (`< 768px`)**: la navigazione diventa `SettingsTabs` sopra il contenuto — una capsula segmentata iOS 27 a scorrimento orizzontale che mantiene in vista la scheda attiva.
+- **Senza vincoli di framework**: gli elementi con `href` usano `linkComponent` (passa `Link` di Next.js); larghezza e stato compresso sono controllabili o notificati via callback per salvarli in un cookie con SSR senza sfarfallii.
+
+<ComponentPreview name="settings-split-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/settings-split.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/settings-split
+```
+
+## API Props
+
+### `SettingsSplit`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | — | Nome accessibile della navigazione |
+| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | Compresso alle sole icone |
+| `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | Larghezza espansa; `onWidthChange` si attiva al termine del trascinamento |
+| `minWidth` / `maxWidth` | `number` | `232` / `360` | Limiti di trascinamento |
+| `linkComponent` | `ElementType` | `'a'` | Renderizza elementi con `href` (es. Next.js `Link`) |
+| `glass` | `boolean` | `true` | Navigazione e schede in vetro; `glass={false}` è 100% opaco |
+| `locale` | `LiquidGlassLocaleInput` | `locale` globale | Lingua UI di questa istanza; sovrascrive `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<SettingsSplitMessages>` | Testo predefinito | Sovrascritture testo unite con il testo predefinito e `messages.settingsSplit` globale |
+
+### `SettingsTabs`
+
+Renderizzato automaticamente da `SettingsSplit` su telefono; usalo direttamente per un layout personalizzato. Accetta `label`, `items`, `linkComponent`, `glass` e `className`.

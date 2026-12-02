@@ -1,0 +1,81 @@
+---
+title: Button 按鈕
+description: 參考 Apple macOS 27 與 iOS 27 官方設計規範打造的響應式 Liquid Glass 按鈕，基於 @liqui-design/glass 真實光學折射內核、Base UI 與 Motion 彈簧動效實現。
+keywords:
+  - Button
+  - 按鈕
+  - Liquid Glass
+  - 液態玻璃
+  - 光學折射
+  - macOS 27
+  - iOS 27
+  - Motion
+  - 彈簧動效
+  - 響應式元件
+---
+
+基於 **`@liqui-design/glass`**（真實圓角 SDF 凸透鏡置換折射 + 全局 SVG 濾鏡註冊表，支援 Chrome / Safari / Firefox）、`@base-ui/react/button` 與 `motion/react` 建構，嚴格對照 **Apple macOS 27 UI Kit** 與 **Apple iOS 27 UI Kit** 規範設計。
+
+無需額外 Provider 或平台參數，元件直接按設備視口寬度（Tailwind `md:` 斷點 `768px` 與 `useIsMobile()`）自動切換桌面端與行動端形態。
+
+## 響應式實時預覽
+
+可在預覽欄頂部切換 **Preview / Code** 查看完整示例源碼，或點擊右側 **桌面 / 平板 / 行動端** 圖標直接對比 macOS 27 與 iOS 27 真實設備形態；左側邊欄底部可全局切換預覽背景：
+
+<ComponentPreview name="button-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button
+```
+
+## 響應式規範：macOS 27 vs iOS 27
+
+採用標準 Tailwind 移動優先斷點（`< 768px` 預設 iOS 27，`md:` 及以上自動切換 macOS 27）與 `useIsMobile()` Hook：
+
+| 特性 | macOS 27（桌面端 `>= 768px`） | iOS 27（行動端 `< 768px`） |
+| :--- | :--- | :--- |
+| **圓角形態** | 全尺寸統一預設全圓角膠囊（`rounded-full`），需要直角或小圓角時直接透過 Tailwind `className` 覆蓋（如 `rounded-md`） | 全尺寸統一全圓角膠囊（`rounded-full`），貼合指尖觸控 |
+| **尺寸比例** | 緊湊桌面密度（`default`: `32px` / `13.5px`、`icon`: `32px`） | Apple HIG 觸控人體工學（`default`: `46px` / `17px`、`lg`: `50px`、`icon`: `44px`） |
+| **光學曲面** | 適度桌面折邊（`bezel: 11`, `refraction: 46`） | 更豐滿的行動端液態曲率（`bezel: 14`, `refraction: 56`） |
+| **Motion 彈簧** | 輕快桌面按壓（`scale: 0.97`, `stiffness: 520`） | Q 彈液態回彈（`scale: 0.935`, `stiffness: 380, damping: 22`） |
+
+## 全部視覺變體
+
+`variant` 嚴格保持 shadcn/ui 原生 **6 種語義變體**（`default` / `secondary` / `outline` / `ghost` / `destructive` / `link`），並透過正交的 `glass` 屬性一鍵疊加 Apple 液態玻璃折射材質：
+
+<ComponentPreview name="button-all-variants" />
+
+**材質只由 `glass` 參數決定**：預設是液態玻璃（`default` 對應 Glass Prominent，其餘對應 Glass）；傳入 `glass={false}` 時為設計稿 Bordered 樣式（`default` 為實心強調色，`secondary` 為灰色填充，`ghost` 為無底色），填充 100% 不透明；位於玻璃表面上時自動改為 Over-Glass 平塗。多個按鈕合併為一個共享玻璃膠囊（Apple 27 工具列按鈕組）用 [`<ButtonGroup>`](/zh-TW/docs/components/button-group)。
+
+其中 `destructive` 對照 Apple 原生的淺紅底 + 紅色文字樣式：桌面端取自 macOS 27 Alert 的 Destructive 按鈕（淺色 `#F52F32` 23% 底、深色 `#FF4747` 25% 底），行動端取自 iOS 27 Bordered Destructive（14% 紅色底）；疊加 `glass` 時對應 iOS 27 Glass / Destructive，即透明玻璃 + 紅色文字。
+
+## 尺寸階梯
+
+同一套 `xs / sm / default / lg` 與圖標按鈕，在行動端與桌面端自動按各自平台規範縮放：
+
+<ComponentPreview name="button-sizes" />
+
+## Over-Glass 表面適配（Apple 27 UI Kit）
+
+Apple 不會在玻璃上再疊一層玻璃：按鈕放在 Liquid Glass 表面（Dialog、Popover、Sheet、Drawer、玻璃 Card、Toast 或自訂的 `<OverGlass>` 區域）內時，會自動切換為 Sketch 設計稿中的 **Over-Glass** 平塗樣式（`Prominent` 為實色強調色、`Bordered` 為淺/深色半透明填充），此時 `glass` 不生效。單獨放在內容區時仍按 `glass` 渲染液態玻璃。如需強制指定，可傳入 `surface="content" | "over-glass"`：
+
+<ComponentPreview name="button-over-glass" />
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | 標準 shadcn 語義變體 |
+| `glass` | `boolean` | `true` | 液態玻璃 `Regular - Small` 控件材質（`default` 為藍色玻璃，其餘為透明玻璃，`destructive` 疊加紅色文字；聯動全局通透度）；`false` 為設計稿 Bordered 樣式的 100% 不透明等效實色；位於玻璃表面上時自動改為 Over-Glass 平塗 |
+| `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | 響應式尺寸階梯（行動端自動匹配 iOS 27，桌面端自動匹配 macOS 27） |
+| `surface` | `'content' \| 'over-glass'` | 自動檢測 | 按鈕所處表面語境；在玻璃表面內自動為 `'over-glass'`，傳入可強制覆蓋 |
+| `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 玻璃層光學微調：折射強度倍數、邊緣折射帶寬度（px）、色散（Apple 設計稿預設 `0`）。僅 `glass` 生效時使用 |
+| `disableMotion` | `boolean` | `false` | 停用 Motion 彈簧按壓動畫（自動遵循系統 `prefers-reduced-motion`） |
+| `render` | `React.ReactElement` | — | 繼承自 `@base-ui/react/button`，支援自訂渲染元素（如 Next.js `<Link />`） |

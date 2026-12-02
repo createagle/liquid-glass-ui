@@ -16,9 +16,9 @@ keywords:
 
 完全兼容 shadcn/ui 标准 JSX API（`<ToggleGroup>` + `<ToggleGroupItem value>`，支持 `multiple`、`value` / `defaultValue` / `onValueChange` 与 `orientation`）：
 
-- **分段控制器**（默认 `spacing={0}`）：所有项共享一个胶囊底色（设计稿 `Segmented Controls / Content Area`），项之间用细分隔线隔开，悬停或按下的项两侧分隔线自动隐藏；按下项为强调色实心填充。
-- **独立按钮**（`spacing > 0`）：每一项都是独立的 `Toggle`，可配合 `variant="outline"` 使用。
-- **液态玻璃工具栏**（`glass`）：整组渲染为一块 `Regular - Small` 液态玻璃胶囊，组内各项自动切换为 Over-Glass 样式，按下项与其他切换按钮一致，为主题强调色实心填充加白色图标。
+- **分段控制器**（默认 `spacing={0}`）：所有项共享一个统一内缩的胶囊容器（4px iOS / 2px macOS 内边距，高度与 `ButtonGroup` 一致），项之间用细分隔线隔开，悬停或按下的项两侧分隔线自动隐藏；按下项为强调色实心填充。
+- **独立按钮**（`spacing > 0`）：每一项都是独立的 `Toggle`，继承分组的 `glass` 属性，可配合 `variant="outline"` 使用。
+- **液态玻璃与不透明切换**（`glass`）：`spacing={0}` 时整组默认为 `Regular - Small` 液态玻璃胶囊（组内各项为 Over-Glass 样式），`glass={false}` 时保持完全一致的胶囊圆角与尺寸并渲染为 100% 不透明实色；`spacing > 0` 时各项作为独立的玻璃或实色 `Toggle` 渲染；位于另一块玻璃表面上时自动切换为 Over-Glass 样式。
 
 ## 液态玻璃工具栏
 
@@ -26,7 +26,12 @@ keywords:
 
 ## 安装（Shadcn Registry）
 
-```bash
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle-group.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/toggle-group
 ```
 
@@ -51,7 +56,7 @@ npx shadcn@latest add @liquid-glass/toggle-group
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `spacing` | `number` | `0` | 项间距（Tailwind 间距刻度）；`0` 为分段控制器 |
-| `glass` | `boolean` | `true` | 整组渲染为一块液态玻璃胶囊；`false` 为 Bordered 分段控制器（100% 不透明）；位于玻璃表面上时自动失效 |
+| `glass` | `boolean` | `true` | `spacing={0}` 时整组渲染为液态玻璃胶囊（`false` 时保持相同胶囊几何并改为 100% 不透明实色）；`spacing > 0` 时由各子项继承；位于玻璃表面上时自动切换为 Over-Glass |
 | `variant` | `'default' \| 'outline'` | — | 透传给各项（仅 `spacing > 0` 时生效） |
 | `size` | `'sm' \| 'default' \| 'lg'` | — | 透传给各项的尺寸 |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向 |

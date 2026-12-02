@@ -1,0 +1,58 @@
+---
+title: Input 輸入框
+description: 響應式 Apple Liquid Glass 單行輸入框：對齊 macOS 27 與 iOS 27 Text Fields 規範，配備 3.5px Apple Blue 聚焦光環、防 Safari 縮放字號以及 glass 與 over-glass 雙材質適配。
+keywords:
+  - Input
+  - 輸入框
+  - Text Field
+  - 文字框
+  - 表單
+  - 搜索框
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Input>`），按 Apple macOS 27 與 iOS 27 `Text Fields` 官方設計規範實現純視口響應式切換：
+
+- **桌面端（`>= 768px` · macOS 27）**：預設採用全圓角膠囊造型（`rounded-full`），緊湊精密高度（`sm: 28px` / `default: 34px` / `lg: 40px`）、`13px` 字號與 `3.5px` Apple Blue 聚焦光環及藍色光標；如需小圓角可直接透過 `className` 覆蓋。
+- **行動端（`< 768px` · iOS 27）**：保持一致的全圓角膠囊形態，自動放大為寬裕觸控高度（`36/44/48px`）與 `16px` 字號（避免 iOS Safari 聚焦時觸發頁面自動縮放）。
+- **預設液態玻璃材質**：開箱即為實時響應 `--liquid-glass-tint` 的液態玻璃表面，與玻璃 `Button` 共用 Apple 27 設計稿 `Regular - Small` 控件材質（Chromium 內核瀏覽器中膠囊邊緣帶 SDF 光學折射，偏移量按輸入框高度收斂，Safari / Firefox 自動回退為毛玻璃）；如需實體高對比度輸入框，傳入 `glass={false}` 即可取消；置於 `Dialog` / `Popover` / `Sheet` / 玻璃 `Card` 等玻璃表面內部時，**自動**切換為設計稿 Over-Glass 半透明凹槽（玻璃上不再疊玻璃）。
+
+## 響應式實時預覽
+
+上方為預設全圓角液態玻璃搜索框，下方為放在玻璃 Card 中、自動切換為 Over-Glass 的輸入框；切換右上角 **桌面 / 行動端** 設備框即可體驗雙端高度與字號自適應：
+
+<ComponentPreview name="input-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input
+```
+
+## 尺寸階梯
+
+提供 `sm`、`default`、`lg` 三檔響應式尺寸：
+
+<ComponentPreview name="input-sizes" />
+
+## 校驗、停用與密碼態
+
+支援 `aria-invalid` Apple Red 錯誤提示環、`disabled` 停用態以及密碼、檔案等全部原生 `<input>` 類型：
+
+<ComponentPreview name="input-states" />
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 尺寸階梯（移動 `36/44/48px` ↔ 桌面 `28/34/40px`） |
+| `glass` | `boolean` | `true` | 液態玻璃控件材質；`false` 為設計稿 Bordered 樣式的 100% 不透明等效實色；位於玻璃表面上時自動改為 Over-Glass 平塗 |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 所處表面語境；在玻璃表面內自動為 `'over-glass'`（關閉玻璃、切換半透明凹槽），傳入可強制覆蓋 |

@@ -26,12 +26,13 @@ Displays the macOS 27 dropdown by default; click the **Mobile icon** top-right t
 
 ## Installation (Shadcn Registry)
 
-```bash
-# Install via the configured @liquid-glass namespace (includes drawer, use-mobile, and liquid-glass)
-npx shadcn@latest add @liquid-glass/select
-
-# Or install directly via URL
+```bash title="1. Install directly via URL"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/select.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/select
 ```
 
 ## Trigger Styles & Sizes

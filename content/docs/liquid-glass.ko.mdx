@@ -30,12 +30,13 @@ Apple iOS / macOS 시스템 설정의 **화면 모드 → Liquid Glass**에 맞�
 
 ## 설치 (Shadcn Registry)
 
-```bash
-# @liquid-glass 네임스페이스로 Provider, Hook, 슬라이더 일괄 설치
-npx shadcn@latest add @liquid-glass/liquid-glass-provider
-
-# 또는 URL로 직접 설치
+```bash title="1. 전체 URL로 직접 설치"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
 ```
 
 > `<LiquidGlassProvider>`로 감싸지 않아도 기본 CSS 토큰(`--liquid-glass-tint: 0.75`)으로 모든 컴포넌트가 정상 렌더링됩니다. Provider로 감싸면 런타임 전역 전환, `localStorage` 저장 및 `locale` 기반 내장 다국어가 활성화됩니다.
@@ -177,7 +178,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `messages` | `LiquidGlassMessages` | — | 컴포넌트별 키로 지정하는 전역 텍스트 재정의(`{ select: { … }, dataTable: { … } }`), 컴포넌트 자체 `messages`가 우선 |
 | `glass` | `boolean` | `true` | `glass`를 지정하지 않은 모든 컴포넌트의 기본 재질, `false`면 모두 불투명. 컴포넌트 자체 `glass`가 우선 |
 | `disableMotion` | `boolean` | `false` | `disableMotion`을 지정하지 않은 모든 컴포넌트의 Motion 스프링 애니메이션(누름 스케일, 리퀴드 인디케이터, 메뉴 전환)을 끔. 컴포넌트 자체 `disableMotion`이 우선, OS "동작 줄이기"는 항상 적용 |
-| `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 저장 키(`false`로 비활성화) |
+| `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage` 저장 키(`false`로 비활성화) |
 | `syncToRoot` | `boolean` | 가장 바깥은 `true`, 중첩 시 `false` | 틴트와 강조색을 `:root`(전역)에 기록할지, Provider 하위 트리와 그 오버레이(로컬)에만 적용할지. 자동 판단하므로 보통 불필요 |
 
 ### `useLiquidGlass()`

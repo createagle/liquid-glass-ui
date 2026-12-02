@@ -1,0 +1,66 @@
+---
+title: Toggle 切換按鈕
+description: 對齊 macOS 27 工具列按鈕與 iOS 27 Toolbar 觸控尺寸的切換按鈕，按下態採用設計稿 Segmented Controls / On 強調色實心填充，支援正交 glass 液態玻璃材質與 Over-Glass 自動切換。
+keywords:
+  - Toggle
+  - 切換按鈕
+  - 開關按鈕
+  - 工具列按鈕
+  - Toolbar
+  - 按下狀態
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+  - 液態玻璃
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Toggle pressed onPressedChange defaultPressed>`），保留 `default` / `outline` 兩種變體，並按 Apple 27 設計稿統一尺寸與按下態：
+
+- **按下態**：採用設計稿 `Segmented Controls / On` 規範，強調色實心填充加白色圖標，並聯動左側邊欄的「主題強調色」。
+- **正交 `glass` 材質**：預設渲染為 `Regular - Small` 液態玻璃工具列按鈕，與玻璃 `Button` 使用同一材質內核；按下時強調色覆蓋在玻璃上方。
+- **Over-Glass 自動切換**：放在玻璃表面（Card、Popover、Sheet 等）上時，`glass` 自動失效並改用 Over-Glass 平塗樣式，避免玻璃疊玻璃。
+
+## 液態玻璃工具列
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle
+```
+
+## 變體與尺寸
+
+第一行依次為 `default`、`outline`、`glass` 與停用態，第二行為 `sm` / `default` / `lg` 三檔尺寸（均為按下態）：
+
+<ComponentPreview name="toggle-variants" />
+
+## 雙端響應式差異
+
+| 尺寸 | 行動端（iOS 27） | 桌面端（macOS 27） |
+| :--- | :--- | :--- |
+| `sm` | 34px | 24px（Regular 工具列 / 分段） |
+| `default` | 44px（HIG 最小觸控熱區） | 28px（Large） |
+| `lg` | 48px（Toolbar 48pt） | 36px（XL） |
+
+## Over-Glass 表面適配
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'outline'` | `'default'` | `default` 為無邊框工具列按鈕，`outline` 為 Bordered 中性填充 |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 響應式尺寸階梯（見上表） |
+| `glass` | `boolean` | `true` | 液態玻璃控件材質；`false` 為設計稿 Bordered 樣式的 100% 不透明等效實色；位於玻璃表面上時自動改為 Over-Glass 平塗 |
+| `surface` | `'content' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |
+| `pressed` / `defaultPressed` | `boolean` | — | 受控 / 非受控按下狀態 |
+| `onPressedChange` | `(pressed: boolean) => void` | — | 按下狀態變化回調 |
+| `disableMotion` | `boolean` | `false` | 關閉按壓彈簧縮放動效（同時遵循系統「減弱動態效果」） |

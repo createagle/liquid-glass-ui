@@ -1,0 +1,187 @@
+---
+title: VellumEditor Editor di testo avanzato
+description: Editor di testo avanzato in stile Notion su Tiptap 3 con superficie Liquid Glass — menu slash, bolla di selezione, maniglia di trascinamento blocchi, tabelle, colonne, schede, toggle, matematica, codice, embed, allegati e quattro tipi di diagrammi — più un renderer di sola lettura.
+keywords:
+  - VellumEditor
+  - VellumRenderer
+  - Rich Text
+  - Editor
+  - WYSIWYG
+  - Markdown
+  - Menu Slash
+  - Mermaid
+  - Excalidraw
+  - Mappa mentale
+  - draw.io
+  - Block
+---
+
+`VellumEditor` è un blocco (`registry:block`) basato su [Tiptap 3](https://tiptap.dev):
+
+- **Blocchi**: titoli, elenchi e to-do, citazioni, codice evidenziato, tabelle (maniglie riga / colonna), colonne responsive, schede, toggle (`details` in lettura), icone ridimensionabili, formule KaTeX, immagini, allegati, embed video / Figma / web, e diagrammi Mermaid, Excalidraw, mappe mentali e draw.io.
+- **Modifica**: digita `/` per il menu slash, seleziona testo per la bolla di formattazione, trascina i blocchi dalla maniglia, incolla Markdown e importa / esporta documenti.
+- **Superficie Liquid Glass**: l'editor è un pannello in vetro come `Card` (`medium`) con la barra strumenti; il menu slash e la bolla usano vetro `menu` e ogni menu o dialogo eredita il materiale. `glass={false}` lo rende 100% opaco.
+- **Entrambe le piattaforme**: su iPhone (`< 768px`) la barra va a capo in righe in stile iOS, il menu slash diventa un drawer inferiore e la bolla si ancora in basso.
+- **Diagrammi su richiesta**: Mermaid, Excalidraw, simple-mind-map e highlight.js sono importati dinamicamente alla prima comparsa di ciascun blocco. draw.io usa l'embed ufficiale `embed.diagrams.net`.
+
+<ComponentPreview name="vellum-editor-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/vellum.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/vellum
+```
+
+## Note
+
+- `value` / `onChange` usano **stringhe JSON ProseMirror**; è accettato HTML legacy. `onChangeMarkdown` restituisce il Markdown derivato.
+- Durante la digitazione l'editor non fa saltare il cursore: un `value` esterno viene applicato solo se diverso dal documento corrente.
+- Imposta l'altezza dell'area di modifica con `contentClassName` (es. `h-[480px]` o `max-h-[60vh]`): scorre nel pannello mentre la barra resta fissa.
+
+## Caricamento file
+
+Immagini e allegati passano tramite un `FileStorageAdapter` fornito da te. Il documento salva solo il `value` durevole restituito da `upload`; gli URL di visualizzazione provengono da `resolve`.
+
+```tsx
+import type { FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  async upload(file, { nodeType, signal, onProgress }) {
+    const { key, url } = await uploadToYourStorage(`${nodeType}/${file.name}`, file, { signal, onProgress });
+    return { value: key, url };
+  },
+  resolve: (key, { signal }) => getSignedUrl(key, { signal }),
+  validate: (file, { nodeType }) =>
+    nodeType === 'image' && file.size > 20 * 1024 * 1024 ? 'Le immagini devono pesare meno di 20 MB' : undefined,
+};
+
+<VellumEditor value={content} onChange={setContent} fileStorageAdapter={storage} />;
+```
+
+Ogni callback riceve `nodeType` (`image`, `file`, `excalidraw`, `drawio` o `mindMap`) per gestire cartelle, limiti o permessi per tipo.
+
+Con un adattatore l'editor inoltre:
+
+- salva automaticamente screenshot incollati, file trascinati e immagini `blob:` / `data:`;
+- elenca file esterni incollati o importati offrendo di salvarli nel tuo storage (`fetchRemote` come proxy CORS e `isOwnUrl` per i tuoi domini).
+
+L'editor non elimina mai i file salvati (per preservare l'annullamento); rimuovi i file inutilizzati nel tuo flusso di salvataggio.
+
+> **Sulla demo dal vivo**: poiché questo sito di documentazione è esportato staticamente senza backend, l'anteprima usa **IndexedDB** del browser per simulare i caricamenti (`idb:<nodeType>/…`, fino a 10 MB per file). In produzione sostituiscilo con il tuo server o object storage (Cloudflare R2, S3 o Supabase Storage).
+
+## Inline o caricamento
+
+L'intera risorsa di un'immagine o di un diagramma (Excalidraw, draw.io, mappa mentale) può vivere nel documento o nello storage:
+
+| Nodo | Inline | Caricamento |
+| :--- | :--- | :--- |
+| Immagine | `src` è un data URL | Il file originale viene caricato; `src` è la chiave salvata |
+| Excalidraw / draw.io / mappa mentale | `data` e cache SVG `svg` restano nel nodo | Il diagramma viene caricato come JSON (`{ type, data, svg }`); il nodo salva solo `src` |
+
+- `resourceMode` (predefinito `"upload"`) decide come salvare i nuovi nodi ed è commutabile per nodo sotto **Archiviazione** (annullabile).
+- Senza adattatore tutti i nodi sono inline. Le immagini inline devono essere PNG, JPEG, GIF, WebP o AVIF.
+- Editor e lettore caricano i diagrammi tramite `resolve`; passa `fileStorageAdapter` anche a `VellumRenderer`.
+- Avanzamento, errori e cambi di archiviazione sono notificati via `toast`; monta `<Toaster />` una volta nell'app.
+
+## Vista lettura
+
+<ComponentPreview name="vellum-renderer-demo" />
+
+`VellumRenderer` renderizza il contenuto salvato con gli stessi stili e ricostruisce le parti interattive: blocchi di codice con copia, Mermaid, diagrammi navigabili, mappe mentali, embed e toggle.
+
+```tsx
+import { VellumRenderer } from '@/components/blocks/vellum';
+
+<VellumRenderer content={article.content} fileStorageAdapter={storage} />;
+```
+
+Per pagine di lettura genera HTML sanificato sul server e passalo come `html`:
+
+```tsx
+// app/articles/[id]/page.tsx (Server Component)
+import { renderVellumHtml } from '@/components/blocks/vellum/renderer/server/render-html';
+import { VellumRenderer } from '@/components/blocks/vellum';
+
+export default async function Page() {
+  const article = await getArticle();
+  return <VellumRenderer html={renderVellumHtml(article.content)} />;
+}
+```
+
+L'entry server importa `server-only`; non importarla dal codice client.
+
+## Lingua
+
+Tutti i testi integrati seguono `<LiquidGlassProvider locale>` in 12 lingue, incluse le interfacce Excalidraw e draw.io. Sovrascrivi singole stringhe con `messages`:
+
+```tsx
+<VellumEditor messages={{ placeholder: 'Scrivi la tua risposta…' }} />
+```
+
+## Posizione della barra strumenti
+
+`showToolbar={false}` nasconde la barra integrata per renderizzare `EditorToolbar` altrove:
+
+```tsx
+const [editor, setEditor] = React.useState<Editor | null>(null);
+
+<>
+  {editor && <EditorToolbar editor={editor} />}
+  <VellumEditor showToolbar={false} onCreate={(instance) => setEditor(instance)} />
+</>;
+```
+
+## API Props
+
+### `VellumEditor`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | Stringa JSON ProseMirror (HTML legacy accettato) |
+| `onChange` | `(doc: string, context) => void` | — | Ultimo JSON del documento a ogni modifica |
+| `onChangeMarkdown` | `(markdown: string) => void` | — | Markdown derivato a ogni modifica |
+| `onCreate` | `(editor: Editor, context) => void` | — | Invocato quando l'istanza dell'editor è pronta |
+| `placeholder` | `string` | Testo predefinito | Suggerimento per paragrafo vuoto |
+| `editable` | `boolean` | `true` | `false` abilita sola lettura e nasconde la barra |
+| `showToolbar` | `boolean` | `true` | Renderizza la barra strumenti integrata |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | Abilita caricamenti e risolve chiavi salvate |
+| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Modalità di archiviazione per nuovi nodi immagine e diagramma |
+| `locale` | `LiquidGlassLocaleInput` | `locale` globale | Lingua UI di questa istanza; sovrascrive `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<VellumMessages>` | Testo predefinito | Sovrascritture testo unite con il testo predefinito e `messages.vellum` globale |
+| `glass` | `boolean` | `true` | Superficie Liquid Glass (`medium`, come `Card`); `glass={false}` è 100% opaco |
+| `className` / `toolbarClassName` / `contentClassName` | `string` | — | Classi per radice, barra strumenti e area contenuto |
+
+### `VellumRenderer`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `content` | `string` | — | JSON documento (o HTML legacy), convertito nel browser |
+| `html` | `string` | — | HTML renderizzato lato server da `renderVellumHtml`; preferito in lettura |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | Risolve immagini, allegati e diagrammi caricati |
+| `locale` | `LiquidGlassLocaleInput` | `locale` globale | Lingua UI di questa istanza |
+| `messages` | `Partial<VellumMessages>` | Testo predefinito | Sovrascritture testo |
+| `className` | `string` | — | Classe dell'elemento radice |
+
+### `FileStorageAdapter`
+
+| Membro | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `upload` | `(file, { nodeType, signal, onProgress }) => Promise<{ value, url }>` | Salva un file; `value` finisce nel documento |
+| `resolve` | `(value, { nodeType, signal }) => Promise<string>` | URL di visualizzazione per un valore salvato |
+| `validate` | `(file, { nodeType }) => string \| undefined` | Opzionale; restituisce un errore per rifiutare il file |
+| `fetchRemote` | `(url, { nodeType, signal }) => Promise<Blob>` | Opzionale; scarica file esterni senza CORS |
+| `isOwnUrl` | `(url: URL, { nodeType }) => boolean` | Opzionale; URL non proposti per il re-hosting |
+
+### Helper documento
+
+| Export | Descrizione |
+| :--- | :--- |
+| `docToHtml(json)` / `htmlToDoc(html)` | Converte tra JSON documento e HTML (solo browser) |
+| `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | File documento versionato inclusi i diagrammi |
+| `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | Salva e apri da file locale |
+| `requestRemoteFileScan(editor)` | Riesegue la scansione dei file esterni dopo sostituzione del documento |

@@ -1,0 +1,135 @@
+---
+title: FilePreview 檔案預覽
+description: 在瀏覽器里預覽幾乎所有檔案——圖片、視頻、PDF、Office、壓縮包、郵件、CAD、3D 模型、地圖與代碼，配 Liquid Glass 工具欄與整屏預覽彈窗；每種格式的解析庫都按需動態加載。
+keywords:
+  - FilePreview
+  - PreviewDialog
+  - 檔案預覽
+  - 附件預覽
+  - PDF
+  - Word
+  - Excel
+  - PPT
+  - 區塊
+---
+
+`FilePreview` 是基於 [open-file-viewer](https://www.npmjs.com/package/@open-file-viewer/core) 的區塊（`registry:block`）：
+
+- **支援格式**：圖片（含 HEIC、PSD、TIFF）、視頻（含 HLS）、音頻、PDF、Word / Excel / PowerPoint、OFD、EPUB、XPS、壓縮包（ZIP 等）、郵件（`.eml` / `.msg`）、繪圖（draw.io、Visio、EMF）、XMind、CAD（DWG / DXF）、3D 模型、GIS 數據（GeoJSON、KML、GPX）、Markdown 與源代碼。其餘格式或加載失敗時顯示下載卡片。
+- **全程動態導入**：預覽器本身是 `React.lazy` 分包，首次算繪預覽時才下載；每種格式的解析庫（pdf.js、mammoth、PPTX 算繪器、CAD 引擎……）又是各自的 `import()`，打開該格式的檔案時才加載。只預覽 PDF 的頁面永遠不會下載 Office 或 CAD 的代碼。`output: 'export'` 純靜態導出下同樣可用——動態導入會在構建時拆成靜態分包。
+- **液態玻璃表面**：內嵌時預覽器是與 `Card` 相同的玻璃面板（`medium` 檔），文檔頁面保持紙白，四周透出玻璃；`glass={false}` 為 100% 不透明。
+- **Liquid Glass 工具欄**：上一個 / 下一個、縮放、旋轉、帶匹配數的文字搜索、下載與打印，由預覽器狀態驅動，當前格式不支援的操作自動隱藏。
+- **`PreviewDialog`**：整個彈窗就是預覽器。最大化與關閉是工具欄最後兩個按鈕；最大化鋪滿視口，在不支援全屏 API 的 iPhone 上同樣可用。
+
+<ComponentPreview name="file-preview-demo" />
+
+## 支援的檔案格式
+
+基於 `@open-file-viewer/core` 覆蓋 6 大類別、110+ 種常見與專業附件擴展名，每種格式解析器均按需懶加載：
+
+<FilePreviewFormatMatrix locale="zh-TW" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/file-preview.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/file-preview
+```
+
+### Next.js 配置
+
+pdfjs-dist 會把 `@napi-rs/canvas`（Node 原生擴展）作為可選依賴裝上，而 EMF / WMF 轉換器把它當作僅 Node 環境的後備導入。把它指向區塊自帶的佔位檔案，避免被打進瀏覽器包：
+
+```js title="next.config.mjs"
+const config = {
+  turbopack: {
+    resolveAlias: {
+      '@napi-rs/canvas': './components/blocks/file-preview/browser-canvas.ts',
+    },
+  },
+};
+```
+
+使用 webpack 時改為 `webpack: (config) => { config.resolve.alias['@napi-rs/canvas'] = false; return config; }`。Vite 等其他打包器也需要同樣的別名。
+
+## 在彈窗中預覽
+
+<ComponentPreview name="preview-dialog-demo" />
+
+```tsx
+'use client';
+
+import * as React from 'react';
+import { FilePreview, PreviewDialog } from '@/components/blocks/file-preview';
+
+export function Attachment({ url, name, mimeType }: { url: string; name: string; mimeType: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>{name}</button>
+      <PreviewDialog open={open} onOpenChange={setOpen} title={name}>
+        <FilePreview bare source={url} name={name} mimeType={mimeType} />
+      </PreviewDialog>
+    </>
+  );
+}
+```
+
+## 檔案地址與跨域
+
+- `source` 只接受 `http(s):`、`blob:` 與同源路徑，其他協議一律拒絕（下載鏈接也不算繪）。
+- 其他域名上的檔案（對象存儲、CDN）需要對你的站點返回 `Access-Control-Allow-Origin`。請求失敗時顯示下載卡片並觸發 `onError`；簽名鏈接會過期時，可以給 `PreviewDialog` 傳 `notice` 放一個「刷新鏈接」操作。
+- 本機 `File` 用 `URL.createObjectURL(file)` 傳入（用完記得 revoke）。
+
+## 去掉部分格式
+
+默認註冊全部外掛。`excludePlugins` 可去掉某幾類格式，它們會退回下載卡片：
+
+```tsx
+<FilePreview source={url} name={name} mimeType={mimeType} excludePlugins={['cad', 'model3d', 'gis']} />
+```
+
+外掛名：`image`、`video`、`audio`、`pdf`、`office`、`ofd`、`epub`、`xps`、`archive`、`email`、`drawing`、`xmind`、`cad`、`model3d`、`gis`、`asset`、`text`、`fallback`。
+
+被去掉的外掛不會加載其解析庫，但外掛本身的代碼仍在預覽器分包里。需要完全自定義時，用 open-file-viewer 的外掛工廠自行組裝列表並傳給 `plugins`——**在模塊頂層只創建一次**，每次傳新數組都會重建預覽器。
+
+## 外部托管的資源
+
+為免去往 `public/` 拷貝檔案，以下兩項默認走 jsDelivr：
+
+- **pdf.js Worker**：`pdfjs-dist@<版本>/build/pdf.worker.mjs`。
+- **CAD（LibreDWG WASM + Worker）**：`@mlightcad/libredwg-web@0.7.4`，可用 `cadAssets={{ wasmBaseUrl, workerModuleUrl }}` 改為自托管。
+
+## Props API
+
+### `FilePreview`
+
+| 屬性 | 類型 | 默認值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `source` | `string` | — | `http(s):`、`blob:` 或同源路徑 |
+| `name` | `string` | — | 檔案名；顯示在下載卡片中，並輔助識別格式 |
+| `mimeType` | `string` | — | 檔案 MIME 類型 |
+| `onError` | `(error: Error) => void` | — | 加載失敗、120 秒超時或格式不支援 |
+| `excludePlugins` | `FilePreviewPluginName[]` | `[]` | 要去掉的格式類別 |
+| `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | CAD 外掛的 LibreDWG 資源 |
+| `plugins` | `PreviewPlugin[]` | 全部 | 替換整個外掛列表（高級） |
+| `viewerLocale` | `'zh-CN' \| 'en-US'` | 取自 `<html lang>` | 預覽器內置面板的語言 |
+| `bare` | `boolean` | `false` | 無邊框並填滿父元素（用於 `PreviewDialog` 內） |
+| `glass` | `boolean` | `true` | 液態玻璃表面（與 `Card` 同為 `medium` 檔）與工具欄；`glass={false}` 為 100% 不透明，文檔頁面本身保持白色 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilePreviewMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.filePreview` 之上 |
+
+### `PreviewDialog`
+
+| 屬性 | 類型 | 默認值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `open` / `onOpenChange` | `boolean` / `(open) => void` | — | 受控打開狀態 |
+| `title` | `ReactNode` | — | 僅供讀屏 |
+| `notice` | `ReactNode` | — | 顯示在預覽器下方，如「刷新鏈接」操作 |
+| `glass` | `boolean` | `true` | 玻璃彈窗表面；`glass={false}` 為 100% 不透明 |
+| `children` | `ReactNode` | — | 通常為 `<FilePreview bare … />` |
+

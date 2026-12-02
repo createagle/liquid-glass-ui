@@ -1,0 +1,90 @@
+---
+title: Concepts clés
+description: La prop glass et la matière, l’héritage, Over-Glass, les formes bureau / mobile, le support navigateurs, les animations et la priorité des réglages.
+keywords:
+  - Concepts clés
+  - glass
+  - Matière
+  - Opaque
+  - Héritage
+  - Over-Glass
+  - Adaptatif
+  - Navigateurs
+  - Safari
+  - Firefox
+  - Réduire les animations
+  - Priorité
+---
+
+Cette page présente les quelques règles suivies par chaque composant. Une fois assimilées, le comportement de tous les composants devient prévisible.
+
+## Matière vitrée : la prop `glass`
+
+Chaque composant vitré partage la même prop booléenne `glass` :
+
+- **En verre par défaut** : arrière-plan translucide et flouté, avec réfraction et reflets sur les bords.
+- **`glass={false}` est 100 % opaque** :
+  - les panneaux (Card, Dialog, Popover, menus, Sidebar…) gardent la même forme avec un fond opaque ;
+  - les contrôles (Button, Input, Switch, Tabs…) reviennent au style plein bordé des kits de design Apple.
+
+`variant` décrit uniquement le sens ou la couleur (ex. `secondary`, `destructive`) ; il n’existe pas de `variant="glass"`.
+
+```tsx
+<Button>Glass (default)</Button>
+<Button glass={false}>Opaque</Button>
+```
+
+## Héritage de matière
+
+Lorsqu’un composant ne reçoit pas de prop `glass` explicite, il hérite de la matière de la surface sur laquelle il repose :
+
+- les composants placés dans une Card, un Dialog, un menu ou toute surface opaque deviennent opaques ;
+- les fenêtres ouvertes depuis une surface opaque (liste Select, sous-menu, Tooltip…) sont elles aussi opaques ;
+- hors de toute surface, le réglage global (`<LiquidGlassProvider glass>`) s’applique, en verre par défaut.
+
+```tsx
+<Card glass={false}>
+  {/* pas de prop glass : hérite de Card, donc Select et sa liste sont opaques */}
+  <Select>…</Select>
+</Card>
+```
+
+Une valeur `glass` explicite sur le composant l’emporte toujours.
+
+## Over-Glass : pas de verre sur verre
+
+Superposer du verre sur du verre nuit à la lisibilité ; ainsi, à l’intérieur d’une surface vitrée, Button, Input, Textarea, Card et d’autres basculent automatiquement sur le style **Over-Glass** des kits Apple : un fond légèrement teinté en mode clair et une couleur d’accentuation pleine pour les boutons principaux. Cela fonctionne automatiquement, avec surcharge possible via la prop `surface`.
+
+## Formes bureau et mobile
+
+Le point de rupture est fixé à **`768px`** et dépend uniquement de la largeur d’écran — il n’y a aucune prop `platform` :
+
+- **`768px` et plus** : dimensions, densité et interactions macOS ;
+- **moins de `768px`** : tailles tactiles iOS (zones plus grandes, texte ≥ 16px afin d’éviter le zoom automatique de Safari).
+
+Lorsque les deux plateformes emploient des conteneurs différents, le composant adapte sa structure. Select et DropdownMenu deviennent par exemple des tiroirs inférieurs glissables en listes groupées iOS sur téléphone, et les composants au survol comme HoverCard ou Tooltip s’ouvrent au toucher ou par appui long.
+
+## Support navigateurs
+
+La réfraction optique repose sur les filtres SVG d’arrière-plan, pris en charge aujourd’hui uniquement par Chromium. Les autres navigateurs basculent automatiquement sur un verre dépoli de même couleur et flou, avec mise en page et interactions identiques :
+
+| Navigateur | Résultat |
+| :--- | :--- |
+| Chrome, Edge, Arc et autres navigateurs Chromium (Android inclus) | Réfraction des bords + flou d’arrière-plan |
+| Safari (macOS / iOS) | Verre dépoli (sans réfraction) |
+| Firefox | Verre dépoli (sans réfraction) |
+
+## Animations et accessibilité
+
+Les animations utilisent des ressorts Motion calibrés distinctement pour macOS et iOS. Chaque composant animé accepte `disableMotion` et les animations se coupent automatiquement si l’utilisateur active Réduire les animations. Base UI gère clavier, focus et lecteurs d’écran.
+
+## Priorité des réglages
+
+Les options comme `glass`, `disableMotion`, `locale` et `messages` peuvent être définies à plusieurs niveaux, du plus prioritaire au moins prioritaire :
+
+1. **La prop du composant lui-même** — s’applique à toutes ses sous-parties et fenêtres ouvertes ;
+2. **La portée parente la plus proche** — surface opaque englobante, `locale` / `messages` d’un composant parent ou `<LiquidGlassConfig>` ;
+3. **Le `<LiquidGlassProvider>` global** ;
+4. **Les valeurs par défaut intégrées** — verre, animations actives, anglais.
+
+Consultez [Paramètres globaux](/fr/docs/liquid-glass) pour le provider et `LiquidGlassConfig`, et [Internationalisation](/fr/docs/i18n) pour les 12 langues.

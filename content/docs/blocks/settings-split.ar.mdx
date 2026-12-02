@@ -1,0 +1,52 @@
+---
+title: SettingsSplit تقسيم الإعدادات
+description: تخطيط بجزأين بأسلوب إعدادات النظام — قائمة تنقل Liquid Glass قابلة لتغيير الحجم والطي بأيقونات iOS إلى جانب المحتوى، تتحوّل إلى ألسنة مجزّأة iOS 27 على الهواتف.
+keywords:
+  - SettingsSplit
+  - SettingsTabs
+  - الإعدادات
+  - عرض مقسّم
+  - تنقل
+  - قابل لتغيير الحجم
+  - Block
+---
+
+`SettingsSplit` قالب (`registry:block`) لصفحات الإعدادات والتفضيلات:
+
+- **iPad / Mac (`>= 768px`)**: قائمة تنقل عائمة بتصميم Liquid Glass (بنفس زجاج `large` الخاص بـ `Sidebar` العائم) تضم صفوفاً بأسلوب إعدادات iOS — مربع أيقونة ملوّن وعنوان ووصف — بجانب المحتوى بنفس الارتفاع. يعتمد الصف النشط لون التمييز الخاص بالشريط الجانبي.
+- **مقبض تغيير الحجم**: مقبض 12px بين الجزأين يعمل مثل `Sidebar`: اسحب بين `minWidth` و`maxWidth`، واسحب 32px أقل من الحد الأدنى للطي إلى أيقونات فقط (واسحب للخارج للتوسيع)، أو انقر للتبديل، أو استخدم `← →` من لوحة المفاتيح. تعرض الصفوف المطوية اسمها في تلميح والشارات كنقطة برتقالية.
+- **الهاتف (`< 768px`)**: يتحوّل التنقل إلى `SettingsTabs` فوق المحتوى — كبسولة مجزّأة بأسلوب iOS 27 تمرّر أفقياً عند ضيق المساحة وتُبقي التبويب النشط ظاهراً.
+- **مستقل عن إطار العمل**: تُعرض العناصر التي تحمل `href` عبر `linkComponent` (مثل `Link` في Next.js)، ويمكن التحكم بالعرض وحالة الطي أو حفظهما في cookie عبر callbacks لـ SSR خالٍ من الوميض.
+
+<ComponentPreview name="settings-split-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/settings-split.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/settings-split
+```
+
+## واجهة الخصائص (Props API)
+
+### `SettingsSplit`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | — | الاسم الميسّر لقائمة التنقل |
+| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | مطوي إلى مربعات الأيقونات |
+| `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | العرض الموسّع؛ يُستدعى `onWidthChange` عند انتهاء السحب |
+| `minWidth` / `maxWidth` | `number` | `232` / `360` | حدود السحب |
+| `linkComponent` | `ElementType` | `'a'` | لعرض العناصر التي تملك `href` (مثل `Link` في Next.js) |
+| `glass` | `boolean` | `true` | تنقل وألسنة زجاجية؛ `glass={false}` معتم 100% |
+| `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<SettingsSplitMessages>` | النصوص المدمجة | تخصيص النصوص مع دمج عميق فوق النصوص المدمجة و`messages.settingsSplit` العام |
+
+### `SettingsTabs`
+
+يُعرض تلقائياً بواسطة `SettingsSplit` على الهواتف؛ ويمكن استخدامه مباشرة لتخطيط مخصّص. يقبل `label` و`items` و`linkComponent` و`glass` و`className`.

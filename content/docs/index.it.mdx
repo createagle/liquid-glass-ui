@@ -1,0 +1,113 @@
+---
+title: Avvio rapido
+description: Registra il shadcn Registry di Liquid Glass UI, installa il tuo primo componente e aggiungi le impostazioni globali quando servono.
+keywords:
+  - Avvio rapido
+  - Installazione
+  - Primi passi
+  - Liquid Glass UI
+  - shadcn registry
+  - components.json
+  - Namespace
+---
+
+Liquid Glass UI è distribuita tramite shadcn Registry: la CLI installa il codice sorgente del componente, i token di stile e le dipendenze nel tuo progetto. Nuovo alla libreria? Inizia dall’[Introduzione](/it/docs/introduction).
+
+## Prerequisiti
+
+- Un progetto **React 19** con **Tailwind CSS v4** (Next.js, Vite e altri funzionano ugualmente).
+- Aver eseguito `npx shadcn@latest init`, così che il progetto disponga di `components.json` con le variabili CSS attive.
+
+## 1. Registra il Registry
+
+Aggiungi il namespace `@liquid-glass` al tuo progetto:
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+Il comando aggiunge questo blocco a `components.json` (puoi inserirlo anche manualmente):
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
+  }
+}
+```
+
+## 2. Installa un componente
+
+```bash
+npx shadcn@latest add @liquid-glass/button
+```
+
+La prima installazione aggiunge anche la base condivisa da tutti i componenti:
+
+- **`liquid-glass`**: variabili CSS per trasparenza, vetro e colori di sistema Apple (inclusa la modalità scura), più i preset di animazione in `lib/liquid-motion.ts`;
+- **`liquid-glass-provider`** e **`liquid-surface`**: impostazioni globali e kernel ottico del vetro;
+- i pacchetti npm richiesti come `@base-ui/react`, `motion` e `cn`.
+
+I blocchi si installano allo stesso modo, ad es. `npx shadcn@latest add @liquid-glass/data-table`. Senza namespace puoi installare via URL:
+
+```bash
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+## 3. Utilizzo
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>Continue</Button>
+      <Button variant="secondary">Later</Button>
+      {/* glass={false}: 100% opaco */}
+      <Button variant="secondary" glass={false}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+```
+
+Il vetro lascia intravedere e rifrange ciò che sta dietro, dando il meglio su immagini, sfumature o contenuti; su uno sfondo uniforme appare come vetro satinato bianco (nero satinato in modalità scura).
+
+## 4. Aggiungi le impostazioni globali (opzionale)
+
+Senza provider, i componenti usano trasparenza predefinita (`0.75`), testi in inglese e animazioni attive. Per regolare trasparenza, colore di accento o lingua, avvolgi il layout radice con `LiquidGlassProvider`:
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="it">
+      <body>
+        <LiquidGlassProvider locale="it">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+Cursore di trasparenza, colori di accento, ambiti locali e tutte le prop sono illustrati in [Impostazioni globali](/it/docs/liquid-glass).
+
+## FAQ
+
+- **Nessuna rifrazione su Safari / Firefox?** Non supportano i filtri SVG di sfondo, quindi il vetro passa a vetro satinato con stesso colore e sfocatura. È previsto — vedi [Concetti chiave](/it/docs/concepts#browser-support).
+- **Come abilito la modalità scura?** Come in shadcn/ui: aggiungi la classe `dark` su `html`, ad esempio con `next-themes`.
+- **Funziona fuori da Next.js, ad es. con Vite?** Sì, i componenti non dipendono da Next.js.
+- **Come far conoscere la libreria agli strumenti IA?** Vedi [IA e LLM](/it/docs/ai).
+
+## Contribuire al progetto
+
+Dopo aver clonato il repository:
+
+```bash
+pnpm dev             # avvia il sito di documentazione
+pnpm registry:build  # rigenera public/r/*.json
+pnpm build           # build completa ed export statico in out/
+```

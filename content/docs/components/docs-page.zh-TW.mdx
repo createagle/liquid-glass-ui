@@ -1,0 +1,79 @@
+---
+title: DocsPage 檔案頁目錄導覽
+description: 與 fumadocs-ui 交互一致的檔案頁與目錄導覽：桌面端為固定無外框純文字側邊欄並支援內部捲動，行動端自動切換為帶閱讀進度環的垂直展開/收起目錄欄。
+keywords:
+  - DocsPage
+  - 目錄導覽
+  - 頁內目錄
+  - 錨點導覽
+  - TOC
+  - ScrollSpy
+---
+
+`DocsPage` 完整復刻了 `fumadocs-ui` 檔案頁與目錄大綱的交互體驗，佈局按頁面自身寬度（容器查詢）切換，並採用 Apple 強調色高亮體系：
+
+- **桌面端（頁面寬度 `>= breakpoint`，預設 `768px`）**：右側固定無外框純文字側邊欄，支援獨立內部捲動；內置貝塞爾曲線（`default`）與折線（`clerk`）兩種層級 SVG 導軌，支援 `clip-path` 捲動高亮區間與沿路徑移動的指示圓點。
+- **行動端（頁面寬度 `< breakpoint`）**：頂部粘性目錄欄，點擊透過 `Collapsible` 垂直展開/收起完整目錄；左側顯示環形閱讀進度指示器，收起時自動切換顯示當前激活章節標題。
+- **捲動追蹤與自訂容器**：內置 `IntersectionObserver` 錨點追蹤引擎，相容整頁捲動和指定 `scrollContainer` 容器捲動，支援 `single` 單項高亮與 `step` 步驟圓標。
+
+<ComponentPreview name="docs-page-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/docs-page.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/docs-page
+```
+
+## Clerk 折線導軌與步驟標記
+
+透過 `tableOfContent={{ style: 'clerk', single: true }}` 可切換為直線折角導軌與單標題高亮模式，並可在 `DocsPageTOCItem` 中傳入 `step` 在導軌上渲染步驟編號。
+
+<ComponentPreview name="docs-page-clerk-style" />
+
+## 斷點（breakpoint）
+
+`breakpoint` 指 DocsPage **自身**（而非視口）的寬度：達到該寬度時顯示右側目錄欄，低於它則使用頂部可折疊目錄欄。可傳數字（px）或任意 CSS 長度。取值時讓正文在約 300px 的目錄欄（含間距）旁仍有足夠寬度。本站使用 `960`：展開 16rem 側邊欄時，窗口寬度 ≥ 1280px 才顯示目錄欄；收起側邊欄後會更早出現。
+
+```tsx
+<DocsPage toc={toc} breakpoint={960}>
+  …
+</DocsPage>
+```
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `toc` | `DocsPageTOCItem[]` | `[]` | 目錄項陣列（`{ title, url, depth, step? }`） |
+| `full` | `boolean` | `false` | 鋪滿正文寬度，預設隱藏桌面端右側目錄 |
+| `tableOfContent` | `DocsPageTableOfContentOptions` | `{}` | 桌面端側邊欄目錄配置（`enabled` / `single` / `style` / `thumbBox` / `title` / `header` / `footer` / `className`） |
+| `tableOfContentPopover` | `DocsPageTableOfContentPopoverOptions` | `{}` | 行動端垂直展開收起目錄配置（`enabled` / `style` / `thumbBox` / `title` / `header` / `footer` / `className`） |
+| `scrollContainer` | `RefObject<HTMLElement \| null> \| HTMLElement \| null` | `null` | 自訂捲動容器（缺省監聽視口捲動） |
+| `breadcrumb` | `ReactNode` | — | 正文頂部可選麵包屑槽位 |
+| `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | 正文底部上一頁 / 下一頁導覽卡片 |
+| `breakpoint` | `number \| string` | `768` | DocsPage 自身寬度達到該值時，以右側目錄欄取代頂部折疊目錄欄（px 或任意 CSS 長度） |
+| `disableMotion` | `boolean` | 繼承（`false`） | 關閉導軌與折疊過渡動效 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`DocsPage` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.docsPage` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<DocsPageMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.docsPage` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `onThisPage` | 本頁目錄 |
+| `noHeadings` | 暫無目錄 |
+| `previousPage` | 上一頁 |
+| `nextPage` | 下一頁 |
+| `tocLabel` | 頁面目錄 |

@@ -1,0 +1,90 @@
+---
+title: Conceitos básicos
+description: A prop glass e o material, herança, Over-Glass, formas desktop / mobile, suporte de navegadores, animações e prioridade de configurações.
+keywords:
+  - Conceitos básicos
+  - glass
+  - Material
+  - Opaco
+  - Herança
+  - Over-Glass
+  - Responsivo
+  - Suporte de navegadores
+  - Safari
+  - Firefox
+  - Reduzir movimento
+  - Prioridade
+---
+
+Esta página explica as poucas regras que todo componente segue. Depois de conhecê-las, o comportamento de qualquer componente se torna previsível.
+
+## Material de vidro: a prop `glass`
+
+Todo componente de vidro possui a mesma prop booleana `glass`:
+
+- **Vidro por padrão**: fundo translúcido e desfocado, com refração e brilho nas bordas.
+- **`glass={false}` é 100% opaco**:
+  - painéis (Card, Dialog, Popover, menus, Sidebar…) mantêm o mesmo formato com preenchimento opaco;
+  - controles (Button, Input, Switch, Tabs…) voltam ao estilo sólido com borda dos kits de design da Apple.
+
+`variant` descreve apenas significado ou cor (ex.: `secondary`, `destructive`); não existe `variant="glass"`.
+
+```tsx
+<Button>Glass (default)</Button>
+<Button glass={false}>Opaque</Button>
+```
+
+## Herança de material
+
+Quando um componente não recebe `glass` explicitamente, ele herda o material da superfície em que está inserido:
+
+- componentes dentro de um Card, Dialog, menu ou outra superfície opaca ficam opacos;
+- sobreposições abertas a partir de uma superfície opaca (um Select, submenu, Tooltip…) também ficam opacas;
+- fora de qualquer superfície, vale a configuração global (`<LiquidGlassProvider glass>`), que por padrão é vidro.
+
+```tsx
+<Card glass={false}>
+  {/* sem prop glass: herda do Card, então Select e seu popup ficam opacos */}
+  <Select>…</Select>
+</Card>
+```
+
+Um valor explícito de `glass` no componente sempre vence.
+
+## Over-Glass: sem vidro sobre vidro
+
+Empilhar vidro sobre vidro prejudica a legibilidade; por isso, dentro de uma superfície de vidro, Button, Input, Textarea, Card e outros mudam automaticamente para o estilo **Over-Glass** dos kits da Apple: preenchimento suave no modo claro e cor de destaque sólida para botões principais. Isso ocorre automaticamente e pode ser sobrescrito com `surface`.
+
+## Formas desktop e mobile
+
+O breakpoint é fixo em **`768px`** e depende apenas da largura da tela — não existe prop `platform`:
+
+- **`768px` ou mais**: dimensões, densidade e interações do macOS;
+- **abaixo de `768px`**: tamanhos táteis do iOS (áreas maiores e texto de 16px ou mais para o Safari não dar zoom).
+
+Quando as duas plataformas usam contêineres diferentes, o componente muda de estrutura. Select e DropdownMenu, por exemplo, viram gavetas inferiores deslizáveis em listas agrupadas de iOS no celular, e componentes de hover como HoverCard e Tooltip abrem com toque ou toque longo.
+
+## Suporte de navegadores
+
+A refração do vidro usa filtros SVG de fundo, hoje suportados apenas no Chromium. Outros navegadores recorrem automaticamente ao vidro fosco com a mesma cor e desfoque, mantendo layout e interações idênticos:
+
+| Navegador | Resultado |
+| :--- | :--- |
+| Chrome, Edge, Arc e outros navegadores Chromium (Android incluso) | Refração de borda + desfoque de fundo |
+| Safari (macOS / iOS) | Vidro fosco (sem refração) |
+| Firefox | Vidro fosco (sem refração) |
+
+## Animações e acessibilidade
+
+As animações usam molas do Motion calibradas separadamente para macOS e iOS. Todo componente animado aceita `disableMotion`, e as animações são desativadas automaticamente quando o usuário ativa Reduzir Movimento no sistema. Base UI cuida de teclado, foco e leitores de tela.
+
+## Prioridade de configurações
+
+Configurações como `glass`, `disableMotion`, `locale` e `messages` podem ser definidas em vários níveis, da maior para a menor prioridade:
+
+1. **Prop do próprio componente** — aplicada a todas as suas partes e sobreposições;
+2. **Escopo externo mais próximo** — superfície opaca onde está inserido, `locale` / `messages` de um componente pai ou `<LiquidGlassConfig>`;
+3. **O `<LiquidGlassProvider>` global**;
+4. **Padrões integrados** — vidro, animações ativas, inglês.
+
+Veja [Configurações globais](/pt/docs/liquid-glass) para o provider e `LiquidGlassConfig`, e [Internacionalização](/pt/docs/i18n) para os 12 idiomas.

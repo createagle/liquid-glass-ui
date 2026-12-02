@@ -1,0 +1,97 @@
+---
+title: Color Picker 顏色選擇器
+description: Apple 27 取色器風格的十六進制顏色輸入：點擊色塊，桌面端彈出液態玻璃面板（色譜、色相條與系統色色板），行動端切換為 iOS 27 底部 Drawer。
+keywords:
+  - Color Picker
+  - ColorPicker
+  - 顏色選擇器
+  - 取色器
+  - 調色板
+  - 色板
+  - 十六進制
+  - Hex
+  - react-colorful
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`ColorPicker` 是一個表單字段，由三部分組成：圓形**色塊按鈕**（顯示當前顏色，未設定時顯示紅色斜線）、**十六進制 `Input`** 和**清空按鈕**。色塊透過 `Popover` 打開取色面板，因此自動適配雙端：
+
+- **桌面端（`>= 768px` · macOS 27）**：懸浮液態玻璃氣泡，`10px` 圓角色譜、膠囊色相條與 `26px` 色板。
+- **行動端（`< 768px` · iOS 27）**：統一規範的貼邊底部 Drawer，更大的色譜、`28pt` 拖柄與 `36pt` 色板，便於手指操作。
+
+色譜基於 [`react-colorful`](https://github.com/omgovich/react-colorful)（2.8 KB），按 Apple 取色器重新調整了樣式。色板預設是 Apple 27 系統色（紅、橙、黃、綠、薄荷、青、藍綠、藍、靛、紫、粉、棕）。
+
+## 實時預覽
+
+<ComponentPreview name="color-picker-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/color-picker.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/color-picker
+```
+
+## 內嵌面板
+
+`ColorPickerPanel` 只包含色譜與色板，適合放在檢查器或編輯器選單里（需要保留自身選區的場景）：
+
+<ComponentPreview name="color-picker-panel" />
+
+## 尺寸、預設與狀態
+
+`size="sm"` 與小號 `Input` 對齊；`presets` 替換色板（傳 `[]` 隱藏）。`readOnly` 時色塊保持原色但不會打開面板；`disabled` 整體變暗。輸入 `#abc` 失焦後自動補全為 `#AABBCC`：
+
+<ComponentPreview name="color-picker-states" />
+
+## Props API
+
+### `ColorPicker`
+
+其餘屬性（`id`、`name`、`aria-*`、`onBlur` 等）落在十六進制 `Input` 上，可以像普通輸入框一樣放進 `Field`。
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | 十六進制顏色，空字串表示未設定 |
+| `title` | `ReactNode` | `'颜色'` | 面板標題（行動端 Drawer 標題） |
+| `presets` | `readonly string[]` | Apple 27 系統色 | 色板；`[]` 隱藏 |
+| `allowClear` | `boolean` | `true` | 有顏色時顯示清空按鈕 |
+| `size` | `'default' \| 'sm'` | `'default'` | 行動端 `44px / 36px` ↔ 桌面端 `34px / 28px` |
+| `glass` | `boolean` | `true` | 色塊按鈕與輸入框材質；`false` 為不透明 Bordered |
+| `disabled` / `readOnly` | `boolean` | `false` | 停用整體變暗；只讀顯示顏色但不可修改 |
+| `inputClassName` | `string` | — | 輸入框類名（`className` 作用於外層） |
+
+### `ColorPickerPanel`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | 十六進制顏色 |
+| `presets` | `readonly string[]` | Apple 27 系統色 | 色板 |
+| `disabled` | `boolean` | `false` | 變暗並鎖定面板 |
+
+同時匯出預設色板常量 `COLOR_PICKER_PRESETS`。
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`ColorPicker`、`ColorPickerPanel` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.colorPicker` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<ColorPickerMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.colorPicker` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `trigger` | 選擇顏色 |
+| `title` | 顏色 |
+| `placeholder` | 如 #0088FF |
+| `clear` | 清除顏色 |
+| `presets` | 預設顏色 |

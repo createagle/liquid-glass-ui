@@ -1,0 +1,36 @@
+---
+title: InputOTP 驗證碼輸入
+description: Apple 27 一次性驗證碼輸入：獨立圓角輸入格、強調色聚焦光環與光標，行動端 48×56 ↔ 桌面端 34×40。
+keywords:
+  - InputOTP
+  - 驗證碼
+  - 一次性密碼
+  - OTP
+  - 雙重認證
+---
+
+完全相容 shadcn/ui 標準 JSX API（`InputOTP` / `InputOTPGroup` / `InputOTPSlot` / `InputOTPSeparator`，基於 `input-otp`）：
+
+- **獨立輸入格**：每位驗證碼是獨立圓角輸入格（行動端 48×56 / 12px ↔ 桌面端 34×40 / 8px），表面與 `Input` 一致。
+- **聚焦狀態**：當前格顯示 3.5px 強調色光環與強調色光標；`aria-invalid` 時切換為 Apple Red。
+- **預設液態玻璃**：每個輸入格預設使用與玻璃 `Input` 相同的 `Regular - Small` 材質；傳入 `glass={false}` 為 100% 不透明輸入格，位於玻璃表面上時自動改用 Over-Glass 平塗樣式。
+
+<ComponentPreview name="input-otp-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input-otp.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input-otp
+```
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃控件材質；`false` 為設計稿 Bordered 樣式的 100% 不透明等效實色；位於玻璃表面上時自動改為 Over-Glass 平塗 |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |

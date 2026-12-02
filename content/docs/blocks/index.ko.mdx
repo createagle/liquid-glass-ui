@@ -53,7 +53,12 @@ keywords:
 
 이름으로 블록을 설치하면 의존성도 자동으로 함께 설치됩니다.
 
-```bash
+```bash title="1. 전체 URL로 직접 설치"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/data-table
 ```
 

@@ -30,7 +30,7 @@ export function InputLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             </span>
             <Input
               type="email"
-              defaultValue="designer@apple-liquid-ui"
+              defaultValue="designer@liquid-glass-ui"
               placeholder="name@icloud.com"
             />
           </label>

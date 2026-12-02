@@ -1,0 +1,113 @@
+---
+title: Início rápido
+description: Registre o shadcn Registry da Liquid Glass UI, instale seu primeiro componente e adicione configurações globais quando precisar.
+keywords:
+  - Início rápido
+  - Instalação
+  - Primeiros passos
+  - Liquid Glass UI
+  - shadcn registry
+  - components.json
+  - Namespace
+---
+
+A Liquid Glass UI é distribuída via shadcn Registry: a CLI instala o código-fonte do componente, tokens de estilo e dependências no seu projeto. Novo na biblioteca? Comece pela [Introdução](/pt/docs/introduction).
+
+## Pré-requisitos
+
+- Um projeto **React 19** com **Tailwind CSS v4** (Next.js, Vite e outros funcionam igualmente).
+- Ter executado `npx shadcn@latest init`, garantindo um `components.json` com variáveis CSS habilitadas.
+
+## 1. Registrar o Registry
+
+Adicione o namespace `@liquid-glass` ao seu projeto:
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+Isso grava o trecho abaixo em `components.json`; você também pode adicioná-lo manualmente:
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
+  }
+}
+```
+
+## 2. Instalar um componente
+
+```bash
+npx shadcn@latest add @liquid-glass/button
+```
+
+A primeira instalação também adiciona a base compartilhada por todos os componentes:
+
+- **`liquid-glass`**: variáveis CSS de transparência, vidro e cores do sistema Apple (incluindo modo escuro), além dos presets de animação em `lib/liquid-motion.ts`;
+- **`liquid-glass-provider`** e **`liquid-surface`**: configurações globais e o núcleo óptico do vidro;
+- pacotes npm usados por eles, como `@base-ui/react`, `motion` e `cn`.
+
+Blocos são instalados do mesmo jeito, por exemplo `npx shadcn@latest add @liquid-glass/data-table`. Para pular o namespace, instale por URL:
+
+```bash
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+## 3. Usar
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>Continue</Button>
+      <Button variant="secondary">Later</Button>
+      {/* glass={false}: 100% opaco */}
+      <Button variant="secondary" glass={false}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+```
+
+O vidro revela e refrata o que está atrás dele, destacando-se sobre imagens, gradientes ou conteúdo; em fundos planos, aparece como vidro fosco branco (ou preto fosco no modo escuro).
+
+## 4. Adicionar configurações globais (opcional)
+
+Sem provider, os componentes usam transparência padrão (`0.75`), textos em inglês e animações ativadas. Para ajustar transparência, cor de destaque ou idioma, envolva seu layout raiz com `LiquidGlassProvider`:
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt">
+      <body>
+        <LiquidGlassProvider locale="pt">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+O controle deslizante de transparência, cores de destaque, escopos locais e todas as props estão em [Configurações globais](/pt/docs/liquid-glass).
+
+## Perguntas frequentes
+
+- **Sem refração no Safari / Firefox?** Eles não suportam filtros SVG de fundo, então o vidro recorre a vidro fosco com a mesma cor e desfoque. Isso é esperado — veja [Conceitos básicos](/pt/docs/concepts#browser-support).
+- **Como ativar o modo escuro?** Igual ao shadcn/ui: adicione a classe `dark` em `html`, por exemplo com `next-themes`.
+- **Funciona fora do Next.js, como no Vite?** Sim, os componentes não dependem do Next.js.
+- **Como ensinar a biblioteca a ferramentas de IA?** Veja [IA e LLMs](/pt/docs/ai).
+
+## Contribuindo com este projeto
+
+Após clonar o repositório:
+
+```bash
+pnpm dev             # iniciar o site de documentação
+pnpm registry:build  # regenerar public/r/*.json
+pnpm build           # build completo e exportação estática em out/
+```

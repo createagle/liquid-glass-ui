@@ -1,0 +1,77 @@
+---
+title: 區塊總覽
+description: 由 Liquid Glass UI 元件拼裝而成、開箱即用的完整功能：資料表、檔案預覽、篩選面板、設定分欄與富文字編輯器，均可一條 shadcn Registry 命令安裝。
+keywords:
+  - 區塊
+  - Block
+  - 區塊總覽
+  - DataTable
+  - 資料表
+  - FilePreview
+  - 檔案預覽
+  - FilterPanel
+  - 篩選面板
+  - SettingsSplit
+  - 設定分欄
+  - Vellum
+  - 富文字編輯器
+  - 模板
+---
+
+區塊是用 Liquid Glass UI 元件拼裝好的完整功能。元件是一個控件，區塊則是頁面里的一整塊——後台表格、檔案查看器、設定頁、編輯器——狀態、交互與文案都已接好。
+
+- **一條命令，多個檔案**：每個區塊是一個 `registry:block`，CLI 會把整個目錄複製到 `components/blocks/<name>/`，並自動安裝它用到的元件與 npm 包。
+- **與元件同一套約定**：遵循 `glass` 屬性與材質繼承，在 `768px` 處切換 macOS 27 / iOS 27 形態，並透過 `locale` / `messages` 內置 12 種語言文案。
+- **程式碼歸你所有**：與 shadcn/ui 一樣，檔案都在你的專案里，隨意閱讀和修改。資料、存儲與路由留在你的應用中，區塊透過 props 與回調接入。
+
+## 全部區塊
+
+<Cards>
+  <Card
+    title="DataTable 資料表"
+    description="基於 TanStack Table v9 的後台列表：服務端分頁 / 排序 / 篩選、顯示列切換、行勾選與樹形行。"
+    href="/zh-TW/docs/blocks/data-table"
+  />
+  <Card
+    title="FilePreview 檔案預覽"
+    description="預覽圖片、影片、PDF、Office、壓縮包、郵件、CAD、3D 模型、地圖與程式碼，配玻璃工具列與整屏預覽彈窗。"
+    href="/zh-TW/docs/blocks/file-preview"
+  />
+  <Card
+    title="FilterPanel 篩選面板"
+    description="列表頁的可展開篩選區：搜索框 + 單選 / 多選標籤，改動先存草稿，點「查詢」才生效。"
+    href="/zh-TW/docs/blocks/filter-panel"
+  />
+  <Card
+    title="SettingsSplit 設定分欄"
+    description="仿「系統設定」的左右分欄，可拖動調寬、可收起的玻璃導覽；手機端切換為 iOS 分段標籤。"
+    href="/zh-TW/docs/blocks/settings-split"
+  />
+  <Card
+    title="Vellum 富文字編輯器"
+    description="基於 Tiptap 3 的 Notion 式編輯器：斜槓選單、格式氣泡、塊拖曳、表格、公式、圖表與只讀渲染器。"
+    href="/zh-TW/docs/blocks/vellum"
+  />
+</Cards>
+
+## 安裝
+
+按名稱安裝任意區塊，依賴會自動一並安裝。
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/data-table
+```
+
+## 區塊幫你處理了什麼
+
+| 方面 | 行為 |
+| :--- | :--- |
+| **材質** | 預設液態玻璃；`glass={false}` 讓整個區塊不透明，包括它打開的選單與彈窗 |
+| **響應式** | 桌面端遵循 macOS 27；`768px` 以下選單與選擇器變為 iOS 27 抽屜，工具列自動重排 |
+| **語言** | 在區塊根部傳 `locale` 與 `messages`，所有子部件與浮層隨之生效，詳見 [多語言](/zh-TW/docs/i18n) |
+| **資料** | 區塊從不自行請求或存儲：分頁、篩選、上傳與持久化都透過你的回調和適配器完成 |

@@ -1,0 +1,53 @@
+---
+title: ButtonGroup 按鈕組
+description: 將多個按鈕合併為 Apple 27 工具列的共享圓角膠囊（橫向全圓角、縱向 22px ↔ 14px），預設使用液態玻璃材質，glass={false} 時保持相同膠囊幾何並渲染為 100% 不透明實色。
+keywords:
+  - ButtonGroup
+  - 按鈕組
+  - 組合按鈕
+  - 工具列
+  - 玻璃膠囊
+---
+
+完全相容 shadcn/ui 標準 JSX API（`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`，支援 `orientation`）：
+
+- **統一共享膠囊**：橫向始終為全圓角膠囊、縱向為 `22px ↔ 14px` 圓角容器，組內按鈕統一內縮 4px（iOS）/ 2px（macOS），膠囊高度與單個按鈕一致。
+- **文字前綴**：`ButtonGroupText` 使用 Bordered 中性填充膠囊，高度與組內按鈕對齊。
+- **液態玻璃與不透明切換**：預設渲染為一塊 `Regular - Small` 液態玻璃膠囊（組內按鈕自動切換為 Over-Glass 樣式，推薦 `variant="ghost"`）；傳入 `glass={false}` 時保持完全一致的膠囊圓角與尺寸，僅改為 100% 不透明實色表面；位於另一塊玻璃表面上時自動切換為 Over-Glass 平塗膠囊。
+
+<ComponentPreview name="button-group-demo" />
+
+## 共享玻璃膠囊
+
+<ComponentPreview name="button-group-glass" />
+
+```tsx
+<ButtonGroup glass aria-label="文稿操作">
+  <Button size="icon" variant="ghost" aria-label="共享">
+    <ShareIcon />
+  </Button>
+  <Button size="icon" variant="ghost" aria-label="編輯">
+    <PencilIcon />
+  </Button>
+</ButtonGroup>
+```
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button-group
+```
+
+## Props
+
+### ButtonGroup
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向 |
+| `glass` | `boolean` | `true` | 合併為一塊共享液態玻璃膠囊（組內按鈕自動為 Over-Glass）；`false` 時保持完全一致的膠囊圓角與尺寸，改為 100% 不透明實色膠囊；位於玻璃表面上時自動切換為 Over-Glass 膠囊 |

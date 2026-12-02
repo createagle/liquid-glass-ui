@@ -1,0 +1,44 @@
+---
+title: Kbd 快捷鍵
+description: Apple 27 液態玻璃鍵盤快捷鍵字形：獨立展示預設採用 Liquid Glass 鍵帽，支援 glass={false} 切回 100% 不透明鍵帽，置於玻璃表面或 Tooltip 內自動切換為 Over-Glass 扁平鍵帽。
+keywords:
+  - Kbd
+  - 快捷鍵
+  - 鍵盤
+  - Shortcut
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Kbd` / `KbdGroup`）：
+
+- **預設液態玻璃鍵帽**：獨立使用時預設掛載 `small` 檔 `<LiquidSurfaceBackdrop>`，隨全局「玻璃通透度」聯動並帶 SDF 邊緣折射；傳入 `glass={false}` 切換為 100% 不透明實體鍵帽。
+- **Over-Glass 自動適配**：放在玻璃表面（`Card`、`Tooltip`、`InputGroup`、`Command`、`Dialog` 等）內時自動切換為柔和扁平鍵帽，不會玻璃疊玻璃；`KbdGroup` 支援組級 `glass` 透傳。
+- **雙端尺寸**：行動端 22px（`6px` 圓角）↔ 桌面端 20px（`5px` 圓角）。
+
+<ComponentPreview name="kbd-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/kbd.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/kbd
+```
+
+## Props API
+
+### Kbd
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃鍵帽材質（隨全局通透度變化）；`false` 為 100% 不透明實體鍵帽；置於玻璃表面內自動改為 Over-Glass 扁平鍵帽 |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面語境 |
+
+### KbdGroup
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 透傳給子 `<Kbd>` 的預設玻璃材質開關 |

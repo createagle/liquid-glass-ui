@@ -1,0 +1,113 @@
+---
+title: Inicio rápido
+description: Registra el shadcn Registry de Liquid Glass UI, instala tu primer componente y añade configuración global cuando la necesites.
+keywords:
+  - Inicio rápido
+  - Instalación
+  - Primeros pasos
+  - Liquid Glass UI
+  - shadcn registry
+  - components.json
+  - Namespace
+---
+
+Liquid Glass UI se distribuye mediante un shadcn Registry: la CLI instala el código fuente del componente, los tokens de estilo y las dependencias en tu proyecto. ¿Nuevo en la biblioteca? Empieza por la [Introducción](/es/docs/introduction).
+
+## Requisitos previos
+
+- Un proyecto **React 19** con **Tailwind CSS v4** (Next.js, Vite y otros funcionan igual).
+- Haber ejecutado `npx shadcn@latest init`, de modo que el proyecto cuente con `components.json` y variables CSS activadas.
+
+## 1. Registrar el Registry
+
+Añade el espacio de nombres `@liquid-glass` a tu proyecto:
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+Esto escribe lo siguiente en `components.json`; también puedes añadirlo manualmente:
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
+  }
+}
+```
+
+## 2. Instalar un componente
+
+```bash
+npx shadcn@latest add @liquid-glass/button
+```
+
+La primera instalación incluye además las piezas compartidas por todos los componentes:
+
+- **`liquid-glass`**: variables CSS de transparencia, cristal y colores del sistema de Apple (con modo oscuro), además de los presets de animación en `lib/liquid-motion.ts`;
+- **`liquid-glass-provider`** y **`liquid-surface`**: configuración global y núcleo óptico del cristal;
+- los paquetes npm necesarios, como `@base-ui/react`, `motion` y `cn`.
+
+Los bloques se instalan igual, por ejemplo `npx shadcn@latest add @liquid-glass/data-table`. Si prefieres omitir el namespace, instala por URL:
+
+```bash
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+## 3. Usarlo
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>Continue</Button>
+      <Button variant="secondary">Later</Button>
+      {/* glass={false}: 100% opaco */}
+      <Button variant="secondary" glass={false}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+```
+
+El cristal muestra y refracta lo que hay detrás, por lo que luce mejor sobre imágenes, degradados o contenido; sobre un fondo plano se ve como cristal blanco esmerilado (negro esmerilado en modo oscuro).
+
+## 4. Añadir configuración global (opcional)
+
+Sin provider, los componentes usan transparencia predeterminada (`0.75`), textos en inglés y animaciones activas. Para ajustar transparencia, color de acento o idioma, envuelve tu layout raíz en `LiquidGlassProvider`:
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es">
+      <body>
+        <LiquidGlassProvider locale="es">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+El control de transparencia, colores de acento, ámbitos locales y cada prop se detallan en [Configuración global](/es/docs/liquid-glass).
+
+## Preguntas frecuentes
+
+- **¿Sin refracción en Safari / Firefox?** No admiten filtros SVG de fondo, así que el cristal pasa a cristal esmerilado con el mismo color y desenfoque. Es el comportamiento esperado — consulta [Conceptos básicos](/es/docs/concepts#browser-support).
+- **¿Cómo activo el modo oscuro?** Igual que en shadcn/ui: añade la clase `dark` a `html`, por ejemplo con `next-themes`.
+- **¿Funciona fuera de Next.js, por ejemplo con Vite?** Sí, los componentes no dependen de Next.js.
+- **¿Cómo enseño esta biblioteca a herramientas de IA?** Consulta [IA y LLMs](/es/docs/ai).
+
+## Contribuir a este proyecto
+
+Tras clonar el repositorio:
+
+```bash
+pnpm dev             # iniciar el sitio de documentación
+pnpm registry:build  # regenerar public/r/*.json
+pnpm build           # compilación completa y exportación estática en out/
+```

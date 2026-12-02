@@ -1,0 +1,113 @@
+---
+title: Schnellstart
+description: Registriere das Liquid Glass UI shadcn Registry, installiere deine erste Komponente und ergänze bei Bedarf globale Einstellungen.
+keywords:
+  - Schnellstart
+  - Installation
+  - Erste Schritte
+  - Liquid Glass UI
+  - shadcn registry
+  - components.json
+  - Namespace
+---
+
+Liquid Glass UI wird über ein shadcn Registry verteilt: Die CLI installiert Quellcode, Style-Tokens und Abhängigkeiten direkt in dein Projekt. Neu hier? Beginne mit der [Einführung](/de/docs/introduction).
+
+## Voraussetzungen
+
+- Ein **React-19**-Projekt mit **Tailwind CSS v4** (Next.js, Vite und andere funktionieren gleichermaßen).
+- `npx shadcn@latest init` wurde ausgeführt, sodass eine `components.json` mit aktivierten CSS-Variablen vorliegt.
+
+## 1. Registry registrieren
+
+Füge deinem Projekt den Namespace `@liquid-glass` hinzu:
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+Dadurch wird Folgendes in `components.json` eingetragen (du kannst es auch manuell hinzufügen):
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
+  }
+}
+```
+
+## 2. Eine Komponente installieren
+
+```bash
+npx shadcn@latest add @liquid-glass/button
+```
+
+Die erste Installation bringt automatisch die gemeinsamen Basisteile mit:
+
+- **`liquid-glass`**: CSS-Variablen für Transparenz, Glas und Apple-Systemfarben (inkl. Dark Mode) sowie Motion-Presets in `lib/liquid-motion.ts`;
+- **`liquid-glass-provider`** und **`liquid-surface`**: globale Einstellungen und der optische Glaskern;
+- benötigte npm-Pakete wie `@base-ui/react`, `motion` und `cn`.
+
+Blöcke werden genauso installiert, z. B. `npx shadcn@latest add @liquid-glass/data-table`. Ohne Namespace kannst du per URL installieren:
+
+```bash
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+## 3. Verwenden
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>Continue</Button>
+      <Button variant="secondary">Later</Button>
+      {/* glass={false}: 100 % deckend */}
+      <Button variant="secondary" glass={false}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+```
+
+Glas zeigt und bricht alles dahinter, daher wirkt es am besten über Bildern, Verläufen oder Inhalten; auf einfarbigem Hintergrund erscheint es als mattiertes Weiß (bzw. Schwarz im Dark Mode).
+
+## 4. Globale Einstellungen hinzufügen (optional)
+
+Ohne Provider nutzen Komponenten Standard-Transparenz (`0.75`), englische Texte und aktive Animationen. Für eigene Transparenz, Akzentfarbe oder Sprache umschließe dein Root-Layout mit `LiquidGlassProvider`:
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="de">
+      <body>
+        <LiquidGlassProvider locale="de">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+Transparenz-Regler, Akzentfarben, lokale Bereiche und alle Props findest du unter [Globale Einstellungen](/de/docs/liquid-glass).
+
+## FAQ
+
+- **Keine Brechung in Safari / Firefox?** Beide unterstützen keine SVG-Backdrop-Filter, daher greift automatisch Milchglas mit gleicher Farbe und Unschärfe. Das ist beabsichtigt — siehe [Grundkonzepte](/de/docs/concepts#browser-support).
+- **Wie aktiviere ich den Dark Mode?** Genau wie bei shadcn/ui: Klasse `dark` auf `html` setzen, z. B. mit `next-themes`.
+- **Funktioniert es außerhalb von Next.js, z. B. mit Vite?** Ja, die Komponenten sind unabhängig von Next.js.
+- **Wie bringe ich KI-Coding-Tools die Bibliothek bei?** Siehe [KI & LLMs](/de/docs/ai).
+
+## Zu diesem Projekt beitragen
+
+Nach dem Klonen des Repositorys:
+
+```bash
+pnpm dev             # Dokumentationsseite starten
+pnpm registry:build  # public/r/*.json neu erzeugen
+pnpm build           # vollständiger Build und statischer Export nach out/
+```

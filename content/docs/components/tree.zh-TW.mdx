@@ -1,0 +1,112 @@
+---
+title: Tree 樹
+description: macOS 27 大綱視圖（Outline View）風格的樹，支援展開收起、單選與父子聯動勾選；配套 TreeSelect 在桌面端彈出液態玻璃選單、行動端切換為 iOS 27 底部 Drawer。
+keywords:
+  - Tree
+  - 樹
+  - 樹形控件
+  - 樹形選擇
+  - TreeSelect
+  - 大綱視圖
+  - 勾選
+  - 半選
+  - 級聯
+  - 層級
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+兩個處理層級資料的元件，預設直接讀取 `{ id, label | name, children }` 結構（其他結構用 `getId` / `getChildren` / `renderLabel` 適配）：
+
+- **`Tree`**：可展開收起的大綱列表（高度動畫，遵循「減少動態效果」），支援單選，以及父子聯動、帶半選態的勾選。桌面端行高 `28px / 13px`（macOS 27 Outline View），行動端 `44pt / 16pt`（iOS 27 觸控尺寸）。完整鍵盤操作：`↑ ↓` 移動，`← →` 收起 / 展開（在已收起的行上按 ← 跳到父級），`Home / End`，`Enter / 空格` 選中或勾選。
+- **`TreeSelect`**：從樹里選一個節點。觸發器與 `SelectTrigger` 完全一致（玻璃膠囊、Bordered 或 Over-Glass）。桌面端（`>= 768px`）彈出 `14px` 圓角液態玻璃選單，行高亮與 macOS 選單項一致；行動端（`< 768px`）彈出統一規範的 iOS 27 底部 Drawer。
+- **行動端（`< 768px` · iOS 27）**：兩者都切換為逐級進入的導覽，和「檔案」App、GitHub 手機端一樣——每頁只顯示一層（Inset Grouped 卡片），有子項的行右側帶 `›`，點擊後滑入下一層，左上角「返回」退回上一層；打開時直接定位到選中項所在的層級。單選模式下，每個可選的行前面有一個單選圓點：點圓點直接選中該節點（父節點也一樣），點父節點的行則進入下一層；葉子節點點整行即可選中。`expandedIds` 只作用於桌面端大綱。
+
+## 導覽樹
+
+`showSelectedCheck={false}` 讓選中行整行高亮（與 Sidebar 激活項一致）；`getSelectable` 讓檔案夾不可選，點擊只切換展開；`renderIcon` 能拿到展開狀態，檔案夾可以切換圖標：
+
+<ComponentPreview name="tree-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tree
+```
+
+## 勾選
+
+`checkable` 開啓多選。勾選父級會帶上所有未停用的子級；子級全部勾上時父級自動勾上，否則顯示半選。停用的子級保持原狀，此時再點一次父級會取消其餘子級。`checkStrictly` 關閉父子聯動。`checkedIds` 只包含「全選」的節點：
+
+<ComponentPreview name="tree-checkable" />
+
+## TreeSelect 樹形選擇
+
+支援受控 / 非受控 `value`、`allowClear` 清空、`size="sm"`、`disabled`，並可透過 `name` / `required` 參與原生表單提交（隱藏 input）。`title` 傳字段名，作為行動端 Drawer 的標題。
+
+`multiple` 開啓多選，改為與 `Tree` 相同的父子聯動勾選（`checkStrictly` 關閉聯動），`value` 變為 `string[]`。觸發器只顯示最上層的已選項（父級全選時代表整棵子樹），即第一項加 `+N` 計數。桌面端勾選時選單保持打開；行動端 Drawer 底部有「完成」按鈕；`name` 會為每個 id 提交一個隱藏 input：
+
+<ComponentPreview name="tree-select" />
+
+## Props API
+
+### `Tree`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `data` | `T[]` | — | 根節點 |
+| `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | 讀取節點 id 與子節點 |
+| `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | 行內容 |
+| `renderIcon` | `(node, { expanded }) => ReactNode` | — | 行首圖標（預設強調色） |
+| `getDisabled` / `getSelectable` | `(node) => boolean` | — | 停用某行 / 讓節點不可選 |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 展開狀態（桌面端大綱；行動端為逐級進入） |
+| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 單選；傳入任意一個即開啓 |
+| `showSelectedCheck` | `boolean` | `true` | 桌面端選中行右側打勾、行動端行首單選圓點；`false` 改為整行高亮 |
+| `checkable` | `boolean` | `false` | 開啓勾選 |
+| `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | 全選的節點 |
+| `checkStrictly` | `boolean` | `false` | 父子勾選互不聯動 |
+| `glass` | `boolean` | 繼承 | 勾選框材質 |
+| `disableMotion` | `boolean` | `false` | 關閉展開收起動畫 |
+
+### `TreeSelect`
+
+與 `Tree` 一樣接收 `data`、`getId`、`getChildren`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`disableMotion`，另有：
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `multiple` | `boolean` | `false` | 開啓多選（勾選框） |
+| `value` / `defaultValue` / `onValueChange` | `string \| null`（`multiple` 時為 `string[]`） | `null` / `[]` | 選中節點 id，清空時為 `null` / `[]` |
+| `checkStrictly` | `boolean` | `false` | 多選時父子勾選互不聯動 |
+| `placeholder` | `ReactNode` | `'请选择'` | 未選擇時觸發器上的文字 |
+| `title` | `ReactNode` | `'请选择'` | 行動端 Drawer 標題 |
+| `emptyText` | `ReactNode` | `'暂无选项'` | `data` 為空時顯示 |
+| `allowClear` | `boolean` | `false` | 觸發器上的清空按鈕 |
+| `size` | `'default' \| 'sm'` | `'default'` | 與 `SelectTrigger` 相同的尺寸階梯 |
+| `glass` | `boolean` | `true` | 玻璃觸發器與選單；`false` 兩者均 100% 不透明 |
+| `name` / `required` / `disabled` | — | — | 表單集成（隱藏 input） |
+| `contentClassName` | `string` | — | 桌面選單 / 行動端 Drawer 的類名 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Tree`、`TreeSelect` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.tree` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<TreeMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.tree` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `title` | 請選擇 |
+| `empty` | 暫無選項 |
+| `clear` | 清除 |
+| `back` | 返回 |
+| `done` | 完成 |

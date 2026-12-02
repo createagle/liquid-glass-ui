@@ -1,0 +1,113 @@
+---
+title: البداية السريعة
+description: سجّل shadcn Registry الخاص بـ Liquid Glass UI، وثبّت أول مكوّن لك، وأضف الإعدادات العامة عند الحاجة.
+keywords:
+  - البداية السريعة
+  - التثبيت
+  - البدء
+  - Liquid Glass UI
+  - shadcn registry
+  - components.json
+  - مساحة الأسماء
+---
+
+تُوزَّع Liquid Glass UI عبر shadcn Registry: تقوم أداة CLI بتثبيت الشيفرة المصدرية للمكوّن ورموز التصميم والاعتماديات مباشرةً داخل مشروعك. هل أنت جديد على المكتبة؟ ابدأ بـ [المقدمة](/ar/docs/introduction).
+
+## المتطلبات المسبقة
+
+- مشروع **React 19** مع **Tailwind CSS v4** (يعمل مع Next.js وVite وغيرها).
+- تشغيل `npx shadcn@latest init` مسبقًا، بحيث يحتوي المشروع على `components.json` مع تفعيل متغيرات CSS.
+
+## 1. تسجيل Registry
+
+أضف مساحة الأسماء `@liquid-glass` إلى مشروعك:
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+يكتب هذا الأمر الإعداد التالي في `components.json`، ويمكنك إضافته يدويًا أيضًا:
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
+  }
+}
+```
+
+## 2. تثبيت مكوّن
+
+```bash
+npx shadcn@latest add @liquid-glass/button
+```
+
+يجلب أول تثبيت أيضًا الأجزاء المشتركة بين جميع المكونات:
+
+- **`liquid-glass`**: متغيرات CSS للشفافية والزجاج وألوان نظام Apple (بما فيها الوضع الداكن)، بالإضافة إلى إعدادات الحركة في `lib/liquid-motion.ts`؛
+- **`liquid-glass-provider`** و**`liquid-surface`**: الإعدادات العامة ونواة الانكسار البصري؛
+- حزم npm المستخدمة مثل `@base-ui/react` و`motion` و`cn`.
+
+تُثبَّت القوالب بالطريقة نفسها، مثل `npx shadcn@latest add @liquid-glass/data-table`. لتجاوز مساحة الأسماء يمكنك التثبيت مباشرةً عبر الرابط:
+
+```bash
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+## 3. الاستخدام
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>Continue</Button>
+      <Button variant="secondary">Later</Button>
+      {/* glass={false}: معتم 100% */}
+      <Button variant="secondary" glass={false}>
+        Cancel
+      </Button>
+    </div>
+  );
+}
+```
+
+يُظهر الزجاج ويكسر كل ما خلفه، لذا يبدو بأفضل صورة فوق الصور أو التدرجات أو المحتوى؛ وعلى خلفية موحّدة يظهر كزجاج أبيض مصنفر (وأسود مصنفر في الوضع الداكن).
+
+## 4. إضافة الإعدادات العامة (اختياري)
+
+بدون مزوّد، تستخدم المكونات الشفافية الافتراضية (`0.75`) واللغة الإنجليزية مع تفعيل الحركة. لضبط الشفافية أو لون التمييز أو اللغة، غلّف التخطيط الجذري بـ `LiquidGlassProvider`:
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ar" dir="rtl">
+      <body>
+        <LiquidGlassProvider locale="ar">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+يغطي دليل [الإعدادات العامة](/ar/docs/liquid-glass) شريط الشفافية وألوان التمييز والنطاقات الموضعية وكل خاصية بالتفصيل.
+
+## الأسئلة الشائعة
+
+- **لا يوجد انكسار في Safari / Firefox؟** لا يدعم هذان المتصفحان مرشحات خلفية SVG حاليًا، لذا يعود الزجاج تلقائيًا إلى زجاج مصنفر بنفس اللون والضبابية. هذا متوقع — راجع [المفاهيم الأساسية](/ar/docs/concepts#browser-support).
+- **كيف أفعّل الوضع الداكن؟** بنفس طريقة shadcn/ui: أضف الصنف `dark` إلى عنصر `html`، مثلًا عبر `next-themes`.
+- **هل تعمل خارج Next.js مثل Vite؟** نعم، المكونات لا تعتمد على Next.js.
+- **كيف أعرّف أدوات البرمجة بالذكاء الاصطناعي على المكتبة؟** راجع [الذكاء الاصطناعي وLLMs](/ar/docs/ai).
+
+## المساهمة في هذا المشروع
+
+بعد استنساخ المستودع:
+
+```bash
+pnpm dev             # تشغيل موقع التوثيق
+pnpm registry:build  # إعادة توليد public/r/*.json
+pnpm build           # بناء كامل وتصدير ثابت إلى out/
+```

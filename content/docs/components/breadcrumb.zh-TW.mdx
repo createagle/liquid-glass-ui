@@ -1,0 +1,44 @@
+---
+title: Breadcrumb 路徑導覽
+description: 仿 Finder 路徑欄的路徑導覽：連結懸停顯示圓角底色、細 chevron 分隔符，行動端 15px ↔ 桌面端 13px。
+keywords:
+  - Breadcrumb
+  - 麵包屑
+  - 路徑導覽
+  - Path Bar
+  - macOS 27
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Breadcrumb` / `BreadcrumbList` / `BreadcrumbItem` / `BreadcrumbLink` / `BreadcrumbPage` / `BreadcrumbSeparator` / `BreadcrumbEllipsis`，`BreadcrumbLink` 支援 `render` 多態渲染）：
+
+- **Finder 路徑欄風格**：連結懸停時顯示圓角淺色底，當前頁加粗顯示。
+- **細分隔符**：淡化的 `chevron.right` 分隔符，行動端 14px ↔ 桌面端 12px。
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/breadcrumb.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/breadcrumb
+```
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Breadcrumb` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.breadcrumb` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<BreadcrumbMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.breadcrumb` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `label` | 麵包屑導覽 |
+| `more` | 更多 |

@@ -1,0 +1,36 @@
+---
+title: Empty 空狀態
+description: Apple 27 空狀態（類似 ContentUnavailableView）：圓角圖標塊、大號標題、次要說明與操作按鈕，行動端 20px 標題 ↔ 桌面端 15px。
+keywords:
+  - Empty
+  - 空狀態
+  - 無資料
+  - Empty State
+  - ContentUnavailableView
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Empty` / `EmptyHeader` / `EmptyMedia` / `EmptyTitle` / `EmptyDescription` / `EmptyContent`）：
+
+- **ContentUnavailableView 風格**：圓角圖標塊加大號半粗體標題與次要說明。
+- **雙端字號**：標題行動端 20px ↔ 桌面端 15px，說明行動端 15px ↔ 桌面端 13px。
+- **預設液態玻璃**：預設渲染為液態玻璃面板；傳入 `glass={false}` 改為透明背景，可再加 `border` 顯示虛線邊框。
+
+<ComponentPreview name="empty-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/empty.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/empty
+```
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |

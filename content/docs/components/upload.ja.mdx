@@ -20,7 +20,12 @@ Apple macOS 27 & iOS 27 Liquid Glass に合わせた合成可能なファイル�
 
 ## インストール（Shadcn Registry）
 
-```bash
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/upload.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/upload
 ```
 

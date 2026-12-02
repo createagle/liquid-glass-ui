@@ -1,0 +1,61 @@
+{
+  "tldrawFileFormatVersion": 1,
+  "schema": {
+    "schemaVersion": 2,
+    "sequences": {
+      "com.tldraw.store": 4
+    }
+  },
+  "records": [
+    {
+      "id": "document:document",
+      "typeName": "document",
+      "gridSize": 10,
+      "name": "Liquid Glass Architecture"
+    },
+    {
+      "id": "page:page",
+      "typeName": "page",
+      "name": "Page 1",
+      "index": "a1"
+    },
+    {
+      "id": "shape:box1",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 80,
+      "y": 80,
+      "rotation": 0,
+      "parentId": "page:page",
+      "index": "a1",
+      "opacity": 1,
+      "props": {
+        "w": 200,
+        "h": 90,
+        "geo": "rectangle",
+        "color": "blue",
+        "fill": "semi",
+        "text": "Liquid Surface"
+      }
+    },
+    {
+      "id": "shape:box2",
+      "typeName": "shape",
+      "type": "geo",
+      "x": 340,
+      "y": 80,
+      "rotation": 0,
+      "parentId": "page:page",
+      "index": "a2",
+      "opacity": 1,
+      "props": {
+        "w": 200,
+        "h": 90,
+        "geo": "rectangle",
+        "color": "violet",
+        "fill": "semi",
+        "text": "OverGlass"
+      }
+    }
+  ]
+}

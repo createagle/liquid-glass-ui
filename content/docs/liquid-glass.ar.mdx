@@ -1,0 +1,205 @@
+---
+title: الإعدادات العامة
+description: اضبط شفافية الزجاج ولون التمييز والمادة والحركة واللغة على مستوى الموقع باستخدام LiquidGlassProvider، أو لمنطقة محددة باستخدام LiquidGlassConfig.
+keywords:
+  - الإعدادات العامة
+  - LiquidGlassProvider
+  - useLiquidGlass
+  - LiquidGlassTintSlider
+  - الشفافية
+  - Clear
+  - Tinted
+  - Liquid Glass
+  - Provider
+  - locale
+  - i18n
+---
+
+استلهامًا من **المظهر ← Liquid Glass** في إعدادات نظام Apple iOS / macOS، نوفر **`LiquidGlassProvider`** المستقل وخطاف `useLiquidGlass()` وعنصر التحكم الجاهز **`LiquidGlassTintSlider`** القابل للتثبيت عبر shadcn Registry.
+
+- **شفاف (`tint = 0`)**: تعتيم خلفية أقل وصفاء أعلى لإظهار تفاصيل وألوان الخلفية.
+- **قياسي (`tint = 0.5`)**: توازن بين الشفافية ووضوح النص.
+- **افتراضي (`tint = 0.75`)**: بين القياسي والملوّن — القيمة الأولية عند أول زيارة أو دون Provider لتعزيز تباين النصوص وعناصر التحكم.
+- **ملوّن (`tint = 1`)**: تعتيم أعلى وضبابية أنعم لرفع التباين فوق الخلفيات المعقدة.
+
+## معاينة تفاعلية: شفاف ↔ ملوّن
+
+اسحب شريط التمرير أدناه (أو شريط شفافية الزجاج أسفل الشريط الجانبي) لتحديث كل `Button` و`Tabs` و`Select` وأسطح الزجاج مباشرةً:
+
+<ComponentPreview name="liquid-glass-settings" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
+```
+
+> تعمل جميع المكونات بشكل طبيعي حتى **بدون** تغليفها بـ `<LiquidGlassProvider>` عبر متغير CSS الافتراضي (`--liquid-glass-tint: 0.75`). ويمنحك تغليفها التبديل العام أثناء التشغيل والحفظ في `localStorage` والترجمة المدمجة عبر `locale`.
+
+## الاستخدام في مشروعك
+
+### 1. غلّف التخطيط الجذري بـ `LiquidGlassProvider`
+
+```tsx
+// app/layout.tsx
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="ar" dir="rtl">
+      <body>
+        <LiquidGlassProvider defaultTint="regular" locale="ar">
+          {children}
+        </LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+### 2. أضف شريط التمرير المدمج أو استخدم `useLiquidGlass()`
+
+```tsx
+'use client';
+
+import { Button } from '@/components/ui/button';
+import {
+  LiquidGlassTintSlider,
+  useLiquidGlass,
+} from '@/components/ui/liquid-glass-provider';
+
+export function AppearanceSettings() {
+  const { tint, preset, setPreset, resetTint } = useLiquidGlass();
+
+  return (
+    <div className="space-y-4">
+      <LiquidGlassTintSlider showDescription />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setPreset('clear')}>Clear</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('regular')}>Regular</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('tinted')}>Tinted</Button>
+        <Button size="sm" variant="ghost" onClick={resetTint}>
+          Reset ({Math.round(tint * 100)}% / {preset})
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+## نطاق موضعي للشفافية ولون التمييز
+
+يكتب `<LiquidGlassProvider>` الخارجي القيم على `:root`. لإعطاء منطقة محددة قيمًا خاصة (مثل مقارنة **شفاف** و**ملوّن** جنبًا إلى جنب)، غلّفها بـ `<LiquidGlassConfig tint accent>`. وتحافظ النوافذ المنبثقة (Popover وSelect وDialog وDrawer…) على القيم الموضعية تلقائيًا:
+
+<ComponentPreview name="liquid-glass-scoped-compare" />
+
+```tsx
+<LiquidGlassConfig tint="clear">…</LiquidGlassConfig>
+<LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
+```
+
+ولشفافية موضعية يتحكم بها المستخدم بشريطها الخاص، ضمّن `<LiquidGlassProvider>` ثانيًا؛ فهو يصبح موضعيًا تلقائيًا دون الحاجة لـ `syncToRoot={false}`.
+
+## التجاوزات على مستوى المكوّن والأولوية
+
+من الأعلى إلى الأدنى أولوية:
+
+1. **خاصية المكوّن نفسه**: `glass` و`disableMotion` و`locale` و`messages`.
+2. **أقرب نطاق محيط**: سطح معتم (`glass={false}`) أو `locale` / `messages` لمكوّن أب أو `<LiquidGlassConfig>`.
+3. **`<LiquidGlassProvider>`**: `glass` و`disableMotion` و`locale` و`messages`.
+4. **القيم الافتراضية المدمجة**: زجاجي، الحركة مفعّلة، الإنجليزية (مع احترام خيار النظام «تقليل الحركة» دائمًا).
+
+| الإعداد | عالمي | لكل مكوّن |
+| :--- | :--- | :--- |
+| `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
+| `messages` | `messages={{ select: { title: '…' } }}` | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | `<LiquidGlassProvider>` الخارجي | `<LiquidGlassConfig tint accent>` أو مزوّد متداخل |
+
+<ComponentPreview name="liquid-glass-config" />
+
+راجع [تعدد اللغات](/ar/docs/i18n) لقائمة مفاتيح النصوص الكاملة واللغات المخصصة.
+
+### إعدادات موضعية (`LiquidGlassConfig`)
+
+```tsx
+import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
+
+<LiquidGlassConfig locale="ar" glass={false}>
+  {/* نصوص عربية (RTL) ومكونات معتمة */}
+</LiquidGlassConfig>
+```
+
+## مرجع API
+
+### `LiquidGlassProvider`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | الشفافية الأولية (`0` شفاف، `1` ملوّن) |
+| `tint` | `number` | — | قيمة الشفافية المتحكَّم بها (`0`–`1`) |
+| `onTintChange` | `(tint: number) => void` | — | دالة تُستدعى عند تغيّر الشفافية |
+| `locale` | `LiquidGlassLocaleInput` | — | لغة الواجهة أو وسم BCP 47 |
+| `defaultLocale` | `LiquidGlassLocaleInput` | من المزوّد الأب أو `'en'` | اللغة الأولية عند عدم التحكم |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | تُستدعى عند تغيّر اللغة |
+| `messages` | `LiquidGlassMessages` | — | تجاوزات نصوص عالمية لكل مكوّن |
+| `glass` | `boolean` | `true` | المادة الافتراضية للمكونات التي تترك `glass` غير محددة |
+| `disableMotion` | `boolean` | `false` | إيقاف حركات النوابض للمكونات التي تترك `disableMotion` غير محددة |
+| `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | مفتاح الحفظ في `localStorage`؛ `false` للتعطيل |
+| `syncToRoot` | `boolean` | `true` خارجي، `false` متداخل | ما إذا كانت القيم تُكتب على `:root` أو تبقى محلية |
+
+### `useLiquidGlass()`
+
+| الحقل العائد | النوع | الوصف |
+| :--- | :--- | :--- |
+| `tint` | `number` | قيمة الشفافية الحالية (`0`–`1`) |
+| `setTint` | `(next: number \| LiquidGlassPreset) => void` | تحديث الشفافية أو الانتقال لإعداد مسبق |
+| `preset` | `'clear' \| 'regular' \| 'tinted' \| 'custom'` | اسم الإعداد المسبق النشط |
+| `setPreset` | `(preset: LiquidGlassPreset) => void` | الانتقال مباشرةً لإعداد مسبق |
+| `resetTint` | `() => void` | إعادة الضبط إلى `defaultTint` |
+| `locale` | `LiquidGlassLocale` | اللغة المطبَّعة النشطة |
+| `localeTag` | `string` | وسم اللغة الأصلي كما مُرّر (مثل `'vi'`) |
+| `setLocale` | `(next: LiquidGlassLocaleInput) => void` | تبديل لغة الواجهة أثناء التشغيل |
+
+### `LiquidGlassTintSlider`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `compact` | `boolean` | `false` | تخطيط مدمج للأشرطة الجانبية وأشرطة الأدوات |
+| `showDescription` | `boolean` | `false` | إظهار الوصف التوضيحي أسفل الشريط |
+| `showLabel` | `boolean` | `true` | إظهار العنوان والنسبة المئوية |
+| `label` | `React.ReactNode` | `'Liquid Glass Opacity'` | عنوان مخصص |
+| `locale` | `LiquidGlassLocaleInput` | — | لغة واجهة هذا الشريط |
+| `messages` | `Partial<LiquidGlassProviderMessages>` | — | تجاوزات النصوص |
+
+### `LiquidGlassConfig`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | موروث | لغة واجهة الشجرة الفرعية |
+| `messages` | `LiquidGlassMessages` | موروث | تجاوزات النصوص لكل مكوّن |
+| `glass` | `boolean` | موروث | المادة الافتراضية للشجرة الفرعية |
+| `disableMotion` | `boolean` | موروث | الإعداد الافتراضي لـ `disableMotion` |
+| `tint` | `number \| 'clear' \| 'regular' \| 'tinted'` | موروث | شفافية ثابتة للشجرة الفرعية ونوافذها |
+| `accent` | `LiquidGlassAccent` | موروث | لون التمييز للشجرة الفرعية ونوافذها |
+
+### خطافات للمكونات المخصصة
+
+| الخطاف | القيمة العائدة | الوصف |
+| :--- | :--- | :--- |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | اللغة المدمجة النشطة |
+| `useLiquidGlassLocaleTag()` | `string` | وسم اللغة الأصلي لتنسيق `Intl` |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | نصوص مكوّنك مدمجة مع `messages[key]` العام |
+| `useInheritedGlass(glass?)` | `boolean` | يحسب قيمة `glass` النهائية بالوراثة |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true` عند وجوب تخطي الحركات |
+| `useLiquidGlassPortalProps()` | `object` | يُمرّر لحاوية Portal للحفاظ على الشفافية ولون التمييز الموضعيين |

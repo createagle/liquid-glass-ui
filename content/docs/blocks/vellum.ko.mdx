@@ -1,5 +1,5 @@
 ---
-title: Vellum Editor
+title: VellumEditor 리치 텍스트 에디터
 description: Tiptap 3 기반의 Notion 스타일 리치 텍스트 편집기. Liquid Glass 표면에 슬래시 메뉴, 선택 버블, 블록 드래그, 표, 다단, 카드, 토글, 수식, 코드, 임베드, 첨부 파일, 네 가지 다이어그램을 갖추었으며 읽기 전용 렌더러도 함께 제공합니다.
 keywords:
   - VellumEditor
@@ -30,7 +30,12 @@ keywords:
 
 ## 설치 (Shadcn Registry)
 
-```bash
+```bash title="1. 전체 URL로 직접 설치"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/vellum.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/vellum
 ```
 

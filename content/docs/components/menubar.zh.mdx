@@ -28,8 +28,12 @@ keywords:
 
 ## 安装（Shadcn Registry）
 
-```bash
-# 通过配置好的 @liquid-glass 命名空间安装（自动关联 dropdown-menu、liquid-surface 与 liquid-glass）
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/menubar.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/menubar
 ```
 

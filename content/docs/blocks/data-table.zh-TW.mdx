@@ -1,0 +1,94 @@
+---
+title: DataTable 資料表
+description: 基於 TanStack Table v9 的後台列表區塊：服務端分頁 / 排序 / 篩選（文本、下拉、日期範圍）、顯示列切換、行勾選、樹形行，表格與工具欄為 Apple 27 液態玻璃。
+keywords:
+  - DataTable
+  - 數據表
+  - 數據表格
+  - 後台列表
+  - 分頁
+  - 排序
+  - 篩選
+  - 過濾
+  - 樹形表
+  - TanStack Table
+  - 區塊
+  - Block
+---
+
+`DataTable` 是一個多檔案區塊（`registry:block`），把後台列表頁最常用的「工具欄 + 表格 + 分頁」打包在一起：
+
+- **服務端模式**：分頁、排序、篩選都由頁面掌管（一般存在地址欄里），表格只負責展示，用戶的操作通過 `onChange` 交還給頁面去請求數據。
+- **篩選草稿**：列頭漏斗和「篩選」面板只修改草稿，點「查詢」才生效；條件沒變時點「查詢」等同於刷新。
+- **液態玻璃**：表格放在 `medium` 檔玻璃面板中，翻頁按鈕合成一枚共享玻璃膠囊（`ButtonGroup`）；`glass={false}` 時整塊（表格、工具欄按鈕、彈出層）一起變為 100% 不透明。
+- **固定高度滾動**：父級給定高度時撐滿父級，表體自己滾動、表頭吸頂；不給高度時隨內容撐開。
+
+下方預覽上下並排展示默認液態玻璃（`glass`）與 100% 不透明（`glass={false}`）兩種材質：
+
+<ComponentPreview name="data-table-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/data-table
+```
+
+源碼會裝到 `components/blocks/data-table/`（`@components/blocks/…`，跟隨項目 `components.json` 的 `aliases.components`），同時自動安裝依賴的 `table`、`popover`、`select`、`calendar` 等組件與 `@tanstack/react-table@^9`。
+
+## 與地址欄同步
+
+`DataTable` 不綁定具體的路由庫或參數格式，只通過 `pagination` / `sorting` / `columnFilters` 與 `onChange(query)` 與外部通信。在真實業務頁里，你可以按自己的後端接口約定（例如 `useSearchParams`、`nuqs` 或路由 loader）自行讀寫 URL 參數並轉成 `DataTableQuery`。
+
+## 樹形表
+
+傳入 `getSubRows` 即為樹形表（默認全部展開，翻頁 / 刷新後保留用戶手動收起的行）；不分頁的表用 `showPageOptions={false}` 只保留總數。
+
+<ComponentPreview name="data-table-tree" />
+
+## 雙端響應式差異
+
+| | 桌面端（macOS 27，`≥ 768px`） | 移動端（iOS 27，`< 768px`） |
+| :--- | :--- | :--- |
+| 篩選 / 排序 / 顯示列 | 錨定在按鈕旁的玻璃浮層 | 底部液態玻璃抽屜（Popover / DropdownMenu / Select 自動切換） |
+| 日期範圍 | 雙月日曆 | 單月日曆 |
+| 工具欄按鈕 | 圖標 + 文字 | 僅圖標（保留 `aria-label`） |
+| 首頁 / 末頁按鈕 | 顯示（`≥ 1024px`） | 隱藏，只保留上一頁 / 下一頁 |
+
+## Props API
+
+| 屬性 | 類型 | 默認值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `columns` | `DataTableColumnDef<TData>[]` | — | 列定義；`meta.title` 用於「顯示列」菜單里的列名，`size` 決定列寬比例 |
+| `data` | `TData[]` | — | 當前頁數據 |
+| `total` | `number` | — | 所有頁的總條數，分頁器據此計算頁數 |
+| `getRowId` | `(row) => string` | — | 行 id，勾選狀態按它保留 |
+| `loading` | `boolean` | `false` | 顯示加載遮罩，刷新按鈕圖標旋轉 |
+| `pagination` / `sorting` / `columnFilters` | TanStack 狀態 | 第 1 頁 · 10 條 / 無 / 無 | 頁面掌管的已生效條件 |
+| `onChange` | `(query: DataTableQuery) => void` | — | 翻頁、排序、點「查詢」時回調；篩選變化時自動回到第一頁 |
+| `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | 傳入 `onRowSelectionChange` 才能勾選行，跨頁保留 |
+| `filterOptions` | `DataFilterOptions<TData>` | — | 鍵為列 id；`type` 為 `input` / `select` / `dateRange` |
+| `extraBars` | `ReactNode` | — | 工具欄右側的額外按鈕（如「新建」） |
+| `refresh` | `() => void` | — | 顯示刷新按鈕；條件未變時點「查詢」也會調用 |
+| `getSubRows` | `(row) => TData[] \| undefined` | — | 樹形表的子行 |
+| `showPageOptions` | `boolean` | `true` | 是否顯示每頁條數與翻頁控件 |
+| `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 「每頁條數」選項 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<DataTableMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.dataTable` 之上 |
+| `glass` | `boolean` | `true` | 表格面板與工具欄的液態玻璃材質；`false` 為 100% 不透明，未傳時繼承所在表面 |
+| `className` | `string` | — | 根容器類名 |
+
+### `DataFilterOption`
+
+| 屬性 | 類型 | 說明 |
+| :--- | :--- | :--- |
+| `type` | `'input' \| 'select' \| 'dateRange'` | 文本模糊匹配 / 單選 / 起止日期（值為 `{ from?: Date; to?: Date }`） |
+| `title` | `ReactNode` | 篩選項名稱 |
+| `description` | `string` | 浮層標題下的說明，不傳時用 `messages.filterHints` |
+| `placeholder` | `string` | 輸入框 / 下拉框佔位文字 |
+| `options` | `{ label; value }[]` | `select` 的選項 |
+

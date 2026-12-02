@@ -1,0 +1,90 @@
+---
+title: Select 選擇器
+description: 響應式 Apple Liquid Glass 選擇器：桌面端呈現 macOS 27 懸浮液態下拉選單，行動端自動切換為可下滑關閉的 iOS 27 底部液態玻璃 Drawer 列表。
+keywords:
+  - Select
+  - 選擇器
+  - 下拉選單
+  - Dropdown
+  - 底部抽屜
+  - Drawer
+  - Sheet
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+一套完全標準的 shadcn/ui JSX API（`<Select>` / `<SelectTrigger>` / `<SelectValue>` / `<SelectContent>` / `<SelectGroup>` / `<SelectItem>`），無需手寫雙端判斷，透過 `useIsMobile()`（`768px`）自動按設備形態切換交互結構：
+
+- **桌面端（`>= 768px` · macOS 27）**：基於 `@base-ui/react/select` 展開懸浮液態玻璃下拉選單，具備 `#0069F9` 經典藍色懸停高亮、右側勾選圖標與鍵盤方向鍵導覽。
+- **行動端（`< 768px` · iOS 27）**：自動切換為基於 `@base-ui/react/drawer` 的**懸浮液態玻璃底部 Drawer**，支援手指下滑手勢關閉、頂部拖曳手柄、`50px+` 觸控分組列表行與右側 Apple Blue 勾選態。
+
+## 響應式實時預覽
+
+預設呈現桌面端 macOS 27 下拉選單；點擊預覽欄右上角的 **行動端圖標**（或在真機/窄屏打開）即可即時體驗 iOS 27 底部滑動 Drawer，也可切換到 **Code** 查看完整程式碼：
+
+<ComponentPreview name="select-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/select.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/select
+```
+
+## 觸發器樣式與尺寸
+
+觸發器預設為液態玻璃（與玻璃 `Button` 共用 `Regular - Small` 液態玻璃材質的膠囊），傳 `glass={false}` 為 macOS 27 Pop-up / iOS 27 填充圓角觸發器；放在 Dialog / Popover / 玻璃 Card 等玻璃表面內時，觸發器自動切換為設計稿 Over-Glass 平塗樣式，支援 `default` 與 `sm` 兩種尺寸及停用態：
+
+<ComponentPreview name="select-variants" />
+
+## 分組與分隔線
+
+在桌面端表現為緊湊分組標題與細分隔線；在行動端自動轉化為 iOS 27 標誌性的圓角分組卡片列表（Inset Grouped List）：
+
+<ComponentPreview name="select-grouped" />
+
+## 受控狀態
+
+完全支援 `value` / `onValueChange` 受控模式及 `name` / `required` 原生表單提交（行動端 Drawer 模式下自動同步隱藏 `<input>`）：
+
+<ComponentPreview name="select-controlled" />
+
+## Props API
+
+### `SelectTrigger`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃控件材質；`false` 為設計稿 Bordered 樣式的 100% 不透明等效實色；位於玻璃表面上時自動改為 Over-Glass 平塗 |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 所處表面語境，傳入可強制覆蓋 |
+| `size` | `'default' \| 'sm'` | `'default'` | 桌面端 `32px / 28px`，行動端自動切為 `46px / 38px` 觸控高度 |
+| `disableMotion` | `boolean` | `false` | 停用觸發器按壓彈簧動畫 |
+
+### `SelectContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `title` | `React.ReactNode` | `'请选择'` | 行動端底部 Drawer 頂部顯示的標題 |
+| `side` / `align` / `sideOffset` | Base UI Positioner | `'bottom' / 'start' / 6` | 僅桌面端下拉定位使用 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Select` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.select` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<SelectMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.select` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `title` | 請選擇 |

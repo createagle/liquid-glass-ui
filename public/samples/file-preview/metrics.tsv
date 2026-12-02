@@ -1,0 +1,5 @@
+Quarter	Active Users	Components	Latency (ms)	Status
+Q1 2026	12400	52	18.4	Stable
+Q2 2026	19850	60	15.2	Stable
+Q3 2026	28900	64	13.9	Growing
+Q4 2026	41200	67	11.6	Shipped

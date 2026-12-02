@@ -1,0 +1,56 @@
+---
+title: SettingsSplit 設定分欄
+description: 仿「系統設置」的左右分欄：左側是可拖動調寬、可收起的液態玻璃導航（iOS 彩色圖標塊），右側放內容；手機端切換為 iOS 27 分段標籤。
+keywords:
+  - SettingsSplit
+  - SettingsTabs
+  - 設置分欄
+  - 設置頁
+  - 偏好設置
+  - 分欄
+  - 導航
+  - 拖動調寬
+  - 區塊
+  - Block
+---
+
+`SettingsSplit` 是一個區塊（`registry:block`），用於設置 / 偏好類頁面：
+
+- **iPad / Mac（`>= 768px`）**：左側是懸浮液態玻璃導航（與懸浮 `Sidebar` 同為 `large` 檔玻璃），每一項仿 iOS「設置」：彩色圖標塊 + 名稱 + 說明；右側放內容，兩欄等高。選中項與 Sidebar 激活項同色。
+- **拖動條**：兩欄之間 12px 的拖動條交互與 `Sidebar` 一致：在 `minWidth` 與 `maxWidth` 之間拖動調寬；比最小寬度再往回拖 32px 收起為只剩圖標塊，收起時往外拖同樣距離展開；只點不拖為展開 / 收起；鍵盤 `← →` 也可調節。收起後名稱以 Tooltip 顯示，`badge` 變為橙色圓點。
+- **手機端（`< 768px`）**：導航變為內容上方的 `SettingsTabs`——iOS 27 分段膠囊，放不下時整條橫向滑動，並保持當前標籤可見。
+- **與框架無關**：帶 `href` 的項通過 `linkComponent` 算繪（傳 Next.js 的 `Link`）；寬度與收起狀態可受控，也會通過回調交回，方便存進 cookie，服務端算繪時不跳動。
+
+<ComponentPreview name="settings-split-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/settings-split.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/settings-split
+```
+
+## Props API
+
+### `SettingsSplit`
+
+| 屬性 | 類型 | 默認值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | — | 導航的無障礙名稱 |
+| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | 收起為只顯示圖標塊 |
+| `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | 展開寬度；`onWidthChange` 在拖動結束時觸發 |
+| `minWidth` / `maxWidth` | `number` | `232` / `360` | 拖動範圍 |
+| `linkComponent` | `ElementType` | `'a'` | 算繪帶 `href` 的項（如 Next.js `Link`） |
+| `glass` | `boolean` | `true` | 玻璃導航與標籤；`glass={false}` 為 100% 不透明 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<SettingsSplitMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.settingsSplit` 之上 |
+
+### `SettingsTabs`
+
+手機端由 `SettingsSplit` 自動算繪；自定義佈局時也可單獨使用，接收 `label`、`items`、`linkComponent`、`glass`、`className`。
+

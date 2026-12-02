@@ -1,0 +1,68 @@
+---
+title: HoverCard 懸浮卡片
+description: macOS 27 22px 圓角液態玻璃懸浮預覽卡片，適用於用戶資訊、連結摘要與設計規範快速預覽。
+keywords:
+  - HoverCard
+  - PreviewCard
+  - 懸浮卡片
+  - 懸停預覽
+  - 長按預覽
+  - 觸屏
+  - macOS 27
+  - Liquid Glass
+---
+
+基於 `@base-ui/react/preview-card` 實現，完整保留 `<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` 組合式 API，採用 `22px` 圓角與 `<LiquidSurfaceBackdrop tone="menu" />` 邊緣折射基座，提供輕盈且高可讀性的內容預覽浮層。
+
+## 液態玻璃專案預覽
+
+將指針懸停或鍵盤聚焦在觸發按鈕上查看懸浮預覽卡片（手機上輕點或長按），並可拖動左側「玻璃通透度」觀察背景文字折射效果：
+
+<ComponentPreview name="hover-card-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/hover-card.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/hover-card
+```
+
+## 行內協作者卡片
+
+適合在正文、評論或檔案引用中為提及的團隊成員或實體提供不打斷閱讀的懸浮資料卡：
+
+<ComponentPreview name="hover-card-profile" />
+
+## 側向預覽（Placement）
+
+支援透過 `side` 與 `align` 指定懸浮卡片的展開方向與偏移量：
+
+<ComponentPreview name="hover-card-link-preview" />
+
+## 雙端交互差異
+
+觸屏沒有懸停，因此 `HoverCardTrigger` 會按輸入方式切換交互（按手指 / 觸控筆判斷，與視口寬度無關，iPad 同樣適用）：
+
+| 輸入方式 | 打開 | 關閉 |
+| :--- | :--- | :--- |
+| 滑鼠 / 觸控板（macOS 27） | 懸停或鍵盤聚焦，延遲後彈出 | 移出觸發器與卡片，或按 `Esc` |
+| 手指 / 觸控筆（iOS 27） | **輕點**切換顯示；**長按**（約 0.45 秒）始終彈出預覽 | 再次輕點觸發器，或輕點卡片外任意處 |
+
+- 觸發器是真實連結（`<a href>`）時，輕點保持原有跳轉，只有**長按**才彈出預覽，與 iOS 連結預覽一致。
+- 長按彈出後會吞掉隨後的點擊（不會誤觸跳轉或按鈕動作），並屏蔽系統長按選單與文字選擇。
+- 卡片仍錨定在觸發器附近，空間不足時自動翻轉方向；`onOpenChange` 在手勢打開 / 關閉時照常觸發。
+
+## Props API
+
+### `HoverCardContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 懸浮卡片彈出方向 |
+| `sideOffset` | `number` | `8` | 卡片與觸發器之間的間距（px） |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | 沿錨點軸線的對齊方式 |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |

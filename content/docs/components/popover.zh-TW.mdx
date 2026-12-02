@@ -1,0 +1,63 @@
+---
+title: Popover 氣泡卡片
+description: 響應式 Apple Liquid Glass 氣泡卡片：桌面端呈現 macOS 27 20px 圓角液態玻璃懸浮面板，行動端自動切換為可下滑關閉的 iOS 27 底部液態玻璃 Sheet。
+keywords:
+  - Popover
+  - 氣泡卡片
+  - 浮層面板
+  - 彈出框
+  - Sheet
+  - 底部抽屜
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`），遵循 Apple 27 官方人機交互規範，透過 `useIsMobile()`（`768px`）自動完成雙端形態切換：
+
+- **桌面端（`>= 768px` · macOS 27）**：基於 `@base-ui/react/popover` 錨定在觸發元素四周，採用 macOS 27 官方 `20px` 圓角與 `<LiquidSurfaceBackdrop tone="menu" />` 真實邊緣折射基座，內部嵌套 `Switch`、`Slider` 等 `LiquidLens` 控件不會產生 Backdrop Root 衝突。
+- **行動端（`< 768px` · iOS 27）**：對應官方 UI Kit 中「Popover 僅用於寬屏，緊湊屏自適應 Sheet」的規範，自動切換為貼邊 `32px` 頂圓角液態玻璃底部 `Drawer`，支援手勢下滑關閉與安全區適配。
+
+## 響應式實時預覽
+
+在液態玻璃氣泡內直接組合 `Slider` 與 `Switch`；點擊預覽欄右上角切換 **桌面 / 平板 / 行動端**，並拖動左側「玻璃通透度」觀察透明 ↔ 色調的實時光學折射變化：
+
+<ComponentPreview name="popover-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/popover.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/popover
+```
+
+## 多方向錨定（Placement）
+
+支援 `side="top" | "bottom" | "left" | "right"` 與 `align="start" | "center" | "end"`，桌面端根據空間自動避讓邊界，行動端則統一收口為底部液態玻璃抽屜：
+
+<ComponentPreview name="popover-alignment" />
+
+## 緊湊參數表單
+
+適合工具列或檢查器中的輕量參數設定，搭配 `PopoverClose` 可在點擊「取消 / 完成」後直接關閉浮層：
+
+<ComponentPreview name="popover-quick-form" />
+
+## Props API
+
+### `PopoverContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 桌面端氣泡相對觸發器的彈出方向 |
+| `sideOffset` | `number` | `8` | 桌面端氣泡與觸發器之間的間距（px） |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | 桌面端氣泡沿錨點軸線的對齊方式 |
+| `alignOffset` | `number` | `0` | 桌面端對齊偏移量（px） |
+| `mobileTitle` | `React.ReactNode` | — | 當內容中未包含 `<PopoverTitle>` 時，可選為行動端底部抽屜補充居中標題 |
+| `className` | `string` | — | 自訂面板寬度或間距（桌面端預設 `w-80`，行動端自動全寬貼邊） |

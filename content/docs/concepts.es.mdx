@@ -1,0 +1,90 @@
+---
+title: Conceptos básicos
+description: La prop glass y el material, herencia, Over-Glass, formas escritorio / móvil, compatibilidad de navegadores, animaciones y prioridad de configuración.
+keywords:
+  - Conceptos básicos
+  - glass
+  - Material
+  - Opaco
+  - Herencia
+  - Over-Glass
+  - Adaptable
+  - Compatibilidad
+  - Safari
+  - Firefox
+  - Reducir movimiento
+  - Prioridad
+---
+
+Esta página explica las pocas reglas que siguen todos los componentes. Una vez conocidas, el comportamiento de cualquier componente resulta predecible.
+
+## Material de cristal: la prop `glass`
+
+Todo componente de cristal tiene la misma prop booleana `glass`:
+
+- **Cristal por defecto**: fondo translúcido y desenfocado, con refracción y reflejos en los bordes.
+- **`glass={false}` es 100% opaco**:
+  - los paneles (Card, Dialog, Popover, menús, Sidebar…) mantienen la misma forma con un relleno opaco;
+  - los controles (Button, Input, Switch, Tabs…) vuelven al estilo sólido con borde de los kits de diseño de Apple.
+
+`variant` solo describe significado o color (p. ej. `secondary`, `destructive`); no existe `variant="glass"`.
+
+```tsx
+<Button>Glass (default)</Button>
+<Button glass={false}>Opaque</Button>
+```
+
+## Herencia de material
+
+Cuando un componente no recibe un `glass` explícito, hereda el material de la superficie sobre la que se encuentra:
+
+- los componentes dentro de una Card, Dialog, menú u otra superficie opaca pasan a ser opacos;
+- las superposiciones abiertas desde una superficie opaca (un menú Select, un submenú, un Tooltip…) también son opacas;
+- fuera de cualquier superficie, se aplica la configuración global (`<LiquidGlassProvider glass>`), que por defecto es cristal.
+
+```tsx
+<Card glass={false}>
+  {/* sin prop glass: hereda de Card, así que Select y su desplegable son opacos */}
+  <Select>…</Select>
+</Card>
+```
+
+Un valor explícito de `glass` en el componente siempre prevalece.
+
+## Over-Glass: sin cristal sobre cristal
+
+Apilar cristal sobre cristal enturbia la lectura; por eso, dentro de una superficie de cristal, Button, Input, Textarea, Card y otros cambian automáticamente al estilo **Over-Glass** de los kits de diseño: un relleno suave en modo claro y un color de acento sólido para botones destacados. Ocurre de forma automática y puede anularse con la prop `surface`.
+
+## Formas de escritorio y móvil
+
+El punto de ruptura está fijado en **`768px`** y depende solo del ancho de pantalla — no existe una prop `platform`:
+
+- **`768px` o más**: tamaños, densidad e interacciones de macOS;
+- **menos de `768px`**: tamaños táctiles de iOS (áreas táctiles más amplias, texto de 16px o más para evitar el zoom automático en Safari).
+
+Cuando ambas plataformas usan contenedores distintos, el componente cambia de estructura. Select y DropdownMenu, por ejemplo, pasan a cajones inferiores deslizables con estilo de lista agrupada de iOS en teléfonos, y componentes de hover como HoverCard y Tooltip se abren con un toque o pulsación larga en pantallas táctiles.
+
+## Compatibilidad de navegadores
+
+La refracción del cristal usa filtros SVG de fondo, compatibles hoy solo en Chromium. Los demás navegadores recurren automáticamente a cristal esmerilado con el mismo color y desenfoque, manteniendo diseño e interacción idénticos:
+
+| Navegador | Resultado |
+| :--- | :--- |
+| Chrome, Edge, Arc y otros navegadores Chromium (incluido Android) | Refracción en bordes + desenfoque de fondo |
+| Safari (macOS / iOS) | Cristal esmerilado (sin refracción) |
+| Firefox | Cristal esmerilado (sin refracción) |
+
+## Animaciones y accesibilidad
+
+Las animaciones usan resortes de Motion calibrados por separado para macOS e iOS. Cada componente animado acepta `disableMotion` y las animaciones se desactivan automáticamente si el usuario activa Reducir movimiento en el sistema. Los componentes se basan en Base UI, que gestiona teclado, foco y lectores de pantalla.
+
+## Prioridad de configuración
+
+Opciones como `glass`, `disableMotion`, `locale` y `messages` pueden definirse en varios niveles. De mayor a menor prioridad:
+
+1. **Prop del propio componente** — se aplica a todas sus partes y superposiciones;
+2. **Ámbito externo más cercano** — la superficie opaca que lo contiene, `locale` / `messages` de un componente padre o `<LiquidGlassConfig>`;
+3. **El `<LiquidGlassProvider>` global**;
+4. **Valores predeterminados integrados** — cristal, animaciones activas, inglés.
+
+Consulta [Configuración global](/es/docs/liquid-glass) para el provider y `LiquidGlassConfig`, e [Internacionalización](/es/docs/i18n) para los 12 idiomas.

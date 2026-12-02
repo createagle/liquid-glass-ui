@@ -28,12 +28,13 @@ Two components for hierarchical data that both read plain `{ id, label | name, c
 
 ## Installation (Shadcn Registry)
 
-```bash
-# Install via the @liquid-glass namespace (includes checkbox, popover, select and liquid-glass)
-npx shadcn@latest add @liquid-glass/tree
-
-# Or install directly via URL
+```bash title="1. Install directly via URL"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tree
 ```
 
 ## Checkboxes

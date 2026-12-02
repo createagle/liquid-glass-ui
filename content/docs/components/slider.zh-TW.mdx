@@ -1,0 +1,71 @@
+---
+title: Slider 滑桿
+description: 參考 Apple iOS 27 與 macOS 27 打造的液態玻璃滑桿元件，拖動膠囊滑桿時膨脹為透明光學折射水滴，支援刻度吸附、雙滑桿區間與控制中心玻璃軌道。
+keywords:
+  - Slider
+  - 滑桿
+  - 進度調節
+  - 音量條
+  - 亮度條
+  - Liquid Glass
+  - 液態玻璃
+  - 光學折射
+  - 刻度
+  - Motion
+---
+
+基於 `@base-ui/react/slider`、`LiquidLens` 與 `motion/react` 建構，還原 **Apple macOS 27** 與 **iOS 27** Liquid Glass 滑桿的橫膠囊造型與拖動折射效果。
+
+- **拖動液態水滴折射**：按住或拖動膠囊滑桿時，白色滑桿會彈性膨脹為透明光學透鏡（`LiquidLens`），透視並折彎下方藍色進度軌道與刻度線，鬆手後順滑回彈。
+- **macOS 原生刻度與區間**：原生支援單值調節、雙滑桿區間（Range）以及 macOS 系統設定同款等距刻度線（`ticks`）。
+- **原生視口響應式**：自動按 `< 768px`（iOS 27 大觸控膠囊）與 `>= 768px`（macOS 27 精緻膠囊）切換軌道粗細與滑桿尺寸。
+
+## 液態玻璃折射滑桿
+
+按住下方膠囊滑桿左右拖動，觀察水滴透鏡掠過藍色進度條時的光學折射與邊緣微弱色散：
+
+<ComponentPreview name="slider-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/slider.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/slider
+```
+
+## macOS 刻度吸附（Ticks）
+
+傳入 `ticks`（布爾值或自訂刻度數量）即可在軌道下方呈現 macOS 系統設定風格的等距刻度：
+
+<ComponentPreview name="slider-ticks" />
+
+## 雙滑桿區間（Range）
+
+傳入包含兩個數值的陣列即可啓用雙滑桿區間選擇，每個滑桿獨立擁有液態折射水滴：
+
+<ComponentPreview name="slider-range" />
+
+## 控制中心玻璃軌道（Glass）
+
+預設的 `glass` 軌道配合 `size="lg"` 即可建構 Apple 控制中心風格的半透明液態玻璃亮度/音量調節條：
+
+<ComponentPreview name="slider-control-center" />
+
+## Props API
+
+### `Slider`
+
+相容 `@base-ui/react/slider` `Slider.Root` 的全部標準屬性（`value`、`defaultValue`、`onValueChange`、`min`、`max`、`step`、`orientation`、`disabled` 等），並擴展以下屬性：
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 半透明液態玻璃軌道與拖動液態水滴透鏡拇指；`false` 為 100% 不透明的灰色軌道與純實色白色拇指（不帶液態透鏡折射） |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 響應式尺寸階梯，行動端與桌面端自動匹配對應觸控比例 |
+| `ticks` | `boolean \| number` | `false` | 是否顯示 macOS 風格等距刻度線，支援傳入具體刻度數量 |
+| `refraction` | `number` | `1` | 拖動時 Lip 曲面斯涅耳折射倍率（預設 `1`，可按需微調） |
+| `dispersion` | `number` | `0.055` | 液態水滴邊緣的微弱 RGB 色散強度（`0` 為關閉色散） |
+| `disableMotion` | `boolean` | `false` | 停用液態透鏡折射與彈簧動效（自動尊重 `prefers-reduced-motion`） |

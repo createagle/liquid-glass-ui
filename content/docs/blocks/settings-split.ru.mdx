@@ -1,0 +1,52 @@
+---
+title: SettingsSplit Разделённые настройки
+description: Двухпанельный макет в стиле Системных настроек — изменяемая по ширине и сворачиваемая навигация Liquid Glass с плитками иконок iOS рядом с контентом, превращающаяся в сегментные вкладки iOS 27 на телефонах.
+keywords:
+  - SettingsSplit
+  - SettingsTabs
+  - Настройки
+  - Разделённый вид
+  - Навигация
+  - Изменение ширины
+  - Block
+---
+
+`SettingsSplit` — блок (`registry:block`) для страниц настроек и предпочтений:
+
+- **iPad / Mac (`>= 768px`)**: плавающая навигация Liquid Glass (такое же стекло `large`, как у плавающего `Sidebar`) со строками в стиле Настроек iOS — цветная плитка иконки, название и описание — рядом с контентом одной высоты. Активная строка использует акцентный оттенок Sidebar.
+- **Ручка изменения ширины**: ручка 12px между панелями работает как в `Sidebar`: перетаскивайте между `minWidth` и `maxWidth`, потяните на 32px меньше минимума, чтобы свернуть до плиток иконок (и обратно для разворота), кликните для переключения или используйте клавиши `← →`. Свёрнутые пункты показывают название в тултипе, а бейджи — оранжевой точкой.
+- **Телефон (`< 768px`)**: навигация превращается в `SettingsTabs` над контентом — сегментную капсулу iOS 27 с горизонтальной прокруткой, удерживающую активную вкладку в поле зрения.
+- **Без привязки к фреймворку**: пункты с `href` рендерятся через `linkComponent` (передайте `Link` из Next.js); ширину и состояние сворачивания можно контролировать или сохранять через колбэки в cookie для SSR без мерцания.
+
+<ComponentPreview name="settings-split-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/settings-split.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/settings-split
+```
+
+## API пропсов
+
+### `SettingsSplit`
+
+| Проп | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `label` | `string` | — | Доступное имя навигации |
+| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | Свёрнуто до плиток иконок |
+| `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | Ширина в развёрнутом виде; `onWidthChange` вызывается по завершении перетаскивания |
+| `minWidth` / `maxWidth` | `number` | `232` / `360` | Ограничения перетаскивания |
+| `linkComponent` | `ElementType` | `'a'` | Компонент для пунктов с `href` (напр. Next.js `Link`) |
+| `glass` | `boolean` | `true` | Стеклянная навигация и вкладки; `glass={false}` — 100% непрозрачно |
+| `locale` | `LiquidGlassLocaleInput` | Глобальный `locale` | Язык интерфейса экземпляра; переопределяет `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<SettingsSplitMessages>` | Встроенный текст | Переопределения текста с глубоким слиянием со встроенным текстом и глобальным `messages.settingsSplit` |
+
+### `SettingsTabs`
+
+Автоматически рендерится внутри `SettingsSplit` на телефонах; используйте напрямую для собственного макета. Принимает `label`, `items`, `linkComponent`, `glass` и `className`.

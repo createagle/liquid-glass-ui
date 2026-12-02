@@ -1,0 +1,6 @@
+Liquid Glass UI — Release Notes
+===============================
+
+- All 17 open-file-viewer preview plugins load lazily on demand.
+- Supports documents, media, code, diagrams, CAD, 3D, GIS, archives, and assets.
+- Works out of the box in statically exported Next.js sites.

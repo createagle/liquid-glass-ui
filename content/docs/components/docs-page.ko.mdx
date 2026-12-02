@@ -9,7 +9,7 @@ keywords:
   - Liquid Glass
 ---
 
-`DocsPage`는 `fumadocs-ui`의 문서 페이지 및 목차 인터랙션을 Apple Liquid UI의 단일 머티리얼 커널과 반응형 규칙에 맞춰 구현했습니다.
+`DocsPage`는 `fumadocs-ui`의 문서 페이지 및 목차 인터랙션을 Liquid Glass UI의 단일 머티리얼 커널과 반응형 규칙에 맞춰 구현했습니다.
 
 - **데스크톱 (페이지 너비 `>= breakpoint`, 기본 `768px`)**: 곡선 베지어(`default`) 또는 각진(`clerk`) SVG 레일과 이동 인디케이터 점을 갖춘 고정 Liquid Glass 사이드바.
 - **모바일 (페이지 너비 `< breakpoint`)**: `Collapsible` 기반의 세로 접기/펼치기 상단 바. 원형 읽기 진행률 링과 현재 활성 제목을 표시합니다.
@@ -19,7 +19,12 @@ keywords:
 
 ## 설치 (Shadcn Registry)
 
-```bash
+```bash title="1. 전체 URL로 직접 설치"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/docs-page.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 

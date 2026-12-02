@@ -25,12 +25,13 @@ Displays the macOS 27 alert by default; click the **Mobile icon** in the top-rig
 
 ## Installation (Shadcn Registry)
 
-```bash
-# Install via the configured @liquid-glass namespace (automatically includes button and liquid-glass)
-npx shadcn@latest add @liquid-glass/alert-dialog
-
-# Or install directly via URL
+```bash title="1. Install directly via URL"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/alert-dialog
 ```
 
 ## Destructive Confirmation

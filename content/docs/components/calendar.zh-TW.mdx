@@ -1,0 +1,70 @@
+---
+title: Calendar 日曆
+description: 響應式 Apple Liquid Glass 日曆與日期選擇器：支援全圓 Apple Blue 選中膠囊、連續區間柔和底帶、年月下拉跳轉以及與 Popover / Drawer 的無縫組合。
+keywords:
+  - Calendar
+  - 日曆
+  - 日期選擇器
+  - DatePicker
+  - Range Calendar
+  - 區間選擇
+  - react-day-picker
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+基於 `react-day-picker` v10 建構，嚴格對齊 Apple macOS 27 與 iOS 27 日曆控件交互與視覺規範：
+
+- **獨立液態玻璃容器**：預設開啓 `glass`（自帶 `24px` 圓角光學折射背景），並在嵌入 `Popover`、`Drawer` 或 `Card` 內部時自動退讓背景與陰影，避免產生嵌套雙層毛玻璃。
+- **雙端觸控格適配**：行動端（`< 768px`）自動放大至 `40px` 觸控圓形單元格，桌面端（`>= 768px`）保持 `32px` 精密網格。
+- **恆定高對比選中態**：單選、區間起止日期與今日徽標均採用恆定 Apple Blue 膠囊與柔和立體投影，不受全局 `--liquid-glass-tint` 變透影響；連續區間自動連接柔和半透明底帶。
+
+## 響應式實時預覽
+
+支援單選、左右翻月與中文月份星期展示；切換右上角 **行動端圖標** 可體驗 iOS 27 放大觸控網格，或在左側邊欄調整通透度觀察底層壁紙折射：
+
+<ComponentPreview name="calendar-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/calendar.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/calendar
+```
+
+## 區間選擇（Range）
+
+桌面端並排顯示雙月日曆（`numberOfMonths={2}`），行動端自動折疊為單月；首尾日期呈現全圓 Apple Blue 膠囊，中間日期以連續柔和藍色底帶銜接：
+
+<ComponentPreview name="calendar-range" />
+
+## 年月下拉跳轉（Dropdown）
+
+設定 `captionLayout="dropdown"` 後，月份與年份選擇器會直接渲染為元件庫內置的液態玻璃 `Select` 元件：桌面端展開 macOS 27 懸浮液態玻璃下拉選單，行動端自動切換為 iOS 27 底部 Drawer 分組列表，適合生日或跨年度日期快速定位：
+
+<ComponentPreview name="calendar-dropdown" />
+
+## 組合 Date Picker（Popover ↔ Drawer）
+
+與 `Popover` 組合即可零配置實現響應式日期選擇器：桌面端在觸發按鈕旁彈出 `20px` 圓角懸浮玻璃日曆，行動端自動切換為底部 `32px` 大圓角手勢 Drawer：
+
+<ComponentPreview name="calendar-date-picker" />
+
+## Props API
+
+### `Calendar`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `mode` | `'single' \| 'multiple' \| 'range'` | — | 日期選擇模式（繼承自 `react-day-picker`） |
+| `locale` | `LiquidGlassLocaleInput \| Locale` | 全局 `locale` | 日曆語言。傳語言標籤（`'ja'`、`'zh-CN'` 等）時用 `Intl` 格式化月份 / 星期名稱、每周首日與 RTL；傳 `react-day-picker/locale` 的 Locale 對象則原樣使用。預設跟隨 `<LiquidGlassProvider locale>` |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
+| `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | 頂部年月標題樣式（支援下拉快速跳轉） |
+| `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | 左右翻月導覽按鈕語義變體 |
+| `showOutsideDays` | `boolean` | `true` | 是否顯示相鄰月份的補齊日期 |

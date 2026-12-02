@@ -1,5 +1,5 @@
 ---
-title: Vellum 富文本编辑器
+title: VellumEditor 富文本编辑器
 description: 基于 Tiptap 3 的 Notion 式富文本编辑器，液态玻璃表面：斜杠菜单、选区浮动工具栏、块拖拽、表格、分栏、卡片、折叠块、公式、代码、嵌入、附件与四种图表，另附只读的阅读态渲染器。
 keywords:
   - VellumEditor
@@ -29,7 +29,12 @@ keywords:
 
 ## 安装（Shadcn Registry）
 
-```bash
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/vellum.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/vellum
 ```
 

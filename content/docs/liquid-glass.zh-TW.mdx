@@ -1,0 +1,231 @@
+---
+title: 全局設定
+description: 用 LiquidGlassProvider 統一設定全站的玻璃通透度、強調色、材質、動效與語言，也可以用 LiquidGlassConfig 只作用於某個區域。
+keywords:
+  - 全局設定
+  - LiquidGlassProvider
+  - useLiquidGlass
+  - LiquidGlassTintSlider
+  - 通透度
+  - 透明
+  - 色調
+  - Clear
+  - Tinted
+  - Liquid Glass
+  - 液態玻璃配置
+  - Provider
+---
+
+對照 Apple iOS / macOS 系統設定中的 **外觀 → Liquid Glass** 能力，我們提供了獨立的 **`LiquidGlassProvider`**、`useLiquidGlass()` Hook 以及開箱即用的 **`LiquidGlassTintSlider`** 調節滑桿，方便其他專案透過 Shadcn Registry 直接引入。
+
+- **透明（Clear · `tint = 0`）**：更低底色不透明度與輕霧化，背景色彩與細節清晰穿透。
+- **標準（Regular · `tint = 0.5`）**：平衡值，兼顧玻璃通透質感與文字清晰度。
+- **預設（`tint = 0.75`）**：介於標準與色調之間，首次進入或未包裹 Provider 時的初始值，文字與控件對比度更高。
+- **色調（Tinted · `tint = 1`）**：增加玻璃不透明度與柔和霧化，顯著提升內容和控制項在複雜背景上的對比度。
+
+## 交互演示：透明 ↔ 色調
+
+拖動下方滑桿（或左側邊欄底部的全局「玻璃通透度」滑桿），全站所有 `Button`、`Tabs`、`Select` 與玻璃容器都會實時聯動：
+
+<ComponentPreview name="liquid-glass-settings" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
+```
+
+> 所有元件在**不包裹** `<LiquidGlassProvider>` 時也會透過預設 CSS Token（`--liquid-glass-tint: 0.75`）正常渲染；包裹後即可解鎖執行時全局切換、`localStorage` 持久化與用戶自訂設定。
+
+## 在你的專案中使用
+
+### 1. 在根佈局包裹 `LiquidGlassProvider`
+
+```tsx
+// app/layout.tsx
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="zh-CN">
+      <body>
+        <LiquidGlassProvider defaultTint="regular" locale="zh-CN">
+          {children}
+        </LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+### 2. 在設定頁直接放入內置滑桿或使用 `useLiquidGlass()`
+
+```tsx
+'use client';
+
+import { Button } from '@/components/ui/button';
+import {
+  LiquidGlassTintSlider,
+  useLiquidGlass,
+} from '@/components/ui/liquid-glass-provider';
+
+export function AppearanceSettings() {
+  const { tint, preset, setPreset, resetTint } = useLiquidGlass();
+
+  return (
+    <div className="space-y-4">
+      {/* 開箱即用的 Apple 系統同款滑桿 */}
+      <LiquidGlassTintSlider showDescription />
+
+      {/* 也可以用 Hook 綁定自訂按鈕或預設 */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setPreset('clear')}>透明</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('regular')}>標準</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('tinted')}>色調</Button>
+        <Button size="sm" variant="ghost" onClick={resetTint}>
+          重置（當前：{Math.round(tint * 100)}% / {preset}）
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+## 局部通透度與強調色
+
+通透度與強調色和其他設定一樣分為全局與局部：最外層 `<LiquidGlassProvider>` 為全局，寫入 `:root`；想讓某個區域使用自己的值（例如同屏對比 **透明** 與 **色調**），用 `<LiquidGlassConfig tint accent>` 包裹即可。區域內打開的浮層（Popover、Select、Dialog、Drawer……）雖然透過 Portal 掛在 `<body>` 下，也會沿用局部的值：
+
+<ComponentPreview name="liquid-glass-scoped-compare" />
+
+```tsx
+<LiquidGlassConfig tint="clear">…</LiquidGlassConfig>
+<LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
+```
+
+`LiquidGlassConfig` 的值是固定的（由你控制）。如果局部區域需要用戶用自己的滑桿調節，再嵌套一層 `<LiquidGlassProvider>`：嵌套的 Provider 會自動變為局部，不再需要手寫 `syncToRoot={false}`。
+
+## 元件覆蓋與優先級
+
+`<LiquidGlassProvider>` 提供所有元件共同繼承的預設設定——`locale`（語言）、`messages`（文案）、`glass`（材質，玻璃自帶邊緣折射）與 `disableMotion`（關閉動效），每個元件都可以用自己的同名屬性覆蓋。優先級從高到低：
+
+1. **元件自身屬性**：`glass`、`disableMotion`、`locale`、`messages`。
+2. **最近的外層作用域**：不透明（`glass={false}`）的表面或組合、外層元件的 `locale` / `messages`（同樣作用於它的子部件與打開的浮層），或 `<LiquidGlassConfig>`。
+3. **`<LiquidGlassProvider>`**：`glass`、`disableMotion`、`locale`、`messages`。
+4. **內置預設值**：玻璃材質（自帶邊緣折射）、開啓動效、英文文案。系統開啓「減少動態效果」時始終關閉動效。
+
+| 設定 | 全局 | 單個元件 |
+| :--- | :--- | :--- |
+| `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
+| `messages` | `messages={{ select: { title: '…' } }}`，按元件分鍵 | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` 全部元件不透明 | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` 關閉 Motion 彈簧動效 | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | 最外層 `<LiquidGlassProvider>`（`defaultTint` / `accent`，寫入 `:root`） | `<LiquidGlassConfig tint accent>` 作用於一個區域，或嵌套一層 Provider |
+
+<ComponentPreview name="liquid-glass-config" />
+
+```tsx
+<LiquidGlassProvider
+  locale="zh-CN"
+  glass={false}
+  messages={{
+    select: { title: '選擇一項' },
+    dataTable: { empty: '暫無記錄' },
+  }}
+>
+  <Select>…</Select> {/* 「選擇一項」· 不透明 */}
+  <Select locale="ja">…</Select> {/* 日文文案 */}
+  <Dialog messages={{ close: '收起' }}>…</Dialog> {/* 僅此彈窗 */}
+  <Button glass>Glass</Button> {/* 元件屬性優先：玻璃 */}
+</LiquidGlassProvider>
+```
+
+設定在哪個元件上，就作用於這個元件渲染的一切：它的子部件、子元素、內部用到的其他元件以及它打開的浮層。例如 `<Card glass={false}>` 里打開的 Popover 同樣不透明，`<DataTable locale="ja">` 內部的 Select 與按鈕也會一起顯示日文。
+
+文案按「該語言內置文案 → 全局 `messages.<键>` → 元件 `messages`」逐層深合併，只需寫出要改的那幾條。
+
+設定語言、覆蓋文案、添加自訂語言以及完整的文案鍵列表，見 [多語言](/zh-TW/docs/i18n)。
+
+### 局部設定（`LiquidGlassConfig`）
+
+只想修改某個區域的設定、又不想再套一層 Provider（也不影響通透度 / 強調色）時，用 `<LiquidGlassConfig>` 包裹，未傳的屬性繼承外層：
+
+```tsx
+import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
+
+<LiquidGlassConfig locale="ar" glass={false}>
+  {/* 阿拉伯語（RTL）文案、不透明元件 */}
+</LiquidGlassConfig>
+```
+
+## API 參考
+
+### `LiquidGlassProvider`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | 初始通透度（`0` 為透明，`1` 為色調） |
+| `tint` | `number` | — | 受控模式下的通透度值（`0`～`1`） |
+| `onTintChange` | `(tint: number) => void` | — | 通透度變更回調 |
+| `locale` | `LiquidGlassLocaleInput` | — | 受控語言程式碼或 BCP 47 標籤（內置覆蓋 `en`、`zh-CN`、`zh-TW`、`ja`、`ko`、`es`、`fr`、`de`、`pt`、`ru`、`it`、`ar`），各元件在內部自動解析對應多語言文案 |
+| `defaultLocale` | `LiquidGlassLocaleInput` | 外層 Provider 的語言，否則 `'en'` | 非受控模式下的初始語言 |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | 語言變更回調（`tag` 保留 `'vi'` 等自訂語言） |
+| `messages` | `LiquidGlassMessages` | — | 按元件分鍵的全局文案覆蓋（`{ select: { … }, dataTable: { … } }`），元件自身的 `messages` 優先 |
+| `glass` | `boolean` | `true` | 所有未傳 `glass` 的元件的預設材質，`false` 時全部不透明；元件自身的 `glass` 優先 |
+| `disableMotion` | `boolean` | `false` | 關閉所有未傳 `disableMotion` 的元件的 Motion 彈簧動效（按壓縮放、液態指示器、選單切換）；元件自身的 `disableMotion` 優先，系統「減少動態效果」始終生效 |
+| `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage` 持久化鍵名，傳 `false` 關閉持久化 |
+| `syncToRoot` | `boolean` | 最外層為 `true`，嵌套時為 `false` | 通透度與強調色寫入 `:root`（全局），還是只作用於該 Provider 子樹及其浮層（局部）；自動判斷，一般無需傳入 |
+
+### `useLiquidGlass()`
+
+| 返回字段 | 類型 | 說明 |
+| :--- | :--- | :--- |
+| `tint` | `number` | 當前通透度數值（`0`～`1`） |
+| `setTint` | `(next: number \| LiquidGlassPreset) => void` | 連續調節或按預設名切換 |
+| `preset` | `'clear' \| 'regular' \| 'tinted' \| 'custom'` | 當前命中的預設名 |
+| `setPreset` | `(preset: LiquidGlassPreset) => void` | 快速跳轉到指定預設 |
+| `resetTint` | `() => void` | 恢復為 `defaultTint` |
+| `locale` | `LiquidGlassLocale` | 當前規範化後的語言程式碼（也可透過 `useLiquidGlassLocale()` 單獨讀取） |
+| `localeTag` | `string` | 原始語言標籤（如 `'vi'`），也可用 `useLiquidGlassLocaleTag()` 讀取 |
+| `setLocale` | `(next: LiquidGlassLocaleInput) => void` | 執行時切換元件語言 |
+
+### `LiquidGlassTintSlider`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `compact` | `boolean` | `false` | 緊湊模式，適合側邊欄或工具列 |
+| `showDescription` | `boolean` | `false` | 是否在底部展示 Apple 同款通透度說明文案 |
+| `showLabel` | `boolean` | `true` | 是否顯示頂部標題與當前百分比/預設標籤 |
+| `label` | `React.ReactNode` | `'Liquid Glass 通透度'` | 自訂標題文案 |
+| `locale` | `LiquidGlassLocaleInput` | — | 該滑桿的界面語言，優先於全局 `locale` |
+| `messages` | `Partial<LiquidGlassProviderMessages>` | — | 覆蓋文案，合併在全局 `messages.liquidGlass` 之上 |
+
+### `LiquidGlassConfig`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 繼承 | 該子樹的界面語言 |
+| `messages` | `LiquidGlassMessages` | 繼承 | 按元件分鍵的文案覆蓋，合併在外層之上 |
+| `glass` | `boolean` | 繼承 | 該子樹的預設材質 |
+| `disableMotion` | `boolean` | 繼承 | 該子樹的預設 `disableMotion` |
+| `tint` | `number \| 'clear' \| 'regular' \| 'tinted'` | 繼承 | 該子樹及其浮層的固定通透度 |
+| `accent` | `LiquidGlassAccent` | 繼承 | 該子樹及其浮層的強調色 |
+
+### 自訂元件可用的 Hook
+
+| Hook | 返回值 | 說明 |
+| :--- | :--- | :--- |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | 當前內置語言（元件 `locale` → `LiquidGlassConfig` → Provider） |
+| `useLiquidGlassLocaleTag()` | `string` | 當前原始語言標籤，用於 `Intl` 格式化 |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | 自訂元件的文案：`table[locale]` 與全局 `messages[key]`、元件自身屬性逐層深合併 |
+| `useInheritedGlass(glass?)` | `boolean` | 解析 `glass`：自身值 → 外層表面 → 全局 `glass` → `true`（來自 `liquid-surface`） |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | 是否跳過動畫：自身 `disableMotion` → 全局設定，或系統「減少動態效果」 |
+| `useLiquidGlassPortalProps()` | `object` | 展開到自訂 Portal 容器上（`<XxxPrimitive.Portal {...props}>`），讓浮層沿用局部通透度 / 強調色 |

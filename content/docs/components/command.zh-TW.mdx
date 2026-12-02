@@ -1,0 +1,83 @@
+---
+title: Command 命令面板
+description: 響應式 macOS 27 Spotlight 風格液態玻璃命令面板：桌面端支援觸發器與自訂快捷鍵喚起居中液態浮窗，行動端自動切換為可下滑關閉的 iOS 27 底部液態玻璃 Drawer 與分組列表。
+keywords:
+  - Command
+  - 命令面板
+  - Spotlight
+  - 快捷搜索
+  - 快捷鍵
+  - Drawer
+  - 底部抽屜
+  - cmdk
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+基於 `cmdk`、`<Dialog>` 與 `<Drawer>` 建構，完全相容 shadcn/ui 標準 JSX API（`<Command>` / `<CommandDialog>` / `<CommandInput>` / `<CommandList>` / `<CommandGroup>` / `<CommandItem>` / `<CommandShortcut>` / `<CommandSeparator>`）：
+
+- **桌面端（`>= 768px` · macOS 27）**：點擊觸發器或按下自訂 `shortcut`（如 `⌘J` / `Ctrl+J`、`⇧⌘K`）喚起 Spotlight 居中液態玻璃浮窗；選中項使用 Apple Blue（`--apple-blue`）高亮與反白快捷鍵提示。
+- **行動端（`< 768px` · iOS 27）**：無論是 `<CommandDialog>` 還是獨立 `<Command>`（預設 `mobileDrawer={true}`），均自動彈出貼邊 `32px` 頂圓角液態玻璃底部 `Drawer`，內置膠囊搜索欄與 Inset Grouped 卡片分組列表，點選命令後自動收起。
+
+## 響應式液態玻璃命令面板（⌘J）
+
+PC 端與行動端均透過搜索觸發器喚起，並傳入 `shortcut="j"` 支援 `⌘J` / `Ctrl+J` 快捷切換（避開左側導覽欄的 `⌘K` 以及瀏覽器原生保留的地址欄快捷鍵 `⌘L`）；切換預覽欄右上角 **桌面 / 行動端** 可對比居中彈窗 ↔ 底部抽屜：
+
+<ComponentPreview name="command-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/command.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/command
+```
+
+## 組合鍵快捷鍵（shortcut="shift+k"）
+
+`shortcut` 支援單鍵（如 `'j'`）及帶修飾鍵的組合（如 `'shift+k'` 表示 `⇧⌘K / Ctrl+Shift+K`，`'alt+k'` 表示 `⌥⌘K`），同一頁面多個命令面板可各自綁定不同快捷鍵互不衝突：
+
+<ComponentPreview name="command-dialog" />
+
+## Props API
+
+### `CommandDialog`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `shortcut` | `string \| false` | — | 可選全局 `⌘ / Ctrl + <key>` 快捷鍵（支援 `'j'`、`'shift+k'`、`'alt+k'` 等；不傳或傳 `false` 則不綁定；注意避免瀏覽器原生強制攔截的 `⌘L` / `⌘T` / `⌘W`） |
+| `open` | `boolean` | — | 受控打開狀態 |
+| `onOpenChange` | `(open: boolean) => void` | — | 打開/關閉狀態變更回調 |
+| `title` | `string` | `'命令面板'` | 行動端底部抽屜居中標題（桌面端作為無障礙標題） |
+| `showCloseButton` | `boolean` | `false` | 桌面端是否顯示右上角關閉按鈕 |
+| `glass` | `boolean` | `true` | 彈窗（桌面端）/ 底部抽屜（行動端）的液態玻璃材質；`false` 為 100% 不透明版本。內部的 `<Command>` 不需要再傳 `glass` |
+
+### `Command`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）（在 `<CommandDialog>` 內由外層彈窗提供表面） |
+| `mobileDrawer` | `boolean` | `true` | 獨立使用時，行動端（`< 768px`）是否自動收折為搜索條並在底部 Drawer 中展開 |
+| `mobileTriggerPlaceholder` | `string` | `'搜索命令或应用…'` | 行動端收折搜索條的佔位文案 |
+| `mobileTitle` | `React.ReactNode` | `'命令面板'` | 行動端底部抽屜的居中標題 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Command`、`CommandDialog` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.command` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<CommandMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.command` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `title` | 命令面板 |
+| `description` | 輸入關鍵字以快速搜尋或執行命令… |
+| `mobileTriggerPlaceholder` | 搜尋命令或應用… |

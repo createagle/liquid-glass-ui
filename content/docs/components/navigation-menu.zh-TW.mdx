@@ -1,0 +1,83 @@
+---
+title: NavigationMenu 導覽選單
+description: 響應式 Apple Liquid Glass 懸浮膠囊導覽欄：桌面端呈自適應寬高液態玻璃浮層與方向滑入過渡，行動端自動切換為 iOS 27 底部液態玻璃 Drawer。
+keywords:
+  - NavigationMenu
+  - 導覽選單
+  - 頂部導覽欄
+  - 膠囊導覽
+  - Mega Menu
+  - 底部抽屜
+  - Drawer
+  - 懸浮視口
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+基於 `@base-ui/react/navigation-menu` 與 `Drawer` 建構，完全相容 shadcn/ui 標準 JSX API（`<NavigationMenu>` / `<NavigationMenuList>` / `<NavigationMenuItem>` / `<NavigationMenuTrigger>` / `<NavigationMenuContent>` / `<NavigationMenuLink>`）：
+
+- **桌面端（`>= 768px` · macOS 27）**：`<NavigationMenuList>` 渲染全圓角 `<LiquidSurfaceBackdrop />` 懸浮玻璃條；在不同選單項間切換時，`<NavigationMenuPositioner>` 內的 `22px` 圓角玻璃浮層會按內容尺寸平滑過渡寬高，並結合左右激活方向執行滑入/滑出動畫。
+- **行動端（`< 768px` · iOS 27）**：點擊 `<NavigationMenuTrigger>` 自動彈出頂部 `32px` 大圓角 iOS 27 底部液態玻璃 Drawer，頂部自動居中展示觸發器標題、支援手勢下滑關閉；點擊內部卡片連結後自動收起 Drawer，直達 `<NavigationMenuLink>` 則保持輕量膠囊點擊體驗。
+
+## 響應式實時預覽
+
+桌面端懸停或點擊選單項體驗寬高平滑形態過渡與光學折射浮層；切換右上角 **行動端圖標** 點擊「設計規範」或「元件庫」，即可體驗 iOS 27 底部液態玻璃 Drawer：
+
+<ComponentPreview name="navigation-menu-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/navigation-menu.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/navigation-menu
+```
+
+## 激活態高亮
+
+透過 `active` 標記當前頁面（恆定 Apple Blue 柔和膠囊，不隨通透度變透）：
+
+<ComponentPreview name="navigation-menu-compact" />
+
+## Props API
+
+### `NavigationMenu`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 桌面端浮層相對於觸發器的對齊方式（行動端自動居中） |
+| `delay` | `number` | `50` | 滑鼠懸停觸發展開的延遲時間（ms） |
+| `closeDelay` | `number` | `50` | 滑鼠移出後延遲收起的時間（ms） |
+
+### `NavigationMenuTrigger`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+
+### `NavigationMenuLink`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `active` | `boolean` | `false` | 標記當前激活頁面，呈現恆定 Apple Blue 膠囊高亮 |
+| `closeOnClick` | `boolean` | `false` | 點擊連結後是否自動關閉彈出的導覽浮層 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`NavigationMenu` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.navigationMenu` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<NavigationMenuMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.navigationMenu` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `title` | 導覽選單 |

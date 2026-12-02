@@ -1,0 +1,13 @@
+name: liquid-glass-ui
+version: 1.0.0
+theme:
+  glass: true
+  tint: 0.5
+  accent: apple-blue
+locales:
+  - en
+  - zh-CN
+  - zh-TW
+  - ja
+  - ko
+  - ar

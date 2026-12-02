@@ -1,0 +1,66 @@
+---
+title: AlertDialog 警示框
+description: 響應式 Apple Liquid Glass 警示確認框：桌面端還原 macOS 27 26px 圓角緊湊警示框與 28px 膠囊按鈕，行動端自動呈現 iOS 27 34px 大圓角居中液態 Alert 與 48px 獨立膠囊操作按鈕。
+keywords:
+  - AlertDialog
+  - Alert
+  - 警示框
+  - 確認框
+  - 刪除確認
+  - 二次確認
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+嚴格對照 Apple macOS 27 與 iOS 27 官方 Sketch UI Kit 打造，基於 `@base-ui/react/alert-dialog` 實現強中斷確認語義（禁止誤觸外部關閉，強制明確選擇），並透過 Tailwind 原生 `md:` 斷點完成雙端形態適配：
+
+- **桌面端（`>= 768px` · macOS 27）**：`26px` 圓角、`340px`（`size="sm"` 為 `300px`）液態玻璃警示框，左對齊標題（`15px`）與描述（`13.5px`），底部配備 `36px` 全圓角膠囊按鈕（2 按鈕等寬並排，3 個及以上自動縱向堆疊）。
+- **行動端（`< 768px` · iOS 27）**：居中懸浮的 `34px` 大圓角液態玻璃 Alert，居中 `17px` 標題與描述，底部升級為 iOS 27 標誌性的 **`48px` 全寬獨立膠囊按鈕**，預設每行一個縱向堆疊（雙按鈕時主操作在上、取消在下，便於單手拇指觸達）。
+
+## 響應式實時預覽
+
+預設呈現 macOS 27 警示框；點擊預覽欄右上角的 **行動端圖標** 即可對比 iOS 27 的 `34px` 圓角與 `48px` 獨立膠囊按鈕，也可拖動側邊欄「玻璃通透度」觀察不同透明層級：
+
+<ComponentPreview name="alert-dialog-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/alert-dialog
+```
+
+## 危險操作確認（Destructive）
+
+為 `<AlertDialogAction>` 傳入 `variant="destructive"` 即可呈現 macOS 27 Alert 同款淺紅底紅字危險確認按鈕，配合 `size="sm"` 緊湊寬度與 `<AlertDialogMedia>` 圖標容器，清晰警示不可逆操作：
+
+<ComponentPreview name="alert-dialog-destructive" />
+
+## 多按鈕堆疊（Stacked）
+
+當 `<AlertDialogFooter>` 內包含 **3 個及以上**操作按鈕時，元件會自動從 2 列並排切換為縱向堆疊佈局（還原 Apple 27 Sketch `Stacked` 規範）：
+
+<ComponentPreview name="alert-dialog-stacked" />
+
+## Props API
+
+### `AlertDialogContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `size` | `'default' \| 'sm'` | `'default'` | 桌面端寬度：`default` 為 `340px`，`sm` 為 `300px` |
+
+### `AlertDialogAction` / `AlertDialogCancel`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `ButtonProps['variant']` | Action: `'default'` / Cancel: `'secondary'` | 支援 `'default'`、`'destructive'`、`'secondary'` 等全部 Button 語義變體 |
+| `glass` | `boolean` | `true` | 同 `Button`：液態玻璃按鈕；位於彈窗內時自動為 Over-Glass 平塗 |
+| `disableMotion` | `boolean` | `false` | 停用按鈕按壓彈簧動效 |

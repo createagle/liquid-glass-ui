@@ -24,12 +24,13 @@ Toggle **Preview / Code** at the top of the preview bar to inspect the source, o
 
 ## Installation (Shadcn Registry)
 
-```bash
-# Install via the configured @liquid-glass namespace (automatically installs @liqui-design/glass, motion, and CSS tokens)
-npx shadcn@latest add @liquid-glass/button
-
-# Or install directly via URL
+```bash title="1. Install directly via URL"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button
 ```
 
 ## Responsive Spec: macOS 27 vs iOS 27

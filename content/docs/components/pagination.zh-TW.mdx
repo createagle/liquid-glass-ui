@@ -1,0 +1,46 @@
+---
+title: Pagination 分頁
+description: 基於 Apple 27 Button 的分頁器：當前頁使用主題強調色膠囊，其餘為無邊框按鈕，行動端 44px 觸控熱區 ↔ 桌面端 32px。
+keywords:
+  - Pagination
+  - 分頁
+  - 翻頁
+  - 頁碼
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`）：
+
+- **頁碼膠囊**：當前頁使用 `default`（主題強調色填充 + 白色加粗數字，自動聯動全局主題色），其餘頁為 `ghost` 無邊框按鈕。
+- **觸控熱區**：頁碼按鈕沿用 `Button` 的 `icon` 尺寸，行動端 44px ↔ 桌面端 32px。
+- **中文預設文案**：上一頁 / 下一頁，可透過 `text` 屬性自訂。
+
+<ComponentPreview name="pagination-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/pagination.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/pagination
+```
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Pagination` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.pagination` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<PaginationMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.pagination` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `label` | 分頁 |
+| `previous` | 上一頁 |
+| `next` | 下一頁 |
+| `morePages` | 更多頁 |

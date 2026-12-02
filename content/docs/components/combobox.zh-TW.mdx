@@ -1,0 +1,94 @@
+---
+title: Combobox 可搜索選擇器
+description: 響應式 Apple Liquid Glass 可搜索選擇器：桌面端呈現 macOS 27 全圓角玻璃搜索框與懸浮下拉選單，行動端自動切換為內置搜索欄與分組列表的 iOS 27 底部液態玻璃 Drawer。
+keywords:
+  - Combobox
+  - 可搜索選擇器
+  - 自動補全
+  - 多選標籤
+  - Chips
+  - Drawer
+  - 底部抽屜
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+基於 `@base-ui/react` Combobox 與 `Drawer` 原語建構，遵循本庫純視口響應式規範（`useIsMobile()` `768px` 斷點），與 `Select` 保持一致的跨端交互體驗：
+
+- **桌面端（`>= 768px` · macOS 27）**：全圓角液態玻璃輸入槽（與 `Input` 共享 `useLiquidFieldRefraction` 內核）搭配懸浮 `<LiquidSurfaceBackdrop tone="menu" />` 下拉選單，支援 Apple Blue 鍵盤高亮與右側勾選圖標（`✓`）。
+- **行動端（`< 768px` · iOS 27）**：點擊輸入框或多選標籤容器自動彈出貼邊 `32px` 頂圓角液態玻璃底部 `Drawer`，內置 iOS 27 膠囊搜索欄與 Inset Grouped 分組列表（分組標題置於卡片外部上方、右側 Apple Blue 勾選），單選點選即收起，多選底部提供「完成」按鈕。
+
+## 單選可搜索下拉框
+
+輸入關鍵詞即可實時過濾選項；點擊預覽欄右上角切換 **桌面 / 行動端** 即可對比懸浮選單 ↔ 底部液態玻璃抽屜：
+
+<ComponentPreview name="combobox-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/combobox.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/combobox
+```
+
+## 多選膠囊標籤（Multiple Chips）
+
+開啓 `multiple` 並搭配 `<ComboboxChips>` 與 `useComboboxAnchor()`，桌面端支援內聯輸入與退格刪除，行動端點擊容器彈出底部多選抽屜：
+
+<ComponentPreview name="combobox-multiple" />
+
+## 分組搜索（Grouped）
+
+透過 `<ComboboxGroup>`、`<ComboboxLabel>` 與 `<ComboboxCollection>` 組織多分組資料集，行動端自動渲染為 iOS 27 Inset Grouped 卡片分組：
+
+<ComponentPreview name="combobox-grouped" />
+
+## Props API
+
+### `ComboboxInput`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃控件材質；`false` 為設計稿 Bordered 樣式的 100% 不透明等效實色；位於玻璃表面上時自動改為 Over-Glass 平塗 |
+| `surface` | `'default' \| 'over-glass'` | `'default'` | 嵌套於液態玻璃卡片內部時傳 `'over-glass'` |
+| `showTrigger` | `boolean` | `true` | 是否在右側顯示下拉展開箭頭按鈕 |
+| `showClear` | `boolean` | `false` | 有值時是否在右側顯示一鍵清除按鈕 |
+
+### `ComboboxContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `mobileTitle` | `React.ReactNode` | `'搜索并选择'` / `'选择多项'` | 行動端底部抽屜的居中標題 |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | 桌面端選單彈出方向 |
+| `sideOffset` | `number` | `8` | 桌面端選單與輸入框間距（px） |
+| `anchor` | `React.RefObject<HTMLElement \| null>` | — | 桌面端多選模式綁定 `<ComboboxChips>` 外框作為寬度與定位錨點 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Combobox` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.combobox` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<ComboboxMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.combobox` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `searchPlaceholder` | 搜尋選項… |
+| `selectPlaceholder` | 請選擇… |
+| `multiplePlaceholder` | 點擊選擇… |
+| `addMorePlaceholder` | 新增… |
+| `mobileTitleSingle` | 搜尋並選擇 |
+| `mobileTitleMultiple` | 選擇多項 |
+| `clearSelection` | 清除已選 |
+| `clearSearch` | 清除搜尋 |
+| `removeTag` | 移除標籤 |
+| `done` | 完成 |

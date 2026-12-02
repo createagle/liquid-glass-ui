@@ -1,0 +1,85 @@
+---
+title: Dialog 對話框
+description: Apple Liquid Glass 居中對話框：桌面端與行動端採用統一的居中懸浮液態玻璃彈窗交互，內置右上角最大化鋪滿頁面按鈕，並自動固定頂部與底部、將剩餘高度留給中間內容捲動。
+keywords:
+  - Dialog
+  - 對話框
+  - 彈窗
+  - Modal
+  - 最大化
+  - 全屏彈窗
+  - macOS 27
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogBody>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`），在桌面端與行動端提供一致的居中液態玻璃彈窗體驗：
+
+- **雙端統一居中彈窗**：基於 `@base-ui/react/dialog`，桌面端與行動端均呈現居中懸浮的 `26px` 大圓角液態玻璃窗口，配備柔和內高光、真實光學折射邊緣與全局通透度聯動（`--liquid-glass-tint`）。
+- **一鍵最大化鋪滿頁面**：關閉按鈕左側內置最大化按鈕，點擊即可全屏鋪滿整個頁面（自動適配行動端安全區），再次點擊平滑還原。
+- **頭尾固定、中間自適應捲動**：`DialogHeader` 固定在頂部、`DialogFooter` 固定在底部，剩餘高度自動全部分配給中間內容區並在內容超出時獨立捲動。
+
+## 實時預覽
+
+點擊按鈕體驗居中液態玻璃彈窗，點擊右上角最大化按鈕可鋪滿整個視口，也可在左側邊欄拖動「玻璃通透度」實時對比透明與色調材質：
+
+<ComponentPreview name="dialog-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dialog.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dialog
+```
+
+## 共享設定彈窗
+
+支援在液態玻璃表面內部自然組合 `Switch`、`Button` 與輕量半透明分組卡片，且可透過 `DialogFooter` 的 `showCloseButton` 快速掛載關閉按鈕：
+
+<ComponentPreview name="dialog-share-sheet" />
+
+## 長內容捲動與最大化
+
+支援透過 `className` 靈活擴展最大寬度（如 `md:max-w-lg`）；頂部標題與底部操作欄始終固定，中間內容自動佔滿剩餘高度並支援獨立捲動：
+
+<ComponentPreview name="dialog-scrollable" />
+
+## Props API
+
+### `DialogContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `showCloseButton` | `boolean` | `true` | 是否在右上角渲染 Apple 圓形關閉按鈕 |
+| `showMaximizeButton` | `boolean` | `true` | 是否在關閉按鈕左側渲染最大化/還原按鈕 |
+| `maximized` | `boolean` | — | 受控最大化狀態，為 `true` 時彈窗鋪滿整個頁面 |
+| `defaultMaximized` | `boolean` | `false` | 非受控模式下的初始最大化狀態 |
+| `onMaximizedChange` | `(maximized: boolean) => void` | — | 最大化狀態變化時的回調 |
+| `className` | `string` | — | 自訂面板寬度、圓角或間距（預設桌面端 `md:max-w-md`，最大化時自動全屏鋪滿） |
+
+### `DialogFooter`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `showCloseButton` | `boolean` | `false` | 是否在操作區末尾自動渲染一個「關閉」次級按鈕 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Dialog` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.dialog` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<DialogMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.dialog` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `close` | 關閉 |
+| `maximize` | 最大化 |
+| `restore` | 還原 |

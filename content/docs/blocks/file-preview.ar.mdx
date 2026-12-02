@@ -1,0 +1,133 @@
+---
+title: FilePreview معاينة الملفات
+description: عاين تقريباً أي ملف داخل المتصفح — الصور والفيديو وPDF وOffice والأرشيفات والبريد الإلكتروني وCAD والنماذج ثلاثية الأبعاد والخرائط والشفرة البرمجية — مع شريط أدوات Liquid Glass ونافذة عارض كاملة. تُحمّل مكتبة كل صيغة عند الطلب.
+keywords:
+  - FilePreview
+  - PreviewDialog
+  - عارض الملفات
+  - PDF
+  - Office
+  - Word
+  - Excel
+  - Block
+---
+
+`FilePreview` قالب (`registry:block`) مبني على [open-file-viewer](https://www.npmjs.com/package/@open-file-viewer/core):
+
+- **الصيغ**: الصور (بما فيها HEIC وPSD وTIFF)، الفيديو (بما فيه HLS)، الصوت، PDF، مستندات Word / Excel / PowerPoint، OFD، EPUB، XPS، الأرشيفات (ZIP وغيرها)، البريد الإلكتروني (`.eml` / `.msg`)، الرسومات (draw.io وVisio وEMF)، XMind، ملفات CAD (DWG / DXF)، النماذج ثلاثية الأبعاد، بيانات GIS (GeoJSON وKML وGPX)، Markdown والشفرة المصدرية. أي ملف آخر أو ملف يفشل تحميله يعرض بطاقة تنزيل.
+- **استيراد ديناميكي بالكامل**: العارض نفسه حزمة `React.lazy` تُجلب عند أول عرض، ومكتبة كل صيغة (pdf.js وmammoth ومحرك PPTX ومحرك CAD…) تُحمّل عبر `import()` فقط عند فتح ملف بتلك الصيغة. الصفحة التي تعرض ملفات PDF فقط لا تحمّل شيفرة Office أو CAD أبداً، ويعمل ذلك بسلاسة مع `output: 'export'`.
+- **سطح Liquid Glass**: عند العرض المضمّن يظهر العارض كلوحة زجاجية مثل `Card` (خامة `medium`) مع بقاء صفحات المستند بيضاء. تمرير `glass={false}` يعرضه معتماً بنسبة 100%.
+- **شريط أدوات Liquid Glass**: السابق / التالي، التكبير، التدوير، البحث النصي مع عدّاد النتائج، التنزيل والطباعة — وتُخفى العناصر غير المدعومة للصيغة تلقائياً.
+- **`PreviewDialog`**: نافذة حوار مخصصة بالكامل للعارض. زرا التكبير والإغلاق في نهاية الشريط، والتكبير يملأ الشاشة حتى على iPhone حيث لا تتوفر Fullscreen API.
+
+<ComponentPreview name="file-preview-demo" />
+
+## الصيغ المدعومة
+
+مبني على `@open-file-viewer/core` عبر 6 عائلات رئيسية وأكثر من 110 امتدادات — كل محلّل يُحمّل عند الطلب:
+
+<FilePreviewFormatMatrix locale="ar" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/file-preview.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/file-preview
+```
+
+### إعداد Next.js
+
+تثبّت حزمة `pdfjs-dist` الإضافة `@napi-rs/canvas` (إضافة Node أصلية) كتبعية اختيارية، ويستوردها محوّل EMF / WMF كبديل لـ Node فقط. وجّهها إلى الملف البديل المرفق لإبقائها خارج حزمة المتصفح:
+
+```js title="next.config.mjs"
+const config = {
+  turbopack: {
+    resolveAlias: {
+      '@napi-rs/canvas': './components/blocks/file-preview/browser-canvas.ts',
+    },
+  },
+};
+```
+
+مع webpack استخدم `webpack: (config) => { config.resolve.alias['@napi-rs/canvas'] = false; return config; }`. وتحتاج Vite وغيرها إلى نفس الاسم المستعار.
+
+## داخل نافذة حوار
+
+<ComponentPreview name="preview-dialog-demo" />
+
+```tsx
+'use client';
+
+import * as React from 'react';
+import { FilePreview, PreviewDialog } from '@/components/blocks/file-preview';
+
+export function Attachment({ url, name, mimeType }: { url: string; name: string; mimeType: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>{name}</button>
+      <PreviewDialog open={open} onOpenChange={setOpen} title={name}>
+        <FilePreview bare source={url} name={name} mimeType={mimeType} />
+      </PreviewDialog>
+    </>
+  );
+}
+```
+
+## المصادر وCORS
+
+- تقبل الخاصية `source` روابط `http(s):` و`blob:` ومسارات نفس الأصل؛ ويُرفض أي مخطط آخر حتى كرابط تنزيل.
+- يجب أن ترسل الملفات المستضافة على أصل آخر (تخزين كائنات، CDN) الترويسة `Access-Control-Allow-Origin`. عند فشل الطلب تظهر بطاقة التنزيل ويُستدعى `onError`؛ مرّر `notice` إلى `PreviewDialog` لتقديم إجراء «تحديث الرابط» للروابط الموقّعة المنتهية.
+- يعمل كائن `File` المحلي عبر `URL.createObjectURL(file)` (تذكّر إلغاءه لاحقاً).
+
+## استبعاد صيغ محددة
+
+تُسجّل جميع الإضافات افتراضياً. الخاصية `excludePlugins` تستبعد عائلات صيغ لتعود إلى بطاقة التنزيل:
+
+```tsx
+<FilePreview source={url} name={name} mimeType={mimeType} excludePlugins={['cad', 'model3d', 'gis']} />
+```
+
+أسماء الإضافات: `image`، `video`، `audio`، `pdf`، `office`، `ofd`، `epub`، `xps`، `archive`، `email`، `drawing`، `xmind`، `cad`، `model3d`، `gis`، `asset`، `text`، `fallback`.
+
+الإضافات المستبعدة لا تحمّل مكتباتها أبداً، لكن شيفرتها تبقى ضمن حزمة العارض. للتحكم الكامل، أنشئ قائمتك بمصانع open-file-viewer ومرّرها في `plugins` — أنشئها **مرة واحدة على مستوى الوحدة** لأن المصفوفة الجديدة تعيد إنشاء العارض.
+
+## الموارد المستضافة خارجياً
+
+يُجلب موردان من jsDelivr افتراضياً دون الحاجة لنسخ أي ملفات إلى `public/`:
+
+- **عامل pdf.js** — `pdfjs-dist@<version>/build/pdf.worker.mjs`.
+- **CAD (LibreDWG WASM + worker)** — `@mlightcad/libredwg-web@0.7.4`. استضفه ذاتياً عبر `cadAssets={{ wasmBaseUrl, workerModuleUrl }}`.
+
+## واجهة الخصائص (Props API)
+
+### `FilePreview`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `source` | `string` | — | رابط `http(s):` أو `blob:` أو مسار من نفس الأصل |
+| `name` | `string` | — | اسم الملف؛ يظهر في البطاقة البديلة ويساعد في اكتشاف الصيغة |
+| `mimeType` | `string` | — | نوع MIME للملف |
+| `onError` | `(error: Error) => void` | — | خطأ تحميل أو مهلة 120 ثانية أو صيغة غير مدعومة |
+| `excludePlugins` | `FilePreviewPluginName[]` | `[]` | عائلات الصيغ المراد استبعادها |
+| `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | موارد LibreDWG لإضافة CAD |
+| `plugins` | `PreviewPlugin[]` | الكل | يستبدل قائمة الإضافات (متقدم) |
+| `viewerLocale` | `'zh-CN' \| 'en-US'` | من `<html lang>` | لغة لوحات العارض الداخلية |
+| `bare` | `boolean` | `false` | بلا حدود ويملأ الحاوية الأب (داخل `PreviewDialog`) |
+| `glass` | `boolean` | `true` | سطح Liquid Glass (`medium` مثل `Card`) وشريط أدوات؛ `glass={false}` معتم 100% |
+| `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilePreviewMessages>` | النصوص المدمجة | تخصيص النصوص مع دمج عميق فوق النصوص المدمجة و`messages.filePreview` العام |
+
+### `PreviewDialog`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `open` / `onOpenChange` | `boolean` / `(open) => void` | — | حالة الفتح المتحكّم بها |
+| `title` | `ReactNode` | — | لقارئات الشاشة فقط |
+| `notice` | `ReactNode` | — | يظهر أسفل العارض، مثل إجراء «تحديث الرابط» |
+| `glass` | `boolean` | `true` | سطح حوار زجاجي؛ `glass={false}` معتم 100% |
+| `children` | `ReactNode` | — | عادةً `<FilePreview bare … />` |

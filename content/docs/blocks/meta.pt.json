@@ -1,0 +1,11 @@
+{
+  "title": "Blocos",
+  "pages": [
+    "index",
+    "data-table",
+    "file-preview",
+    "filter-panel",
+    "settings-split",
+    "vellum"
+  ]
+}

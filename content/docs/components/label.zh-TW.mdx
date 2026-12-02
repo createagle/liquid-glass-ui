@@ -1,0 +1,26 @@
+---
+title: Label 標籤
+description: Apple 27 表單標籤，行動端 15px（iOS Subheadline）↔ 桌面端 13px，自動響應相鄰控件的停用態。
+keywords:
+  - Label
+  - 標籤
+  - 表單標籤
+  - macOS 27
+  - iOS 27
+---
+
+完全相容 shadcn/ui 標準 JSX API（原生 `<label>`，支援 `htmlFor`）。字號行動端 15px ↔ 桌面端 13px，相鄰控件（`peer`）或所在組停用時標籤自動變淡。
+
+<ComponentPreview name="label-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/label.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/label
+```
+

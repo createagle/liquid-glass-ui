@@ -1,0 +1,37 @@
+---
+title: Item 列表單元格
+description: Apple 27 列表單元格（類似 iOS 設定行）：圖標、標題、說明與操作控件組合，muted 變體為 Inset Grouped 分組底，連結行帶按壓反饋。
+keywords:
+  - Item
+  - 列表項
+  - 單元格
+  - 設定行
+  - List Cell
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Item` / `ItemMedia` / `ItemContent` / `ItemTitle` / `ItemDescription` / `ItemActions` / `ItemGroup` / `ItemSeparator`，`Item` 支援 `render` 多態渲染為連結）：
+
+- **設定行排版**：標題行動端 17px（iOS `Body`）↔ 桌面端 13px，說明為次要文字。
+- **變體**：`default` 透明、`outline` 細描邊、`muted` 為 Inset Grouped 分組底色。
+- **圖標**：`ItemMedia variant="icon"` 使用主題強調色；渲染為 `<a>` 時帶懸停與按壓反饋。
+- **預設液態玻璃**：`outline` 與 `muted` 變體預設渲染為液態玻璃單元格，傳入 `glass={false}` 為 100% 不透明（色調端配色）；`default` 變體始終是透明行。
+
+<ComponentPreview name="item-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/item.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/item
+```
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |

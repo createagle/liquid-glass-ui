@@ -1,3 +1,4 @@
+import { SUPPORTED_LANGUAGES } from '@/lib/i18n';
 import { source } from '@/lib/source';
 import { createFromSource } from 'fumadocs-core/search/server';
 
@@ -32,13 +33,10 @@ function normalizeContent(raw: string): string | null {
 }
 
 export const { staticGET: GET } = createFromSource(source, {
-  // Zero-config multilingual tokenizer supporting English, Chinese, Japanese, Korean, and mixed queries.
-  localeMap: {
-    en: { language: 'multilingual' },
-    zh: { language: 'multilingual' },
-    ja: { language: 'multilingual' },
-    ko: { language: 'multilingual' },
-  },
+  // Zero-config multilingual tokenizer supporting all 12 site languages and mixed queries.
+  localeMap: Object.fromEntries(
+    SUPPORTED_LANGUAGES.map((locale) => [locale, { language: 'multilingual' }])
+  ),
   buildIndex(page) {
     const keywordsText = page.data.keywords?.join(' ').trim();
     const cleanedContents = page.data.structuredData.contents.flatMap((entry) => {

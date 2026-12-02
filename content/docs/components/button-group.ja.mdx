@@ -1,6 +1,6 @@
 ---
 title: ButtonGroup ボタングループ
-description: デフォルトで複数のボタンを Apple 27 ツールバーの共有 Liquid Glass カプセルに統合し、glass={false} では両端丸みの Bordered セグメント行として連結します。
+description: 複数のボタンを Apple 27 ツールバーの共有カプセル（横 full pill・縦 22px ↔ 14px）に統合し、デフォルトは Liquid Glass、glass={false} では同じカプセル形状のまま 100% 不透明で描画します。
 keywords:
   - ButtonGroup
   - ボタングループ
@@ -10,9 +10,9 @@ keywords:
 
 shadcn/ui 標準 JSX API（`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`、`orientation` 対応）に完全互換です：
 
-- **カプセル連結**：横並びでは両端がフルカプセル・内側が直線連結になり、縦並びでは両端が 18px ↔ 12px 角丸になります。
-- **テキスト接頭辞**：`ButtonGroupText` は Bordered ニュートラル塗りのカプセルを描画します。
-- **共有ガラスカプセル（デフォルト）**：iOS 27 `Toolbars / Buttons` と macOS 27 ツールバーグループに準拠し、グループ全体を 1 つの `Regular - Small` Liquid Glass カプセルとして描画します（内側余白は iOS 4px / macOS 2px）。子ボタンは自動的に Over-Glass へ切り替わるため、`variant="ghost"` との併用がおすすめです。既存のガラス表面上ではカプセルは自動解除されます。
+- **統一された共有カプセル**：横並びでは常にフルカプセル、縦並びでは `22px ↔ 14px` の角丸コンテナとなり、内側余白（iOS 4px / macOS 2px）で単体ボタンと同じ高さに揃います。
+- **テキスト接頭辞**：`ButtonGroupText` は組内ボタンの高さに揃えた Bordered ニュートラル塗りのカプセルを描画します。
+- **Liquid Glass と不透明の切り替え**：デフォルトでは `Regular - Small` Liquid Glass カプセルとして描画し、子ボタンは自動で Over-Glass に切り替わります（`variant="ghost"` 推奨）。`glass={false}` でもカプセルの丸み・サイズは同一のまま 100% 不透明で描画され、ガラス表面上では自動で Over-Glass カプセルになります。
 
 <ComponentPreview name="button-group-demo" />
 
@@ -33,7 +33,12 @@ shadcn/ui 標準 JSX API（`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSepar
 
 ## インストール（Shadcn Registry）
 
-```bash
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/button-group
 ```
 
@@ -44,4 +49,4 @@ npx shadcn@latest add @liquid-glass/button-group
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 並び方向 |
-| `glass` | `boolean` | `true` | 共有 Liquid Glass カプセルとして統合し子ボタンを Over-Glass 化。`false` で Bordered セグメント行（子 `Button` も自動で不透明を継承）。ガラス表面上では自動無効化 |
+| `glass` | `boolean` | `true` | 共有 Liquid Glass カプセル（子ボタンは自動で Over-Glass 化）。`false` でも同一のカプセル形状のまま 100% 不透明で描画。ガラス表面上では Over-Glass カプセルに自動切替 |

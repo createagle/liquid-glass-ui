@@ -1,0 +1,141 @@
+---
+title: 多語言
+description: 內置 12 種語言、設定語言、覆蓋文案、自訂語言、從右到左佈局與文案鍵一覽。
+keywords:
+  - 多語言
+  - 國際化
+  - i18n
+  - 語言
+  - locale
+  - messages
+  - 翻譯
+  - 文案
+  - RTL
+  - 阿拉伯語
+  - 自訂語言
+  - 文案鍵
+---
+
+每個帶文案的元件都自帶 12 種語言的詞典，不依賴任何 i18n 框架。在 Provider 上設定一次語言即可，需要時再覆蓋個別文案或補充整套語言。
+
+| 程式碼 | 語言 |
+| :--- | :--- |
+| `en` | 英語 |
+| `zh-CN` | 簡體中文 |
+| `zh-TW` | 繁體中文 |
+| `ja` | 日語 |
+| `ko` | 韓語 |
+| `es` | 西班牙語 |
+| `fr` | 法語 |
+| `de` | 德語 |
+| `pt` | 葡萄牙語 |
+| `ru` | 俄語 |
+| `it` | 意大利語 |
+| `ar` | 阿拉伯語（從右到左） |
+
+任意 BCP 47 語言標籤都可以，會歸一到上表之一：`zh`、`zh-Hans`、`zh-SG` 歸為 `zh-CN`；`zh-TW`、`zh-HK`、`zh-MO`、`zh-Hant` 歸為 `zh-TW`；`en-US`、`pt-BR` 等按主語言匹配。未內置的語言先顯示英文，再透過 `messages` 補齊文案。
+
+## 設定語言
+
+可以全局設定、給單個元件設定，或給某個區域設定，元件自己的值優先：
+
+```tsx
+<LiquidGlassProvider locale="zh-CN">
+  <Select>…</Select> {/* 簡體中文 */}
+  <Select locale="ja">…</Select> {/* 日文，彈出層也是日文 */}
+  <LiquidGlassConfig locale="ko">
+    <DataTable … /> {/* 區域內全部為韓文 */}
+  </LiquidGlassConfig>
+</LiquidGlassProvider>
+```
+
+元件上的 `locale` 作用於它的全部子部件與打開的浮層：`<DataTable locale="ja">` 內部的 Select 與按鈕也會顯示日文。
+
+## 覆蓋文案
+
+`messages` 可以全局傳入（按元件分鍵），也可以只傳給某個元件。文案按「內置文案 → 全局 `messages.<键>` → 元件 `messages`」逐層深合併，只需寫出要改的那幾條：
+
+```tsx
+<LiquidGlassProvider
+  locale="zh-CN"
+  messages={{
+    select: { title: '選擇一項' },
+    dataTable: { empty: '暫無記錄' },
+  }}
+>
+  <Dialog messages={{ close: '收起' }}>…</Dialog> {/* 僅此彈窗 */}
+</LiquidGlassProvider>
+```
+
+`messages` 屬於編寫它時的語言：元件或 `<LiquidGlassConfig>` 切換到其他 `locale` 後，外層的 `messages` 在其中不再生效。
+
+## 自訂語言
+
+未內置的語言標籤（如 `vi`）會先顯示英文，再透過 `messages` 提供整套文案。每個元件都匯出了自己的文案類型（`SelectMessages`、`DialogMessages` 等）便於類型檢查：
+
+```tsx
+import type { DialogMessages } from '@/components/ui/dialog';
+import type { SelectMessages } from '@/components/ui/select';
+import type { LiquidGlassMessages } from '@/components/ui/liquid-glass-provider';
+
+const vi = {
+  select: { title: 'Chọn' } satisfies Partial<SelectMessages>,
+  dialog: { close: 'Đóng', maximize: 'Phóng to', restore: 'Khôi phục' } satisfies DialogMessages,
+} satisfies LiquidGlassMessages;
+
+<LiquidGlassProvider locale="vi" messages={vi}>{children}</LiquidGlassProvider>
+```
+
+## 日期與數字格式
+
+元件用 `Intl` 格式化日期和數字時，使用你傳入的原始標籤（例如 `pt-BR`），而不是歸一後的鍵；在自己的元件里可用 `useLiquidGlassLocaleTag()` 讀取。`Calendar` 的 `locale` 還接受 react-day-picker 的 `Locale` 對象。
+
+## 從右到左（RTL）
+
+阿拉伯語（`ar`）文案已內置。若還要鏡像佈局，給頁面設定 `dir="rtl"`，並用 [Direction](/zh-TW/docs/components/direction) 中的 `DirectionProvider` 包裹，Slider、鍵盤方向鍵等 Base UI 交互會隨方向翻轉：
+
+```tsx
+import { DirectionProvider } from '@/components/ui/direction';
+
+<html lang="ar" dir="rtl">
+  <body>
+    <DirectionProvider direction="rtl">
+      <LiquidGlassProvider locale="ar">{children}</LiquidGlassProvider>
+    </DirectionProvider>
+  </body>
+</html>
+```
+
+## 文案鍵一覽
+
+| 鍵 | 元件 | 文案類型 |
+| :--- | :--- | :--- |
+| `liquidGlass` | `LiquidGlassTintSlider` / `LiquidGlassAccentPicker` | `LiquidGlassProviderMessages` |
+| `appBar` | `AppBar` | `AppBarMessages` |
+| `breadcrumb` | `Breadcrumb` | `BreadcrumbMessages` |
+| `carousel` | `Carousel` | `CarouselMessages` |
+| `codeBlock` | `CodeBlock` | `CodeBlockMessages` |
+| `colorPicker` | `ColorPicker` | `ColorPickerMessages` |
+| `combobox` | `Combobox` | `ComboboxMessages` |
+| `command` | `Command` / `CommandDialog` | `CommandMessages` |
+| `contextMenu` | `ContextMenu` | `ContextMenuMessages` |
+| `dialog` | `Dialog` | `DialogMessages` |
+| `docsPage` | `DocsPage` | `DocsPageMessages` |
+| `dropdownMenu` | `DropdownMenu` | `DropdownMenuMessages` |
+| `iconPicker` | `IconPicker` | `IconPickerMessages` |
+| `messageScroller` | `MessageScroller` | `MessageScrollerMessages` |
+| `navigationMenu` | `NavigationMenu` | `NavigationMenuMessages` |
+| `pagination` | `Pagination` | `PaginationMessages` |
+| `questionnaire` | `Questionnaire` | `QuestionnaireMessages` |
+| `select` | `Select` | `SelectMessages` |
+| `sheet` | `Sheet` | `SheetMessages` |
+| `sidebar` | `SidebarProvider` | `SidebarMessages` |
+| `spinner` | `Spinner` | `SpinnerMessages` |
+| `toast` | `Toaster` | `ToastMessages` |
+| `tree` | `Tree` / `TreeSelect` | `TreeMessages` |
+| `upload` | `Upload` | `UploadMessages` |
+| `dataTable` | `DataTable` | `DataTableMessages` |
+| `filePreview` | `FilePreview` / `PreviewDialog` | `FilePreviewMessages` |
+| `filterPanel` | `FilterPanel` | `FilterPanelMessages` |
+| `settingsSplit` | `SettingsSplit` | `SettingsSplitMessages` |
+| `vellum` | `VellumEditor` / `VellumRenderer` / `EditorToolbar` | `VellumMessages` |

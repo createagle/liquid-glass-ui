@@ -30,12 +30,13 @@ Drag the slider below (or the global Glass Opacity slider in the sidebar footer)
 
 ## Installation (Shadcn Registry)
 
-```bash
-# Install Provider, Hook, and built-in slider via the @liquid-glass namespace
-npx shadcn@latest add @liquid-glass/liquid-glass-provider
-
-# Or install directly via URL
+```bash title="1. Install directly via URL"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
 ```
 
 > All components render normally even **without** wrapping `<LiquidGlassProvider>` via the default CSS token (`--liquid-glass-tint: 0.75`). Wrapping with the provider unlocks runtime global switching, `localStorage` persistence, and built-in multi-language localization via `locale`.
@@ -179,7 +180,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `messages` | `LiquidGlassMessages` | — | Global text overrides keyed by component (`{ select: { … }, dataTable: { … } }`); a component's own `messages` wins |
 | `glass` | `boolean` | `true` | Default material for every component that leaves `glass` unset; `false` renders them all opaque. A component's own `glass` wins |
 | `disableMotion` | `boolean` | `false` | Turns off the Motion spring animations (press scale, liquid indicators, menu transitions) of every component that leaves `disableMotion` unset. A component's own `disableMotion` wins; the OS "reduce motion" preference always applies |
-| `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` persistence key; pass `false` to disable |
+| `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage` persistence key; pass `false` to disable |
 | `syncToRoot` | `boolean` | `true` outermost, `false` nested | Whether tint & accent go to `:root` (global) or to the provider's subtree and its overlays (local). Detected automatically; rarely needed |
 
 ### `useLiquidGlass()`

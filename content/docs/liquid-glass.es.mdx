@@ -1,0 +1,205 @@
+---
+title: Configuración global
+description: Ajusta la opacidad del cristal, el color de acento, el material, las animaciones y el idioma de todo el sitio con LiquidGlassProvider, o aplícalos a una región con LiquidGlassConfig.
+keywords:
+  - Configuración global
+  - LiquidGlassProvider
+  - useLiquidGlass
+  - LiquidGlassTintSlider
+  - opacidad
+  - Clear
+  - Tinted
+  - Liquid Glass
+  - Provider
+  - locale
+  - i18n
+---
+
+Inspirado en **Apariencia → Liquid Glass** de los Ajustes del Sistema de Apple iOS / macOS, ofrecemos un **`LiquidGlassProvider`** independiente, el hook `useLiquidGlass()` y el control listo para usar **`LiquidGlassTintSlider`** instalable mediante shadcn Registry.
+
+- **Claro (`tint = 0`)**: menor opacidad de fondo y escarchado más ligero para dejar pasar colores y detalles.
+- **Estándar (`tint = 0.5`)**: equilibrio entre translucidez y legibilidad del texto.
+- **Predeterminado (`tint = 0.75`)**: entre Estándar y Tintado — valor inicial sin Provider para mayor contraste.
+- **Tintado (`tint = 1`)**: mayor opacidad y escarchado más suave sobre fondos complejos.
+
+## Demo interactiva: Claro ↔ Tintado
+
+Arrastra el control deslizante inferior (o el de la barra lateral) para actualizar en tiempo real cada `Button`, `Tabs`, `Select` y superficie de cristal:
+
+<ComponentPreview name="liquid-glass-settings" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
+```
+
+> Todos los componentes funcionan incluso **sin** `<LiquidGlassProvider>` mediante el token CSS predeterminado (`--liquid-glass-tint: 0.75`). Añadir el provider habilita el cambio global en tiempo real, persistencia en `localStorage` e internacionalización con `locale`.
+
+## Uso en tu proyecto
+
+### 1. Envuelve tu layout raíz con `LiquidGlassProvider`
+
+```tsx
+// app/layout.tsx
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="es">
+      <body>
+        <LiquidGlassProvider defaultTint="regular" locale="es">
+          {children}
+        </LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+### 2. Usa el slider integrado o `useLiquidGlass()`
+
+```tsx
+'use client';
+
+import { Button } from '@/components/ui/button';
+import {
+  LiquidGlassTintSlider,
+  useLiquidGlass,
+} from '@/components/ui/liquid-glass-provider';
+
+export function AppearanceSettings() {
+  const { tint, preset, setPreset, resetTint } = useLiquidGlass();
+
+  return (
+    <div className="space-y-4">
+      <LiquidGlassTintSlider showDescription />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setPreset('clear')}>Clear</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('regular')}>Regular</Button>
+        <Button size="sm" variant="secondary" onClick={() => setPreset('tinted')}>Tinted</Button>
+        <Button size="sm" variant="ghost" onClick={resetTint}>
+          Reset ({Math.round(tint * 100)}% / {preset})
+        </Button>
+      </div>
+    </div>
+  );
+}
+```
+
+## Tinte y acento locales
+
+El `<LiquidGlassProvider>` más externo escribe los valores en `:root`. Para aplicar valores propios a una región (p. ej. comparar **Claro** y **Tintado**), envuélvela con `<LiquidGlassConfig tint accent>`. Los overlays abiertos dentro (Popover, Select, Dialog, Drawer…) conservan automáticamente esos valores locales:
+
+<ComponentPreview name="liquid-glass-scoped-compare" />
+
+```tsx
+<LiquidGlassConfig tint="clear">…</LiquidGlassConfig>
+<LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
+```
+
+Si quieres un tinte local editable por el usuario con su propio slider, anida un segundo `<LiquidGlassProvider>`: se comporta como local automáticamente.
+
+## Sobrescrituras por componente y prioridad
+
+De mayor a menor prioridad:
+
+1. **Prop propia del componente**: `glass`, `disableMotion`, `locale`, `messages`.
+2. **Ámbito más cercano**: superficie opaca (`glass={false}`), `locale` / `messages` de un componente padre o `<LiquidGlassConfig>`.
+3. **`<LiquidGlassProvider>`**: `glass`, `disableMotion`, `locale`, `messages`.
+4. **Valores integrados**: cristal, animaciones activas, inglés (respetando siempre Reducir movimiento del sistema).
+
+| Ajuste | Global | Por componente |
+| :--- | :--- | :--- |
+| `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
+| `messages` | `messages={{ select: { title: '…' } }}` | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | `<LiquidGlassProvider>` externo | `<LiquidGlassConfig tint accent>` o provider anidado |
+
+<ComponentPreview name="liquid-glass-config" />
+
+Consulta [Internacionalización](/es/docs/i18n) para la lista completa de claves de mensajes e idiomas personalizados.
+
+### Configuración por ámbito (`LiquidGlassConfig`)
+
+```tsx
+import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
+
+<LiquidGlassConfig locale="ar" glass={false}>
+  {/* Textos en árabe (RTL) y componentes opacos */}
+</LiquidGlassConfig>
+```
+
+## Referencia API
+
+### `LiquidGlassProvider`
+
+| Prop | Tipo | Por defecto | Descripción |
+| :--- | :--- | :--- | :--- |
+| `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | Opacidad inicial (`0` Claro, `1` Tintado) |
+| `tint` | `number` | — | Valor de opacidad controlado (`0`–`1`) |
+| `onTintChange` | `(tint: number) => void` | — | Callback al cambiar la opacidad |
+| `locale` | `LiquidGlassLocaleInput` | — | Idioma de interfaz o etiqueta BCP 47 |
+| `defaultLocale` | `LiquidGlassLocaleInput` | Del provider padre o `'en'` | Idioma inicial no controlado |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Callback al cambiar el idioma |
+| `messages` | `LiquidGlassMessages` | — | Sobrescrituras globales de texto por componente |
+| `glass` | `boolean` | `true` | Material predeterminado para componentes sin `glass` explícito |
+| `disableMotion` | `boolean` | `false` | Desactiva animaciones de resorte donde `disableMotion` no esté definido |
+| `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | Clave de persistencia en `localStorage`; `false` para desactivar |
+| `syncToRoot` | `boolean` | `true` externo, `false` anidado | Si escribe en `:root` o en el subárbol local |
+
+### `useLiquidGlass()`
+
+| Campo | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `tint` | `number` | Opacidad actual (`0`–`1`) |
+| `setTint` | `(next: number \| LiquidGlassPreset) => void` | Ajustar opacidad o saltar a un preset |
+| `preset` | `'clear' \| 'regular' \| 'tinted' \| 'custom'` | Preset activo |
+| `setPreset` | `(preset: LiquidGlassPreset) => void` | Cambiar directamente a un preset |
+| `resetTint` | `() => void` | Restablecer a `defaultTint` |
+| `locale` | `LiquidGlassLocale` | Idioma normalizado activo |
+| `localeTag` | `string` | Etiqueta de idioma original (p. ej. `'vi'`) |
+| `setLocale` | `(next: LiquidGlassLocaleInput) => void` | Cambiar idioma en tiempo de ejecución |
+
+### `LiquidGlassTintSlider`
+
+| Prop | Tipo | Por defecto | Descripción |
+| :--- | :--- | :--- | :--- |
+| `compact` | `boolean` | `false` | Diseño compacto para barras laterales y toolbars |
+| `showDescription` | `boolean` | `false` | Mostrar descripción explicativa debajo |
+| `showLabel` | `boolean` | `true` | Mostrar título y porcentaje actual |
+| `label` | `React.ReactNode` | `'Liquid Glass Opacity'` | Etiqueta personalizada |
+| `locale` | `LiquidGlassLocaleInput` | — | Idioma de este control |
+| `messages` | `Partial<LiquidGlassProviderMessages>` | — | Sobrescrituras de texto |
+
+### `LiquidGlassConfig`
+
+| Prop | Tipo | Por defecto | Descripción |
+| :--- | :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Heredado | Idioma del subárbol |
+| `messages` | `LiquidGlassMessages` | Heredado | Sobrescrituras de texto por componente |
+| `glass` | `boolean` | Heredado | Material predeterminado del subárbol |
+| `disableMotion` | `boolean` | Heredado | `disableMotion` predeterminado del subárbol |
+| `tint` | `number \| 'clear' \| 'regular' \| 'tinted'` | Heredado | Tinte fijo del subárbol y sus overlays |
+| `accent` | `LiquidGlassAccent` | Heredado | Color de acento del subárbol y sus overlays |
+
+### Hooks para componentes propios
+
+| Hook | Retorna | Descripción |
+| :--- | :--- | :--- |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | Idioma integrado activo |
+| `useLiquidGlassLocaleTag()` | `string` | Etiqueta original para formateo `Intl` |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | Textos de tu componente fusionados con `messages[key]` global |
+| `useInheritedGlass(glass?)` | `boolean` | Resuelve `glass` siguiendo la cadena de herencia |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true` si deben omitirse las animaciones |
+| `useLiquidGlassPortalProps()` | `object` | Propiedades para un Portal personalizado que preserve tinte/acento local |

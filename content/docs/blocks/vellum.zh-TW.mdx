@@ -1,0 +1,192 @@
+---
+title: VellumEditor 富文字編輯器
+description: 基於 Tiptap 3 的 Notion 式富文字編輯器，液態玻璃表面：斜槓菜單、選區浮動工具欄、塊拖拽、表格、分欄、卡片、折疊塊、公式、代碼、嵌入、附件與四種圖表，另附只讀的閱讀態算繪器。
+keywords:
+  - VellumEditor
+  - VellumRenderer
+  - 富文字
+  - 編輯器
+  - 所見即所得
+  - Markdown
+  - 斜槓菜單
+  - 公式
+  - 流程圖
+  - 思維導圖
+  - 畫板
+  - 區塊
+  - Block
+---
+
+`VellumEditor` 是一個區塊（`registry:block`），基於 [Tiptap 3](https://tiptap.dev)：
+
+- **塊類型**：標題、列表與待辦、引用、代碼高亮、表格（行 / 列手柄）、響應式分欄、卡片、折疊塊（閱讀頁輸出 `details`）、可調大小的圖標、KaTeX 公式、圖片、檔案附件、視頻 / Figma / 網頁嵌入，以及 Mermaid、Excalidraw、思維導圖和 draw.io 四種圖表。
+- **編輯交互**：輸入 `/` 打開斜槓菜單，選中文本彈出格式氣泡，按住塊手柄拖動排序，粘貼 Markdown 自動轉換，支援導入 / 導出文檔檔案。
+- **液態玻璃表面**：編輯器整體與 `Card` 同為 `medium` 檔玻璃面板，工具欄直接位於其上；斜槓菜單與選區氣泡為 `menu` 檔玻璃；從編輯器打開的所有菜單與彈窗都會繼承其材質。`glass={false}` 為 100% 不透明。
+- **雙端形態**：iPhone（`< 768px`）上工具欄折成 iOS 尺寸的多行，斜槓菜單變為底部抽屜，選區氣泡停靠在螢幕底部。
+- **圖表按需加載**：Mermaid、Excalidraw、simple-mind-map 與 highlight.js 都是動態導入，首次出現對應塊時才下載。draw.io 使用 diagrams.net 官方嵌入，需要能訪問 `embed.diagrams.net`。
+
+<ComponentPreview name="vellum-editor-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/vellum.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/vellum
+```
+
+## 說明
+
+- `value` / `onChange` 使用 **ProseMirror JSON 字符串**，也兼容歷史 HTML 輸入；需要 Markdown 時用 `onChangeMarkdown`。
+- 輸入過程中編輯器自行維護內容：外部 `value` 只有與當前文檔不同才會寫入，光標不會跳動。
+- 用 `contentClassName` 設置編輯區高度（如 `h-[480px]`、`max-h-[60vh]`），正文在玻璃面板內滾動，工具欄保持在頂部。
+
+## 檔案上傳
+
+圖片和附件通過調用方提供的 `FileStorageAdapter` 上傳。文檔里只保存 `upload` 返回的持久 `value`，展示用的地址（通常是有時效的簽名鏈接）在算繪時由 `resolve` 換取。
+
+```tsx
+import type { FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  async upload(file, { nodeType, signal, onProgress }) {
+    const { key, url } = await uploadToYourStorage(`${nodeType}/${file.name}`, file, { signal, onProgress });
+    return { value: key, url };
+  },
+  resolve: (key, { signal }) => getSignedUrl(key, { signal }),
+  validate: (file, { nodeType }) =>
+    nodeType === 'image' && file.size > 20 * 1024 * 1024 ? '圖片不能超過 20 MB' : undefined,
+};
+
+<VellumEditor value={content} onChange={setContent} fileStorageAdapter={storage} />;
+```
+
+每個回調都會收到 `nodeType`（`image`、`file`、`excalidraw`、`drawio` 或 `mindMap`），可以按節點類型分目錄、設置不同的大小限制或權限。轉存外鏈時，指向檔案的鏈接以 `file` 傳入。
+
+提供適配器後，編輯器還會：
+
+- 自動處理粘貼的截圖、拖入的檔案以及 `blob:` / `data:` 圖片：圖片按資源方式上傳換成存儲標識或內嵌為 data URL（見下文），附件總是上傳；
+- 粘貼或導入內容後列出其中的外鏈檔案（圖片、附件、指向檔案的鏈接），把勾選的保存到你的存儲。瀏覽器只能下載允許跨域讀取的檔案，其餘可通過 `fetchRemote`（通常是自己的服務端代理）下載；已經屬於你的地址（如公開桶域名）用 `isOwnUrl` 排除。
+
+編輯器從不刪除存儲里的檔案——刪除圖片節點時也不會，因為撤銷還能恢復它。未使用檔案的清理請放在業務的保存流程里。
+
+> **關於在線示例的存儲實現**：本文檔站為純靜態導出，沒有內置後端服務，因此上方示例使用瀏覽器本機的 **IndexedDB** 模擬檔案上傳（存儲標識為 `idb:<nodeType>/…`，單檔案上限 10 MB）。上傳的圖片、附件與圖表僅保存在當前瀏覽器中，可直接體驗上傳進度、存儲標識及「內嵌 ↔ 上傳」切換；實際業務中請替換為自己的服務端或對象存儲（如 Cloudflare R2、S3、Supabase Storage 等）。
+
+## 內嵌與上傳
+
+圖片、Excalidraw、draw.io 與思維導圖節點的**整份資源**可以內嵌在文檔里，也可以上傳到你的存儲：
+
+| 節點 | 內嵌 | 上傳 |
+| :--- | :--- | :--- |
+| 圖片 | `src` 為 data URL | 原圖上傳，`src` 為存儲標識 |
+| Excalidraw / draw.io / 思維導圖 | 源數據 `data` 與 SVG 緩存 `svg` 寫在節點里 | 整個圖表作為一個 JSON 檔案（`{ type, data, svg }`）上傳，節點只保存 `src` 標識 |
+
+- `resourceMode`（默認 `"upload"`）決定新建節點的方式；每個節點都可以在塊菜單的“存儲方式”里切換，整份資源隨之轉換，可以撤銷。
+- 已有節點保持自己的方式：編輯上傳的圖表會上傳一份新檔案，編輯內嵌的仍然內嵌；上傳失敗時改為內嵌保存，不會丟內容。
+- 沒有存儲適配器時所有節點都內嵌。內嵌圖片僅支援 PNG、JPEG、GIF、WebP 與 AVIF（閱讀頁會清除 data URL 形式的 SVG）。
+- 編輯器與閱讀態都通過 `resolve` 取回上傳的圖表；`renderVellumHtml` 只輸出存儲標識，圖表內容在瀏覽器中加載，因此閱讀頁也要傳入 `fileStorageAdapter`。
+- 圖表裡添加的圖片始終以 data URL 內嵌在圖表數據中。有兩處會聯網：draw.io 編輯器運行在 `embed.diagrams.net` 的 iframe 中（圖表 XML 會發送給它），Excalidraw 從 `esm.sh` 加載手繪字體，並把用到的字形內嵌進 SVG 緩存。
+- 切換方式或重新上傳都不會刪除舊檔案，清理請放在業務的保存流程里。
+- 上傳失敗、存儲方式切換等提示通過庫內的 `toast` 顯示，請在應用中掛載一次 `<Toaster />`。
+
+## 閱讀態
+
+<ComponentPreview name="vellum-renderer-demo" />
+
+`VellumRenderer` 用同一套樣式算繪已保存的內容，並恢復交互部分：帶複製按鈕的代碼塊、Mermaid、可平移縮放的圖表、思維導圖、嵌入與折疊塊。它本身是透明的，可直接放在頁面上或 `Card` 里。
+
+```tsx
+import { VellumRenderer } from '@/components/blocks/vellum';
+
+<VellumRenderer content={article.content} fileStorageAdapter={storage} />;
+```
+
+面向讀者的頁面建議在服務端生成清洗後的 HTML，通過 `html` 傳入，首屏無需等待編輯器 schema：
+
+```tsx
+// app/articles/[id]/page.tsx（Server Component）
+import { renderVellumHtml } from '@/components/blocks/vellum/renderer/server/render-html';
+import { VellumRenderer } from '@/components/blocks/vellum';
+
+export default async function Page() {
+  const article = await getArticle();
+  return <VellumRenderer html={renderVellumHtml(article.content)} />;
+}
+```
+
+服務端入口帶有 `server-only` 邊界，不要從客戶端代碼引用。
+
+## 多語言
+
+所有內置文案（工具欄、菜單、彈窗、佔位符）跟隨 `<LiquidGlassProvider locale>`，內置 12 種語言，Excalidraw 與 draw.io 的界面語言也一起切換。個別文案可用 `messages` 覆蓋：
+
+```tsx
+<VellumEditor messages={{ placeholder: '在這裡寫下你的答案…' }} />
+```
+
+## 工具欄位置
+
+`showToolbar={false}` 隱藏內置工具欄，再把 `EditorToolbar` 放到別處（如頁面頂部吸頂欄）。編輯器實例從 `onCreate` 獲取：
+
+```tsx
+const [editor, setEditor] = React.useState<Editor | null>(null);
+
+<>
+  {editor && <EditorToolbar editor={editor} />}
+  <VellumEditor showToolbar={false} onCreate={(instance) => setEditor(instance)} />
+</>;
+```
+
+## Props API
+
+### `VellumEditor`
+
+| 屬性 | 類型 | 默認值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | ProseMirror JSON 字符串（兼容歷史 HTML） |
+| `onChange` | `(doc: string, context) => void` | — | 每次修改後的文檔 JSON |
+| `onChangeMarkdown` | `(markdown: string) => void` | — | 每次修改後派生的 Markdown |
+| `onCreate` | `(editor: Editor, context) => void` | — | 編輯器實例就緒時調用一次 |
+| `placeholder` | `string` | 內置文案 | 空段落提示 |
+| `editable` | `boolean` | `true` | `false` 時只讀並隱藏工具欄 |
+| `showToolbar` | `boolean` | `true` | 是否算繪內置工具欄 |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | 啓用上傳並解析存儲標識 |
+| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 有適配器時新建圖片與圖表節點的資源存儲方式，可逐個節點切換 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<VellumMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.vellum` 之上 |
+| `glass` | `boolean` | `true` | 液態玻璃表面（`medium` 檔，同 `Card`）；`glass={false}` 為 100% 不透明 |
+| `className` / `toolbarClassName` / `contentClassName` | `string` | — | 根元素、工具欄與滾動正文區 |
+
+### `VellumRenderer`
+
+| 屬性 | 類型 | 默認值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `content` | `string` | — | 文檔 JSON（或歷史 HTML），在瀏覽器中轉換 |
+| `html` | `string` | — | `renderVellumHtml` 在服務端生成的 HTML，閱讀頁優先使用 |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | 解析圖片、附件與上傳圖表的存儲標識 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<VellumMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.vellum` 之上 |
+| `className` | `string` | — | 根元素 |
+
+### `FileStorageAdapter`
+
+| 成員 | 類型 | 說明 |
+| :--- | :--- | :--- |
+| `upload` | `(file, { nodeType, signal, onProgress }) => Promise<{ value, url }>` | 保存檔案，`value` 寫入文檔 |
+| `resolve` | `(value, { nodeType, signal }) => Promise<string>` | 把存儲值換成展示地址 |
+| `validate` | `(file, { nodeType }) => string \| undefined` | 可選；返回錯誤文案即拒絕該檔案 |
+| `fetchRemote` | `(url, { nodeType, signal }) => Promise<Blob>` | 可選；下載瀏覽器無法跨域讀取的外鏈檔案 |
+| `isOwnUrl` | `(url: URL, { nodeType }) => boolean` | 可選；不提示轉存的自有地址 |
+
+### 文檔工具函數
+
+| 導出 | 說明 |
+| :--- | :--- |
+| `docToHtml(json)` / `htmlToDoc(html)` | 文檔 JSON 與 HTML 互轉（僅瀏覽器） |
+| `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | 帶版本號的文檔檔案，包含圖表源數據 |
+| `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | 保存為本機檔案、從本機檔案打開 |
+| `requestRemoteFileScan(editor)` | 整篇替換內容後重新檢測外鏈檔案 |
+

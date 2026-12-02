@@ -1,0 +1,90 @@
+---
+title: Concetti chiave
+description: La prop glass e il materiale, ereditarietà, Over-Glass, forme desktop / mobile, supporto browser, animazioni e priorità delle impostazioni.
+keywords:
+  - Concetti chiave
+  - glass
+  - Materiale
+  - Opaco
+  - Ereditarietà
+  - Over-Glass
+  - Responsive
+  - Supporto browser
+  - Safari
+  - Firefox
+  - Riduci movimento
+  - Priorità
+---
+
+Questa pagina spiega le poche regole seguite da ogni componente. Una volta apprese, il comportamento di qualsiasi componente diventa prevedibile.
+
+## Materiale vetro: la prop `glass`
+
+Ogni componente in vetro espone la stessa prop booleana `glass`:
+
+- **Vetro per impostazione predefinita**: sfondo traslucido e sfocato, con rifrazione e riflessi sui bordi.
+- **`glass={false}` è 100% opaco**:
+  - i pannelli (Card, Dialog, Popover, menu, Sidebar…) mantengono la stessa forma con riempimento opaco;
+  - i controlli (Button, Input, Switch, Tabs…) tornano allo stile pieno con bordo dei design kit Apple.
+
+`variant` descrive solo significato o colore (es. `secondary`, `destructive`); non esiste `variant="glass"`.
+
+```tsx
+<Button>Glass (default)</Button>
+<Button glass={false}>Opaque</Button>
+```
+
+## Ereditarietà del materiale
+
+Quando un componente non riceve `glass` esplicitamente, eredita il materiale della superficie su cui si trova:
+
+- i componenti dentro una Card, Dialog, menu o altra superficie opaca diventano opachi;
+- gli overlay aperti da una superficie opaca (un popup Select, un sottomenu, un Tooltip…) sono anch’essi opachi;
+- fuori da qualsiasi superficie vale l’impostazione globale (`<LiquidGlassProvider glass>`), vetro per default.
+
+```tsx
+<Card glass={false}>
+  {/* nessuna prop glass: eredita dalla Card, quindi Select e popup sono opachi */}
+  <Select>…</Select>
+</Card>
+```
+
+Un valore `glass` esplicito sul componente vince sempre.
+
+## Over-Glass: niente vetro su vetro
+
+Sovrapporre vetro su vetro riduce la leggibilità; per questo, dentro una superficie in vetro, Button, Input, Textarea, Card e altri passano automaticamente allo stile **Over-Glass** dei design kit: riempimento delicato in modalità chiara e colore di accento pieno per i pulsanti primari. Avviene automaticamente e può essere sovrascritto con `surface`.
+
+## Forme desktop e mobile
+
+Il breakpoint è fisso a **`768px`** e dipende solo dalla larghezza dello schermo — non esiste una prop `platform`:
+
+- **`768px` e oltre**: dimensioni, densità e interazioni macOS;
+- **sotto `768px`**: dimensioni touch iOS (aree più ampie e testo da almeno 16px per evitare lo zoom di Safari).
+
+Quando le due piattaforme usano contenitori diversi, il componente cambia struttura. Select e DropdownMenu diventano drawer inferiori scorrevoli in stile elenco raggruppato iOS su smartphone, mentre i componenti hover come HoverCard e Tooltip si aprono con tocco o pressione prolungata.
+
+## Supporto browser
+
+La rifrazione ottica usa i filtri SVG di sfondo, oggi supportati solo da Chromium. Gli altri browser passano automaticamente a vetro satinato con stesso colore e sfocatura; layout e interazioni restano identici:
+
+| Browser | Risultato |
+| :--- | :--- |
+| Chrome, Edge, Arc e altri browser Chromium (Android incluso) | Rifrazione bordi + sfocatura sfondo |
+| Safari (macOS / iOS) | Vetro satinato (senza rifrazione) |
+| Firefox | Vetro satinato (senza rifrazione) |
+
+## Animazioni e accessibilità
+
+Le animazioni usano molle Motion tarate separatamente per macOS e iOS. Ogni componente animato accetta `disableMotion` e le animazioni si disattivano automaticamente con Riduci movimento. Base UI gestisce tastiera, focus e screen reader.
+
+## Priorità delle impostazioni
+
+Impostazioni come `glass`, `disableMotion`, `locale` e `messages` possono essere definite su più livelli, dalla priorità più alta alla più bassa:
+
+1. **La prop del componente stesso** — vale per tutte le parti e gli overlay aperti;
+2. **L’ambito esterno più vicino** — superficie opaca contenitrice, `locale` / `messages` di un componente genitore o `<LiquidGlassConfig>`;
+3. **Il `<LiquidGlassProvider>` globale**;
+4. **Valori predefiniti integrati** — vetro, animazioni attive, inglese.
+
+Vedi [Impostazioni globali](/it/docs/liquid-glass) per provider e `LiquidGlassConfig`, e [Internazionalizzazione](/it/docs/i18n) per le 12 lingue.

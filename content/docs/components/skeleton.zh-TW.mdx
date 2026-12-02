@@ -1,0 +1,27 @@
+---
+title: Skeleton 佔位骨架
+description: Apple 27 風格的內容佔位塊，類似 SwiftUI redacted 佔位：柔和系統填充色與緩慢呼吸動畫，可放在普通內容、液態玻璃與 Over-Glass 表面上。
+keywords:
+  - Skeleton
+  - 骨架屏
+  - 佔位
+  - 加載佔位
+  - Placeholder
+  - Redacted
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Skeleton className="h-4 w-32" />`）。獨立使用時採用更清晰的系統填充色（淺色 `rgba(0,0,0,.14)` / 深色 `rgba(255,255,255,.20)`）與 0.5px 細內描邊，置於 `Card` 等玻璃/表面容器內自動柔和為 `rgba(0,0,0,.10)` / `rgba(255,255,255,.14)`，配 7px 圓角；開啓「減弱動態效果」後停止呼吸動畫。
+
+<ComponentPreview name="skeleton-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/skeleton.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/skeleton
+```
+

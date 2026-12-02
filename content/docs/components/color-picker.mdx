@@ -26,12 +26,13 @@ The spectrum is [`react-colorful`](https://github.com/omgovich/react-colorful) (
 
 ## Installation (Shadcn Registry)
 
-```bash
-# Install via the @liquid-glass namespace (includes button, input, popover, react-colorful and liquid-glass)
-npx shadcn@latest add @liquid-glass/color-picker
-
-# Or install directly via URL
+```bash title="1. Install directly via URL"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/color-picker.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/color-picker
 ```
 
 ## Inline Panel

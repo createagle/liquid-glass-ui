@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Liquid Glass UI" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Marina Bay Morning Loop</name></metadata>
+  <trk>
+    <name>Waterfront Path</name>
+    <trkseg>
+      <trkpt lat="1.2834" lon="103.8607"><ele>5</ele></trkpt>
+      <trkpt lat="1.2868" lon="103.8545"><ele>6</ele></trkpt>
+      <trkpt lat="1.2893" lon="103.8588"><ele>7</ele></trkpt>
+      <trkpt lat="1.2834" lon="103.8607"><ele>5</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

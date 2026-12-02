@@ -1,0 +1,114 @@
+---
+title: 快速開始
+description: 註冊 Liquid Glass UI 的 shadcn Registry，安裝第一個元件，並按需接入全局設定。
+keywords:
+  - 快速開始
+  - 安裝
+  - 安裝指南
+  - Liquid Glass UI
+  - 液態玻璃
+  - shadcn registry
+  - components.json
+  - 命名空間
+---
+
+Liquid Glass UI 透過 shadcn Registry 分發：CLI 會把元件源碼、樣式變量和依賴一起裝進你的專案。如果還不瞭解這套庫，可以先讀 [介紹](/zh-TW/docs/introduction)。
+
+## 準備
+
+- 一個 **React 19** 專案，已接入 **Tailwind CSS v4**（Next.js、Vite 等均可）。
+- 已執行過 `npx shadcn@latest init`，專案里有 `components.json`，並啓用了 CSS 變量。
+
+## 1. 註冊 Registry
+
+把 `@liquid-glass` 命名空間加入專案：
+
+```bash
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+```
+
+它會在 `components.json` 中寫入下面這段，你也可以手動添加：
+
+```json
+{
+  "registries": {
+    "@liquid-glass": "https://liquid-glass-ui.createagle.top/r/{name}.json"
+  }
+}
+```
+
+## 2. 安裝元件
+
+```bash
+npx shadcn@latest add @liquid-glass/button
+```
+
+第一次安裝時，CLI 還會一並裝好所有元件共用的基礎部分：
+
+- **`liquid-glass`**：通透度、玻璃與 Apple 系統色的 CSS 變量（含深色模式），以及動效預設 `lib/liquid-motion.ts`；
+- **`liquid-glass-provider`** 與 **`liquid-surface`**：全局設定與玻璃光學內核；
+- 用到的 npm 包，例如 `@base-ui/react`、`motion`、`cn`。
+
+區塊的安裝方式相同，例如 `npx shadcn@latest add @liquid-glass/data-table`。不想註冊命名空間時，也可以直接用地址安裝：
+
+```bash
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+## 3. 使用
+
+```tsx
+import { Button } from '@/components/ui/button';
+
+export function Toolbar() {
+  return (
+    <div className="flex gap-2">
+      <Button>繼續</Button>
+      <Button variant="secondary">稍後</Button>
+      {/* glass={false}：完全不透明 */}
+      <Button variant="secondary" glass={false}>
+        取消
+      </Button>
+    </div>
+  );
+}
+```
+
+玻璃會透出並折射背後的內容，放在彩色圖片、漸變或內容之上效果最明顯；在純色背景上看起來接近磨砂白（深色模式下為磨砂黑）。
+
+## 4. 接入全局設定（可選）
+
+不接 Provider 時，元件使用預設的通透度（`0.75`）、英文文案並開啓動效。需要調節通透度、強調色或語言時，在根佈局包裹 `LiquidGlassProvider`：
+
+```tsx title="app/layout.tsx"
+import { LiquidGlassProvider } from '@/components/ui/liquid-glass-provider';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="zh-CN">
+      <body>
+        <LiquidGlassProvider locale="zh-CN">{children}</LiquidGlassProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+通透度滑桿、強調色、局部設定與全部屬性見 [全局設定](/zh-TW/docs/liquid-glass)。
+
+## 常見問題
+
+- **Safari / Firefox 里沒有折射效果？** 這兩個瀏覽器不支援 SVG 背景濾鏡，玻璃會自動退回顏色、模糊一致的毛玻璃，屬於預期行為，詳見 [核心概念](/zh-TW/docs/concepts#瀏覽器相容)。
+- **深色模式怎麼開？** 與 shadcn/ui 相同，在 `html` 上加 `dark` 類即可，例如使用 `next-themes`。
+- **能在 Vite 等非 Next.js 專案里用嗎？** 可以，元件不依賴 Next.js。
+- **怎麼讓 AI 編程工具瞭解這套元件？** 見 [AI 與 LLM](/zh-TW/docs/ai)。
+
+## 參與本專案開發
+
+克隆本倉庫後：
+
+```bash
+pnpm dev             # 啓動檔案站
+pnpm registry:build  # 重新生成 public/r/*.json
+pnpm build           # 完整建構並靜態匯出到 out/
+```

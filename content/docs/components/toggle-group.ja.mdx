@@ -13,9 +13,9 @@ keywords:
 
 shadcn/ui 標準 JSX API（`<ToggleGroup>` + `<ToggleGroupItem value>`、`multiple`、`value` / `defaultValue` / `onValueChange`、`orientation`）に完全互換です：
 
-- **セグメントコントロール（デフォルト `spacing={0}`）**：全項目が 1 つのカプセル背景と細い区切り線を共有し、押下項目はアクセントカラー塗りつぶしになります。
-- **独立ボタン（`spacing > 0`）**：各項目が独立した `Toggle` となり `variant="outline"` と併用できます。
-- **Liquid Glass ツールバー（`glass`）**：グループ全体を 1 つの `Regular - Small` ガラスカプセルにまとめ、内部は自動的に Over-Glass になります。
+- **セグメントコントロール（デフォルト `spacing={0}`）**：全項目が統一された余白（iOS 4px / macOS 2px）の共有カプセル内に収まり、細い区切り線とアクセントカラー塗りつぶしの押下状態を共有します。
+- **独立ボタン（`spacing > 0`）**：各項目がグループの `glass` を継承する独立した `Toggle` となり、`variant="outline"` と併用できます。
+- **Liquid Glass と不透明の切り替え（`glass`）**：`spacing={0}` では共有 `Regular - Small` ガラスカプセル（内部は Over-Glass）となり、`glass={false}` でも同一のカプセル形状のまま 100% 不透明で描画されます。`spacing > 0` では各項が独立したガラスまたは不透明トグルとして描画され、ガラス表面上では自動で Over-Glass に切り替わります。
 
 ## Liquid Glass ツールバー
 
@@ -23,7 +23,12 @@ shadcn/ui 標準 JSX API（`<ToggleGroup>` + `<ToggleGroupItem value>`、`multip
 
 ## インストール（Shadcn Registry）
 
-```bash
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle-group.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/toggle-group
 ```
 
@@ -46,7 +51,7 @@ npx shadcn@latest add @liquid-glass/toggle-group
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `spacing` | `number` | `0` | 項目間隔（`0` でセグメントコントロール） |
-| `glass` | `boolean` | `true` | 共有 Liquid Glass カプセル。`false` で 100% 不透明 Bordered。ガラス表面上では自動無効化 |
+| `glass` | `boolean` | `true` | `spacing={0}` では共有 Liquid Glass カプセル（`false` でも同形状で 100% 不透明）。`spacing > 0` では各子項目へ継承。ガラス表面上では自動で Over-Glass 化 |
 | `variant` | `'default' \| 'outline'` | — | 各項目へ透過（`spacing > 0` のみ有効） |
 | `size` | `'sm' \| 'default' \| 'lg'` | — | 各項目へ透過するサイズ |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 並び方向 |

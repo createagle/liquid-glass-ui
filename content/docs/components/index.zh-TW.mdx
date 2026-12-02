@@ -1,0 +1,532 @@
+---
+title: 元件總覽
+description: 基於 Apple macOS 27 與 iOS 27 規範打造的響應式 Liquid Glass 元件庫，按設備尺寸自動切換桌面端與行動端形態並支援 shadcn Registry 安裝。
+keywords:
+  - IconPicker
+  - Tree
+  - 樹形控件
+  - ColorPicker
+  - 顏色選擇器
+  - 全部元件
+  - Button
+  - 按鈕
+  - Tabs
+  - 分頁
+  - 分段控制器
+  - Select
+  - 選擇器
+  - 下拉選單
+  - 底部抽屜
+  - Switch
+  - 開關
+  - Slider
+  - 滑桿
+  - Dialog
+  - 彈窗
+  - DropdownMenu
+  - 下拉選單
+  - ContextMenu
+  - 上下文選單
+  - 右鍵選單
+  - Popover
+  - 氣泡卡片
+  - Checkbox
+  - 核取方塊
+  - RadioGroup
+  - 單選框
+  - Input
+  - 輸入框
+  - Textarea
+  - 多行文字框
+  - Badge
+  - 徽章
+  - Card
+  - 卡片
+  - Drawer
+  - 抽屜
+  - Sheet
+  - 側邊抽屜
+  - Toast
+  - 通知
+  - Tooltip
+  - 文字提示
+  - HoverCard
+  - 懸浮卡片
+  - Command
+  - 命令面板
+  - Combobox
+  - 可搜索選擇器
+  - Menubar
+  - 選單欄
+  - NavigationMenu
+  - 導覽選單
+  - Calendar
+  - 日曆
+  - DatePicker
+  - Sidebar
+  - 側邊欄
+  - Toggle
+  - 切換按鈕
+  - ToggleGroup
+  - 切換按鈕組
+  - Segmented Control
+  - Field
+  - 表單字段
+  - Form
+  - InputGroup
+  - 輸入框組合
+  - 搜索框
+  - Label
+  - 標籤
+  - Progress
+  - 進度條
+  - Spinner
+  - 活動指示器
+  - 加載中
+  - Skeleton
+  - 骨架屏
+  - Accordion
+  - 折疊面板
+  - Collapsible
+  - 可折疊
+  - Avatar
+  - 頭像
+  - Alert
+  - 提示
+  - Breadcrumb
+  - 麵包屑
+  - Pagination
+  - 分頁
+  - Table
+  - 表格
+  - ScrollArea
+  - 捲動區域
+  - Separator
+  - 分隔線
+  - Item
+  - 列表項
+  - Empty
+  - 空狀態
+  - InputOTP
+  - 驗證碼
+  - ButtonGroup
+  - 按鈕組
+  - Kbd
+  - 快捷鍵
+  - Carousel
+  - 輪播
+  - Resizable
+  - 可調整分欄
+  - Bubble
+  - 消息氣泡
+  - Message
+  - 消息
+  - Attachment
+  - 附件
+  - MessageScroller
+  - 對話捲動
+  - CodeBlock
+  - 程式碼區塊
+  - Marker
+  - 標記
+  - Trace
+  - 執行追蹤
+  - Questionnaire
+  - 問卷
+  - Chart
+  - 圖表
+  - AspectRatio
+  - 寬高比
+  - Direction
+  - 文字方向
+  - 液態玻璃元件
+  - 響應式
+---
+
+當前腳手架已按 `shadcn@latest init --defaults`（`base-nova` / `@base-ui/react` / Tailwind CSS v4）安裝全部 63 個基礎元件，並統一採用 **Tailwind 原生斷點（`md:` / `768px`）+ `useIsMobile()`** 與 **`@liqui-design/glass` + `motion/react`** 實現 Apple Liquid Glass 質感與響應式切換。
+
+## 已完成改造
+
+<Cards>
+  <Card
+    title="Accordion 折疊面板"
+    description="細分隔線行、尾部 chevron 旋轉與高度彈性動畫的 Apple 27 展開式列表，放入玻璃 Card 即為 Inset Grouped 分組。"
+    href="/zh-TW/docs/components/accordion"
+  />
+  <Card
+    title="Alert 行內提示"
+    description="分組表面加細描邊的行內提示條，支援操作按鈕與 Apple Red 警示變體。"
+    href="/zh-TW/docs/components/alert"
+  />
+  <Card
+    title="AlertDialog 警示框"
+    description="嚴格還原 Apple 27 官方警示框規範：桌面端 26px 圓角緊湊佈局，行動端 34px 大圓角與 48px 獨立膠囊操作按鈕。"
+    href="/zh-TW/docs/components/alert-dialog"
+  />
+  <Card
+    title="AspectRatio 寬高比"
+    description="按固定寬高比顯示圖片、影片或卡片的佈局工具，基於原生 CSS aspect-ratio。"
+    href="/zh-TW/docs/components/aspect-ratio"
+  />
+  <Card
+    title="Attachment 附件"
+    description="預設液態玻璃的檔案與圖片附件卡片，支援上傳中、失敗與待添加狀態，放進消息輸入框時自動切換為 Over-Glass。"
+    href="/zh-TW/docs/components/attachment"
+  />
+  <Card
+    title="Avatar 頭像"
+    description="0.5px 內描邊與 iOS 通訊錄風格漸變縮寫頭像，支援在線徽標與頭像組。"
+    href="/zh-TW/docs/components/avatar"
+  />
+  <Card
+    title="Badge 徽章"
+    description="全圓角膠囊液態玻璃徽章，保持 shadcn 6 種語義變體並預設開啓 glass 材質與動態主題色聯動。"
+    href="/zh-TW/docs/components/badge"
+  />
+  <Card
+    title="Breadcrumb 路徑導覽"
+    description="仿 Finder 路徑欄，連結懸停圓角底色與細 chevron 分隔符。"
+    href="/zh-TW/docs/components/breadcrumb"
+  />
+  <Card
+    title="Bubble 消息氣泡"
+    description="Apple Messages 風格聊天氣泡：發送為強調色實色、收到為系統灰，支援 Tapback 回應與可選液態玻璃氣泡。"
+    href="/zh-TW/docs/components/bubble"
+  />
+  <Card
+    title="Button 按鈕"
+    description="按設備尺寸自動切換 iOS 27 / macOS 27 形態的響應式按鈕，保持 shadcn 6 種標準語義變體並支援正交 glass 液態玻璃材質。"
+    href="/zh-TW/docs/components/button"
+  />
+  <Card
+    title="ButtonGroup 按鈕組"
+    description="預設合併為工具列共享液態玻璃膠囊，glass={false} 時首尾全圓角拼接為分段行，支援文字前綴與縱向排列。"
+    href="/zh-TW/docs/components/button-group"
+  />
+  <Card
+    title="Calendar 日曆"
+    description="支援全圓 Apple Blue 選中膠囊、連續區間柔和底帶與年月下拉跳轉的液態玻璃日曆，可無縫嵌入 Popover 與行動端 Drawer。"
+    href="/zh-TW/docs/components/calendar"
+  />
+  <Card
+    title="Card 卡片"
+    description="預設開啓獨立層液態玻璃（不截斷內部 Switch / Slider 光學折射），自帶邊緣折射，支援 glass={false} 不透明模式與 over-glass 嵌套分組卡片。"
+    href="/zh-TW/docs/components/card"
+  />
+  <Card
+    title="Carousel 輪播"
+    description="前後翻頁按鈕為液態玻璃圓形按鈕的 Embla 輪播。"
+    href="/zh-TW/docs/components/carousel"
+  />
+  <Card
+    title="Chart 圖表"
+    description="基於 Recharts 的 Apple 風格圖表：系統色調色板、細分隔網格與液態玻璃 Tooltip。"
+    href="/zh-TW/docs/components/chart"
+  />
+  <Card
+    title="Checkbox 核取方塊"
+    description="全端統一圓角方框語義（方框復選、圓圈單選），行動端放大觸控熱區 ↔ 桌面端 macOS 27 精密比例，支援半選（Indeterminate）、正交 glass 材質與彈簧勾選動效。"
+    href="/zh-TW/docs/components/checkbox"
+  />
+  <Card
+    title="CodeBlock 程式碼區塊"
+    description="預設液態玻璃的程式碼視圖，支援行號、差異高亮行與一鍵複製。"
+    href="/zh-TW/docs/components/code-block"
+  />
+  <Card
+    title="Collapsible 可折疊區域"
+    description="內置 Apple 27 曲線高度動畫的無樣式展開容器，適用於檔案夾樹與詳細資訊區域。"
+    href="/zh-TW/docs/components/collapsible"
+  />
+  <Card
+    title="Color Picker 顏色選擇器"
+    description="Apple 27 取色器風格的十六進制顏色輸入：桌面端液態玻璃面板（色譜、色相條、系統色板），行動端 iOS 27 底部 Drawer。"
+    href="/zh-TW/docs/components/color-picker"
+  />
+  <Card
+    title="Combobox 可搜索選擇器"
+    description="桌面端呈現全圓角液態玻璃搜索框與 Apple Blue 懸浮下拉選單，行動端自動切換為內置搜索欄與分組列表的 iOS 27 底部液態玻璃 Drawer。"
+    href="/zh-TW/docs/components/combobox"
+  />
+  <Card
+    title="Command 命令面板"
+    description="桌面端呈現 macOS 27 Spotlight 液態玻璃面板，行動端自動切換為可下滑關閉的 iOS 27 底部液態玻璃 Drawer 與 Inset Grouped 分組列表。"
+    href="/zh-TW/docs/components/command"
+  />
+  <Card
+    title="ContextMenu 上下文選單"
+    description="桌面端右鍵彈出 macOS 27 液態玻璃選單，行動端長按自動切換為 iOS 27 底部液態玻璃 Drawer，支援二級子選單推進與返回。"
+    href="/zh-TW/docs/components/context-menu"
+  />
+  <Card
+    title="Dialog 對話框"
+    description="桌面端呈現 macOS 27 居中液態玻璃彈窗，行動端自動切換為可下滑關閉的 iOS 27 底部液態玻璃 Sheet。"
+    href="/zh-TW/docs/components/dialog"
+  />
+  <Card
+    title="Direction 文字方向"
+    description="為從右到左（RTL）界面提供方向上下文，Slider、Switch 等元件自動鏡像。"
+    href="/zh-TW/docs/components/direction"
+  />
+  <Card
+    title="DocsPage 檔案頁目錄導覽"
+    description="與 fumadocs-ui 一致的檔案頁與目錄導軌：桌面端固定無外框純文字側邊欄並支援內部捲動，行動端垂直展開收起欄與環形閱讀進度條。"
+    href="/zh-TW/docs/components/docs-page"
+  />
+  <Card
+    title="Drawer 抽屜"
+    description="遵循 iOS 27 貼邊大圓角液態玻璃規範的手勢抽屜，支援四向滑出、多段吸附點與獨立層光學折射。"
+    href="/zh-TW/docs/components/drawer"
+  />
+  <Card
+    title="DropdownMenu 下拉選單"
+    description="桌面端呈現 macOS 27 懸浮液態下拉選單，行動端自動切換為 iOS 27 底部液態玻璃 Drawer 與分組列表，支援二級子選單返回導覽。"
+    href="/zh-TW/docs/components/dropdown-menu"
+  />
+  <Card
+    title="Empty 空狀態"
+    description="類似 ContentUnavailableView 的空狀態，帶圖標塊、標題與操作按鈕。"
+    href="/zh-TW/docs/components/empty"
+  />
+  <Card
+    title="Field 表單字段"
+    description="按 Apple 27 表單排版組合標籤、控件、說明與錯誤提示，支援橫向 / 響應式佈局與 Inset Grouped 分頁片。"
+    href="/zh-TW/docs/components/field"
+  />
+  <Card
+    title="HoverCard 懸浮卡片"
+    description="macOS 27 22px 圓角液態玻璃懸浮預覽卡片，適用於用戶資訊、連結摘要與設計規範快速預覽。"
+    href="/zh-TW/docs/components/hover-card"
+  />
+  <Card
+    title="IconPicker 圖標選擇器"
+    description="從 Iconify 20 萬+ 圖標中搜索或按圖標集挑選：觸發器同 Select，桌面液態玻璃氣泡 ↔ 行動端底部 Drawer；DynamicIcon 按名字渲染圖標。"
+    href="/zh-TW/docs/components/icon-picker"
+  />
+  <Card
+    title="Input 輸入框"
+    description="對齊 macOS 27 與 iOS 27 Text Fields 規範，支援 3.5px Apple Blue 聚焦光環、防 Safari 縮放字號以及 glass 與 over-glass 雙材質適配。"
+    href="/zh-TW/docs/components/input"
+  />
+  <Card
+    title="InputGroup 輸入框組合"
+    description="搜索框、地址欄與消息輸入框共用一個 Apple 27 膠囊表面，預設液態玻璃材質並支援 Over-Glass 自動切換。"
+    href="/zh-TW/docs/components/input-group"
+  />
+  <Card
+    title="InputOTP 驗證碼輸入"
+    description="獨立圓角輸入格與強調色聚焦光環的驗證碼輸入。"
+    href="/zh-TW/docs/components/input-otp"
+  />
+  <Card
+    title="Item 列表單元格"
+    description="類似 iOS 設定行的列表單元格，支援圖標、說明與操作控件。"
+    href="/zh-TW/docs/components/item"
+  />
+  <Card
+    title="Kbd 快捷鍵"
+    description="柔和鍵帽底色的鍵盤快捷鍵字形，適用於選單與 Tooltip。"
+    href="/zh-TW/docs/components/kbd"
+  />
+  <Card
+    title="Label 標籤"
+    description="Apple 27 表單標籤，行動端 15px ↔ 桌面端 13px，自動響應相鄰控件停用態。"
+    href="/zh-TW/docs/components/label"
+  />
+  <Card
+    title="Marker 標記"
+    description="對話與列表中的時間戳、系統事件與分組標題，可選細分隔線。"
+    href="/zh-TW/docs/components/marker"
+  />
+  <Card
+    title="Menubar 選單欄"
+    description="桌面端呈現 macOS 27 全圓角懸浮玻璃選單欄與無縫懸停切換，行動端自動切換為 iOS 27 底部液態玻璃 Drawer 與分組列表。"
+    href="/zh-TW/docs/components/menubar"
+  />
+  <Card
+    title="Message 消息"
+    description="頭像、發送者名稱、氣泡與送達狀態的群聊消息行佈局，按 iOS 27 ↔ macOS 27 字號與間距排版。"
+    href="/zh-TW/docs/components/message"
+  />
+  <Card
+    title="MessageScroller 對話捲動容器"
+    description="自動吸附最新消息並保持閱讀位置的聊天記錄容器，向上翻閱時浮現液態玻璃「回到底部」按鈕。"
+    href="/zh-TW/docs/components/message-scroller"
+  />
+  <Card
+    title="AppBar 網站導覽"
+    description="隨視窗寬度換位置的網站導覽：桌面端是頂欄，捲動後收成懸浮玻璃膠囊；手機端是底部懸浮的 iOS 27 標籤列。"
+    href="/zh-TW/docs/components/app-bar"
+  />
+  <Card
+    title="NavigationMenu 導覽選單"
+    description="桌面端呈現懸浮膠囊導覽欄與動態自適應玻璃浮層，行動端自動切換為 iOS 27 底部液態玻璃 Drawer。"
+    href="/zh-TW/docs/components/navigation-menu"
+  />
+  <Card
+    title="Pagination 分頁"
+    description="當前頁為 Bordered 中性膠囊的分頁器，行動端 44px 觸控熱區。"
+    href="/zh-TW/docs/components/pagination"
+  />
+  <Card
+    title="Popover 氣泡卡片"
+    description="桌面端呈現 macOS 27 20px 圓角液態玻璃懸浮面板，行動端自動切換為可下滑關閉的 iOS 27 底部液態玻璃 Sheet。"
+    href="/zh-TW/docs/components/popover"
+  />
+  <Card
+    title="Progress 進度條"
+    description="Apple 27 膠囊線性進度條，強調色實心進度與 0.5px 細描邊軌道，支援雙檔尺寸與不確定進度掃光。"
+    href="/zh-TW/docs/components/progress"
+  />
+  <Card
+    title="Questionnaire 問卷"
+    description="一次一題的分步問卷：Apple 風格單選 / 多選卡片、字母快捷鍵與液態玻璃輸入框。"
+    href="/zh-TW/docs/components/questionnaire"
+  />
+  <Card
+    title="RadioGroup 單選框組"
+    description="行動端 22px 觸控圓環 ↔ 桌面端 16px macOS 27 精密單選圓環，支援組級 size / glass 透傳與彈性立體內圓點。"
+    href="/zh-TW/docs/components/radio-group"
+  />
+  <Card
+    title="Resizable 可調整分欄"
+    description="macOS 分欄視圖風格，分隔線懸停與拖動時高亮為強調色。"
+    href="/zh-TW/docs/components/resizable"
+  />
+  <Card
+    title="ScrollArea 捲動區域"
+    description="靜止隱藏、捲動時淡入、懸停加粗的 Apple 懸浮捲動條。"
+    href="/zh-TW/docs/components/scroll-area"
+  />
+  <Card
+    title="Select 選擇器"
+    description="桌面端展開 macOS 27 液態下拉選單，行動端自動切換為可下滑關閉的 iOS 27 底部液態玻璃 Drawer 列表。"
+    href="/zh-TW/docs/components/select"
+  />
+  <Card
+    title="Separator 分隔線"
+    description="Apple 27 系統分隔線顏色，支援橫向與縱向。"
+    href="/zh-TW/docs/components/separator"
+  />
+  <Card
+    title="Sheet 側邊抽屜"
+    description="桌面端呈現 macOS 27 懸浮 26px 圓角液態玻璃檢查器面板，行動端自動切換為 iOS 27 貼邊大圓角抽屜。"
+    href="/zh-TW/docs/components/sheet"
+  />
+  <Card
+    title="Sidebar 側邊欄"
+    description="macOS 27 懸浮 22px 圓角液態玻璃側邊欄與圖標折疊模式，行動端自動切換為玻璃側滑 Sheet，支援 ⌘B 快捷鍵。"
+    href="/zh-TW/docs/components/sidebar"
+  />
+  <Card
+    title="Skeleton 佔位骨架"
+    description="類似 SwiftUI redacted 的柔和佔位塊，適用於普通內容與液態玻璃表面。"
+    href="/zh-TW/docs/components/skeleton"
+  />
+  <Card
+    title="Slider 滑桿"
+    description="macOS 27 / iOS 27 橫膠囊液態玻璃滑桿，拖動時膨脹為透明折射水滴，支援等距刻度、雙滑桿區間與控制中心玻璃軌道。"
+    href="/zh-TW/docs/components/slider"
+  />
+  <Card
+    title="Spinner 活動指示器"
+    description="八輻條逐格旋轉的 Apple 27 系統活動指示器，行動端 20px ↔ 桌面端 16px，繼承文字顏色。"
+    href="/zh-TW/docs/components/spinner"
+  />
+  <Card
+    title="Switch 開關"
+    description="按住或拖動滑桿時膨脹為透明液態折射水滴，支援實時軌道色彩漸變、速度拉伸與響應式 iOS / macOS 尺寸與色彩切換。"
+    href="/zh-TW/docs/components/switch"
+  />
+  <Card
+    title="Table 表格"
+    description="細分隔線行、強調色選中行與次要文字表頭的 Apple 27 列表表格。"
+    href="/zh-TW/docs/components/table"
+  />
+  <Card
+    title="Tabs 分頁"
+    description="支援懸浮玻璃膠囊、iOS 27 懸浮 Tab Bar 與分段控制器，按住滑桿拖動可體驗液態折射透鏡放大與速度拉伸。"
+    href="/zh-TW/docs/components/tabs"
+  />
+  <Card
+    title="Textarea 多行文字框"
+    description="支援 CSS field-sizing-content 自動增高、Apple Blue 聚焦光環，以及 default / over-glass / glass 三態材質適配。"
+    href="/zh-TW/docs/components/textarea"
+  />
+  <Card
+    title="Toast 輕提示通知"
+    description="macOS 27 右上角與 iOS 27 頂部居中液態玻璃通知橫幅，支援多條堆疊展開、手勢滑動關閉與語義狀態圖標。"
+    href="/zh-TW/docs/components/toast"
+  />
+  <Card
+    title="Toggle 切換按鈕"
+    description="對齊 macOS 27 工具列與 iOS 27 Toolbar 觸控尺寸，按下態為強調色實心填充，支援正交 glass 液態玻璃材質與 Over-Glass 自動切換。"
+    href="/zh-TW/docs/components/toggle"
+  />
+  <Card
+    title="ToggleGroup 切換按鈕組"
+    description="spacing={0} 組合為 Apple 27 分段控制器，glass 時為 macOS 27 工具列液態玻璃分段按鈕組，支援單選 / 多選與縱向排列。"
+    href="/zh-TW/docs/components/toggle-group"
+  />
+  <Card
+    title="Tooltip 文字提示"
+    description="macOS 27 懸浮液態玻璃提示膠囊，支援快捷鍵徽標、四向錨定，glass={false} 為 100% 不透明提示。"
+    href="/zh-TW/docs/components/tooltip"
+  />
+  <Card
+    title="Trace 執行追蹤"
+    description="AI 或任務執行步驟列表：執行中流光、失敗紅色，可折疊查看詳情。"
+    href="/zh-TW/docs/components/trace"
+  />
+  <Card
+    title="Tree 樹"
+    description="macOS 27 大綱視圖風格的樹：展開收起、單選與父子聯動勾選；配套 TreeSelect 桌面液態玻璃選單 ↔ 行動端 iOS 27 底部 Drawer。"
+    href="/zh-TW/docs/components/tree"
+  />
+  <Card
+    title="Upload 檔案上傳"
+    description="Apple 液態玻璃風格檔案上傳元件，內置精緻預設拖曳區、檔案校驗、上傳進度與完全可自訂的觸發器樣式。"
+    href="/zh-TW/docs/components/upload"
+  />
+</Cards>
+
+## 液態玻璃快速體驗（Tabs）
+
+點擊切換或**按住激活膠囊左右拖動**，直觀體驗液態透鏡掠過文字時的放大彎曲折射；右上角可一鍵切換 **桌面 / 平板 / 行動端** 設備效果或查看完整源碼，左側邊欄底部支援全局切換預覽背景：
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## Registry 產物
+
+執行 `pnpm registry:build` 後，基礎樣式包 `liquid-glass` 與所有 `components/ui/*.tsx` 會自動同步到根目錄 `registry.json`，並編譯為 `public/r/<name>.json`（靜態匯出時位於 `out/r/<name>.json`）。
+
+- `public/r/registry.json`：完整元件目錄清單
+- `public/r/liquid-glass.json`：Apple 系統色、`@liqui-design/glass` Token 與 Motion 彈簧預設
+- `public/r/button.json`：響應式 Liquid Glass Button
+- `public/r/tabs.json`：響應式 Liquid Glass Tabs（自動關聯 `@liquid-glass/liquid-lens`）
+- `public/r/select.json`：響應式 Select（自動關聯 `@liquid-glass/drawer`、`hooks/use-mobile.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/switch.json`：響應式 Liquid Glass Switch（自動關聯 `@liquid-glass/liquid-lens`、`hooks/use-mobile.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/slider.json`：響應式 Liquid Glass Slider（自動關聯 `@liquid-glass/liquid-lens`、`hooks/use-mobile.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/dialog.json`：響應式 Liquid Glass Dialog（自動關聯 `@liquid-glass/drawer`、`@liquid-glass/button`、`hooks/use-mobile.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/alert-dialog.json`：響應式 Liquid Glass AlertDialog（自動關聯 `@liquid-glass/button` 與 `@liquid-glass/liquid-glass`）
+- `public/r/dropdown-menu.json`：響應式 Liquid Glass DropdownMenu（自動關聯 `@liquid-glass/drawer`、`@liquid-glass/liquid-surface`、`hooks/use-mobile.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/context-menu.json`：響應式 Liquid Glass ContextMenu（自動關聯 `@liquid-glass/drawer`、`@liquid-glass/liquid-surface`、`hooks/use-mobile.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/popover.json`：響應式 Liquid Glass Popover（自動關聯 `@liquid-glass/drawer`、`@liquid-glass/liquid-surface`、`hooks/use-mobile.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/checkbox.json`：響應式 Liquid Glass Checkbox（自動關聯 `lib/liquid-motion.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/radio-group.json`：響應式 Liquid Glass RadioGroup（自動關聯 `lib/liquid-motion.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/input.json`：響應式 Liquid Glass Input（自動關聯 `@liquid-glass/liquid-glass`）
+- `public/r/textarea.json`：響應式 Liquid Glass Textarea（自動關聯 `@liquid-glass/liquid-glass`）
+- `public/r/card.json`：響應式 Liquid Glass Card（自動關聯 `@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/badge.json`：響應式 Liquid Glass Badge（自動關聯 `@liquid-glass/liquid-glass`）
+- `public/r/drawer.json`：響應式 Liquid Glass Drawer（自動關聯 `@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/sheet.json`：響應式 Liquid Glass Sheet（自動關聯 `@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/toast.json`：響應式 Liquid Glass Toast（自動關聯 `@liquid-glass/button`、`@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/tooltip.json`：Liquid Glass Tooltip（自動關聯 `@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/hover-card.json`：Liquid Glass HoverCard（自動關聯 `@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/command.json`：Spotlight 風格 Liquid Glass Command（自動關聯 `@liquid-glass/dialog`、`@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/combobox.json`：響應式 Liquid Glass Combobox（自動關聯 `@liquid-glass/button`、`@liquid-glass/input-group`、`@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/menubar.json`：響應式 Liquid Glass Menubar（自動關聯 `@liquid-glass/dropdown-menu`、`@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/app-bar.json`：響應式 Liquid Glass AppBar（自動關聯 `@liquid-glass/liquid-indicator`、`@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/navigation-menu.json`：響應式 Liquid Glass NavigationMenu（自動關聯 `@liquid-glass/drawer`、`@liquid-glass/liquid-surface`、`hooks/use-mobile.ts` 與 `@liquid-glass/liquid-glass`）
+- `public/r/calendar.json`：響應式 Liquid Glass Calendar（自動關聯 `@liquid-glass/button`、`@liquid-glass/select`、`@liquid-glass/liquid-surface` 與 `@liquid-glass/liquid-glass`）
+- `public/r/sidebar.json`：響應式 Liquid Glass Sidebar（自動關聯 `@liquid-glass/sheet`、`@liquid-glass/input`、`@liquid-glass/button`、`@liquid-glass/tooltip`、`@liquid-glass/liquid-surface` 等）

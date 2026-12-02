@@ -1,5 +1,5 @@
 ---
-title: Settings Split
+title: SettingsSplit
 description: System Settings-style two-pane layout — a resizable, collapsible Liquid Glass navigation of iOS icon tiles beside your content, switching to iOS 27 segmented tabs on phones.
 keywords:
   - SettingsSplit
@@ -22,7 +22,12 @@ keywords:
 
 ## Installation (Shadcn Registry)
 
-```bash
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/settings-split.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/settings-split
 ```
 

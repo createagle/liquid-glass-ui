@@ -1,0 +1,57 @@
+---
+title: Accordion 折疊面板
+description: Apple 27 展開式列表：細分隔線行、尾部 chevron 展開時旋轉 90°、高度彈性動畫，行動端 44px 觸控行 ↔ 桌面端 32px 緊湊行，放入玻璃 Card 即為 Inset Grouped 分組樣式。
+keywords:
+  - Accordion
+  - 折疊面板
+  - 手風琴
+  - 展開
+  - Disclosure
+  - FAQ
+  - 常見問題
+  - macOS 27
+  - iOS 27
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`，支援 `multiple`、`value` / `defaultValue`）：
+
+- **展開指示**：尾部單個 `chevron.right` 在展開時旋轉 90° 朝下，使用 Apple 27 曲線 `cubic-bezier(.32,.72,0,1)`。
+- **雙端行高與字號**：行動端 44px 觸控行、17px 正文（iOS `Body`）↔ 桌面端 32px 緊湊行、13px。
+- **高度動畫**：面板高度隨內容展開 / 收起並伴隨淡入淡出；開啓「減弱動態效果」後立即切換。
+- **預設液態玻璃**：預設渲染為 Inset Grouped 液態玻璃分組面板，隨「玻璃通透度」實時變化；傳入 `glass={false}` 改為無背景的純列表。放入玻璃 `Card` 等玻璃表面時自動改為純列表，避免玻璃疊玻璃。
+
+## 液態玻璃折疊列表
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/accordion.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/accordion
+```
+
+## 多項同時展開
+
+<ComponentPreview name="accordion-multiple" />
+
+## 嵌套在玻璃卡片中
+
+放在玻璃 `Card` 中時自動改為純列表，避免玻璃疊玻璃：
+
+<ComponentPreview name="accordion-plain" />
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |
+| `multiple` | `boolean` | `false` | 是否允許同時展開多項 |
+| `value` / `defaultValue` | `any[]` | — | 受控 / 非受控展開項 |
+| `onValueChange` | `(value: any[]) => void` | — | 展開項變化回調 |
+| `disabled` | `boolean` | `false` | 停用整個列表或單個 `AccordionItem` |

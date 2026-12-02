@@ -53,7 +53,12 @@ Blocks are complete features assembled from Liquid Glass UI components. Where a 
 
 Install any block by name; its dependencies come along automatically.
 
-```bash
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/data-table.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/data-table
 ```
 

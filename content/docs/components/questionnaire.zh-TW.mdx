@@ -1,0 +1,90 @@
+---
+title: Questionnaire 問卷
+description: 一次一題的分步問卷：Apple 風格單選 / 多選分頁片、鍵盤字母快捷鍵、液態玻璃輸入框與上一題 / 跳過 / 下一題導覽。
+keywords:
+  - Questionnaire
+  - 問卷
+  - 調查
+  - 表單
+  - 單選
+  - 多選
+  - 分步
+  - 快捷鍵
+---
+
+基於 `@shadcn/react/questionnaire` 無樣式原語，完全相容 shadcn/ui 標準 JSX API（`Questionnaire` / `QuestionnaireProgress` / `QuestionnaireItem` / `QuestionnaireTitle` / `QuestionnaireDescription` / `QuestionnaireChoices` / `QuestionnaireChoice` / `QuestionnaireInput` / `QuestionnaireError` / `QuestionnaireActions` 及四個導覽按鈕）：
+
+- **一次一題**：只顯示當前題目，`QuestionnaireProgress` 顯示進度，必答題未作答時「下一題」不可前進並顯示錯誤提示。
+- **分頁片**：預設是液態玻璃單元格，隨「玻璃通透度」變化；放進玻璃 Card 等表面時自動改為 Over-Glass 平塗，傳入 `glass={false}` 改用 iOS / macOS `Bordered` 系統填充。選中時為強調色淺底加 1.5px 強調色描邊，懸停與選中狀態疊在玻璃之上，不會隨通透度變淡；指示器與本庫 `Checkbox` / `RadioGroup` 一致：單選為圓形白點，多選為圓角方形對勾，選中態在淺色 / 深色下都保持實色強調色。
+- **鍵盤快捷鍵**：根節點傳入 `shortcuts="letters"` 或 `"numbers"` 後，選項右側顯示 A / B / C 鍵帽，按鍵即可選擇。
+- **復用本庫控件**：文字題直接渲染液態玻璃 `Input`，導覽按鈕渲染本庫 `Button`（帶 Apple 按壓動效）；放進玻璃 Card 等表面時，選項、輸入框和按鈕都會自動切換為 Over-Glass 樣式。
+- **雙端排版**：題目為 iOS `Title 3` 20px ↔ macOS 15px，選項 17px ↔ 13px，行動端選項最小高度 52px。
+
+<ComponentPreview name="questionnaire-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/questionnaire.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/questionnaire
+```
+
+## 放在玻璃卡片中
+
+<ComponentPreview name="questionnaire-card" />
+
+## 說明
+
+`QuestionnaireProgress` 預設顯示英文「Question 1 of 3」，可以用 `render` 讀取進度狀態自訂文案，例如 `render={(props, state) => <div {...props}>第 {state.current} / {state.total} 题</div>}`。
+
+## Props API
+
+### Questionnaire
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `shortcuts` | `'letters' \| 'numbers'` | — | 為選項開啓字母或數字鍵盤快捷鍵 |
+| `defaultItem` / `item` | `string` | — | 初始 / 受控的當前題目 `name` |
+| `onItemChange` | `(item: string) => void` | — | 切換題目時回調 |
+| `onSubmit` | `FormEventHandler` | — | 提交整份問卷（原生 `<form>` 事件） |
+
+### QuestionnaireItem
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | — | 題目字段名（必填） |
+| `multiple` | `boolean` | `false` | 多選題（核取方塊） |
+| `required` | `boolean` | `false` | 必答題 |
+
+### QuestionnaireChoice
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | 選項值（必填） |
+| `disabled` | `boolean` | `false` | 停用該選項 |
+| `glass` | `boolean` | `true` | 液態玻璃控件材質；`false` 為設計稿 Bordered 樣式的 100% 不透明等效實色；位於玻璃表面上時自動改為 Over-Glass 平塗 |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |
+
+導覽按鈕（`QuestionnairePrevious` / `QuestionnaireSkip` / `QuestionnaireNext` / `QuestionnaireSubmit`）都支援 `Button` 的 `variant` 與 `size`，預設分別為 `outline` / `ghost` / `default` / `default`。
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Questionnaire` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.questionnaire` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<QuestionnaireMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.questionnaire` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `previous` | 上一步 |
+| `skip` | 略過 |
+| `next` | 下一步 |
+| `submit` | 提交 |

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import SearchDialog from '@/components/search';
 import { PreviewSettingsProvider } from '@/components/preview-settings';
+import { DirectionProvider } from '@/components/ui/direction';
 import {
   LIQUID_GLASS_LOCALE_MESSAGE_TYPE,
   LiquidGlassProvider,
@@ -11,6 +12,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import {
   HTML_LANG_MAP,
   i18nUI,
+  isRtlLocale,
   normalizeLocale,
   resolveLocaleFromPathname,
   type AppLocale,
@@ -53,21 +55,25 @@ export function Provider({ children }: { children: React.ReactNode }) {
   }, [isPreviewRoute]);
 
   const locale = isPreviewRoute ? (iframeLocale ?? routeLocale) : routeLocale;
+  const dir = isRtlLocale(locale) ? 'rtl' : 'ltr';
 
   React.useEffect(() => {
     document.documentElement.lang = HTML_LANG_MAP[locale];
-  }, [locale]);
+    document.documentElement.dir = dir;
+  }, [dir, locale]);
 
   return (
-    <LiquidGlassProvider locale={locale}>
-      <RootProvider
-        i18n={i18nUI.provider(locale)}
-        search={isPreviewRoute ? { enabled: false } : { SearchDialog }}
-      >
-        <PreviewSettingsProvider>
-          <TooltipProvider>{children}</TooltipProvider>
-        </PreviewSettingsProvider>
-      </RootProvider>
-    </LiquidGlassProvider>
+    <DirectionProvider direction={dir}>
+      <LiquidGlassProvider locale={locale}>
+        <RootProvider
+          i18n={i18nUI.provider(locale)}
+          search={isPreviewRoute ? { enabled: false } : { SearchDialog }}
+        >
+          <PreviewSettingsProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+          </PreviewSettingsProvider>
+        </RootProvider>
+      </LiquidGlassProvider>
+    </DirectionProvider>
   );
 }

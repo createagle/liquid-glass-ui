@@ -1,0 +1,16 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('Liquid Glass UI STEP Sample'),'2;1');
+FILE_NAME('bracket.step','2026-12-02T00:00:00',('Liquid Glass UI'),('Liquid Glass UI'),'','','');
+FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));
+ENDSEC;
+DATA;
+#10=CARTESIAN_POINT('Origin',(0.,0.,0.));
+#11=CARTESIAN_POINT('P1',(50.,0.,0.));
+#12=CARTESIAN_POINT('P2',(50.,30.,0.));
+#13=CARTESIAN_POINT('P3',(0.,30.,0.));
+#20=DIRECTION('Z',(0.,0.,1.));
+#21=DIRECTION('X',(1.,0.,0.));
+#30=AXIS2_PLACEMENT_3D('Placement',#10,#20,#21);
+ENDSEC;
+END-ISO-10303-21;

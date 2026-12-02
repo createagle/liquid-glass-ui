@@ -1,0 +1,39 @@
+---
+title: Alert 行內提示
+description: Apple 27 行內提示條：分組表面加 0.5px 細描邊、強調色圖標，行動端 18px ↔ 桌面端 12px 圓角，destructive 變體使用 Apple Red 淺色底。
+keywords:
+  - Alert
+  - 提示
+  - 警告
+  - 通知條
+  - Banner
+  - macOS 27
+  - iOS 27
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Alert` / `AlertTitle` / `AlertDescription` / `AlertAction`，保留 `default` / `destructive` 兩種變體）：
+
+- **圖標**：使用主題強調色。
+- **警示變體**：`destructive` 使用 Apple Red 淺色底與紅色文字。
+- **操作按鈕**：`AlertAction` 垂直居中放在右側，適合放置 `Button size="xs"`。
+- **預設液態玻璃**：預設渲染為液態玻璃面板並隨「玻璃通透度」變化，`destructive` 在玻璃上疊加紅色淺色底；傳入 `glass={false}` 為 100% 不透明表面（色調端配色）。
+
+<ComponentPreview name="alert-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/alert
+```
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |

@@ -26,8 +26,12 @@ Supports single selection, month navigation, and localized labels; toggle the **
 
 ## Installation (Shadcn Registry)
 
-```bash
-# Install via the configured @liquid-glass namespace (automatically includes button, select, liquid-surface, and liquid-glass)
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/calendar.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/calendar
 ```
 

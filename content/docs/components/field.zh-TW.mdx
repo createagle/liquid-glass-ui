@@ -1,0 +1,51 @@
+---
+title: Field 表單字段
+description: 按 Apple 27 表單排版規範組合標籤、控件、說明與錯誤提示，支援縱向 / 橫向 / 響應式佈局、分組標題、分隔線與 Inset Grouped 風格分頁片。
+keywords:
+  - Field
+  - 表單字段
+  - 表單
+  - Form
+  - FieldSet
+  - FieldLegend
+  - 表單校驗
+  - 錯誤提示
+  - 分頁片
+  - macOS 27
+  - iOS 27
+---
+
+完全相容 shadcn/ui 標準 JSX API（`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`），按 Apple 27 規範調整排版：
+
+- **雙端字號**：標籤行動端 15px（iOS `Subheadline`）↔ 桌面端 13px；說明與錯誤文字行動端 13px（`Footnote`）↔ 桌面端 11.5px。
+- **語義色**：錯誤態統一使用 Apple Red（`--apple-red`），說明中的連結使用主題強調色。
+- **分頁片**：`FieldLabel` 內包裹 `Field` 時渲染為圓角分組行（行動端 18px ↔ 桌面端 12px），選中後顯示強調色描邊與淺色底。
+
+## 表單字段組合
+
+<ComponentPreview name="field-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/field.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/field
+```
+
+## 分頁片（Choice Card）
+
+<ComponentPreview name="field-choice-card" />
+
+## Props API
+
+| 元件 | 屬性 | 類型 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | 字段佈局（`responsive` 依據 `FieldGroup` 容器寬度切換） |
+| `Field` | `data-invalid` | `boolean` | 標記錯誤態，文字切換為 Apple Red |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | 分組標題字號 |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | 自動去重並渲染錯誤列表 |
+| `FieldSeparator` | `children` | `ReactNode` | 可選的分隔線中間文字 |

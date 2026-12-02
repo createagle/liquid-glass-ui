@@ -31,12 +31,13 @@ keywords:
 
 ## 安装（Shadcn Registry）
 
-```bash
-# 通过 @liquid-glass 命名空间一键安装 Provider、Hook 与内置滑块
-npx shadcn@latest add @liquid-glass/liquid-glass-provider
-
-# 或直接通过 URL 安装
+```bash title="1. 直接通过完整 URL 安装"
 npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/liquid-glass-provider
 ```
 
 > 所有组件在**不包裹** `<LiquidGlassProvider>` 时也会通过默认 CSS Token（`--liquid-glass-tint: 0.75`）正常渲染；包裹后即可解锁运行时全局切换、`localStorage` 持久化与用户自定义设置。
@@ -180,7 +181,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `messages` | `LiquidGlassMessages` | — | 按组件分键的全局文案覆盖（`{ select: { … }, dataTable: { … } }`），组件自身的 `messages` 优先 |
 | `glass` | `boolean` | `true` | 所有未传 `glass` 的组件的默认材质，`false` 时全部不透明；组件自身的 `glass` 优先 |
 | `disableMotion` | `boolean` | `false` | 关闭所有未传 `disableMotion` 的组件的 Motion 弹簧动效（按压缩放、液态指示器、菜单切换）；组件自身的 `disableMotion` 优先，系统「减少动态效果」始终生效 |
-| `storageKey` | `string \| false` | `'apple-liquid-ui:glass-tint'` | `localStorage` 持久化键名，传 `false` 关闭持久化 |
+| `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage` 持久化键名，传 `false` 关闭持久化 |
 | `syncToRoot` | `boolean` | 最外层为 `true`，嵌套时为 `false` | 通透度与强调色写入 `:root`（全局），还是只作用于该 Provider 子树及其浮层（局部）；自动判断，一般无需传入 |
 
 ### `useLiquidGlass()`

@@ -1,0 +1,46 @@
+---
+title: Spinner 活動指示器
+description: 還原 Apple 27 Indeterminate Spinner：八根圓頭輻條逐格旋轉淡出，行動端 20px ↔ 桌面端 16px，繼承文字顏色，可嵌入按鈕等控件。
+keywords:
+  - Spinner
+  - 活動指示器
+  - 加載中
+  - Loading
+  - Activity Indicator
+  - macOS 27
+  - iOS 27
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Spinner className="size-6" />`）：
+
+- **系統菊花樣式**：八根圓頭輻條，按設計稿 `Progress Indicators / Indeterminate Spinner` 逐格旋轉，與系統活動指示器的節奏一致。
+- **尺寸與顏色**：預設行動端 20px（iOS `Regular`）↔ 桌面端 16px，可用 `size-*` 覆蓋；顏色繼承 `currentColor`，放在按鈕內會自動跟隨按鈕文字顏色。
+- **無障礙**：帶 `role="status"` 與預設 `aria-label="加载中"`；開啓「減弱動態效果」後旋轉速度減半。
+
+<ComponentPreview name="spinner-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/spinner.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/spinner
+```
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Spinner` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.spinner` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<SpinnerMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.spinner` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `loading` | 載入中 |

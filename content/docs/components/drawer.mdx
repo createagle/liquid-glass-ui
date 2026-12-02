@@ -24,8 +24,12 @@ Drag the top handle to dismiss; embedded `Slider` and `Switch` controls preserve
 
 ## Installation (Shadcn Registry)
 
-```bash
-# Install via the configured @liquid-glass namespace (includes liquid-surface and liquid-glass)
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/drawer.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/drawer
 ```
 

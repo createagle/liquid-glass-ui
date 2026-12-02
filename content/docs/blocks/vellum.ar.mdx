@@ -1,0 +1,187 @@
+---
+title: VellumEditor محرر النصوص المنسّقة
+description: محرر نصوص منسّقة بأسلوب Notion مبني على Tiptap 3 بسطح Liquid Glass — قائمة الأوامر السريعة / وفقاعة التحديد ومقبض سحب الكتل والجداول والأعمدة والبطاقات والكتل القابلة للطي ومعادلات الرياضيات والشفرة والتضمينات والمرفقات وأربعة أنواع من المخططات — بالإضافة إلى عارض للقراءة فقط.
+keywords:
+  - VellumEditor
+  - VellumRenderer
+  - محرر نصوص منسقة
+  - محرر
+  - WYSIWYG
+  - Markdown
+  - قائمة الأوامر
+  - Mermaid
+  - Excalidraw
+  - خريطة ذهنية
+  - draw.io
+  - Block
+---
+
+`VellumEditor` قالب (`registry:block`) مبني على [Tiptap 3](https://tiptap.dev):
+
+- **الكتل**: العناوين والقوائم وقوائم المهام والاقتباسات والشفرة الملوّنة والجداول (مقابض الصفوف والأعمدة) والأعمدة المتجاوبة والبطاقات والكتل القابلة للطي (`details` في وضع القراءة) والأيقونات القابلة لتغيير الحجم ومعادلات KaTeX والصور والمرفقات وتضمينات الفيديو وFigma والويب ومخططات Mermaid وExcalidraw والخرائط الذهنية وdraw.io.
+- **التحرير**: اكتب `/` لفتح قائمة الأوامر السريعة، وحدد النص لإظهار فقاعة التنسيق، واسحب الكتل من مقبضها، والصق Markdown، واستورد / صدّر ملفات المستند.
+- **سطح Liquid Glass**: يظهر المحرر كلوحة زجاجية مثل `Card` (خامة `medium`) تحمل شريط الأدوات، وتستخدم قائمة الأوامر والفقاعة زجاج `menu`، وترث جميع القوائم والنوافذ نفس الخامة. تمرير `glass={false}` يعرضه معتماً 100%.
+- **كلا النظامين**: على iPhone (`< 768px`) يلتف شريط الأدوات في صفوف بحجم iOS، وتتحوّل قائمة `/` إلى درج سفلي وتستقر الفقاعة أسفل الشاشة.
+- **تحميل المخططات عند الطلب**: تُحمّل مكتبات Mermaid وExcalidraw وsimple-mind-map وhighlight.js ديناميكياً عند ظهور أول كتلة من نوعها. يعتمد draw.io على التضمين الرسمي `embed.diagrams.net`.
+
+<ComponentPreview name="vellum-editor-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/vellum.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/vellum
+```
+
+## ملاحظات
+
+- تستخدم `value` / `onChange` **نصوص ProseMirror JSON** مع قبول HTML القديم، وتمنحك `onChangeMarkdown` نص Markdown المشتق.
+- لا يقفز المؤشر أثناء الكتابة: لا تُطبّق قيمة `value` خارجية إلا إذا اختلفت عن المستند الحالي.
+- حدّد ارتفاع منطقة التحرير عبر `contentClassName` (مثل `h-[480px]` أو `max-h-[60vh]`) لتتمرّر داخل اللوحة مع ثبات شريط الأدوات.
+
+## رفع الملفات
+
+تمرّ الصور والمرفقات عبر `FileStorageAdapter` الذي توفره. يحفظ المستند القيمة الدائمة `value` فقط من `upload`، وتُجلب روابط العرض عبر `resolve` وقت التصيير.
+
+```tsx
+import type { FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  async upload(file, { nodeType, signal, onProgress }) {
+    const { key, url } = await uploadToYourStorage(`${nodeType}/${file.name}`, file, { signal, onProgress });
+    return { value: key, url };
+  },
+  resolve: (key, { signal }) => getSignedUrl(key, { signal }),
+  validate: (file, { nodeType }) =>
+    nodeType === 'image' && file.size > 20 * 1024 * 1024 ? 'يجب أن يكون حجم الصور أقل من 20 ميجابايت' : undefined,
+};
+
+<VellumEditor value={content} onChange={setContent} fileStorageAdapter={storage} />;
+```
+
+تستلم كل دالة `nodeType` (`image` أو `file` أو `excalidraw` أو `drawio` أو `mindMap`) لتخصيص المجلد أو الحد الأقصى أو الصلاحيات لكل نوع.
+
+مع وجود محوّل تخزين يقوم المحرر أيضاً بما يلي:
+
+- حفظ لقطات الشاشة الملصقة والملفات المسقطة وصور `blob:` / `data:` تلقائياً؛
+- عرض الملفات الخارجية الواردة باللصق أو الاستيراد وإتاحة حفظها في تخزينك (وفّر `fetchRemote` كوسيط خادم لملفات CORS و`isOwnUrl` لنطاقاتك الخاصة).
+
+لا يحذف المحرر الملفات المخزّنة أبداً (لضمان عمل التراجع)؛ نظّف الملفات غير المستخدمة في تدفق الحفظ الخاص بك.
+
+> **حول العرض التفاعلي**: لأن موقع التوثيق هذا مُصدَّر بشكل ثابت دون خادم خلفي، تستخدم المعاينة **IndexedDB** في المتصفح لمحاكاة الرفع (`idb:<nodeType>/…` حتى 10 ميجابايت لكل ملف). في الإنتاج استبدله بخادمك أو خدمة تخزين كائنات (Cloudflare R2 أو S3 أو Supabase Storage).
+
+## مضمّن أم مرفوع
+
+يمكن حفظ كامل مورد الصورة أو المخطط (Excalidraw أو draw.io أو الخريطة الذهنية) داخل المستند أو في التخزين:
+
+| العقدة | مضمّن (Inline) | مرفوع (Upload) |
+| :--- | :--- | :--- |
+| صورة | `src` عبارة عن data URL | يُرفع الملف الأصلي ويكون `src` هو مفتاح التخزين |
+| Excalidraw / draw.io / خريطة ذهنية | تبقى `data` وذاكرة SVG المؤقتة `svg` داخل العقدة | يُرفع المخطط كملف JSON واحد (`{ type, data, svg }`) وتحتفظ العقدة بـ `src` فقط |
+
+- تحدّد `resourceMode` (افتراضياً `"upload"`) طريقة حفظ العقد الجديدة، ويمكن التبديل لكل عقدة من قائمتها تحت **التخزين** (قابل للتراجع).
+- بدون محوّل تخزين تكون جميع العقد مضمّنة. يجب أن تكون الصور المضمّنة بصيغة PNG أو JPEG أو GIF أو WebP أو AVIF.
+- يجلب المحرر والعارض المخططات المرفوعة عبر `resolve`؛ مرّر `fileStorageAdapter` أيضاً إلى `VellumRenderer`.
+- تُعرض حالة الرفع والأخطاء وتبديل التخزين عبر `toast`؛ أضف `<Toaster />` مرة واحدة في تطبيقك.
+
+## وضع القراءة
+
+<ComponentPreview name="vellum-renderer-demo" />
+
+يعرض `VellumRenderer` المحتوى المحفوظ بنفس التنسيقات ويعيد بناء العناصر التفاعلية: كتل الشفرة مع النسخ ومخططات Mermaid والمخططات القابلة للتحريك والخرائط الذهنية والتضمينات والكتل القابلة للطي.
+
+```tsx
+import { VellumRenderer } from '@/components/blocks/vellum';
+
+<VellumRenderer content={article.content} fileStorageAdapter={storage} />;
+```
+
+لصفحات القراءة، صيّر HTML معقّماً على الخادم ومرّره عبر `html`:
+
+```tsx
+// app/articles/[id]/page.tsx (Server Component)
+import { renderVellumHtml } from '@/components/blocks/vellum/renderer/server/render-html';
+import { VellumRenderer } from '@/components/blocks/vellum';
+
+export default async function Page() {
+  const article = await getArticle();
+  return <VellumRenderer html={renderVellumHtml(article.content)} />;
+}
+```
+
+يستورد ملف الخادم `server-only`؛ لا تستورده أبداً من شيفرة العميل.
+
+## اللغة
+
+تتبع جميع النصوص المدمجة `<LiquidGlassProvider locale>` بـ 12 لغة، بما في ذلك واجهتا Excalidraw وdraw.io. يمكنك تخصيص نصوص محددة عبر `messages`:
+
+```tsx
+<VellumEditor messages={{ placeholder: 'اكتب إجابتك…' }} />
+```
+
+## موضع شريط الأدوات
+
+يُخفي `showToolbar={false}` الشريط المدمج لتتمكن من عرض `EditorToolbar` في مكان آخر:
+
+```tsx
+const [editor, setEditor] = React.useState<Editor | null>(null);
+
+<>
+  {editor && <EditorToolbar editor={editor} />}
+  <VellumEditor showToolbar={false} onCreate={(instance) => setEditor(instance)} />
+</>;
+```
+
+## واجهة الخصائص (Props API)
+
+### `VellumEditor`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | نص ProseMirror JSON (يقبل HTML القديم) |
+| `onChange` | `(doc: string, context) => void` | — | أحدث JSON للمستند عند كل تغيير |
+| `onChangeMarkdown` | `(markdown: string) => void` | — | نص Markdown المشتق عند كل تغيير |
+| `onCreate` | `(editor: Editor, context) => void` | — | يُستدعى عند جاهزية مثيل المحرر |
+| `placeholder` | `string` | النص المدمج | تلميح الفقرة الفارغة |
+| `editable` | `boolean` | `true` | `false` يجعله للقراءة فقط ويخفي شريط الأدوات |
+| `showToolbar` | `boolean` | `true` | عرض شريط الأدوات المدمج |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | يفعّل الرفع ويحلّ مفاتيح التخزين |
+| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | طريقة تخزين موارد الصور والمخططات الجديدة |
+| `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<VellumMessages>` | النصوص المدمجة | تخصيص النصوص مع دمج عميق فوق النصوص المدمجة و`messages.vellum` العام |
+| `glass` | `boolean` | `true` | سطح Liquid Glass (`medium` مثل `Card`)؛ `glass={false}` معتم 100% |
+| `className` / `toolbarClassName` / `contentClassName` | `string` | — | فئات CSS للجذر وشريط الأدوات ومنطقة المحتوى |
+
+### `VellumRenderer`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `content` | `string` | — | JSON المستند (أو HTML القديم)، يُحوّل في المتصفح |
+| `html` | `string` | — | HTML مصيّر على الخادم من `renderVellumHtml`؛ مفضّل لصفحات القراءة |
+| `fileStorageAdapter` | `FileStorageAdapter` | — | يحلّ الصور والمرفقات والمخططات المرفوعة |
+| `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل |
+| `messages` | `Partial<VellumMessages>` | النصوص المدمجة | تخصيص النصوص |
+| `className` | `string` | — | فئة العنصر الجذري |
+
+### `FileStorageAdapter`
+
+| العضو | النوع | الوصف |
+| :--- | :--- | :--- |
+| `upload` | `(file, { nodeType, signal, onProgress }) => Promise<{ value, url }>` | يخزّن الملف؛ وتُحفظ `value` في المستند |
+| `resolve` | `(value, { nodeType, signal }) => Promise<string>` | رابط العرض لقيمة مخزّنة |
+| `validate` | `(file, { nodeType }) => string \| undefined` | اختياري؛ أعد رسالة خطأ لرفض الملف |
+| `fetchRemote` | `(url, { nodeType, signal }) => Promise<Blob>` | اختياري؛ تنزيل الملفات الخارجية بدون CORS |
+| `isOwnUrl` | `(url: URL, { nodeType }) => boolean` | اختياري؛ الروابط التي لا تُعرض لإعادة الاستضافة |
+
+### أدوات المستند المساعدة
+
+| التصدير | الوصف |
+| :--- | :--- |
+| `docToHtml(json)` / `htmlToDoc(html)` | التحويل بين JSON المستند وHTML (في المتصفح فقط) |
+| `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | ملف مستند بإصدار محدّد شامل للمخططات |
+| `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | الحفظ إلى ملف محلي والفتح منه |
+| `requestRemoteFileScan(editor)` | إعادة فحص الملفات الخارجية بعد استبدال المستند بالكامل |

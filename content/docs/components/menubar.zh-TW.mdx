@@ -1,0 +1,70 @@
+---
+title: Menubar 選單欄
+description: 響應式 Apple Liquid Glass 選單欄：桌面端呈現 macOS 27 全圓角懸浮玻璃條與無縫懸停切換選單，行動端自動切換為 iOS 27 底部液態玻璃 Drawer 與分組列表。
+keywords:
+  - Menubar
+  - 選單欄
+  - 頂部選單
+  - macOS 選單欄
+  - 子選單
+  - 快捷鍵
+  - 底部抽屜
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+基於 `@base-ui/react/menubar` 與已改造的 `DropdownMenu` 建構，完全相容 shadcn/ui 標準 JSX API（`<Menubar>` / `<MenubarMenu>` / `<MenubarTrigger>` / `<MenubarContent>` / `<MenubarGroup>` / `<MenubarItem>` / `<MenubarCheckboxItem>` / `<MenubarRadioGroup>` / `<MenubarSub>`）：
+
+- **桌面端（`>= 768px` · macOS 27）**：選單欄容器採用全圓角懸浮液態玻璃膠囊（內置 `<LiquidSurfaceBackdrop />`），打開後的觸發器高亮為恆定 Apple Blue 膠囊並支援相鄰選單懸停無縫切換；彈出的選單沿用 `14px` 圓角玻璃面板與右側勾選（`✓`）。
+- **行動端（`< 768px` · iOS 27）**：點擊選單項自動彈出底部 `32px` 大圓角 iOS 27 液態玻璃 Drawer，`MenubarGroup` 與 `MenubarLabel` 自動按 Inset Grouped List 規範在圓角卡片外部上方展示分組標題，子選單支援平滑切入與頂部 `‹ 返回` 導覽。
+
+## 響應式實時預覽
+
+包含快捷鍵、嵌套子選單、單選分組、多選開關與停用態；在桌面端展開任意一項後可直接左右懸停切換選單，切換右上角 **行動端圖標** 可體驗底部 Drawer 分組列表：
+
+<ComponentPreview name="menubar-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/menubar.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/menubar
+```
+
+## 文字格式選單欄
+
+單選選單項（字體）與普通選單項組合的緊湊選單欄：
+
+<ComponentPreview name="menubar-compact" />
+
+## Props API
+
+### `Menubar`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 選單欄排列方向 |
+| `loopFocus` | `boolean` | `true` | 鍵盤方向鍵到達首尾時是否循環焦點 |
+| `disabled` | `boolean` | `false` | 停用整個選單欄交互 |
+
+### `MenubarTrigger`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+
+### `MenubarContent`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
+| `title` | `React.ReactNode` | — | 行動端底部 Drawer 頂部居中的選單標題 |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 僅桌面端：相對觸發器的對齊方式 |
+| `sideOffset` | `number` | `8` | 僅桌面端：選單與選單欄之間的間距（px） |
+| `alignOffset` | `number` | `-4` | 僅桌面端：沿對齊軸線的偏移量（px） |

@@ -1,0 +1,49 @@
+---
+title: Message 消息
+description: 聊天消息行佈局：頭像、發送者名稱、氣泡與送達狀態，按 Apple Messages 群聊的間距與字號排版。
+keywords:
+  - Message
+  - 消息
+  - 聊天
+  - 群聊
+  - 頭像
+  - 已讀
+  - 送達
+  - iMessage
+---
+
+完全相容 shadcn/ui 標準 JSX API（`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`），負責消息行的佈局，與 [Bubble 消息氣泡](/zh-TW/docs/components/bubble) 搭配使用：
+
+- **群聊排版**：發送者名稱（`MessageHeader`）與送達狀態（`MessageFooter`）使用 iOS 12px ↔ macOS 11px 的次要文字，水平內邊距與氣泡文字對齊。
+- **頭像**：`MessageAvatar` 為 iOS 28px ↔ macOS 24px 圓形，預設使用聯繫人灰色漸變底，可直接放姓名縮寫，或放入 `Avatar` 元件；有 `MessageFooter` 時自動上移，與最後一個氣泡對齊。
+- **對齊**：`Message align="end"` 時整行反向排列，內部氣泡與狀態文字自動靠右。
+
+<ComponentPreview name="message-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message
+```
+
+## 雙端差異
+
+| 專案 | 行動端（`< 768px`，iOS 27） | 桌面端（`>= 768px`，macOS 27） |
+| :--- | :--- | :--- |
+| 頭像尺寸 | 28px | 24px |
+| 名稱 / 狀態字號 | 12px | 11px |
+| 頭像與氣泡間距 | 8px | 6px |
+| 消息之間間距 | 12px | 10px |
+
+## Props API
+
+### Message
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` 時頭像在右、氣泡與狀態文字靠右（自己發送的消息） |

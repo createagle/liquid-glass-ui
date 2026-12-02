@@ -1,0 +1,122 @@
+---
+title: Upload
+description: Apple 液態玻璃風格檔案上傳元件，內置精緻預設拖曳上傳區、檔案校驗、上傳進度與完全可自訂的觸發器樣式。
+keywords:
+  - Upload
+  - 上傳
+  - 檔案上傳
+  - 拖曳上傳
+  - Dropzone
+  - 自訂觸發器
+---
+
+組合式檔案上傳元件（`Upload` / `UploadTrigger` / `UploadList` / `UploadItem` / `UploadError` / `UploadClear` / `useUpload`），遵循 Apple macOS 27 與 iOS 27 液態玻璃視覺規範：
+
+- **精緻預設液態玻璃拖曳區**：預設提供帶 SDF 光學邊緣折射的液態玻璃面板、內嵌虛線拖放框、主題色圓角圖標徽章與拖曳懸停高亮動效。
+- **全面支援自訂 Trigger 樣式**：可透過 `render` 屬性替換為任意自訂元素（如 `Button`、頭像選擇器、圖標按鈕），透過 `unstyled` 去除預設外框自由編寫樣式，或透過 `children`（支援 render-prop）定制玻璃拖曳區內部內容。
+- **三種密度尺寸**：支援 `default`、`sm` 與單行橫向 `compact`，放入玻璃 `Card` 或 `Dialog` 時自動切換為 Over-Glass 平塗表面。
+- **內置校驗與異步上傳生命週期**：點擊選擇與拖曳均自動校驗 `accept`、`maxSize`、`maxFiles`；傳入 `onUpload` 即可自動管理上傳進度條、移除時中斷、失敗重試與圖片縮略圖預覽（復用 `Attachment` 與 `Progress`）。
+- **內置 12 種語言 i18n**：自動跟隨 `<LiquidGlassProvider locale>` 切換文案，並支援透過 `messages` 局部覆蓋。
+
+<ComponentPreview name="upload-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/upload.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/upload
+```
+
+## 自訂觸發器樣式
+
+透過 `render` 屬性可將任意元素（按鈕、頭像上傳、圖標按鈕等）變為支援點擊與拖曳的上傳觸發器；也可以向 `UploadTrigger` 傳入 `children` 函式實時響應拖曳狀態與檔案數量：
+
+<ComponentPreview name="upload-custom-trigger" />
+
+## 緊湊模式與卡片內嵌
+
+使用 `size="compact"` 獲得單行橫向上傳條；置於液態玻璃 `Card` 內時會自動適配 Over-Glass 表面：
+
+<ComponentPreview name="upload-compact" />
+
+## 圖片畫廊模式
+
+為 `UploadList` 設定 `layout="grid"`，即可切換為橫向吸附捲動的竪向縮略圖卡片畫廊：
+
+<ComponentPreview name="upload-gallery" />
+
+## Props API
+
+### Upload
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `UploadFileItem[]` | — | 受控檔案清單 |
+| `defaultValue` | `UploadFileItem[]` | `[]` | 非受控初始檔案清單 |
+| `onValueChange` | `(files: UploadFileItem[]) => void` | — | 檔案清單變化回調 |
+| `onFilesAdded` | `(items: UploadFileItem[], rawFiles: File[]) => void` | — | 校驗透過的新增檔案回調 |
+| `onUpload` | `UploadHandler` | — | 異步上傳處理函式，接收 `(item, { setProgress, setStatus, signal })` |
+| `onRemove` | `(item: UploadFileItem) => void` | — | 移除檔案回調 |
+| `onReject` | `(rejections: UploadRejection[]) => void` | — | 檔案校驗未透過時的回調 |
+| `accept` | `string` | — | 允許的 MIME 類型或擴展名（如 `"image/*,.pdf"`） |
+| `multiple` | `boolean` | `true` | 是否允許多選或批量拖曳 |
+| `maxFiles` | `number` | — | 最大檔案數量限制 |
+| `maxSize` | `number` | — | 單檔案最大字節數 |
+| `disabled` | `boolean` | `false` | 停用選擇、拖曳與移除 |
+| `glass` | `boolean` | `true` | 液態玻璃材質；`false` 渲染 100% 不透明表面 |
+| `messages` | `Partial<UploadMessages>` | — | 局部覆蓋內置多語言文案 |
+
+### UploadTrigger
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `render` | `RenderProp<UploadTriggerRenderState>` | — | 用任意自訂元素完全替換預設拖曳區 |
+| `children` | `ReactNode \| ((state) => ReactNode)` | — | 自訂內部內容，支援函式式渲染以讀取 `{ isDragging, disabled, fileCount }` |
+| `unstyled` | `boolean` | `false` | 移除預設玻璃拖曳區樣式，便於透過 `className` 從零定制 |
+| `size` | `'default' \| 'sm' \| 'compact'` | `'default'` | 拖曳區密度（`compact` 為單行橫向樣式） |
+| `title` / `draggingTitle` | `ReactNode` | 內置文案 | 預設態與拖曳懸停態主標題 |
+| `description` | `ReactNode` | 自動生成 | 輔助說明（未傳時根據 `accept` / `maxSize` / `maxFiles` 自動生成） |
+| `icon` | `ReactNode` | `<CloudUploadIcon />` | 圓角圖標徽章內容 |
+| `browseLabel` | `ReactNode \| null` | 內置文案 | 內部膠囊按鈕文案，傳 `null` 可隱藏 |
+| `disableDrop` | `boolean` | `false` | 停用拖曳，僅保留點擊選擇 |
+
+### UploadList
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `layout` | `'list' \| 'grid'` | `'list'` | 縱向列表行或橫向捲動縮略圖網格 |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | 透傳給內部 `Attachment` 的尺寸密度 |
+| `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | 可選自訂列表項渲染器 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Upload` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.upload` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<UploadMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.upload` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `title` | 拖曳檔案到此處，或點擊上傳 |
+| `draggingTitle` | 放開即可上傳檔案 |
+| `description` | 從裝置中選擇檔案，或直接拖入此區域 |
+| `browse` | 選擇檔案 |
+| `uploading` | 上傳中 |
+| `processing` | 處理中 |
+| `failed` | 上傳失敗 |
+| `remove` | 移除 |
+| `retry` | 重試 |
+| `clearAll` | 清除全部 |
+| `maxSizeHint` | 單檔不超過 \{size\} |
+| `maxFilesHint` | 最多 \{count\} 個檔案 |
+| `fileTooLarge` | \{name\} 超過 \{size\} 大小限制 |
+| `invalidType` | \{name\} 的檔案格式不支援 |
+| `tooManyFiles` | 最多只能上傳 \{count\} 個檔案 |

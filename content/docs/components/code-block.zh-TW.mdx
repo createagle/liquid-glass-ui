@@ -1,0 +1,89 @@
+---
+title: CodeBlock 程式碼區塊
+description: 預設液態玻璃的程式碼視圖：SF Mono 等寬字體、行號、差異高亮行與一鍵複製，桌面端懸停浮現複製按鈕。
+keywords:
+  - CodeBlock
+  - 程式碼區塊
+  - 程式碼
+  - 複製
+  - 行號
+  - 差異
+  - diff
+  - 終端
+---
+
+完全相容 shadcn/ui 標準 JSX API（`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / `CodeBlockActions` / `CodeBlockWrapButton` / `CodeBlockCopyButton` / `CodeBlockContent` / `CodeBlockLine` / `CodeBlockFooter`）：
+
+- **預設液態玻璃**：程式碼區塊預設掛載 `medium` 檔液態玻璃底板，隨「玻璃通透度」變化；傳入 `glass={false}` 為 100% 不透明程式碼底（色調端配色）；放在玻璃 Card、Dialog 等表面內時自動改為 Over-Glass 淺底，不會玻璃疊玻璃。
+- **雙端排版**：行動端 14px 圓角、13px 等寬字 ↔ 桌面端 10px 圓角、12px 等寬字，`size="sm"` 再小一檔。
+- **固定左側行號與差異行**：`lineNumbers` 開啓行號（`startLine` 指定起始行），橫向捲動時行號欄與差異標識固定在左側、不隨程式碼滾走；`CodeBlockLine` 的 `added` / `removed` / `highlighted` 分別使用系統綠、系統紅與強調色淺底，高亮行左側帶強調色細條。
+- **Xcode 配色語法高亮**：給 `CodeBlockContent` 傳入 `language`（如 `"tsx"`、`"bash"`、`"swift"`）即可用 shiki 高亮，配色取自 Xcode 預設淺色 / 深色編輯器主題（關鍵字粉紫加粗、字串紅橙、數字藍 / 黃），隨深色模式自動切換。shiki 與語言語法在瀏覽器端按需加載（純 JavaScript 正則引擎，無 WASM），加載完成前先顯示同樣排版的純文字，不會跳動。
+- **自動換行與複製按鈕**：在 `CodeBlockActions` 中放置 `CodeBlockWrapButton` 與 `CodeBlockCopyButton`，一鍵切換自動換行或複製程式碼；放在 `CodeBlockHeader` 內時常駐顯示，直接放在 `CodeBlock` 下時浮在右上角（桌面端懸停或聚焦浮現、觸屏設備常駐）。
+
+<ComponentPreview name="code-block-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/code-block.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/code-block
+```
+
+## 差異行、終端與錯誤
+
+<ComponentPreview name="code-block-diff" />
+
+## Props API
+
+### CodeBlock
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` 為紅色描邊與紅色文字，適合錯誤日誌 |
+| `size` | `'default' \| 'sm'` | `'default'` | 字號與內邊距密度 |
+| `wrap` | `boolean` | — | 受控自動換行狀態（與 `CodeBlockWrapButton` 聯動） |
+| `defaultWrap` | `boolean` | `false` | 非受控時的初始換行狀態 |
+| `onWrapChange` | `(wrap: boolean) => void` | — | 點擊 `CodeBlockWrapButton` 切換換行時觸發 |
+| `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |
+
+### CodeBlockContent
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `lineNumbers` | `boolean` | `false` | 顯示行號（傳入字串時自動按行拆分；非換行模式下固定在左側不隨橫向捲動） |
+| `startLine` | `number` | `1` | 起始行號 |
+| `wrap` | `boolean` | `false` | 自動換行，不再橫向捲動（若由 `CodeBlock` / `CodeBlockWrapButton` 控制則自動聯動） |
+| `language` | `BundledLanguage \| string` | — | 用 shiki 按 Xcode 配色高亮字串內容；未知語言保持純文字 |
+
+### CodeBlockLine
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'added' \| 'removed' \| 'highlighted'` | `'default'` | 新增 / 刪除 / 高亮行 |
+
+高亮只作用於字串形式的 `children`；手動拼寫 `CodeBlockLine`（如差異行）時保持純文字。安裝該元件會一並安裝 `shiki` 依賴。
+
+`CodeBlockWrapButton` 切換所在 `CodeBlock` 的自動換行狀態，`CodeBlockCopyButton` 需要傳入 `value`（要複製的文字），兩者其餘屬性均透傳給 `Button`（預設 `variant="ghost"`、`size="icon-xs"`）。
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`CodeBlock` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.codeBlock` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<CodeBlockMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.codeBlock` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `copy` | 複製程式碼 |
+| `copied` | 已複製 |
+| `enableWrap` | 自動換行 |
+| `disableWrap` | 關閉自動換行 |

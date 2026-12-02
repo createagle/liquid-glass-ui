@@ -1,0 +1,39 @@
+---
+title: Marker 標記
+description: 對話與列表中的時間、事件與分組標記：次要說明文字、可選細分隔線與底邊線，連結使用強調色。
+keywords:
+  - Marker
+  - 標記
+  - 時間戳
+  - 分隔
+  - 事件
+  - 分組標題
+---
+
+完全相容 shadcn/ui 標準 JSX API（`Marker` / `MarkerIcon` / `MarkerContent`，`Marker` 支援 `render` 多態渲染）。適合 Apple「資訊」App 中的「今天 14:32」時間戳、「某某加入了對話」系統事件，以及列表的分組標題：
+
+- **雙端排版**：次要說明文字，行動端 13px ↔ 桌面端 11px，圖標 16px ↔ 14px。
+- **變體**：`default` 為純文字行；`separator` 兩側帶系統分隔線、文字居中；`border` 底部帶一條分隔線，適合作為分組標題。
+- **連結與強調**：內部連結使用強調色（懸停顯示下划線），`<strong>` 用主文字色突出人名等資訊。
+
+<ComponentPreview name="marker-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/marker.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/marker
+```
+
+## Props API
+
+### Marker
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'separator' \| 'border'` | `'default'` | 純文字、兩側分隔線或底邊線 |
+| `render` | `ReactElement \| function` | — | 渲染為其他元素（如 `<li>`、`<a>`） |

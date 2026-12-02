@@ -1,0 +1,51 @@
+---
+title: Badge 徽章
+description: 響應式 Apple Liquid Glass 全圓角膠囊徽章：保持 shadcn 6 種語義變體，預設開啓液態玻璃質感並聯動全局主題強調色，支援 glass={false} 切回實體。
+keywords:
+  - Badge
+  - 徽章
+  - 標籤
+  - Tag
+  - Pill
+  - macOS 27
+  - iOS 27
+  - 響應式元件
+  - Liquid Glass
+---
+
+完全相容 shadcn/ui 標準 JSX API（`<Badge>`，支援 `render` 多態渲染為 `<a>` 等元素），保留原生 6 種語義變體並預設接入 Apple Liquid Glass 與動態主題強調色：
+
+- **全圓角膠囊造型**：統一採用 `rounded-full`，內置 `sm` / `default` / `lg` 三檔響應式尺寸。
+- **預設液態玻璃材質**：預設 `glass={true}`，實時響應全局「玻璃通透度」與「主題強調色」；傳入 `glass={false}` 可隨時切換為高對比度實體徽章。
+
+## 全部語義變體
+
+支援在左側邊欄切換「主題強調色」與「玻璃通透度」，實時觀察各變體表現：
+
+<ComponentPreview name="badge-liquid-hero" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/badge.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/badge
+```
+
+## 尺寸階梯
+
+提供 `sm`、`default`、`lg` 三檔膠囊尺寸：
+
+<ComponentPreview name="badge-sizes" />
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | shadcn 標準 6 種語義變體（`default` 與 `link` 自動聯動全局主題強調色） |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | 膠囊尺寸階梯 |
+| `glass` | `boolean` | `true` | 液態玻璃控件材質；`false` 為設計稿 Bordered 樣式的 100% 不透明等效實色 |
+| `render` | `ReactElement` | — | Base UI 多態渲染，例如 `render={<a href="..." />}` |

@@ -9,7 +9,7 @@ keywords:
   - ScrollSpy
 ---
 
-`DocsPage` brings the Fumadocs documentation page and outline experience into Apple Liquid UI. Its layout follows the page's own width (a container query), so a page squeezed by a sidebar still gets a usable layout:
+`DocsPage` brings the Fumadocs documentation page and outline experience into Liquid Glass UI. Its layout follows the page's own width (a container query), so a page squeezed by a sidebar still gets a usable layout:
 
 - **Desktop (page `>= breakpoint`, default `768px`)**: Sticky borderless plain-text right sidebar with internal scrolling (`min-h-0 flex-1 overflow-y-auto`), curved Bezier (`default`) or angled (`clerk`) SVG hierarchy rail, animated `clip-path` active highlight, and a moving indicator dot (`offset-path`).
 - **Mobile (page `< breakpoint`)**: Sticky top bar that expands and collapses vertically via `Collapsible`, displaying a circular reading progress ring and crossfading between `"On this page"` and the current active heading.
@@ -19,7 +19,12 @@ keywords:
 
 ## Installation (Shadcn Registry)
 
-```bash
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/docs-page.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 
