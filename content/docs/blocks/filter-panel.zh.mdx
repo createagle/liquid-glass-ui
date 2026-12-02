@@ -20,17 +20,22 @@ keywords:
 - **可展开**：前 `alwaysVisible` 行常驻，其余收进「更多筛选」，收起时按钮上显示被折叠的已生效条件数。
 - **Apple 27 标签**：选项是 `ToggleGroupItem variant="outline"` 胶囊——未选为 Bordered 填充，选中为实色强调色；单选行再点一次已选项即取消。
 - **液态玻璃**：面板是一张玻璃 `Card`（内部搜索框与标签自动切为 Over-Glass）；`glass={false}` 时 100% 不透明。
-- **双端响应式**：桌面端两列网格对齐（标题列取最长标题的宽度）；手机端标题放在标签上方，标签为 34pt 触控尺寸。
+- **双端响应式**：桌面端两列网格对齐（标题列取最长标题的宽度）。手机端页面上只留搜索框和带计数的筛选图标按钮，点开底部面板：左侧是分组目录，点一下滚到对应分组，右侧按分组列出全部标签。点「确认」才生效，「重置」只清草稿，直接关闭则放弃改动；搜索框回车或清空立即生效。
 
 <ComponentPreview name="filter-panel-demo" />
 
 ## 安装（Shadcn Registry）
 
-```bash
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-源码装到 `components/blocks/filter-panel/`，同时自动安装 `card`、`input-group`、`toggle-group`、`badge`、`skeleton`。
+源码装到 `components/blocks/filter-panel/`，同时自动安装 `card`、`drawer`、`input-group`、`toggle-group`、`badge`、`skeleton`。
 
 ## 说明
 
@@ -44,8 +49,8 @@ npx shadcn@latest add @liquid-glass/filter-panel
 | `onApply` | `(values) => void` | — | 点「查询」、回车或「重置」时交回去掉空值后的整份条件 |
 | `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
 | `searchKey` / `searchPlaceholder` | `string` | — | 搜索框对应的键，不传则不显示搜索框 |
-| `alwaysVisible` | `number` | `0` | 收起时仍显示的行数 |
-| `defaultExpanded` | `boolean` | `false` | 初始展开 |
+| `alwaysVisible` | `number` | `0` | 收起时仍显示的行数（仅桌面端） |
+| `defaultExpanded` | `boolean` | `false` | 初始展开（仅桌面端） |
 | `glass` | `boolean` | `true` | 玻璃面板 / 边缘 SDF 折射；`glass={false}` 为 100% 不透明 |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 该实例的界面语言，优先于 `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<FilterPanelMessages>` | 内置文案 | 覆盖文案，深合并在内置文案与全局 `messages.filterPanel` 之上 |

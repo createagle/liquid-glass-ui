@@ -1,0 +1,53 @@
+---
+title: FilterPanel لوحة التصفية
+description: منطقة تصفية قابلة للطي بتصميم Liquid Glass لصفحات القوائم — حقل بحث مع صفوف شرائح اختيار فردي أو متعدد تُحفظ كمسودة حتى النقر على بحث ويمكن إعادة تعيينها بلمسة واحدة.
+keywords:
+  - FilterPanel
+  - تصفية
+  - بحث
+  - شرائح
+  - استعلام
+  - صفحة قائمة
+  - Block
+---
+
+`FilterPanel` قالب (`registry:block`) لأعلى صفحات القوائم، مستقل عن منطق العمل: حوّل معاملات URL إلى `values` واكتب في URL ما يُرجعه `onApply`.
+
+- **المسودة أولاً**: النقر على الشرائح أو الكتابة يعدّل مسودة محلية فقط. **بحث** (أو Enter داخل حقل البحث) يطبّقها؛ **إعادة تعيين** يمسح ويطبّق فوراً. وعند تغيّر `values` خارجياً (رجوع / تقدم)، تُعاد تهيئة المسودة منها.
+- **قابلة للطي**: تبقى صفوف `alwaysVisible` ظاهرة، بينما تُطوى البقية تحت **المزيد من الفلاتر** مع عدّاد للفلاتر المخفية النشطة.
+- **شرائح Apple 27**: الخيارات كبسولات `ToggleGroupItem variant="outline"` بملء Bordered ثم لون التمييز الكامل عند التحديد. في صفوف الاختيار الفردي، إعادة النقر على الشريحة المحددة يلغيها.
+- **Liquid Glass**: اللوحة عبارة عن `Card` زجاجية (يتحوّل حقل البحث والشرائح إلى Over-Glass)؛ تمرير `glass={false}` يعرضها معتمة 100%.
+- **متجاوب**: على سطح المكتب تصطف الصفوف في شبكة من عمودين. على الهواتف يبقى في الصفحة حقل البحث وزر أيقونة الفلاتر مع عدّاد فقط، ويفتح الزر لوحة سفلية فيها فهرس للمجموعات على الجانب وشرائح كل مجموعة بجواره. تُطبَّق الاختيارات عند النقر على **تطبيق**، ويمسح **إعادة ضبط** المسودة فقط، وإغلاق اللوحة يتجاهل التغييرات؛ أما Enter في حقل البحث (أو مسحه) فيُطبَّق فوراً.
+
+<ComponentPreview name="filter-panel-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/filter-panel
+```
+
+يُثبّت في `components/blocks/filter-panel/` مع `card` و`drawer` و`input-group` و`toggle-group` و`badge` و`skeleton`.
+
+## ملاحظات
+
+يتكامل بسلاسة مع قالب [DataTable](/ar/docs/blocks/data-table): كلاهما يحفظ حالته في عنوان URL.
+
+## واجهة الخصائص (Props API)
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `values` | `Record<string, string \| string[] \| undefined>` | — | الفلاتر المطبّقة (عادةً من URL) |
+| `onApply` | `(values) => void` | — | يستلم مجموعة الفلاتر المنظّفة عند البحث أو Enter أو إعادة التعيين |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `searchKey` / `searchPlaceholder` | `string` | — | مفتاح حقل البحث؛ اتركه فارغاً لإخفائه |
+| `alwaysVisible` | `number` | `0` | عدد الصفوف الظاهرة عند الطي (سطح المكتب فقط) |
+| `defaultExpanded` | `boolean` | `false` | البدء في الوضع الموسّع (سطح المكتب فقط) |
+| `glass` | `boolean` | `true` | لوحة زجاجية / انكسار حواف SDF؛ `glass={false}` معتم 100% |
+| `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilterPanelMessages>` | النصوص المدمجة | تخصيص النصوص مع دمج عميق فوق النصوص المدمجة و`messages.filterPanel` العام |

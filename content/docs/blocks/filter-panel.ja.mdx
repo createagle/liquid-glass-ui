@@ -18,13 +18,18 @@ keywords:
 - **折りたたみ**：先頭 `alwaysVisible` 行は常に表示、残りは「その他のフィルタ」に収納し、ボタンに隠れた適用中の件数を表示します。
 - **Apple 27 チップ**：`ToggleGroupItem variant="outline"` のカプセル。未選択は Bordered、選択時はアクセントの塗り。単一選択行は選択中をもう一度タップで解除。
 - **Liquid Glass**：パネルはガラスの `Card`（中の検索欄とチップは Over-Glass に自動切替）。`glass={false}` で 100% 不透明。
-- **レスポンシブ**：デスクトップは 2 列グリッドで揃え、モバイルはラベルをチップの上に配置（34pt タッチターゲット）。
+- **レスポンシブ**：デスクトップは 2 列グリッドで揃えます。モバイルでは検索欄と件数付きのフィルタアイコンボタンだけをページに残し、ボタンで下部ドロワーを開きます。左のグループ目次をタップすると該当グループへスクロールし、右に全グループのチップが並びます。「適用」で反映、「リセット」は下書きのみクリア、そのまま閉じると変更を破棄。検索欄の Enter とクリアは即座に反映されます。
 
 <ComponentPreview name="filter-panel-demo" />
 
 ## インストール（Shadcn Registry）
 
-```bash
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
@@ -36,8 +41,8 @@ npx shadcn@latest add @liquid-glass/filter-panel
 | `onApply` | `(values) => void` | — | 検索・Enter・リセット時に空値を除いた条件を返す |
 | `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
 | `searchKey` / `searchPlaceholder` | `string` | — | 検索欄のキー（省略で非表示） |
-| `alwaysVisible` | `number` | `0` | 折りたたみ時も表示する行数 |
-| `defaultExpanded` | `boolean` | `false` | 初期状態で展開 |
+| `alwaysVisible` | `number` | `0` | 折りたたみ時も表示する行数（デスクトップのみ） |
+| `defaultExpanded` | `boolean` | `false` | 初期状態で展開（デスクトップのみ） |
 | `glass` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
 | `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
 | `messages` | `Partial<FilterPanelMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.filterPanel` の上にディープマージ |

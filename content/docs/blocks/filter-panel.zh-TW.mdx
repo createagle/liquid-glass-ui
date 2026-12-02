@@ -1,0 +1,57 @@
+---
+title: FilterPanel 篩選面板
+description: 列表頁頂部的可展開液態玻璃篩選區：搜索框 + 按行排列的單選 / 多選標籤，改動先存草稿，點「查詢」才生效，「重置」一鍵清空。
+keywords:
+  - FilterPanel
+  - 篩選面板
+  - 篩選
+  - 過濾
+  - 搜索
+  - 查詢
+  - 標籤
+  - 列表頁
+  - 區塊
+  - Block
+---
+
+`FilterPanel` 是一個區塊（`registry:block`），放在列表頁頂部，與業務無關：把地址欄參數解析成 `values` 傳進來，`onApply` 交回的結果再寫回地址欄即可。
+
+- **先存草稿**：點選標籤、輸入搜索詞只改草稿，點「查詢」（或在搜索框回車）才生效；「重置」清空後立即生效。`values` 在別處變化（前進後退）時，草稿跟著重置。
+- **可展開**：前 `alwaysVisible` 行常駐，其餘收進「更多篩選」，收起時按鈕上顯示被折疊的已生效條件數。
+- **Apple 27 標籤**：選項是 `ToggleGroupItem variant="outline"` 膠囊——未選為 Bordered 填充，選中為實色強調色；單選行再點一次已選項即取消。
+- **液態玻璃**：面板是一張玻璃 `Card`（內部搜索框與標籤自動切為 Over-Glass）；`glass={false}` 時 100% 不透明。
+- **雙端響應式**：桌面端兩列網格對齊（標題列取最長標題的寬度）。手機端頁面上只留搜尋框和帶計數的篩選圖示按鈕，點開底部面板：左側是分組目錄，點一下捲動到對應分組，右側按分組列出全部標籤。點「確認」才生效，「重設」只清草稿，直接關閉則放棄改動；搜尋框按 Enter 或清空立即生效。
+
+<ComponentPreview name="filter-panel-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/filter-panel
+```
+
+源碼裝到 `components/blocks/filter-panel/`，同時自動安裝 `card`、`drawer`、`input-group`、`toggle-group`、`badge`、`skeleton`。
+
+## 說明
+
+與 [DataTable 數據表](/zh-TW/docs/blocks/data-table) 區塊天然搭配：兩者的狀態都放在地址欄里。
+
+## Props API
+
+| 屬性 | 類型 | 默認值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `values` | `Record<string, string \| string[] \| undefined>` | — | 已生效的條件（通常來自地址欄） |
+| `onApply` | `(values) => void` | — | 點「查詢」、回車或「重置」時交回去掉空值後的整份條件 |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `searchKey` / `searchPlaceholder` | `string` | — | 搜索框對應的鍵，不傳則不顯示搜索框 |
+| `alwaysVisible` | `number` | `0` | 收起時仍顯示的行數（僅桌面端） |
+| `defaultExpanded` | `boolean` | `false` | 初始展開（僅桌面端） |
+| `glass` | `boolean` | `true` | 玻璃面板 / 邊緣 SDF 折射；`glass={false}` 為 100% 不透明 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilterPanelMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.filterPanel` 之上 |
+

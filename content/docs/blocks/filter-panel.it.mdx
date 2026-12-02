@@ -1,0 +1,53 @@
+---
+title: FilterPanel Pannello filtri
+description: Area filtri comprimibile in Liquid Glass per pagine elenco — campo di ricerca più righe di chip a scelta singola o multipla, mantenuti in bozza fino a Cerca e azzerabili con un tocco.
+keywords:
+  - FilterPanel
+  - Filtro
+  - Ricerca
+  - Chip
+  - Query
+  - Elenco
+  - Block
+---
+
+`FilterPanel` è un blocco (`registry:block`) pensato per la parte superiore di una pagina elenco. È indipendente dalla logica di dominio: trasforma la query URL in `values` e scrivi nell'URL ciò che restituisce `onApply`.
+
+- **Prima bozza**: toccare i chip o digitare modifica solo una bozza. **Cerca** (o Invio nel campo di ricerca) la applica; **Reimposta** azzera e applica subito. Quando `values` cambia altrove (indietro / avanti), la bozza si riallinea.
+- **Comprimibile**: le righe di `alwaysVisible` restano visibili; le altre si comprimono sotto **Altri filtri**, mostrando il conteggio dei filtri nascosti attivi.
+- **Chip Apple 27**: le opzioni sono capsule `ToggleGroupItem variant="outline"` con riempimento Bordered e colore d'accento pieno quando selezionate. Su righe a scelta singola, toccare di nuovo il chip attivo lo deseleziona.
+- **Liquid Glass**: il pannello è una `Card` in vetro (campo di ricerca e chip passano a Over-Glass); `glass={false}` lo rende 100% opaco.
+- **Responsive**: su desktop allinea le righe in una griglia a due colonne. Su telefono restano nella pagina solo il campo di ricerca e un pulsante icona filtro con contatore, che apre un pannello inferiore con un indice dei gruppi a lato e i chip di ogni gruppo. Le scelte si applicano con **Applica**, **Ripristina** azzera solo la bozza e chiudere il pannello la scarta; Invio nel campo di ricerca (o svuotarlo) applica subito.
+
+<ComponentPreview name="filter-panel-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/filter-panel
+```
+
+Si installa in `components/blocks/filter-panel/` insieme a `card`, `drawer`, `input-group`, `toggle-group`, `badge` e `skeleton`.
+
+## Note
+
+Si abbina naturalmente al blocco [DataTable](/it/docs/blocks/data-table): entrambi mantengono lo stato nell'URL.
+
+## API Props
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `values` | `Record<string, string \| string[] \| undefined>` | — | Filtri applicati (di solito dall'URL) |
+| `onApply` | `(values) => void` | — | Riceve l'insieme di filtri pulito su Cerca, Invio o Reimposta |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `searchKey` / `searchPlaceholder` | `string` | — | Chiave del campo di ricerca; ometti per nasconderlo |
+| `alwaysVisible` | `number` | `0` | Righe che restano visibili da compresso (solo desktop) |
+| `defaultExpanded` | `boolean` | `false` | Avvia espanso (solo desktop) |
+| `glass` | `boolean` | `true` | Pannello in vetro / rifrazione bordi SDF; `glass={false}` è 100% opaco |
+| `locale` | `LiquidGlassLocaleInput` | `locale` globale | Lingua UI di questa istanza; sovrascrive `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilterPanelMessages>` | Testo predefinito | Sovrascritture testo unite con il testo predefinito e `messages.filterPanel` globale |

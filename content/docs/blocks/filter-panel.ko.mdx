@@ -17,13 +17,18 @@ keywords:
 - **접기**: 앞쪽 `alwaysVisible` 행은 항상 보이고 나머지는 '필터 더 보기'에 접히며, 버튼에 숨겨진 적용 필터 수가 표시됩니다.
 - **Apple 27 칩**: `ToggleGroupItem variant="outline"` 캡슐로, 미선택은 Bordered, 선택 시 강조색 채움입니다. 단일 선택 행은 선택된 칩을 다시 누르면 해제됩니다.
 - **Liquid Glass**: 패널은 유리 `Card`이며(내부 검색 필드와 칩은 Over-Glass로 자동 전환) `glass={false}`면 100% 불투명입니다.
-- **반응형**: 데스크톱은 2열 그리드로 정렬하고, 모바일은 라벨을 칩 위에 둡니다(34pt 터치 영역).
+- **반응형**: 데스크톱은 2열 그리드로 정렬합니다. 모바일에서는 검색 필드와 개수가 표시되는 필터 아이콘 버튼만 페이지에 남고, 버튼을 누르면 하단 드로어가 열립니다. 왼쪽 그룹 목차를 누르면 해당 그룹으로 스크롤되고 오른쪽에 모든 그룹의 칩이 나열됩니다. '적용'을 눌러야 반영되고, '초기화'는 초안만 지우며, 그냥 닫으면 변경을 버립니다. 검색 필드의 Enter와 지우기는 즉시 적용됩니다.
 
 <ComponentPreview name="filter-panel-demo" />
 
 ## 설치 (Shadcn Registry)
 
-```bash
+```bash title="1. 전체 URL로 직접 설치"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
@@ -35,8 +40,8 @@ npx shadcn@latest add @liquid-glass/filter-panel
 | `onApply` | `(values) => void` | — | 검색·Enter·초기화 시 빈 값을 뺀 조건 전체를 반환 |
 | `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
 | `searchKey` / `searchPlaceholder` | `string` | — | 검색 필드 키(생략 시 숨김) |
-| `alwaysVisible` | `number` | `0` | 접힌 상태에서도 보이는 행 수 |
-| `defaultExpanded` | `boolean` | `false` | 펼친 상태로 시작 |
+| `alwaysVisible` | `number` | `0` | 접힌 상태에서도 보이는 행 수 (데스크톱 전용) |
+| `defaultExpanded` | `boolean` | `false` | 펼친 상태로 시작 (데스크톱 전용) |
 | `glass` | `boolean` | `true` | 유리 패널 / 가장자리 굴절; `glass={false}`면 불투명 |
 | `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
 | `messages` | `Partial<FilterPanelMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.filterPanel` 위에 깊은 병합 |

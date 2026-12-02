@@ -1,0 +1,53 @@
+---
+title: FilterPanel Panneau de filtres
+description: Zone de filtres repliable en Liquid Glass pour les pages de listes — un champ de recherche et des lignes de puces à choix unique ou multiple, conservés en brouillon jusqu'à Rechercher et réinitialisables en un clic.
+keywords:
+  - FilterPanel
+  - Filtre
+  - Recherche
+  - Puces
+  - Requête
+  - Liste
+  - Block
+---
+
+`FilterPanel` est un bloc (`registry:block`) pensé pour le haut d'une page de liste. Il est agnostique au métier : analysez vos paramètres d'URL dans `values` et réécrivez dans l'URL ce que renvoie `onApply`.
+
+- **Brouillon d'abord** : cliquer sur les puces ou saisir du texte modifie uniquement un brouillon. **Rechercher** (ou Entrée dans le champ) l'applique ; **Réinitialiser** efface et applique immédiatement. Lorsque `values` change ailleurs (précédent / suivant), le brouillon se réaligne dessus.
+- **Repliable** : les lignes définies par `alwaysVisible` restent affichées ; les autres se replient sous **Plus de filtres**, avec un compteur des filtres masqués actifs.
+- **Puces Apple 27** : les options sont des capsules `ToggleGroupItem variant="outline"` avec remplissage Bordered puis couleur d'accent pleine une fois sélectionnées. Sur une ligne à choix unique, retoucher la puce active la désélectionne.
+- **Liquid Glass** : le panneau est une `Card` en verre (le champ et les puces passent en Over-Glass) ; `glass={false}` le rend 100 % opaque.
+- **Adaptatif** : sur bureau, chaque ligne s'aligne sur une grille à deux colonnes. Sur téléphone, seuls le champ de recherche et un bouton icône de filtre avec compteur restent sur la page ; il ouvre un panneau inférieur avec un index des groupes sur le côté et les puces de chaque groupe. Les choix s'appliquent avec **Appliquer**, **Réinitialiser** n'efface que le brouillon et fermer le panneau l'abandonne ; Entrée dans le champ (ou l'effacer) s'applique immédiatement.
+
+<ComponentPreview name="filter-panel-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/filter-panel
+```
+
+S'installe dans `components/blocks/filter-panel/` avec `card`, `drawer`, `input-group`, `toggle-group`, `badge` et `skeleton`.
+
+## Notes
+
+S'associe naturellement au bloc [DataTable](/fr/docs/blocks/data-table) : les deux conservent leur état dans l'URL.
+
+## API des Props
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `values` | `Record<string, string \| string[] \| undefined>` | — | Filtres appliqués (généralement issus de l'URL) |
+| `onApply` | `(values) => void` | — | Reçoit l'ensemble de filtres nettoyé sur Rechercher, Entrée ou Réinitialiser |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `searchKey` / `searchPlaceholder` | `string` | — | Clé du champ de recherche ; omettre pour le masquer |
+| `alwaysVisible` | `number` | `0` | Nombre de lignes visibles à l'état replié (bureau uniquement) |
+| `defaultExpanded` | `boolean` | `false` | Démarrer déplié (bureau uniquement) |
+| `glass` | `boolean` | `true` | Panneau en verre / réfraction de bord SDF ; `glass={false}` est 100 % opaque |
+| `locale` | `LiquidGlassLocaleInput` | `locale` global | Langue d'interface de cette instance ; remplace `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<FilterPanelMessages>` | Texte intégré | Surcharges de texte fusionnées avec le texte intégré et `messages.filterPanel` global |

@@ -1,5 +1,5 @@
 ---
-title: Filter Panel
+title: FilterPanel
 description: Collapsible Liquid Glass filter area for list pages — a search field plus rows of single / multiple choice chips, kept as a draft until Search and reset in one tap.
 keywords:
   - FilterPanel
@@ -17,17 +17,22 @@ keywords:
 - **Collapsible**: `alwaysVisible` rows stay on screen; the rest fold away under **More filters**, which shows a count of active hidden filters.
 - **Apple 27 chips**: options are `ToggleGroupItem variant="outline"` capsules — the Bordered fill, and the solid accent fill once chosen. A single-choice row clears when the chosen chip is tapped again.
 - **Liquid Glass**: the panel is a glass `Card` (its search field and chips switch to Over-Glass); `glass={false}` renders it 100% opaque.
-- **Responsive**: desktop aligns every row in a two-column grid (the label column takes the longest label); phones stack each label above its chips with 34pt touch targets.
+- **Responsive**: desktop aligns every row in a two-column grid (the label column takes the longest label). Phones keep only the search field and a filter icon button with a count on the page; the button opens a bottom drawer with a group index on the side and the chips of every group next to it. Choices apply on **Apply**, **Reset** only clears the draft, and closing the drawer discards it; Enter in the search field (or clearing it) applies at once.
 
 <ComponentPreview name="filter-panel-demo" />
 
 ## Installation (Shadcn Registry)
 
-```bash
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-Installs into `components/blocks/filter-panel/` together with `card`, `input-group`, `toggle-group`, `badge` and `skeleton`.
+Installs into `components/blocks/filter-panel/` together with `card`, `drawer`, `input-group`, `toggle-group`, `badge` and `skeleton`.
 
 ## Notes
 
@@ -41,8 +46,8 @@ Pairs naturally with the [Data Table](/docs/blocks/data-table) block: both keep 
 | `onApply` | `(values) => void` | — | Receives the cleaned filter set on Search, Enter or Reset |
 | `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
 | `searchKey` / `searchPlaceholder` | `string` | — | Key of the search field; omit to hide it |
-| `alwaysVisible` | `number` | `0` | Rows that stay visible while collapsed |
-| `defaultExpanded` | `boolean` | `false` | Start expanded |
+| `alwaysVisible` | `number` | `0` | Rows that stay visible while collapsed (desktop only) |
+| `defaultExpanded` | `boolean` | `false` | Start expanded (desktop only) |
 | `glass` | `boolean` | `true` | Glass panel / SDF edge refraction; `glass={false}` is 100% opaque |
 | `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<FilterPanelMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.filterPanel` |
