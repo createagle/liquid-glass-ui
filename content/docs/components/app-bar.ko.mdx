@@ -1,0 +1,150 @@
+---
+title: AppBar 사이트 내비게이션
+description: 뷰포트에 따라 위치가 바뀌는 사이트 내비게이션입니다. 데스크톱에서는 상단 바가 스크롤하면 떠 있는 유리 캡슐로 줄어들고, 모바일에서는 하단에 떠 있는 iOS 27 탭 바가 됩니다.
+keywords:
+  - AppBar
+  - 사이트 내비게이션
+  - 헤더
+  - 상단 바
+  - 탭 바
+  - 하단 내비게이션
+  - 안전 영역
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+링크 목록 하나를 두 바에서 함께 씁니다. `AppBar`는 라우터에 묶이지 않으므로 링크 컴포넌트와 현재 경로만 넘기면 됩니다.
+
+- **데스크톱(`>= 768px`)**: 상단에 고정되는 바입니다. 페이지 맨 위에서는 배경 없는 전체 너비이고, 24px 스크롤하면 떠 있는 Liquid Glass 캡슐이 됩니다. 두 상태 모두 콘텐츠와 정렬됩니다.
+- **모바일(`< 768px`)**: 상단 바 대신 하단에 떠 있는 탭 바가 나타납니다. 한 항목을 주요 진입점으로 돌출시키고(`featured`), 마지막 칸에서 메뉴를 열 수 있습니다(`tabBarEnd`).
+- **`Tabs`와 같은 인디케이터**: 캡슐이 선택한 링크로 미끄러지고, 누르거나 끄는 동안 굴절하는 물방울이 됩니다. 끌 때는 손을 뗀 링크만 열립니다. 항목은 실제 링크이므로 새 탭에서 열기, `aria-current`, 키보드 포커스를 지원합니다.
+- **오버레이 자동 회피**: 하단 `Drawer`나 `Sheet`가 열려 있는 동안 탭 바가 아래로 사라집니다. `Select`와 메뉴가 모바일에서 쓰는 드로어도 마찬가지입니다.
+
+## 실시간 미리보기
+
+페이지를 스크롤하고 인디케이터를 끌어 본 뒤 **휴대폰** 보기로 전환해 탭 바를 확인하세요:
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash title="1. 전체 URL로 직접 설치"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## 사용법
+
+상단 바는 sticky이므로, 페이지와 함께 스크롤되는 요소의 직접 자식으로 콘텐츠 앞에 둡니다. Next.js 예시:
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## 안전 영역과 하단 여백
+
+탭 바는 페이지 위에 떠 있어 스크롤하는 동안 콘텐츠가 그 아래로 지나갑니다.
+
+- **페이지 끝**: 모바일에서 `AppBar`가 `<body>` 끝에 탭 바 높이와 안전 영역만큼 여백을 두므로 마지막 콘텐츠가 가려지지 않습니다. 순수 CSS라 레이아웃이 밀리지 않습니다.
+- **안전 영역**: `viewport-fit=cover`를 설정해야 합니다. 그러지 않으면 `env(safe-area-inset-*)`가 항상 `0`입니다. Next.js에서는 루트 레이아웃에 `export const viewport = { viewportFit: "cover" }`를 씁니다.
+- **배경색이 있는 푸터**: `reserveSpace={false}`로 두고 푸터에 `pb-(--app-bar-bottom)`을 추가하면 배경색이 탭 바 아래까지 이어집니다.
+- **직접 만든 스크롤 영역과 플로팅 버튼**: 화면 하단에서 가려지는 높이인 `--app-bar-bottom`(데스크톱은 `0px`)을 사용하세요. 예: `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`. `Toaster position="bottom-right"`는 이미 처리되어 있습니다.
+
+## 탭 바 안의 메뉴
+
+`AppBarTab`은 링크가 아니라 버튼인 탭 바 칸입니다. 메뉴 트리거로 쓰면 모바일에서 하단 드로어로 열립니다:
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | 두 바의 링크, `AppBarItem` 참고 |
+| `pathname` | `string \| null` | — | 현재 페이지 경로. 이 페이지 자신이거나 그 상위인 항목 중 `href`가 가장 긴 것이 현재 항목이며, 없으면 인디케이터를 숨깁니다 |
+| `brand` | `ReactNode` | — | 데스크톱 바 앞쪽의 로고 |
+| `actions` | `ReactNode` | — | 데스크톱 바 끝쪽의 컨트롤 |
+| `tabBarEnd` | `ReactNode` | — | 모바일 탭 바의 마지막 칸, 보통 `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | 링크 컴포넌트(예: Next.js `Link`) |
+| `reserveSpace` | `boolean` | `true` | 모바일에서 `<body>` 끝에 탭 바 높이만큼 여백 확보 |
+| `glass` | `boolean` | `true` | Liquid Glass, `glass={false}`면 100% 불투명 |
+| `disableMotion` | `boolean` | `false` | 인디케이터의 스프링, 끌기, 굴절을 끔 |
+| `className` | `string` | — | 데스크톱 바 컨테이너. 예: `max-w-7xl`로 콘텐츠와 정렬 |
+| `tabBarClassName` | `string` | — | 모바일 탭 바 캡슐 |
+
+### `AppBarItem`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | 링크 주소. 항목 식별에도 쓰이므로 중복될 수 없음 |
+| `label` | `ReactNode` | — | 텍스트 |
+| `icon` | `ReactNode` | — | 모바일 탭 바의 아이콘 |
+| `show` | `'desktop' \| 'mobile'` | — | 데스크톱 또는 모바일에서만 표시, 생략하면 둘 다 |
+| `featured` | `boolean` | `false` | 모바일 탭 바에서 강조색 타일에 올려 돌출시킴 |
+| `exact` | `boolean` | `false` | 경로가 정확히 같을 때만 현재 항목으로 표시하고 하위 페이지는 제외 |
+
+### `AppBarTab`
+
+`<button>`의 모든 속성도 받습니다.
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | 아이콘 |
+| `label` | `ReactNode` | — | 텍스트 |
+| `active` | `boolean` | `false` | 선택된 상태로 표시 |
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`AppBar`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.appBar`에 지정하세요. 자세한 내용은 [다국어](/ko/docs/i18n)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<AppBarMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.appBar` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `label` | 기본 내비게이션 |

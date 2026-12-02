@@ -313,6 +313,27 @@
       ]
     },
     {
+      "name": "app-bar",
+      "type": "registry:ui",
+      "title": "App Bar",
+      "description": "App Bar component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/app-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-indicator.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+      ]
+    },
+    {
       "name": "aspect-ratio",
       "type": "registry:ui",
       "title": "Aspect Ratio",
@@ -1093,6 +1114,25 @@
       ]
     },
     {
+      "name": "liquid-indicator",
+      "type": "registry:ui",
+      "title": "Liquid Indicator",
+      "description": "Liquid Indicator component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/liquid-indicator.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-lens.json"
+      ]
+    },
+    {
       "name": "liquid-lens",
       "type": "registry:ui",
       "title": "Liquid Lens",
@@ -1620,7 +1660,7 @@
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-lens.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-indicator.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
       ]
     },
@@ -1979,12 +2019,16 @@
       "name": "filter-panel",
       "type": "registry:block",
       "title": "Filter Panel",
-      "description": "Collapsible Liquid Glass filter area: a search field plus rows of single / multiple choice chips, applied as a draft on Search and reset in one tap.",
+      "description": "Collapsible Liquid Glass filter area: a search field plus rows of single / multiple choice chips, applied as a draft on Search and reset in one tap; on phones the rows move into a bottom drawer with a group index.",
       "files": [
         {
           "path": "components/blocks/filter-panel/filter-panel.tsx",
           "type": "registry:component",
           "target": "@components/blocks/filter-panel/filter-panel.tsx"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
         },
         {
           "path": "components/blocks/filter-panel/index.ts",
@@ -2005,6 +2049,7 @@
         "https://liquid-glass-ui.createagle.top/r/badge.json",
         "https://liquid-glass-ui.createagle.top/r/button.json",
         "https://liquid-glass-ui.createagle.top/r/card.json",
+        "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/input-group.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",

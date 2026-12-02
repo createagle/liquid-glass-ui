@@ -1,0 +1,150 @@
+---
+title: AppBar
+description: "Navigazione del sito che cambia posizione in base al viewport: su desktop una barra superiore che allo scorrimento si riduce a una capsula di vetro fluttuante, su telefono una barra delle schede iOS 27 fluttuante in basso."
+keywords:
+  - AppBar
+  - Navigazione del sito
+  - Intestazione
+  - Barra superiore
+  - Barra delle schede
+  - Navigazione inferiore
+  - Area sicura
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+Un unico elenco di link alimenta entrambe le barre. `AppBar` non dipende da alcun router: passa il tuo componente link e il percorso attuale.
+
+- **Desktop (`>= 768px`)**: una barra superiore fissa, a tutta larghezza e senza sfondo in cima alla pagina, che dopo 24px di scorrimento diventa una capsula fluttuante in Liquid Glass. Entrambi gli stati sono allineati al contenuto.
+- **Telefono (`< 768px`)**: la barra superiore lascia il posto a una barra delle schede fluttuante in basso. Una voce può sporgere come azione principale (`featured`) e l'ultima cella può aprire un menu (`tabBarEnd`).
+- **Lo stesso indicatore di `Tabs`**: una capsula scivola sul link scelto e diventa una goccia rifrangente quando la premi o la trascini. Trascinando si apre solo il link su cui rilasci. Restano link veri: apertura in una nuova scheda, `aria-current`, focus da tastiera.
+- **Lascia spazio agli overlay**: la barra delle schede scivola via mentre è aperto un `Drawer` o uno `Sheet` inferiore, compresi quelli usati da `Select` e dai menu su telefono.
+
+## Anteprima dal vivo
+
+Scorri la pagina, trascina l'indicatore e passa alla vista **telefono** per vedere la barra delle schede:
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## Utilizzo
+
+Mettilo prima del contenuto, come figlio diretto dell'elemento che scorre con la pagina, perché la barra superiore è sticky. Con Next.js:
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## Area sicura e spazio inferiore
+
+La barra delle schede fluttua sopra la pagina, quindi durante lo scorrimento il contenuto le passa sotto.
+
+- **Fine della pagina**: su telefono `AppBar` aggiunge alla fine di `<body>` uno spazio pari all'altezza della barra più l'area sicura, così l'ultimo contenuto resta visibile. È CSS puro, senza spostamenti del layout.
+- **Area sicura**: imposta `viewport-fit=cover`, altrimenti i browser restituiscono `0` per tutti gli `env(safe-area-inset-*)`. In Next.js: `export const viewport = { viewportFit: "cover" }` nel layout radice.
+- **Footer con uno sfondo proprio**: usa `reserveSpace={false}` e aggiungi `pb-(--app-bar-bottom)` al footer, così il suo colore prosegue sotto la barra.
+- **Contenitori con scorrimento e pulsanti fluttuanti tuoi**: usa `--app-bar-bottom`, lo spazio coperto in fondo allo schermo (`0px` su desktop), ad esempio `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`. `Toaster position="bottom-right"` lo fa già.
+
+## Menu nella barra delle schede
+
+`AppBarTab` è una cella della barra che è un pulsante anziché un link. Usala per attivare un menu, che su telefono si apre come pannello inferiore:
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | Link di entrambe le barre, vedi `AppBarItem` |
+| `pathname` | `string \| null` | — | Percorso della pagina attuale. La voce attuale è quella con l'`href` più lungo che sia questa pagina o una superiore; se non c'è, l'indicatore è nascosto |
+| `brand` | `ReactNode` | — | Logo all'inizio della barra desktop |
+| `actions` | `ReactNode` | — | Controlli alla fine della barra desktop |
+| `tabBarEnd` | `ReactNode` | — | Ultima cella della barra delle schede, di solito un `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | Componente link, come `Link` di Next.js |
+| `reserveSpace` | `boolean` | `true` | Telefono: riservare alla fine di `<body>` l'altezza della barra delle schede |
+| `glass` | `boolean` | `true` | Barre in Liquid Glass; `glass={false}` è opaco al 100% |
+| `disableMotion` | `boolean` | `false` | Disattiva le molle, il trascinamento e la rifrazione dell'indicatore |
+| `className` | `string` | — | Contenitore della barra desktop, ad esempio `max-w-7xl` per allinearla al contenuto |
+| `tabBarClassName` | `string` | — | Capsula della barra delle schede |
+
+### `AppBarItem`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | Destinazione del link; identifica anche la voce, quindi deve essere unica |
+| `label` | `ReactNode` | — | Testo |
+| `icon` | `ReactNode` | — | Icona nella barra delle schede |
+| `show` | `'desktop' \| 'mobile'` | — | Solo su desktop o solo su telefono; entrambi se omesso |
+| `featured` | `boolean` | `false` | Solleva l'icona sopra la barra delle schede su un riquadro del colore d'accento |
+| `exact` | `boolean` | `false` | Attuale solo su questo percorso esatto, non sulle pagine sottostanti |
+
+### `AppBarTab`
+
+Accetta anche tutte le prop di `<button>`.
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | Icona |
+| `label` | `ReactNode` | — | Testo |
+| `active` | `boolean` | `false` | Mostra la cella come selezionata |
+
+{/* i18n:auto */}
+
+## Lingua e testi
+
+`AppBar` accetta `locale` e `messages`, applicati a tutte le parti e agli overlay aperti, con priorità rispetto a `<LiquidGlassProvider locale messages>`. Per sovrascrivere i testi globalmente usa `messages.appBar` sul provider. Vedi [Internazionalizzazione](/it/docs/i18n).
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Lingua dell’interfaccia di questo componente (qualsiasi tag BCP 47; fallback in inglese se non supportata) |
+| `messages` | `Partial<AppBarMessages>` | Sovrascritture di testo unite ai testi integrati e al `messages.appBar` globale |
+
+| Chiave | Testo integrato (Italiano) |
+| :--- | :--- |
+| `label` | Navigazione principale |

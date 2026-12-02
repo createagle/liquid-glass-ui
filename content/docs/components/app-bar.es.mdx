@@ -1,0 +1,150 @@
+---
+title: AppBar
+description: "Navegación del sitio que cambia de lugar según el viewport: una barra superior en escritorio que se reduce a una cápsula de vidrio flotante al desplazarse, y una barra de pestañas flotante estilo iOS 27 en la parte inferior en teléfonos."
+keywords:
+  - AppBar
+  - Navegación del sitio
+  - Cabecera
+  - Barra superior
+  - Barra de pestañas
+  - Navegación inferior
+  - Área segura
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+Una sola lista de enlaces alimenta ambas barras. `AppBar` no depende de ningún router: pásale tu componente de enlace y la ruta actual.
+
+- **Escritorio (`>= 768px`)**: una barra superior fija, de ancho completo y sin fondo al inicio de la página, que se convierte en una cápsula flotante de Liquid Glass tras 24px de desplazamiento. Ambos estados se alinean con el contenido.
+- **Teléfonos (`< 768px`)**: la barra superior da paso a una barra de pestañas flotante en la parte inferior. Un elemento puede sobresalir como acción principal (`featured`) y la última celda puede abrir un menú (`tabBarEnd`).
+- **El mismo indicador que `Tabs`**: una cápsula se desliza hasta el enlace elegido y se vuelve una gota refractante al pulsarla o arrastrarla. Al arrastrar solo se abre el enlace donde sueltas. Siguen siendo enlaces reales: abrir en otra pestaña, `aria-current` y foco de teclado.
+- **Se aparta de las capas superpuestas**: la barra de pestañas se desliza fuera mientras hay un `Drawer` o `Sheet` inferior abierto, incluidos los que usan `Select` y los menús en teléfonos.
+
+## Vista previa
+
+Desplaza la página, arrastra el indicador y cambia a la vista de **teléfono** para ver la barra de pestañas:
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## Uso
+
+Colócalo antes del contenido, como hijo directo del elemento que se desplaza con la página, porque la barra superior es sticky. Con Next.js:
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## Área segura y espacio inferior
+
+La barra de pestañas flota sobre la página, así que el contenido pasa por debajo al desplazarse.
+
+- **Final de la página**: en teléfonos, `AppBar` añade al final de `<body>` un espacio igual a la altura de la barra más el área segura, de modo que el último contenido queda visible. Es CSS puro, sin saltos de diseño.
+- **Área segura**: define `viewport-fit=cover`; si no, los navegadores devuelven `0` para todos los `env(safe-area-inset-*)`. En Next.js: `export const viewport = { viewportFit: "cover" }` en el layout raíz.
+- **Pie de página con fondo propio**: usa `reserveSpace={false}` y añade `pb-(--app-bar-bottom)` al pie, para que su color continúe bajo la barra.
+- **Contenedores con desplazamiento y botones flotantes propios**: usa `--app-bar-bottom`, el espacio cubierto en la parte inferior de la pantalla (`0px` en escritorio), por ejemplo `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`. `Toaster position="bottom-right"` ya lo hace.
+
+## Menú en la barra de pestañas
+
+`AppBarTab` es una celda de la barra que es un botón en lugar de un enlace. Úsala como disparador de un menú, que en teléfonos se abre como panel inferior:
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | Enlaces de ambas barras, ver `AppBarItem` |
+| `pathname` | `string \| null` | — | Ruta de la página actual. El elemento actual es el de `href` más largo que sea esta página o una superior; si no hay ninguno, el indicador se oculta |
+| `brand` | `ReactNode` | — | Logo al inicio de la barra de escritorio |
+| `actions` | `ReactNode` | — | Controles al final de la barra de escritorio |
+| `tabBarEnd` | `ReactNode` | — | Última celda de la barra de pestañas, normalmente un `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | Componente de enlace, como `Link` de Next.js |
+| `reserveSpace` | `boolean` | `true` | Teléfonos: reservar al final de `<body>` la altura de la barra de pestañas |
+| `glass` | `boolean` | `true` | Barras de Liquid Glass; `glass={false}` es 100% opaco |
+| `disableMotion` | `boolean` | `false` | Desactiva los resortes, el arrastre y la refracción del indicador |
+| `className` | `string` | — | Contenedor de la barra de escritorio, por ejemplo `max-w-7xl` para alinearla con el contenido |
+| `tabBarClassName` | `string` | — | Cápsula de la barra de pestañas |
+
+### `AppBarItem`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | Destino del enlace; también identifica al elemento, así que debe ser único |
+| `label` | `ReactNode` | — | Texto |
+| `icon` | `ReactNode` | — | Icono en la barra de pestañas |
+| `show` | `'desktop' \| 'mobile'` | — | Solo en escritorio o solo en teléfonos; ambos si se omite |
+| `featured` | `boolean` | `false` | Eleva el icono sobre la barra de pestañas en un bloque con el color de acento |
+| `exact` | `boolean` | `false` | Actual solo en esta ruta exacta, no en las páginas inferiores |
+
+### `AppBarTab`
+
+También acepta todas las props de `<button>`.
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | Icono |
+| `label` | `ReactNode` | — | Texto |
+| `active` | `boolean` | `false` | Muestra la celda como seleccionada |
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`AppBar` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.appBar` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<AppBarMessages>` | Textos personalizados combinados sobre los integrados y el `messages.appBar` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `label` | Navegación principal |

@@ -1,0 +1,150 @@
+---
+title: AppBar
+description: "Навигация сайта, меняющая место в зависимости от ширины экрана: на десктопе верхняя панель при прокрутке сжимается в парящую стеклянную капсулу, на телефонах — парящая панель вкладок iOS 27 внизу."
+keywords:
+  - AppBar
+  - Навигация сайта
+  - Шапка
+  - Верхняя панель
+  - Панель вкладок
+  - Нижняя навигация
+  - Безопасная область
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+Один список ссылок питает обе панели. `AppBar` не привязан к роутеру: передайте свой компонент ссылки и текущий путь.
+
+- **Десктоп (`>= 768px`)**: прилипающая верхняя панель, в начале страницы — во всю ширину и без фона, после 24px прокрутки — парящая капсула Liquid Glass. Оба состояния выровнены по содержимому.
+- **Телефоны (`< 768px`)**: вместо верхней панели внизу появляется парящая панель вкладок. Один пункт может выступать как главное действие (`featured`), а последняя ячейка — открывать меню (`tabBarEnd`).
+- **Тот же индикатор, что у `Tabs`**: капсула скользит к выбранной ссылке и при нажатии или перетаскивании превращается в преломляющую каплю. При перетаскивании открывается только та ссылка, на которой вы отпустили палец. Это настоящие ссылки: открытие в новой вкладке, `aria-current`, фокус с клавиатуры.
+- **Уступает место оверлеям**: панель вкладок уезжает вниз, пока открыт нижний `Drawer` или `Sheet`, в том числе у `Select` и меню на телефонах.
+
+## Живой пример
+
+Прокрутите страницу, перетащите индикатор и переключитесь на вид **телефона**, чтобы увидеть панель вкладок:
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## Использование
+
+Разместите перед содержимым как прямого потомка элемента, который прокручивается вместе со страницей: верхняя панель — sticky. Пример для Next.js:
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## Безопасная область и отступ снизу
+
+Панель вкладок парит над страницей, поэтому при прокрутке содержимое проходит под ней.
+
+- **Конец страницы**: на телефонах `AppBar` добавляет в конец `<body>` отступ высотой с панель плюс безопасную область, и последнее содержимое не перекрывается. Это чистый CSS, без сдвига макета.
+- **Безопасная область**: задайте `viewport-fit=cover`, иначе браузеры возвращают `0` для всех `env(safe-area-inset-*)`. В Next.js: `export const viewport = { viewportFit: "cover" }` в корневом layout.
+- **Подвал со своим фоном**: укажите `reserveSpace={false}` и добавьте подвалу `pb-(--app-bar-bottom)`, чтобы его цвет продолжался под панелью.
+- **Свои области прокрутки и плавающие кнопки**: используйте `--app-bar-bottom` — высоту, перекрытую внизу экрана (`0px` на десктопе), например `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`. `Toaster position="bottom-right"` уже это учитывает.
+
+## Меню в панели вкладок
+
+`AppBarTab` — ячейка панели, которая является кнопкой, а не ссылкой. Используйте её как триггер меню; на телефонах оно открывается нижней панелью:
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | Ссылки обеих панелей, см. `AppBarItem` |
+| `pathname` | `string \| null` | — | Путь текущей страницы. Текущим считается пункт с самым длинным `href`, который совпадает с этой страницей или находится выше неё; если такого нет, индикатор скрыт |
+| `brand` | `ReactNode` | — | Логотип в начале десктопной панели |
+| `actions` | `ReactNode` | — | Элементы управления в конце десктопной панели |
+| `tabBarEnd` | `ReactNode` | — | Последняя ячейка панели вкладок, обычно `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | Компонент ссылки, например `Link` из Next.js |
+| `reserveSpace` | `boolean` | `true` | Телефоны: оставить в конце `<body>` место высотой с панель вкладок |
+| `glass` | `boolean` | `true` | Панели Liquid Glass; `glass={false}` — 100% непрозрачные |
+| `disableMotion` | `boolean` | `false` | Отключает пружины, перетаскивание и преломление индикатора |
+| `className` | `string` | — | Контейнер десктопной панели, например `max-w-7xl` для выравнивания по содержимому |
+| `tabBarClassName` | `string` | — | Капсула панели вкладок |
+
+### `AppBarItem`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | Адрес ссылки; также идентифицирует пункт, поэтому должен быть уникальным |
+| `label` | `ReactNode` | — | Текст |
+| `icon` | `ReactNode` | — | Значок в панели вкладок |
+| `show` | `'desktop' \| 'mobile'` | — | Только на десктопе или только на телефонах; если не указано — везде |
+| `featured` | `boolean` | `false` | Поднимает значок над панелью вкладок на плитке акцентного цвета |
+| `exact` | `boolean` | `false` | Текущий только при точном совпадении пути, без вложенных страниц |
+
+### `AppBarTab`
+
+Также принимает все свойства `<button>`.
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | Значок |
+| `label` | `ReactNode` | — | Текст |
+| `active` | `boolean` | `false` | Показывает ячейку выбранной |
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`AppBar` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.appBar` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<AppBarMessages>` | Переопределения текстов поверх встроенных и глобального `messages.appBar` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `label` | Основная навигация |

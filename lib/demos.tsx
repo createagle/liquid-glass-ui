@@ -34,6 +34,7 @@ import {
   ColorPickerPanelDemo,
   ColorPickerStatesDemo,
 } from '@/components/demos/color-picker-demos';
+import { AppBarLiquidHeroDemo } from '@/components/demos/app-bar-demos';
 import { FilterPanelDemo } from '@/components/demos/filter-panel-demos';
 import { SettingsSplitDemo } from '@/components/demos/settings-split-demos';
 import {
@@ -1142,6 +1143,17 @@ export const DEMO_REGISTRY = {
     glassCompare: true,
     mobileHeight: 540,
     tabletHeight: 440,
+  },
+  'app-bar-liquid-hero': {
+    title: '双端站点导航（桌面顶栏 / 手机标签栏）',
+    component: AppBarLiquidHeroDemo,
+    filePath: 'components/demos/app-bar-demos.tsx',
+    exportName: 'AppBarLiquidHeroDemo',
+    glassCompare: true,
+    fullBleed: true,
+    installCommand: 'npx shadcn@latest add @liquid-glass/app-bar',
+    mobileHeight: 720,
+    tabletHeight: 560,
   },
   'sidebar-liquid-hero': {
     title: 'macOS 27 悬浮液态玻璃侧边栏（Floating）',

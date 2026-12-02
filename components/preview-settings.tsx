@@ -40,11 +40,12 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 export type BackdropPreset = 'wallpaper' | 'editorial' | 'aurora' | 'clean';
 
-export const BACKDROP_STORAGE_KEY = 'apple-liquid-ui:preview-backdrop';
-export const BACKDROP_MESSAGE_TYPE = 'apple-liquid:set-backdrop';
+export const BACKDROP_STORAGE_KEY = 'liquid-glass-ui:preview-backdrop';
+export const BACKDROP_MESSAGE_TYPE = 'liquid-glass:set-backdrop';
 
 export const BACKDROP_OPTIONS: ReadonlyArray<{
   value: BackdropPreset;
@@ -264,13 +265,18 @@ const noopSubscribe = () => () => {};
 const TOOLBAR_ICON_TRIGGER_CLASS =
   'size-8 rounded-full text-muted-foreground shadow-none transition-colors hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.09] md:size-8';
 
+interface ToolbarMenuProps {
+  side?: 'top' | 'bottom';
+  align?: 'start' | 'end';
+  /** Replaces the round icon button, e.g. with a list row. */
+  trigger?: React.ReactElement;
+}
+
 export function GlobalBackdropPicker({
   side = 'top',
   align = 'start',
-}: {
-  side?: 'top' | 'bottom';
-  align?: 'start' | 'end';
-} = {}) {
+  trigger,
+}: ToolbarMenuProps = {}) {
   const { locale } = useI18n();
   const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
   const { backdrop, setBackdrop } = usePreviewSettings();
@@ -298,31 +304,35 @@ export function GlobalBackdropPicker({
     <Popover>
       <PopoverTrigger
         render={
-          <Button
-            glass={false}
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t.themeTriggerAriaLabel}
-            title={t.themeTitle}
-            className={TOOLBAR_ICON_TRIGGER_CLASS}
-          />
+          trigger ?? (
+            <Button
+              glass={false}
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t.themeTriggerAriaLabel}
+              title={t.themeTitle}
+              className={TOOLBAR_ICON_TRIGGER_CLASS}
+            />
+          )
         }
       >
-        <span
-          className="flex shrink-0 items-center -space-x-1"
-          aria-hidden="true"
-        >
+        {trigger ? undefined : (
           <span
-            className={cn(
-              'size-3 rounded-full ring-1.5 ring-fd-card',
-              activeBackdrop.swatchClass
-            )}
-          />
-          <span
-            className="size-3 rounded-full ring-1.5 ring-fd-card"
-            style={{ backgroundColor: accentSwatchColor }}
-          />
-        </span>
+            className="flex shrink-0 items-center -space-x-1"
+            aria-hidden="true"
+          >
+            <span
+              className={cn(
+                'size-3 rounded-full ring-1.5 ring-fd-card',
+                activeBackdrop.swatchClass
+              )}
+            />
+            <span
+              className="size-3 rounded-full ring-1.5 ring-fd-card"
+              style={{ backgroundColor: accentSwatchColor }}
+            />
+          </span>
+        )}
       </PopoverTrigger>
 
       <PopoverContent
@@ -371,54 +381,46 @@ export function GlobalBackdropPicker({
               {t.backdrops[activeBackdrop.value]}
             </Badge>
           </div>
-          <div
-            role="radiogroup"
+          <ToggleGroup
+            spacing={1.5}
+            value={[backdrop]}
+            // Always one choice: pressing the current one again keeps it
+            onValueChange={([next]) => {
+              if (next) setBackdrop(next as BackdropPreset);
+            }}
             aria-label={t.backdropGroupAriaLabel}
-            className="grid grid-cols-2 gap-1.5"
+            className="grid w-full grid-cols-2"
           >
-            {BACKDROP_OPTIONS.map((option) => {
-              const active = backdrop === option.value;
-              return (
-                <Button
-                  glass={false}
-                  key={option.value}
-                  variant="secondary"
-                  size="sm"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setBackdrop(option.value)}
+            {BACKDROP_OPTIONS.map((option) => (
+              <ToggleGroupItem
+                key={option.value}
+                value={option.value}
+                variant="outline"
+                // `aspect-auto` + padding: element-only children would count as icon-only
+                className="aspect-auto min-w-0 justify-start gap-2 px-3 text-[14px] md:h-8 md:gap-2 md:px-2.5 md:text-[12px]"
+              >
+                <span
+                  aria-hidden="true"
                   className={cn(
-                    'h-9 w-full justify-start gap-2 rounded-xl px-2.5 text-left text-xs font-medium md:h-9 md:px-2.5 md:text-xs',
-                    active
-                      ? 'text-foreground ring-1 ring-(--apple-blue)/55'
-                      : 'bg-black/[0.035] text-muted-foreground hover:bg-black/[0.06] hover:text-foreground dark:bg-white/[0.05] dark:hover:bg-white/[0.09]'
+                    'size-4 shrink-0 rounded-full shadow-xs',
+                    option.swatchClass
                   )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'size-4 shrink-0 rounded-full shadow-xs',
-                      option.swatchClass
-                    )}
-                  />
-                  <span className="truncate">{t.backdrops[option.value]}</span>
-                </Button>
-              );
-            })}
-          </div>
+                />
+                <span className="truncate">{t.backdrops[option.value]}</span>
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </div>
       </PopoverContent>
     </Popover>
   );
 }
 
-function LanguageDropdown({
+export function LanguageDropdown({
   side = 'top',
   align = 'start',
-}: {
-  side?: 'top' | 'bottom';
-  align?: 'start' | 'end';
-}) {
+  trigger,
+}: ToolbarMenuProps) {
   const { locale, locales, onChange } = useI18n();
   const currentLocale = normalizeLocale(locale);
   const t = SITE_MESSAGES[currentLocale].preview;
@@ -429,24 +431,28 @@ function LanguageDropdown({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            glass={false}
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t.languageAriaLabel}
-            title={t.languageTitle}
-            className={TOOLBAR_ICON_TRIGGER_CLASS}
-          />
+          trigger ?? (
+            <Button
+              glass={false}
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t.languageAriaLabel}
+              title={t.languageTitle}
+              className={TOOLBAR_ICON_TRIGGER_CLASS}
+            />
+          )
         }
       >
-        <LanguagesIcon className="size-4" />
+        {trigger ? undefined : (
+          <LanguagesIcon className="size-4" />
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         title={t.languageTitle}
         side={side}
         align={align}
         sideOffset={8}
-        className="min-w-36"
+        className="max-h-80 min-w-36"
       >
         <DropdownMenuRadioGroup
           value={currentLocale}
@@ -467,13 +473,11 @@ function LanguageDropdown({
   );
 }
 
-function ColorModeDropdown({
+export function ColorModeDropdown({
   side = 'top',
   align = 'end',
-}: {
-  side?: 'top' | 'bottom';
-  align?: 'start' | 'end';
-}) {
+  trigger,
+}: ToolbarMenuProps) {
   const { locale } = useI18n();
   const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
   const { theme, resolvedTheme, setTheme } = useTheme();
@@ -506,17 +510,21 @@ function ColorModeDropdown({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            glass={false}
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t.colorModeAriaLabel}
-            title={t.colorModeTitle}
-            className={TOOLBAR_ICON_TRIGGER_CLASS}
-          />
+          trigger ?? (
+            <Button
+              glass={false}
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t.colorModeAriaLabel}
+              title={t.colorModeTitle}
+              className={TOOLBAR_ICON_TRIGGER_CLASS}
+            />
+          )
         }
       >
-        <TriggerIcon className="size-4" />
+        {trigger ? undefined : (
+          <TriggerIcon className="size-4" />
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         title={t.colorModeTitle}
@@ -551,6 +559,16 @@ function ColorModeDropdown({
   );
 }
 
+export const GITHUB_URL = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+
+export function GithubIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+    </svg>
+  );
+}
+
 export function SiteToolbarControls({
   placement = 'sidebar',
   className,
@@ -560,7 +578,6 @@ export function SiteToolbarControls({
 }) {
   const { locale } = useI18n();
   const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
-  const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
   const isHeader = placement === 'header';
   const menuSide = isHeader ? 'bottom' : 'top';
 
@@ -583,17 +600,10 @@ export function SiteToolbarControls({
         title="GitHub"
         className="h-8 gap-1.5 rounded-full px-2.5 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.09] md:h-8 md:px-2.5 md:text-xs"
         render={
-          <a href={githubUrl} target="_blank" rel="noopener noreferrer" />
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" />
         }
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          aria-hidden="true"
-          className="size-4 shrink-0"
-        >
-          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-        </svg>
+        <GithubIcon className="size-4 shrink-0" />
         <span className={cn(isHeader && 'max-sm:sr-only')}>GitHub</span>
       </Button>
       <div className="flex items-center gap-1">

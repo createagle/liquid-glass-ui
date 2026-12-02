@@ -1,0 +1,152 @@
+---
+title: AppBar 站点导航
+description: "随视口换位置的站点导航：桌面端是顶栏，滚动后收成悬浮玻璃胶囊；手机端是底部悬浮的 iOS 27 标签栏。"
+keywords:
+  - AppBar
+  - 站点导航
+  - 顶栏
+  - 页头
+  - 底部导航
+  - 标签栏
+  - Header
+  - Tab Bar
+  - 安全区
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+一份导航项同时供两端使用。`AppBar` 不绑定路由框架：把链接组件和当前路径传进来即可。
+
+- **桌面端（`>= 768px`）**：吸顶顶栏。在页面顶部是没有底色的通栏，滚过 24px 后收成悬浮的液态玻璃胶囊，两种状态都与内容对齐。
+- **手机端（`< 768px`）**：顶栏换成底部悬浮标签栏。可以让一项凸出来作为主要入口（`featured`），最后一格可以打开菜单（`tabBarEnd`）。
+- **与 `Tabs` 相同的指示器**：胶囊滑到选中的链接，按住或拖动时变成折射水滴；拖动时只打开松手处的那一项。导航项仍是真正的链接，支持新标签页打开、`aria-current` 与键盘焦点。
+- **自动避让浮层**：底部 `Drawer` 或 `Sheet` 打开时标签栏向下滑出，`Select` 和各类菜单在手机端弹出的抽屉也一样。
+
+## 实时预览
+
+滚动页面、拖动指示器，再切到 **手机** 视图查看标签栏：
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## 用法
+
+放在页面内容之前，并作为随页面滚动的那个元素的直接子元素，因为顶栏是吸顶的。以 Next.js 为例：
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## 安全区与底部留白
+
+标签栏悬浮在页面之上，滚动时内容会从它下面经过。
+
+- **页面末尾**：手机端 `AppBar` 会在 `<body>` 末尾留出「标签栏高度 + 安全区」，滑到底时最后的内容不会被遮住。留白是纯 CSS，不会造成布局跳动。
+- **安全区**：需要设置 `viewport-fit=cover`，否则浏览器返回的 `env(safe-area-inset-*)` 一直是 `0`。Next.js 在根布局写 `export const viewport = { viewportFit: "cover" }`。
+- **页脚有底色**：设置 `reserveSpace={false}`，并给页脚加 `pb-(--app-bar-bottom)`，底色就会一直铺到标签栏下面。
+- **自己的滚动容器与悬浮按钮**：使用 `--app-bar-bottom`，即屏幕底部被占用的高度（桌面端为 `0px`），例如 `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`。`Toaster position="bottom-right"` 已自动处理。
+
+## 标签栏里的菜单
+
+`AppBarTab` 是标签栏里的一格按钮（不是链接），可以当作菜单触发器；菜单在手机端以底部抽屉打开：
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | 两端共用的导航项，见 `AppBarItem` |
+| `pathname` | `string \| null` | — | 当前页面路径。`href` 与当前页相同或为其上级、且最长的一项为当前项；没有匹配时隐藏指示器 |
+| `brand` | `ReactNode` | — | 桌面顶栏开头的 Logo |
+| `actions` | `ReactNode` | — | 桌面顶栏末尾的操作区 |
+| `tabBarEnd` | `ReactNode` | — | 手机标签栏的最后一格，通常是 `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | 链接组件，如 Next.js 的 `Link` |
+| `reserveSpace` | `boolean` | `true` | 手机端在 `<body>` 末尾留出标签栏高度 |
+| `glass` | `boolean` | `true` | 液态玻璃；`glass={false}` 为 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | 关闭指示器的弹簧、拖动与折射 |
+| `className` | `string` | — | 桌面顶栏容器，如用 `max-w-7xl` 与内容对齐 |
+| `tabBarClassName` | `string` | — | 手机标签栏胶囊 |
+
+### `AppBarItem`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | 链接地址，同时用作标识，不能重复 |
+| `label` | `ReactNode` | — | 文字 |
+| `icon` | `ReactNode` | — | 手机标签栏里的图标 |
+| `show` | `'desktop' \| 'mobile'` | — | 只在桌面端或只在手机端显示；不传则两端都显示 |
+| `featured` | `boolean` | `false` | 在手机标签栏里用强调色图标块凸出显示 |
+| `exact` | `boolean` | `false` | 只在路径完全一致时为当前项，不含其下级页面 |
+
+### `AppBarTab`
+
+同时支持 `<button>` 的全部属性。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | 图标 |
+| `label` | `ReactNode` | — | 文字 |
+| `active` | `boolean` | `false` | 显示为选中状态 |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`AppBar` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.appBar` 下。详见 [多语言](/zh/docs/i18n)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<AppBarMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.appBar` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `label` | 主导航 |

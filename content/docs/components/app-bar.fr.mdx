@@ -1,0 +1,150 @@
+---
+title: AppBar
+description: "Navigation de site qui change de place selon le viewport : une barre supérieure sur bureau qui se réduit en capsule de verre flottante au défilement, et une barre d'onglets flottante iOS 27 en bas sur téléphone."
+keywords:
+  - AppBar
+  - Navigation de site
+  - En-tête
+  - Barre supérieure
+  - Barre d'onglets
+  - Navigation inférieure
+  - Zone sûre
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+Une seule liste de liens alimente les deux barres. `AppBar` ne dépend d'aucun routeur : passez votre composant de lien et le chemin courant.
+
+- **Bureau (`>= 768px`)** : une barre supérieure collante, pleine largeur et sans fond en haut de page, qui devient une capsule flottante en Liquid Glass après 24px de défilement. Les deux états s'alignent sur le contenu.
+- **Téléphone (`< 768px`)** : la barre supérieure laisse place à une barre d'onglets flottante en bas. Un élément peut dépasser de la barre comme action principale (`featured`) et la dernière cellule peut ouvrir un menu (`tabBarEnd`).
+- **Le même indicateur que `Tabs`** : une capsule glisse vers le lien choisi et devient une goutte réfractante quand on la presse ou la fait glisser. Le glissement n'ouvre que le lien sur lequel on relâche. Ce sont de vrais liens : ouverture dans un nouvel onglet, `aria-current`, focus clavier.
+- **S'efface devant les calques** : la barre d'onglets glisse hors de l'écran tant qu'un `Drawer` ou `Sheet` inférieur est ouvert, y compris ceux de `Select` et des menus sur téléphone.
+
+## Aperçu en direct
+
+Faites défiler la page, glissez l'indicateur, puis passez à la vue **téléphone** pour voir la barre d'onglets :
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## Utilisation
+
+Placez-le avant le contenu, comme enfant direct de l'élément qui défile avec la page, car la barre supérieure est sticky. Avec Next.js :
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## Zone sûre et espace inférieur
+
+La barre d'onglets flotte au-dessus de la page : le contenu passe dessous pendant le défilement.
+
+- **Fin de page** : sur téléphone, `AppBar` ajoute à la fin de `<body>` un espace égal à la hauteur de la barre plus la zone sûre, pour que le dernier contenu reste visible. C'est du CSS pur, sans décalage de mise en page.
+- **Zone sûre** : définissez `viewport-fit=cover`, sinon les navigateurs renvoient `0` pour tous les `env(safe-area-inset-*)`. Avec Next.js : `export const viewport = { viewportFit: "cover" }` dans le layout racine.
+- **Pied de page avec son propre fond** : utilisez `reserveSpace={false}` et ajoutez `pb-(--app-bar-bottom)` au pied de page, pour que sa couleur continue sous la barre.
+- **Vos conteneurs défilants et boutons flottants** : utilisez `--app-bar-bottom`, l'espace couvert en bas de l'écran (`0px` sur bureau), par exemple `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`. `Toaster position="bottom-right"` le fait déjà.
+
+## Menu dans la barre d'onglets
+
+`AppBarTab` est une cellule de la barre qui est un bouton et non un lien. Utilisez-la comme déclencheur d'un menu, qui s'ouvre en tiroir inférieur sur téléphone :
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | Liens des deux barres, voir `AppBarItem` |
+| `pathname` | `string \| null` | — | Chemin de la page courante. L'élément courant est celui dont le `href` est le plus long parmi cette page et ses parentes ; sans correspondance, l'indicateur est masqué |
+| `brand` | `ReactNode` | — | Logo au début de la barre de bureau |
+| `actions` | `ReactNode` | — | Contrôles à la fin de la barre de bureau |
+| `tabBarEnd` | `ReactNode` | — | Dernière cellule de la barre d'onglets, en général un `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | Composant de lien, comme `Link` de Next.js |
+| `reserveSpace` | `boolean` | `true` | Téléphone : réserver la hauteur de la barre d'onglets à la fin de `<body>` |
+| `glass` | `boolean` | `true` | Barres en Liquid Glass ; `glass={false}` est 100 % opaque |
+| `disableMotion` | `boolean` | `false` | Désactive les ressorts, le glissement et la réfraction de l'indicateur |
+| `className` | `string` | — | Conteneur de la barre de bureau, par exemple `max-w-7xl` pour l'aligner sur le contenu |
+| `tabBarClassName` | `string` | — | Capsule de la barre d'onglets |
+
+### `AppBarItem`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | Cible du lien ; identifie aussi l'élément, donc unique |
+| `label` | `ReactNode` | — | Texte |
+| `icon` | `ReactNode` | — | Icône dans la barre d'onglets |
+| `show` | `'desktop' \| 'mobile'` | — | Uniquement sur bureau ou sur téléphone ; les deux par défaut |
+| `featured` | `boolean` | `false` | Fait dépasser l'icône de la barre d'onglets sur un bloc de couleur d'accent |
+| `exact` | `boolean` | `false` | Courant uniquement sur ce chemin exact, pas sur les pages inférieures |
+
+### `AppBarTab`
+
+Accepte aussi toutes les props de `<button>`.
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | Icône |
+| `label` | `ReactNode` | — | Texte |
+| `active` | `boolean` | `false` | Affiche la cellule comme sélectionnée |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`AppBar` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.appBar` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<AppBarMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.appBar` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `label` | Navigation principale |

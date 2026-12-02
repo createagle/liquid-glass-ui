@@ -11,18 +11,7 @@ import {
 } from "@/components/ui/liquid-glass-provider"
 
 import { useIsMobile } from "@/hooks/use-mobile"
-import {
-  buildLensMaps,
-  clamp,
-  CONVEX,
-  createSpringLoop,
-  LensFilter,
-  lerp,
-  spring,
-  supportsRefraction,
-  type LensMaps,
-  type LensScale,
-} from "@/components/ui/liquid-lens"
+import { useLiquidIndicator } from "@/components/ui/liquid-indicator"
 import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
@@ -205,21 +194,6 @@ export interface TabsListProps extends TabsPrimitive.List.Props {
   curvature?: number
 }
 
-interface TabRect {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-const REST_RATIO = 0.14
-const PRESS_RATIO = 1.0
-const STRETCH_MAX = 0.18
-const STRETCH_SPEED = 2400
-const SPECULAR_OPACITY = 0.52
-const SPECULAR_SATURATION = 4.2
-const COLOURED_RIM_OPACITY = 0.65
-
 function getSwellPad(
   variant: TabsListLayout,
   isMobile: boolean
@@ -273,533 +247,25 @@ function TabsListImpl({
     resolvedVariant === "glass" || (resolvedVariant === "tab-bar" && glass)
   const useLensDroplet = isMotionEnabled && !isLine && isGlassSurface
   const canScrub = isMotionEnabled && !isLine
-  const filterId = `apple-tabs-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
 
-  const listRef = React.useRef<HTMLDivElement | null>(null)
-  const indicatorRef = React.useRef<HTMLSpanElement | null>(null)
-  const lineIndicatorRef = React.useRef<HTMLSpanElement | null>(null)
-  const dropletRef = React.useRef<HTMLSpanElement | null>(null)
-  const scaleRef = React.useRef<LensScale | null>(null)
-  const initializedRef = React.useRef(false)
-  const lastActiveValueRef = React.useRef<string | null>(null)
-  const glideTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-  const remeasureRafRef = React.useRef<number>(0)
-
-  const [hasRect, setHasRect] = React.useState(false)
-  const [mapSize, setMapSize] = React.useState<{ w: number; h: number } | null>(
-    null
-  )
-  const [maps, setMaps] = React.useState<LensMaps | null>(null)
-  const [isDragging, setIsDragging] = React.useState(false)
-
-  const dragRef = React.useRef<{
-    pointerId: number
-    isHorizontal: boolean
-    startClient: number
-    startThumb: number
-    thumbSize: number
-    minPos: number
-    maxPos: number
-    moved: boolean
-    pressedActive: boolean
-    triggers: {
-      el: HTMLElement
-      value: string
-      pos: number
-      size: number
-    }[]
-  } | null>(null)
-
-  const engine = React.useRef({
-    x: spring(320, 30),
-    y: spring(320, 30),
-    w: spring(320, 30),
-    h: spring(320, 30),
-    press: spring(600, 38),
-    stretch: spring(420, 36),
-  }).current
-
-  const swellPad = getSwellPad(resolvedVariant, isMobile)
-  const expandedMapW = mapSize ? mapSize.w + swellPad.padX * 2 : 0
-  const expandedMapH = mapSize ? mapSize.h + swellPad.padY * 2 : 0
-  const intensity =
-    refraction > 4 ? refraction / 24 : Math.max(0.1, refraction)
-  const minDim =
-    expandedMapW > 0 && expandedMapH > 0
-      ? Math.min(expandedMapW, expandedMapH)
-      : 48
-  const peak = 0.68 * minDim * intensity
-
-  const metricsRef = React.useRef({
-    isMotionEnabled,
-    useLensDroplet,
-    isHorizontal,
-    isLine,
-    peak,
-    padX: swellPad.padX,
-    padY: swellPad.padY,
-  })
-  metricsRef.current = {
-    isMotionEnabled,
-    useLensDroplet,
-    isHorizontal,
-    isLine,
-    peak,
-    padX: swellPad.padX,
-    padY: swellPad.padY,
-  }
-
-  const paint = React.useCallback(() => {
-    const m = metricsRef.current
-    const { x, y, w, h, press, stretch } = engine
-
-    if (m.isLine) {
-      const lineEl = lineIndicatorRef.current
-      if (lineEl) {
-        if (m.isHorizontal) {
-          lineEl.style.translate = `${x.value}px 0px`
-          lineEl.style.width = `${w.value}px`
-        } else {
-          lineEl.style.translate = `0px ${y.value}px`
-          lineEl.style.height = `${h.value}px`
-        }
-      }
-      return
-    }
-
-    if (!m.useLensDroplet) {
-      const indicator = indicatorRef.current
-      if (indicator) {
-        indicator.style.translate = `${x.value}px ${y.value}px`
-        indicator.style.width = `${w.value}px`
-        indicator.style.height = `${h.value}px`
-        indicator.style.scale = "1"
-        indicator.style.opacity = "1"
-      }
-      return
-    }
-
-    const p01 = clamp(press.value, 0, 1.35)
-    const speed = m.isHorizontal ? Math.abs(x.velocity) : Math.abs(y.velocity)
-    stretch.target = m.isMotionEnabled
-      ? Math.min(speed / STRETCH_SPEED, STRETCH_MAX)
-      : 0
-    const s = m.isMotionEnabled ? clamp(stretch.value, 0, 0.22) : 0
-    const stretchSX = m.isHorizontal ? 1 + s : 1 - s * 0.42
-    const stretchSY = m.isHorizontal ? 1 - s * 0.42 : 1 + s
-
-    const expW = w.value + m.padX * 2
-    const expH = h.value + m.padY * 2
-    const restScaleX = w.value / Math.max(1, expW)
-    const restScaleY = h.value / Math.max(1, expH)
-
-    const indicator = indicatorRef.current
-    if (indicator) {
-      const indScaleX = m.isMotionEnabled
-        ? lerp(1, expW / Math.max(1, w.value), press.value) * stretchSX
-        : 1
-      const indScaleY = m.isMotionEnabled
-        ? lerp(1, expH / Math.max(1, h.value), press.value) * stretchSY
-        : 1
-      indicator.style.translate = `${x.value}px ${y.value}px`
-      indicator.style.width = `${w.value}px`
-      indicator.style.height = `${h.value}px`
-      indicator.style.scale = `${indScaleX} ${indScaleY}`
-      // Keep the solid resting pill clearly visible while gliding on direct click (p01 <= 0.42),
-      // and dissolve smoothly into the crystal refraction droplet when holding/dragging (p01 -> 1).
-      const indicatorFade = clamp((p01 - 0.42) / 0.48, 0, 1)
-      indicator.style.opacity = m.isMotionEnabled ? `${1 - indicatorFade}` : "1"
-    }
-
-    const droplet = dropletRef.current
-    if (droplet) {
-      const swellScaleX = m.isMotionEnabled
-        ? lerp(restScaleX, 1, press.value)
-        : restScaleX
-      const swellScaleY = m.isMotionEnabled
-        ? lerp(restScaleY, 1, press.value)
-        : restScaleY
-      droplet.style.translate = `${x.value - m.padX}px ${y.value - m.padY}px`
-      droplet.style.width = `${expW}px`
-      droplet.style.height = `${expH}px`
-      droplet.style.scale = `${swellScaleX * stretchSX} ${swellScaleY * stretchSY}`
-      const dropOpacity = m.isMotionEnabled ? clamp(p01 * 1.35, 0, 1) : 0
-      droplet.style.opacity = `${dropOpacity}`
-      droplet.style.visibility =
-        p01 < 0.005 && press.target === 0 ? "hidden" : "visible"
-      const fillPct = (clamp(p01, 0, 1) * 100).toFixed(2)
-      droplet.style.backgroundColor = `color-mix(in srgb, var(--tabs-droplet-fill) ${fillPct}%, transparent)`
-    }
-
-    if (m.isMotionEnabled) {
-      scaleRef.current?.set(m.peak * lerp(REST_RATIO, PRESS_RATIO, p01))
-    }
-  }, [engine])
-
-  const paintRef = React.useRef(paint)
-  paintRef.current = paint
-  const loopRef = React.useRef<ReturnType<typeof createSpringLoop> | null>(null)
-  loopRef.current ??= createSpringLoop(
-    [engine.x, engine.y, engine.w, engine.h, engine.press, engine.stretch],
-    () => paintRef.current()
-  )
-  const loop = loopRef.current
-
-  React.useEffect(() => {
-    loop.reduced = !isMotionEnabled
-    paintRef.current()
-  }, [
-    isMotionEnabled,
-    useLensDroplet,
-    isHorizontal,
-    isLine,
-    peak,
-    swellPad.padX,
-    swellPad.padY,
-    loop,
-  ])
-
-  const mapRadius = expandedMapH > 0 ? expandedMapH / 2 : 24
-
-  React.useEffect(() => {
-    if (
-      !useLensDroplet ||
-      expandedMapW <= 0 ||
-      expandedMapH <= 0 ||
-      !supportsRefraction()
-    ) {
-      setMaps(null)
-      return
-    }
-    const dim = Math.min(expandedMapW, expandedMapH)
-    const r = Math.min(mapRadius, expandedMapW / 2, expandedMapH / 2)
-    setMaps(
-      buildLensMaps({
-        width: expandedMapW,
-        height: expandedMapH,
-        radius: r,
-        bezel: 0.48 * (dim / 2),
-        surface: CONVEX,
-        curvature,
-        lightAngle: 0,
-        dpr: Math.min(window.devicePixelRatio || 1, 3),
-      })
-    )
-  }, [
-    curvature,
-    expandedMapH,
-    expandedMapW,
-    useLensDroplet,
-    mapRadius,
-  ])
-
-  const triggerGlide = React.useCallback(() => {
-    if (!metricsRef.current.useLensDroplet) return
-    // Subtle mid-flight liquid glass swell while keeping the sliding pill visibly gliding across
-    loop.settle(engine.press, 0.42)
-    if (glideTimerRef.current) clearTimeout(glideTimerRef.current)
-    glideTimerRef.current = setTimeout(() => {
-      glideTimerRef.current = null
-      if (!dragRef.current?.moved && !dragRef.current?.pressedActive) {
-        loop.settle(engine.press, 0)
-      }
-    }, 170)
-  }, [engine, loop])
-
-  const measureActive = React.useCallback(
-    (instant = false) => {
-      const container = listRef.current
-      if (!container) return
-      const activeEl = container.querySelector<HTMLElement>(
-        '[data-slot="tabs-trigger"][data-active]'
-      )
-      if (!activeEl) return
-
-      const next: TabRect = {
-        x: activeEl.offsetLeft,
-        y: activeEl.offsetTop,
-        width: activeEl.offsetWidth,
-        height: activeEl.offsetHeight,
-      }
-      if (next.width === 0 || next.height === 0) return
-
-      const nextValue = activeEl.getAttribute("data-tab-value") ?? null
-      const prevX = engine.x.target
-      const prevY = engine.y.target
-      const movedSignificantly =
-        Math.abs(next.x - prevX) > 2 || Math.abs(next.y - prevY) > 2
-
-      lastActiveValueRef.current = nextValue
-
-      setMapSize((prev) =>
-        prev && prev.w === next.width && prev.h === next.height
-          ? prev
-          : { w: next.width, h: next.height }
-      )
-
-      if (instant || !initializedRef.current || !metricsRef.current.isMotionEnabled) {
-        engine.x.value = engine.x.target = next.x
-        engine.y.value = engine.y.target = next.y
-        engine.w.value = engine.w.target = next.width
-        engine.h.value = engine.h.target = next.height
-        engine.x.velocity = 0
-        engine.y.velocity = 0
-        engine.w.velocity = 0
-        engine.h.velocity = 0
-        initializedRef.current = true
-        paintRef.current()
-      } else {
-        loop.settle(engine.x, next.x)
-        loop.settle(engine.y, next.y)
-        loop.settle(engine.w, next.width)
-        loop.settle(engine.h, next.height)
-
-        if (movedSignificantly && !metricsRef.current.isLine) {
-          triggerGlide()
-        }
-      }
-
-      setHasRect(true)
-    },
-    [engine, loop, triggerGlide]
-  )
-
-  React.useLayoutEffect(() => {
-    if (!isDragging) {
-      measureActive(!initializedRef.current)
-    }
-  }, [ctx?.activeValue, isDragging, measureActive])
-
-  React.useLayoutEffect(() => {
-    if (hasRect) {
-      paintRef.current()
-    }
-  }, [hasRect, resolvedVariant, isMobile])
-
-  React.useEffect(() => {
-    const container = listRef.current
-    if (!container) return
-
-    const ro = new ResizeObserver(() => {
-      if (dragRef.current?.moved) return
-      const activeEl = container.querySelector<HTMLElement>(
-        '[data-slot="tabs-trigger"][data-active]'
-      )
-      const currentVal = activeEl?.getAttribute("data-tab-value") ?? null
-      const tabChanged = currentVal !== lastActiveValueRef.current
-      const isInFlight =
-        Math.abs(engine.x.value - engine.x.target) > 0.5 ||
-        Math.abs(engine.y.value - engine.y.target) > 0.5 ||
-        Math.abs(engine.w.value - engine.w.target) > 0.5 ||
-        Math.abs(engine.h.value - engine.h.target) > 0.5
-      measureActive(!tabChanged && !isInFlight)
+  const { listRef, isDragging, pointerHandlers, indicator, droplet } =
+    useLiquidIndicator({
+      slot: "tabs",
+      item: '[data-slot="tabs-trigger"]',
+      valueAttribute: "data-tab-value",
+      activeValue: ctx?.activeValue,
+      onSelect: (value) => ctx?.selectValue(value),
+      horizontal: isHorizontal,
+      line: isLine,
+      motion: isMotionEnabled,
+      lens: useLensDroplet,
+      scrub: canScrub,
+      swell: getSwellPad(resolvedVariant, isMobile),
+      layoutKey: `${resolvedVariant}-${isMobile}`,
+      dispersion,
+      refraction,
+      curvature,
     })
-    ro.observe(container)
-
-    const mo = new MutationObserver(() => {
-      if (!dragRef.current?.moved) {
-        measureActive(false)
-        // Re-measure on the next frame once sibling TabPanels finish hiding/showing
-        cancelAnimationFrame(remeasureRafRef.current)
-        remeasureRafRef.current = requestAnimationFrame(() => {
-          if (!dragRef.current?.moved) {
-            measureActive(false)
-          }
-        })
-      }
-    })
-    mo.observe(container, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["data-active"],
-    })
-
-    return () => {
-      ro.disconnect()
-      mo.disconnect()
-      cancelAnimationFrame(remeasureRafRef.current)
-      loop.stop()
-      if (glideTimerRef.current) clearTimeout(glideTimerRef.current)
-    }
-  }, [engine, loop, measureActive])
-
-  const handlePointerDown: NonNullable<
-    TabsPrimitive.List.Props["onPointerDown"]
-  > = (e) => {
-    onPointerDown?.(e)
-    if (!canScrub || e.button !== 0) return
-
-    const container = listRef.current
-    if (!container) return
-
-    const targetEl = (e.target as HTMLElement | null)?.closest<HTMLElement>(
-      '[data-slot="tabs-trigger"]'
-    )
-    if (
-      targetEl &&
-      (targetEl.hasAttribute("disabled") ||
-        targetEl.hasAttribute("data-disabled"))
-    ) {
-      return
-    }
-
-    const triggerEls = Array.from(
-      container.querySelectorAll<HTMLElement>(
-        '[data-slot="tabs-trigger"]:not([disabled]):not([data-disabled])'
-      )
-    )
-    if (triggerEls.length < 2) return
-
-    const triggers = triggerEls.map((el) => ({
-      el,
-      value: el.getAttribute("data-tab-value") ?? "",
-      pos: isHorizontal ? el.offsetLeft : el.offsetTop,
-      size: isHorizontal ? el.offsetWidth : el.offsetHeight,
-    }))
-
-    const activeEl = container.querySelector<HTMLElement>(
-      '[data-slot="tabs-trigger"][data-active]'
-    )
-    const anchorEl = activeEl ?? targetEl
-    if (!anchorEl) return
-
-    const first = triggers[0]
-    const last = triggers[triggers.length - 1]
-    const thumbSize = isHorizontal ? anchorEl.offsetWidth : anchorEl.offsetHeight
-    const pressedActive = Boolean(activeEl && targetEl === activeEl)
-
-    if (pressedActive && useLensDroplet) {
-      if (glideTimerRef.current) {
-        clearTimeout(glideTimerRef.current)
-        glideTimerRef.current = null
-      }
-      loop.settle(engine.press, 1)
-    }
-
-    dragRef.current = {
-      pointerId: e.pointerId,
-      isHorizontal,
-      startClient: isHorizontal ? e.clientX : e.clientY,
-      startThumb: isHorizontal ? anchorEl.offsetLeft : anchorEl.offsetTop,
-      thumbSize,
-      minPos: first.pos,
-      maxPos: last.pos + last.size - thumbSize,
-      moved: false,
-      pressedActive,
-      triggers,
-    }
-  }
-
-  const handlePointerMove: NonNullable<
-    TabsPrimitive.List.Props["onPointerMove"]
-  > = (e) => {
-    onPointerMove?.(e)
-    const drag = dragRef.current
-    if (!drag || drag.pointerId !== e.pointerId) return
-
-    const delta =
-      (drag.isHorizontal ? e.clientX : e.clientY) - drag.startClient
-    if (!drag.moved && Math.abs(delta) > 4) {
-      drag.moved = true
-      setIsDragging(true)
-      if (glideTimerRef.current) {
-        clearTimeout(glideTimerRef.current)
-        glideTimerRef.current = null
-      }
-      if (useLensDroplet) {
-        loop.settle(engine.press, 1)
-      }
-      listRef.current?.setPointerCapture?.(e.pointerId)
-    }
-
-    if (!drag.moved) return
-
-    const clampedPos = Math.max(
-      drag.minPos - 6,
-      Math.min(drag.maxPos + 6, drag.startThumb + delta)
-    )
-    const dropletCenter = clampedPos + drag.thumbSize / 2
-
-    let hovered = drag.triggers[0]
-    let bestDist = Infinity
-    for (const t of drag.triggers) {
-      const center = t.pos + t.size / 2
-      const dist = Math.abs(dropletCenter - center)
-      if (dist < bestDist) {
-        bestDist = dist
-        hovered = t
-      }
-    }
-
-    if (drag.isHorizontal) {
-      loop.settle(engine.x, clampedPos)
-      loop.settle(engine.w, hovered.size)
-      setMapSize((prev) =>
-        prev && prev.w === hovered.size
-          ? prev
-          : prev
-            ? { w: hovered.size, h: prev.h }
-            : null
-      )
-    } else {
-      loop.settle(engine.y, clampedPos)
-      loop.settle(engine.h, hovered.size)
-      setMapSize((prev) =>
-        prev && prev.h === hovered.size
-          ? prev
-          : prev
-            ? { w: prev.w, h: hovered.size }
-            : null
-      )
-    }
-
-    if (hovered.value && hovered.value !== String(ctx?.activeValue ?? "")) {
-      ctx?.selectValue(hovered.value)
-    }
-  }
-
-  const finishDrag = (pointerId: number) => {
-    const drag = dragRef.current
-    if (!drag || drag.pointerId !== pointerId) return
-
-    const wasDragged = drag.moved
-    const pressedActive = drag.pressedActive
-    dragRef.current = null
-    setIsDragging(false)
-
-    if (wasDragged) {
-      try {
-        listRef.current?.releasePointerCapture?.(pointerId)
-      } catch {
-        // Ignore if capture was already released
-      }
-      requestAnimationFrame(() => measureActive(false))
-      loop.settle(engine.press, 0)
-    } else if (pressedActive && !glideTimerRef.current) {
-      loop.settle(engine.press, 0)
-    }
-  }
-
-  const handlePointerUp: NonNullable<TabsPrimitive.List.Props["onPointerUp"]> =
-    (e) => {
-      onPointerUp?.(e)
-      finishDrag(e.pointerId)
-    }
-
-  const handlePointerCancel: NonNullable<
-    TabsPrimitive.List.Props["onPointerCancel"]
-  > = (e) => {
-    onPointerCancel?.(e)
-    finishDrag(e.pointerId)
-  }
-
-  const pillRadiusClass = "rounded-full"
-
-  // Unified Apple iOS 27 / macOS 27 resting selection pill (from official Sketch
-  // `Tab Bars / Selection`: Light `rgba(120,120,128,0.16)`, Dark `rgba(120,120,128,0.32)`),
-  // consistent across `default`, `glass` and `tab-bar` and unaffected by global glass tint.
-  const restingThumbClass =
-    "bg-[rgba(120,120,128,0.16)] dark:bg-[rgba(120,120,128,0.32)]"
 
   return (
     <TabsPrimitive.List
@@ -808,10 +274,22 @@ function TabsListImpl({
       data-variant={resolvedVariant}
       data-glass={isGlassSurface ? "true" : undefined}
       data-dragging={isDragging ? "true" : undefined}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerCancel}
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        pointerHandlers.onPointerDown(event)
+      }}
+      onPointerMove={(event) => {
+        onPointerMove?.(event)
+        pointerHandlers.onPointerMove(event)
+      }}
+      onPointerUp={(event) => {
+        onPointerUp?.(event)
+        pointerHandlers.onPointerUp(event)
+      }}
+      onPointerCancel={(event) => {
+        onPointerCancel?.(event)
+        pointerHandlers.onPointerCancel(event)
+      }}
       className={cn(
         tabsListVariants({ variant: resolvedVariant }),
         canScrub && (isHorizontal ? "touch-pan-y" : "touch-pan-x"),
@@ -828,75 +306,9 @@ function TabsListImpl({
         />
       ) : null}
 
-      {/* Resting active pill at z-0 behind tab labels */}
-      {hasRect && !isLine ? (
-        <span
-          ref={indicatorRef}
-          aria-hidden="true"
-          data-slot="tabs-indicator"
-          className={cn(
-            "pointer-events-none absolute top-0 left-0 z-0 will-change-transform",
-            pillRadiusClass,
-            restingThumbClass
-          )}
-        />
-      ) : null}
-
-      {/* Minimal underline indicator for variant="line" */}
-      {hasRect && isLine ? (
-        <span
-          ref={lineIndicatorRef}
-          aria-hidden="true"
-          data-slot="tabs-line-indicator"
-          className={cn(
-            "pointer-events-none absolute z-10 rounded-full bg-(--apple-blue) will-change-transform",
-            isHorizontal
-              ? "bottom-0 left-0 h-[2px]"
-              : "top-0 right-0 w-[2px]"
-          )}
-        />
-      ) : null}
-
+      {indicator}
       {children}
-
-      {useLensDroplet && maps && expandedMapW > 0 && expandedMapH > 0 ? (
-        <LensFilter
-          id={filterId}
-          maps={maps}
-          width={expandedMapW}
-          height={expandedMapH}
-          scale={peak * REST_RATIO}
-          blur={0}
-          specularOpacity={SPECULAR_OPACITY}
-          specularSaturation={SPECULAR_SATURATION}
-          colouredRimOpacity={COLOURED_RIM_OPACITY}
-          dispersion={dispersion}
-          scaleRef={scaleRef}
-        />
-      ) : null}
-
-      {/* Scheme A: Pre-expanded CONVEX Crystal Droplet above icons/labels (z-20, glass mode only) */}
-      {useLensDroplet && hasRect ? (
-        <span
-          ref={dropletRef}
-          aria-hidden="true"
-          data-slot="tabs-liquid-droplet"
-          className="pointer-events-none absolute top-0 left-0 z-20 will-change-transform [--tabs-droplet-fill:rgba(255,255,255,0.16)] dark:[--tabs-droplet-fill:rgba(255,255,255,0.10)]"
-          style={{
-            borderRadius: "9999px",
-            opacity: 0,
-            visibility: "hidden",
-            boxShadow:
-              "0 10px 28px -4px rgba(0,0,0,0.2), 0 2px 8px rgba(0,0,0,0.1), 0 0 0 0.5px rgba(0,0,0,0.12), inset 0 1px 1.5px rgba(255,255,255,0.55), inset 0 -1px 1.5px rgba(255,255,255,0.28)",
-            ...(maps
-              ? {
-                  backdropFilter: `url(#${filterId})`,
-                  WebkitBackdropFilter: `url(#${filterId})`,
-                }
-              : null),
-          }}
-        />
-      ) : null}
+      {droplet}
     </TabsPrimitive.List>
   )
 }

@@ -713,6 +713,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 540,
     tabletHeight: 440,
   },
+  'app-bar-liquid-hero': {
+    title: 'Responsive Site Navigation',
+    filePath: 'components/demos/app-bar-demos.tsx',
+    exportName: 'AppBarLiquidHeroDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/app-bar',
+    mobileHeight: 720,
+    tabletHeight: 560,
+  },
   'sidebar-liquid-hero': {
     title: 'Floating Liquid Glass Sidebar',
     filePath: 'components/demos/sidebar-demos.tsx',

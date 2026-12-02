@@ -1,0 +1,150 @@
+---
+title: AppBar
+description: "Website-Navigation, die je nach Viewport ihren Platz wechselt: auf dem Desktop eine obere Leiste, die beim Scrollen zur schwebenden Glaskapsel wird, auf Smartphones eine schwebende iOS-27-Tab-Leiste am unteren Rand."
+keywords:
+  - AppBar
+  - Website-Navigation
+  - Header
+  - Obere Leiste
+  - Tab-Leiste
+  - Untere Navigation
+  - Safe Area
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+Eine Linkliste versorgt beide Leisten. `AppBar` ist an keinen Router gebunden: Übergeben Sie Ihre Link-Komponente und den aktuellen Pfad.
+
+- **Desktop (`>= 768px`)**: eine haftende obere Leiste, am Seitenanfang in voller Breite und ohne Hintergrund, nach 24px Scrollen eine schwebende Liquid-Glass-Kapsel. Beide Zustände fluchten mit dem Inhalt.
+- **Smartphones (`< 768px`)**: Statt der oberen Leiste erscheint unten eine schwebende Tab-Leiste. Ein Eintrag kann als Hauptaktion herausragen (`featured`), die letzte Zelle kann ein Menü öffnen (`tabBarEnd`).
+- **Derselbe Indikator wie bei `Tabs`**: Eine Kapsel gleitet zum gewählten Link und wird beim Drücken oder Ziehen zum lichtbrechenden Tropfen. Beim Ziehen öffnet sich nur der Link, auf dem Sie loslassen. Es bleiben echte Links: neuer Tab, `aria-current`, Tastaturfokus.
+- **Macht Overlays Platz**: Die Tab-Leiste gleitet weg, solange unten ein `Drawer` oder `Sheet` offen ist, auch bei denen von `Select` und Menüs auf Smartphones.
+
+## Live-Vorschau
+
+Scrollen Sie die Seite, ziehen Sie den Indikator und wechseln Sie zur **Smartphone**-Ansicht, um die Tab-Leiste zu sehen:
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## Verwendung
+
+Platzieren Sie die Komponente vor dem Inhalt, als direktes Kind des Elements, das mit der Seite scrollt, denn die obere Leiste ist sticky. Mit Next.js:
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## Safe Area und unterer Abstand
+
+Die Tab-Leiste schwebt über der Seite, beim Scrollen läuft der Inhalt darunter durch.
+
+- **Seitenende**: Auf Smartphones ergänzt `AppBar` am Ende von `<body>` einen Abstand in Höhe der Tab-Leiste plus Safe Area, damit der letzte Inhalt frei bleibt. Reines CSS, ohne Layoutsprung.
+- **Safe Area**: Setzen Sie `viewport-fit=cover`, sonst melden Browser für alle `env(safe-area-inset-*)` den Wert `0`. In Next.js: `export const viewport = { viewportFit: "cover" }` im Root-Layout.
+- **Footer mit eigenem Hintergrund**: Setzen Sie `reserveSpace={false}` und geben Sie dem Footer `pb-(--app-bar-bottom)`, damit seine Farbe unter der Tab-Leiste weiterläuft.
+- **Eigene Scrollbereiche und schwebende Buttons**: Verwenden Sie `--app-bar-bottom`, den am unteren Bildschirmrand verdeckten Bereich (`0px` auf dem Desktop), etwa `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`. `Toaster position="bottom-right"` macht das bereits.
+
+## Menü in der Tab-Leiste
+
+`AppBarTab` ist eine Zelle der Tab-Leiste, die ein Button statt eines Links ist. Als Auslöser eines Menüs öffnet sie auf Smartphones einen Drawer von unten:
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | Links beider Leisten, siehe `AppBarItem` |
+| `pathname` | `string \| null` | — | Pfad der aktuellen Seite. Aktuell ist der Eintrag mit dem längsten `href`, der diese Seite oder eine übergeordnete ist; ohne Treffer ist der Indikator ausgeblendet |
+| `brand` | `ReactNode` | — | Logo am Anfang der Desktop-Leiste |
+| `actions` | `ReactNode` | — | Bedienelemente am Ende der Desktop-Leiste |
+| `tabBarEnd` | `ReactNode` | — | Letzte Zelle der Tab-Leiste, meist ein `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | Link-Komponente, etwa `Link` von Next.js |
+| `reserveSpace` | `boolean` | `true` | Smartphones: am Ende von `<body>` die Höhe der Tab-Leiste freihalten |
+| `glass` | `boolean` | `true` | Liquid-Glass-Leisten; `glass={false}` ist 100 % deckend |
+| `disableMotion` | `boolean` | `false` | Deaktiviert Federn, Ziehen und Lichtbrechung des Indikators |
+| `className` | `string` | — | Container der Desktop-Leiste, etwa `max-w-7xl` zum Ausrichten am Inhalt |
+| `tabBarClassName` | `string` | — | Kapsel der Tab-Leiste |
+
+### `AppBarItem`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | Linkziel; identifiziert zugleich den Eintrag und muss eindeutig sein |
+| `label` | `ReactNode` | — | Text |
+| `icon` | `ReactNode` | — | Symbol in der Tab-Leiste |
+| `show` | `'desktop' \| 'mobile'` | — | Nur auf dem Desktop oder nur auf Smartphones; ohne Angabe beides |
+| `featured` | `boolean` | `false` | Hebt das Symbol auf einer Kachel in Akzentfarbe aus der Tab-Leiste heraus |
+| `exact` | `boolean` | `false` | Nur bei exakt diesem Pfad aktuell, nicht auf untergeordneten Seiten |
+
+### `AppBarTab`
+
+Akzeptiert außerdem alle `<button>`-Props.
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | Symbol |
+| `label` | `ReactNode` | — | Text |
+| `active` | `boolean` | `false` | Zeigt die Zelle als ausgewählt |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`AppBar` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.appBar` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<AppBarMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.appBar` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `label` | Hauptnavigation |

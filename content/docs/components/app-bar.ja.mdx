@@ -1,0 +1,150 @@
+---
+title: AppBar サイトナビゲーション
+description: ビューポートに応じて位置が変わるサイトナビゲーション。デスクトップでは上部バーがスクロールで浮遊ガラスカプセルに縮み、モバイルでは下部に浮かぶ iOS 27 タブバーになります。
+keywords:
+  - AppBar
+  - サイトナビゲーション
+  - ヘッダー
+  - トップバー
+  - タブバー
+  - ボトムナビゲーション
+  - セーフエリア
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+1 つのリンク一覧を両方のバーで使います。`AppBar` はルーターに依存せず、リンクコンポーネントと現在のパスを渡すだけです。
+
+- **デスクトップ（`>= 768px`）**：上部に固定されるバー。ページ最上部では背景のない全幅表示、24px スクロールすると Liquid Glass のカプセルになります。どちらの状態もコンテンツと揃います。
+- **モバイル（`< 768px`）**：上部バーの代わりに、下部に浮かぶタブバーを表示します。1 項目を主要な入口として浮き上がらせ（`featured`）、最後のセルでメニューを開けます（`tabBarEnd`）。
+- **`Tabs` と同じインジケータ**：カプセルが選んだリンクへ滑り、押下・ドラッグ中は屈折する水滴になります。ドラッグでは指を離したリンクだけを開きます。項目は本物のリンクなので、新しいタブで開く操作、`aria-current`、キーボードフォーカスに対応します。
+- **オーバーレイを自動で回避**：下部の `Drawer` や `Sheet` が開いている間、タブバーは下へ退避します。`Select` やメニューがモバイルで使うドロワーも同様です。
+
+## ライブプレビュー
+
+ページをスクロールし、インジケータをドラッグし、**スマートフォン**表示に切り替えてタブバーを確認してください：
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## 使い方
+
+上部バーは sticky なので、ページと一緒にスクロールする要素の直接の子として、コンテンツの前に置きます。Next.js の例：
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## セーフエリアと下部の余白
+
+タブバーはページの上に浮いているため、スクロール中のコンテンツはその下を通ります。
+
+- **ページの末尾**：モバイルでは `AppBar` が `<body>` の末尾にタブバーの高さとセーフエリア分の余白を確保するので、最後のコンテンツも隠れません。純粋な CSS で、レイアウトのずれはありません。
+- **セーフエリア**：`viewport-fit=cover` を設定してください。設定しないと `env(safe-area-inset-*)` は常に `0` になります。Next.js ではルートレイアウトに `export const viewport = { viewportFit: "cover" }` と書きます。
+- **背景色のあるフッター**：`reserveSpace={false}` にしてフッターに `pb-(--app-bar-bottom)` を付けると、背景色がタブバーの下まで続きます。
+- **独自のスクロール領域やフローティングボタン**：画面下部で隠れる高さを表す `--app-bar-bottom`（デスクトップは `0px`）を使います。例：`bottom-[calc(1rem+var(--app-bar-bottom,0px))]`。`Toaster position="bottom-right"` は対応済みです。
+
+## タブバー内のメニュー
+
+`AppBarTab` はリンクではなくボタンのセルです。メニューのトリガーとして使うと、モバイルでは下部ドロワーで開きます：
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | 両方のバーのリンク。`AppBarItem` を参照 |
+| `pathname` | `string \| null` | — | 現在のページのパス。このページ自身またはその上位にあたる、最も長い `href` の項目が現在の項目になります。該当がなければインジケータを隠します |
+| `brand` | `ReactNode` | — | デスクトップバー先頭のロゴ |
+| `actions` | `ReactNode` | — | デスクトップバー末尾の操作 |
+| `tabBarEnd` | `ReactNode` | — | モバイルタブバーの最後のセル。通常は `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | リンクコンポーネント（Next.js の `Link` など） |
+| `reserveSpace` | `boolean` | `true` | モバイルで `<body>` の末尾にタブバーの高さ分の余白を確保 |
+| `glass` | `boolean` | `true` | Liquid Glass。`glass={false}` で 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | インジケータのスプリング、ドラッグ、屈折を無効化 |
+| `className` | `string` | — | デスクトップバーのコンテナ。`max-w-7xl` などでコンテンツと揃えます |
+| `tabBarClassName` | `string` | — | モバイルタブバーのカプセル |
+
+### `AppBarItem`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | リンク先。項目の識別にも使うため重複不可 |
+| `label` | `ReactNode` | — | テキスト |
+| `icon` | `ReactNode` | — | モバイルタブバーのアイコン |
+| `show` | `'desktop' \| 'mobile'` | — | デスクトップのみ、またはモバイルのみ表示。省略時は両方 |
+| `featured` | `boolean` | `false` | モバイルタブバーでアクセントカラーのタイルに載せて浮き上がらせる |
+| `exact` | `boolean` | `false` | パスが完全に一致するときだけ現在の項目にし、下位ページは含めない |
+
+### `AppBarTab`
+
+`<button>` のすべての属性も使えます。
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | アイコン |
+| `label` | `ReactNode` | — | テキスト |
+| `active` | `boolean` | `false` | 選択状態で表示 |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`AppBar` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.appBar` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<AppBarMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.appBar` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `label` | メインナビゲーション |

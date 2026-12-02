@@ -83,7 +83,8 @@ function ToastViewport({
           ? resolved === "top-center"
             ? "inset-x-3 top-3 md:top-4"
             : "inset-x-3 top-3 md:right-4 md:left-auto md:mx-0 md:top-4 md:w-[360px]"
-          : "inset-x-3 bottom-4 md:right-4 md:left-auto md:mx-0 md:w-[360px]",
+          : // Above the phone tab bar of an `AppBar`, if there is one
+            "inset-x-3 bottom-[calc(1rem+var(--app-bar-bottom,0px))] md:right-4 md:left-auto md:mx-0 md:w-[360px]",
         className
       )}
       {...props}

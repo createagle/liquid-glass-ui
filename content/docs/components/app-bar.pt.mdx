@@ -1,0 +1,150 @@
+---
+title: AppBar
+description: "Navegação do site que muda de lugar conforme o viewport: uma barra superior no desktop que encolhe para uma cápsula de vidro flutuante ao rolar, e uma barra de abas flutuante iOS 27 na parte inferior no celular."
+keywords:
+  - AppBar
+  - Navegação do site
+  - Cabeçalho
+  - Barra superior
+  - Barra de abas
+  - Navegação inferior
+  - Área segura
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+Uma única lista de links alimenta as duas barras. `AppBar` não depende de roteador: passe seu componente de link e o caminho atual.
+
+- **Desktop (`>= 768px`)**: uma barra superior fixa, de largura total e sem fundo no topo da página, que vira uma cápsula flutuante de Liquid Glass após 24px de rolagem. Os dois estados se alinham ao conteúdo.
+- **Celular (`< 768px`)**: a barra superior dá lugar a uma barra de abas flutuante na parte inferior. Um item pode se destacar como ação principal (`featured`) e a última célula pode abrir um menu (`tabBarEnd`).
+- **O mesmo indicador de `Tabs`**: uma cápsula desliza até o link escolhido e vira uma gota refratora ao ser pressionada ou arrastada. Ao arrastar, só abre o link onde você solta. Continuam sendo links reais: abrir em nova aba, `aria-current` e foco de teclado.
+- **Sai do caminho das sobreposições**: a barra de abas desliza para fora enquanto um `Drawer` ou `Sheet` inferior está aberto, inclusive os usados por `Select` e menus no celular.
+
+## Pré-visualização
+
+Role a página, arraste o indicador e mude para a visualização de **celular** para ver a barra de abas:
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## Uso
+
+Coloque antes do conteúdo, como filho direto do elemento que rola com a página, pois a barra superior é sticky. Com Next.js:
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## Área segura e espaço inferior
+
+A barra de abas flutua sobre a página, então o conteúdo passa por baixo dela durante a rolagem.
+
+- **Fim da página**: no celular, `AppBar` acrescenta ao final de `<body>` um espaço igual à altura da barra mais a área segura, para o último conteúdo ficar visível. É CSS puro, sem salto de layout.
+- **Área segura**: defina `viewport-fit=cover`; sem isso, os navegadores retornam `0` para todos os `env(safe-area-inset-*)`. No Next.js: `export const viewport = { viewportFit: "cover" }` no layout raiz.
+- **Rodapé com fundo próprio**: use `reserveSpace={false}` e adicione `pb-(--app-bar-bottom)` ao rodapé, para a cor continuar sob a barra.
+- **Contêineres de rolagem e botões flutuantes próprios**: use `--app-bar-bottom`, o espaço coberto na parte inferior da tela (`0px` no desktop), por exemplo `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`. `Toaster position="bottom-right"` já faz isso.
+
+## Menu na barra de abas
+
+`AppBarTab` é uma célula da barra que é um botão em vez de um link. Use como gatilho de um menu, que no celular abre como painel inferior:
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | Links das duas barras, veja `AppBarItem` |
+| `pathname` | `string \| null` | — | Caminho da página atual. O item atual é o de `href` mais longo que seja esta página ou uma superior; sem correspondência, o indicador fica oculto |
+| `brand` | `ReactNode` | — | Logo no início da barra de desktop |
+| `actions` | `ReactNode` | — | Controles no final da barra de desktop |
+| `tabBarEnd` | `ReactNode` | — | Última célula da barra de abas, normalmente um `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | Componente de link, como o `Link` do Next.js |
+| `reserveSpace` | `boolean` | `true` | Celular: reservar a altura da barra de abas no final de `<body>` |
+| `glass` | `boolean` | `true` | Barras de Liquid Glass; `glass={false}` é 100% opaco |
+| `disableMotion` | `boolean` | `false` | Desativa as molas, o arraste e a refração do indicador |
+| `className` | `string` | — | Contêiner da barra de desktop, por exemplo `max-w-7xl` para alinhar ao conteúdo |
+| `tabBarClassName` | `string` | — | Cápsula da barra de abas |
+
+### `AppBarItem`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | Destino do link; também identifica o item, portanto deve ser único |
+| `label` | `ReactNode` | — | Texto |
+| `icon` | `ReactNode` | — | Ícone na barra de abas |
+| `show` | `'desktop' \| 'mobile'` | — | Só no desktop ou só no celular; ambos se omitido |
+| `featured` | `boolean` | `false` | Eleva o ícone acima da barra de abas em um bloco com a cor de destaque |
+| `exact` | `boolean` | `false` | Atual somente neste caminho exato, não nas páginas abaixo dele |
+
+### `AppBarTab`
+
+Também aceita todas as props de `<button>`.
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | Ícone |
+| `label` | `ReactNode` | — | Texto |
+| `active` | `boolean` | `false` | Mostra a célula como selecionada |
+
+{/* i18n:auto */}
+
+## Idioma e textos
+
+`AppBar` aceita `locale` e `messages`, aplicados a todas as suas partes e sobreposições, com prioridade sobre `<LiquidGlassProvider locale messages>`. Para substituir textos globalmente, defina `messages.appBar` no provider. Veja [Internacionalização](/pt/docs/i18n).
+
+| Prop | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma da interface deste componente (qualquer tag BCP 47; idiomas não suportados usam inglês) |
+| `messages` | `Partial<AppBarMessages>` | Substituições de texto mescladas sobre os textos integrados e o `messages.appBar` global |
+
+| Chave | Texto integrado (Português) |
+| :--- | :--- |
+| `label` | Navegação principal |

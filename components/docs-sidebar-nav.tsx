@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { cn } from 'cn';
 
-import { normalizeLocale, type AppLocale } from '@/lib/i18n';
+import { isRtlLocale, normalizeLocale, type AppLocale } from '@/lib/i18n';
 import {
   getBlockIcon,
   getCategoryIcon,
@@ -22,6 +22,7 @@ import {
 import { BrandLogo } from '@/components/brand-logo';
 import { SiteToolbarControls } from '@/components/preview-settings';
 import { MobileSearchTrigger, SidebarSearchTrigger } from '@/components/search';
+import { ButtonGroup } from '@/components/ui/button-group';
 import {
   Collapsible,
   CollapsibleContent,
@@ -51,8 +52,16 @@ import {
 const OVERVIEW_LABEL: Record<AppLocale, string> = {
   en: 'Overview',
   zh: '概览',
+  'zh-TW': '概覽',
   ja: '概要',
   ko: '개요',
+  es: 'Resumen',
+  fr: 'Aperçu',
+  de: 'Übersicht',
+  pt: 'Visão geral',
+  ru: 'Обзор',
+  it: 'Panoramica',
+  ar: 'نظرة عامة',
 };
 
 function normalizePath(url: string) {
@@ -138,8 +147,8 @@ function NestedFolderItem({
           <span>{folder.name}</span>
           <ChevronRightIcon
             className={cn(
-              'ml-auto size-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
-              open && 'rotate-90'
+              'ms-auto size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 rtl:rotate-180',
+              open && 'rotate-90 rtl:rotate-90'
             )}
           />
         </CollapsibleTrigger>
@@ -364,16 +373,10 @@ function DesktopCollapsedControls() {
   if (isMobile || state !== 'collapsed') return null;
 
   return (
-    <div
-      data-slot="docs-collapsed-controls"
-      className="fixed top-4 start-4 z-30 hidden items-center gap-0.5 rounded-full border border-border/70 bg-background/85 p-1 shadow-sm backdrop-blur-md md:flex"
-    >
-      <SidebarTrigger
-        glass={false}
-        className="text-muted-foreground hover:text-foreground"
-      />
+    <ButtonGroup className="fixed start-4 top-4 z-30 hidden md:flex">
+      <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
       <MobileSearchTrigger />
-    </div>
+    </ButtonGroup>
   );
 }
 
@@ -388,6 +391,9 @@ export function DocsSidebarNav({
   brandName: string;
   children: React.ReactNode;
 }) {
+  const { locale } = useI18n();
+  const mobileSide = isRtlLocale(normalizeLocale(locale)) ? 'left' : 'right';
+
   return (
     <SidebarProvider
       style={
@@ -398,11 +404,12 @@ export function DocsSidebarNav({
     >
       <Sidebar
         variant="sidebar"
+        mobileSide={mobileSide}
         glass={false}
         collapsible="offcanvas"
         resizable={false}
       >
-        <div className="flex h-full w-full flex-col md:ms-auto md:w-64">
+        <div className="flex h-full w-full flex-col md:ms-auto md:w-64 md:ps-[env(safe-area-inset-left)] md:rtl:ps-[env(safe-area-inset-right)]">
           <SidebarHeader className="gap-2.5 border-b border-black/[0.06] p-3 dark:border-white/[0.08]">
             <div className="flex items-center justify-between gap-2">
               <Link

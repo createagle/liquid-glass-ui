@@ -1,4 +1,4 @@
-# Apple Liquid UI — Agent 工作指南
+# Liquid Glass UI — Agent 工作指南
 
 本文档为后续接手或协作开发的 AI Agent 提供项目背景、架构约定、避坑规范、标准改造流程与剩余目标。修改文档站或组件前请先完整阅读以下约定。
 
@@ -6,7 +6,7 @@
 
 ## 1. 项目定位与目标
 
-**Apple Liquid UI** 是一个基于 **shadcn/ui（`base-nova` / `@base-ui/react`）+ Tailwind CSS v4 + Motion（`motion/react`）+ `@liqui-design/glass`** 构建的 **Apple macOS 27 & iOS 27 Liquid Glass 风格响应式组件库**。
+**Liquid Glass UI** 是一个基于 **shadcn/ui（`base-nova` / `@base-ui/react`）+ Tailwind CSS v4 + Motion（`motion/react`）+ `@liqui-design/glass`** 构建的 **Apple macOS 27 & iOS 27 Liquid Glass 风格响应式组件库**。
 
 ### 核心目标
 1. **将全部 shadcn/ui 基础组件升级为 Apple Liquid Glass 风格**：
@@ -71,6 +71,7 @@
   - 采用贴边顶部大圆角液态玻璃底部 Sheet（`[--drawer-inset:0px]`、`rounded-t-[32px]! rounded-b-none!`、顶部拖拽手柄 `showSwipeHandle`、底层挂载 `<LiquidSurfaceBackdrop radius={32} bezel={24} />`）；
   - 头部标题与描述文字**水平居中**，**默认不渲染右上角关闭按钮**（由下滑手势、点击遮罩或底部按钮关闭）；
   - 分组列表（Inset Grouped List）的**分组标题（Label）直接以纯文字形式置于圆角卡片外部上方**，禁止将分组标题包进背景框内，仅将列表项包在半透明圆角卡片容器中。
+- **手机底部固定元素**：凡是贴着屏幕底部的非模态元素（Toast、悬浮工具条、悬浮按钮等）都要加上 `var(--app-bar-bottom,0px)`（`AppBar` 标签栏占用的高度，含安全区，桌面端或未使用 `AppBar` 时为 `0`），避免与标签栏重叠；安全区依赖页面的 `viewport-fit=cover`（本站在 `app/layout.tsx` 中设置）。
 - **触发器（Trigger）材质规则**：打开浮层的触发器（`DialogTrigger` / `PopoverTrigger` / `DropdownMenuTrigger` / `SheetTrigger` / `DrawerTrigger` / `HoverCardTrigger` / `TooltipTrigger` 等 `render={<Button glass … />}`、打开 Command / 发送 Toast 的按钮、`SelectTrigger`、Command 移动端搜索栏）**单独展示时用 `glass`，位于玻璃表面上时自动为 Over-Glass**（由 `useOverGlass()` 处理，Demo 中写 `glass` 即可）。浮层内部的普通操作按钮（取消 / 确认等）不写 `glass`。
 - **悬停类浮层的触屏交互**：Base UI 的 `PreviewCard` / `Tooltip` 悬停逻辑为 `mouseOnly`，手指点按不会打开。`HoverCardTrigger` / `TooltipTrigger` 统一接入 `hooks/use-touch-press.ts`（`useTouchPress` + `withTouchPress`，按 `pointerType` 区分触屏，不按视口宽度），通过 Root 内部创建的 `createHandle()` 调用 `open(triggerId)` / `close()`：HoverCard 轻点切换（`<a href>` 触发器轻点保持跳转）、长按（`450ms`）弹出；Tooltip 轻点执行原动作、长按显示并在松手 `1.5s` 后隐藏；长按后吞掉随后的 click 并屏蔽系统长按菜单。新增仅靠悬停打开的组件时必须同样提供触屏入口。
 - **Motion 动效与无障碍**：使用 `lib/liquid-motion.ts` 中的 `LIQUID_SPRINGS` 与 `LIQUID_PRESS_SCALE`，带动效的组件暴露 `disableMotion` prop，并用 `const reduceMotion = useLiquidReducedMotion(disableMotionProp)` 判断（组件属性 → 全局 `disableMotion` → 系统「减少动态效果」）。
@@ -86,10 +87,11 @@
 
 | 路径 | 说明 |
 | :--- | :--- |
-| `components/ui/` | 组件库核心源码（全量 68 个组件及基础文件，`scripts/sync-registry.mjs` 自动扫描源） |
+| `components/ui/` | 组件库核心源码（全量 70 个组件及基础文件，`scripts/sync-registry.mjs` 自动扫描源） |
 | `components/blocks/<name>/` | 多文件区块（如 `data-table`）：整个目录由 `scripts/sync-registry.mjs` 打成一个 `registry:block`，文件安装到用户项目的 `@components/blocks/<name>/…`；目录内只用相对路径互相引用（脚本会拒绝 `@/components/blocks/<自身>` 与越出目录的相对导入），可选 `registry-item.json` 覆盖标题 / 描述 / 分类 / 安装提示并锁定依赖版本（如 `@tanstack/react-table@^9.3.1`）；文案按 §2.2「组件内置 i18n」约定放在区块自己的 `messages.ts`（参考 `file-preview/messages.ts`） |
 | `components/ui/liquid-glass-provider.tsx` | 全局/局部 Liquid Glass 通透度 `LiquidGlassProvider`、`useLiquidGlass` 与 `LiquidGlassTintSlider` |
 | `components/ui/liquid-lens.tsx` | 零脏边/零灰化圆角 SDF 光学凸透镜折射水滴组件（含安全单通道 Alpha SVG 滤镜） |
+| `components/ui/liquid-indicator.tsx` | `Tabs` 与 `AppBar` 共用的滑动指示器引擎 `useLiquidIndicator()`（静止胶囊 + 按压 / 拖动折射水滴；`selectOn="release"` 用于链接，松手才跳转），勿另写一套 |
 | `components/ui/liquid-surface.tsx` | 大面积浮层容器通用光学折射基座（`LiquidSurfaceBackdrop`，边缘 SDF 折射 + 中心平整 + 联动 `--liquid-glass-tint`） |
 | `lib/liquid-motion.ts` | Apple macOS 27 / iOS 27 Motion 弹簧阻尼预设（`macosPress` / `iosPress` / `morph` / `specular`） |
 | `hooks/use-mobile.ts` | 基于 `768px` 断点的设备宽度检测 Hook（`useIsMobile()`） |
@@ -131,7 +133,7 @@ pnpm start           # 启动静态产物预览服务 (serve out)
    - 在 `components/demos/<name>-demos.tsx` 编写交互示例；
    - **同时更新 `lib/demos.tsx`（客户端组件映射）和 `lib/demo-source.ts`（服务端代码提取元信息及设备框高度）**，确保静态导出路由 `/preview/<demo-name>` 与 `Code` 源码视图同时生效。
 4. **编写中文文档与搜索索引**：
-   - 新建 `content/docs/components/<name>.mdx`，包含中文标题、简介、**中文 `keywords`（供内置静态全文搜索命中）**、`<ComponentPreview name="..." />`、`npx shadcn@latest add @liquid-glass/<name>` 安装命令、双端响应式差异说明及 Props API 表格。
+   - 新建 `content/docs/components/<name>.mdx`，包含中文标题、简介、**中文 `keywords`（供内置静态全文搜索命中）**、`<ComponentPreview name="..." />`、Shadcn Registry 安装小节（同时展示完整 URL 直接安装与先注册 `@liquid-glass` Registry 再安装两种方式，可用 `node scripts/sync-install-docs.mjs` 自动同步）、双端响应式差异说明及 Props API 表格。
    - 同步更新 `content/docs/components/meta.json` 和总览页 `content/docs/components/index.mdx`。
 5. **全量检查与真实浏览器验收**：
    - 运行 `pnpm types:check && pnpm build` 确保 `tsc`、66+ 个 `public/r/*.json` Registry 产物和纯静态 `out/` 构建全部 0 报错通过；
@@ -147,15 +149,15 @@ pnpm start           # 启动静态产物预览服务 (serve out)
   - `liquid-glass`（基础样式 & Token 包） + `lib/liquid-motion.ts`
   - `components/ui/liquid-glass-provider.tsx`（`LiquidGlassProvider` + `useLiquidGlass` + `LiquidGlassTintSlider`）
   - `components/ui/liquid-lens.tsx`（清洁无脏边 SDF 光学水滴透镜）
-- **已完成改造并文档化的组件（66 个，P1 / P2 全部完成，Registry 100% 覆盖）**：
+- **已完成改造并文档化的组件（67 个，P1 / P2 全部完成，Registry 100% 覆盖）**：
   - **基础与表单**：`button`、`button-group`、`toggle`、`toggle-group`、`input`、`input-group`、`input-otp`、`textarea`、`checkbox`、`radio-group`、`switch`、`slider`、`select`、`combobox`、`calendar`、`field`、`label`、`color-picker`（`react-colorful` 色谱，色块按钮 + 十六进制 `Input`，面板走 `Popover`；react-colorful 样式未分层，覆盖需加 `!` 且用结构选择器——Tailwind 任意变体里的 `_` 会被当成空格）
   - **浮层与弹窗**：`dialog`、`alert-dialog`、`drawer`、`sheet`、`popover`、`dropdown-menu`、`context-menu`、`command`
-  - **导航与布局**：`tabs`、`menubar`、`navigation-menu`、`sidebar`、`breadcrumb`、`pagination`、`accordion`、`collapsible`、`scroll-area`、`resizable`、`separator`、`carousel`
+  - **导航与布局**：`tabs`、`menubar`、`navigation-menu`、`app-bar`（`AppBar` 站点导航：桌面吸顶顶栏滚动后收成玻璃胶囊，手机为底部悬浮标签栏 `z-40`，底部 Drawer / Sheet 打开时用纯 CSS `:has()` 滑出；`AppBarTab` 为菜单触发格）、`sidebar`、`breadcrumb`、`pagination`、`accordion`、`collapsible`、`scroll-area`、`resizable`、`separator`、`carousel`
   - **反馈与展示**：`card`、`badge`、`toast`、`tooltip`、`hover-card`、`alert`、`avatar`、`progress`、`spinner`、`skeleton`、`table`、`item`、`empty`、`kbd`
   - **聊天与消息**：`bubble`、`message`、`attachment`、`message-scroller`（`Bubble`、`Attachment` 默认玻璃，`glass={false}` 为不透明；紧凑玻璃统一用 `liquidCompactPanelGlassClassName` + `<LiquidSurfaceBackdrop size="menu" />`）
   - **开发者与数据展示**：`code-block`（默认玻璃）、`marker`、`trace`、`tree`（`Tree` 大纲列表 + `TreeSelect`，触发器复用 `selectTriggerVariants`，桌面菜单与 `SelectContent` 同一表面；移动端两者都是 iOS 逐级进入导航，每页一层 + 返回，单选时行首为单选圆点（父节点就地可选，点行进入下一层），`TreeSelect multiple` 复用 Tree 的父子联动勾选，TreeSelect 弹层用 `usePopoverIsMobile()` 跟随 Popover 根的形态，勿再单独调 `useIsMobile()`）、`questionnaire`（选项走 `Bordered` / Over-Glass 填充，文字题复用 `Input`、导航复用 `Button`）、`chart`（`--chart-1~5` 为 Apple 系统色，Tooltip 用 `menu` 档玻璃）
   - **图标**：`icon-picker`（`DynamicIcon` 按名字渲染任意 Iconify 图标 + `IconPicker` 搜索 / 按图标集浏览，虚拟滚动网格；触发器复用 `selectTriggerVariants`，面板内用 `usePopoverIsMobile()` 判断双端；请求在模块级缓存，不依赖 react-query）
-  - **区块**（`components/blocks/`）：`data-table`、`filter-panel`（玻璃 `Card` + 草稿式筛选，选项为 `ToggleGroupItem variant="outline"` 标签）、`file-preview`（基于 `@open-file-viewer/core` 的全格式文件预览 + `PreviewDialog`；预览器为 `React.lazy` 分包、各格式解析库由插件内 `import()` 按需加载，勿改成静态导入；库自带工具栏隐藏，改由 `toolbar.render` 回调拿状态绘制玻璃工具栏；示例文件在 `public/samples/file-preview/`，URL 需经 `withBasePath`）、`settings-split`（系统设置式分栏，拖动条交互同 Sidebar，手机端自动换成 `SettingsTabs`；链接走 `linkComponent`，宽度 / 收起状态通过回调交给调用方持久化）、`vellum`（从 createagle-docs 移植的 Tiptap 3 富文本编辑器 + `VellumRenderer` 阅读态；编辑器根是 `medium` 玻璃表面并提供 `<OverGlass>`，斜杠菜单与选区气泡为 `menu` 档玻璃，菜单选中项用 `DropdownMenuRadioItem` 右侧勾选；正文内的填充统一用 `styles.css` 中的 `--vellum-well`（Over-Glass 浅底），交互强调色直接用 `--apple-blue`（随主题强调色切换；勿再包一层定义在 `:root` 的中间变量，否则在 `[data-liquid-glass-scope]` 内不会重新解析），焦点环同库内组件用 `ring-3 ring-(--apple-blue)/45`、按下态用 `--apple-blue-pressed`，Excalidraw 的 `--color-primary*` / `--color-surface-primary-container` 等在 `styles.css` 中映射到主题色；勿改回 `--primary` / `bg-muted`；文案在 `i18n/locales/*.ts`（12 种语言，命令式扩展经 `getMessages()` 读取）；文件只经调用方的 `FileStorageAdapter`（`upload` / `resolve`，可选 `validate` / `fetchRemote` / `isOwnUrl`，每个回调都带 `nodeType`：`image` / `file` / `excalidraw` / `drawio` / `mindMap`；编辑器从不删除存储文件，接口也不含 `remove`）；图片与三种图表节点的整份资源可「内嵌」或「上传」（`resources.ts`：图片内嵌为 data URL，图表内嵌为 `data` + `svg`；上传时图表整体存为一个 `{ type, data, svg }` JSON 文件，节点只留 `src` key），新节点按 `resourceMode` 属性（默认上传，无适配器恒为内嵌），已有节点沿用自身方式、可在块菜单「存储方式」中切换，适配器与方式经 `ResourceStorage` 扩展 + `getResourceSettings(editor)` 读取，勿再逐个扩展传 `getAdapter`；图表内部的图片始终以 data URL 内嵌，勿再加回转存逻辑；阅读态先 `hydrateStoredDiagrams` 取回上传的图表再挂载；Mermaid / Excalidraw / 思维导图 / highlight.js 保持动态导入；示例文档在 `components/demos/vellum-sample.json`）
+  - **区块**（`components/blocks/`）：`data-table`、`filter-panel`（玻璃 `Card` + 草稿式筛选，选项为 `ToggleGroupItem variant="outline"` 标签；手机端页面只留搜索框 + 带计数的筛选图标按钮（无搜索框时为带文字的整宽按钮），全部筛选行收进底部 `Drawer`（左侧分组目录 + 右侧标签，「确认」才生效），页内两套布局用 `md:` 切换以避免首屏闪动）、`file-preview`（基于 `@open-file-viewer/core` 的全格式文件预览 + `PreviewDialog`；预览器为 `React.lazy` 分包、各格式解析库由插件内 `import()` 按需加载，勿改成静态导入；库自带工具栏隐藏，改由 `toolbar.render` 回调拿状态绘制玻璃工具栏；示例文件在 `public/samples/file-preview/`，URL 需经 `withBasePath`）、`settings-split`（系统设置式分栏，拖动条交互同 Sidebar，手机端自动换成 `SettingsTabs`；链接走 `linkComponent`，宽度 / 收起状态通过回调交给调用方持久化）、`vellum`（从 createagle-docs 移植的 Tiptap 3 富文本编辑器 + `VellumRenderer` 阅读态；编辑器根是 `medium` 玻璃表面并提供 `<OverGlass>`，斜杠菜单与选区气泡为 `menu` 档玻璃，菜单选中项用 `DropdownMenuRadioItem` 右侧勾选；正文内的填充统一用 `styles.css` 中的 `--vellum-well`（Over-Glass 浅底），交互强调色直接用 `--apple-blue`（随主题强调色切换；勿再包一层定义在 `:root` 的中间变量，否则在 `[data-liquid-glass-scope]` 内不会重新解析），焦点环同库内组件用 `ring-3 ring-(--apple-blue)/45`、按下态用 `--apple-blue-pressed`，Excalidraw 的 `--color-primary*` / `--color-surface-primary-container` 等在 `styles.css` 中映射到主题色；勿改回 `--primary` / `bg-muted`；文案在 `i18n/locales/*.ts`（12 种语言，命令式扩展经 `getMessages()` 读取）；文件只经调用方的 `FileStorageAdapter`（`upload` / `resolve`，可选 `validate` / `fetchRemote` / `isOwnUrl`，每个回调都带 `nodeType`：`image` / `file` / `excalidraw` / `drawio` / `mindMap`；编辑器从不删除存储文件，接口也不含 `remove`）；图片与三种图表节点的整份资源可「内嵌」或「上传」（`resources.ts`：图片内嵌为 data URL，图表内嵌为 `data` + `svg`；上传时图表整体存为一个 `{ type, data, svg }` JSON 文件，节点只留 `src` key），新节点按 `resourceMode` 属性（默认上传，无适配器恒为内嵌），已有节点沿用自身方式、可在块菜单「存储方式」中切换，适配器与方式经 `ResourceStorage` 扩展 + `getResourceSettings(editor)` 读取，勿再逐个扩展传 `getAdapter`；图表内部的图片始终以 data URL 内嵌，勿再加回转存逻辑；阅读态先 `hydrateStoredDiagrams` 取回上传的图表再挂载；Mermaid / Excalidraw / 思维导图 / highlight.js 保持动态导入；示例文档在 `components/demos/vellum-sample.json`）
   - **工具型**：`aspect-ratio`、`direction`（仅补文档与 Demo，无材质）
 
 ### 待完成目标（推荐推进优先级）

@@ -1,0 +1,150 @@
+---
+title: AppBar
+description: Site navigation that changes place with the viewport — a top bar on desktop that shrinks into a floating glass capsule on scroll, and a floating iOS 27 tab bar at the bottom on phones.
+keywords:
+  - AppBar
+  - Header
+  - Top bar
+  - Tab bar
+  - Bottom navigation
+  - Site navigation
+  - Safe area
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+One list of links feeds both bars. `AppBar` is router-agnostic: pass your link component and the current path.
+
+- **Desktop (`>= 768px`)**: a sticky top bar, full width and without a background at the top of the page, a floating Liquid Glass capsule once the page has scrolled 24px. Both states line up with the content.
+- **Phones (`< 768px`)**: the top bar gives way to a floating tab bar at the bottom. One item can rise out of the bar as the main action (`featured`), and the last cell can open a menu (`tabBarEnd`).
+- **The same indicator as `Tabs`**: a capsule glides to the chosen link and becomes a refracting droplet while pressed or dragged. Dragging opens only the link you release on. Links stay real links: open in a new tab, `aria-current`, keyboard focus.
+- **Out of the way of overlays**: the tab bar slides away while a bottom `Drawer` or `Sheet` is open, including the ones `Select` and menus use on phones.
+
+## Live Preview
+
+Scroll the page, drag the indicator, and switch to the **phone** view to see the tab bar:
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## Usage
+
+Place it before the page content, as a direct child of the element that scrolls with the page: the top bar is sticky. With Next.js:
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## Safe Area and Bottom Spacing
+
+The tab bar floats above the page, so content passes under it while scrolling.
+
+- **End of the page**: on phones `AppBar` pads the end of `<body>` by the height of the tab bar plus the safe area, so the last content scrolls clear of it. It is plain CSS, with no layout shift.
+- **Safe area**: set `viewport-fit=cover`, or browsers report every `env(safe-area-inset-*)` as `0`. In Next.js: `export const viewport = { viewportFit: "cover" }` in the root layout.
+- **Footer with its own background**: set `reserveSpace={false}` and add `pb-(--app-bar-bottom)` to the footer, so its color continues under the tab bar.
+- **Your own scroll containers and floating buttons**: use `--app-bar-bottom`, the space covered at the bottom of the screen (`0px` on desktop), such as `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`. `Toaster position="bottom-right"` already does.
+
+## Menu in the Tab Bar
+
+`AppBarTab` is a tab bar cell that is a button instead of a link. Use it as the trigger of a menu, which opens as a bottom drawer on phones:
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | Links of both bars, see `AppBarItem` |
+| `pathname` | `string \| null` | — | Path of the current page. The current item is the one with the longest `href` that is this page or a page above it; with none, the indicator is hidden |
+| `brand` | `ReactNode` | — | Logo at the start of the desktop bar |
+| `actions` | `ReactNode` | — | Controls at the end of the desktop bar |
+| `tabBarEnd` | `ReactNode` | — | Last cell of the phone tab bar, usually an `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | Link component, such as Next.js `Link` |
+| `reserveSpace` | `boolean` | `true` | Phones: pad the end of `<body>` by the height of the tab bar |
+| `glass` | `boolean` | `true` | Liquid Glass bars; `glass={false}` is 100% opaque |
+| `disableMotion` | `boolean` | `false` | Disables the indicator's springs, dragging and refraction |
+| `className` | `string` | — | Desktop bar container, such as `max-w-7xl` to line up with your content |
+| `tabBarClassName` | `string` | — | Phone tab bar capsule |
+
+### `AppBarItem`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | Link target; also identifies the item, so it must be unique |
+| `label` | `ReactNode` | — | Text |
+| `icon` | `ReactNode` | — | Icon in the phone tab bar |
+| `show` | `'desktop' \| 'mobile'` | — | Only on desktop or only on phones; both when omitted |
+| `featured` | `boolean` | `false` | Raises the icon out of the phone tab bar on an accent tile |
+| `exact` | `boolean` | `false` | Current only on this exact path, not on pages below it |
+
+### `AppBarTab`
+
+Also accepts every `<button>` prop.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | Icon |
+| `label` | `ReactNode` | — | Text |
+| `active` | `boolean` | `false` | Draws the cell as selected |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`AppBar` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.appBar` on the provider. See [Internationalization](/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<AppBarMessages>` | Text overrides, merged over the built-in text and the global `messages.appBar` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `label` | Main navigation |

@@ -296,7 +296,7 @@ export function SelectionBubbleMenu({
       getReferencedVirtualElement={getSelectionReference}
       shouldShow={shouldShow}
       options={floatingOptions}
-      className="z-50 max-md:fixed! max-md:top-auto! max-md:bottom-[max(0.5rem,env(safe-area-inset-bottom))]! max-md:left-2! max-md:w-[calc(100%-1rem)]!"
+      className="z-50 max-md:fixed! max-md:top-auto! max-md:bottom-[max(0.5rem,env(safe-area-inset-bottom),var(--app-bar-bottom,0px))]! max-md:left-2! max-md:w-[calc(100%-1rem)]!"
     >
       <div
         data-slot="vellum-bubble-menu"

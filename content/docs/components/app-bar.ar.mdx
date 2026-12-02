@@ -1,0 +1,151 @@
+---
+title: AppBar
+description: "تنقّل للموقع يغيّر مكانه حسب عرض الشاشة: شريط علوي على سطح المكتب ينكمش عند التمرير إلى كبسولة زجاجية عائمة، وشريط تبويب عائم بأسلوب iOS 27 في أسفل الشاشة على الهواتف."
+keywords:
+  - AppBar
+  - تنقل الموقع
+  - الشريط العلوي
+  - شريط التبويب
+  - التنقل السفلي
+  - المنطقة الآمنة
+  - Header
+  - Tab Bar
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+قائمة روابط واحدة تغذّي الشريطين. لا يرتبط `AppBar` بأي موجّه: مرّر مكوّن الرابط والمسار الحالي فقط.
+
+- **سطح المكتب (`>= 768px`)**: شريط علوي ثابت، بعرض كامل ومن دون خلفية في أعلى الصفحة، ويتحول بعد تمرير 24px إلى كبسولة عائمة من Liquid Glass. تصطف الحالتان مع المحتوى.
+- **الهواتف (`< 768px`)**: يحل محل الشريط العلوي شريط تبويب عائم في الأسفل. يمكن إبراز عنصر واحد كإجراء رئيسي (`featured`)، ويمكن للخلية الأخيرة فتح قائمة (`tabBarEnd`).
+- **المؤشر نفسه في `Tabs`**: تنزلق كبسولة إلى الرابط المختار وتصبح قطرة كاسرة للضوء عند الضغط أو السحب. عند السحب لا يُفتح إلا الرابط الذي ترفع إصبعك عنده. تبقى العناصر روابط حقيقية: فتح في تبويب جديد و`aria-current` والتركيز بلوحة المفاتيح.
+- **يفسح المجال للطبقات المنبثقة**: ينزلق شريط التبويب بعيداً ما دام `Drawer` أو `Sheet` سفلي مفتوحاً، بما في ذلك ما يستخدمه `Select` والقوائم على الهواتف.
+
+## معاينة مباشرة
+
+مرّر الصفحة واسحب المؤشر، ثم انتقل إلى عرض **الهاتف** لرؤية شريط التبويب:
+
+<ComponentPreview name="app-bar-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/app-bar.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/app-bar
+```
+
+## الاستخدام
+
+ضعه قبل المحتوى كابن مباشر للعنصر الذي يتمرر مع الصفحة، لأن الشريط العلوي sticky. مع Next.js:
+
+```tsx
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { BookOpenIcon, HouseIcon, PlusIcon, TagIcon } from "lucide-react"
+
+import { AppBar, type AppBarItem } from "@/components/ui/app-bar"
+
+const items: AppBarItem[] = [
+  { href: "/", label: "Home", icon: <HouseIcon /> },
+  { href: "/courses", label: "Courses", icon: <BookOpenIcon /> },
+  { href: "/create", label: "Create", icon: <PlusIcon />, featured: true, show: "mobile" },
+  { href: "/pricing", label: "Pricing", icon: <TagIcon /> },
+]
+
+export function SiteNavigation() {
+  return (
+    <AppBar
+      items={items}
+      pathname={usePathname()}
+      linkComponent={Link}
+      brand={<Link href="/">Atelier</Link>}
+      actions={<ThemeToggle />}
+    />
+  )
+}
+```
+
+## المنطقة الآمنة والمسافة السفلية
+
+يطفو شريط التبويب فوق الصفحة، لذلك يمر المحتوى تحته أثناء التمرير.
+
+- **نهاية الصفحة**: على الهواتف يضيف `AppBar` في نهاية `<body>` مسافة تساوي ارتفاع الشريط مع المنطقة الآمنة، فلا يُحجب آخر المحتوى. وهي CSS خالصة من دون قفز في التخطيط.
+- **المنطقة الآمنة**: عيّن `viewport-fit=cover`، وإلا أعادت المتصفحات القيمة `0` لكل `env(safe-area-inset-*)`. في Next.js: `export const viewport = { viewportFit: "cover" }` في التخطيط الجذري.
+- **تذييل بخلفية خاصة**: استخدم `reserveSpace={false}` وأضف `pb-(--app-bar-bottom)` إلى التذييل ليستمر لونه تحت الشريط.
+- **حاويات التمرير والأزرار العائمة الخاصة بك**: استخدم `--app-bar-bottom`، وهو الارتفاع المحجوب أسفل الشاشة (`0px` على سطح المكتب)، مثل `bottom-[calc(1rem+var(--app-bar-bottom,0px))]`. ويراعي `Toaster position="bottom-right"` ذلك تلقائياً.
+
+## قائمة في شريط التبويب
+
+`AppBarTab` خلية في الشريط تكون زراً لا رابطاً. استخدمها لتشغيل قائمة تُفتح على الهواتف كلوحة سفلية:
+
+```tsx
+<AppBar
+  tabBarEnd={
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<AppBarTab icon={<UserIcon />} label="Me" />} />
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  }
+/>
+```
+
+## Props API
+
+### `AppBar`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `items` | `AppBarItem[]` | — | روابط الشريطين، راجع `AppBarItem` |
+| `pathname` | `string \| null` | — | مسار الصفحة الحالية. العنصر الحالي هو صاحب أطول `href` يطابق هذه الصفحة أو صفحة أعلى منها؛ وإن لم يوجد يُخفى المؤشر |
+| `brand` | `ReactNode` | — | الشعار في بداية شريط سطح المكتب |
+| `actions` | `ReactNode` | — | عناصر التحكم في نهاية شريط سطح المكتب |
+| `tabBarEnd` | `ReactNode` | — | الخلية الأخيرة في شريط التبويب، وعادةً `AppBarTab` |
+| `linkComponent` | `ElementType` | `"a"` | مكوّن الرابط، مثل `Link` في Next.js |
+| `reserveSpace` | `boolean` | `true` | على الهواتف: حجز ارتفاع شريط التبويب في نهاية `<body>` |
+| `glass` | `boolean` | `true` | أشرطة Liquid Glass؛ و`glass={false}` معتمة 100% |
+| `disableMotion` | `boolean` | `false` | يعطّل نوابض المؤشر وسحبه وانكساره |
+| `className` | `string` | — | حاوية شريط سطح المكتب، مثل `max-w-7xl` لمحاذاتها مع المحتوى |
+| `tabBarClassName` | `string` | — | كبسولة شريط التبويب |
+
+### `AppBarItem`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `href` | `string` | — | وجهة الرابط؛ وتُستخدم أيضاً لتعريف العنصر فيجب ألا تتكرر |
+| `label` | `ReactNode` | — | النص |
+| `icon` | `ReactNode` | — | الأيقونة في شريط التبويب |
+| `show` | `'desktop' \| 'mobile'` | — | على سطح المكتب فقط أو الهواتف فقط؛ وكلاهما عند الإغفال |
+| `featured` | `boolean` | `false` | يرفع الأيقونة فوق شريط التبويب على مربع بلون التمييز |
+| `exact` | `boolean` | `false` | حالي فقط عند تطابق المسار تماماً، من دون الصفحات الفرعية |
+
+### `AppBarTab`
+
+يقبل أيضاً جميع خصائص `<button>`.
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | الأيقونة |
+| `label` | `ReactNode` | — | النص |
+| `active` | `boolean` | `false` | يعرض الخلية كمحددة |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `AppBar` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.appBar` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<AppBarMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.appBar` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `label` | التنقل الرئيسي |

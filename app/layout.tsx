@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Geist } from 'next/font/google';
 import { Provider } from '@/components/provider';
 import { DEFAULT_LANGUAGE, HTML_LANG_MAP } from '@/lib/i18n';
@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   },
   description: SITE_MESSAGES[DEFAULT_LANGUAGE].metaDescription,
 };
+
+// Edge to edge, so `env(safe-area-inset-*)` has values: drawers, sheets and tab bars clear the home indicator.
+export const viewport: Viewport = { viewportFit: 'cover' };
 
 export default function Layout({ children }: LayoutProps<'/'>) {
   return (
