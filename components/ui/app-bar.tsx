@@ -96,6 +96,11 @@ export interface AppBarProps {
  *
  * The bar also slides away under bottom drawers and sheets: they are
  * translucent, and it would show through.
+ *
+ * `--app-bar-scrolled` (0 / 1) turns the desktop bar into a capsule. The
+ * scroll-state query needs no JavaScript, so a page restored to a scrolled
+ * position has its capsule before hydration; `data-scrolled` covers the other
+ * browsers.
  */
 const APP_BAR_CSS = `
 :root{--app-bar-bottom:0px;--app-bar-inset:max(12px,calc(env(safe-area-inset-bottom) - 10px))}
@@ -103,7 +108,31 @@ const APP_BAR_CSS = `
 :root:has([data-slot=app-bar-tab-bar]){--app-bar-bottom:calc(62px + 12px + var(--app-bar-inset))}
 body:has([data-slot=app-bar-tab-bar][data-reserve-space]){padding-top:env(safe-area-inset-top);padding-bottom:var(--app-bar-bottom)}
 :root:has([data-open][data-swipe-direction=down],[data-open][data-slot=sheet-content][data-side=bottom]) [data-slot=app-bar-tab-bar]{translate:0 calc(100% + 24px)}
-}`
+}
+[data-slot=app-bar]{container-type:scroll-state}
+[data-slot=app-bar]>*{--app-bar-scrolled:0}
+[data-slot=app-bar][data-scrolled]>*{--app-bar-scrolled:1}
+@container scroll-state(stuck:top){[data-slot=app-bar]>*{--app-bar-scrolled:1}}`
+
+/**
+ * Everything that changes with `--app-bar-scrolled` shares one timing and only
+ * touches `opacity` / `translate`: no layout per frame, and the browser can run
+ * it off the main thread.
+ */
+const BAR_TIMING =
+  "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
+
+const BAR_FADE = cn("opacity-(--app-bar-scrolled) transition-opacity", BAR_TIMING)
+
+/** Content moves in from the capsule's round ends. */
+const BAR_INSET_START = cn(
+  "translate-x-[calc(var(--app-bar-scrolled)*20px)] transition-[translate] rtl:translate-x-[calc(var(--app-bar-scrolled)*-20px)]",
+  BAR_TIMING
+)
+const BAR_INSET_END = cn(
+  "translate-x-[calc(var(--app-bar-scrolled)*-10px)] transition-[translate] rtl:translate-x-[calc(var(--app-bar-scrolled)*10px)]",
+  BAR_TIMING
+)
 
 const BAR_SHADOW =
   "shadow-[0_12px_34px_-8px_rgba(0,0,0,0.14),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-0.5px_0_rgba(255,255,255,0.55)] dark:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.52),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.08)]"
@@ -178,7 +207,7 @@ function AppBarRoot({
   const t = useLiquidGlassTranslation("appBar", APP_BAR_MESSAGES)
   const glass = useInheritedGlass(glassProp)
   const current = pathname ? findCurrent(items, pathname) : undefined
-  const { sentinelRef, scrolled } = useScrolled()
+  const { sentinelRef, headerRef } = useScrolledAttribute()
 
   // The indicator moves as soon as a link is chosen, not when its page has
   // loaded; a navigation that never happens puts it back.
@@ -209,40 +238,44 @@ function AppBarRoot({
         {APP_BAR_CSS}
       </style>
       <div aria-hidden="true" className="pointer-events-none h-0 max-md:hidden">
-        <div ref={sentinelRef} className="h-6 w-px" />
+        <div ref={sentinelRef} className="h-1 w-px" />
       </div>
       <header
+        ref={headerRef}
         data-slot="app-bar"
-        data-scrolled={scrolled ? "" : undefined}
         className={cn(
           "pointer-events-none sticky top-0 z-40 mx-auto w-full max-w-6xl px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 max-md:hidden md:px-6",
           className
         )}
       >
         <div
-          className={cn(
-            "pointer-events-auto relative isolate flex h-14 items-center gap-4 rounded-full transition-[padding,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            scrolled ? cn("ps-5 pe-2.5", BAR_SHADOW) : "px-0"
-          )}
+          className="pointer-events-auto relative isolate flex h-14 items-center gap-4 rounded-full"
           {...liquidOpaqueSurfaceProps(!glass)}
         >
           <LiquidOpaqueSurface enabled={!glass}>
-            <LiquidSurfaceBackdrop
-              size="menu"
-              radius={28}
+            <div
+              aria-hidden="true"
               className={cn(
-                "transition-opacity duration-300 motion-reduce:transition-none",
-                !scrolled && "opacity-0"
+                "pointer-events-none absolute inset-0 -z-10 rounded-[inherit]",
+                BAR_SHADOW,
+                BAR_FADE
               )}
             />
+            <LiquidSurfaceBackdrop size="menu" radius={28} className={BAR_FADE} />
             <OverGlass enabled opaque={!glass}>
-              {brand ? <div className="flex shrink-0">{brand}</div> : null}
+              {brand ? (
+                <div className={cn("flex shrink-0", BAR_INSET_START)}>{brand}</div>
+              ) : null}
               <TopNavigation
                 {...navigation}
                 items={items.filter((item) => item.show !== "mobile")}
               />
               {actions ? (
-                <div className="flex shrink-0 items-center gap-2">{actions}</div>
+                <div
+                  className={cn("flex shrink-0 items-center gap-2", BAR_INSET_END)}
+                >
+                  {actions}
+                </div>
               ) : null}
             </OverGlass>
           </LiquidOpaqueSurface>
@@ -260,23 +293,27 @@ function AppBarRoot({
 }
 
 /**
- * Whether the page has scrolled past the sentinel at the bar's resting place.
- * An observer rather than `scrollY`: works in any scroll container, and only
- * fires when the answer changes.
+ * Keeps `data-scrolled` on the bar while the page is scrolled past its resting
+ * place. An observer rather than `scrollY`: works in any scroll container, and
+ * only fires when the answer changes. Written straight to the element, so the
+ * capsule does not wait for the whole bar to render again.
  */
-function useScrolled() {
+function useScrolledAttribute() {
   const sentinelRef = React.useRef<HTMLDivElement>(null)
-  const [scrolled, setScrolled] = React.useState(false)
+  const headerRef = React.useRef<HTMLElement>(null)
   React.useEffect(() => {
     const sentinel = sentinelRef.current
     if (!sentinel) return
-    const observer = new IntersectionObserver(([entry]) =>
-      setScrolled(!entry.isIntersecting)
+    const observer = new IntersectionObserver((entries) =>
+      headerRef.current?.toggleAttribute(
+        "data-scrolled",
+        !entries[entries.length - 1].isIntersecting
+      )
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
   }, [])
-  return { sentinelRef, scrolled }
+  return { sentinelRef, headerRef }
 }
 
 interface NavigationProps {
@@ -406,7 +443,9 @@ function TopNavigation(props: NavigationProps) {
       ref={navRef}
       aria-label={props.label}
       className={cn(
-        "min-w-0 flex-1",
+        // The end margin is the room both insets take up once scrolled
+        "me-[30px] min-w-0 flex-1",
+        BAR_INSET_START,
         overflowing && "overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
       )}
     >
