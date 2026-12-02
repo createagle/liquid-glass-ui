@@ -53,7 +53,7 @@ function Spinner({
   })
   return (
     <>
-      <style href="apple-liquid-spinner" precedence="default">
+      <style href="liquid-glass-spinner" precedence="default">
         {SPINNER_KEYFRAMES}
       </style>
       <svg

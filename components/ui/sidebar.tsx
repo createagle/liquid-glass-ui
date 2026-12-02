@@ -468,6 +468,10 @@ export interface SidebarProps extends React.ComponentProps<"div"> {
    */
   side?: "left" | "right"
   /**
+   * Edge from which the mobile sheet opens. Defaults to `side`.
+   */
+  mobileSide?: "top" | "right" | "bottom" | "left"
+  /**
    * Visual layout style: macOS 27 `floating` glass pill panel, `inset` split-view, or docked `sidebar`.
    * @default "sidebar"
    */
@@ -690,19 +694,19 @@ function SidebarResizeHandle({
         "group/resize absolute z-20 hidden cursor-col-resize touch-none items-center justify-center outline-hidden select-none md:flex",
         !inline &&
           (side === "left"
-            ? "group-data-[state=collapsed]:cursor-e-resize group-data-[collapsible=offcanvas]:-right-3 group-data-[collapsible=offcanvas]:w-3"
-            : "group-data-[state=collapsed]:cursor-w-resize group-data-[collapsible=offcanvas]:-left-3 group-data-[collapsible=offcanvas]:w-3"),
+            ? "group-data-[state=collapsed]:cursor-e-resize group-data-[collapsible=offcanvas]:-end-3 group-data-[collapsible=offcanvas]:w-3"
+            : "group-data-[state=collapsed]:cursor-w-resize group-data-[collapsible=offcanvas]:-start-3 group-data-[collapsible=offcanvas]:w-3"),
         inline
           ? side === "left"
-            ? "inset-y-0 right-0 w-2.5"
-            : "inset-y-0 left-0 w-2.5"
+            ? "inset-y-0 end-0 w-2.5"
+            : "inset-y-0 start-0 w-2.5"
           : variant === "floating" || variant === "inset"
             ? side === "left"
-              ? "inset-y-5 right-0 w-2.5"
-              : "inset-y-5 left-0 w-2.5"
+              ? "inset-y-5 end-0 w-2.5"
+              : "inset-y-5 start-0 w-2.5"
             : side === "left"
-              ? "inset-y-0 -right-1.5 w-3"
-              : "inset-y-0 -left-1.5 w-3",
+              ? "inset-y-0 -end-1.5 w-3"
+              : "inset-y-0 -start-1.5 w-3",
         "after:pointer-events-none after:absolute after:inset-y-2 after:left-1/2 after:w-[1.5px] after:-translate-x-1/2 after:rounded-full after:bg-transparent after:transition-colors after:duration-150",
         "hover:after:bg-(--apple-blue)/35 focus-visible:after:bg-(--apple-blue)/55 data-[resizing=true]:after:bg-(--apple-blue)/55"
       )}
@@ -733,6 +737,7 @@ function Sidebar(props: React.ComponentProps<typeof SidebarImpl>) {
 
 function SidebarImpl({
   side = "left",
+  mobileSide,
   variant = "sidebar",
   collapsible = "offcanvas",
   glass: glassProp,
@@ -775,6 +780,10 @@ function SidebarImpl({
   }
 
   if (isMobile) {
+    const resolvedMobileSide = mobileSide ?? side
+    const isHorizontalMobileSide =
+      resolvedMobileSide === "left" || resolvedMobileSide === "right"
+    const isRoundedMobile = variant === "floating" || variant === "inset"
     return (
       <SidebarInstanceContext.Provider value={instanceCtx}>
         <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
@@ -784,14 +793,20 @@ function SidebarImpl({
             data-slot="sidebar"
             data-mobile="true"
             glass={glass}
+            rounded={isRoundedMobile}
             showCloseButton={false}
-            className="w-(--sidebar-width) p-0 text-sidebar-foreground"
+            className={cn(
+              "p-0 text-sidebar-foreground",
+              isHorizontalMobileSide && "w-(--sidebar-width)"
+            )}
             style={
-              {
-                "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-              } as React.CSSProperties
+              isHorizontalMobileSide
+                ? ({
+                    "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+                  } as React.CSSProperties)
+                : undefined
             }
-            side={side}
+            side={resolvedMobileSide}
           >
             <SheetHeader className="sr-only">
               <SheetTitle>{t.title}</SheetTitle>
@@ -833,12 +848,12 @@ function SidebarImpl({
           data-slot="sidebar-container"
           data-side={side}
           className={cn(
-            "fixed inset-y-0 z-10 hidden w-(--sidebar-width) transition-[left,right,width] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[resizing=true]/sidebar-wrapper:transition-none motion-reduce:transition-none",
-            "data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]",
-            "data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
+            "fixed inset-y-0 z-10 hidden w-(--sidebar-width) transition-[inset-inline-start,inset-inline-end,width] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[resizing=true]/sidebar-wrapper:transition-none motion-reduce:transition-none",
+            "data-[side=left]:start-0 data-[side=left]:group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]",
+            "data-[side=right]:end-0 data-[side=right]:group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)] md:flex",
             variant === "floating" || variant === "inset"
               ? "p-2.5 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(5)))]"
-              : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=left]:border-black/[0.07] group-data-[side=right]:border-l group-data-[side=right]:border-black/[0.07] dark:group-data-[side=left]:border-white/[0.1] dark:group-data-[side=right]:border-white/[0.1]",
+              : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-e group-data-[side=left]:border-black/[0.07] group-data-[side=right]:border-s group-data-[side=right]:border-black/[0.07] dark:group-data-[side=left]:border-white/[0.1] dark:group-data-[side=right]:border-white/[0.1]",
             className
           )}
           {...props}
@@ -1019,12 +1034,12 @@ function SidebarRail({
       }}
       title={t.railTitle}
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] after:rounded-full hover:after:bg-(--apple-blue)/45 data-[resizing=true]:after:bg-(--apple-blue) sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
+        "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear group-data-[side=left]:-end-4 group-data-[side=right]:start-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] after:rounded-full hover:after:bg-(--apple-blue)/45 data-[resizing=true]:after:bg-(--apple-blue) sm:flex ltr:-translate-x-1/2 rtl:translate-x-1/2",
         "cursor-col-resize",
         "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
-        "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-black/[0.04] dark:hover:group-data-[collapsible=offcanvas]:bg-white/[0.06]",
-        "[[data-side=left][data-collapsible=offcanvas]_&]:-right-2",
-        "[[data-side=right][data-collapsible=offcanvas]_&]:-left-2",
+        "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:start-full hover:group-data-[collapsible=offcanvas]:bg-black/[0.04] dark:hover:group-data-[collapsible=offcanvas]:bg-white/[0.06]",
+        "[[data-side=left][data-collapsible=offcanvas]_&]:-end-2",
+        "[[data-side=right][data-collapsible=offcanvas]_&]:-start-2",
         className
       )}
       {...props}
@@ -1067,8 +1082,8 @@ function SidebarInsetImpl({
       className={cn(
         "relative flex w-full min-w-0 flex-1 flex-col",
         "isolate bg-transparent",
-        "md:peer-data-[variant=inset]:m-2.5 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-[20px]",
-        "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2.5",
+        "md:peer-data-[variant=inset]:m-2.5 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-[20px]",
+        "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2.5",
         // Same elevation as the floating glass Sidebar panel, shown whenever the
         // inset sits beside a floating / inset sidebar (either side).
         "group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]",
@@ -1201,7 +1216,7 @@ function SidebarGroupAction({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute top-3 right-3 flex aspect-square w-5 cursor-pointer items-center justify-center rounded-full p-0 text-foreground/60 outline-hidden transition-colors group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-black/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45 md:after:hidden dark:hover:bg-white/[0.1] [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "absolute top-3 end-3 flex aspect-square w-5 cursor-pointer items-center justify-center rounded-full p-0 text-foreground/60 outline-hidden transition-colors group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-black/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45 md:after:hidden dark:hover:bg-white/[0.1] [&>svg]:size-3.5 [&>svg]:shrink-0",
           className
         ),
       },
@@ -1298,9 +1313,9 @@ SidebarMenuItem.displayName = "SidebarMenuItem"
 
 const sidebarMenuButtonVariants = cva(
   [
-    "peer/menu-button group/menu-button flex w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-[12px] px-2.5 py-2 text-left text-[15px] outline-hidden select-none md:gap-2 md:rounded-[10px] md:px-2.5 md:py-1.5 md:text-[13px]",
+    "peer/menu-button group/menu-button flex w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-[12px] px-2.5 py-2 text-start text-[15px] outline-hidden select-none md:gap-2 md:rounded-[10px] md:px-2.5 md:py-1.5 md:text-[13px]",
     "transition-[width,height,padding,background-color,color] duration-150 ease-out motion-reduce:transition-none",
-    "group-has-data-[sidebar=menu-action]/menu-item:pr-8",
+    "group-has-data-[sidebar=menu-action]/menu-item:pe-8",
     "group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:text-[0px]! group-data-[collapsible=icon]:[&>*:not(:first-child)]:hidden",
     "text-foreground/85 hover:bg-black/[0.05] hover:text-foreground active:bg-black/[0.08] dark:hover:bg-white/[0.09] dark:active:bg-white/[0.13]",
     "data-popup-open:bg-black/[0.08] data-popup-open:text-foreground dark:data-popup-open:bg-white/[0.13]",
@@ -1424,7 +1439,7 @@ function SidebarMenuAction({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute top-2 right-1.5 flex aspect-square w-5 cursor-pointer items-center justify-center rounded-full p-0 text-foreground/55 outline-hidden transition-colors group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-2.5 md:peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-3.5 md:peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-1.5 md:peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 hover:bg-black/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45 md:after:hidden dark:hover:bg-white/[0.12] [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "absolute top-2 end-1.5 flex aspect-square w-5 cursor-pointer items-center justify-center rounded-full p-0 text-foreground/55 outline-hidden transition-colors group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-2.5 md:peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-3.5 md:peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-1.5 md:peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 hover:bg-black/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45 md:after:hidden dark:hover:bg-white/[0.12] [&>svg]:size-3.5 [&>svg]:shrink-0",
           showOnHover &&
             "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-active/menu-button:text-(--apple-blue) aria-expanded:opacity-100 md:opacity-0",
           className
@@ -1449,7 +1464,7 @@ function SidebarMenuBadge({
       data-slot="sidebar-menu-badge"
       data-sidebar="menu-badge"
       className={cn(
-        "pointer-events-none absolute right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-black/[0.06] px-1.5 text-[11px] font-medium text-foreground/70 tabular-nums select-none group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-2.5 md:peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-3.5 md:peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-1.5 md:peer-data-[size=sm]/menu-button:top-1 peer-data-active/menu-button:bg-(--apple-blue)/18 peer-data-active/menu-button:text-(--apple-blue) dark:bg-white/[0.1]",
+        "pointer-events-none absolute end-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-black/[0.06] px-1.5 text-[11px] font-medium text-foreground/70 tabular-nums select-none group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-2.5 md:peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-3.5 md:peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-1.5 md:peer-data-[size=sm]/menu-button:top-1 peer-data-active/menu-button:bg-(--apple-blue)/18 peer-data-active/menu-button:text-(--apple-blue) dark:bg-white/[0.1]",
         className
       )}
       {...props}
@@ -1564,8 +1579,8 @@ function SidebarMenuSub({
         data-slot="sidebar-menu-sub"
         data-sidebar="menu-sub"
         className={cn(
-          "flex min-w-0 flex-col gap-0.5 border-l border-black/[0.08] py-0.5 group-data-[collapsible=icon]:hidden dark:border-white/[0.1]",
-          expandedDepth >= 1 ? "mr-0 ml-2.5 pr-0 pl-2.5" : "mr-0 ml-3.5 pr-0 pl-2.5",
+          "flex min-w-0 flex-col gap-0.5 border-s border-black/[0.08] py-0.5 group-data-[collapsible=icon]:hidden dark:border-white/[0.1]",
+          expandedDepth >= 1 ? "me-0 ms-2.5 pe-0 ps-2.5" : "me-0 ms-3.5 pe-0 ps-2.5",
           className
         )}
         {...props}
@@ -1725,7 +1740,7 @@ function SidebarMenuSubButton({
           {children}
         </span>
         {resolvedActive ? (
-          <CheckIcon className="ml-auto size-3.5 shrink-0 stroke-[2.25]" />
+          <CheckIcon className="ms-auto size-3.5 shrink-0 stroke-[2.25]" />
         ) : null}
       </DropdownMenuItem>
     )

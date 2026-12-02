@@ -11,25 +11,26 @@ import {
   type ToggleProps,
 } from "@/components/ui/toggle"
 import {
+  LiquidMaterial,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
   OverGlass,
-  useOverGlass,
-  LiquidMaterial,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 
 type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
   spacing?: number
   orientation?: "horizontal" | "vertical"
-  glass?: boolean
 }
 
 /**
- * Item heights inside a glass group: the capsule (4px / 2px inset) matches the
- * glass `Button` / `<ButtonGroup glass>` heights (default: 44pt iOS / 32px macOS), so
- * a segmented control lines up with the other glass controls in a toolbar row.
+ * Item heights inside a joined capsule: the capsule (4px / 2px inset) matches
+ * the `Button` / `<ButtonGroup>` heights (default: 44pt iOS / 32px macOS), so
+ * a segmented control lines up with the other controls in a toolbar row.
  */
-const glassItemSizes = {
+const capsuleItemSizes = {
   sm: "h-7 min-w-7 md:h-5 md:min-w-5",
   default: "h-9 min-w-9 md:h-7 md:min-w-7",
   lg: "h-10 min-w-10 md:h-8 md:min-w-8",
@@ -40,7 +41,6 @@ const ToggleGroupContext = React.createContext<ToggleGroupContextValue>({
   variant: "default",
   spacing: 0,
   orientation: "horizontal",
-  glass: false,
 })
 
 export interface ToggleGroupProps
@@ -53,9 +53,10 @@ export interface ToggleGroupProps
   spacing?: number
   orientation?: "horizontal" | "vertical"
   /**
-   * Renders the whole group as one Liquid Glass capsule (macOS 27 toolbar
-   * segmented control / iOS 27 toolbar group). Items inside switch to the
-   * Over-Glass style automatically.
+   * When `spacing === 0`, renders the whole group as one shared Liquid Glass
+   * capsule (or the exact same capsule 100% opaque when `glass={false}`).
+   * When `spacing > 0`, child items inherit this `glass` setting as spaced
+   * glass or opaque `Toggle`s.
    * @default true
    */
   glass?: boolean
@@ -73,8 +74,9 @@ function ToggleGroup({
 }: ToggleGroupProps) {
   const glass = useInheritedGlass(glassProp)
   const onGlass = useOverGlass()
-  const isGlass = glass && !onGlass
   const joined = spacing === 0
+  const isCapsuleSurface = joined && !onGlass
+  const opaque = isCapsuleSurface && !glass
 
   return (
     <ToggleGroupPrimitive
@@ -83,36 +85,32 @@ function ToggleGroup({
       data-size={size}
       data-spacing={spacing}
       data-orientation={orientation}
-      data-glass={isGlass ? "" : undefined}
+      data-glass={isCapsuleSurface && glass ? "" : undefined}
       orientation={orientation}
       style={{ "--gap": spacing } as React.CSSProperties}
       className={cn(
         "group/toggle-group relative isolate flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-full",
         "data-vertical:flex-col data-vertical:items-stretch data-vertical:rounded-[22px] md:data-vertical:rounded-[14px]",
-        // Joined segmented control: kit `Segmented Controls / Content Area`
-        // container fill (iOS tertiary fill -> macOS 8%)
-        joined &&
-          !isGlass &&
-          "bg-(--apple-fill-bordered-ios) md:bg-(--apple-fill-bordered-mac)",
-        joined &&
-          onGlass &&
-          "bg-(--apple-fill-over-glass) md:bg-(--apple-fill-over-glass)",
-        // Glass toolbar group: kit `Titlebars and Toolbars` (2px inset at 24px)
-        isGlass && "p-1 text-(--lq-text) md:p-0.5 dark:text-white",
+        joined && "p-1 md:p-0.5",
+        isCapsuleSurface && "text-(--lq-text) dark:text-white",
+        joined && onGlass && "bg-(--apple-fill-over-glass)",
         className,
       )}
+      {...liquidOpaqueSurfaceProps(opaque)}
       {...props}
     >
-      {isGlass ? <LiquidSurfaceBackdrop size="small" /> : null}
-      <LiquidMaterial glass={glass}>
-        <OverGlass enabled={isGlass}>
-          <ToggleGroupContext.Provider
-            value={{ variant, size, spacing, orientation, glass: isGlass }}
-          >
-            {children}
-          </ToggleGroupContext.Provider>
+      <LiquidOpaqueSurface enabled={opaque}>
+        {isCapsuleSurface ? <LiquidSurfaceBackdrop size="small" /> : null}
+        <OverGlass enabled={isCapsuleSurface} opaque={opaque}>
+          <LiquidMaterial glass={glass}>
+            <ToggleGroupContext.Provider
+              value={{ variant, size, spacing, orientation }}
+            >
+              {children}
+            </ToggleGroupContext.Provider>
+          </LiquidMaterial>
         </OverGlass>
-      </LiquidMaterial>
+      </LiquidOpaqueSurface>
     </ToggleGroupPrimitive>
   )
 }
@@ -131,8 +129,8 @@ function ToggleGroupItem({
 
   return (
     <Toggle
-      // Items never carry their own glass: the group owns the material
-      glass={false}
+      // Joined items sit on the group's capsule; spaced items inherit the group's `glass`.
+      glass={joined ? false : undefined}
       data-slot="toggle-group-item"
       data-spacing={context.spacing}
       variant={joined ? "default" : resolvedVariant}
@@ -147,10 +145,8 @@ function ToggleGroupItem({
           "group-data-horizontal/toggle-group:not-first:before:top-1/2 group-data-horizontal/toggle-group:not-first:before:left-0 group-data-horizontal/toggle-group:not-first:before:h-[55%] group-data-horizontal/toggle-group:not-first:before:w-px group-data-horizontal/toggle-group:not-first:before:-translate-y-1/2",
           "group-data-vertical/toggle-group:not-first:before:top-0 group-data-vertical/toggle-group:not-first:before:left-1/2 group-data-vertical/toggle-group:not-first:before:h-px group-data-vertical/toggle-group:not-first:before:w-[70%] group-data-vertical/toggle-group:not-first:before:-translate-x-1/2",
           "hover:before:opacity-0 data-pressed:before:opacity-0 [:hover+&]:before:opacity-0 [[data-pressed]+&]:before:opacity-0",
+          capsuleItemSizes[resolvedSize ?? "default"],
         ],
-        // Toolbar glass group: items sit inside the capsule; pressed keeps the
-        // solid accent fill of every other toggle
-        context.glass && glassItemSizes[resolvedSize ?? "default"],
         className,
       )}
       {...props}

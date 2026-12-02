@@ -85,7 +85,7 @@ function ProgressIndicator({
 }: ProgressPrimitive.Indicator.Props) {
   return (
     <>
-      <style href="apple-liquid-progress" precedence="default">
+      <style href="liquid-glass-progress" precedence="default">
         {PROGRESS_KEYFRAMES}
       </style>
       <ProgressPrimitive.Indicator

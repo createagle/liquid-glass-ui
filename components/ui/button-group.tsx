@@ -7,67 +7,54 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import {
+  LiquidMaterial,
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
   OverGlass,
-  useOverGlass,
-  LiquidMaterial,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 import { Separator } from "@/components/ui/separator"
 import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 
 const buttonGroupVariants = cva(
-  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-full [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  [
+    "relative isolate flex w-fit items-center gap-0.5 rounded-full p-1 md:p-0.5",
+    "*:focus-visible:relative *:focus-visible:z-10",
+    "has-[>[data-slot=button-group]]:gap-2 [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+    "**:data-[slot=button]:h-9 md:**:data-[slot=button]:h-7",
+    "**:data-[slot=button]:data-[size^=icon]:w-9 md:**:data-[slot=button]:data-[size^=icon]:w-7",
+    "**:data-[slot=button-group-text]:h-9 md:**:data-[slot=button-group-text]:h-7",
+  ].join(" "),
   {
     variants: {
       orientation: {
         horizontal: "",
-        vertical: "flex-col",
+        vertical: "flex-col items-stretch rounded-[22px] md:rounded-[14px]",
       },
-      glass: {
-        // Joined Bordered buttons: full radius on the ends, straight inner edges
-        false: "",
-        // Apple 27 toolbar group: one shared Liquid Glass capsule whose buttons
-        // keep their own shape inset by 4px (iOS 44pt) / 2px (macOS 32px), so
-        // the capsule is as tall as a standalone glass button
-        true: [
-          "relative isolate items-center rounded-full p-1 md:p-0.5",
-          "**:data-[slot=button]:h-9 md:**:data-[slot=button]:h-7",
-          "**:data-[slot=button]:data-[size^=icon]:w-9 md:**:data-[slot=button]:data-[size^=icon]:w-7",
-        ].join(" "),
+      surface: {
+        capsule: "",
+        "over-glass": "bg-(--apple-fill-over-glass)",
       },
     },
-    compoundVariants: [
-      {
-        orientation: "horizontal",
-        glass: false,
-        class:
-          "*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-full! [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0",
-      },
-      {
-        orientation: "vertical",
-        glass: false,
-        class:
-          "*:data-slot:rounded-t-[18px] md:*:data-slot:rounded-t-[12px] *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-[18px]! md:[&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-[12px]! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
-      },
-    ],
     defaultVariants: {
       orientation: "horizontal",
-      glass: false,
+      surface: "capsule",
     },
   }
 )
 
 export interface ButtonGroupProps
   extends React.ComponentProps<"div">,
-    Omit<VariantProps<typeof buttonGroupVariants>, "glass"> {
+    Omit<VariantProps<typeof buttonGroupVariants>, "surface"> {
   /**
    * Merges the buttons into one shared Liquid Glass capsule (iOS 27
    * `Toolbars / Buttons` groups, macOS 27 toolbar items). Buttons inside turn
    * the kit's Over-Glass style automatically; `variant="ghost"` gives the
-   * borderless toolbar look. On a Liquid Glass surface the capsule is dropped
-   * (Apple never stacks glass on glass). `glass={false}` joins the buttons
-   * edge to edge instead (the kit's `Bordered` segmented row).
+   * borderless toolbar look. `glass={false}` keeps the exact same rounded
+   * capsule geometry rendered 100% opaque. Inside another glass surface, it
+   * renders a flat Over-Glass capsule automatically.
    * @default true
    */
   glass?: boolean
@@ -86,31 +73,38 @@ function ButtonGroup(props: React.ComponentProps<typeof ButtonGroupImpl>) {
 
 function ButtonGroupImpl({
   className,
-  orientation,
+  orientation = "horizontal",
   glass: glassProp,
   children,
   ...props
 }: ButtonGroupProps) {
   const glass = useInheritedGlass(glassProp)
   const onGlass = useOverGlass()
-  const isGlass = glass && !onGlass
+  const isSurface = !onGlass
+  const opaque = isSurface && !glass
 
   return (
     <div
       role="group"
       data-slot="button-group"
       data-orientation={orientation}
-      data-glass={isGlass ? "true" : undefined}
+      data-glass={isSurface && glass ? "true" : undefined}
+      {...liquidOpaqueSurfaceProps(opaque)}
       className={cn(
-        buttonGroupVariants({ orientation, glass: isGlass }),
+        buttonGroupVariants({
+          orientation,
+          surface: isSurface ? "capsule" : "over-glass",
+        }),
         className
       )}
       {...props}
     >
-      {isGlass ? <LiquidSurfaceBackdrop size="small" /> : null}
-      <LiquidMaterial glass={glass}>
-        <OverGlass enabled={isGlass}>{children}</OverGlass>
-      </LiquidMaterial>
+      <LiquidOpaqueSurface enabled={opaque}>
+        {isSurface ? <LiquidSurfaceBackdrop size="small" /> : null}
+        <OverGlass enabled={isSurface} opaque={opaque}>
+          <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
+        </OverGlass>
+      </LiquidOpaqueSurface>
     </div>
   )
 }

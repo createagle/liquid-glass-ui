@@ -100,6 +100,11 @@ export interface SheetContentProps extends SheetPrimitive.Popup.Props {
    * @default true
    */
   glass?: boolean
+  /**
+   * Whether the sheet container and its glass backdrop use rounded corners.
+   * @default true
+   */
+  rounded?: boolean
 }
 
 function SheetContent(props: React.ComponentProps<typeof SheetContentImpl>) {
@@ -119,13 +124,14 @@ function SheetContentImpl({
   side = "right",
   showCloseButton = true,
   glass: glassProp,
+  rounded = true,
   ...props
 }: SheetContentProps) {
   const glass = useInheritedGlass(glassProp)
   const t = useLiquidGlassTranslation("sheet", SHEET_MESSAGES)
   const closeLabel = t.close
   const isBottom = side === "bottom"
-  const backdropRadius = isBottom ? 32 : 26
+  const backdropRadius = rounded ? (isBottom ? 32 : 26) : 0
 
   return (
     <SheetPortal>
@@ -145,22 +151,30 @@ function SheetContentImpl({
                 "shadow-[0_24px_60px_-12px_rgba(0,0,0,0.24),0_4px_16px_-4px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
                 "dark:shadow-[0_28px_68px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
               ],
-          // Right side: mobile edge-docked r-l-28px <-> desktop macOS 27 floating glass panel r-26px
-          "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-[86vw] data-[side=right]:max-w-sm data-[side=right]:rounded-l-[28px]",
-          "md:data-[side=right]:inset-y-3 md:data-[side=right]:right-3 md:data-[side=right]:h-[calc(100dvh-1.5rem)] md:data-[side=right]:w-96 md:data-[side=right]:max-w-[calc(100vw-1.5rem)] md:data-[side=right]:rounded-[26px]",
+          // Right side: mobile edge-docked <-> desktop macOS 27 floating glass panel
+          "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-[86vw] data-[side=right]:max-w-sm",
+          "md:data-[side=right]:inset-y-3 md:data-[side=right]:right-3 md:data-[side=right]:h-[calc(100dvh-1.5rem)] md:data-[side=right]:w-96 md:data-[side=right]:max-w-[calc(100vw-1.5rem)]",
           "data-[side=right]:data-starting-style:translate-x-10 data-[side=right]:data-ending-style:translate-x-10",
           // Left side
-          "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-[86vw] data-[side=left]:max-w-sm data-[side=left]:rounded-r-[28px]",
-          "md:data-[side=left]:inset-y-3 md:data-[side=left]:left-3 md:data-[side=left]:h-[calc(100dvh-1.5rem)] md:data-[side=left]:w-96 md:data-[side=left]:max-w-[calc(100vw-1.5rem)] md:data-[side=left]:rounded-[26px]",
+          "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-[86vw] data-[side=left]:max-w-sm",
+          "md:data-[side=left]:inset-y-3 md:data-[side=left]:left-3 md:data-[side=left]:h-[calc(100dvh-1.5rem)] md:data-[side=left]:w-96 md:data-[side=left]:max-w-[calc(100vw-1.5rem)]",
           "data-[side=left]:data-starting-style:-translate-x-10 data-[side=left]:data-ending-style:-translate-x-10",
           // Bottom side: iOS 27 edge-to-edge bottom sheet <-> desktop floating bottom panel
-          "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:max-h-[85dvh] data-[side=bottom]:rounded-t-[32px] data-[side=bottom]:pb-[env(safe-area-inset-bottom)]",
-          "md:data-[side=bottom]:inset-x-4 md:data-[side=bottom]:bottom-4 md:data-[side=bottom]:mx-auto md:data-[side=bottom]:max-w-2xl md:data-[side=bottom]:rounded-[26px]",
+          "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:max-h-[85dvh] data-[side=bottom]:pb-[env(safe-area-inset-bottom)]",
+          "md:data-[side=bottom]:inset-x-4 md:data-[side=bottom]:bottom-4 md:data-[side=bottom]:mx-auto md:data-[side=bottom]:max-w-2xl",
           "data-[side=bottom]:data-starting-style:translate-y-10 data-[side=bottom]:data-ending-style:translate-y-10",
           // Top side
-          "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:max-h-[85dvh] data-[side=top]:rounded-b-[32px]",
-          "md:data-[side=top]:inset-x-4 md:data-[side=top]:top-4 md:data-[side=top]:mx-auto md:data-[side=top]:max-w-2xl md:data-[side=top]:rounded-[26px]",
+          "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:max-h-[85dvh]",
+          "md:data-[side=top]:inset-x-4 md:data-[side=top]:top-4 md:data-[side=top]:mx-auto md:data-[side=top]:max-w-2xl",
           "data-[side=top]:data-starting-style:-translate-y-10 data-[side=top]:data-ending-style:-translate-y-10",
+          rounded
+            ? [
+                "data-[side=right]:rounded-l-[28px] md:data-[side=right]:rounded-[26px]",
+                "data-[side=left]:rounded-r-[28px] md:data-[side=left]:rounded-[26px]",
+                "data-[side=bottom]:rounded-t-[32px] md:data-[side=bottom]:rounded-[26px]",
+                "data-[side=top]:rounded-b-[32px] md:data-[side=top]:rounded-[26px]",
+              ]
+            : "rounded-none",
           className
         )}
         {...props}

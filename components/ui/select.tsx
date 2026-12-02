@@ -383,7 +383,7 @@ function SelectValue({
 
 const selectTriggerVariants = cva(
   [
-    "group/select-trigger relative inline-flex w-fit cursor-pointer items-center justify-between gap-2 font-medium whitespace-nowrap outline-none select-none",
+    "group/select-trigger relative inline-flex w-fit cursor-pointer items-center justify-between gap-2 rounded-full font-medium whitespace-nowrap outline-none select-none",
     "transition-[background-color,color,border-color,box-shadow,filter,opacity] duration-200 ease-out",
     "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-45",
@@ -395,7 +395,7 @@ const selectTriggerVariants = cva(
   {
     variants: {
       variant: {
-        // Apple macOS 27 Pop-up Button <-> iOS 27 Rounded Input Pill
+        // Apple 27 opaque Bordered pill fill (`glass={false}`)
         default: [
           "bg-(--apple-fill-bordered-ios) text-foreground",
           "shadow-[inset_0_0.5px_0_rgba(255,255,255,0.5)]",
@@ -421,19 +421,13 @@ const selectTriggerVariants = cva(
         ].join(" "),
       },
       size: {
-        // Mobile iOS 27 (46px pill, 16px) -> Desktop macOS 27 (32px, r=8px, 13.5px)
+        // Mobile iOS 27 (46px pill, 16px) -> Desktop macOS 27 (32px pill, 13.5px)
         default:
-          "h-[46px] rounded-2xl pr-3.5 pl-4 text-[16px] md:h-8 md:rounded-[8px] md:pr-2.5 md:pl-3 md:text-[13.5px]",
-        // Mobile iOS 27 (38px pill, 15px) -> Desktop macOS 27 (28px, r=7px, 12.5px)
-        sm: "h-[38px] rounded-xl pr-3 pl-3.5 text-[15px] md:h-7 md:rounded-[7px] md:pr-2 md:pl-2.5 md:text-[12.5px]",
+          "h-[46px] pr-3.5 pl-4 text-[16px] md:h-8 md:pr-2.5 md:pl-3 md:text-[13.5px]",
+        // Mobile iOS 27 (38px pill, 15px) -> Desktop macOS 27 (28px pill, 12.5px)
+        sm: "h-[38px] pr-3 pl-3.5 text-[15px] md:h-7 md:pr-2 md:pl-2.5 md:text-[12.5px]",
       },
     },
-    compoundVariants: [
-      {
-        variant: "glass",
-        class: "rounded-full md:rounded-full",
-      },
-    ],
     defaultVariants: {
       variant: "glass",
       size: "default",

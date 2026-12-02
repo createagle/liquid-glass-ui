@@ -629,55 +629,57 @@ function CodeBlockContent({
         tabIndex={0}
         style={style}
         className={cn(
-          "flex min-h-0 min-w-0 items-stretch overflow-x-hidden overflow-y-auto text-start font-mono leading-[1.6] outline-none [scrollbar-width:thin]",
+          "min-h-0 min-w-0 overflow-x-hidden overflow-y-auto text-start font-mono leading-[1.6] outline-none [scrollbar-width:thin]",
           className
         )}
         {...props}
       >
-        <span
-          aria-hidden="true"
-          data-slot="code-block-gutter"
-          className={cn(
-            "flex shrink-0 flex-col border-e border-black/[0.06] py-3 select-none md:py-2.5 dark:border-white/[0.08]",
-            "group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2",
-            "group-data-[size=sm]/code-block:py-2 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5"
-          )}
-        >
-          {gutterRows.map((row) => (
-            <span
-              key={row.num}
-              data-slot="code-block-line-number"
-              data-variant={row.variant}
-              className={cn(
-                "relative flex min-h-lh items-start justify-end ps-3.5 pe-3 text-muted-foreground/60 md:ps-3 md:pe-2.5 group-data-[size=sm]/code-block:ps-2.5 group-data-[size=sm]/code-block:pe-2",
-                "after:absolute after:start-1 after:top-0 after:select-none",
-                row.variant === "added" &&
-                  "bg-[color-mix(in_srgb,var(--apple-green)_14%,transparent)] after:text-(--apple-green) after:content-['+']",
-                row.variant === "removed" &&
-                  "bg-[color-mix(in_srgb,var(--apple-red)_12%,transparent)] after:text-(--apple-red) after:content-['−']",
-                row.variant === "highlighted" &&
-                  "bg-[color-mix(in_srgb,var(--apple-accent)_12%,transparent)] shadow-[inset_2px_0_0_var(--apple-accent)]"
-              )}
-            >
-              <span className="min-w-6 text-end tabular-nums">{row.num}</span>
-            </span>
-          ))}
-        </span>
-
-        <code
-          data-slot="code-block-code"
-          className={cn(
-            "block min-h-lh min-w-0 flex-1 overflow-x-auto py-3 [scrollbar-width:thin] md:py-2.5",
-            "group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2",
-            "group-data-[size=sm]/code-block:py-2 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5"
-          )}
-        >
-          <span className="grid min-h-lh w-max min-w-full content-start">
-            <CodeBlockContentContext.Provider value={{ fixedGutter: true }}>
-              {renderedLines}
-            </CodeBlockContentContext.Provider>
+        <span className="flex min-h-full min-w-0 items-stretch">
+          <span
+            aria-hidden="true"
+            data-slot="code-block-gutter"
+            className={cn(
+              "flex shrink-0 flex-col border-e border-black/[0.06] py-3 select-none md:py-2.5 dark:border-white/[0.08]",
+              "group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2",
+              "group-data-[size=sm]/code-block:py-2 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5"
+            )}
+          >
+            {gutterRows.map((row) => (
+              <span
+                key={row.num}
+                data-slot="code-block-line-number"
+                data-variant={row.variant}
+                className={cn(
+                  "relative flex min-h-lh items-start justify-end ps-3.5 pe-3 text-muted-foreground/60 md:ps-3 md:pe-2.5 group-data-[size=sm]/code-block:ps-2.5 group-data-[size=sm]/code-block:pe-2",
+                  "after:absolute after:start-1 after:top-0 after:select-none",
+                  row.variant === "added" &&
+                    "bg-[color-mix(in_srgb,var(--apple-green)_14%,transparent)] after:text-(--apple-green) after:content-['+']",
+                  row.variant === "removed" &&
+                    "bg-[color-mix(in_srgb,var(--apple-red)_12%,transparent)] after:text-(--apple-red) after:content-['−']",
+                  row.variant === "highlighted" &&
+                    "bg-[color-mix(in_srgb,var(--apple-accent)_12%,transparent)] shadow-[inset_2px_0_0_var(--apple-accent)]"
+                )}
+              >
+                <span className="min-w-6 text-end tabular-nums">{row.num}</span>
+              </span>
+            ))}
           </span>
-        </code>
+
+          <code
+            data-slot="code-block-code"
+            className={cn(
+              "block min-h-lh min-w-0 flex-1 overflow-x-auto overflow-y-hidden py-3 [scrollbar-width:thin] md:py-2.5",
+              "group-has-data-[slot=code-block-footer]/code-block:pb-2 group-has-data-[slot=code-block-header]/code-block:pt-2",
+              "group-data-[size=sm]/code-block:py-2 group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5"
+            )}
+          >
+            <span className="grid min-h-lh w-max min-w-full content-start">
+              <CodeBlockContentContext.Provider value={{ fixedGutter: true }}>
+                {renderedLines}
+              </CodeBlockContentContext.Provider>
+            </span>
+          </code>
+        </span>
       </pre>
     )
   }

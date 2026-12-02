@@ -90,13 +90,13 @@ export function isLiquidGlassAccentPreset(
   return typeof value === "string" && value in LIQUID_GLASS_ACCENTS
 }
 
-export const LIQUID_GLASS_STORAGE_KEY = "apple-liquid-ui:glass-tint"
-export const LIQUID_GLASS_MESSAGE_TYPE = "apple-liquid:set-glass-tint"
+export const LIQUID_GLASS_STORAGE_KEY = "liquid-glass-ui:glass-tint"
+export const LIQUID_GLASS_MESSAGE_TYPE = "liquid-glass:set-glass-tint"
 /** External tint / accent syncs arriving this soon after a local change are echoes. */
 const EXTERNAL_SYNC_QUIET_MS = 400
-export const LIQUID_GLASS_ACCENT_STORAGE_KEY = "apple-liquid-ui:accent"
-export const LIQUID_GLASS_ACCENT_MESSAGE_TYPE = "apple-liquid:set-accent"
-export const LIQUID_GLASS_LOCALE_MESSAGE_TYPE = "apple-liquid:set-locale"
+export const LIQUID_GLASS_ACCENT_STORAGE_KEY = "liquid-glass-ui:accent"
+export const LIQUID_GLASS_ACCENT_MESSAGE_TYPE = "liquid-glass:set-accent"
+export const LIQUID_GLASS_LOCALE_MESSAGE_TYPE = "liquid-glass:set-locale"
 
 export const LIQUID_GLASS_LOCALES = [
   "en",
@@ -1033,13 +1033,13 @@ export interface LiquidGlassProviderProps {
   /**
    * Persist user tint preference in `localStorage`. Pass `false` to disable persistence.
    * Automatically disabled when `syncToRoot={false}` unless explicitly provided.
-   * @default "apple-liquid-ui:glass-tint"
+   * @default "liquid-glass-ui:glass-tint"
    */
   storageKey?: string | false
   /**
    * Persist user accent color preference in `localStorage`. Pass `false` to disable persistence.
    * Automatically disabled when `syncToRoot={false}` unless explicitly provided.
-   * @default "apple-liquid-ui:accent"
+   * @default "liquid-glass-ui:accent"
    */
   accentStorageKey?: string | false
   /**
