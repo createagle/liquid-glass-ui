@@ -399,7 +399,7 @@ export default function DefaultSearchDialog({
   );
   const [selectedValue, setSelectedValue] = React.useState('');
   const search = useStaticSearch({
-    from: withBasePath('/api/search'),
+    from: withBasePath(`/api/search/${currentLocale}`),
     locale: currentLocale,
     delayMs: 50,
   });
