@@ -736,7 +736,7 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
           >
             <DrawerContent
               aria-describedby={undefined}
-              className="max-h-[72dvh] overflow-hidden px-0 pb-0"
+              className="overflow-hidden px-0 pb-0"
             >
               <DrawerTitle className="sr-only">{m.slashMenuTitle}</DrawerTitle>
               {menu}

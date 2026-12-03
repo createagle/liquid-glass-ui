@@ -486,7 +486,7 @@ export default function DefaultSearchDialog({
           placeholder={t.placeholder}
           endAdornment={inputEndAdornment}
         />
-        <CommandList className="max-h-[62dvh] md:max-h-[460px]">
+        <CommandList className="md:max-h-[460px]">
           {!hasQuery ? (
             <CommandGroup heading={t.quickLinksHeading}>
               {quickLinks.map((item) => {

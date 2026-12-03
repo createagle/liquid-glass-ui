@@ -16,6 +16,7 @@ shadcn/ui 標準 JSX API（`<Drawer>` / `<DrawerTrigger>` / `<DrawerContent>` / 
 
 - **独立レイヤー Liquid Glass 屈折**：`DrawerContent` はデフォルトで `<LiquidSurfaceBackdrop />`（`glass={true}`）を搭載し、下部スライド時は上部 `32px` 大角丸＋ `openBottom` 屈折を適用しつつ、内部の `Switch` や `Slider` の `LiquidLens` サンプリングを妨げません。
 - **ネイティブジェスチャー**：Apple 27 ハンドル（`showSwipeHandle` 標準オン）、4 方向の `swipeDirection`、`snapPoints` スナップに対応します。
+- **高さは内容に追従**：上下方向のドロワーは内容に合わせた高さになり、最大で画面の 90% です。長い内容は `overflow-y-auto` のコンテナに入れるとスクロールできます。上限は `className` の `max-h-*` で変更します。
 
 ## Liquid Glass ドロワープレビュー
 

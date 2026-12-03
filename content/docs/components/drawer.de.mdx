@@ -15,6 +15,7 @@ Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`<Drawer>` 
 
 - **Liquid-Glass-Brechung auf isolierter Ebene**: `DrawerContent` bindet standardmäßig `<LiquidSurfaceBackdrop />` (`glass={true}`) ein – mit `32px` oberen Eckenradien und `openBottom`-Brechung beim Einschub von unten, ohne das `LiquidLens`-Sampling von `Switch` oder `Slider` abzuschneiden.
 - **Native Gesten**: Enthält einen Apple-27-Ziehgriff (`showSwipeHandle` standardmäßig aktiv), vier Richtungen `swipeDirection="down" | "up" | "left" | "right"` und `snapPoints`-Einrastpunkte.
+- **Höhe nach Inhalt**: Ein vertikaler Drawer ist so hoch wie sein Inhalt, höchstens 90 % des Bildschirms. Langen Inhalt in einen `overflow-y-auto`-Container legen, damit er scrollt; die Grenze lässt sich mit `max-h-*` in `className` ändern.
 
 ## Liquid-Glass-Drawer-Vorschau
 

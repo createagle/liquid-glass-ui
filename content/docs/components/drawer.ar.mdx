@@ -15,6 +15,7 @@ keywords:
 
 - **انكسار Liquid Glass على طبقة معزولة**: يركّب `DrawerContent` المكوّن `<LiquidSurfaceBackdrop />` (`glass={true}`) افتراضيًا مع زوايا علوية `32px` وانكسار `openBottom` من الأسفل دون قصّ عينات `LiquidLens` لعناصر `Switch` أو `Slider` الفرعية.
 - **إيماءات أصلية**: يتضمن مقبض سحب Apple 27 (`showSwipeHandle` مفعّل افتراضيًا)، والاتجاهات الأربعة `swipeDirection="down" | "up" | "left" | "right"`، ونقاط الارتفاع `snapPoints`.
+- **ارتفاع يتبع المحتوى**: يأخذ الدرج العمودي ارتفاع محتواه، وبحد أقصى 90% من الشاشة. ضع المحتوى الطويل داخل حاوية `overflow-y-auto` ليصبح قابلًا للتمرير، وغيّر الحد عبر `max-h-*` في `className`.
 
 ## معاينة Drawer بنمط Liquid Glass
 

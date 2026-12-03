@@ -15,6 +15,7 @@ Totalmente compatível com a API JSX padrão do shadcn/ui (`<Drawer>` / `<Drawer
 
 - **Refração Liquid Glass em camada isolada**: `DrawerContent` monta `<LiquidSurfaceBackdrop />` (`glass={true}`) por padrão, aplicando raios superiores de `32px` com refração `openBottom` ao deslizar de baixo sem recortar a amostragem `LiquidLens` de `Switch` ou `Slider` filhos.
 - **Gestos nativos**: inclui alça de arraste Apple 27 (`showSwipeHandle` ativa por padrão), quatro direções `swipeDirection="down" | "up" | "left" | "right"` e pontos de parada de altura `snapPoints`.
+- **Altura conforme o conteúdo**: um drawer vertical tem a altura do seu conteúdo, até 90% da tela. Coloque conteúdo longo em um contêiner `overflow-y-auto` para rolá-lo; altere o limite com `max-h-*` em `className`.
 
 ## Pré-visualização do Drawer Liquid Glass
 

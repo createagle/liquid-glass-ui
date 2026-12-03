@@ -16,6 +16,7 @@ keywords:
 
 - **默认开启液态玻璃折射**：`DrawerContent` 默认挂载独立层 `<LiquidSurfaceBackdrop />`（`glass={true}`），底部滑出时自动应用 `32px` 顶部大圆角与 `openBottom` 无底角折射，且不截断内部 `Switch`、`Slider` 等 `LiquidLens` 子控件的采样。
 - **原生手势交互**：内置 Apple 27 风格顶部拖拽手柄（`showSwipeHandle` 默认开启），支持 `swipeDirection="down" | "up" | "left" | "right"` 与 `snapPoints` 多段高度吸附。
+- **高度自适应**：上下方向的抽屉高度随内容变化，最高占屏幕的 90%。内容较长时放进 `overflow-y-auto` 容器即可滚动；可在 `className` 中用 `max-h-*` 调整上限。
 
 ## 液态玻璃抽屉预览
 

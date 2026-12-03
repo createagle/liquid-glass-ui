@@ -15,6 +15,7 @@ keywords:
 
 - **Преломление Liquid Glass на изолированном слое**: `DrawerContent` по умолчанию монтирует `<LiquidSurfaceBackdrop />` (`glass={true}`), применяя верхний радиус `32px` с преломлением `openBottom` снизу без обрезки выборки `LiquidLens` у дочерних `Switch` или `Slider`.
 - **Нативные жесты**: включает ручку захвата Apple 27 (`showSwipeHandle` по умолчанию), четыре направления `swipeDirection="down" | "up" | "left" | "right"` и фиксаторы высоты `snapPoints`.
+- **Высота по содержимому**: вертикальный Drawer принимает высоту содержимого, но не более 90 % экрана. Длинное содержимое поместите в контейнер `overflow-y-auto`, чтобы оно прокручивалось; предел меняется через `max-h-*` в `className`.
 
 ## Предпросмотр Liquid Glass Drawer
 

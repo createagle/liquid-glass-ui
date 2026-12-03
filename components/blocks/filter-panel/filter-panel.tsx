@@ -249,7 +249,7 @@ function FilterPanelRoot({
             </span>
           ) : null}
         </DrawerTrigger>
-        <DrawerContent className="h-[82svh]">
+        <DrawerContent>
           <FilterDrawerBody
             rows={rows}
             draft={draft}

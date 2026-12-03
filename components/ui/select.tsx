@@ -700,7 +700,9 @@ function SelectContentImpl({
           "dark:text-white dark:shadow-[0_-20px_56px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
           "[&_[data-slot=drawer-swipe-handle]]:h-4 [&_[data-slot=drawer-swipe-handle]]:after:h-[5px] [&_[data-slot=drawer-swipe-handle]]:after:w-9 [&_[data-slot=drawer-swipe-handle]]:after:bg-black/20 dark:[&_[data-slot=drawer-swipe-handle]]:after:bg-white/25",
           "after:hidden",
-          className
+          className,
+          // Sizes of the floating desktop menu do not apply to the sheet
+          "w-auto! max-w-none! max-h-(--drawer-content-max-height)"
         )}
       >
         <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">

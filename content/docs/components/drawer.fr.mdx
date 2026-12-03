@@ -15,6 +15,7 @@ Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Drawer>` / `<Dra
 
 - **Réfraction Liquid Glass en couche isolée** : `DrawerContent` monte `<LiquidSurfaceBackdrop />` (`glass={true}`) par défaut, appliquant des coins supérieurs de `32px` avec réfraction `openBottom` depuis le bas sans tronquer l'échantillonnage `LiquidLens` des `Switch` ou `Slider` enfants.
 - **Gestes natifs** : inclut une poignée Apple 27 (`showSwipeHandle` activée par défaut), quatre directions `swipeDirection="down" | "up" | "left" | "right"` et les crans de hauteur `snapPoints`.
+- **Hauteur selon le contenu** : un tiroir vertical est aussi haut que son contenu, jusqu'à 90 % de l'écran. Placez un contenu long dans un conteneur `overflow-y-auto` pour le faire défiler ; modifiez la limite avec `max-h-*` dans `className`.
 
 ## Aperçu du Drawer Liquid Glass
 

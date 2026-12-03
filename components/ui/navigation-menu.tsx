@@ -264,7 +264,7 @@ function NavigationMenuRoot({
                 <div
                   ref={setDrawerSlotEl}
                   className={cn(
-                    "no-scrollbar flex max-h-[calc(100dvh-8.5rem)] flex-col overflow-x-hidden overflow-y-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+                    "no-scrollbar flex flex-col overflow-x-hidden overflow-y-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
                     renderedTitle ? "pt-1" : "pt-3"
                   )}
                 />

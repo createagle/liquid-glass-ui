@@ -807,7 +807,8 @@ function ComboboxContentImpl({
       <div
         role="listbox"
         className={cn(
-          "flex max-h-[58dvh] flex-col gap-3 overflow-y-auto px-4 pt-0.5",
+          // The cards clip their content, so they would shrink instead of letting the list scroll
+          "flex flex-col gap-3 overflow-y-auto *:shrink-0 px-4 pt-0.5",
           ctx.multiple
             ? "pb-3"
             : "pb-[max(1.25rem,env(safe-area-inset-bottom))]"
@@ -859,7 +860,9 @@ function ComboboxContentImpl({
           "shadow-[0_-16px_48px_-12px_rgba(0,0,0,0.22),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
           "dark:text-white dark:shadow-[0_-20px_56px_-12px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
           "after:hidden",
-          className
+          className,
+          // Sizes of the floating desktop menu do not apply to the sheet
+          "w-auto! max-w-none! max-h-(--drawer-content-max-height)"
         )}
       >
         <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">

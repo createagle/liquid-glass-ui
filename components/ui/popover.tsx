@@ -253,7 +253,8 @@ function PopoverContentImpl({
           "[&_[data-slot=drawer-swipe-handle]]:h-4 [&_[data-slot=drawer-swipe-handle]]:after:h-[5px] [&_[data-slot=drawer-swipe-handle]]:after:w-9 [&_[data-slot=drawer-swipe-handle]]:after:bg-black/20 dark:[&_[data-slot=drawer-swipe-handle]]:after:bg-white/25",
           "after:hidden",
           className,
-          "w-auto! max-w-none!"
+          // Sizes of the floating desktop menu do not apply to the sheet
+          "w-auto! max-w-none! max-h-(--drawer-content-max-height)"
         )}
         {...(props as React.ComponentProps<typeof DrawerContent>)}
       >
@@ -264,7 +265,7 @@ function PopoverContentImpl({
             </DrawerTitle>
           </DrawerHeader>
         ) : null}
-        <div className="relative flex max-h-[calc(100dvh-7.5rem)] flex-col gap-3.5 overflow-x-hidden overflow-y-auto px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="relative flex flex-col gap-3.5 overflow-x-hidden overflow-y-auto px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {children}
         </div>
       </DrawerContent>

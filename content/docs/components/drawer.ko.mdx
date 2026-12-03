@@ -16,6 +16,7 @@ keywords:
 
 - **독립 레이어 Liquid Glass 굴절**: `DrawerContent`는 기본적으로 `<LiquidSurfaceBackdrop />`(`glass={true}`)를 마운트해 하단 슬라이드 시 상단 `32px` 모서리와 `openBottom` 굴절을 적용하며 내부 `Switch`, `Slider`의 `LiquidLens` 샘플링을 방해하지 않습니다.
 - **네이티브 제스처**: Apple 27 상단 드래그 핸들(`showSwipeHandle` 기본 켜짐), 4방향 `swipeDirection`, `snapPoints` 높이 스냅을 지원합니다.
+- **내용에 맞는 높이**: 위아래 방향 드로어는 내용에 맞춰 높이가 정해지며 최대 화면의 90%입니다. 긴 내용은 `overflow-y-auto` 컨테이너에 넣으면 스크롤되고, 상한은 `className`의 `max-h-*`로 바꿀 수 있습니다.
 
 ## Liquid Glass 드로어 미리보기
 

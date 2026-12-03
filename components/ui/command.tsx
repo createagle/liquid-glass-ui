@@ -477,7 +477,7 @@ function CommandList({
       data-slot="command-list"
       className={cn(
         isMobileSheet
-          ? "no-scrollbar max-h-[62dvh] scroll-py-2 overflow-x-hidden overflow-y-auto px-4 pt-0.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none"
+          ? "no-scrollbar min-h-0 scroll-py-2 overflow-x-hidden overflow-y-auto px-4 pt-0.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none"
           : "no-scrollbar max-h-80 scroll-py-1.5 overflow-x-hidden overflow-y-auto p-1.5 outline-none",
         className
       )}
