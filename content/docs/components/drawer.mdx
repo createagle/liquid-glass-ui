@@ -33,6 +33,17 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/drawer
 ```
 
+## Pages
+
+On phones, a `DropdownMenu`, `Popover`, `Select` or `Combobox` opened inside a bottom drawer becomes the next page of that drawer, as in iOS Settings, instead of a second drawer on top. This is automatic and also works when the menu is wrapped in your own component:
+
+- **Back** returns to the previous page, and so do choosing an item that closes its menu, <kbd>Esc</kbd> and the Android back gesture. Swiping down or tapping outside closes the whole drawer.
+- The page title comes from `title` on `DropdownMenuContent` and `SelectContent`, `mobileTitle` on `ComboboxContent`, or `PopoverTitle` inside `PopoverHeader`.
+- The previous page stays mounted and keeps its state.
+- `Dialog`, `AlertDialog`, `Sheet`, `ContextMenu` and a nested `Drawer` still open on top.
+
+<ComponentPreview name="drawer-pages" />
+
 ## Four-Way Directions
 
 Slide from bottom, top, left, or right via `swipeDirection`, automatically adjusting edge radii and handle orientation:
@@ -62,3 +73,18 @@ Pass `snapPoints={[0.45, 0.85]}` for Apple Maps-style half-height ↔ expanded g
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface |
 | `backdrop` | `React.ReactNode` | — | Custom backdrop refraction node for composite components |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`Drawer` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.drawer` on the provider. See [Internationalization](/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<DrawerMessages>` | Text overrides, merged over the built-in text and the global `messages.drawer` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `back` | Back |

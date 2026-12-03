@@ -1,0 +1,63 @@
+---
+title: Toggle
+description: "Pulsante di commutazione allineato alle dimensioni della barra strumenti macOS 27 e touch iOS 27, con stato premuto in colore d'accento pieno, materiale Liquid Glass ortogonale e passaggio automatico a Over-Glass."
+keywords:
+  - Pulsante di attivazione
+  - Pulsante toggle
+  - Barra strumenti
+  - Stato premuto
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Completamente compatibile con l'API JSX standard di shadcn/ui (`<Toggle pressed onPressedChange defaultPressed>`), mantenendo le varianti `default` e `outline` calibrate sulle specifiche Apple 27:
+
+- **Stato premuto**: Utilizza riempimento pieno del colore d'accento del tema con icona bianca (`Segmented Controls / On`), reagendo in tempo reale all'Accent Color globale.
+- **Materiale `glass` ortogonale**: Renderizzato per impostazione predefinita come pulsante da barra strumenti Liquid Glass `Regular - Small`; il riempimento d'accento si sovrappone nitidamente al vetro quando premuto.
+- **Passaggio automatico a Over-Glass**: All'interno di superfici in vetro (Card, Popover, Sheet, ecc.), `glass` cede automaticamente allo stile piatto Over-Glass.
+
+## Barra strumenti Liquid Glass
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle
+```
+
+## Varianti e dimensioni
+
+La riga superiore mostra `default`, `outline`, `glass` e disabilitato; la riga inferiore mostra `sm`, `default` e `lg` nello stato premuto:
+
+<ComponentPreview name="toggle-variants" />
+
+## Dimensionamento responsive
+
+| Dimensione | Mobile (iOS 27) | Desktop (macOS 27) |
+| :--- | :--- | :--- |
+| `sm` | 34px | 24px (Barra strumenti regolare / Segmentato) |
+| `default` | 44px (Bersaglio tattile minimo HIG) | 28px (Grande) |
+| `lg` | 48px (Barra strumenti 48pt) | 36px (XL) |
+
+## Adattamento superficie Over-Glass
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'outline'` | `'default'` | `default` toggle da barra senza bordi, `outline` riempimento neutro Bordered |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Scala dimensionale responsive (vedi tabella sopra) |
+| `glass` | `boolean` | `true` | Materiale di controllo Liquid Glass; `false` renderizza l'equivalente Bordered 100% opaco; passa automaticamente a Over-Glass sulle superfici in vetro |
+| `surface` | `'content' \| 'over-glass'` | Rilevato automaticamente | Sostituisci manualmente il contesto della superficie |
+| `pressed` / `defaultPressed` | `boolean` | — | Stato premuto controllato / non controllato |
+| `onPressedChange` | `(pressed: boolean) => void` | — | Callback invocato quando cambia lo stato premuto |
+| `disableMotion` | `boolean` | `false` | Disabilita l'animazione elastica di scala alla pressione (rispetta `prefers-reduced-motion`) |

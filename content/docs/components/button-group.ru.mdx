@@ -1,0 +1,52 @@
+---
+title: ButtonGroup
+description: "Объединяет несколько кнопок в общую капсулу панели инструментов Apple 27 (`rounded-full` горизонтально, `22px / 14px` вертикально) — с Liquid Glass по умолчанию или 100% непрозрачную при `glass={false}`."
+keywords:
+  - ButtonGroup
+  - Панель инструментов
+  - Сегментированные кнопки
+  - Стеклянная капсула
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`, с поддержкой `orientation`):
+
+- **Общая геометрия капсулы**: горизонтальные группы всегда имеют `rounded-full`, вертикальные — радиус `22px ↔ 14px`, с внутренним отступом 4px (iOS) / 2px (macOS) под высоту одиночной кнопки.
+- **Текстовый префикс**: `ButtonGroupText` рендерит нейтральную капсулу Bordered по внутренней высоте.
+- **Liquid Glass и непрозрачность (`glass`)**: по умолчанию капсула Liquid Glass `Regular - Small`, дочерние кнопки которой автоматически переходят в Over-Glass (лучше всего с `variant="ghost"`). `glass={false}` сохраняет ту же геометрию 100% непрозрачной; на другой стеклянной поверхности она автоматически становится плоской капсулой Over-Glass.
+
+<ComponentPreview name="button-group-demo" />
+
+## Общая стеклянная капсула
+
+<ComponentPreview name="button-group-glass" />
+
+```tsx
+<ButtonGroup glass aria-label="Document actions">
+  <Button size="icon" variant="ghost" aria-label="Share">
+    <ShareIcon />
+  </Button>
+  <Button size="icon" variant="ghost" aria-label="Edit">
+    <PencilIcon />
+  </Button>
+</ButtonGroup>
+```
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button-group
+```
+
+## Props
+
+### ButtonGroup
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Направление раскладки |
+| `glass` | `boolean` | `true` | Общая капсула Liquid Glass с дочерними кнопками Over-Glass; `false` сохраняет ту же скруглённую капсулу 100% непрозрачной; на другой стеклянной поверхности переключается на плоскую капсулу Over-Glass |

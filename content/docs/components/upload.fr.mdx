@@ -1,0 +1,122 @@
+---
+title: Upload
+description: "Composant de téléversement Apple Liquid Glass avec zone de dépôt par défaut soignée, glisser-déposer, validation, progression et déclencheurs entièrement personnalisables."
+keywords:
+  - Téléversement
+  - Téléversement de fichiers
+  - Zone de dépôt
+  - "Glisser-déposer"
+  - Pièce jointe
+  - Déclencheur personnalisé
+---
+
+Un composant composable de téléversement de fichiers (`Upload` / `UploadTrigger` / `UploadList` / `UploadItem` / `UploadError` / `UploadClear` / `useUpload`) conçu pour Apple macOS 27 et iOS 27 Liquid Glass :
+
+- **Zone de dépôt Liquid Glass soignée par défaut** : Comporte une surface en verre translucide avec réfraction optique de bord SDF, cadre intérieur en pointillés, icône squircle teintée à l'accentuation et surbrillance interactive au survol d'un fichier.
+- **Prise en charge complète des déclencheurs personnalisés** : Remplacez entièrement l'élément déclencheur via la prop polymorphe `render` (ex. un `Button`, sélecteur d'avatar ou bouton icône), passez `unstyled` pour styliser de zéro, ou passez des `children` personnalisés / render-prop dans la zone Liquid Glass.
+- **Trois densités de zone de dépôt** : `default`, `sm` et `compact` sur une ligne, basculant automatiquement en Over-Glass lorsqu'elles sont placées dans une `Card` ou un `Dialog` en verre.
+- **Validation de fichiers intégrée et cycle de téléversement asynchrone** : Valide `accept`, `maxSize` et `maxFiles` au clic comme au glisser-déposer ; prend en charge `onUpload` avec suivi de progression, annulation à la suppression, nouvelle tentative et aperçus automatiques de miniatures d'images via `Attachment`.
+- **i18n intégré en 12 langues** : Suit automatiquement `<LiquidGlassProvider locale>` et accepte des surcharges locales via `messages`.
+
+<ComponentPreview name="upload-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/upload.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/upload
+```
+
+## Styles de déclencheur personnalisés
+
+Utilisez `render` pour transformer n'importe quel élément (`Button`, avatar, bouton icône, etc.) en déclencheur de téléversement cliquable et compatible glisser-déposer, ou passez une fonction render-prop comme `children` pour personnaliser le contenu dans la zone Liquid Glass :
+
+<ComponentPreview name="upload-custom-trigger" />
+
+## Compact et dans une Glass Card
+
+Utilisez `size="compact"` pour une zone de dépôt élégante sur une ligne qui s'adapte automatiquement en Over-Glass dans une `Card` Liquid Glass :
+
+<ComponentPreview name="upload-compact" />
+
+## Grille de galerie d'images
+
+Définissez `layout="grid"` sur `UploadList` pour afficher les fichiers téléversés sous forme de galerie défilante aimantée de cartes miniatures verticales :
+
+<ComponentPreview name="upload-gallery" />
+
+## Props API
+
+### Téléversement
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `UploadFileItem[]` | — | Liste contrôlée de fichiers |
+| `defaultValue` | `UploadFileItem[]` | `[]` | Liste initiale de fichiers pour un usage non contrôlé |
+| `onValueChange` | `(files: UploadFileItem[]) => void` | — | Appelé à chaque modification de la liste de fichiers |
+| `onFilesAdded` | `(items: UploadFileItem[], rawFiles: File[]) => void` | — | Appelé avec les nouveaux fichiers acceptés après validation |
+| `onUpload` | `UploadHandler` | — | Gestionnaire de téléversement asynchrone recevant `(item, { setProgress, setStatus, signal })` |
+| `onRemove` | `(item: UploadFileItem) => void` | — | Appelé lorsqu'un fichier est supprimé |
+| `onReject` | `(rejections: UploadRejection[]) => void` | — | Appelé lorsque des fichiers échouent à la validation |
+| `accept` | `string` | — | Types MIME / extensions autorisés (ex. `"image/*,.pdf"`) |
+| `multiple` | `boolean` | `true` | Autoriser la sélection ou le dépôt de plusieurs fichiers |
+| `maxFiles` | `number` | — | Nombre maximal de fichiers autorisés |
+| `maxSize` | `number` | — | Taille maximale par fichier en octets |
+| `disabled` | `boolean` | `false` | Désactive la sélection, le dépôt et la suppression de fichiers |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass ; `false` affiche des surfaces 100 % opaques |
+| `messages` | `Partial<UploadMessages>` | — | Remplacer les libellés localisés et messages de validation intégrés |
+
+### UploadTrigger
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `render` | `RenderProp<UploadTriggerRenderState>` | — | Remplacer la zone de dépôt par défaut par tout élément déclencheur personnalisé |
+| `children` | `ReactNode \| ((state) => ReactNode)` | — | Contenu personnalisé dans la zone de dépôt (ou élément `render`), avec état en direct `{ isDragging, disabled, fileCount }` |
+| `unstyled` | `boolean` | `false` | Supprimer le style par défaut de la zone en verre pour styliser via `className` |
+| `size` | `'default' \| 'sm' \| 'compact'` | `'default'` | Densité de la zone de dépôt (`compact` affiche une barre horizontale sur une ligne) |
+| `title` / `draggingTitle` | `ReactNode` | Localisé | Titre principal aux états inactif et glisser-déposer |
+| `description` | `ReactNode` | Généré automatiquement | Texte d'aide (généré automatiquement depuis `accept`, `maxSize`, `maxFiles` s'il est omis) |
+| `icon` | `ReactNode` | `<CloudUploadIcon />` | Icône personnalisée dans le badge squircle |
+| `browseLabel` | `ReactNode \| null` | Localisé | Libellé sur la pilule visuelle de parcours (`null` la masque) |
+| `disableDrop` | `boolean` | `false` | Désactiver le glisser-déposer tout en conservant le clic pour parcourir |
+
+### UploadList
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `layout` | `'list' \| 'grid'` | `'list'` | Lignes de liste verticales ou cartes miniatures horizontales à défilement aimanté |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | Densité transmise aux éléments `Attachment` |
+| `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | Moteur de rendu personnalisé optionnel par élément |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Upload` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.upload` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<UploadMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.upload` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `title` | Déposez des fichiers ici ou cliquez pour importer |
+| `draggingTitle` | Relâchez pour importer |
+| `description` | Sélectionnez des fichiers sur votre appareil ou glissez-les ici |
+| `browse` | Parcourir |
+| `uploading` | Importation |
+| `processing` | Traitement |
+| `failed` | Échec de l’importation |
+| `remove` | Supprimer |
+| `retry` | Réessayer |
+| `clearAll` | Tout effacer |
+| `maxSizeHint` | Jusqu’à \{size\} |
+| `maxFilesHint` | Max \{count\} fichiers |
+| `fileTooLarge` | \{name\} dépasse la limite de \{size\} |
+| `invalidType` | \{name\} n’est pas un format pris en charge |
+| `tooManyFiles` | Vous pouvez importer jusqu’à \{count\} fichiers |

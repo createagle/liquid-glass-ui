@@ -1,0 +1,32 @@
+---
+title: Avatar
+description: "Аватар контакта в стиле Apple 27 с внутренней обводкой 0.5px для отделения фото от светлого фона, серой градиентной монограммой как в «Контактах» iOS, размером 40px на мобильных ↔ 32px на десктопе, бейджами статуса и группами аватаров."
+keywords:
+  - Аватар
+  - Контакт
+  - AvatarGroup
+  - Монограмма
+  - macOS 27
+  - iOS 27
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Avatar` / `AvatarImage` / `AvatarFallback` / `AvatarBadge` / `AvatarGroup` / `AvatarGroupCount`):
+
+- **Внутренняя обводка 0.5px**: не даёт светлым фото сливаться с фоном, аккуратно работая в светлой и тёмной темах.
+- **Монограмма «Контактов»**: `AvatarFallback` отображает фирменный серый градиент iOS с жирными белыми инициалами.
+- **Адаптивные размеры**: `sm` 28px ↔ 24px, `default` 40px ↔ 32px, `lg` 56px ↔ 40px (мобильные ↔ десктоп).
+- **Бейдж статуса**: `AvatarBadge` по умолчанию использует Apple Green с обводкой в цвет фона.
+
+<ComponentPreview name="avatar-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/avatar.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/avatar
+```
+

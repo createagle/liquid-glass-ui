@@ -1,0 +1,49 @@
+---
+title: Field
+description: "Formular-Typografie im Apple-27-Stil aus Labels, Steuerelementen, Beschreibungen und Validierungsfehlern – mit vertikalen, horizontalen und responsiven Layouts, Legenden, Trennern und Inset-Grouped-Auswahlkarten."
+keywords:
+  - Feld
+  - Formularfeld
+  - Formular
+  - FieldSet
+  - FieldLegend
+  - Validierung
+  - Auswahlkarte
+  - macOS 27
+  - iOS 27
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`), abgestimmt auf die Apple-27-Formulartypografie:
+
+- **Responsive Typografie**: Labels nutzen 15px (iOS `Subheadline`) mobil ↔ 13px am Desktop; Beschreibungen und Fehler nutzen 13px (`Footnote`) ↔ 11.5px.
+- **Semantische Farben**: Fehler nutzen konsistent Apple Red (`--liquid-red`), und Links in Beschreibungen erben die Akzentfarbe des Themes.
+- **Auswahlkarten**: Ein `Field` innerhalb eines `FieldLabel` rendert eine abgerundete gruppierte Optionskarte (18px mobil ↔ 12px Desktop) mit Akzentrahmen und sanfter Tönung bei Auswahl.
+
+## Formularfeld-Komposition
+
+<ComponentPreview name="field-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/field.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/field
+```
+
+## Auswahlkarte
+
+<ComponentPreview name="field-choice-card" />
+
+## Props API
+
+| Komponente | Prop | Typ | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | Feldlayout (`responsive` passt sich an die Breite des `FieldGroup`-Containers an) |
+| `Field` | `data-invalid` | `boolean` | Markiert ungültigen Zustand und färbt Labels/Fehler in Apple Red |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | Typografieskala der Abschnittslegende |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | Dedupliziert und rendert Validierungsfehlermeldungen |
+| `FieldSeparator` | `children` | `ReactNode` | Optionale zentrierte Trennlinien-Beschriftung |

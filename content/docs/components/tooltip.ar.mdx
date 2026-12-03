@@ -1,0 +1,67 @@
+---
+title: Tooltip
+description: "كبسولة تلميح عائمة Liquid Glass لنظام macOS 27 مع دعم شارات اختصارات لوحة المفاتيح والارتكاز من أربع جهات والتكيّف مع الضغط المطوّل باللمس والوضع المعتم glass={false}."
+keywords:
+  - تلميح
+  - تلميح التمرير
+  - تلميح الضغط المطوّل
+  - لمس
+  - اختصارات
+  - macOS 27
+  - Liquid Glass
+---
+
+مبني على `@base-ui/react/tooltip`، ويعرض كبسولة Liquid Glass العائمة البسيطة لنظام macOS 27 (بلا سهم افتراضيًا، مع `showArrow` اختياريًا) المدعومة بـ `<LiquidSurfaceBackdrop tone="menu" />` المتزامنة مع `--liquid-glass-tint` العام.
+
+## تلميح اختصار شريط الأدوات
+
+مرّر المؤشر أو ركّز على أزرار شريط الأدوات على سطح المكتب (أو اضغط مطوّلًا على الأجهزة اللمسية) لإظهار تلميح Liquid Glass مع تباعد مدمج لمكوّن `<Kbd>`:
+
+<ComponentPreview name="tooltip-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tooltip.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tooltip
+```
+
+## المواضع
+
+يدعم `side="top" | "bottom" | "left" | "right"` و`align`، وينقلب تلقائيًا قرب حواف منطقة العرض:
+
+<ComponentPreview name="tooltip-placements" />
+
+## سهم اتجاهي
+
+بلا سهم افتراضيًا لمطابقة macOS 27؛ فعّل `showArrow` عند الإشارة إلى مرساة محدّدة:
+
+<ComponentPreview name="tooltip-shortcut" />
+
+## التفاعل بالمؤشر مقابل اللمس
+
+نظرًا لأن الأجهزة اللمسية لا تملك حالة تمرير، يتكيّف `TooltipTrigger` حسب نوع المؤشر (إصبع/قلم، بغض النظر عن عرض الشاشة):
+
+| نوع الإدخال | إظهار | إخفاء |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | التمرير أو التركيز بلوحة المفاتيح بعد تأخير قصير | أبعد المؤشر أو اضغط `Esc` |
+| Touch / Stylus (iOS 27) | **ضغط مطوّل** (~0.45 ثانية) | يختفي تلقائيًا بعد ~1.5 ثانية من الإفلات، أو عند النقر في مكان آخر |
+
+- يؤدي النقر العادي على الأجهزة اللمسية إلى تنفيذ الإجراء الأساسي للزر فورًا دون وميض تلميح، وفق أعراف أشرطة الأدوات في iOS.
+- يكبت الضغط المطوّل النقرة اللاحقة وقائمة السياق الأصلية.
+- وفّر دائمًا `aria-label` على الأزرار ذات الأيقونة فقط لأن التلميحات تكميلية.
+
+## Props API
+
+### `TooltipContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | موضع التلميح بالنسبة للمشغّل |
+| `sideOffset` | `number` | `7` | المسافة بالبكسل عن المشغّل |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `showArrow` | `boolean` | `false` | إظهار السهم الاتجاهي |

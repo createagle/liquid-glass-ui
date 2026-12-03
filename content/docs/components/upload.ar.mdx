@@ -1,0 +1,122 @@
+---
+title: Upload
+description: مكوّن رفع ملفات Apple Liquid Glass بمنطقة إفلات افتراضية أنيقة وسحب وإفلات وتحقق وتقدم رفع ومشغلات قابلة للتخصيص بالكامل.
+keywords:
+  - رفع
+  - رفع الملفات
+  - منطقة الإفلات
+  - السحب والإفلات
+  - مرفق
+  - مشغّل مخصّص
+---
+
+مكوّن قابل للتركيب لرفع الملفات (`Upload` / `UploadTrigger` / `UploadList` / `UploadItem` / `UploadError` / `UploadClear` / `useUpload`) مصمّم بأسلوب Apple macOS 27 وiOS 27 Liquid Glass:
+
+- **منطقة إفلات Liquid Glass مصقولة افتراضيًا**: تتميّز بسطح زجاجي شبه شفاف مع انكسار حواف بصري SDF وإطار داخلي متقطّع وأيقونة squircle بلون التمييز وإبراز تفاعلي عند سحب الملفات فوقها.
+- **دعم كامل للمشغّلات المخصّصة**: استبدل عنصر المشغّل بالكامل عبر خاصية `render` متعددة الأشكال (مثل `Button` أو منتقي صورة رمزية أو زر أيقونة)، أو مرّر `unstyled` للتنسيق من الصفر، أو مرّر `children` مخصّصًا / render-prop داخل منطقة Liquid Glass.
+- **ثلاث كثافات لمنطقة الإفلات**: `default` و`sm` و`compact` بصف واحد، وتتحوّل تلقائيًا إلى Over-Glass عند وضعها داخل `Card` أو `Dialog` زجاجي.
+- **تحقّق مدمج من الملفات ودورة رفع غير متزامنة**: يتحقّق من `accept` و`maxSize` و`maxFiles` عند النقر والسحب والإفلات؛ ويدعم `onUpload` مع تتبّع التقدّم والإلغاء عند الإزالة وإعادة المحاولة ومعاينات مصغّرة تلقائية للصور عبر `Attachment`.
+- **تدويل مدمج لـ 12 لغة**: يتبع تلقائيًا `<LiquidGlassProvider locale>` ويدعم التجاوزات المحلية عبر `messages`.
+
+<ComponentPreview name="upload-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/upload.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/upload
+```
+
+## أنماط مشغّلات مخصّصة
+
+استخدم `render` لتحويل أي عنصر (`Button`، صورة رمزية، زر أيقونة، إلخ) إلى مشغّل رفع قابل للنقر والإفلات، أو مرّر دالة render-prop في `children` لتخصيص المحتوى داخل منطقة Liquid Glass:
+
+<ComponentPreview name="upload-custom-trigger" />
+
+## مدمج وداخل بطاقة زجاجية
+
+استخدم `size="compact"` لمنطقة إفلات أنيقة بصف واحد تتكيّف تلقائيًا إلى Over-Glass داخل `Card` Liquid Glass:
+
+<ComponentPreview name="upload-compact" />
+
+## شبكة معرض الصور
+
+اضبط `layout="grid"` على `UploadList` لعرض الملفات المرفوعة كمعرض أفقي قابل للتمرير بالالتقاط من بطاقات مصغّرة عمودية:
+
+<ComponentPreview name="upload-gallery" />
+
+## Props API
+
+### رفع
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `value` | `UploadFileItem[]` | — | قائمة ملفات متحكّم بها |
+| `defaultValue` | `UploadFileItem[]` | `[]` | قائمة ملفات ابتدائية للاستخدام غير المتحكّم به |
+| `onValueChange` | `(files: UploadFileItem[]) => void` | — | تُستدعى كلما تغيّرت قائمة الملفات |
+| `onFilesAdded` | `(items: UploadFileItem[], rawFiles: File[]) => void` | — | تُستدعى بالملفات الجديدة المقبولة بعد التحقّق |
+| `onUpload` | `UploadHandler` | — | معالج رفع غير متزامن يتلقّى `(item, { setProgress, setStatus, signal })` |
+| `onRemove` | `(item: UploadFileItem) => void` | — | تُستدعى عند إزالة ملف |
+| `onReject` | `(rejections: UploadRejection[]) => void` | — | تُستدعى عندما تفشل الملفات في التحقّق |
+| `accept` | `string` | — | أنواع MIME / الامتدادات المسموحة (مثل `"image/*,.pdf"`) |
+| `multiple` | `boolean` | `true` | السماح باختيار أو إفلات عدة ملفات |
+| `maxFiles` | `number` | — | الحد الأقصى لعدد الملفات المسموح به |
+| `maxSize` | `number` | — | الحد الأقصى لحجم كل ملف بالبايت |
+| `disabled` | `boolean` | `false` | يعطّل اختيار الملفات وإفلاتها وإزالتها |
+| `glass` | `boolean` | `true` | خامة Liquid Glass؛ القيمة `false` تعرض أسطحًا معتمة 100% |
+| `messages` | `Partial<UploadMessages>` | — | تجاوز التسميات المترجمة ورسائل التحقّق المدمجة |
+
+### UploadTrigger
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `render` | `RenderProp<UploadTriggerRenderState>` | — | استبدال منطقة الإفلات الافتراضية بأي عنصر مشغّل مخصّص |
+| `children` | `ReactNode \| ((state) => ReactNode)` | — | محتوى مخصّص داخل منطقة الإفلات (أو عنصر `render`)، مع الحالة المباشرة `{ isDragging, disabled, fileCount }` |
+| `unstyled` | `boolean` | `false` | إزالة تنسيق منطقة الإفلات الزجاجية الافتراضي للتنسيق عبر `className` |
+| `size` | `'default' \| 'sm' \| 'compact'` | `'default'` | كثافة منطقة الإفلات (`compact` يعرض شريطًا أفقيًا من صف واحد) |
+| `title` / `draggingTitle` | `ReactNode` | مترجم | العنوان الرئيسي في حالتي السكون والسحب فوق المنطقة |
+| `description` | `ReactNode` | مولّد تلقائيًا | نص مساعد (يُولّد تلقائيًا من `accept` و`maxSize` و`maxFiles` عند حذفه) |
+| `icon` | `ReactNode` | `<CloudUploadIcon />` | أيقونة مخصّصة داخل شارة squircle |
+| `browseLabel` | `ReactNode \| null` | مترجم | التسمية على كبسولة التصفّح البصرية (القيمة `null` تخفيها) |
+| `disableDrop` | `boolean` | `false` | تعطيل السحب والإفلات مع الإبقاء على النقر للتصفّح |
+
+### UploadList
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `layout` | `'list' \| 'grid'` | `'list'` | صفوف قائمة عمودية أو بطاقات مصغّرة أفقية قابلة للتمرير بالالتقاط |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | الكثافة الممرّرة إلى عناصر `Attachment` |
+| `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | دالة عرض مخصّصة اختيارية لكل عنصر |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Upload` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.upload` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<UploadMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.upload` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `title` | اسحب الملفات هنا أو انقر للرفع |
+| `draggingTitle` | أفلت لرفع الملفات |
+| `description` | اختر ملفات من جهازك أو اسحبها مباشرة إلى هذه المنطقة |
+| `browse` | اختيار الملفات |
+| `uploading` | جارٍ الرفع |
+| `processing` | جارٍ المعالجة |
+| `failed` | فشل الرفع |
+| `remove` | إزالة |
+| `retry` | إعادة المحاولة |
+| `clearAll` | مسح الكل |
+| `maxSizeHint` | حتى \{size\} |
+| `maxFilesHint` | بحد أقصى \{count\} ملفات |
+| `fileTooLarge` | يتجاوز \{name\} الحد الأقصى \{size\} |
+| `invalidType` | نوع الملف \{name\} غير مدعوم |
+| `tooManyFiles` | يمكنك رفع \{count\} ملفات كحد أقصى |

@@ -52,7 +52,7 @@ npx shadcn@latest add @liquid-glass/context-menu
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響） |
 | `title` | `React.ReactNode` | — | 行動端底部 Drawer 頂部居中的主標題（進入子選單後自動切換為子選單標題與返回鍵） |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | 僅桌面端：相對右鍵錨點的彈出方向 |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | 僅桌面端：相對右鍵錨點的彈出方向 |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 僅桌面端：沿彈出軸線的對齊方式 |
 | `sideOffset` | `number` | `2` | 僅桌面端：與指針錨點之間的間距（px） |
 | `alignOffset` | `number` | `4` | 僅桌面端：沿對齊方向的偏移量（px） |
@@ -70,7 +70,7 @@ npx shadcn@latest add @liquid-glass/context-menu
 
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | 僅桌面端：子選單彈出方向（行動端自動切換為 Drawer 內二級視圖與返回鍵） |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | 僅桌面端：子選單彈出方向（行動端自動切換為 Drawer 內二級視圖與返回鍵） |
 | `sideOffset` | `number` | `4` | 僅桌面端：與父級選單之間的間距（px） |
 
 {/* i18n:auto */}

@@ -1,0 +1,71 @@
+---
+title: Sheet
+description: لوحة جانبية وسفلية متجاوبة بأسلوب Apple Liquid Glass تعرض فاحصًا عائمًا Liquid Glass لنظام macOS 27 بانحناء 26px على سطح المكتب، وتتكيّف تلقائيًا إلى درج مستدير ملاصق للحافة بأسلوب iOS 27 على الجوّال.
+keywords:
+  - لوحة جانبية
+  - لوحة جانبية
+  - فاحص
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+مبني على `@base-ui/react/dialog`، ومتوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Sheet>` / `<SheetTrigger>` / `<SheetContent>` / `<SheetHeader>` / `<SheetFooter>` / `<SheetTitle>` / `<SheetDescription>` / `<SheetClose>`):
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: يطفو بهامش داخلي `12px` وانحناء زوايا `26px` فوق المحتوى، مما يجسّد التدرّج الخفيف للوحة فاحص macOS 27.
+- **الجوّال (`< 768px` · iOS 27)**: يلتصق تلقائيًا بحافة منطقة العرض مع انحناءات كبيرة `28px` / `32px` وهامش سفلي للمنطقة الآمنة.
+
+## معاينة حية متجاوبة
+
+يدمج `Input` (Over-Glass تلقائي) و`Slider` و`Switch` مباشرة داخل اللوحة؛ بدّل بين **سطح المكتب / الجهاز اللوحي / الجوّال** أعلى اليمين لمقارنة الوضع العائم والملتصق بالحافة:
+
+<ComponentPreview name="sheet-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sheet.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sheet
+```
+
+## أربع جهات
+
+يدعم `side="right" | "left" | "bottom" | "top"`، عائمًا على سطح المكتب وملاصقًا للحافة على الجوّال:
+
+<ComponentPreview name="sheet-sides" />
+
+## فاحص الملفات
+
+مثالي كفاحص جانبي للخصائص والبيانات الوصفية بأسلوب Finder أو أدوات التصميم:
+
+<ComponentPreview name="sheet-inspector" />
+
+## Props API
+
+### `SheetContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | الحافة التي تنزلق منها اللوحة |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `showCloseButton` | `boolean` | `true` | عرض زر الإغلاق الدائري في الأعلى |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Sheet` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.sheet` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<SheetMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.sheet` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `close` | إغلاق |

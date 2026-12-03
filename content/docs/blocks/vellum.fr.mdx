@@ -63,36 +63,39 @@ const storage: FileStorageAdapter = {
 <VellumEditor value={content} onChange={setContent} fileStorageAdapter={storage} />;
 ```
 
-Chaque callback reçoit `nodeType` (`image`, `file`, `excalidraw`, `drawio` ou `mindMap`) afin d'appliquer un dossier, une limite de taille ou des droits par type.
+Chaque callback reçoit `nodeType` (`image`, `file`, `excalidraw`, `drawio` ou `mindMap`), ce qui vous permet d'utiliser un dossier, une limite de taille ou une autorisation par type de nœud. Lorsqu'un lien externe vers un fichier est transféré dans votre stockage, il est transmis comme `file`.
 
 Avec un adaptateur, l'éditeur :
 
-- stocke automatiquement captures collées, fichiers déposés et images `blob:` / `data:` : les images suivent le mode de ressource et les pièces jointes sont toujours téléversées ;
-- répertorie les fichiers externes collés ou importés et propose de les enregistrer dans votre stockage. Fournissez `fetchRemote` (proxy serveur) pour contourner CORS et `isOwnUrl` pour vos propres domaines.
+- stocke automatiquement les captures collées, les fichiers déposés et les images `blob:` / `data:` : les images suivent le mode de ressource (téléversées et remplacées par une clé stockée, ou intégrées en data URL, voir plus bas) et les pièces jointes sont toujours téléversées ;
+- répertorie les fichiers externes arrivés par collage ou import (images, pièces jointes, liens vers des fichiers) et propose d'enregistrer ceux que vous cochez dans votre stockage. Les navigateurs ne peuvent télécharger que les fichiers autorisant la lecture multi-origine ; fournissez `fetchRemote` (généralement un proxy sur votre serveur) pour les autres, et `isOwnUrl` pour les URL qui vous appartiennent déjà (comme le domaine d'un bucket public).
 
-L'éditeur ne supprime jamais les fichiers stockés (afin de préserver l'annulation) ; nettoyez les fichiers inutilisés lors de votre propre sauvegarde.
+L'éditeur ne supprime jamais les fichiers stockés, même lorsqu'une image est retirée, car l'annulation peut la rétablir. Nettoyez les fichiers inutilisés dans votre propre processus d'enregistrement.
 
-> **À propos de la démo** : ce site de documentation étant exporté statiquement sans backend, l'aperçu utilise **IndexedDB** du navigateur pour simuler les téléversements (`idb:<nodeType>/…`, jusqu'à 10 Mo par fichier). En production, remplacez-le par votre serveur ou stockage objet (Cloudflare R2, S3, Supabase Storage).
+> **À propos de la démo** : ce site de documentation étant exporté statiquement sans backend, l'aperçu utilise **IndexedDB** du navigateur pour simuler les téléversements (`idb:<nodeType>/…`, jusqu'à 10 Mo par fichier). Les fichiers restent uniquement dans votre navigateur : vous pouvez donc tester directement la progression, les clés de stockage et le passage entre inline et téléversé. En production, remplacez-le par votre serveur ou stockage objet (Cloudflare R2, S3, Supabase Storage).
 
 ## Inline ou téléversé
 
-La ressource complète d'une image ou d'un diagramme (Excalidraw, draw.io, carte mentale) peut vivre dans le document ou dans votre stockage :
+**La ressource complète** d'un nœud image, Excalidraw, draw.io ou carte mentale peut vivre dans le document ou dans votre stockage :
 
 | Nœud | Inline | Téléversé |
 | :--- | :--- | :--- |
 | Image | `src` est un data URL | Le fichier original est téléversé ; `src` est la clé stockée |
 | Excalidraw / draw.io / carte mentale | `data` et le cache SVG `svg` restent dans le nœud | Tout le diagramme est téléversé en un JSON (`{ type, data, svg }`) ; le nœud garde uniquement `src` |
 
-- `resourceMode` (par défaut `"upload"`) détermine le stockage des nouveaux nœuds et peut être basculé par nœud dans **Stockage** (annulable).
-- Sans adaptateur, tous les nœuds restent inline. Les images inline doivent être PNG, JPEG, GIF, WebP ou AVIF.
-- L'éditeur et le lecteur récupèrent les diagrammes téléversés via `resolve` ; passez aussi `fileStorageAdapter` à `VellumRenderer`.
-- La progression, les erreurs et les changements de mode sont signalés via `toast` ; montez `<Toaster />` une fois dans votre application.
+- `resourceMode` (par défaut `"upload"`) détermine le stockage des nouveaux nœuds. Chaque nœud peut être basculé dans son menu de bloc, sous **Stockage** ; la ressource entière est convertie et la modification est annulable.
+- Les nœuds existants conservent leur mode : modifier un diagramme téléversé téléverse un nouveau fichier, modifier un diagramme inline le laisse inline. Si un téléversement échoue, le nœud est enregistré inline afin que rien ne soit perdu.
+- Sans adaptateur de stockage, tous les nœuds sont inline. Les images inline doivent être au format PNG, JPEG, GIF, WebP ou AVIF (le lecteur supprime les data URL SVG).
+- L'éditeur et le lecteur récupèrent les diagrammes téléversés via `resolve`. `renderVellumHtml` ne produit que la clé stockée et le diagramme se charge dans le navigateur ; passez donc aussi `fileStorageAdapter` au lecteur.
+- Les images ajoutées dans un diagramme sont toujours intégrées en data URL dans ses données. Deux moteurs accèdent au réseau : l'éditeur draw.io s'exécute dans une iframe sur `embed.diagrams.net` (le XML du diagramme y est transmis), et Excalidraw charge ses polices manuscrites depuis `esm.sh` et intègre les glyphes utilisés dans le cache SVG.
+- Changer de mode ou téléverser à nouveau ne supprime jamais le fichier précédent ; nettoyez-le dans votre propre processus d'enregistrement.
+- La progression, les échecs et les changements de stockage sont signalés par le `toast` de la bibliothèque ; montez `<Toaster />` une fois dans votre application pour les afficher.
 
 ## Vue lecture
 
 <ComponentPreview name="vellum-renderer-demo" />
 
-`VellumRenderer` restitue le contenu enregistré avec les mêmes styles et reconstruit les éléments interactifs : blocs de code avec copie, Mermaid, diagrammes déplaçables, cartes mentales, intégrations et blocs dépliables.
+`VellumRenderer` restitue le contenu enregistré avec les mêmes styles et reconstruit les éléments interactifs : blocs de code avec copie, Mermaid, diagrammes déplaçables, cartes mentales, intégrations et blocs dépliables. Il est transparent : placez-le directement sur votre page ou dans une `Card`.
 
 ```tsx
 import { VellumRenderer } from '@/components/blocks/vellum';
@@ -100,7 +103,7 @@ import { VellumRenderer } from '@/components/blocks/vellum';
 <VellumRenderer content={article.content} fileStorageAdapter={storage} />;
 ```
 
-Pour les pages de lecture, générez du HTML assaini côté serveur et passez-le via `html` :
+Pour les pages de lecture, générez du HTML assaini côté serveur et passez-le via `html`, afin que le premier affichage n'attende pas le schéma de l'éditeur :
 
 ```tsx
 // app/articles/[id]/page.tsx (Server Component)
@@ -117,7 +120,7 @@ Le point d'entrée serveur importe `server-only` ; ne l'importez jamais côté c
 
 ## Langue
 
-Tous les textes intégrés suivent `<LiquidGlassProvider locale>` en 12 langues, y compris Excalidraw et draw.io. Surchargez certaines chaînes avec `messages` :
+Tous les textes intégrés (barre d'outils, menus, dialogues, textes indicatifs) suivent `<LiquidGlassProvider locale>` en 12 langues, et les interfaces d'Excalidraw et de draw.io changent avec lui. Surchargez certaines chaînes avec `messages` :
 
 ```tsx
 <VellumEditor messages={{ placeholder: 'Rédigez votre réponse…' }} />
@@ -125,7 +128,7 @@ Tous les textes intégrés suivent `<LiquidGlassProvider locale>` en 12 langues,
 
 ## Placement de la barre d'outils
 
-`showToolbar={false}` masque la barre intégrée pour placer `EditorToolbar` ailleurs (par ex. dans un en-tête fixe) :
+`showToolbar={false}` masque la barre intégrée pour vous permettre de placer `EditorToolbar` ailleurs (par ex. dans un en-tête fixe). Récupérez l'instance de l'éditeur via `onCreate` :
 
 ```tsx
 const [editor, setEditor] = React.useState<Editor | null>(null);
@@ -150,7 +153,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `editable` | `boolean` | `true` | `false` passe en lecture seule et masque la barre |
 | `showToolbar` | `boolean` | `true` | Afficher la barre d'outils intégrée |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Active les téléversements et résout les clés stockées |
-| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Stockage des nouvelles images et diagrammes |
+| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Mode de stockage des ressources des nouveaux nœuds image et diagramme (avec un adaptateur) ; modifiable par nœud |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Langue d'interface de cette instance ; remplace `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<VellumMessages>` | Texte intégré | Surcharges de texte fusionnées avec le texte intégré et `messages.vellum` global |
 | `glass` | `boolean` | `true` | Surface Liquid Glass (`medium`, comme `Card`) ; `glass={false}` est 100 % opaque |

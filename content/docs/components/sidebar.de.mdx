@@ -1,0 +1,115 @@
+---
+title: Sidebar
+description: "Responsives Apple-Liquid-Glass-Seitenleistensystem mit schwebenden macOS-27-Glaspanels (22px Radius), Icon-Einklappmodus, größenveränderbaren Trenngriffen und automatischer Anpassung als einschwenkendes iOS-27-Sheet auf Mobilgeräten."
+keywords:
+  - Seitenleiste
+  - "Navigations-Seitenleiste"
+  - Schwebende Seitenleiste
+  - Einklappbare Seitenleiste
+  - Tastenkürzel ⌘B
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit allen 24 zusammensetzbaren Standard-shadcn/ui-Unterkomponenten (`<SidebarProvider>` / `<Sidebar>` / `<SidebarInset>` / `<SidebarHeader>` / `<SidebarContent>` / `<SidebarFooter>` / `<SidebarGroup>` / `<SidebarMenu>` / `<SidebarMenuButton>` / `<SidebarMenuSub>` / `<SidebarTrigger>` / `<SidebarRail>` usw.):
+
+- **Schwebendes macOS-27-Liquid-Glass (`variant="floating"`)**: Schwebt mit `22px` Eckenradien und `<LiquidSurfaceBackdrop />`-Kantenbrechung über der Arbeitsfläche; `variant="inset"` und `variant="sidebar"` nutzen ebenfalls eine isolierte `-z-10`-Glasschicht, damit innere Steuerelemente ihre volle optische Brechung behalten.
+- **Dynamischer Ziehgriff zur Größenänderung**: Standardmäßig aktiviert (`resizable`), blendet beim Überfahren/Fokussieren/Ziehen im ausgeklappten wie eingeklappten Zustand ein. Unterstützt Live-Breitenanpassung, automatisches Einklappen unterhalb der Mindestbreite, Aufziehen aus dem eingeklappten Zustand, Doppelklick-Reset und Feinjustierung per Pfeiltasten (begrenzt auf `55%` der Containerbreite).
+- **Responsive plattformübergreifende UX**: Wechseln Sie auf dem Desktop per `⌘B` / `Ctrl+B` oder `<SidebarTrigger>` zwischen ausgeklapptem Zustand und `icon`-Einklappmodus (mit Liquid-Glass-Tooltips und kaskadierenden `DropdownMenu`-Flyouts für verschachtelte `<SidebarMenuSub>`-Bäume); schaltet auf Mobilgeräten (`< 768px`) automatisch auf ein einschwenkendes Liquid-Glass-`Sheet` um.
+- **Konstante aktive Apple-Blue-Kapseln**: Ausgewählte Menüpunkte, Unterpunkte und Badges verwenden eine konstante sanfte Apple-Blue-Kapsel, die bei jeder Glastönung lesbar bleibt.
+
+## Responsive Live-Vorschau
+
+Enthält `SidebarInput`-Suchfilter, Badge-Zähler, 3-stufig verschachtelte Untermenüs und eingeklappte `icon`-Flyout-Menüs; klappen Sie über den Trigger oben links ein oder wechseln Sie zum **Mobil-Symbol**, um das einschwenkende Glas-Sheet zu testen:
+
+<ComponentPreview name="sidebar-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sidebar.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sidebar
+```
+
+## Inset-Split-Arbeitsbereich
+
+Ideal für Mail- oder Notizen-Master-Detail-Layouts mit einem hervorgehobenen, abgerundeten Hauptbereich:
+
+<ComponentPreview name="sidebar-inset" />
+
+## Rechter Inspektor (`side="right"`)
+
+Setzen Sie `side="right"` für einen rechtsseitigen Design-Tool-Inspektor bei voller optischer Tropfenbrechung für eingebettete `Switch`-Steuerelemente:
+
+<ComponentPreview name="sidebar-right" />
+
+## Props API
+
+### `SidebarProvider`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `defaultOpen` | `boolean` | `true` | Anfänglicher ungesteuerter Öffnungszustand auf dem Desktop |
+| `open` | `boolean` | — | Kontrollierter Öffnungszustand |
+| `onOpenChange` | `(open: boolean) => void` | — | Callback bei Änderung des Öffnungszustands (per Cookie gespeichert) |
+| `defaultWidth` | `number` | `256` | Anfängliche ungesteuerte Desktop-Breite (px) |
+| `width` | `number` | — | Gesteuerte Desktop-Breite (px) |
+| `onWidthChange` | `(width: number) => void` | — | Callback beim Ändern der Größe oder Zurücksetzen |
+| `minWidth` | `number` | `180` | Minimale Ziehbreite (px) |
+| `maxWidth` | `number` | `480` | Maximale Ziehbreite (px, zusätzlich begrenzt auf `55%` der Containerbreite) |
+
+### `Sidebar`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `side` | `'left' \| 'right'` | `'left'` | Andockkante |
+| `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | Layout-Modus (angedockt / schwebendes Glas / Inset-Split) |
+| `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | Einklappmodus (aus dem Bildschirm schieben / Icon-Leiste / fixiert) |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material, das auf die Glastönung reagiert; `false` rendert 100 % opak |
+| `resizable` | `boolean` | `true` | Ziehgriff zur Größenänderung zwischen Seitenleiste und Hauptinhalt anzeigen |
+
+### `SidebarInset`
+
+Hauptinhaltscontainer (`<main>`). Teilt standardmäßig die `large`-Liquid-Glass-Fläche (`LiquidSurfaceBackdrop`) und schaltet innere Inhalte automatisch auf Over-Glass um.
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material, das auf die Glastönung reagiert; `false` rendert 100 % opak |
+
+### `SidebarMenuSub`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `true` | Steuert die Sichtbarkeit ausgeklappter Untermenüs, während verschachtelte Bäume im eingeklappten `icon`-Flyout-`DropdownMenu` verfügbar bleiben |
+
+### `SidebarTrigger`
+
+Leitet alle `Button`-Props weiter. Übergeben Sie `<SidebarTrigger glass />` außerhalb von Glascontainern; schaltet in `SidebarInset` automatisch auf Over-Glass um.
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`SidebarProvider` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.sidebar` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<SidebarMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.sidebar` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `title` | Seitenleiste |
+| `toggle` | Seitenleiste umschalten |
+| `expandDragAriaLabel` | Ziehen zum Erweitern der Seitenleiste |
+| `resizeAriaLabel` | Breite der Seitenleiste anpassen |
+| `expandDragTitle` | Ziehen zum Erweitern, Doppelklick zum Zurücksetzen |
+| `resizeTitle` | Ziehen zum Anpassen, Doppelklick zum Zurücksetzen |
+| `railAriaLabel` | Seitenleiste anpassen oder umschalten |
+| `railTitle` | Ziehen zum Anpassen, Klick zum Umschalten, Doppelklick zum Zurücksetzen |

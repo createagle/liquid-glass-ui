@@ -1,0 +1,49 @@
+---
+title: Badge
+description: "شارة كبسولية متجاوبة بأسلوب Apple Liquid Glass تحافظ على جميع أنماط shadcn الدلالية الستة مع تفعيل Liquid Glass افتراضيًا ولون التمييز الديناميكي والوضع المعتم `glass={false}`."
+keywords:
+  - شارة
+  - وسم
+  - كبسولة
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Badge>` مع دعم `render` متعدد الأشكال مثل `<a>`)، محافظًا على الأنماط الدلالية الستة مع Apple Liquid Glass وألوان التمييز الديناميكية جاهزة فورًا:
+
+- **شكل كبسولي كامل**: يستخدم دائمًا `rounded-full` بأحجام متجاوبة `sm` و`default` و`lg`.
+- **Liquid Glass افتراضيًا**: مفعّل افتراضيًا (`glass={true}`) ويتفاعل مباشرةً مع تظليل الزجاج ولون التمييز العام؛ مرّر `glass={false}` في أي وقت لشارة معتمة عالية التباين.
+
+## جميع الأنماط الدلالية
+
+بدّل لون التمييز وتظليل الزجاج في الشريط الجانبي لمشاهدة استجابة كل نمط لحظيًا:
+
+<ComponentPreview name="badge-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/badge.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/badge
+```
+
+## سلم الأحجام
+
+متوفر بأحجام الكبسولة `sm` و`default` و`lg`:
+
+<ComponentPreview name="badge-sizes" />
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | الأنماط الدلالية الستة القياسية في shadcn (يتبع `default` و`link` لون التمييز العام) |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | سلم حجم الكبسولة |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass؛ `false` يعرض المكافئ Bordered المعتم 100% |
+| `render` | `ReactElement` | — | تصيير Base UI متعدد الأشكال، مثل `render={<a href="..." />}` |

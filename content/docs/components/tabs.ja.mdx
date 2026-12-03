@@ -11,12 +11,14 @@ keywords:
   - Motion
 ---
 
-`@base-ui/react/tabs`、`@liqui-design/glass`、`motion/react` を基盤に、**Apple iOS 27（Segmented Controls / Tab Bars）** と **macOS 27（Segmented Controls）** 仕様を忠実に再現します：
+`@base-ui/react/tabs`、内蔵の `liquid-lens`、`motion/react` を基盤に、**Apple iOS 27（Segmented Controls / Tab Bars）** と **macOS 27（Segmented Controls）** 仕様を忠実に再現します：
 
 - **ダイナミック液態レンズ**：クリックまたは**アクティブカプセルを長押しドラッグ**すると透明な光学レンズ（`blur: 0`、`dispersion: 0.06`）が浮き上がり、通過する文字やアイコンを拡大屈折させ、速度に応じて伸縮します。
 - **レスポンシブ自動切替**：`< 768px`（iOS 27）と `>= 768px`（macOS 27）でサイズ・角丸・アイコン配置を自動切替します。
 
 ## フローティング Liquid Glass（Glass）
+
+クリックで切り替えるか、**アクティブなカプセルを押したまま左右にドラッグ**すると、液態レンズが下の文字を拡大し色分散させる様子を確認できます：
 
 <ComponentPreview name="tabs-liquid-hero" />
 
@@ -33,19 +35,28 @@ npx shadcn@latest add @liquid-glass/tabs
 
 ## フローティング Tab Bar（iOS 27 ↔ macOS / iPad 27）
 
-同一の `variant="tab-bar"` がモバイルでは `62px` 縦積みアイコン＋ラベル（スワイプスクラブ対応）、デスクトップでは `44px` 横並びカプセルバーへ自動変形します：
+同一の `variant="tab-bar"` がブレークポイントに応じて自動で変形します：
+
+- **モバイル（`< 768px`）**：iOS 27 を象徴する `62px` のフローティングガラスカプセル。アイコンと `11px` ラベルを縦に積み、アクティブ色は Apple Blue `#0088FF` / `#0091FF`、ドラッグでのスクラブ切り替えに対応します。
+- **デスクトップ（`>= 768px`）**：iPad / macOS 27 の `44px` 横並び（アイコン + ラベル）フローティングカプセルナビゲーションに広がります。
 
 <ComponentPreview name="tabs-floating-tab-bar" />
 
 ## セグメントコントロール（Default）
 
+iOS 27（`44px` カプセルトラック）と macOS 27（`32px` コンパクトトラック）に準拠し、ドラッグ中は同じ水滴屈折を表示します：
+
 <ComponentPreview name="tabs-segmented" />
 
 ## アンダーライン（Line）
 
+コンテンツの区分、フォーム、設定ページに最適で、Apple Blue のスプリング下線インジケーターが付きます：
+
 <ComponentPreview name="tabs-line" />
 
 ## 縦並びタブ（Vertical）
+
+`orientation="vertical"` を渡すと、縦型のフローティング Liquid Glass タブになります：
 
 <ComponentPreview name="tabs-vertical" />
 

@@ -1,0 +1,45 @@
+---
+title: Pagination
+description: "Paginatore Apple 27 basato su Button con capsula d'accento per la pagina attiva, pulsanti ghost per le altre pagine e aree tattili da 44px su mobile ↔ 32px su desktop."
+keywords:
+  - Paginazione
+  - Numeri di pagina
+  - Navigazione
+---
+
+Completamente compatibile con l'API JSX standard di shadcn/ui (`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`):
+
+- **Pillole di pagina**: La pagina attiva utilizza `default` (colore d'accento pieno del tema con cifre bianche in grassetto), mentre le altre pagine usano pulsanti senza bordo `ghost`.
+- **Aree tattili**: Eredita il dimensionamento `icon` di `Button`: 44px su mobile ↔ 32px su desktop.
+- **i18n integrato**: Risolve automaticamente le etichette `Previous` / `Next` da `<LiquidGlassProvider locale={lang}>` (12 lingue principali), oppure sovrascrivile con la prop `text`.
+
+<ComponentPreview name="pagination-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/pagination.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/pagination
+```
+
+{/* i18n:auto */}
+
+## Lingua e testi
+
+`Pagination` accetta `locale` e `messages`, applicati a tutte le parti e agli overlay aperti, con priorità rispetto a `<LiquidGlassProvider locale messages>`. Per sovrascrivere i testi globalmente usa `messages.pagination` sul provider. Vedi [Internazionalizzazione](/it/docs/i18n).
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Lingua dell’interfaccia di questo componente (qualsiasi tag BCP 47; fallback in inglese se non supportata) |
+| `messages` | `Partial<PaginationMessages>` | Sovrascritture di testo unite ai testi integrati e al `messages.pagination` globale |
+
+| Chiave | Testo integrato (Italiano) |
+| :--- | :--- |
+| `label` | Paginazione |
+| `previous` | Precedente |
+| `next` | Successivo |
+| `morePages` | Altre pagine |

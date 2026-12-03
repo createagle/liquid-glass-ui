@@ -1,0 +1,35 @@
+---
+title: Empty
+description: "Estado vacío estilo Apple 27 inspirado en ContentUnavailableView, con mosaico de icono redondeado, título destacado, descripción secundaria y ranura de acción (título 20px móvil ↔ 15px escritorio)."
+keywords:
+  - Vacío
+  - Estado vacío
+  - Sin datos
+  - ContentUnavailableView
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`Empty` / `EmptyHeader` / `EmptyMedia` / `EmptyTitle` / `EmptyDescription` / `EmptyContent`):
+
+- **Estilo ContentUnavailableView**: mosaico de icono redondeado acompañado de título seminegrita y descripción atenuada.
+- **Tipografía responsiva**: el título escala de 20px en móvil ↔ 15px en escritorio; la descripción de 15px ↔ 13px.
+- **Liquid Glass por defecto**: se renderiza como panel Liquid Glass por defecto; pasa `glass={false}` para una superficie transparente (puedes añadir `border` para un contorno discontinuo).
+
+<ComponentPreview name="empty-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/empty.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/empty
+```
+
+## Props API
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass sensible al tinte de cristal; `false` renderiza una variante 100% opaca / sin fondo. Cambia automáticamente a Over-Glass sobre superficies de cristal |
+| `surface` | `'default' \| 'over-glass'` | Detectado automáticamente | Anula manualmente el contexto de la superficie contenedora |

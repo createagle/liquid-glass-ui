@@ -1,0 +1,92 @@
+---
+title: Combobox
+description: "Responsives durchsuchbares Apple-Liquid-Glass-Auswahlfeld mit kapselartigem macOS-27-Glaseingabefeld und schwebendem Dropdown am Desktop sowie automatischem Wechsel zu einem iOS-27-Bottom-Liquid-Glass-Drawer mit Suchleiste und gruppierter Liste mobil."
+keywords:
+  - Combobox
+  - Autovervollständigung
+  - Durchsuchbare Auswahl
+  - "Mehrfachauswahl-Chips"
+  - Drawer
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Aufgebaut auf `@base-ui/react` Combobox und `Drawer` nach derselben viewport-gesteuerten Architektur (`useIsMobile()` bei `768px`) für konsistentes plattformübergreifendes Verhalten wie `Select`:
+
+- **Desktop (`>= 768px` · macOS 27)**: Kapselartiges Liquid-Glass-Suchfeld (teilt `useLiquidFieldRefraction` mit `Input`) zusammen mit einem schwebenden `<LiquidSurfaceBackdrop tone="menu" />`-Dropdown mit Apple-Blue-Tastaturhervorhebung und Häkchen rechts (`✓`).
+- **Mobil (`< 768px` · iOS 27)**: Ein Tippen auf das Feld oder den Chip-Container öffnet einen Bottom-Liquid-Glass-`Drawer` mit `32px`-Radius oben, integrierter iOS-27-Kapsel-Suchleiste und Inset-Grouped-Liste (Einzelauswahl schließt beim Tippen; Mehrfachauswahl bietet unten „Fertig“).
+
+## Durchsuchbares Einzelauswahl-Dropdown
+
+Tippe, um Optionen in Echtzeit zu filtern; wechsle oben rechts zwischen **Desktop / Mobil**, um schwebendes Menü und Bottom-Liquid-Glass-Drawer zu vergleichen:
+
+<ComponentPreview name="combobox-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/combobox.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/combobox
+```
+
+## Mehrfachauswahl-Chips
+
+Aktiviere `multiple` mit `<ComboboxChips>` und `useComboboxAnchor()` für Inline-Eingabe und Rücktaste-Löschen am Desktop sowie einen Mehrfachauswahl-Bottom-Drawer mobil:
+
+<ComponentPreview name="combobox-multiple" />
+
+## Gruppierte Suche
+
+Strukturiere Datensätze mit `<ComboboxGroup>`, `<ComboboxLabel>` und `<ComboboxCollection>` – mobil automatisch als iOS-27-Inset-Grouped-Karten dargestellt:
+
+<ComponentPreview name="combobox-grouped" />
+
+## Props API
+
+### `ComboboxInput`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Steuerelementmaterial; `false` rendert 100 % opake Bordered-Füllung; wechselt auf Glasflächen automatisch zu Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | `'default'` | Übergib `'over-glass'`, um die Oberfläche in einer Glaskarte manuell zu überschreiben |
+| `showTrigger` | `boolean` | `true` | Zeigt den Dropdown-Chevron-Button rechts an |
+| `showClear` | `boolean` | `false` | Zeigt rechts einen Löschen-Button, wenn ein Wert gewählt ist |
+
+### `ComboboxContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `mobileTitle` | `React.ReactNode` | `'Search & Select'` / `'Select Items'` | Zentrierter Kopftitel im mobilen Bottom-Drawer |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Öffnungsseite des Desktop-Popups |
+| `sideOffset` | `number` | `8` | Abstand in px zwischen Desktop-Menü und Eingabefeld |
+| `anchor` | `React.RefObject<HTMLElement \| null>` | — | Verankert Breite und Position des Desktop-Mehrfachauswahl-Menüs an `<ComboboxChips>` |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Combobox` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.combobox` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<ComboboxMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.combobox` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `searchPlaceholder` | Optionen suchen… |
+| `selectPlaceholder` | Auswählen… |
+| `multiplePlaceholder` | Zum Auswählen tippen… |
+| `addMorePlaceholder` | Hinzufügen… |
+| `mobileTitleSingle` | Suchen & auswählen |
+| `mobileTitleMultiple` | Elemente auswählen |
+| `clearSelection` | Auswahl löschen |
+| `clearSearch` | Suche löschen |
+| `removeTag` | Tag entfernen |
+| `done` | Fertig |

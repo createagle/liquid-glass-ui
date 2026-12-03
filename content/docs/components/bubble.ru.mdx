@@ -1,0 +1,70 @@
+---
+title: Bubble
+description: "Пузыри чата в стиле Apple «Сообщения» с акцентной заливкой для отправленных, системным серым для полученных, опциональным Liquid Glass и реакциями Tapback."
+keywords:
+  - Пузырь
+  - Пузырь чата
+  - Сообщения
+  - iMessage
+  - Tapback
+  - Реакции
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`, с полиморфным `render` на `BubbleContent` для кнопок или ссылок), создан по образцу «Сообщений» iOS 27 / macOS 27:
+
+- **Адаптивная типографика**: iOS 27 `Body` 17/22 с радиусом 18px на мобильных ↔ macOS 27 13/18 с радиусом 14px на десктопе; подряд идущие пузыри плотно группируются через `BubbleGroup` (4px ↔ 2px).
+- **Семантические цвета**: `default` для отправленных (следует акценту темы, по умолчанию синий iMessage), `secondary` для полученных (`#E9E9EB` светлая / `#262629` тёмная), остальные варианты shadcn соответствуют системным заливкам Apple.
+- **Реакции Tapback**: `BubbleReactions` отображает приподнятую непрозрачную капсулу в углу пузыря с автоматическим вертикальным отступом.
+- **Опциональный Liquid Glass**: по умолчанию непрозрачные пузыри как в «Сообщениях» либо полупрозрачный Liquid Glass для нейтральных пузырей (`secondary` / `muted` / `outline`) при `glass` поверх обоев или фото; отправленные остаются непрозрачными для читаемости.
+- **Автопереключение на Over-Glass**: на стеклянных поверхностях (Card, Dialog, Sheet и др.) нейтральные пузыри автоматически переходят на плоскую заливку Over-Glass.
+
+<ComponentPreview name="bubble-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/bubble.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/bubble
+```
+
+## Все варианты
+
+<ComponentPreview name="bubble-variants" />
+
+## Пузыри Liquid Glass
+
+Смените фон предпросмотра и сдвиньте ползунок оттенка стекла слева, чтобы увидеть плавный переход от прозрачного к тонированному стеклу:
+
+<ComponentPreview name="bubble-glass" />
+
+## Различия между платформами
+
+| Свойство | Мобильные (`< 768px`, iOS 27) | Десктоп (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Font size / line height | 17px / 22px | 13px / 18px |
+| Border radius | 18px | 14px |
+| Padding | 12px × 7px | 10px × 5px |
+| Consecutive bubble gap | 4px | 2px |
+| Max width | 80% | 72% |
+
+## Props API
+
+### Пузырь
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | Семантический стиль пузыря; `default` — отправленное, `secondary` — полученное |
+| `align` | `'start' \| 'end'` | `'start'` | Горизонтальное выравнивание; внутри `Message align="end"` автоматически выравнивается по правому краю |
+| `glass` | `boolean` | `true` | Отображает нейтральные пузыри (`secondary` / `muted` / `outline`) в Liquid Glass; `false` — 100% непрозрачные пузыри Apple Messages. `default` / `tinted` / `destructive` сохраняют цветную заливку |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Вручную переопределяет контекст поверхности; `'over-glass'` автоматически внутри стеклянных контейнеров |
+
+### BubbleReactions
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | Крепится ли бейдж реакции к верхнему или нижнему краю |
+| `align` | `'start' \| 'end'` | `'end'` | Выравнивается ли бейдж реакции по начальному или конечному краю |

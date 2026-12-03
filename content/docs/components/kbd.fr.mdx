@@ -1,0 +1,44 @@
+---
+title: Kbd
+description: "Touches de raccourci clavier Liquid Glass style Apple 27 avec rendu Liquid Glass autonome par défaut, repli opaque `glass={false}` et style plat Over-Glass automatique dans les surfaces en verre ou infobulles."
+keywords:
+  - Kbd
+  - Raccourci clavier
+  - Touche
+  - Raccourci
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`Kbd` / `KbdGroup`) :
+
+- **Touches Liquid Glass par défaut** : monte un `<LiquidSurfaceBackdrop>` `small` réagissant à la teinte globale avec réfraction SDF en mode autonome ; passez `glass={false}` pour des touches 100 % opaques.
+- **Adaptation Over-Glass automatique** : À l'intérieur des surfaces en verre (`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog`, etc.), bascule automatiquement vers des touches Over-Glass plates afin d'éviter l'empilement verre sur verre ; `KbdGroup` propage `glass` aux touches enfants.
+- **Dimensionnement adaptatif** : 22px (rayon `6px`) sur mobile ↔ 20px (rayon `5px`) sur ordinateur.
+
+<ComponentPreview name="kbd-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/kbd.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/kbd
+```
+
+## Props API
+
+### Kbd
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Touche Liquid Glass réagissant à la teinte globale ; `false` affiche une touche 100 % opaque ; bascule automatiquement vers Over-Glass plat dans les surfaces en verre |
+| `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Remplacer manuellement le contexte de surface |
+
+### KbdGroup
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Propage le réglage verre par défaut aux éléments `<Kbd>` enfants |

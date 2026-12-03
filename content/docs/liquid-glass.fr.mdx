@@ -98,7 +98,7 @@ export function AppearanceSettings() {
 
 ## Teinte et accentuation locales
 
-Le `<LiquidGlassProvider>` le plus externe écrit sur `:root`. Pour attribuer des valeurs propres à une zone (ex. comparer **Clair** et **Teinté**), utilisez `<LiquidGlassConfig tint accent>`. Les overlays ouverts à l’intérieur (Popover, Select, Dialog, Drawer…) conservent automatiquement ces valeurs locales :
+La teinte et l’accentuation suivent le même modèle global / local que les autres réglages. Le `<LiquidGlassProvider>` le plus externe est global et les écrit sur `:root`. Pour attribuer des valeurs propres à une zone (par ex. comparer **Clair** et **Teinté** côte à côte), enveloppez-la dans `<LiquidGlassConfig tint accent>`. Les overlays ouverts à l’intérieur (Popover, Select, Dialog, Drawer…) sont rendus dans `<body>` via un portail, mais conservent les valeurs locales :
 
 <ComponentPreview name="liquid-glass-scoped-compare" />
 
@@ -107,30 +107,52 @@ Le `<LiquidGlassProvider>` le plus externe écrit sur `:root`. Pour attribuer de
 <LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
 ```
 
-Pour une teinte locale modifiable via son propre curseur, imbriquez un second `<LiquidGlassProvider>` : il devient local automatiquement.
+Les valeurs de `LiquidGlassConfig` sont fixes (c’est vous qui les contrôlez). Pour une teinte locale que l’utilisateur peut modifier avec son propre curseur, imbriquez un second `<LiquidGlassProvider>` : un provider imbriqué est automatiquement local, `syncToRoot={false}` n’est donc plus nécessaire.
 
 ## Surcharges par composant et priorité
 
-De la plus haute à la plus basse priorité :
+`<LiquidGlassProvider>` définit les valeurs par défaut héritées par chaque composant (`locale`, `messages`, `glass` et `disableMotion`), et chaque composant peut les remplacer avec ses propres props. De la plus haute à la plus basse priorité :
 
 1. **Prop du composant** : `glass`, `disableMotion`, `locale`, `messages`.
-2. **Portée parente la plus proche** : surface opaque (`glass={false}`), `locale` / `messages` d’un parent ou `<LiquidGlassConfig>`.
+2. **Portée parente la plus proche** : une surface ou un groupe opaque (`glass={false}`), les `locale` / `messages` d’un composant englobant (qui s’appliquent aussi à ses parties et aux overlays qu’il ouvre) ou `<LiquidGlassConfig>`.
 3. **`<LiquidGlassProvider>`** : `glass`, `disableMotion`, `locale`, `messages`.
-4. **Valeurs intégrées** : verre, animations actives, anglais (en respectant toujours Réduire les animations).
+4. **Valeurs intégrées** : matière verre (toujours avec réfraction des bords), animations actives, textes en anglais. La préférence système « Réduire les animations » désactive toujours les animations.
 
 | Réglage | Global | Par composant |
 | :--- | :--- | :--- |
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
-| `messages` | `messages={{ select: { title: '…' } }}` | `<Select messages={{ title: '…' }}>` |
-| `glass` | `<LiquidGlassProvider glass={false}>` | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` | `<Switch disableMotion={false}>` |
-| `tint` / `accent` | `<LiquidGlassProvider>` externe | `<LiquidGlassConfig tint accent>` ou provider imbriqué |
+| `messages` | `messages={{ select: { title: '…' } }}`, classé par composant | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` rend tous les composants opaques | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` désactive les animations à ressort de Motion | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | `<LiquidGlassProvider>` le plus externe (`defaultTint` / `accent`, écrits sur `:root`) | `<LiquidGlassConfig tint accent>` pour une zone, ou un provider imbriqué |
 
 <ComponentPreview name="liquid-glass-config" />
 
-Voir [Internationalisation](/fr/docs/i18n) pour la liste complète des clés de messages et les langues personnalisées.
+```tsx
+<LiquidGlassProvider
+  locale="fr"
+  glass={false}
+  messages={{
+    select: { title: 'Choisissez une option' },
+    dataTable: { empty: 'Aucune donnée' },
+  }}
+>
+  <Select>…</Select> {/* Choisissez une option · opaque */}
+  <Select locale="ja">…</Select> {/* Textes en japonais */}
+  <Dialog messages={{ close: 'Ignorer' }}>…</Dialog> {/* Ce dialogue uniquement */}
+  <Button glass>Glass</Button> {/* La prop du composant l’emporte : verre */}
+</LiquidGlassProvider>
+```
+
+Les réglages passés à un composant s’appliquent à tout ce qu’il rend : ses parties, ses enfants, les composants qu’il utilise en interne et les overlays qu’il ouvre. `<Card glass={false}>` rend aussi opaque un Popover ouvert depuis la carte, et `<DataTable locale="ja">` traduit également son Select et ses boutons internes.
+
+Les surcharges de texte sont fusionnées en profondeur : texte intégré de la langue → `messages.<key>` global → `messages` du composant. Vous n’indiquez donc que les libellés à modifier.
+
+Pour définir la langue, surcharger les textes, ajouter des langues personnalisées et consulter la liste complète des clés de messages, voir [Internationalisation](/fr/docs/i18n).
 
 ### Portée locale (`LiquidGlassConfig`)
+
+Pour modifier les réglages d’une zone sans second provider (et sans toucher à la teinte ni à l’accentuation), enveloppez-la dans `<LiquidGlassConfig>` ; les props non définies sont héritées de l’extérieur :
 
 ```tsx
 import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
@@ -149,14 +171,14 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | Opacité initiale (`0` Clair, `1` Teinté) |
 | `tint` | `number` | — | Opacité contrôlée (`0`–`1`) |
 | `onTintChange` | `(tint: number) => void` | — | Callback lors d’un changement d’opacité |
-| `locale` | `LiquidGlassLocaleInput` | — | Langue d’interface ou balise BCP 47 |
+| `locale` | `LiquidGlassLocaleInput` | — | Langue d’interface contrôlée ou balise BCP 47 (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`, `it`, `ar`) ; chaque composant utilise ses propres traductions intégrées |
 | `defaultLocale` | `LiquidGlassLocaleInput` | Du provider parent ou `'en'` | Langue initiale non contrôlée |
-| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Callback lors d’un changement de langue |
-| `messages` | `LiquidGlassMessages` | — | Surcharges globales de texte par composant |
-| `glass` | `boolean` | `true` | Matière par défaut pour les composants sans `glass` explicite |
-| `disableMotion` | `boolean` | `false` | Désactive les animations à ressort par défaut |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Callback lors d’un changement de langue (`tag` conserve les langues personnalisées comme `'vi'`) |
+| `messages` | `LiquidGlassMessages` | — | Surcharges globales de texte par composant (`{ select: { … }, dataTable: { … } }`) ; le `messages` du composant est prioritaire |
+| `glass` | `boolean` | `true` | Matière par défaut de tous les composants sans `glass` explicite ; `false` les rend tous opaques. Le `glass` du composant est prioritaire |
+| `disableMotion` | `boolean` | `false` | Désactive les animations à ressort de Motion (échelle à l’appui, indicateurs liquides, transitions de menu) de tous les composants sans `disableMotion` explicite. Le `disableMotion` du composant est prioritaire ; la préférence système « Réduire les animations » s’applique toujours |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | Clé `localStorage` ; `false` pour désactiver |
-| `syncToRoot` | `boolean` | `true` externe, `false` imbriqué | Écrit sur `:root` ou reste local au sous-arbre |
+| `syncToRoot` | `boolean` | `true` externe, `false` imbriqué | Indique si la teinte et l’accentuation s’appliquent à `:root` (global) ou au sous-arbre du provider et à ses overlays (local). Détecté automatiquement ; rarement nécessaire |
 
 ### `useLiquidGlass()`
 
@@ -197,9 +219,9 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 
 | Hook | Retour | Description |
 | :--- | :--- | :--- |
-| `useLiquidGlassLocale()` | `LiquidGlassLocale` | Langue intégrée active |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | Langue intégrée active (`locale` du composant → `LiquidGlassConfig` → provider) |
 | `useLiquidGlassLocaleTag()` | `string` | Balise d’origine pour `Intl` |
-| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | Textes de votre composant fusionnés avec `messages[key]` global |
-| `useInheritedGlass(glass?)` | `boolean` | Résout `glass` via la chaîne d’héritage |
-| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true` si les animations doivent être désactivées |
-| `useLiquidGlassPortalProps()` | `object` | À appliquer sur un Portal personnalisé pour garder teinte/accent local |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | Textes de votre composant : `table[locale]` fusionné en profondeur avec le `messages[key]` global et les props du composant |
+| `useInheritedGlass(glass?)` | `boolean` | Résout la prop `glass` : valeur propre → surface englobante → `glass` global → `true` (depuis `liquid-surface`) |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true` lorsque les animations doivent être ignorées : `disableMotion` du composant → réglage global, ou la préférence système « Réduire les animations » |
+| `useLiquidGlassPortalProps()` | `object` | À appliquer à un conteneur Portal personnalisé (`<XxxPrimitive.Portal {...props}>`) pour que les overlays conservent la teinte et l’accentuation locales |

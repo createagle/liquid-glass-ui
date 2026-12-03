@@ -1,0 +1,83 @@
+---
+title: Dialog
+description: "Zentrierter Apple-Liquid-Glass-Dialog mit einheitlicher Modal-Darstellung auf Desktop und Mobil, integriertem Vollbild-Umschalter sowie fixiertem Kopf-/Fußbereich und scrollbarem Inhalt."
+keywords:
+  - Dialog
+  - Modal
+  - Maximieren
+  - Vollbild
+  - macOS 27
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogBody>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`), für ein einheitliches zentriertes Liquid-Glass-Modal auf Desktop und Mobil:
+
+- **Einheitliches zentriertes Modal**: Auf Basis von `@base-ui/react/dialog` mit zentriertem Liquid-Glass-Fenster (`26px` Radius) auf Desktop und Mobil, weichen inneren Lichtkanten, runden Steuerbuttons oben rechts und Live-Reaktion auf `--liquid-glass-tint`.
+- **Auf Vollbild maximieren**: Ein integrierter Maximieren-/Wiederherstellen-Button links neben dem Schließen-Button dehnt den Dialog auf den gesamten Viewport aus (inkl. mobiler Safe-Area) und stellt ihn per Klick wieder her.
+- **Fixierter Kopf & Fuß**: `DialogHeader` bleibt oben und `DialogFooter` unten fixiert, während der mittlere Bereich automatisch die restliche Höhe nutzt und bei Überlauf unabhängig scrollt.
+
+## Live-Vorschau
+
+Öffne den Dialog, um das zentrierte Liquid-Glass-Modal und den Maximieren-Button oben rechts zu testen, oder regle die Glasdeckkraft in der Seitenleiste:
+
+<ComponentPreview name="dialog-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dialog.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dialog
+```
+
+## Dialog für Freigabeeinstellungen
+
+Kombiniere `Switch`, `Button` und dezente Gruppenkarten sauber auf der Liquid-Glass-Fläche oder aktiviere `showCloseButton` im `DialogFooter`:
+
+<ComponentPreview name="dialog-share-sheet" />
+
+## Langer scrollbarer Inhalt & Maximieren
+
+Vergrößere die Breite über `className` (z. B. `md:max-w-lg`), während Kopf und Fuß fixiert bleiben und der Mittelbereich eigenständig scrollt:
+
+<ComponentPreview name="dialog-scrollable" />
+
+## Props API
+
+### `DialogContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `showCloseButton` | `boolean` | `true` | Zeigt den runden Apple-Schließen-Button oben rechts |
+| `showMaximizeButton` | `boolean` | `true` | Zeigt den Maximieren-/Wiederherstellen-Button links neben dem Schließen-Button |
+| `maximized` | `boolean` | — | Kontrollierter Maximiert-Zustand, der den Dialog auf den gesamten Viewport ausdehnt |
+| `defaultMaximized` | `boolean` | `false` | Anfänglicher unkontrollierter Maximiert-Zustand |
+| `onMaximizedChange` | `(maximized: boolean) => void` | — | Callback bei Änderung des Maximiert-Zustands |
+| `className` | `string` | — | Passt Breite, Radius oder Abstände des Panels an (Standard `md:max-w-md` im Normalzustand) |
+
+### `DialogFooter`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `showCloseButton` | `boolean` | `false` | Fügt im Footer automatisch einen sekundären „Schließen“-Button an |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Dialog` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.dialog` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<DialogMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.dialog` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `close` | Schließen |
+| `maximize` | Maximieren |
+| `restore` | Wiederherstellen |

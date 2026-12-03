@@ -1,0 +1,54 @@
+---
+title: Accordion
+description: "Aufklappbare Liste im Apple-27-Stil mit haarfeinen Trennlinien, einem rechten Chevron, der sich beim Öffnen um 90° dreht, und federnder Höhenanimation. Passt sich zwischen 44px-Touch-Zeilen mobil und 32px-Zeilen am Desktop an und wird in einer Glas-Card automatisch zum Inset-Grouped-Abschnitt."
+keywords:
+  - Akkordeon
+  - Ausklappbar
+  - Erweiterbar
+  - FAQ
+  - macOS 27
+  - iOS 27
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`, mit Unterstützung für `multiple` und `value` / `defaultValue`):
+
+- **Ausklapp-Indikator**: Ein einzelnes nachgestelltes `chevron.right` dreht sich beim Öffnen mit der Apple-27-Kurve `cubic-bezier(.32,.72,0,1)` um 90° nach unten.
+- **Responsive Zeilenhöhe & Typografie**: 44px-Touch-Zeilen und 17px-Fließtext (iOS `Body`) mobil ↔ 32px-Kompaktzeilen und 13px-Text am Desktop.
+- **Höhenanimation**: Animiert Höhe und Deckkraft beim Öffnen und Schließen fließend; wechselt sofort, wenn „Bewegung reduzieren“ aktiviert ist.
+- **Standardmäßig Liquid Glass**: Rendert als Inset-Grouped-Liquid-Glass-Panel, das auf den globalen Glaston reagiert; mit `glass={false}` erhältst du eine schlichte Liste ohne Hintergrund. Wechselt innerhalb einer Glas-`Card` automatisch zu einer schlichten Liste, um Glas-auf-Glas zu vermeiden.
+
+## Liquid Glass Akkordeon
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/accordion.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/accordion
+```
+
+## Mehrere geöffnete Einträge
+
+<ComponentPreview name="accordion-multiple" />
+
+## Verschachtelt in einer Glas-Card
+
+Wechselt in einer Glas-`Card` automatisch zu einer schlichten Liste, um Glas-auf-Glas zu vermeiden:
+
+<ComponentPreview name="accordion-plain" />
+
+## Props API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material, das auf den globalen Glaston reagiert; `false` rendert das 100 % opake Pendant (unabhängig vom Glaston). Wechselt auf Glasflächen automatisch zu Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Überschreibt den umgebenden Oberflächenkontext manuell |
+| `multiple` | `boolean` | `false` | Erlaubt das gleichzeitige Öffnen mehrerer Einträge |
+| `value` / `defaultValue` | `any[]` | — | Kontrollierte / unkontrollierte Werte geöffneter Einträge |
+| `onValueChange` | `(value: any[]) => void` | — | Callback bei Änderung der geöffneten Einträge |
+| `disabled` | `boolean` | `false` | Deaktiviert das gesamte Akkordeon oder ein einzelnes `AccordionItem` |

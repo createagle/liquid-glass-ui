@@ -1,0 +1,68 @@
+---
+title: Slider
+description: "Controle deslizante horizontal em cápsula Liquid Glass inspirado no Apple iOS 27 e macOS 27, expandindo-se em uma gota refrativa transparente ao arrastar com marcas de graduação, intervalos de alça dupla e trilhas de vidro estilo Central de Controle."
+keywords:
+  - Controle deslizante
+  - Controle de volume
+  - Controle de brilho
+  - Liquid Glass
+  - Refração óptica
+  - Marcações
+  - Movimento
+---
+
+Construído sobre `@base-ui/react/slider`, `LiquidLens` e `motion/react` para capturar fielmente as proporções e a refração ao arrastar dos controles deslizantes Liquid Glass do **Apple macOS 27** e **iOS 27**:
+
+- **Alça de gota refrativa**: Pressionar ou arrastar a alça em cápsula expande-a em uma lente óptica transparente (`LiquidLens`) que amplia e curva a trilha azul subjacente e as marcas de graduação antes de retornar suavemente com mola ao soltar.
+- **Marcações nativas e intervalo**: Suporta valores únicos, intervalos de alça dupla e marcas de graduação uniformemente espaçadas no estilo Ajustes do Sistema do macOS (`ticks`).
+- **Responsivo ao viewport**: Adapta automaticamente a espessura da trilha e as dimensões da alça entre `< 768px` (iOS 27) e `>= 768px` (macOS 27).
+
+## Controle deslizante refrativo Liquid Glass
+
+Pressione e arraste a alça horizontal em cápsula para a esquerda ou direita para observar a gota líquida refratar a barra de preenchimento azul com dispersão sutil nas bordas:
+
+<ComponentPreview name="slider-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/slider.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/slider
+```
+
+## Marcações do macOS
+
+Passe `ticks` (booleano ou quantidade personalizada) para marcas de graduação uniformemente espaçadas no estilo Ajustes do Sistema do macOS abaixo da trilha:
+
+<ComponentPreview name="slider-ticks" />
+
+## Intervalo de alça dupla
+
+Passe um array de dois números para seleção de intervalo, dando a cada alça sua própria gota refrativa independente:
+
+<ComponentPreview name="slider-range" />
+
+## Trilha de vidro da Central de Controle
+
+Combine a trilha `glass` padrão com `size="lg"` para controles deslizantes de brilho e volume no estilo Central de Controle da Apple:
+
+<ComponentPreview name="slider-control-center" />
+
+## Props API
+
+### `Slider`
+
+Suporta todas as props padrão `Slider.Root` de `@base-ui/react/slider` (`value`, `defaultValue`, `onValueChange`, `min`, `max`, `step`, `orientation`, `disabled`, etc.) além de:
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Trilha Liquid Glass translúcida e alça de gota refrativa ao arrastar; `false` renderiza trilha cinza 100% opaca e alça branca sólida |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Escala de tamanho responsiva calibrada para mobile e desktop |
+| `ticks` | `boolean \| number` | `false` | Exibir marcas de graduação uniformemente espaçadas estilo macOS (ou especificar quantidade exata) |
+| `refraction` | `number` | `1` | Multiplicador de refração de Snell para a borda da gota arrastada |
+| `dispersion` | `number` | `0.055` | Dispersão cromática RGB sutil nas bordas da gota (`0` desativa) |
+| `disableMotion` | `boolean` | `false` | Desativar refração de lente líquida e física de mola (respeita `prefers-reduced-motion`) |

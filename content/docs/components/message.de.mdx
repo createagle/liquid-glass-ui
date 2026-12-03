@@ -1,0 +1,47 @@
+---
+title: Message
+description: "Zeilenlayout für Gruppenchat-Nachrichten mit Avatar, Absendername, Chat-Sprechblasen und Zustellstatus nach Apple-Messages-Richtlinien."
+keywords:
+  - Nachricht
+  - Chat
+  - Gruppenchat
+  - Avatar
+  - Lesebestätigung
+  - iMessage
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`), direkt auf [Bubble](/de/docs/components/bubble) abgestimmt:
+
+- **Gruppenchat-Typografie**: Absendernamen (`MessageHeader`) und Zustellbestätigungen (`MessageFooter`) verwenden Sekundärtext in 12px auf iOS ↔ 11px auf macOS, ausgerichtet am inneren Texteinzug der Sprechblase.
+- **Avatar**: `MessageAvatar` rendert einen Kreis mit 28px auf iOS ↔ 24px auf macOS und grauem Kontakte-Verlauf (akzeptiert Initialen oder eine `Avatar`-Komponente) und richtet sich automatisch an der letzten Sprechblase aus, wenn `MessageFooter` vorhanden ist.
+- **Ausrichtung**: `Message align="end"` kehrt die Zeile um und richtet untergeordnete Sprechblasen sowie Zustellbestätigungen rechtsbündig aus.
+
+<ComponentPreview name="message-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message
+```
+
+## Plattformunterschiede
+
+| Eigenschaft | Mobil (`< 768px`, iOS 27) | Desktop (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Avatar size | 28px | 24px |
+| Header / footer font size | 12px | 11px |
+| Avatar-to-bubble gap | 8px | 6px |
+| Message row spacing | 12px | 10px |
+
+## Props API
+
+### Nachricht
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` platziert den Avatar rechts und richtet Sprechblasen sowie Statustext rechtsbündig aus |

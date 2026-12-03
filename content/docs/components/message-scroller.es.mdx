@@ -1,0 +1,72 @@
+---
+title: MessageScroller
+description: "Contenedor de desplazamiento para historial de chat que se ancla automáticamente al último mensaje mientras preserva la posición de lectura, revelando un botón flotante Liquid Glass Ir al último al desplazarse hacia arriba."
+keywords:
+  - MessageScroller
+  - Desplazamiento
+  - Historial de chat
+  - Desplazamiento automático
+  - Ir al último
+---
+
+Basado en primitivas `@shadcn/react/message-scroller` y totalmente compatible con la API JSX estándar de shadcn/ui (`MessageScrollerProvider` / `MessageScroller` / `MessageScrollerViewport` / `MessageScrollerContent` / `MessageScrollerItem` / `MessageScrollerButton`, además de `useMessageScroller()`):
+
+- **Anclaje automático**: Sigue automáticamente los mensajes entrantes mientras está anclado abajo y preserva la posición de lectura sin interrupciones al desplazarse hacia arriba.
+- **Botón de salto Liquid Glass**: `MessageScrollerButton` flota sobre el contenido como un botón circular Liquid Glass con transiciones de escala/desvanecimiento con curva de Apple, cambiando automáticamente a Over-Glass en superficies de cristal y desactivando la animación con Movimiento Reducido.
+- **Desvanecimiento del borde inferior**: Atenúa suavemente el borde inferior del área visible con barras de desplazamiento sutiles ocultas durante el desplazamiento automático.
+
+Desplázate hacia arriba en la vista previa siguiente para revelar el botón Ir al último, o escribe un mensaje y pulsa Enter para recibir una respuesta automática:
+
+<ComponentPreview name="message-scroller-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message-scroller.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message-scroller
+```
+
+## Props API
+
+### MessageScrollerProvider
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `defaultScrollPosition` | `'start' \| 'end' \| 'last-anchor'` | — | Posición inicial de desplazamiento al montar |
+| `autoScroll` | `boolean` | — | Seguir automáticamente nuevos mensajes al estar anclado abajo |
+| `scrollEdgeThreshold` | `number` | — | Distancia en px desde el borde considerada "al final / al principio" |
+
+### MessageScrollerItem
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `messageId` | `string` | — | ID del mensaje para `scrollToMessage()` y seguimiento de visibilidad |
+| `scrollAnchor` | `boolean` | `false` | Marca el elemento como ancla para el posicionamiento `last-anchor` |
+
+### MessageScrollerButton
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'start' \| 'end'` | `'end'` | Desplazarse al mensaje más reciente o más antiguo |
+| `variant` | `Button['variant']` | `'secondary'` | Reenviado al `Button` Liquid Glass |
+| `size` | `Button['size']` | `'icon-sm'` | Reenviado a `Button` |
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`MessageScroller` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.messageScroller` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<MessageScrollerMessages>` | Textos personalizados combinados sobre los integrados y el `messages.messageScroller` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `scrollToEnd` | Ir al final |
+| `scrollToStart` | Ir al inicio |

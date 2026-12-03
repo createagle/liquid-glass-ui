@@ -1,0 +1,122 @@
+---
+title: Upload
+description: "Apple-Liquid-Glass-Datei-Upload mit edler Standard-Dropzone, Drag-and-Drop, Dateiprüfung, Fortschrittsanzeige und vollständig anpassbarem Auslöser."
+keywords:
+  - Upload
+  - "Datei-Upload"
+  - Ablagebereich
+  - "Drag & Drop"
+  - Anhang
+  - Benutzerdefinierter Trigger
+---
+
+Eine zusammensetzbare Datei-Upload-Komponente (`Upload` / `UploadTrigger` / `UploadList` / `UploadItem` / `UploadError` / `UploadClear` / `useUpload`), gestaltet für Apple macOS 27 & iOS 27 Liquid Glass:
+
+- **Verfeinerte Standard-Liquid-Glass-Dropzone**: Bietet eine transluzente Glasoberfläche mit optischer SDF-Kantenbrechung, innenliegendem gestricheltem Ablagerahmen, akzentgetöntem Squircle-Symbol und interaktiver Drag-Over-Hervorhebung.
+- **Volle Unterstützung benutzerdefinierter Trigger**: Ersetzen Sie das Trigger-Element vollständig über die polymorphe `render`-Prop (z. B. `Button`, Avatar-Auswahl oder Icon-Button), übergeben Sie `unstyled` für eigenes Styling oder nutzen Sie benutzerdefinierte / Render-Prop-`children` innerhalb der Liquid-Glass-Dropzone.
+- **Drei Dropzone-Dichten**: `default`, `sm` und einzeiliges `compact`, mit automatischem Wechsel zu Over-Glass innerhalb einer Glas-`Card` oder eines `Dialog`.
+- **Integrierte Dateivalidierung & asynchroner Upload-Lebenszyklus**: Prüft `accept`, `maxSize` und `maxFiles` sowohl beim Klicken als auch per Drag & Drop; unterstützt `onUpload` mit Fortschrittsverfolgung, Abbruch beim Entfernen, Wiederholen und automatische Bildvorschauen über `Attachment`.
+- **Integriertes 12-Sprachen-i18n**: Folgt automatisch `<LiquidGlassProvider locale>` und unterstützt lokale Überschreibungen via `messages`.
+
+<ComponentPreview name="upload-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/upload.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/upload
+```
+
+## Benutzerdefinierte Trigger-Stile
+
+Verwenden Sie `render`, um jedes beliebige Element (`Button`, Avatar, Icon-Button usw.) in einen klickbaren und Drop-fähigen Upload-Trigger zu verwandeln, oder übergeben Sie eine Render-Prop-Funktion als `children`, um den Inhalt der Liquid-Glass-Dropzone anzupassen:
+
+<ComponentPreview name="upload-custom-trigger" />
+
+## Kompakt & in einer Glass Card
+
+Verwenden Sie `size="compact"` für eine schlanke einzeilige Dropzone, die sich in einer Liquid-Glass-`Card` automatisch an Over-Glass anpasst:
+
+<ComponentPreview name="upload-compact" />
+
+## Bildergalerie-Raster
+
+Setzen Sie `layout="grid"` auf `UploadList`, um hochgeladene Dateien als einrastbare Galerie vertikaler Vorschaubildkarten anzuzeigen:
+
+<ComponentPreview name="upload-gallery" />
+
+## Props API
+
+### Upload
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `value` | `UploadFileItem[]` | — | Gesteuerte Dateiliste |
+| `defaultValue` | `UploadFileItem[]` | `[]` | Anfängliche Dateiliste für ungesteuerte Nutzung |
+| `onValueChange` | `(files: UploadFileItem[]) => void` | — | Wird bei jeder Änderung der Dateiliste aufgerufen |
+| `onFilesAdded` | `(items: UploadFileItem[], rawFiles: File[]) => void` | — | Wird mit neu akzeptierten Dateien nach der Validierung aufgerufen |
+| `onUpload` | `UploadHandler` | — | Asynchroner Upload-Handler mit `(item, { setProgress, setStatus, signal })` |
+| `onRemove` | `(item: UploadFileItem) => void` | — | Wird beim Entfernen einer Datei aufgerufen |
+| `onReject` | `(rejections: UploadRejection[]) => void` | — | Wird aufgerufen, wenn Dateien die Validierung nicht bestehen |
+| `accept` | `string` | — | Erlaubte MIME-Typen / Erweiterungen (z. B. `"image/*,.pdf"`) |
+| `multiple` | `boolean` | `true` | Auswählen oder Ablegen mehrerer Dateien erlauben |
+| `maxFiles` | `number` | — | Maximal zulässige Dateianzahl |
+| `maxSize` | `number` | — | Maximale Größe pro Datei in Bytes |
+| `disabled` | `boolean` | `false` | Deaktiviert Auswählen, Ablegen und Entfernen von Dateien |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material; `false` rendert 100 % opake Oberflächen |
+| `messages` | `Partial<UploadMessages>` | — | Integrierte lokalisierte Beschriftungen und Validierungsmeldungen überschreiben |
+
+### UploadTrigger
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `render` | `RenderProp<UploadTriggerRenderState>` | — | Standard-Dropzone durch ein beliebiges benutzerdefiniertes Trigger-Element ersetzen |
+| `children` | `ReactNode \| ((state) => ReactNode)` | — | Benutzerdefinierter Inhalt innerhalb der Dropzone (oder des `render`-Elements) mit Live-Status `{ isDragging, disabled, fileCount }` |
+| `unstyled` | `boolean` | `false` | Standard-Glas-Dropzone-Styling entfernen, um über `className` frei zu gestalten |
+| `size` | `'default' \| 'sm' \| 'compact'` | `'default'` | Dropzone-Dichte (`compact` rendert eine horizontale einzeilige Leiste) |
+| `title` / `draggingTitle` | `ReactNode` | Lokalisiert | Hauptüberschrift im Ruhe- und Drag-Over-Zustand |
+| `description` | `ReactNode` | Automatisch erzeugt | Hilfetext (wird bei Auslassung automatisch aus `accept`, `maxSize`, `maxFiles` erzeugt) |
+| `icon` | `ReactNode` | `<CloudUploadIcon />` | Benutzerdefiniertes Symbol im Squircle-Badge |
+| `browseLabel` | `ReactNode \| null` | Lokalisiert | Beschriftung auf der visuellen Durchsuchen-Kapsel (`null` blendet sie aus) |
+| `disableDrop` | `boolean` | `false` | Drag & Drop deaktivieren, während Klicken zum Durchsuchen aktiv bleibt |
+
+### UploadList
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `layout` | `'list' \| 'grid'` | `'list'` | Vertikale Listenzeilen oder horizontale einrastbare Vorschaubildkarten |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | An `Attachment`-Elemente weitergeleitete Dichte |
+| `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | Optionaler benutzerdefinierter Element-Renderer |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Upload` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.upload` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<UploadMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.upload` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `title` | Dateien hier ablegen oder zum Hochladen klicken |
+| `draggingTitle` | Zum Hochladen loslassen |
+| `description` | Dateien vom Gerät auswählen oder in diesen Bereich ziehen |
+| `browse` | Dateien wählen |
+| `uploading` | Wird hochgeladen |
+| `processing` | Wird verarbeitet |
+| `failed` | Upload fehlgeschlagen |
+| `remove` | Entfernen |
+| `retry` | Erneut versuchen |
+| `clearAll` | Alle löschen |
+| `maxSizeHint` | Bis zu \{size\} |
+| `maxFilesHint` | Max. \{count\} Dateien |
+| `fileTooLarge` | \{name\} überschreitet das Limit von \{size\} |
+| `invalidType` | \{name\} ist kein unterstützter Dateityp |
+| `tooManyFiles` | Maximal \{count\} Dateien zulässig |

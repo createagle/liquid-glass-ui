@@ -1,0 +1,64 @@
+---
+title: AlertDialog
+description: "Responsiver Apple-Liquid-Glass-Warndialog: bildet auf dem Desktop die kompakte macOS-27-Meldung mit 26px Radius und Pill-Buttons nach und wechselt mobil automatisch zur zentrierten iOS-27-Meldung mit 34px Radius und 48px-Kapselbuttons."
+keywords:
+  - AlertDialog
+  - Warnmeldung
+  - Bestätigungsdialog
+  - Löschbestätigung
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Direkt nach Apples offiziellen macOS-27- und iOS-27-Sketch-UI-Kits auf `@base-ui/react/alert-dialog` entwickelt – für strikte Bestätigungssemantik (verhindert versehentliches Schließen über den Hintergrund und verlangt eine bewusste Entscheidung), mit nativer Tailwind-`md:`-Anpassung:
+
+- **Desktop (`>= 768px` · macOS 27)**: `26px` Eckenradius, `340px` (`300px` bei `size="sm"`) Liquid-Glass-Dialog mit linksbündigem `15px`-Titel, `13.5px`-Beschreibung und `36px`-Pill-Buttons im Footer (zwei gleich breite Buttons nebeneinander, ab 3 automatisch vertikal gestapelt).
+- **Mobil (`< 768px` · iOS 27)**: Zentrierter schwebender Liquid-Glass-Dialog mit `34px` Radius, zentriertem `17px`-Titel und Text sowie den typischen vertikal gestapelten **`48px`-Kapselbuttons in voller Breite** (primäre Aktion oben, Abbrechen unten für Einhandbedienung).
+
+## Responsive Live-Vorschau
+
+Zeigt standardmäßig die macOS-27-Meldung; klicke oben rechts auf das **Mobil-Symbol**, um iOS 27 mit `34px` Radius und `48px`-Kapselbuttons zu vergleichen, oder ziehe den Glaston-Regler in der Seitenleiste:
+
+<ComponentPreview name="alert-dialog-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/alert-dialog
+```
+
+## Destruktive Bestätigung
+
+Übergib `variant="destructive"` an `<AlertDialogAction>` für den sanft-roten destruktiven Pill-Button aus macOS 27 – kombiniert mit `size="sm"` und `<AlertDialogMedia>` für unumkehrbare Aktionen:
+
+<ComponentPreview name="alert-dialog-destructive" />
+
+## Gestapelte Aktionen
+
+Sobald `<AlertDialogFooter>` **3 oder mehr** Aktionsbuttons enthält, wechselt das Layout automatisch von 2 Spalten auf einen vertikalen Stapel (entsprechend Apples Sketch-Spezifikation `Stacked`):
+
+<ComponentPreview name="alert-dialog-stacked" />
+
+## Props API
+
+### `AlertDialogContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material, das auf den globalen Glaston reagiert; `false` rendert das 100 % opake Pendant |
+| `size` | `'default' \| 'sm'` | `'default'` | Desktop-Breite: `default` ist `340px`, `sm` ist `300px` |
+
+### `AlertDialogAction` / `AlertDialogCancel`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `ButtonProps['variant']` | Action: `'default'` / Cancel: `'secondary'` | Unterstützt alle semantischen Button-Varianten wie `'default'`, `'destructive'`, `'secondary'` |
+| `glass` | `boolean` | `true` | Wie `Button`; rendert innerhalb des Dialogs automatisch als flache Over-Glass-Füllung |
+| `disableMotion` | `boolean` | `false` | Deaktiviert die federnde Druckanimation des Buttons |

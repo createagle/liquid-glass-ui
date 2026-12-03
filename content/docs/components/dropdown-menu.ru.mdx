@@ -1,0 +1,98 @@
+---
+title: DropdownMenu
+description: "Адаптивное выпадающее меню Apple Liquid Glass: на десктопе показывает парящее меню Liquid Glass macOS 27 с подсветкой #0069F9, а на мобильных автоматически переключается на свайпаемый нижний Liquid Glass Drawer iOS 27 с переходами в подменю."
+keywords:
+  - DropdownMenu
+  - Меню
+  - Подменю
+  - Нижняя шторка
+  - Шторка
+  - Горячие клавиши
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<DropdownMenu>` / `<DropdownMenuTrigger>` / `<DropdownMenuContent>` / `<DropdownMenuGroup>` / `<DropdownMenuItem>` / `<DropdownMenuCheckboxItem>` / `<DropdownMenuRadioGroup>` / `<DropdownMenuSub>`), автоматически адаптируясь через `useIsMobile()` (`768px`):
+
+- **Десктоп (`>= 768px` · macOS 27)**: на базе `@base-ui/react/menu`, открывает парящее меню Liquid Glass с радиусом `14px`, компактными строками `28px`, подсветкой `#0069F9`, галочками справа (`✓`), горячими клавишами и каскадными подменю.
+- **Мобильные (`< 768px` · iOS 27)**: Автоматически переключается на **нижний Liquid Glass Drawer iOS 27 с верхним радиусом `32px`** на базе `@base-ui/react/drawer`, с закрытием свайпом, верхней ручкой, списками Inset Grouped, галочками Apple Blue справа и навигацией по подменю внутри Drawer с `‹ Назад`. Внутри нижнего `Drawer` открывается как следующая страница этого Drawer с кнопкой Назад ([Страницы Drawer](/ru/docs/components/drawer#pages)).
+
+## Адаптивный интерактивный предпросмотр
+
+Включает заголовки групп, горячие клавиши, вложенные подменю, отключённые пункты и деструктивные действия; нажмите **значок телефона** справа сверху для просмотра нижнего Drawer iOS 27 и подменю, или настройте оттенок стекла слева:
+
+<ComponentPreview name="dropdown-menu-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dropdown-menu.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dropdown-menu
+```
+
+## Пункты с флажками
+
+По гайдлайнам меню Apple 27 галочки выровнены **справа**, чтобы иконки, подписи и заголовки секций шли по одной вертикали; на мобильных Drawer остаётся открытым по умолчанию для удобства множественного переключения:
+
+<ComponentPreview name="dropdown-menu-checkboxes" />
+
+## Радиогруппа
+
+Используйте `DropdownMenuRadioGroup` и `DropdownMenuRadioItem` для взаимоисключающих вариантов:
+
+<ComponentPreview name="dropdown-menu-radio-group" />
+
+## Примечания
+
+> **Примечание**: Base UI требует вкладывать `DropdownMenuLabel` внутрь `<DropdownMenuGroup>` для корректной доступности на десктопе и заголовков секций Inset Grouped на мобильных.
+
+## Props API
+
+### `DropdownMenuContent`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность |
+| `title` | `React.ReactNode` | — | Центрированный заголовок мобильного нижнего Drawer (автоматически меняется на заголовок подменю с кнопкой «Назад») |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Только десктоп: сторона открытия относительно триггера |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Только десктоп: выравнивание вдоль оси меню |
+| `sideOffset` | `number` | `6` | Только десктоп: расстояние в px от триггера |
+| `alignOffset` | `number` | `0` | Только десктоп: смещение в px вдоль оси выравнивания |
+
+### `DropdownMenuItem`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` применяет деструктивный стиль Apple Red |
+| `inset` | `boolean` | `false` | Добавляет левый отступ для выравнивания с пунктами с иконками |
+| `closeOnClick` | `boolean` | `true` | Автоматически закрывать меню / Drawer при клике |
+| `disabled` | `boolean` | `false` | Отключить взаимодействие с пунктом |
+
+### `DropdownMenuSubContent`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | Только десктоп: сторона подменю (на мобильных используется стек экранов в Drawer) |
+| `sideOffset` | `number` | `4` | Только десктоп: расстояние в px от родительского меню |
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`DropdownMenu` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.dropdownMenu` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<DropdownMenuMessages>` | Переопределения текстов поверх встроенных и глобального `messages.dropdownMenu` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `back` | Назад |
+| `title` | Меню |

@@ -1,0 +1,63 @@
+---
+title: Toggle
+description: "Umschaltfläche abgestimmt auf macOS-27-Werkzeugleisten und iOS-27-Touch-Maße mit deckendem Akzentzustand im gedrückten Zustand, orthogonalem Liquid-Glass-Material und automatischem Over-Glass-Wechsel."
+keywords:
+  - Umschalter
+  - Umschaltfläche
+  - Symbolleiste
+  - Gedrückter Zustand
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`<Toggle pressed onPressedChange defaultPressed>`), mit den auf Apple 27 abgestimmten Varianten `default` und `outline`:
+
+- **Gedrückter Zustand**: Verwendet deckende Theme-Akzentfüllung mit weißem Symbol (`Segmented Controls / On`) und reagiert live auf die globale Accent Color.
+- **Orthogonales `glass`-Material**: Wird standardmäßig als `Regular - Small`-Liquid-Glass-Werkzeugleisten-Button gerendert; im gedrückten Zustand legt sich die Akzentfüllung sauber über das Glas.
+- **Automatischer Over-Glass-Wechsel**: In Glasflächen (Card, Popover, Sheet usw.) weicht `glass` automatisch dem flachen Over-Glass-Stil.
+
+## Liquid-Glass-Werkzeugleiste
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle
+```
+
+## Varianten & Größen
+
+Die obere Reihe zeigt `default`, `outline`, `glass` und deaktiviert; die untere Reihe zeigt `sm`, `default` und `lg` im gedrückten Zustand:
+
+<ComponentPreview name="toggle-variants" />
+
+## Responsive Größen
+
+| Größe | Mobil (iOS 27) | Desktop (macOS 27) |
+| :--- | :--- | :--- |
+| `sm` | 34px | 24px (Standard-Werkzeugleiste / Segmentiert) |
+| `default` | 44px (HIG-Mindest-Touch-Ziel) | 28px (Groß) |
+| `lg` | 48px (Werkzeugleiste 48pt) | 36px (XL) |
+
+## Over-Glass-Oberflächenanpassung
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'outline'` | `'default'` | `default` randloser Werkzeugleisten-Toggle, `outline` neutrale Bordered-Füllung |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Responsive Größenskala (siehe Tabelle oben) |
+| `glass` | `boolean` | `true` | Liquid-Glass-Steuerelementmaterial; `false` rendert das 100 % opake Bordered-Pendant; wechselt auf Glasflächen automatisch zu Over-Glass |
+| `surface` | `'content' \| 'over-glass'` | Automatisch erkannt | Oberflächenkontext manuell überschreiben |
+| `pressed` / `defaultPressed` | `boolean` | — | Gesteuerter / ungesteuerter gedrückter Zustand |
+| `onPressedChange` | `(pressed: boolean) => void` | — | Callback bei Änderung des gedrückten Zustands |
+| `disableMotion` | `boolean` | `false` | Feder-Skalierungsanimation beim Drücken deaktivieren (respektiert `prefers-reduced-motion`) |

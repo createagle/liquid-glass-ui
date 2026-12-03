@@ -1,0 +1,89 @@
+---
+title: Questionnaire
+description: استبيان مرحلي بسؤال واحد في كل مرة مع بطاقات اختيار فردي/متعدّد بأسلوب Apple واختصارات لوحة مفاتيح بالحروف/الأرقام وحقول نص Liquid Glass وتنقّل السابق / تخطّي / التالي.
+keywords:
+  - استبيان
+  - استبيان
+  - نموذج
+  - اختيار فردي
+  - اختيار متعدّد
+  - مرحلي
+  - اختصارات
+---
+
+مبني على أساسيات `@shadcn/react/questionnaire` ومتوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Questionnaire` / `QuestionnaireProgress` / `QuestionnaireItem` / `QuestionnaireTitle` / `QuestionnaireDescription` / `QuestionnaireChoices` / `QuestionnaireChoice` / `QuestionnaireInput` / `QuestionnaireError` / `QuestionnaireActions` وأزرار التنقّل):
+
+- **سؤال واحد في كل مرة**: يعرض السؤال النشط فقط؛ ويتتبّع `QuestionnaireProgress` التقدّم ويمنع تجاوز الأسئلة المطلوبة غير المجابة مع عرض رسالة خطأ.
+- **بطاقات الخيارات**: تستخدم افتراضيًا خلايا Liquid Glass تتفاعل مع الصبغة العامة للزجاج (وتتحوّل تلقائيًا إلى تعبئات Over-Glass مسطّحة داخل البطاقات الزجاجية؛ مرّر `glass={false}` لتعبئات `Bordered`). تعرض البطاقات المختارة مسحة تمييز وإطار تمييز 1.5px مع نقاط راديو دائرية أو علامات اختيار مربّعة مستديرة مطابقة لـ `RadioGroup` / `Checkbox`.
+- **اختصارات لوحة المفاتيح**: مرّر `shortcuts="letters"` أو `"numbers"` على الجذر لعرض مفاتيح A / B / C وتمكين الاختيار الفوري من لوحة المفاتيح.
+- **عناصر المكتبة الأصلية**: تعرض الأسئلة النصية `Input` Liquid Glass وتعرض أزرار التنقّل `Button` بفيزياء ضغط Apple، وتتكيّف جميعها تلقائيًا إلى Over-Glass داخل البطاقات الزجاجية.
+- **تايبوغرافي متجاوب**: عنوان السؤال 20px (iOS `Title 3`) ↔ 15px (macOS)، الخيارات 17px ↔ 13px، وارتفاع أدنى للخيار 52px على الجوّال.
+
+<ComponentPreview name="questionnaire-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/questionnaire.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/questionnaire
+```
+
+## داخل بطاقة زجاجية
+
+<ComponentPreview name="questionnaire-card" />
+
+## ملاحظات
+
+يعرض `QuestionnaireProgress` عبارة `"Question 1 of 3"` افتراضيًا ويمكن تخصيصه عبر الخاصية `render`، مثل `render={(props, state) => <div {...props}>Step {state.current} / {state.total}</div>}`. وتتبع أزرار التنقّل `<LiquidGlassProvider locale={lang}>`.
+
+## Props API
+
+### استبيان
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `shortcuts` | `'letters' \| 'numbers'` | — | تمكين اختصارات الحروف أو الأرقام للخيارات |
+| `defaultItem` / `item` | `string` | — | `name` الابتدائي / المتحكّم به للسؤال النشط |
+| `onItemChange` | `(item: string) => void` | — | دالة استدعاء تُطلق عند تبديل الأسئلة |
+| `onSubmit` | `FormEventHandler` | — | معالج إرسال `<form>` الأصلي |
+
+### QuestionnaireItem
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | — | اسم حقل السؤال (مطلوب) |
+| `multiple` | `boolean` | `false` | وضع الاختيار المتعدّد (مربّع اختيار) |
+| `required` | `boolean` | `false` | يوسم السؤال كمطلوب |
+
+### QuestionnaireChoice
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | قيمة الخيار (مطلوب) |
+| `disabled` | `boolean` | `false` | تعطيل الخيار |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass؛ `false` يعرض تعبئة Bordered معتمة 100%؛ يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح يدويًا |
+
+تدعم أزرار التنقّل (`QuestionnairePrevious` / `QuestionnaireSkip` / `QuestionnaireNext` / `QuestionnaireSubmit`) خاصيتي `variant` و`size` من `Button` (الافتراضي `outline` / `ghost` / `default` / `default`).
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Questionnaire` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.questionnaire` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<QuestionnaireMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.questionnaire` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `previous` | السابق |
+| `skip` | تخطي |
+| `next` | التالي |
+| `submit` | إرسال |

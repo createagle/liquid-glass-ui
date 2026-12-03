@@ -1,0 +1,64 @@
+---
+title: AlertDialog
+description: مربع حوار تنبيه متجاوب بأسلوب Apple Liquid Glass يحاكي تنبيه macOS 27 المدمج بنصف قطر 26px وأزرار كبسولية على سطح المكتب، ويتكيف تلقائيًا مع تنبيه iOS 27 المتمركز بنصف قطر 34px وأزرار كبسولية بارتفاع 48px على الهاتف.
+keywords:
+  - AlertDialog
+  - تنبيه
+  - مربع تأكيد
+  - تأكيد الحذف
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+مصمم مباشرةً وفق مجموعات Sketch UI Kits الرسمية لنظامي macOS 27 وiOS 27 فوق `@base-ui/react/alert-dialog` لدلالة تأكيد صارمة (يمنع الإغلاق العرضي بالنقر خارجًا ويتطلب اختيارًا صريحًا)، مع التكيف عبر نقاط توقف Tailwind `md:` الأصلية:
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: تنبيه Liquid Glass بنصف قطر `26px` وعرض `340px` (`300px` مع `size="sm"`)، وعنوان محاذٍ لليسار بحجم `15px` ووصف `13.5px`، مع أزرار كبسولية `36px` في التذييل (زران متساويان جنبًا إلى جنب، ويتكدسان عموديًا تلقائيًا عند 3 أو أكثر).
+- **الهاتف (`< 768px` · iOS 27)**: تنبيه Liquid Glass عائم ومتمركز بنصف قطر `34px` وعنوان ووصف متمركزين بحجم `17px`، مع **أزرار iOS 27 الكبسولية بعرض كامل وارتفاع `48px`** متكدسة عموديًا (الإجراء الأساسي بالأعلى والإلغاء بالأسفل لسهولة الاستخدام بيد واحدة).
+
+## معاينة حية متجاوبة
+
+يعرض تنبيه macOS 27 افتراضيًا؛ انقر على **أيقونة الهاتف** أعلى اليمين لمقارنة نصف قطر `34px` وأزرار `48px` في iOS 27، أو اسحب شريط تظليل الزجاج في الشريط الجانبي لمعاينة مستويات الشفافية:
+
+<ComponentPreview name="alert-dialog-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/alert-dialog
+```
+
+## تأكيد إجراء تدميري
+
+مرّر `variant="destructive"` إلى `<AlertDialogAction>` للحصول على زر macOS 27 الأحمر التدميري، مع `size="sm"` و`<AlertDialogMedia>` لإبراز الإجراءات غير القابلة للتراجع:
+
+<ComponentPreview name="alert-dialog-destructive" />
+
+## إجراءات متكدسة
+
+عندما يحتوي `<AlertDialogFooter>` على **3 أزرار إجراء أو أكثر**، يتحول التخطيط تلقائيًا من صف بعمودين إلى تكديس عمودي (وفق مواصفة `Stacked` في Apple 27):
+
+<ComponentPreview name="alert-dialog-stacked" />
+
+## Props API
+
+### `AlertDialogContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج العام؛ `false` يعرض المكافئ المعتم 100% |
+| `size` | `'default' \| 'sm'` | `'default'` | عرض سطح المكتب: `default` هو `340px` و`sm` هو `300px` |
+
+### `AlertDialogAction` / `AlertDialogCancel`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `ButtonProps['variant']` | Action: `'default'` / Cancel: `'secondary'` | يدعم جميع أنماط Button الدلالية مثل `'default'` و`'destructive'` و`'secondary'` |
+| `glass` | `boolean` | `true` | مثل `Button`؛ يُعرض تلقائيًا بتعبئة Over-Glass مسطحة داخل الحوار |
+| `disableMotion` | `boolean` | `false` | تعطيل حركة النابض عند الضغط على الزر |

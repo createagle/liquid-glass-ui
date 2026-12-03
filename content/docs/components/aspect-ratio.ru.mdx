@@ -1,0 +1,31 @@
+---
+title: AspectRatio
+description: "Утилита раскладки без стилей для отображения изображений, видео или карточек с фиксированным соотношением сторон через нативный CSS `aspect-ratio`."
+keywords:
+  - AspectRatio
+  - Соотношение сторон
+  - Изображение
+  - Видео
+  - Раскладка
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui. `AspectRatio` — чистая утилита раскладки на базе нативного CSS `aspect-ratio` без материала и скруглений, поэтому легко вкладывается в стеклянные Card, Carousel и другие контейнеры. Скругления в стиле Apple добавляйте через `className`, например `rounded-[18px]` на мобильных ↔ `md:rounded-[12px]` на десктопе.
+
+<ComponentPreview name="aspect-ratio-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/aspect-ratio.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/aspect-ratio
+```
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `ratio` | `number` | — | Желаемое соотношение ширины к высоте, например `16 / 9` или `1` (обязательно) |

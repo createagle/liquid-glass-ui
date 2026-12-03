@@ -1,0 +1,54 @@
+---
+title: Accordion
+description: "Elenco espandibile in stile Apple 27 con divisori sottili, chevron finale che ruota di 90° all'apertura e animazione elastica dell'altezza. Si adatta tra righe touch da 44px su mobile e 32px su desktop e diventa una sezione Inset Grouped dentro una Card in vetro."
+keywords:
+  - Fisarmonica
+  - Espandibile
+  - Pannello richiudibile
+  - FAQ
+  - macOS 27
+  - iOS 27
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`, con supporto per `multiple` e `value` / `defaultValue`):
+
+- **Indicatore di apertura**: un singolo `chevron.right` finale ruota di 90° verso il basso all'espansione con la curva Apple 27 `cubic-bezier(.32,.72,0,1)`.
+- **Altezza righe e tipografia responsive**: righe touch da 44px e testo 17px (iOS `Body`) su mobile ↔ righe compatte da 32px e testo 13px su desktop.
+- **Animazione dell'altezza**: anima fluidamente altezza e opacità all'apertura e chiusura; passa istantaneamente quando Riduci movimento è attivo.
+- **Liquid Glass predefinito**: viene renderizzato come pannello Liquid Glass Inset Grouped reattivo alla tinta vetro globale; passa `glass={false}` per un elenco semplice senza sfondo. Passa automaticamente a elenco semplice dentro una `Card` in vetro per evitare vetro su vetro.
+
+## Accordion Liquid Glass
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/accordion.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/accordion
+```
+
+## Più elementi espansi
+
+<ComponentPreview name="accordion-multiple" />
+
+## Annidato in una Card in vetro
+
+Passa automaticamente a un elenco semplice all'interno di una `Card` in vetro per evitare la sovrapposizione vetro su vetro:
+
+<ComponentPreview name="accordion-plain" />
+
+## Props API
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro globale; `false` renderizza l'equivalente 100% opaco (senza tinta). Passa automaticamente a Over-Glass su superfici in vetro |
+| `surface` | `'default' \| 'over-glass'` | Rilevato automaticamente | Sovrascrive manualmente il contesto della superficie contenitore |
+| `multiple` | `boolean` | `false` | Consente l'espansione simultanea di più elementi |
+| `value` / `defaultValue` | `any[]` | — | Valori controllati / non controllati degli elementi espansi |
+| `onValueChange` | `(value: any[]) => void` | — | Callback invocata quando cambiano gli elementi espansi |
+| `disabled` | `boolean` | `false` | Disabilita l'intero accordion o un singolo `AccordionItem` |

@@ -1,0 +1,51 @@
+---
+title: Checkbox
+description: "Responsives Apple-Liquid-Glass-Kontrollkästchen mit einheitlicher abgerundeter Quadratform auf allen Plattformen (Quadrat für Mehrfachauswahl, Kreis für Radio), größeren mobilen Tippflächen, macOS-27-Desktop-Präzision, unbestimmtem Zustand, orthogonalem Glas und federnder Hakenanimation."
+keywords:
+  - Kontrollkästchen
+  - Unbestimmt
+  - Mehrfachauswahl
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`<Checkbox>`), plattformübergreifend angepasst über reine CSS-Viewport-Breakpoints (`md:` / `768px`):
+
+- **Einheitliche Semantik**: Behält auf Desktop und Mobil ein **abgerundetes Quadrat** bei, um sich klar von runden `RadioGroup`-Elementen abzuheben.
+- **Desktop (`>= 768px` · macOS 27)**: Ausgerichtet am Apple macOS 27 UI Kit `3 Rg`, standardmäßig `16×16` (`5px` Radius) mit dezent transluzenter Oberfläche im deaktivierten Zustand und kontrastreicher glänzender Apple-Blue-Füllung wenn aktiviert oder unbestimmt.
+- **Mobil (`< 768px` · iOS 27)**: Behält das abgerundete Quadrat bei, vergrößert sich aber auf `22×22` (`6px` Radius) mit vergrößerter Trefferfläche für müheloses Tippen mit dem Daumen.
+- **Unbestimmt & Animation**: Native Unterstützung für `indeterminate` (zentrierter abgerundeter Strich) sowie federnder `motion/react`-Haken mit Rücksicht auf `prefers-reduced-motion`.
+
+## Responsive Live-Vorschau (Alle auswählen & Unbestimmt)
+
+Schalte unten einzelne Einträge um, um das obere „Alle auswählen“-Feld zwischen aktiviert, gemischt und deaktiviert wechseln zu sehen; wechsle oben rechts zwischen **Desktop / Mobil**, um die Größen zu vergleichen:
+
+<ComponentPreview name="checkbox-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/checkbox.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/checkbox
+```
+
+## Größenskala & deaktivierte Zustände
+
+Enthält die responsiven Größen `sm`, `default` und `lg`, abgestimmt auf mobiles Tippen und Desktop-Präzision:
+
+<ComponentPreview name="checkbox-sizes" />
+
+## Props API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Größenskala (abgerundetes Quadrat: mobil `18/22/26px` ↔ Desktop `14/16/20px`) |
+| `glass` | `boolean` | `true` | Der deaktivierte Zustand nutzt Liquid Glass passend zum globalen Glaston; `false` rendert 100 % opake Bordered-Füllung |
+| `indeterminate` | `boolean` | `false` | Zeigt den zentrierten Strich für den unbestimmten Zustand nach macOS 27 |
+| `disableMotion` | `boolean` | `false` | Deaktiviert die federnde Skalierungsanimation des Hakens |

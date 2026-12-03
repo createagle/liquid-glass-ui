@@ -1,0 +1,69 @@
+---
+title: Switch
+description: "Liquid-Glass-Umschalter inspiriert von Apple iOS 27 und macOS 27, der sich beim Drücken oder Ziehen zu einem transparenten brechenden Tropfen ausdehnt und die Spurfarbe live mit Geschwindigkeitsdehnung interpoliert."
+keywords:
+  - Schalter
+  - Umschalter
+  - Liquid Glass
+  - Ziehbrechung
+  - Optische Linse
+  - Responsiv
+  - Bewegung
+---
+
+Basiert auf `@base-ui/react/switch`, `LiquidLens` und `motion/react`, um die Liquid-Glass-Schalterphysik von **Apple iOS 27** und **macOS 27** originalgetreu nachzubilden:
+
+- **Brechender Tropfen beim Drücken & Ziehen**: Klicken oder **Drücken und horizontales Ziehen des Knopfs** dehnt die weiße Kapsel zu einer transparenten optischen Linse (`LiquidLens`), die Spur und Hintergrund darunter krümmt und dabei die Spurfarbe flüssig interpoliert.
+- **Geschwindigkeitsdehnung & Federeinrasten**: Kombiniert Motion `useVelocity` und `useSpring` für organisches Stauchen und Dehnen bei schnellen Bewegungen sowie präzises Einrasten beim Loslassen.
+- **Viewport-responsiv**: Wechselt automatisch zwischen `< 768px` (iOS 27 breit `60×28px` · Apple Green) und `>= 768px` (macOS 27 kompakt `40×22px` · Apple Blue).
+
+## Brechender Liquid-Glass-Schalter
+
+Klicken Sie zum Umschalten oder **drücken und ziehen Sie den Knopf langsam nach links und rechts**, um zu beobachten, wie der brechende Tropfen den Spurrand krümmt und die Farbe in Echtzeit mischt:
+
+<ComponentPreview name="switch-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/switch.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/switch
+```
+
+## Farbvarianten & Barrierefreiheits-Labels
+
+Unterstützt die Varianten `default` (automatisch iOS Green ↔ macOS Blue), `green` und `blue`, orthogonale transluzente `glass`-Spuren sowie Apples Barrierefreiheits-Beschriftungen `I / O` über `showLabels`:
+
+<ComponentPreview name="switch-variants" />
+
+## Größenskala & deaktivierte Zustände
+
+Enthält die responsiven Größen `sm`, `default` und `lg`, deaktivierte Zustände und Tastatur-Fokusringe:
+
+<ComponentPreview name="switch-sizes" />
+
+## Verknüpftes Einstellungs-Panel
+
+Gesteuertes `checked` / `onCheckedChange`-Beispiel nach dem Vorbild der Apple-Systemeinstellungen, bei dem das Aktivieren des Flugmodus automatisch WLAN, Bluetooth und AirDrop deaktiviert:
+
+<ComponentPreview name="switch-settings-panel" />
+
+## Props API
+
+### `Switch`
+
+Unterstützt alle Standard-`Switch.Root`-Props von `@base-ui/react/switch` (`checked`, `defaultChecked`, `onCheckedChange`, `disabled`, `readOnly`, `name`, `required` usw.) sowie:
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'green' \| 'blue'` | `'default'` | Aktive Farbe; `default` passt sich automatisch an den Viewport an (iOS Green ↔ macOS Blue) |
+| `glass` | `boolean` | `true` | Transluzente Liquid-Glass-Spur und brechender Tropfen-Knopf beim Drücken/Ziehen; `false` rendert 100 % opake Spur und deckend weißen Knopf |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Responsive Größenskala abgestimmt für Mobilgeräte und Desktop |
+| `showLabels` | `boolean` | `false` | Barrierefreiheits-Indikatoren `I / O` im Apple-Stil auf der Spur anzeigen |
+| `refraction` | `number` | `1` | Snell-Brechungsmultiplikator für den Rand des gezogenen Tropfens |
+| `dispersion` | `number` | `0.055` | Subtile RGB-Farbdispersion an den Tropfenrändern (`0` deaktiviert sie) |
+| `disableMotion` | `boolean` | `false` | Flüssiglinsen-Brechung und Federphysik deaktivieren (respektiert `prefers-reduced-motion`) |

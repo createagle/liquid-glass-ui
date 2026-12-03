@@ -1,0 +1,47 @@
+---
+title: Message
+description: "Layout di riga per messaggi di chat di gruppo che combina avatar, nome del mittente, fumetti di chat e stato di consegna dimensionati secondo le linee guida Apple Messages."
+keywords:
+  - Messaggio
+  - Chat
+  - Chat di gruppo
+  - Avatar
+  - Conferma di lettura
+  - iMessage
+---
+
+Completamente compatibile con l'API JSX standard di shadcn/ui (`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`), progettato per abbinarsi direttamente a [Bubble](/it/docs/components/bubble):
+
+- **Tipografia chat di gruppo**: I nomi dei mittenti (`MessageHeader`) e le conferme di consegna (`MessageFooter`) utilizzano testo secondario da 12px su iOS ↔ 11px su macOS allineato al rientro del testo del fumetto.
+- **Avatar**: `MessageAvatar` mostra un cerchio da 28px su iOS ↔ 24px su macOS con gradiente grigio in stile Contatti (accetta iniziali o un componente `Avatar`) e si allinea automaticamente all'ultimo fumetto quando è presente `MessageFooter`.
+- **Allineamento**: `Message align="end"` inverte la riga e allinea a destra i fumetti figli e le conferme di consegna.
+
+<ComponentPreview name="message-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message
+```
+
+## Differenze tra piattaforme
+
+| Proprietà | Mobile (`< 768px`, iOS 27) | Desktop (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Avatar size | 28px | 24px |
+| Header / footer font size | 12px | 11px |
+| Avatar-to-bubble gap | 8px | 6px |
+| Message row spacing | 12px | 10px |
+
+## Props API
+
+### Messaggio
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` posiziona l'avatar a destra e allinea a destra i fumetti e il testo di stato |

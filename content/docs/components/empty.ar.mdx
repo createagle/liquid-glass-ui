@@ -1,0 +1,35 @@
+---
+title: Empty
+description: حالة فارغة بأسلوب Apple 27 مستوحاة من ContentUnavailableView، مع بلاطة أيقونة مستديرة وعنوان بارز ووصف ثانوي وخانة إجراء (العنوان 20px على الهاتف ↔ 15px على سطح المكتب).
+keywords:
+  - فارغ
+  - حالة فارغة
+  - لا توجد بيانات
+  - ContentUnavailableView
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Empty` / `EmptyHeader` / `EmptyMedia` / `EmptyTitle` / `EmptyDescription` / `EmptyContent`):
+
+- **أسلوب ContentUnavailableView**: بلاطة أيقونة مستديرة مع عنوان شبه عريض ووصف هادئ.
+- **طباعة متجاوبة**: يتدرج العنوان بين 20px على الهاتف ↔ 15px على سطح المكتب، والوصف بين 15px ↔ 13px.
+- **Liquid Glass افتراضيًا**: يُعرض كلوحة Liquid Glass افتراضيًا؛ مرّر `glass={false}` لسطح شفاف (ويمكن إضافة `border` لإطار متقطع).
+
+<ComponentPreview name="empty-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/empty.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/empty
+```
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض نمطًا معتمًا 100% أو بلا خلفية. يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |

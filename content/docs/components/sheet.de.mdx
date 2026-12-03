@@ -1,0 +1,71 @@
+---
+title: Sheet
+description: "Responsives seitliches und unteres Apple-Liquid-Glass-Panel, das auf dem Desktop als schwebender macOS-27-Liquid-Glass-Inspektor mit 26px Radius erscheint und sich auf Mobilgeräten automatisch an einen randbündigen abgerundeten iOS-27-Drawer anpasst."
+keywords:
+  - Sheet
+  - Seitenpanel
+  - Inspektor
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Basiert auf `@base-ui/react/dialog`, vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`<Sheet>` / `<SheetTrigger>` / `<SheetContent>` / `<SheetHeader>` / `<SheetFooter>` / `<SheetTitle>` / `<SheetDescription>` / `<SheetClose>`):
+
+- **Desktop (`>= 768px` · macOS 27)**: Schwebt mit `12px` Abstand und `26px` Eckenradius über dem Inhalt und fängt die luftige Hierarchie eines macOS-27-Inspektor-Panels ein.
+- **Mobil (`< 768px` · iOS 27)**: Dockt automatisch bündig am Viewport-Rand mit großen `28px` / `32px` Radien und unterem Safe-Area-Abstand an.
+
+## Responsive Live-Vorschau
+
+Bettet `Input` (automatisches Over-Glass), `Slider` und `Switch` direkt im Panel ein; wechseln Sie oben rechts zwischen **Desktop / Tablet / Mobil**, um den schwebenden und den randbündigen Modus zu vergleichen:
+
+<ComponentPreview name="sheet-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sheet.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sheet
+```
+
+## Alle vier Seiten
+
+Unterstützt `side="right" | "left" | "bottom" | "top"`, schwebend auf dem Desktop und randbündig auf Mobilgeräten:
+
+<ComponentPreview name="sheet-sides" />
+
+## Datei-Inspektor
+
+Ideal als rechtsseitiger Eigenschaften- und Metadaten-Inspektor im Stil von Finder oder Design-Tools:
+
+<ComponentPreview name="sheet-inspector" />
+
+## Props API
+
+### `SheetContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | Kante, von der aus das Panel hereingleitet |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `showCloseButton` | `boolean` | `true` | Kreisförmige Schließen-Schaltfläche oben rechts anzeigen |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Sheet` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.sheet` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<SheetMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.sheet` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `close` | Schließen |

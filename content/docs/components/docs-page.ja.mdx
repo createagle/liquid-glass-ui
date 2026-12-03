@@ -11,9 +11,9 @@ keywords:
 
 `DocsPage` は `fumadocs-ui` と同等の目次インタラクションを Liquid Glass UI のマテリアル仕様とレスポンシブ設計で実装したコンポーネントです。
 
-- **デスクトップ（ページ幅 `>= breakpoint`、既定 `768px`）**：曲線ベジェ（`default`）または折れ線（`clerk`）の SVG レールと追従ドットを備えた固定 Liquid Glass サイドバー。
+- **デスクトップ（ページ幅 `>= breakpoint`、既定 `768px`）**：右側に固定される枠なしテキストのサイドバーで、内部だけを独立してスクロールできます。曲線ベジェ（`default`）または折れ線（`clerk`）の SVG 階層レール、`clip-path` によるアクティブ範囲のハイライト、レールに沿って動くドット（`offset-path`）を備えます。
 - **モバイル（ページ幅 `< breakpoint`）**：`Collapsible` により縦方向に開閉するスティッキーヘッダー。円形進捗リングと現在の見出しタイトルを表示します。
-- **スクロール連動**：`IntersectionObserver` によるアンカー追跡を内蔵し、ページ全体だけでなく任意の `scrollContainer` にも対応します。
+- **スクロール連動**：`IntersectionObserver` によるアンカー追跡を内蔵し、ページ全体だけでなく任意の `scrollContainer` にも対応します。`single` モードと番号付きの `step` バッジも利用できます。
 
 <ComponentPreview name="docs-page-liquid-hero" />
 
@@ -28,9 +28,15 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 
+## Clerk レールとステップ表示
+
+`tableOfContent={{ style: 'clerk', single: true }}` を指定すると折れ線レールと単一ハイライトモードに切り替わり、`step` で番号バッジを表示できます。
+
+<ComponentPreview name="docs-page-clerk-style" />
+
 ## ブレークポイント
 
-`breakpoint` は（ビューポートではなく）DocsPage **自身**の幅で、この幅以上になると右側の目次カラムを表示し、未満では上部の折りたたみ目次バーを使います。数値（px）または任意の CSS 長さを指定できます。約 300px の目次カラム（間隔込み）の横に本文の幅が十分残る値を選んでください。本サイトは `960` を使用しています。
+`breakpoint` は（ビューポートではなく）DocsPage **自身**の幅で、この幅以上になると右側の目次カラムを表示し、未満では上部の折りたたみ目次バーを使います。数値（px）または任意の CSS 長さを指定できます。約 300px の目次カラム（間隔込み）の横に本文の幅が十分残る値を選んでください。本サイトは `960` を使用しています。16rem のサイドバーを開いた状態ではウィンドウ幅 1280px 以上に相当し、サイドバーを折りたたむとより狭い幅でも目次カラムが表示されます。
 
 ```tsx
 <DocsPage toc={toc} breakpoint={960}>
@@ -38,11 +44,19 @@ npx shadcn@latest add @liquid-glass/docs-page
 </DocsPage>
 ```
 
-## Clerk レールとステップ表示
+## API リファレンス
 
-`tableOfContent={{ style: 'clerk', single: true }}` を指定すると折れ線レールと単一ハイライトモードに切り替わり、`step` で番号バッジを表示できます。
-
-<ComponentPreview name="docs-page-clerk-style" />
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `toc` | `DocsPageTOCItem[]` | `[]` | 見出しの一覧（`{ title, url, depth, step? }`） |
+| `full` | `boolean` | `false` | 本文の幅を広げ、デスクトップの目次を既定で非表示にする |
+| `tableOfContent` | `DocsPageTableOfContentOptions` | `{}` | デスクトップ目次サイドバーの設定（`enabled`, `single`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`） |
+| `tableOfContentPopover` | `DocsPageTableOfContentPopoverOptions` | `{}` | モバイルの折りたたみ目次バーの設定（`enabled`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`） |
+| `scrollContainer` | `RefObject<HTMLElement \| null> \| HTMLElement \| null` | `null` | スクロール追跡とアンカー移動に使う任意のスクロールコンテナ |
+| `breadcrumb` | `ReactNode` | — | 記事タイトルの上に表示するパンくずリスト（任意） |
+| `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | 前後ページへのナビゲーションカード（任意） |
+| `breakpoint` | `number \| string` | `768` | モバイルの目次バーからデスクトップの目次カラムへ切り替わる DocsPage 自身の幅（px または任意の CSS 長さ） |
+| `disableMotion` | `boolean` | 継承（`false`） | レールと目次バーのトランジションを無効化 |
 
 {/* i18n:auto */}
 

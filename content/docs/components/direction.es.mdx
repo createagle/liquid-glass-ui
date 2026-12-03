@@ -1,0 +1,35 @@
+---
+title: Direction
+description: "Proporciona contexto de dirección de texto de derecha a izquierda (RTL) para árabe, hebreo y otras interfaces RTL para que Slider, Switch y controles Base UI se inviertan automáticamente."
+keywords:
+  - Dirección
+  - RTL
+  - LTR
+  - Internacionalización
+  - i18n
+---
+
+Totalmente compatible con la API estándar de shadcn/ui, reexportando `DirectionProvider` y `useDirection()` directamente desde `@base-ui/react`. Envolver un subárbol con `DirectionProvider` (junto con `dir="rtl"` en el contenedor) invierte automáticamente las interacciones de Base UI —como `Slider` llenándose desde la derecha e invirtiendo flechas, y `Switch` invirtiendo su dirección. Toda la biblioteca utiliza propiedades CSS lógicas (`ms-*`, `me-*`, `start-*`, `end-*`) para una alineación RTL precisa.
+
+<ComponentPreview name="direction-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/direction.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/direction
+```
+
+## Props API
+
+### DirectionProvider
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'ltr' \| 'rtl'` | `'ltr'` | Dirección del texto para el subárbol envuelto |
+
+`useDirection()` devuelve la dirección activa para componentes personalizados.

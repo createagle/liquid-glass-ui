@@ -1,0 +1,92 @@
+---
+title: Combobox
+description: منتقي قابل للبحث متجاوب بأسلوب Apple Liquid Glass بحقل زجاجي كبسولي وقائمة عائمة في macOS 27 على سطح المكتب، ويتحول تلقائيًا إلى Drawer سفلي بنمط Liquid Glass لـ iOS 27 مع شريط بحث وقائمة مجمّعة على الهاتف.
+keywords:
+  - Combobox
+  - الإكمال التلقائي
+  - اختيار قابل للبحث
+  - شرائح تحديد متعدد
+  - درج
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+مبني على Combobox من `@base-ui/react` و`Drawer` وفق البنية المتجاوبة القائمة على عرض الشاشة (`useIsMobile()` عند `768px`) لاتساق السلوك عبر المنصات مع `Select`:
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: حقل بحث كبسولي بنمط Liquid Glass (يشارك `useLiquidFieldRefraction` مع `Input`) مع قائمة عائمة `<LiquidSurfaceBackdrop tone="menu" />` بتمييز لوحة المفاتيح Apple Blue وعلامات اختيار في الطرف (`✓`).
+- **الهاتف (`< 768px` · iOS 27)**: النقر على الحقل أو حاوية الشرائح يفتح `Drawer` سفليًا بنمط Liquid Glass بنصف قطر علوي `32px` وشريط بحث كبسولي لـ iOS 27 وقائمة Inset Grouped (يغلق التحديد المفرد فورًا؛ ويوفر المتعدد زر «تم» بالأسفل).
+
+## قائمة بحث باختيار مفرد
+
+اكتب لتصفية الخيارات لحظيًا؛ بدّل بين **سطح المكتب / الهاتف** أعلى اليمين لمقارنة القائمة العائمة والدرج السفلي الزجاجي:
+
+<ComponentPreview name="combobox-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/combobox.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/combobox
+```
+
+## شرائح التحديد المتعدد
+
+فعّل `multiple` مع `<ComboboxChips>` و`useComboboxAnchor()` للكتابة المضمّنة والحذف بزر المسح على سطح المكتب، ودرج سفلي للتحديد المتعدد على الهاتف:
+
+<ComponentPreview name="combobox-multiple" />
+
+## البحث المجمّع
+
+نظّم البيانات باستخدام `<ComboboxGroup>` و`<ComboboxLabel>` و`<ComboboxCollection>`، لتُعرض تلقائيًا كبطاقات Inset Grouped لـ iOS 27 على الهاتف:
+
+<ComponentPreview name="combobox-grouped" />
+
+## Props API
+
+### `ComboboxInput`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass؛ `false` يعرض تعبئة Bordered معتمة 100%؛ يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | `'default'` | مرّر `'over-glass'` لتجاوز السطح يدويًا داخل بطاقة زجاجية |
+| `showTrigger` | `boolean` | `true` | إظهار زر سهم القائمة المنسدلة في الطرف |
+| `showClear` | `boolean` | `false` | إظهار زر مسح في الطرف عند تحديد قيمة |
+
+### `ComboboxContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `mobileTitle` | `React.ReactNode` | `'Search & Select'` / `'Select Items'` | عنوان متمركز في ترويسة الدرج السفلي على الهاتف |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | جهة فتح القائمة المنبثقة على سطح المكتب |
+| `sideOffset` | `number` | `8` | المسافة بالبكسل بين قائمة سطح المكتب والحقل |
+| `anchor` | `React.RefObject<HTMLElement \| null>` | — | يثبّت عرض وموضع قائمة التحديد المتعدد على سطح المكتب بحاوية `<ComboboxChips>` |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Combobox` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.combobox` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<ComboboxMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.combobox` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `searchPlaceholder` | ابحث في الخيارات… |
+| `selectPlaceholder` | اختر… |
+| `multiplePlaceholder` | انقر للاختيار… |
+| `addMorePlaceholder` | إضافة… |
+| `mobileTitleSingle` | البحث والاختيار |
+| `mobileTitleMultiple` | تحديد عناصر |
+| `clearSelection` | مسح التحديد |
+| `clearSearch` | مسح البحث |
+| `removeTag` | إزالة الوسم |
+| `done` | تم |

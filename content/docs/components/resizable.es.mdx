@@ -1,0 +1,28 @@
+---
+title: Resizable
+description: "Paneles redimensionables al estilo Split View de macOS 27 con divisores del sistema de 1px que se resaltan en el color de acento al pasar el cursor o arrastrar, y tiradores cápsula opcionales."
+keywords:
+  - Redimensionable
+  - Vista dividida
+  - Paneles
+  - Arrastrar
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle`, basado en `react-resizable-panels`):
+
+- **Divisor del sistema**: Línea divisoria fina de 1px que cambia a acento translúcido al pasar el cursor y a acento sólido al arrastrar o enfocar.
+- **Tirador de agarre**: `withHandle` renderiza un tirador cápsula redondeado (32px en móvil ↔ 24px en escritorio).
+
+<ComponentPreview name="resizable-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/resizable.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/resizable
+```
+

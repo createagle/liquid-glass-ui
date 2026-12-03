@@ -1,0 +1,59 @@
+---
+title: RadioGroup
+description: "Groupe radio adaptatif Apple Liquid Glass alternant entre des anneaux tactiles mobiles de 22px et des boutons radio de précision macOS 27 de 16px, avec héritage taille/verre au niveau du groupe et points intérieurs à ressort."
+keywords:
+  - RadioGroup
+  - Radio
+  - Bouton radio
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<RadioGroup>` / `<RadioGroupItem>`), s'adaptant automatiquement via les points de rupture CSS du viewport (`md:` / `768px`) :
+
+- **Ordinateur (`>= 768px` · macOS 27)** : Aligné sur le macOS 27 UI Kit `3 Rg`, avec un anneau circulaire `16×16`, un point intérieur blanc brillant de `6px` et un reflet Apple Blue.
+- **Mobile (`< 768px` · iOS 27)** : S'élargit à une cible tactile circulaire de `22×22` avec zone d'appui agrandie pour une sélection facile à une main.
+- **Héritage au niveau du groupe** : Définissez `size`, `glass` ou `disableMotion` une fois sur `<RadioGroup>` pour propager à tous les enfants `<RadioGroupItem>`, avec surcharge optionnelle par élément.
+
+## Aperçu en direct responsif
+
+Changez la visibilité AirDrop dans un panneau Liquid Glass ; basculez **Ordinateur / Mobile** en haut à droite pour comparer les tailles :
+
+<ComponentPreview name="radio-group-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/radio-group.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/radio-group
+```
+
+## Échelle de tailles et états désactivés
+
+Inclut les tailles adaptatives `sm`, `default` et `lg` ainsi que les aperçus désactivés :
+
+<ComponentPreview name="radio-group-sizes" />
+
+## Props API
+
+### `RadioGroup`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Taille par défaut propagée aux éléments (mobile `18/22/26px` ↔ ordinateur `14/16/20px`) |
+| `glass` | `boolean` | `true` | Option Liquid Glass propagée aux éléments ; `false` affiche un remplissage Bordered 100 % opaque |
+| `disableMotion` | `boolean` | `false` | Désactiver l'animation d'échelle à ressort sur le point intérieur sélectionné |
+
+### `RadioGroupItem`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | Hérité de `RadioGroup` | Remplacer la taille pour cet élément |
+| `glass` | `boolean` | Hérité de `RadioGroup` | Remplacer le matériau en verre pour cet élément |
+| `disableMotion` | `boolean` | Hérité de `RadioGroup` | Remplacer l'option d'animation pour cet élément |

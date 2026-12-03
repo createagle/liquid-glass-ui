@@ -1,0 +1,88 @@
+---
+title: Select
+description: "Адаптивный селектор Apple Liquid Glass, показывающий плавающий выпадающий список Liquid Glass macOS 27 на десктопе и автоматически переключающийся на закрываемый свайпом нижний список Drawer Liquid Glass iOS 27 на мобильных."
+keywords:
+  - Выбор
+  - Выпадающий список
+  - Нижняя шторка
+  - Шторка
+  - Боковая панель
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Стандартный JSX API shadcn/ui (`<Select>` / `<SelectTrigger>` / `<SelectValue>` / `<SelectContent>` / `<SelectGroup>` / `<SelectItem>`), автоматически адаптирующийся через `useIsMobile()` (`768px`):
+
+- **Десктоп (`>= 768px` · macOS 27)**: Работает на `@base-ui/react/select`, открывая плавающее меню Liquid Glass с подсветкой при наведении `#0069F9`, галочками справа и навигацией с клавиатуры.
+- **Мобильные (`< 768px` · iOS 27)**: Автоматически переключается на плавающий нижний Liquid Glass `Drawer` (`@base-ui/react/drawer`) с закрытием свайпом, верхней ручкой, строками Inset Grouped `50px+` и галочками Apple Blue справа.
+
+## Адаптивный интерактивный предпросмотр
+
+По умолчанию показывает выпадающий список macOS 27; нажмите на **иконку Мобильный** справа сверху, чтобы попробовать нижний Drawer iOS 27, или переключите **Code** для просмотра полного фрагмента:
+
+<ComponentPreview name="select-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/select.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/select
+```
+
+## Стили и размеры триггера
+
+Триггеры по умолчанию используют Liquid Glass (капсула `Regular - Small` в стиле `Button`); передайте `glass={false}` для непрозрачных триггеров Bordered или вложите внутрь Dialog/Popover/стеклянной Card для автоматической плоской заливки Over-Glass. Поддерживает `default`, `sm` и отключённые состояния:
+
+<ComponentPreview name="select-variants" />
+
+## Группы и разделители
+
+Рендерит компактные заголовки секций и тонкие линии на десктопе и автоматически превращается в карточки Inset Grouped iOS 27 на мобильных:
+
+<ComponentPreview name="select-grouped" />
+
+## Управляемое состояние
+
+Полностью поддерживает управляемые `value` / `onValueChange` и нативную отправку форм через `name` / `required` (автоматически синхронизирует скрытый `<input>` в мобильном режиме Drawer):
+
+<ComponentPreview name="select-controlled" />
+
+## Props API
+
+### `SelectTrigger`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал элемента Liquid Glass; `false` — 100% непрозрачный Bordered; автопереключение на Over-Glass на стеклянных поверхностях |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Переопределить контекст поверхности |
+| `size` | `'default' \| 'sm'` | `'default'` | Десктоп `32px / 28px`, автоматически переключается на `46px / 38px` на мобильных |
+| `disableMotion` | `boolean` | `false` | Отключить пружинную анимацию нажатия триггера |
+
+### `SelectContent`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность |
+| `title` | `React.ReactNode` | `'Select'` | Заголовок, отображаемый в мобильном нижнем Drawer |
+| `side` / `align` / `sideOffset` | Base UI Positioner | `'bottom' / 'start' / 6` | Позиционирование выпадающего списка только на десктопе |
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`Select` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.select` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<SelectMessages>` | Переопределения текстов поверх встроенных и глобального `messages.select` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `title` | Выбрать |

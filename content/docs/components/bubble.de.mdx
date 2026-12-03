@@ -1,0 +1,70 @@
+---
+title: Bubble
+description: "Chatblasen im Stil von Apple Nachrichten mit kräftiger Akzentfüllung für gesendete Nachrichten, Systemgrau für empfangene, optionalen Liquid-Glass-Blasen und Tapback-Reaktions-Badges."
+keywords:
+  - Sprechblase
+  - Chatblase
+  - Nachrichten
+  - iMessage
+  - Tapback
+  - Reaktionen
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`, mit polymorphem `render` auf `BubbleContent` für Buttons oder Links), gestaltet nach Apple Nachrichten in iOS 27 / macOS 27:
+
+- **Responsive Typografie**: iOS 27 `Body` 17/22 mit 18px Radius mobil ↔ macOS 27 13/18 mit 14px Radius am Desktop; aufeinanderfolgende Blasen gruppieren sich eng über `BubbleGroup` (4px ↔ 2px).
+- **Semantische Farben**: `default` für gesendete Nachrichten (folgt der Akzentfarbe, Standard iMessage-Blau), `secondary` für empfangene (`#E9E9EB` hell / `#262629` dunkel), übrige shadcn-Varianten auf Apple-Systemfüllungen abgebildet.
+- **Tapback-Reaktionen**: `BubbleReactions` rendert eine erhöhte opake Reaktionskapsel an einer Ecke der Blase mit automatischem vertikalem Abstand.
+- **Optionales Liquid Glass**: Standardmäßig opake Blasen wie in Nachrichten oder transluzentes Liquid Glass für neutrale Blasen (`secondary` / `muted` / `outline`) mit `glass` über Hintergründen oder Fotos; gesendete Blasen bleiben für gute Lesbarkeit opak.
+- **Automatischer Wechsel zu Over-Glass**: Auf Glasflächen (Glas-Card, Dialog, Sheet usw.) wechseln neutrale Blasen automatisch zu flachen Over-Glass-Füllungen, um Glas-auf-Glas zu vermeiden.
+
+<ComponentPreview name="bubble-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/bubble.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/bubble
+```
+
+## Alle Varianten
+
+<ComponentPreview name="bubble-variants" />
+
+## Liquid Glass Chatblasen
+
+Wechsle den Vorschauhintergrund und ziehe den Glaston-Regler in der linken Seitenleiste, um den stufenlosen Übergang von klarem zu getöntem Glas zu beobachten:
+
+<ComponentPreview name="bubble-glass" />
+
+## Plattformunterschiede
+
+| Eigenschaft | Mobil (`< 768px`, iOS 27) | Desktop (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Font size / line height | 17px / 22px | 13px / 18px |
+| Border radius | 18px | 14px |
+| Padding | 12px × 7px | 10px × 5px |
+| Consecutive bubble gap | 4px | 2px |
+| Max width | 80% | 72% |
+
+## Props API
+
+### Sprechblase
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | Semantischer Stil der Blase; `default` für gesendet, `secondary` für empfangen |
+| `align` | `'start' \| 'end'` | `'start'` | Horizontale Ausrichtung; innerhalb von `Message align="end"` automatisch rechtsbündig |
+| `glass` | `boolean` | `true` | Rendert neutrale Blasen (`secondary` / `muted` / `outline`) in Liquid Glass; `false` rendert 100 % opake Apple-Nachrichten-Blasen. `default` / `tinted` / `destructive` behalten ihre Farbfüllungen |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Überschreibt den Oberflächenkontext manuell; in Glascontainern automatisch `'over-glass'` |
+
+### BubbleReactions
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | Legt fest, ob das Reaktions-Badge an der oberen oder unteren Kante sitzt |
+| `align` | `'start' \| 'end'` | `'end'` | Legt fest, ob das Reaktions-Badge am Anfang oder Ende ausgerichtet ist |

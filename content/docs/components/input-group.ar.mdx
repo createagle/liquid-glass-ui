@@ -1,0 +1,73 @@
+---
+title: InputGroup
+description: "حقل مركّب متوافق مع Apple 27 Text Fields يجمع أشرطة البحث والعناوين ومحررات الرسائل في كبسولة واحدة بمادة Liquid Glass افتراضيًا وتحويل تلقائي إلى Over-Glass."
+keywords:
+  - InputGroup
+  - حقل البحث
+  - شريط العنوان
+  - بادئة
+  - لاحقة
+  - ملحق
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`InputGroup` / `InputGroupAddon` / `InputGroupInput` / `InputGroupTextarea` / `InputGroupButton` / `InputGroupText`):
+
+- **سطح كبسولي موحّد**: يعرض `InputGroup` السطح الخارجي بارتفاع `Input` (44px على الهاتف ↔ 34px على سطح المكتب) بينما تبقى عناصر التحكم الداخلية شفافة داخل نفس الكبسولة.
+- **Liquid Glass افتراضيًا**: يشارك مادة `Regular - Small` وانكسار SDF مع `Input` / `Button` الزجاجي؛ مرّر `glass={false}` لحقل أبيض معتم 100%.
+- **تحويل تلقائي إلى Over-Glass**: يتحول إلى تعبئة Over-Glass مسطحة عند التداخل على سطح زجاجي ويمتد تلقائيًا إلى أزرار `InputGroupButton` الفرعية.
+- **تخطيط متعدد الأسطر**: يتحول تلقائيًا إلى مستطيل مستدير الزوايا (18px على الهاتف ↔ 12px على سطح المكتب) عند احتوائه على `InputGroupTextarea` أو ملحقات `block-start` / `block-end`.
+
+## شريط البحث والعنوان بنمط Liquid Glass
+
+<ComponentPreview name="input-group-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input-group.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input-group
+```
+
+## ملحقات البادئة واللاحقة
+
+بادئة نصية، ولاحقة اختصار لوحة مفاتيح، ولاحقة وحدة `size="sm"`، وحالة غير صالحة (جميعها مع `glass={false}`):
+
+<ComponentPreview name="input-group-addons" />
+
+## محرر متعدد الأسطر وإجراءات التذييل
+
+<ComponentPreview name="input-group-textarea" />
+
+## تكيف سطح Over-Glass
+
+<ComponentPreview name="input-group-over-glass" />
+
+## Props API
+
+### InputGroup
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | ارتفاع الحقل، متزامن تلقائيًا مع `InputGroupInput` |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass؛ `false` يعرض Bordered المعتم 100%؛ يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |
+
+### InputGroupAddon
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | موضع الملحق؛ النقر على المساحة الفارغة فيه يركّز الحقل |
+
+### InputGroupButton
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'` | `'xs'` | يتبع سلم أحجام `Button` |
+| `variant` | `Button['variant']` | `'ghost'` | النمط الدلالي للزر |

@@ -1,0 +1,43 @@
+---
+title: Breadcrumb
+description: "Von der Finder-Pfadleiste inspirierte Breadcrumb-Navigation mit abgerundeten Hover-Highlights, haarfeinen Chevron-Trennern und 15px mobil ↔ 13px Desktop Typografie."
+keywords:
+  - Breadcrumb
+  - Pfadleiste
+  - Navigation
+  - macOS 27
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`Breadcrumb` / `BreadcrumbList` / `BreadcrumbItem` / `BreadcrumbLink` / `BreadcrumbPage` / `BreadcrumbSeparator` / `BreadcrumbEllipsis`, mit polymorphem `render` bei `BreadcrumbLink`):
+
+- **Finder-Pfadleisten-Stil**: Links zeigen beim Überfahren eine dezente abgerundete Hervorhebung, während die aktuelle Seite fett dargestellt wird.
+- **Haarfeiner Trenner**: Dezentes `chevron.right` in 14px mobil ↔ 12px am Desktop.
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/breadcrumb.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/breadcrumb
+```
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Breadcrumb` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.breadcrumb` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<BreadcrumbMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.breadcrumb` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `label` | Brotkrümelnavigation |
+| `more` | Mehr |

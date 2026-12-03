@@ -1,0 +1,44 @@
+---
+title: Kbd
+description: "Tastenkürzel-Kappen in Apple-27-Liquid-Glass mit eigenständigem Liquid-Glass-Rendering standardmäßig, opakem Fallback `glass={false}` und automatischem flachem Over-Glass auf Glasflächen oder in Tooltips."
+keywords:
+  - Kbd
+  - Tastenkürzel
+  - Tastenkappe
+  - Kürzel
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`Kbd` / `KbdGroup`):
+
+- **Standardmäßig Liquid-Glass-Tastenkappen**: Bindet eigenständig einen `small` `<LiquidSurfaceBackdrop>` passend zum globalen Glaston mit SDF-Randbrechung ein; `glass={false}` liefert 100 % opake Tastenkappen.
+- **Automatische Over-Glass-Anpassung**: Innerhalb von Glasflächen (`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog` usw.) wird automatisch auf flache Over-Glass-Tastenkappen umgeschaltet, um Glas-auf-Glas-Stapelung zu vermeiden; `KbdGroup` vererbt `glass` an untergeordnete Tastenkappen.
+- **Responsive Größen**: 22px (`6px` Radius) auf Mobilgeräten ↔ 20px (`5px` Radius) auf dem Desktop.
+
+<ComponentPreview name="kbd-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/kbd.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/kbd
+```
+
+## Props API
+
+### Kbd
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Tastenkappe, die auf den globalen Glaston reagiert; `false` rendert eine 100 % opake Tastenkappe; schaltet in Glasflächen automatisch auf flaches Over-Glass um |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Oberflächenkontext manuell überschreiben |
+
+### KbdGroup
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Vererbt die Standard-Glaseinstellung an untergeordnete `<Kbd>`-Elemente |

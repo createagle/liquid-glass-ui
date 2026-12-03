@@ -1,0 +1,115 @@
+---
+title: Sidebar
+description: "Système de barre latérale adaptatif Apple Liquid Glass avec panneaux en verre flottants macOS 27 au rayon de 22px, mode réduit en icônes, poignées de séparation redimensionnables et adaptation automatique en Sheet coulissant iOS 27 sur mobile."
+keywords:
+  - Barre latérale
+  - Barre latérale de navigation
+  - Barre latérale flottante
+  - Barre latérale repliable
+  - Raccourci ⌘B
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Entièrement compatible avec les 24 sous-composants composables standard de shadcn/ui (`<SidebarProvider>` / `<Sidebar>` / `<SidebarInset>` / `<SidebarHeader>` / `<SidebarContent>` / `<SidebarFooter>` / `<SidebarGroup>` / `<SidebarMenu>` / `<SidebarMenuButton>` / `<SidebarMenuSub>` / `<SidebarTrigger>` / `<SidebarRail>`, etc.) :
+
+- **Liquid Glass flottant macOS 27 (`variant="floating"`)** : Flotte avec des rayons d'angle de `22px` et une réfraction de bord `<LiquidSurfaceBackdrop />` au-dessus du canevas ; `variant="inset"` et `variant="sidebar"` utilisent également une couche de verre isolée `-z-10` afin que les contrôles internes conservent toute leur réfraction optique.
+- **Poignée de séparation redimensionnable dynamique** : Activée par défaut (`resizable`), apparaissant au survol/focus/glissement à l'état déplié comme replié. Prend en charge le redimensionnement en direct, le repli automatique au-delà de la largeur minimale, le déploiement par glissement depuis l'état replié, la réinitialisation par double-clic et l'ajustement par flèches clavier (plafonné à `55%` de la largeur du conteneur).
+- **UX multiplateforme adaptative** : Basculez entre le mode déplié et le mode réduit `icon` sur ordinateur via `⌘B` / `Ctrl+B` ou `<SidebarTrigger>` (avec Tooltips Liquid Glass et menus déroulants en cascade `DropdownMenu` pour les arborescences `<SidebarMenuSub>` imbriquées) ; bascule automatiquement vers un `Sheet` coulissant Liquid Glass sur mobile (`< 768px`).
+- **Pilules actives constantes en Apple Blue** : Les éléments de menu sélectionnés, sous-éléments et badges utilisent une pilule constante Apple Blue douce lisible quel que soit le niveau de teinte du verre.
+
+## Aperçu en direct responsif
+
+Inclut le filtrage de recherche `SidebarInput`, des compteurs badge, des sous-menus imbriqués sur 3 niveaux et des menus flottants `icon` repliés ; repliez via le déclencheur en haut à gauche ou passez à l'**icône Mobile** pour inspecter le Sheet en verre coulissant :
+
+<ComponentPreview name="sidebar-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sidebar.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sidebar
+```
+
+## Espace de travail scindé Inset
+
+Idéal pour les mises en page maître-détail façon Mail ou Notes avec un panneau principal surélevé et arrondi :
+
+<ComponentPreview name="sidebar-inset" />
+
+## Inspecteur droit (`side="right"`)
+
+Définissez `side="right"` pour un inspecteur latéral d'outil de design tout en conservant la réfraction optique complète en gouttelette pour les contrôles `Switch` intégrés :
+
+<ComponentPreview name="sidebar-right" />
+
+## Props API
+
+### `SidebarProvider`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `defaultOpen` | `boolean` | `true` | État ouvert initial non contrôlé sur ordinateur |
+| `open` | `boolean` | — | État ouvert contrôlé |
+| `onOpenChange` | `(open: boolean) => void` | — | Callback déclenché lorsque l'état ouvert change (persisté par cookie) |
+| `defaultWidth` | `number` | `256` | Largeur initiale non contrôlée sur ordinateur (px) |
+| `width` | `number` | — | Largeur contrôlée sur ordinateur (px) |
+| `onWidthChange` | `(width: number) => void` | — | Callback déclenché au redimensionnement ou à la réinitialisation |
+| `minWidth` | `number` | `180` | Largeur minimale de glissement (px) |
+| `maxWidth` | `number` | `480` | Largeur maximale de glissement (px, également limitée à `55%` de la largeur du conteneur) |
+
+### `Sidebar`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `side` | `'left' \| 'right'` | `'left'` | Bord d'ancrage |
+| `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | Mode de mise en page (ancré / verre flottant / scindé inset) |
+| `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | Mode de repli (hors écran / rail d'icônes / fixe) |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` affiche 100 % opaque |
+| `resizable` | `boolean` | `true` | Afficher la poignée de redimensionnement entre la barre latérale et le contenu principal |
+
+### `SidebarInset`
+
+Conteneur de contenu principal (`<main>`). Partage la surface Liquid Glass `large` (`LiquidSurfaceBackdrop`) par défaut, basculant automatiquement le contenu interne en Over-Glass.
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` affiche 100 % opaque |
+
+### `SidebarMenuSub`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `true` | Contrôle la visibilité du sous-menu déplié tout en gardant les arborescences imbriquées accessibles dans les `DropdownMenu` flottants du mode `icon` replié |
+
+### `SidebarTrigger`
+
+Transmet toutes les props de `Button`. Passez `<SidebarTrigger glass />` hors des conteneurs en verre ; bascule automatiquement en Over-Glass dans `SidebarInset`.
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`SidebarProvider` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.sidebar` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<SidebarMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.sidebar` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `title` | Barre latérale |
+| `toggle` | Basculer la barre latérale |
+| `expandDragAriaLabel` | Glisser pour déployer la barre latérale |
+| `resizeAriaLabel` | Redimensionner la barre latérale |
+| `expandDragTitle` | Glisser pour déployer, double-clic pour réinitialiser |
+| `resizeTitle` | Glisser pour redimensionner, double-clic pour réinitialiser |
+| `railAriaLabel` | Redimensionner ou basculer la barre latérale |
+| `railTitle` | Glisser pour redimensionner, cliquer pour basculer, double-clic pour réinitialiser |

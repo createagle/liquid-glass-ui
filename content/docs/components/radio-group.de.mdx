@@ -1,0 +1,59 @@
+---
+title: RadioGroup
+description: "Responsive Apple-Liquid-Glass-Radiogruppe, die zwischen 22px-Mobil-Touch-Ringen und präzisen 16px-macOS-27-Optionsfeldern wechselt, mit Gruppenvererbung für Größe/Glas und gefederten Innenpunkten."
+keywords:
+  - RadioGroup
+  - Radio
+  - Optionsfeld
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`<RadioGroup>` / `<RadioGroupItem>`), passt sich automatisch über CSS-Viewport-Breakpoints (`md:` / `768px`) an:
+
+- **Desktop (`>= 768px` · macOS 27)**: Ausgerichtet am macOS 27 UI Kit `3 Rg`, mit einem `16×16` Kreisring, einem `6px` glänzend weißen Innenpunkt und Apple-Blue-Schimmer.
+- **Mobil (`< 768px` · iOS 27)**: Erweitert sich auf eine kreisförmige `22×22`-Touch-Fläche mit vergrößertem Trefferbereich für mühelose Einhandbedienung.
+- **Vererbung auf Gruppenebene**: Setzen Sie `size`, `glass` oder `disableMotion` einmal auf `<RadioGroup>`, um sie an alle untergeordneten `<RadioGroupItem>` zu vererben, mit optionaler Überschreibung pro Element.
+
+## Responsive Live-Vorschau
+
+Wechseln Sie die AirDrop-Sichtbarkeit in einem Liquid-Glass-Panel; schalten Sie oben rechts zwischen **Desktop / Mobil** um, um die Größen zu vergleichen:
+
+<ComponentPreview name="radio-group-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/radio-group.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/radio-group
+```
+
+## Größenskala & deaktivierte Zustände
+
+Enthält die responsiven Größen `sm`, `default` und `lg` sowie Vorschauen im deaktivierten Zustand:
+
+<ComponentPreview name="radio-group-sizes" />
+
+## Props API
+
+### `RadioGroup`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Standardgröße, die an Einträge vererbt wird (mobil `18/22/26px` ↔ Desktop `14/16/20px`) |
+| `glass` | `boolean` | `true` | Liquid-Glass-Schalter, der an Einträge vererbt wird; `false` rendert 100 % opake Bordered-Füllung |
+| `disableMotion` | `boolean` | `false` | Feder-Skalierungsanimation des ausgewählten Innenpunkts deaktivieren |
+
+### `RadioGroupItem`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | Von `RadioGroup` geerbt | Größe für dieses Element überschreiben |
+| `glass` | `boolean` | Von `RadioGroup` geerbt | Glasmaterial für dieses Element überschreiben |
+| `disableMotion` | `boolean` | Von `RadioGroup` geerbt | Bewegungseinstellung für dieses Element überschreiben |

@@ -15,6 +15,8 @@ keywords:
 
 ## 툴바 단축키 툴팁
 
+데스크톱에서 툴바 버튼에 호버하거나 포커스하면(터치 기기에서는 길게 누르면) `<Kbd>` 간격이 내장된 Liquid Glass 툴팁이 나타납니다:
+
 <ComponentPreview name="tooltip-liquid-hero" />
 
 ## 설치 (Shadcn Registry)
@@ -30,13 +32,19 @@ npx shadcn@latest add @liquid-glass/tooltip
 
 ## 방향 배치 (Placements)
 
+`side="top" | "bottom" | "left" | "right"`와 `align`을 지원하며 화면 가장자리 근처에서는 자동으로 반전됩니다:
+
 <ComponentPreview name="tooltip-placements" />
 
 ## 방향 화살표
 
+macOS 27에 맞춰 기본적으로 화살표가 없습니다. 특정 대상을 가리켜야 할 때는 `showArrow`를 켜세요:
+
 <ComponentPreview name="tooltip-shortcut" />
 
 ## 포인터 vs 터치 인터랙션 차이
+
+터치 기기에는 호버 상태가 없으므로 `TooltipTrigger`는 포인터 유형(손가락 / 스타일러스, 화면 너비와 무관)에 따라 동작을 바꿉니다:
 
 | 입력 방식 | 표시 | 숨김 |
 | :--- | :--- | :--- |
@@ -44,7 +52,8 @@ npx shadcn@latest add @liquid-glass/tooltip
 | 터치 / 스타일러스 (iOS 27) | **길게 누르기**(약 0.45초) | 손을 뗀 후 약 1.5초 뒤 자동 숨김 또는 외부 탭 |
 
 - 터치 기기에서는 **탭** 시 버튼의 기본 동작이 즉시 실행되고 **길게 누르기**에서만 툴팁이 표시됩니다.
-- 아이콘 전용 버튼에는 반드시 `aria-label`을 함께 지정하세요.
+- 길게 누른 뒤 이어지는 클릭과 시스템 길게 누르기 메뉴는 차단됩니다.
+- 툴팁은 보조 정보이므로 아이콘 전용 버튼에는 반드시 `aria-label`을 함께 지정하세요.
 
 ## Props API
 

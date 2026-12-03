@@ -1,0 +1,38 @@
+---
+title: Marker
+description: "Zeitstempel, Systemereignisse und Abschnittstrenner für Unterhaltungen und Listen mit sekundärer Typografie, optionalen Haarlinien oder unteren Rändern und Akzent-Links."
+keywords:
+  - Markierung
+  - Zeitstempel
+  - Trennlinie
+  - Ereignis
+  - Abschnittsüberschrift
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`Marker` / `MarkerIcon` / `MarkerContent`, mit polymorphem `render` auf `Marker`). Entwickelt für Apple-Messages-Zeitstempel ("Heute 14:32"), Systemereignisse ("Alex ist der Unterhaltung beigetreten") und Listen-Abschnittsüberschriften:
+
+- **Responsive Typografie**: Sekundärer Beschriftungstext mit 13px auf Mobilgeräten ↔ 11px auf dem Desktop, Icons 16px ↔ 14px.
+- **Varianten**: `default` einfache Zeile, `separator` zentrierter Text flankiert von Haarlinien, `border` unterer Trenner für Abschnittsüberschriften.
+- **Links & Hervorhebung**: Links verwenden die Akzentfarbe des Themes (beim Überfahren unterstrichen), und `<strong>` hebt Namen in der primären Textfarbe hervor.
+
+<ComponentPreview name="marker-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/marker.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/marker
+```
+
+## Props API
+
+### Markierung
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'separator' \| 'border'` | `'default'` | Einfacher Text, flankierende Haarlinien oder unterer Rand |
+| `render` | `ReactElement \| function` | — | Als anderes Element rendern (z. B. `<li>`, `<a>`) |

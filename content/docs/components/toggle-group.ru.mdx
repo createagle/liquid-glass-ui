@@ -1,0 +1,67 @@
+---
+title: ToggleGroup
+description: "Объединяется в сегментированный переключатель Apple 27 при spacing={0} и в стеклянную панель инструментов Liquid Glass macOS 27 с glass, поддерживая одиночный/множественный выбор, вертикальную ориентацию и автопереключение на Over-Glass."
+keywords:
+  - ToggleGroup
+  - Сегментированный переключатель
+  - Группа панели инструментов
+  - Множественный выбор
+  - Одиночный выбор
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<ToggleGroup>` + `<ToggleGroupItem value>`, с поддержкой `multiple`, `value` / `defaultValue` / `onValueChange` и `orientation`):
+
+- **Сегментированный переключатель (по умолчанию `spacing={0}`)**: Элементы делят одну капсулу (внутренний отступ `4px` iOS / `2px` macOS, по высоте совпадает с `ButtonGroup`) с тонкими разделителями, автоматически скрывающимися рядом с наведёнными или нажатыми элементами; нажатые элементы заливаются сплошным акцентным цветом темы.
+- **Раздельные кнопки (`spacing > 0`)**: Рендерит отдельные кнопки `Toggle`, наследующие проп `glass` группы (совместимо с `variant="outline"`).
+- **Liquid Glass и непрозрачный режим (`glass`)**: При `spacing={0}` по умолчанию рендерит общую капсулу `Regular - Small` Liquid Glass с дочерними элементами Over-Glass, а `glass={false}` сохраняет ту же геометрию капсулы в 100% непрозрачном виде. При `spacing > 0` дочерние переключатели рендерятся как раздельные стеклянные или сплошные кнопки. Автоматически переключается на Over-Glass внутри другой стеклянной поверхности.
+
+## Панель инструментов Liquid Glass
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle-group.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle-group
+```
+
+## Сегментированный переключатель
+
+Первая группа — управляемый одиночный выбор; вторая группа — текстовые сегменты множественного выбора `size="sm"`:
+
+<ComponentPreview name="toggle-group-segmented" />
+
+## С отступом и вертикальной ориентацией
+
+<ComponentPreview name="toggle-group-spacing" />
+
+## Адаптация поверхности Over-Glass
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+### ToggleGroup
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `spacing` | `number` | `0` | Интервал между элементами (шкала отступов Tailwind); `0` рендерит сегментированный переключатель |
+| `glass` | `boolean` | `true` | При `spacing={0}` рендерит общую капсулу Liquid Glass (или ту же капсулу 100% непрозрачной при `false`); при `spacing > 0` передаётся раздельным элементам `Toggle`; автоматически переключается на Over-Glass на стеклянных поверхностях |
+| `variant` | `'default' \| 'outline'` | — | Передаётся элементам (применяется при `spacing > 0`) |
+| `size` | `'sm' \| 'default' \| 'lg'` | — | Передаваемый размер элементов |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Ориентация макета |
+| `multiple` | `boolean` | `false` | Разрешить одновременное нажатие нескольких элементов |
+| `value` / `defaultValue` | `string[]` | — | Управляемые / неуправляемые значения нажатых элементов |
+| `onValueChange` | `(value: string[]) => void` | — | Коллбэк при изменении нажатых элементов |
+
+### ToggleGroupItem
+
+Наследует все пропы [`Toggle`](/ru/docs/components/toggle) (кроме `glass`, управляемого родительской группой); `value` обязателен.

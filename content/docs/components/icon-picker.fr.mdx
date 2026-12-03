@@ -1,0 +1,87 @@
+---
+title: Icon Picker
+description: "Choisissez parmi plus de 200 000 icônes Iconify — recherche par mot-clé ou par collection — depuis un déclencheur style Select ouvrant un popover Liquid Glass sur bureau et un Drawer inférieur iOS 27 sur mobile. DynamicIcon affiche n'importe quelle icône par son nom."
+keywords:
+  - IconPicker
+  - DynamicIcon
+  - Icône
+  - Iconify
+  - Lucide
+  - "Recherche d'icônes"
+  - Liquid Glass
+---
+
+Deux exports dans un seul fichier :
+
+- **`DynamicIcon`** affiche n'importe quelle icône Iconify par nom (`"mdi:home"`, ou un nom Lucide comme `"BookOpen"` / `"book-open"`). Les données sont récupérées depuis l'API Iconify à la première utilisation puis mises en cache, permettant d'afficher des noms stockés en base sans embarquer des collections entières. Pendant le chargement, un espace réservé pulsant de même taille évite tout décalage.
+- **`IconPicker`** est un contrôle de formulaire. Son déclencheur est identique à `SelectTrigger` (capsule en verre, Bordered ou Over-Glass) avec bouton d'effacement. Son panneau comprend un champ de recherche (debounce 300 ms), un `Select` de collections (plus de 200 collections groupées par catégorie) et une grille virtualisée ne rendant que les lignes visibles pour faire défiler sans accroc des sets de 7 000 icônes.
+  - **Bureau (`>= 768px` · macOS 27)** : popover Liquid Glass, 8 colonnes de cellules de 32px.
+  - **Mobile (`< 768px` · iOS 27)** : Drawer inférieur standard, 7 colonnes de cellules de 44pt ; le champ de recherche n'est pas auto-focalisé pour éviter que le clavier ne recouvre la feuille.
+
+Les requêtes sont mises en cache par page et partagées entre sélecteurs ; en cas d'échec, un bouton Réessayer apparaît.
+
+<ComponentPreview name="icon-picker-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-picker.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-picker
+```
+
+Ajoute `@iconify/react` ainsi que `popover`, `select`, `input-group`, `empty`, `skeleton` et `spinner`.
+
+## DynamicIcon
+
+<ComponentPreview name="dynamic-icon" />
+
+## Props API
+
+### `IconPicker`
+
+Les autres props (`id`, `aria-*`, `onBlur`, `disabled`…) s'appliquent au déclencheur, ce qui l'intègre directement dans un `Field`.
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | Nom Iconify complet ; `''` une fois effacé |
+| `defaultPrefix` | `string` | `'lucide'` | Collection d'icônes affichée lorsque la recherche est vide |
+| `title` | `ReactNode` | `'Icon'` | En-tête du Drawer mobile |
+| `placeholder` | `string` | `'Choose an icon'` | Texte du déclencheur lorsqu'il est vide |
+| `size` | `'default' \| 'sm'` | `'default'` | Même échelle que `SelectTrigger` |
+| `glass` | `boolean` | `true` | Déclencheur et popover en verre ; `glass={false}` est 100 % opaque |
+| `name` | `string` | — | Soumet la valeur via un champ caché |
+
+### `DynamicIcon`
+
+Accepte toutes les props `Icon` de `@iconify/react` sauf `icon`, plus `name` (ID Iconify complet ou nom Lucide).
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`IconPicker`, `IconPickerPanel` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.iconPicker` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<IconPickerMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.iconPicker` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `placeholder` | Choisir une icône |
+| `label` | Icône |
+| `searchPlaceholder` | Rechercher des icônes |
+| `collection` | Pack d’icônes |
+| `allCollections` | Tous les packs |
+| `searchTitle` | Rechercher sur Iconify |
+| `searchDescription` | Saisissez un mot-clé pour chercher parmi plus de 200 000 icônes. |
+| `loadFailedTitle` | Impossible de charger les icônes |
+| `loadFailedDescription` | L’API Iconify est inaccessible. Vérifiez votre connexion et réessayez. |
+| `retry` | Réessayer |
+| `emptyTitle` | Aucune icône correspondante |
+| `emptyDescription` | Essayez un autre mot-clé ou recherchez dans tous les packs. |
+| `clear` | Effacer |

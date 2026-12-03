@@ -1,0 +1,51 @@
+---
+title: Card
+description: "Адаптивная карточка-контейнер Apple Liquid Glass с изолированным слоем стекла по умолчанию (сохраняя преломление капель у внутренних Switch/Slider), оптическим преломлением краёв, непрозрачным режимом `glass={false}` и автоматической вложенной группировкой Over-Glass."
+keywords:
+  - Карточка
+  - Контейнер
+  - Группа
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`), создан по гайдлайнам Apple macOS 27 и iOS 27:
+
+- **Изолированный слой Liquid Glass по умолчанию**: использует соседний фоновый слой `-z-10`, чтобы Chromium не создавал вложенный Backdrop Root и сохранял оптическое преломление капель для дочерних `Switch`, `Slider` и `Tabs`.
+- **Реальное оптическое преломление краёв**: стеклянный режим всегда монтирует `<LiquidSurfaceBackdrop />` для живых SDF-бликов (браузеры без SVG backdrop-фильтров откатываются на матовое стекло).
+- **Непрозрачный режим и вложенная адаптация Over-Glass**: передайте `glass={false}` для 100% непрозрачной карточки; при вложении в другую стеклянную поверхность (Card, Dialog, Popover и др.) автоматически переключается на Over-Glass (как `Group Boxes` в macOS 27). Дочерние `Button`, `Input` и `Textarea` внутри стеклянной Card также автоматически переходят на Over-Glass.
+
+## Адаптивный предпросмотр (вложенная карточка и Switch)
+
+Внешняя карточка использует оптическое преломление краёв и вмещает компактную Over-Glass карточку со `Switch`; регулируйте оттенок стекла и акцентный цвет в левой панели:
+
+<ComponentPreview name="card-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/card.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/card
+```
+
+## Компактная карточка уведомления (Small)
+
+Используйте `size="sm"` для более компактных скруглений и отступов в сводках уведомлений или виджетах боковой панели:
+
+<ComponentPreview name="card-compact" />
+
+## Props API
+
+### `Card`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `size` | `'default' \| 'sm'` | `'default'` | Плотность и радиус скругления (`26px/22px` по умолчанию, `20px/16px` для `sm`) |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность. На стеклянной поверхности автоматически переключается на Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Контекст поверхности; автоматически `'over-glass'` в стеклянных контейнерах или задаётся явно |

@@ -1,0 +1,38 @@
+---
+title: Marker
+description: طوابع زمنية وأحداث نظام وفواصل أقسام للمحادثات والقوائم بتايبوغرافي ثانوي، مع فواصل رفيعة أو حدود سفلية اختيارية وروابط بلون التمييز.
+keywords:
+  - علامة
+  - طابع زمني
+  - فاصل
+  - حدث
+  - عنوان قسم
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Marker` / `MarkerIcon` / `MarkerContent`، مع خاصية `render` متعددة الأشكال على `Marker`). مصمّم لطوابع Apple Messages الزمنية ("اليوم 2:32 م") وأحداث النظام ("انضم أليكس إلى المحادثة") وعناوين أقسام القوائم:
+
+- **تايبوغرافي متجاوب**: نص توضيحي ثانوي بحجم 13px على الجوّال ↔ 11px على سطح المكتب، وأيقونات 16px ↔ 14px.
+- **الأنماط**: `default` صف عادي، `separator` نص متوسّط تحيط به خطوط رفيعة، `border` فاصل سفلي لعناوين الأقسام.
+- **الروابط والإبراز**: تستخدم الروابط لون التمييز الخاص بالسمة (مع تسطير عند التمرير)، ويُبرز `<strong>` الأسماء بلون النص الأساسي.
+
+<ComponentPreview name="marker-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/marker.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/marker
+```
+
+## Props API
+
+### علامة
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'separator' \| 'border'` | `'default'` | نص عادي أو خطوط فاصلة جانبية أو حد سفلي |
+| `render` | `ReactElement \| function` | — | العرض كعنصر آخر (مثل `<li>` أو `<a>`) |

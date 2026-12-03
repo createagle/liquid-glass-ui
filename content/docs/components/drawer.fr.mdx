@@ -1,0 +1,90 @@
+---
+title: Drawer
+description: "Tiroir gestuel conçu selon les directives Liquid Glass arrondies d'iOS 27, prenant en charge le glissement depuis les quatre bords, les Snap Points multi-niveaux et la réfraction optique SDF en couche isolée."
+keywords:
+  - Tiroir
+  - Tiroir inférieur
+  - Geste
+  - "Points d'ancrage"
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Drawer>` / `<DrawerTrigger>` / `<DrawerContent>` / `<DrawerHeader>` / `<DrawerFooter>` / `<DrawerTitle>` / `<DrawerDescription>` / `<DrawerClose>`), et servant de conteneur gestuel mobile (`< 768px`) sous-jacent pour `Select`, `Dialog`, `Popover`, `DropdownMenu` et `ContextMenu` :
+
+- **Réfraction Liquid Glass en couche isolée** : `DrawerContent` monte `<LiquidSurfaceBackdrop />` (`glass={true}`) par défaut, appliquant des coins supérieurs de `32px` avec réfraction `openBottom` depuis le bas sans tronquer l'échantillonnage `LiquidLens` des `Switch` ou `Slider` enfants.
+- **Gestes natifs** : inclut une poignée Apple 27 (`showSwipeHandle` activée par défaut), quatre directions `swipeDirection="down" | "up" | "left" | "right"` et les crans de hauteur `snapPoints`.
+
+## Aperçu du Drawer Liquid Glass
+
+Tirez la poignée supérieure pour fermer ; les contrôles `Slider` et `Switch` intégrés préservent toute leur réfraction optique sur le fond Liquid Glass. Ajustez la Teinte du verre à gauche pour comparer les niveaux :
+
+<ComponentPreview name="drawer-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/drawer.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/drawer
+```
+
+## Pages
+
+Sur téléphone, un `DropdownMenu` ou un `Popover` ouvert dans un tiroir inférieur devient la page suivante de ce tiroir, comme dans Réglages iOS, au lieu d'empiler un second tiroir par-dessus. C'est automatique et fonctionne aussi lorsque le menu est encapsulé dans votre propre composant :
+
+- **Retour** revient à la page précédente, tout comme choisir un élément qui ferme son menu, appuyer sur <kbd>Esc</kbd> ou le geste retour d'Android. Glisser vers le bas ou appuyer à l'extérieur ferme tout le tiroir.
+- Le titre de la page provient de `title` sur `DropdownMenuContent`, ou de `PopoverTitle` dans `PopoverHeader`.
+- La page précédente reste montée et conserve son état.
+- `Dialog`, `AlertDialog`, `Sheet` et un `Drawer` imbriqué continuent de s'ouvrir par-dessus.
+
+<ComponentPreview name="drawer-pages" />
+
+## Quatre directions
+
+Glissez depuis le bas, le haut, la gauche ou la droite via `swipeDirection`, ajustant automatiquement les rayons et l'orientation de la poignée :
+
+<ComponentPreview name="drawer-directions" />
+
+## Points d'ancrage
+
+Passez `snapPoints={[0.45, 0.85]}` pour des crans gestuels mi-hauteur ↔ étendu façon Apple Plans :
+
+<ComponentPreview name="drawer-snap-points" />
+
+## Props API
+
+### `Drawer`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `swipeDirection` | `'down' \| 'up' \| 'left' \| 'right'` | `'down'` | Bord d'apparition et direction du geste de fermeture |
+| `showSwipeHandle` | `boolean` | `true` | Affiche la poignée de glissement supérieure/latérale |
+| `snapPoints` | `(number \| string)[]` | — | Crans de hauteur multi-étapes (p. ex. `[0.45, 0.85]`) |
+| `modal` | `boolean` | `true` | Affiche avec un arrière-plan modal |
+
+### `DrawerContent`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque |
+| `backdrop` | `React.ReactNode` | — | Nœud de réfraction d'arrière-plan personnalisé pour les composants composites |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Drawer` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.drawer` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<DrawerMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.drawer` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `back` | Retour |

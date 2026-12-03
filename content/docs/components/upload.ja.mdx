@@ -14,7 +14,8 @@ Apple macOS 27 & iOS 27 Liquid Glass に合わせた合成可能なファイル�
 - **洗練されたデフォルト Liquid Glass ドロップゾーン**：SDF エッジ屈折を備えたガラスパネル、内側の破線フレーム、アクセントカラーのアイコンバッジ、ドラッグ時のハイライト演出を標準装備。
 - **自由なカスタムトリガー対応**：`render` プロップで任意の要素（`Button`、アバターピッカー、アイコンボタンなど）に置き換え可能。`unstyled` や `children`（render-prop 対応）でのカスタマイズもできます。
 - **3 種類のサイズ**：`default`、`sm`、横並びの `compact` を用意。ガラス `Card` 内では自動的に Over-Glass へ切り替わります。
-- **バリデーションと非同期アップロード**：`accept` / `maxSize` / `maxFiles` をクリック・ドロップの両方で検証し、`onUpload` による進捗・リトライ・画像サムネイルプレビューに対応します。
+- **バリデーションと非同期アップロード**：`accept` / `maxSize` / `maxFiles` をクリック・ドロップの両方で検証し、`onUpload` による進捗表示、削除時の中断、リトライ、`Attachment` による画像サムネイルの自動プレビューに対応します。
+- **12 言語の i18n を内蔵**：`<LiquidGlassProvider locale>` に自動で追従し、`messages` で個別に上書きできます。
 
 <ComponentPreview name="upload-liquid-hero" />
 
@@ -31,15 +32,64 @@ npx shadcn@latest add @liquid-glass/upload
 
 ## カスタムトリガー
 
+`render` で任意の要素（`Button`、アバター、アイコンボタンなど）をクリックとドロップに対応したトリガーにできます。`children` に render-prop 関数を渡すと、Liquid Glass ドロップゾーンの中身だけを変更できます：
+
 <ComponentPreview name="upload-custom-trigger" />
 
 ## コンパクト表示とガラスカード内での利用
+
+`size="compact"` はすっきりした 1 行のドロップゾーンで、Liquid Glass `Card` の中では自動で Over-Glass に切り替わります：
 
 <ComponentPreview name="upload-compact" />
 
 ## 画像ギャラリー表示
 
+`UploadList` に `layout="grid"` を指定すると、アップロードしたファイルを縦型サムネイルカードのスナップスクロールギャラリーで表示します：
+
 <ComponentPreview name="upload-gallery" />
+
+## Props API
+
+### Upload
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `value` | `UploadFileItem[]` | — | 制御されたファイル一覧 |
+| `defaultValue` | `UploadFileItem[]` | `[]` | 非制御時の初期ファイル一覧 |
+| `onValueChange` | `(files: UploadFileItem[]) => void` | — | ファイル一覧が変わるたびに呼ばれる |
+| `onFilesAdded` | `(items: UploadFileItem[], rawFiles: File[]) => void` | — | 検証を通過した新しいファイルとともに呼ばれる |
+| `onUpload` | `UploadHandler` | — | `(item, { setProgress, setStatus, signal })` を受け取る非同期アップロード処理 |
+| `onRemove` | `(item: UploadFileItem) => void` | — | ファイルが削除されたときに呼ばれる |
+| `onReject` | `(rejections: UploadRejection[]) => void` | — | ファイルが検証に失敗したときに呼ばれる |
+| `accept` | `string` | — | 許可する MIME タイプ / 拡張子（例：`"image/*,.pdf"`） |
+| `multiple` | `boolean` | `true` | 複数ファイルの選択・ドロップを許可 |
+| `maxFiles` | `number` | — | ファイル数の上限 |
+| `maxSize` | `number` | — | 1 ファイルあたりの最大サイズ（バイト） |
+| `disabled` | `boolean` | `false` | 選択・ドロップ・削除を無効化 |
+| `glass` | `boolean` | `true` | Liquid Glass 素材。`false` で 100% 不透明 |
+| `messages` | `Partial<UploadMessages>` | — | 組み込みのラベルと検証メッセージを上書き |
+
+### UploadTrigger
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `render` | `RenderProp<UploadTriggerRenderState>` | — | 既定のドロップゾーンを任意のトリガー要素に置き換える |
+| `children` | `ReactNode \| ((state) => ReactNode)` | — | ドロップゾーン（または `render` 要素）内の独自コンテンツ。`{ isDragging, disabled, fileCount }` の状態をリアルタイムに受け取れる |
+| `unstyled` | `boolean` | `false` | 既定のガラスドロップゾーンのスタイルを外し、`className` で自由に装飾 |
+| `size` | `'default' \| 'sm' \| 'compact'` | `'default'` | ドロップゾーンのサイズ（`compact` は横 1 行のバー） |
+| `title` / `draggingTitle` | `ReactNode` | 各言語の文言 | 通常時とドラッグ時の見出し |
+| `description` | `ReactNode` | 自動生成 | 補足テキスト（省略時は `accept`・`maxSize`・`maxFiles` から自動生成） |
+| `icon` | `ReactNode` | `<CloudUploadIcon />` | バッジ内のアイコン |
+| `browseLabel` | `ReactNode \| null` | 各言語の文言 | 選択ボタン風ラベルの文言（`null` で非表示） |
+| `disableDrop` | `boolean` | `false` | クリック選択を残したままドラッグ＆ドロップを無効化 |
+
+### UploadList
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `layout` | `'list' \| 'grid'` | `'list'` | 縦のリスト、または横方向にスナップスクロールするサムネイルカード |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | `Attachment` 項目に渡すサイズ |
+| `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | 項目の独自レンダラー（任意） |
 
 {/* i18n:auto */}
 

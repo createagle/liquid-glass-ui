@@ -1,0 +1,43 @@
+---
+title: Breadcrumb
+description: "Fil d'Ariane inspiré de la barre de chemin du Finder avec surbrillance arrondie au survol, séparateurs chevron ultrafins et typographie 15px mobile ↔ 13px bureau."
+keywords:
+  - "Fil d'Ariane"
+  - Barre de chemin
+  - Navigation
+  - macOS 27
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`Breadcrumb` / `BreadcrumbList` / `BreadcrumbItem` / `BreadcrumbLink` / `BreadcrumbPage` / `BreadcrumbSeparator` / `BreadcrumbEllipsis`, avec `render` polymorphe sur `BreadcrumbLink`) :
+
+- **Style barre de chemin du Finder** : les liens affichent une subtile surbrillance arrondie au survol, tandis que la page courante est en gras.
+- **Séparateur ultrafin** : discret séparateur `chevron.right` de 14px sur mobile ↔ 12px sur bureau.
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/breadcrumb.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/breadcrumb
+```
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Breadcrumb` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.breadcrumb` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<BreadcrumbMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.breadcrumb` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `label` | Fil d’Ariane |
+| `more` | Plus |

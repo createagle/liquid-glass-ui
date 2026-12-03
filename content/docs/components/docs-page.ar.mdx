@@ -1,0 +1,78 @@
+---
+title: DocsPage
+description: "تخطيط صفحة توثيق متوافق مع Fumadocs مع جدول محتويات متجاوب: شريط جانبي ثابت بلا حدود بتمرير داخلي على سطح المكتب، وشريط عمودي قابل للطي بحلقة تقدم على الهاتف."
+keywords:
+  - DocsPage
+  - جدول المحتويات
+  - TOC
+  - التنقل بالروابط المرجعية
+  - ScrollSpy
+---
+
+يجلب `DocsPage` تجربة صفحات التوثيق وفهرس المحتويات من Fumadocs إلى Liquid Glass UI. يتبع تخطيطه عرض الصفحة نفسها (عبر container query)، فتبقى الصفحة قابلة للاستخدام حتى عند تضييقها بشريط جانبي:
+
+- **سطح المكتب (الصفحة `>= breakpoint`، افتراضيًا `768px`)**: شريط جانبي ثابت بلا حدود مع تمرير داخلي (`min-h-0 flex-1 overflow-y-auto`)، ومسار هرمي SVG منحني Bézier (`default`) أو مزوّى (`clerk`)، وتمييز نشط متحرك بـ `clip-path` ونقطة مؤشر متحركة (`offset-path`).
+- **الهاتف (الصفحة `< breakpoint`)**: شريط علوي ثابت يتوسع وينطوي عموديًا عبر `Collapsible`، يعرض حلقة تقدم قراءة دائرية وينتقل بسلاسة بين `"في هذه الصفحة"` والعنوان النشط.
+- **ScrollSpy والحاويات المخصصة**: تتبّع مدمج للعناوين عبر `IntersectionObserver` يدعم تمرير المستند وعناصر `scrollContainer` المخصصة، مع وضع `single` الاختياري وشارات الخطوات المرقمة `step`.
+
+<ComponentPreview name="docs-page-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/docs-page.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/docs-page
+```
+
+## مسار Clerk وعلامات الخطوات
+
+اضبط `tableOfContent={{ style: 'clerk', single: true }}` للتحول إلى المسار المستقيم المزوّى وتمييز عنوان واحد، مع شارات `step` اختيارية على `DocsPageTOCItem`.
+
+<ComponentPreview name="docs-page-clerk-style" />
+
+## نقطة التوقف
+
+`breakpoint` هي عرض `DocsPage` **نفسها** (لا عرض النافذة) الذي يظهر عنده عمود جدول المحتويات؛ وأقل منه يُستخدم الشريط القابل للطي. مرّر رقمًا (px) أو أي طول CSS بحيث يبقى للمقال مساحة كافية بجانب عمود ~300px (العمود + الفجوة). يستخدم هذا الموقع `960`: مع فتح الشريط الجانبي 16rem يعني نافذة بعرض 1280px فأكثر، وعند طيه يعود العمود مبكرًا.
+
+```tsx
+<DocsPage toc={toc} breakpoint={960}>
+  …
+</DocsPage>
+```
+
+## مرجع API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `toc` | `DocsPageTOCItem[]` | `[]` | عناصر العناوين (`{ title, url, depth, step? }`) |
+| `full` | `boolean` | `false` | توسيع عرض المقال وإخفاء جدول المحتويات على سطح المكتب افتراضيًا |
+| `tableOfContent` | `DocsPageTableOfContentOptions` | `{}` | إعدادات جدول المحتويات الجانبي لسطح المكتب (`enabled`، `single`، `style`، `thumbBox`، `title`، `header`، `footer`، `className`) |
+| `tableOfContentPopover` | `DocsPageTableOfContentPopoverOptions` | `{}` | إعدادات شريط جدول المحتويات القابل للطي على الهاتف (`enabled`، `style`، `thumbBox`، `title`، `header`، `footer`، `className`) |
+| `scrollContainer` | `RefObject<HTMLElement \| null> \| HTMLElement \| null` | `null` | حاوية تمرير مخصصة لـ ScrollSpy والتمرير للعناوين |
+| `breadcrumb` | `ReactNode` | — | مسار تنقل اختياري يُعرض فوق عنوان المقال |
+| `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | بطاقات تنقل اختيارية للصفحة السابقة/التالية |
+| `breakpoint` | `number \| string` | `768` | العرض الذاتي لـ DocsPage الذي يحل عنده عمود سطح المكتب محل شريط الهاتف (px أو أي طول CSS) |
+| `disableMotion` | `boolean` | موروث (`false`) | تعطيل انتقالات المسار/النافذة المنبثقة |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `DocsPage` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.docsPage` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<DocsPageMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.docsPage` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `onThisPage` | في هذه الصفحة |
+| `noHeadings` | لا توجد عناوين |
+| `previousPage` | السابق |
+| `nextPage` | التالي |
+| `tocLabel` | جدول المحتويات |

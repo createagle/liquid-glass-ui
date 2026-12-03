@@ -1,0 +1,28 @@
+---
+title: ScrollArea
+description: أشرطة تمرير متراكبة بأسلوب macOS 27 / iOS 27 تبقى مخفية في وضع السكون، وتظهر تدريجيًا عند التمرير أو التوجيه، وتزداد سماكةً عند تمرير المؤشر دون استهلاك أي عرض من المحتوى.
+keywords:
+  - ScrollArea
+  - شريط تمرير
+  - تمرير متراكب
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`ScrollArea` / `ScrollBar`):
+
+- **أشرطة تمرير متراكبة**: مخفية تمامًا في السكون، وتظهر عند التمرير أو التوجيه ثم تتلاشى بلطف بعد ذلك.
+- **سماكة عند التمرير**: يتّسع المؤشر النحيف ويزداد وضوحًا عند التمرير لتسهيل السحب.
+- **دون إزاحة للتخطيط**: يتراكب مباشرة فوق المحتوى دون حجز هامش جانبي.
+
+<ComponentPreview name="scroll-area-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/scroll-area.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/scroll-area
+```
+

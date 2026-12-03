@@ -1,0 +1,32 @@
+---
+title: Avatar
+description: "Avatar contatto in stile Apple 27 con bordo interno da 0.5px per staccare le foto dagli sfondi chiari, monogrammi con gradiente grigio stile Contatti iOS, 40px mobile ↔ 32px desktop, badge di stato e gruppi di avatar."
+keywords:
+  - Avatar
+  - Contatto
+  - AvatarGroup
+  - Monogramma
+  - macOS 27
+  - iOS 27
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`Avatar` / `AvatarImage` / `AvatarFallback` / `AvatarBadge` / `AvatarGroup` / `AvatarGroupCount`):
+
+- **Bordo interno da 0.5px**: impedisce alle foto chiare di fondersi con lo sfondo, adattandosi sia al tema chiaro che a quello scuro.
+- **Monogramma Contatti**: `AvatarFallback` riproduce il caratteristico gradiente grigio di Contatti iOS con iniziali bianche in grassetto.
+- **Dimensioni responsive**: `sm` 28px ↔ 24px, `default` 40px ↔ 32px, `lg` 56px ↔ 40px (mobile ↔ desktop).
+- **Badge di stato**: `AvatarBadge` usa Apple Green di default con anello abbinato allo sfondo.
+
+<ComponentPreview name="avatar-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/avatar.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/avatar
+```
+

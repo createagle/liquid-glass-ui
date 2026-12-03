@@ -1,0 +1,40 @@
+---
+title: Trace
+description: "Lista de etapas de execução de IA e tarefas com brilho em execução, estado de erro vermelho destrutivo, estado pendente translúcido e detalhes de etapa recolhíveis."
+keywords:
+  - Rastreamento
+  - Etapas de execução
+  - Progresso
+  - AI
+  - Registros
+  - Recolhível
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`Trace` / `TraceLine` / `TraceIcon` / `TraceTitle` / `TraceDescription` / `TraceCollapsible` / `TraceCollapsibleTrigger` / `TraceCollapsibleContent`):
+
+- **Tipografia responsiva**: Rótulos secundários de etapa em 15px no mobile ↔ 13px no desktop (clareando ao passar o cursor/focar), com algarismos tabulares para durações.
+- **Estados**: `status="running"` anima um brilho no título (pausado em Movimento Reduzido), `error` destaca em vermelho do sistema e `pending` atenua sutilmente.
+- **Detalhes recolhíveis**: `TraceCollapsible` reutiliza `Collapsible` com curva Apple, chevron final giratório e uma linha guia vertical fina alinhada sob o ícone da etapa.
+
+<ComponentPreview name="trace-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/trace.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/trace
+```
+
+## Props API
+
+### TraceLine
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `status` | `'running' \| 'error' \| 'pending'` | — | Em execução (brilho), erro (vermelho) ou pendente (translúcido) |
+
+`TraceCollapsible` suporta `defaultOpen`, ou `open` e `onOpenChange` controlados.

@@ -1,0 +1,67 @@
+---
+title: HoverCard
+description: "Tarjeta flotante de vista previa Liquid Glass de macOS 27 con radio de 22px para perfiles de usuario, resúmenes de enlaces y especificaciones rápidas con adaptación automática a entrada táctil."
+keywords:
+  - HoverCard
+  - PreviewCard
+  - Vista previa al pasar el cursor
+  - Vista previa por pulsación larga
+  - Táctil
+  - macOS 27
+  - Liquid Glass
+---
+
+Construida sobre `@base-ui/react/preview-card`, conservando la API compositiva `<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` con radio de `22px` y refracción de borde `<LiquidSurfaceBackdrop tone="menu" />` para vistas previas ligeras y legibles.
+
+## Vista previa de proyecto Liquid Glass
+
+Pasa el cursor o enfoca el botón disparador en escritorio (toca o mantén pulsado en táctil) para ver la tarjeta, y ajusta el Tinte de cristal a la izquierda para observar la refracción del texto de fondo:
+
+<ComponentPreview name="hover-card-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/hover-card.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/hover-card
+```
+
+## Tarjeta de colaborador en línea
+
+Muestra vistas previas discretas de perfil para compañeros o entidades mencionadas en texto, comentarios o documentación:
+
+<ComponentPreview name="hover-card-profile" />
+
+## Posicionamiento
+
+Personaliza el lado de despliegue y la alineación usando `side` y `align`:
+
+<ComponentPreview name="hover-card-link-preview" />
+
+## Interacción con puntero frente a táctil
+
+Como las pantallas táctiles no tienen estado hover, `HoverCardTrigger` se adapta según el tipo de puntero (dedo/lápiz, independientemente del ancho del viewport; también funciona en iPad):
+
+| Tipo de entrada | Abrir | Cerrar |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Pasar el cursor o enfocar con teclado tras una breve pausa | Aleja el puntero del disparador y la tarjeta, o pulsa `Esc` |
+| Touch / Stylus (iOS 27) | **Tocar** para alternar; **mantener pulsado** (~0.45s) siempre abre la vista previa | Toca de nuevo el disparador o cualquier punto fuera de la tarjeta |
+
+- Cuando el disparador es un enlace real (`<a href>`), tocar navega normalmente mientras que **mantener pulsado** abre la vista previa, igual que en iOS.
+- Abrir por pulsación larga suprime el clic posterior y bloquea los menús nativos/selección de texto.
+- La tarjeta permanece anclada junto al disparador, se voltea automáticamente si falta espacio y dispara `onOpenChange` normalmente.
+
+## Props API
+
+### `HoverCardContent`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Lado del popup |
+| `sideOffset` | `number` | `8` | Distancia en px entre la tarjeta y el disparador |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alineación a lo largo del eje de anclaje |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte de cristal; `false` renderiza una superficie 100% opaca |

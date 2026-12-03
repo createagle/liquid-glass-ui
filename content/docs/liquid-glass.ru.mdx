@@ -98,7 +98,7 @@ export function AppearanceSettings() {
 
 ## Локальная прозрачность и акцент
 
-Внешний `<LiquidGlassProvider>` записывает токены в `:root`. Чтобы задать собственные значения для области (например, сравнить **Прозрачный** и **Тонированный**), оберните её в `<LiquidGlassConfig tint accent>`. Всплывающие слои (Popover, Select, Dialog, Drawer…) автоматически сохраняют локальные значения:
+Прозрачность и акцентный цвет подчиняются той же модели «глобально / локально», что и остальные настройки. Самый внешний `<LiquidGlassProvider>` глобальный и записывает их в `:root`. Чтобы задать области собственные значения (например, сравнить **Прозрачный** и **Тонированный** рядом), оберните её в `<LiquidGlassConfig tint accent>`. Открытые внутри неё оверлеи (Popover, Select, Dialog, Drawer…) рендерятся через портал в `<body>`, но сохраняют локальные значения:
 
 <ComponentPreview name="liquid-glass-scoped-compare" />
 
@@ -107,30 +107,52 @@ export function AppearanceSettings() {
 <LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
 ```
 
-Для интерактивной локальной прозрачности вложите второй `<LiquidGlassProvider>` — он автоматически станет локальным.
+Значения `LiquidGlassConfig` фиксированы (ими управляете вы). Если пользователь должен менять локальную прозрачность собственным ползунком, вложите второй `<LiquidGlassProvider>`: вложенный провайдер автоматически становится локальным, поэтому `syncToRoot={false}` больше не нужен.
 
 ## Переопределения и приоритет
 
-От высшего к низшему:
+`<LiquidGlassProvider>` задаёт значения по умолчанию, которые наследует каждый компонент (`locale`, `messages`, `glass` и `disableMotion`), и каждый компонент может переопределить их собственными пропами. От высшего приоритета к низшему:
 
 1. **Собственный проп компонента**: `glass`, `disableMotion`, `locale`, `messages`.
-2. **Ближайшая внешняя область**: непрозрачная поверхность (`glass={false}`), `locale` / `messages` родителя или `<LiquidGlassConfig>`.
+2. **Ближайшая внешняя область**: непрозрачная поверхность или группа (`glass={false}`), `locale` / `messages` внешнего компонента (они действуют и на его части, и на открываемые им оверлеи) или `<LiquidGlassConfig>`.
 3. **`<LiquidGlassProvider>`**: `glass`, `disableMotion`, `locale`, `messages`.
-4. **Встроенные значения по умолчанию**: стекло, анимации включены, английский (системная опция Reduce Motion всегда отключает анимации).
+4. **Встроенные значения по умолчанию**: стеклянный материал (всегда с преломлением по краям), анимации включены, английские тексты. Системная настройка «Уменьшение движения» всегда отключает анимации.
 
 | Настройка | Глобально | На компоненте |
 | :--- | :--- | :--- |
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
-| `messages` | `messages={{ select: { title: '…' } }}` | `<Select messages={{ title: '…' }}>` |
-| `glass` | `<LiquidGlassProvider glass={false}>` | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` | `<Switch disableMotion={false}>` |
-| `tint` / `accent` | Внешний `<LiquidGlassProvider>` | `<LiquidGlassConfig tint accent>` или вложенный провайдер |
+| `messages` | `messages={{ select: { title: '…' } }}`, ключи по компонентам | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` делает все компоненты непрозрачными | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` отключает пружинные анимации Motion | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | Самый внешний `<LiquidGlassProvider>` (`defaultTint` / `accent`, записываются в `:root`) | `<LiquidGlassConfig tint accent>` для области или вложенный провайдер |
 
 <ComponentPreview name="liquid-glass-config" />
 
-См. [Интернационализация](/ru/docs/i18n) для полного списка ключей сообщений и собственных языков.
+```tsx
+<LiquidGlassProvider
+  locale="ru"
+  glass={false}
+  messages={{
+    select: { title: 'Выберите вариант' },
+    dataTable: { empty: 'Нет записей' },
+  }}
+>
+  <Select>…</Select> {/* Выберите вариант · непрозрачный */}
+  <Select locale="ja">…</Select> {/* Японские тексты */}
+  <Dialog messages={{ close: 'Скрыть' }}>…</Dialog> {/* Только этот диалог */}
+  <Button glass>Glass</Button> {/* Собственный проп важнее: стекло */}
+</LiquidGlassProvider>
+```
+
+Настройки, переданные компоненту, действуют на всё, что он рендерит: его части, дочерние элементы, используемые внутри компоненты и открываемые им оверлеи. `<Card glass={false}>` делает непрозрачным и открытый из неё Popover, а `<DataTable locale="ja">` переводит также внутренний Select и кнопки.
+
+Переопределения текстов объединяются на всю глубину: встроенный текст языка → глобальный `messages.<key>` → `messages` компонента. Поэтому указывайте только те подписи, которые меняете.
+
+О выборе языка, переопределении текстов, добавлении собственных языков и полном списке ключей сообщений см. [Интернационализация](/ru/docs/i18n).
 
 ### Локальные настройки (`LiquidGlassConfig`)
+
+Чтобы изменить настройки одной области без второго провайдера (и не затрагивая прозрачность и акцентный цвет), оберните её в `<LiquidGlassConfig>`; незаданные пропы наследуются снаружи:
 
 ```tsx
 import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
@@ -149,14 +171,14 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | Начальная прозрачность (`0` прозрачный, `1` тонированный) |
 | `tint` | `number` | — | Управляемое значение прозрачности (`0`–`1`) |
 | `onTintChange` | `(tint: number) => void` | — | Коллбэк при изменении прозрачности |
-| `locale` | `LiquidGlassLocaleInput` | — | Язык интерфейса или тег BCP 47 |
+| `locale` | `LiquidGlassLocaleInput` | — | Управляемый язык интерфейса или тег BCP 47 (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`, `it`, `ar`); каждый компонент использует собственные встроенные переводы |
 | `defaultLocale` | `LiquidGlassLocaleInput` | От родителя или `'en'` | Начальный неуправляемый язык |
-| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Коллбэк при смене языка |
-| `messages` | `LiquidGlassMessages` | — | Глобальные переопределения текстов по компонентам |
-| `glass` | `boolean` | `true` | Материал по умолчанию, если `glass` не задан |
-| `disableMotion` | `boolean` | `false` | Отключает пружинные анимации по умолчанию |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Коллбэк при смене языка (`tag` сохраняет собственные языки, например `'vi'`) |
+| `messages` | `LiquidGlassMessages` | — | Глобальные переопределения текстов по компонентам (`{ select: { … }, dataTable: { … } }`); `messages` самого компонента важнее |
+| `glass` | `boolean` | `true` | Материал по умолчанию для всех компонентов, где `glass` не задан; `false` делает их все непрозрачными. `glass` самого компонента важнее |
+| `disableMotion` | `boolean` | `false` | Отключает пружинные анимации Motion (масштаб при нажатии, жидкие индикаторы, переходы меню) у всех компонентов, где `disableMotion` не задан. `disableMotion` самого компонента важнее; системная настройка «Уменьшение движения» действует всегда |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | Ключ `localStorage`; `false` отключает сохранение |
-| `syncToRoot` | `boolean` | `true` внешний, `false` вложенный | Записывать в `:root` или только локально |
+| `syncToRoot` | `boolean` | `true` внешний, `false` вложенный | Применять прозрачность и акцентный цвет к `:root` (глобально) или к поддереву провайдера и его оверлеям (локально). Определяется автоматически, задавать нужно редко |
 
 ### `useLiquidGlass()`
 
@@ -197,9 +219,9 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 
 | Хук | Возвращает | Описание |
 | :--- | :--- | :--- |
-| `useLiquidGlassLocale()` | `LiquidGlassLocale` | Активный встроенный язык |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | Активный встроенный язык (`locale` компонента → `LiquidGlassConfig` → провайдер) |
 | `useLiquidGlassLocaleTag()` | `string` | Исходный тег для `Intl` |
-| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | Тексты компонента поверх глобального `messages[key]` |
-| `useInheritedGlass(glass?)` | `boolean` | Вычисляет `glass` по цепочке наследования |
-| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true`, если анимации нужно пропустить |
-| `useLiquidGlassPortalProps()` | `object` | Передайте в собственный Portal для сохранения локальных tint/accent |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | Тексты вашего компонента: `table[locale]`, объединённый на всю глубину с глобальным `messages[key]` и собственными пропами компонента |
+| `useInheritedGlass(glass?)` | `boolean` | Вычисляет проп `glass`: собственное значение → внешняя поверхность → глобальный `glass` → `true` (из `liquid-surface`) |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true`, если анимации нужно пропустить: собственный `disableMotion` → глобальная настройка либо системная настройка «Уменьшение движения» |
+| `useLiquidGlassPortalProps()` | `object` | Передайте в собственный контейнер Portal (`<XxxPrimitive.Portal {...props}>`), чтобы оверлеи сохраняли локальную прозрачность и акцентный цвет |

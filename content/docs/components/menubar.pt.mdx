@@ -1,0 +1,64 @@
+---
+title: Menubar
+description: "Barra de menus responsiva Apple Liquid Glass exibindo uma barra flutuante em cápsula de vidro macOS 27 com alternância fluida ao passar o cursor no desktop, adaptando-se automaticamente para um Drawer inferior Liquid Glass do iOS 27 com linhas agrupadas no mobile."
+keywords:
+  - Barra de menus
+  - Menu superior
+  - Barra de menus do macOS
+  - Submenu
+  - Atalhos
+  - Gaveta inferior
+  - macOS 27
+  - iOS 27
+  - Responsivo
+  - Liquid Glass
+---
+
+Construída sobre `@base-ui/react/menubar` e `DropdownMenu`, totalmente compatível com a API JSX padrão do shadcn/ui (`<Menubar>` / `<MenubarMenu>` / `<MenubarTrigger>` / `<MenubarContent>` / `<MenubarGroup>` / `<MenubarItem>` / `<MenubarCheckboxItem>` / `<MenubarRadioGroup>` / `<MenubarSub>`):
+
+- **Desktop (`>= 768px` · macOS 27)**: Barra flutuante em cápsula Liquid Glass (`<LiquidSurfaceBackdrop />`) onde os acionadores ativos se destacam em Apple Blue sólido com alternância fluida ao passar o cursor entre menus adjacentes, abrindo menus de vidro com raio de `14px` e marcas de seleção ao final (`✓`).
+- **Mobile (`< 768px` · iOS 27)**: Tocar em um menu abre um Drawer inferior Liquid Glass com raio superior de `32px`, cabeçalhos Inset Grouped (`MenubarGroup` + `MenubarLabel`) e navegação por submenus com `‹ Voltar`.
+
+## Pré-visualização interativa responsiva
+
+Inclui atalhos, submenus aninhados, grupos de rádio, caixas de seleção e itens desabilitados; abra qualquer menu no desktop e passe o cursor pelos vizinhos, ou alterne para o **ícone Mobile** no canto superior direito para explorar o Drawer inferior:
+
+<ComponentPreview name="menubar-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/menubar.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/menubar
+```
+
+## Barra de menus de formatação
+
+Barra de menus compacta combinando opções de fonte em rádio e itens de menu padrão:
+
+<ComponentPreview name="menubar-compact" />
+
+## Props API
+
+### `Menubar`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reage à tonalidade do vidro; `false` renderiza uma superfície 100% opaca |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Direção de layout da barra de menus |
+| `loopFocus` | `boolean` | `true` | Alternar ciclicamente a navegação por setas do teclado entre o primeiro e o último acionador |
+| `disabled` | `boolean` | `false` | Desabilitar toda a barra de menus |
+
+### `MenubarContent`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reage à tonalidade do vidro; `false` renderiza uma superfície 100% opaca |
+| `title` | `React.ReactNode` | — | Título centralizado do cabeçalho para o Drawer inferior no mobile |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Somente desktop: alinhamento relativo ao acionador |
+| `sideOffset` | `number` | `8` | Somente desktop: distância em px da barra de menus |
+| `alignOffset` | `number` | `-4` | Apenas desktop: deslocamento em px ao longo do eixo de alinhamento |

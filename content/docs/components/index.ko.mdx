@@ -80,7 +80,7 @@ keywords:
   - 반응형
 ---
 
-전체 63개 기본 컴포넌트는 `shadcn@latest init --defaults`(`base-nova` / `@base-ui/react` / Tailwind CSS v4)로 구성되었으며, **Tailwind 네이티브 브레이크포인트(`md:` / `768px`) + `useIsMobile()`** 및 **`@liqui-design/glass` + `motion/react`**를 통해 Apple Liquid Glass 질감과 반응형 전환을 일관되게 제공합니다.
+전체 63개 기본 컴포넌트는 `shadcn@latest init --defaults`(`base-nova` / `@base-ui/react` / Tailwind CSS v4)로 구성되었으며, **Tailwind 네이티브 브레이크포인트(`md:` / `768px`) + `useIsMobile()`** 및 <strong>내장 Liquid Glass 코어 + `motion/react`</strong>를 통해 Apple Liquid Glass 질감과 반응형 전환을 일관되게 제공합니다.
 
 ## 제공 컴포넌트
 
@@ -433,7 +433,7 @@ keywords:
 `pnpm registry:build`를 실행하면 기본 스타일 패키지 `liquid-glass`와 모든 `components/ui/*.tsx` 파일이 루트 `registry.json`에 동기화되고 `public/r/<name>.json`(정적 내보내기 시 `out/r/<name>.json`)으로 컴파일됩니다.
 
 - `public/r/registry.json`: 전체 컴포넌트 카탈로그 매니페스트
-- `public/r/liquid-glass.json`: Apple 시스템 색상, `@liqui-design/glass` 토큰, Motion 스프링 프리셋
+- `public/r/liquid-glass.json`: Apple 시스템 색상, Liquid Glass 재질 토큰, Motion 스프링 프리셋
 - `public/r/button.json`: 반응형 Liquid Glass Button
 - `public/r/tabs.json`: 반응형 Liquid Glass Tabs(`@liquid-glass/liquid-lens` 자동 포함)
 - `public/r/select.json`: 반응형 Select(`@liquid-glass/drawer`, `hooks/use-mobile.ts`, `@liquid-glass/liquid-glass` 자동 포함)

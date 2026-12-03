@@ -1,0 +1,36 @@
+---
+title: InputOTP
+description: إدخال رمز تحقق لمرة واحدة بأسلوب Apple 27 بخانات مستديرة منفصلة وحلقة تركيز ومؤشر بلون التمييز، بمقاس 48×56 على الهاتف ↔ 34×40 على سطح المكتب.
+keywords:
+  - InputOTP
+  - رمز التحقق
+  - رمز لمرة واحدة
+  - OTP
+  - المصادقة الثنائية
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`InputOTP` / `InputOTPGroup` / `InputOTPSlot` / `InputOTPSeparator`، مبني على `input-otp`):
+
+- **خانات منفصلة**: يُعرض كل رقم في خانته المستديرة الخاصة (48×56 / نصف قطر 12px على الهاتف ↔ 34×40 / نصف قطر 8px على سطح المكتب) ضمن نفس نظام سطح `Input`.
+- **التركيز والتحقق**: تعرض الخانة النشطة حلقة تركيز 3.5px ومؤشرًا بلون التمييز؛ ويحول `aria-invalid` اللون إلى Apple Red.
+- **Liquid Glass افتراضيًا**: تستخدم كل خانة مادة الزجاج `Regular - Small` المطابقة لـ `Input`؛ مرّر `glass={false}` لخانات معتمة 100%، أو ضعه على سطح زجاجي لتعبئة Over-Glass مسطحة تلقائية.
+
+<ComponentPreview name="input-otp-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input-otp.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input-otp
+```
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass؛ `false` يعرض Bordered المعتم 100%؛ يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |

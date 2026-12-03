@@ -1,0 +1,79 @@
+---
+title: Button
+description: "Адаптивная кнопка Liquid Glass по гайдлайнам Apple macOS 27 и iOS 27 на базе встроенного ядра оптического преломления, Base UI и пружинной физики Motion."
+keywords:
+  - Кнопка
+  - Liquid Glass
+  - Оптическое преломление
+  - macOS 27
+  - iOS 27
+  - Анимация
+  - Пружинная анимация
+  - Адаптивный
+---
+
+Построена на собственном **ядре Liquid Glass** библиотеки (`liquid-surface` / `liquid-lens`: SDF-преломление со смещением для скруглённых прямоугольников в браузерах Chromium и согласованное матовое стекло в Safari и Firefox), `@base-ui/react/button` и `motion/react`, точно следуя **Apple macOS 27 UI Kit** и **Apple iOS 27 UI Kit**.
+
+Никаких платформенных пропсов или обёрток не требуется — кнопка автоматически адаптируется между десктопом и мобильными через брейкпоинт Tailwind `md:` (`768px`) и `useIsMobile()`.
+
+## Адаптивный интерактивный предпросмотр
+
+Переключайте **Предпросмотр / Код** сверху для просмотра исходника или **Десктоп / Планшет / Телефон** справа для сравнения эргономики macOS 27 и iOS 27. Глобальный фон меняется внизу левой панели:
+
+<ComponentPreview name="button-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button
+```
+
+## Адаптивная спецификация: macOS 27 против iOS 27
+
+Использует стандартные mobile-first брейкпоинты Tailwind (`< 768px` — iOS 27; `md:` и выше — macOS 27) вместе с `useIsMobile()`:
+
+| Особенность | macOS 27 (Десктоп `>= 768px`) | iOS 27 (Мобильные `< 768px`) |
+| :--- | :--- | :--- |
+| **Corner silhouette** | Полная капсула (`rounded-full`) во всех размерах; при необходимости переопределяется через Tailwind `className` (например, `rounded-md`) | Полная капсула (`rounded-full`) во всех размерах для удобства нажатия |
+| **Sizing scale** | Компактная плотность десктопа (`default`: `32px` / `13.5px`, `icon`: `32px`) | Сенсорные цели Apple HIG (`default`: `46px` / `17px`, `lg`: `50px`, `icon`: `44px`) |
+| **Optical curvature** | Сбалансированная фаска десктопа (`bezel: 11`, `refraction: 46`) | Более выраженная мобильная кривизна (`bezel: 14`, `refraction: 56`) |
+| **Motion spring** | Чёткое нажатие на десктопе (`scale: 0.97`, `stiffness: 520`) | Упругий жидкий отскок (`scale: 0.935`, `stiffness: 380, damping: 22`) |
+
+## Все визуальные варианты
+
+`variant` строго сохраняет **6 семантических вариантов** shadcn/ui (`default` / `secondary` / `outline` / `ghost` / `destructive` / `link`), а ортогональный проп `glass` переключает преломление Apple Liquid Glass:
+
+<ComponentPreview name="button-all-variants" />
+
+**Материал задаётся только через `glass`**: включён по умолчанию (`default` — Glass Prominent, остальные — Glass); `glass={false}` даёт 100% непрозрачный стиль Bordered (`default` сплошной акцент, `secondary` нейтральный серый, `ghost` прозрачный); на стеклянных поверхностях автоматически переключается на плоские заливки Over-Glass. Для объединения кнопок панели инструментов в одну стеклянную капсулу используйте [`<ButtonGroup>`](/ru/docs/components/button-group).
+
+`destructive` повторяет мягко-красную заливку с красным текстом Apple: macOS 27 Alert Destructive на десктопе (`#F52F32` 23% светлая / `#FF4747` 25% тёмная) и iOS 27 Bordered Destructive на мобильных (14% красной заливки); с `glass` рендерит iOS 27 Glass / Destructive (прозрачное стекло + красный текст).
+
+## Шкала размеров
+
+Единая шкала `xs / sm / default / lg` и кнопок-иконок автоматически подстраивается под пропорции каждой платформы:
+
+<ComponentPreview name="button-sizes" />
+
+## Адаптация поверхности Over-Glass (Apple 27 UI Kit)
+
+Apple никогда не накладывает стекло на стекло: кнопки внутри поверхностей Liquid Glass (Dialog, Popover, Sheet, Drawer, стеклянная Card, Toast или кастомный `<OverGlass>`) автоматически переключаются на плоские заливки **Over-Glass** из Sketch (`Prominent` сплошной акцент, `Bordered` полупрозрачный нейтральный), игнорируя `glass`. При необходимости переопределите через `surface="content" | "over-glass"`:
+
+<ComponentPreview name="button-over-glass" />
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | Стандартные семантические варианты shadcn |
+| `glass` | `boolean` | `true` | Материал Liquid Glass `Regular - Small` (`default` — тонированное стекло, остальные — прозрачное, `destructive` — красный текст; синхронизирован с глобальным оттенком); `false` — 100% непрозрачный Bordered; автопереключение на Over-Glass на стеклянных поверхностях |
+| `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | Адаптивная шкала размеров (iOS 27 на мобильных, macOS 27 на десктопе) |
+| `surface` | `'content' \| 'over-glass'` | Определяется автоматически | Контекст поверхности; автоматически `'over-glass'` на стеклянных поверхностях или задаётся явно |
+| `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Оптическая настройка при активном `glass`: коэффициент преломления, ширина фаски (px), хроматическая дисперсия (по умолчанию `0`) |
+| `disableMotion` | `boolean` | `false` | Отключает пружинную анимацию нажатия Motion (учитывает `prefers-reduced-motion`) |
+| `render` | `React.ReactElement` | — | Наследуется от `@base-ui/react/button` для пользовательских элементов (например, `<Link />` в Next.js) |

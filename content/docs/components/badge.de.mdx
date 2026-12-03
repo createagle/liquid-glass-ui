@@ -1,0 +1,49 @@
+---
+title: Badge
+description: "Responsives Apple-Liquid-Glass-Pill-Badge mit allen 6 semantischen shadcn-Varianten, standardmäßig aktiviertem Liquid Glass, dynamischer Akzenttönung und opakem Fallback per `glass={false}`."
+keywords:
+  - Badge
+  - Tag
+  - Kapsel
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`<Badge>`, inklusive polymorphem `render` wie `<a>`), mit allen 6 semantischen Varianten, Apple Liquid Glass und dynamischen Akzentfarben direkt ab Werk:
+
+- **Volle Kapselform**: Durchgehend `rounded-full` in den responsiven Größen `sm`, `default` und `lg`.
+- **Standardmäßig Liquid Glass**: Standardmäßig aktiv (`glass={true}`) und reagiert live auf globalen Glaston und Akzentfarbe; `glass={false}` liefert jederzeit ein kontrastreiches opakes Badge.
+
+## Alle semantischen Varianten
+
+Ändere Akzentfarbe und Glaston in der linken Seitenleiste, um jede Variante in Echtzeit reagieren zu sehen:
+
+<ComponentPreview name="badge-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/badge.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/badge
+```
+
+## Größenskala
+
+Verfügbar in den Kapselgrößen `sm`, `default` und `lg`:
+
+<ComponentPreview name="badge-sizes" />
+
+## Props API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | Standardmäßige 6 semantische shadcn-Varianten (`default` und `link` folgen der globalen Akzentfarbe) |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Größenskala der Kapsel |
+| `glass` | `boolean` | `true` | Liquid-Glass-Steuerelementmaterial; `false` rendert das 100 % opake Bordered-Pendant |
+| `render` | `ReactElement` | — | Polymorphes Rendering von Base UI, z. B. `render={<a href="..." />}` |

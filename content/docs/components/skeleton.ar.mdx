@@ -1,0 +1,25 @@
+---
+title: Skeleton
+description: "عنصر نائب للمحتوى بأسلوب Apple 27 مستوحى من SwiftUI redacted، بتعبئات نظام ناعمة وحركة نبض لطيفة مضبوطة للأسطح القياسية وLiquid Glass وOver-Glass."
+keywords:
+  - هيكل تحميل
+  - عنصر نائب
+  - جارٍ التحميل
+  - مخفي
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Skeleton className="h-4 w-32" />`). يستخدم تعبئة نظام أوضح (`rgba(0,0,0,.14)` في الفاتح / `rgba(255,255,255,.20)` في الداكن) بحد داخلي 0.5px عند الاستقلال، ويلين تلقائيًا إلى `rgba(0,0,0,.10)` / `rgba(255,255,255,.14)` داخل `Card` والحاويات الزجاجية بانحناء زوايا 7px. يوقف النبض عند تفعيل تقليل الحركة.
+
+<ComponentPreview name="skeleton-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/skeleton.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/skeleton
+```
+

@@ -1,0 +1,52 @@
+---
+title: ButtonGroup
+description: "Fasst mehrere Buttons in einer gemeinsamen Apple-27-Symbolleisten-Kapsel zusammen (`rounded-full` horizontal, `22px / 14px` vertikal) – standardmäßig in Liquid Glass oder mit `glass={false}` exakt identisch 100 % opak."
+keywords:
+  - ButtonGroup
+  - Symbolleiste
+  - Segmentierte Buttons
+  - Glaskapsel
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`, mit `orientation`-Unterstützung):
+
+- **Gemeinsame Kapselgeometrie**: Horizontale Gruppen verwenden stets `rounded-full`, vertikale Gruppen `22px ↔ 14px` Eckenradien mit 4px (iOS) / 2px (macOS) Innenabstand passend zur Einzelbutton-Höhe.
+- **Text-Präfix**: `ButtonGroupText` rendert eine neutrale Bordered-Kapsel passend zur Innenhöhe.
+- **Liquid Glass & Opak (`glass`)**: Standardmäßig eine `Regular - Small` Liquid-Glass-Kapsel, deren Kind-Buttons automatisch zu Over-Glass wechseln (optimal mit `variant="ghost"`). Mit `glass={false}` bleibt die exakt gleiche Kapselgeometrie 100 % opak; auf einer anderen Glasfläche wechselt sie automatisch zur flachen Over-Glass-Kapsel.
+
+<ComponentPreview name="button-group-demo" />
+
+## Gemeinsame Glaskapsel
+
+<ComponentPreview name="button-group-glass" />
+
+```tsx
+<ButtonGroup glass aria-label="Document actions">
+  <Button size="icon" variant="ghost" aria-label="Share">
+    <ShareIcon />
+  </Button>
+  <Button size="icon" variant="ghost" aria-label="Edit">
+    <PencilIcon />
+  </Button>
+</ButtonGroup>
+```
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button-group
+```
+
+## Props
+
+### ButtonGroup
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Anordnungsrichtung |
+| `glass` | `boolean` | `true` | Gemeinsame Liquid-Glass-Symbolleistenkapsel mit Over-Glass-Kind-Buttons; `false` behält exakt dieselbe runde Kapsel 100 % opak bei; auf einer anderen Glasfläche Wechsel zur flachen Over-Glass-Kapsel |

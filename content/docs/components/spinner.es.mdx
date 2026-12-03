@@ -1,0 +1,44 @@
+---
+title: Spinner
+description: "Indicador de carga indeterminado Apple 27 con ocho radios redondeados que giran con cadencia escalonada, tamaño de 20px en móvil ↔ 16px en escritorio, heredando el color de texto actual para integrarse sin esfuerzo en botones."
+keywords:
+  - Indicador de carga
+  - Indicador de actividad
+  - Cargando
+  - macOS 27
+  - iOS 27
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`<Spinner className="size-6" />`):
+
+- **Indicador de actividad nativo**: Ocho radios redondeados avanzando limpiamente alrededor del dial, fiel a `Progress Indicators / Indeterminate Spinner` de Apple 27.
+- **Tamaño y color adaptables**: Por defecto 20px (iOS `Regular`) en móvil ↔ 16px en escritorio, personalizable con `size-*`; hereda `currentColor` para coincidir automáticamente con las etiquetas de botones.
+- **Accesibilidad**: Incluye `role="status"` y `aria-label` localizado resuelto automáticamente desde `<LiquidGlassProvider locale={lang}>`; ralentiza la rotación con Movimiento Reducido.
+
+<ComponentPreview name="spinner-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/spinner.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/spinner
+```
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`Spinner` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.spinner` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<SpinnerMessages>` | Textos personalizados combinados sobre los integrados y el `messages.spinner` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `loading` | Cargando |

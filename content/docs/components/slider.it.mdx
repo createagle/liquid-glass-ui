@@ -1,0 +1,68 @@
+---
+title: Slider
+description: "Cursore orizzontale a capsula Liquid Glass ispirato ad Apple iOS 27 e macOS 27, che si espande in una goccia rifrattiva trasparente durante il trascinamento con tacche graduate, intervalli a doppio cursore e tracce in vetro stile Centro di Controllo."
+keywords:
+  - Cursore
+  - Cursore volume
+  - Cursore luminosità
+  - Liquid Glass
+  - Rifrazione ottica
+  - Tacche
+  - Movimento
+---
+
+Basato su `@base-ui/react/slider`, `LiquidLens` e `motion/react` per riprodurre fedelmente le proporzioni e la rifrazione in trascinamento dei cursori Liquid Glass di **Apple macOS 27** e **iOS 27**:
+
+- **Cursore a goccia rifrattiva**: Premendo o trascinando il cursore a capsula, questo si espande in una lente ottica trasparente (`LiquidLens`) che ingrandisce e curva la traccia blu sottostante e le tacche graduate prima di tornare elasticamente in posizione al rilascio.
+- **Tacche native e intervallo**: Supporta valori singoli, intervalli a doppio cursore e tacche uniformemente distanziate in stile Impostazioni di Sistema macOS (`ticks`).
+- **Responsive al viewport**: Adatta automaticamente spessore della traccia e dimensioni del cursore tra `< 768px` (iOS 27) e `>= 768px` (macOS 27).
+
+## Cursore rifrattivo Liquid Glass
+
+Premi e trascina il cursore orizzontale a capsula a sinistra o a destra per osservare la goccia liquida rifrangere la barra blu con una sottile dispersione ai bordi:
+
+<ComponentPreview name="slider-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/slider.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/slider
+```
+
+## Tacche macOS
+
+Passa `ticks` (booleano o numero personalizzato) per tacche uniformemente distanziate in stile Impostazioni di Sistema macOS sotto la traccia:
+
+<ComponentPreview name="slider-ticks" />
+
+## Intervallo a doppio cursore
+
+Passa un array di due numeri per la selezione di un intervallo, dotando ciascun cursore della propria goccia rifrattiva indipendente:
+
+<ComponentPreview name="slider-range" />
+
+## Traccia in vetro Centro di Controllo
+
+Abbina la traccia `glass` predefinita a `size="lg"` per cursori di luminosità e volume in stile Centro di Controllo Apple:
+
+<ComponentPreview name="slider-control-center" />
+
+## Props API
+
+### `Slider`
+
+Supporta tutte le prop standard `Slider.Root` di `@base-ui/react/slider` (`value`, `defaultValue`, `onValueChange`, `min`, `max`, `step`, `orientation`, `disabled`, ecc.) oltre a:
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Traccia Liquid Glass traslucida e cursore a goccia rifrattiva durante il trascinamento; `false` renderizza una traccia grigia opaca al 100% e un cursore bianco pieno |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Scala dimensionale responsive calibrata per mobile e desktop |
+| `ticks` | `boolean \| number` | `false` | Mostra tacche uniformemente distanziate in stile macOS (o specifica il numero esatto) |
+| `refraction` | `number` | `1` | Moltiplicatore di rifrazione di Snell per il bordo della goccia trascinata |
+| `dispersion` | `number` | `0.055` | Sottile dispersione cromatica RGB ai bordi della goccia (`0` la disattiva) |
+| `disableMotion` | `boolean` | `false` | Disabilita la rifrazione della lente liquida e la fisica elastica (rispetta `prefers-reduced-motion`) |

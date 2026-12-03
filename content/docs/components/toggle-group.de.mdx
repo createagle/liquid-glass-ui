@@ -1,0 +1,67 @@
+---
+title: ToggleGroup
+description: "Verbindet sich bei spacing={0} zu einem Apple-27-Segmented-Control und mit glass zu einer macOS-27-Liquid-Glass-Werkzeugleiste, mit Einzel-/Mehrfachauswahl, vertikaler Ausrichtung und automatischem Over-Glass-Wechsel."
+keywords:
+  - ToggleGroup
+  - Segmentsteuerung
+  - Werkzeugleistengruppe
+  - Mehrfachauswahl
+  - Einzelauswahl
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`<ToggleGroup>` + `<ToggleGroupItem value>`, unterstützt `multiple`, `value` / `defaultValue` / `onValueChange` und `orientation`):
+
+- **Segmented Control (Standard `spacing={0}`)**: Einträge teilen sich eine Kapsel (`4px` iOS / `2px` macOS Innenabstand, passend zur Höhe von `ButtonGroup`) mit Haarlinien, die neben überfahrenen oder gedrückten Einträgen automatisch ausgeblendet werden; gedrückte Einträge füllen sich mit deckender Theme-Akzentfarbe.
+- **Abgesetzte Schaltflächen (`spacing > 0`)**: Rendert eigenständige `Toggle`-Schaltflächen, die die `glass`-Prop der Gruppe erben (kompatibel mit `variant="outline"`).
+- **Liquid Glass & Opak (`glass`)**: Bei `spacing={0}` wird standardmäßig eine gemeinsame `Regular - Small`-Liquid-Glass-Kapsel mit Over-Glass-Kindern genutzt, während `glass={false}` exakt dieselbe Kapselgeometrie 100 % opak rendert. Bei `spacing > 0` erscheinen die untergeordneten Toggles als abgesetzte Glas- oder deckende Buttons. Schaltet in einer anderen Glasfläche automatisch auf Over-Glass um.
+
+## Liquid-Glass-Werkzeugleiste
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle-group.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle-group
+```
+
+## Segmentsteuerung
+
+Die erste Gruppe ist eine gesteuerte Einzelauswahl; die zweite Gruppe besteht aus `size="sm"`-Textsegmenten mit Mehrfachauswahl:
+
+<ComponentPreview name="toggle-group-segmented" />
+
+## Abgesetzt & Vertikale Ausrichtung
+
+<ComponentPreview name="toggle-group-spacing" />
+
+## Over-Glass-Oberflächenanpassung
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+### ToggleGroup
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `spacing` | `number` | `0` | Abstand zwischen Einträgen (Tailwind-Abstandsskala); `0` rendert ein Segmented Control |
+| `glass` | `boolean` | `true` | Bei `spacing={0}` wird eine gemeinsame Liquid-Glass-Kapsel gerendert (oder exakt dieselbe Kapsel 100 % opak bei `false`); bei `spacing > 0` an abgesetzte `Toggle`-Einträge weitergeleitet; schaltet auf Glasflächen automatisch auf Over-Glass um |
+| `variant` | `'default' \| 'outline'` | — | An Einträge weitergeleitet (gilt bei `spacing > 0`) |
+| `size` | `'sm' \| 'default' \| 'lg'` | — | Weitergeleitete Elementgröße |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Layout-Ausrichtung |
+| `multiple` | `boolean` | `false` | Mehrere gleichzeitig gedrückte Einträge erlauben |
+| `value` / `defaultValue` | `string[]` | — | Gesteuerte / ungesteuerte Werte der gedrückten Einträge |
+| `onValueChange` | `(value: string[]) => void` | — | Callback bei Änderung der gedrückten Einträge |
+
+### ToggleGroupItem
+
+Erbt alle Props von [`Toggle`](/de/docs/components/toggle) (außer `glass`, das von der übergeordneten Gruppe gesteuert wird); `value` ist erforderlich.

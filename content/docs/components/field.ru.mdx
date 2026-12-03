@@ -1,0 +1,49 @@
+---
+title: Field
+description: "Типографика форм в стиле Apple 27, объединяющая подписи, поля, описания и ошибки валидации, с вертикальными, горизонтальными и адаптивными раскладками, легендами, разделителями и карточками выбора Inset Grouped."
+keywords:
+  - Поле
+  - Поле формы
+  - Форма
+  - FieldSet
+  - FieldLegend
+  - Валидация
+  - Карточка выбора
+  - macOS 27
+  - iOS 27
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`), настроенным под типографику форм Apple 27:
+
+- **Адаптивная типографика**: подписи 15px (iOS `Subheadline`) на мобильных ↔ 13px на десктопе; описания и ошибки 13px (`Footnote`) ↔ 11.5px.
+- **Семантические цвета**: Ошибки последовательно используют Apple Red (`--liquid-red`), а ссылки в описаниях наследуют акцентный цвет темы.
+- **Карточки выбора**: вложение `Field` внутрь `FieldLabel` рендерит скруглённую сгруппированную карточку (18px мобильные ↔ 12px десктоп) с акцентной рамкой и мягкой заливкой при выборе.
+
+## Композиция полей формы
+
+<ComponentPreview name="field-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/field.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/field
+```
+
+## Карточка выбора
+
+<ComponentPreview name="field-choice-card" />
+
+## Props API
+
+| Компонент | Свойство | Тип | Описание |
+| :--- | :--- | :--- | :--- |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | Раскладка поля (`responsive` адаптируется по ширине контейнера `FieldGroup`) |
+| `Field` | `data-invalid` | `boolean` | Помечает ошибочное состояние, окрашивая подписи/ошибки в Apple Red |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | Типографическая шкала заголовка секции |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | Убирает дубликаты и выводит сообщения об ошибках валидации |
+| `FieldSeparator` | `children` | `ReactNode` | Необязательная центрированная подпись разделителя |

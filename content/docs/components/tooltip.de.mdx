@@ -1,0 +1,67 @@
+---
+title: Tooltip
+description: "Schwebende macOS-27-Liquid-Glass-Tooltip-Kapsel mit Tastenkürzel-Badge-Unterstützung, vierseitiger Verankerung, Anpassung an langes Touch-Drücken und opakem glass={false}-Modus."
+keywords:
+  - Tooltip
+  - "Hover-Hinweis"
+  - "Langdruck-Hinweis"
+  - Touch
+  - Tastenkürzel
+  - macOS 27
+  - Liquid Glass
+---
+
+Basiert auf `@base-ui/react/tooltip` und zeigt macOS 27s minimalistische schwebende Liquid-Glass-Kapsel (standardmäßig ohne Pfeil, mit optionalem `showArrow`), angetrieben von `<LiquidSurfaceBackdrop tone="menu" />` synchron zum globalen `--liquid-glass-tint`.
+
+## Werkzeugleisten-Kürzel-Tooltip
+
+Fahren Sie auf dem Desktop über Werkzeugleisten-Schaltflächen oder fokussieren Sie sie (auf Touch-Geräten lange drücken), um den Liquid-Glass-Tooltip mit integriertem `<Kbd>`-Abstand anzuzeigen:
+
+<ComponentPreview name="tooltip-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tooltip.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tooltip
+```
+
+## Platzierungen
+
+Unterstützt `side="top" | "bottom" | "left" | "right"` und `align` mit automatischem Umklappen an Viewport-Rändern:
+
+<ComponentPreview name="tooltip-placements" />
+
+## Richtungspfeil
+
+Standardmäßig ohne Pfeil gemäß macOS 27; aktivieren Sie `showArrow`, wenn auf einen bestimmten Anker gezeigt werden soll:
+
+<ComponentPreview name="tooltip-shortcut" />
+
+## Zeiger- vs. Touch-Interaktion
+
+Da Touch-Geräte keinen Hover-Zustand besitzen, passt sich `TooltipTrigger` an den Zeigertyp an (Finger/Stift, unabhängig von der Viewport-Breite):
+
+| Eingabetyp | Anzeigen | Ausblenden |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Hover oder Tastaturfokus nach kurzer Verzögerung | Zeiger wegbewegen oder `Esc` drücken |
+| Touch / Stylus (iOS 27) | **Langes Drücken** (~0.45s) | Blendet ~1.5s nach dem Loslassen automatisch aus oder bei Tippen anderswo |
+
+- Kurzes Tippen auf Touch-Geräten führt sofort die Hauptaktion des Buttons aus, ohne einen Tooltip aufblitzen zu lassen – ganz nach iOS-Werkzeugleisten-Konventionen.
+- Langes Drücken unterdrückt den nachfolgenden Klick sowie das native Kontextmenü.
+- Versehen Sie reine Symbol-Schaltflächen stets mit einem `aria-label`, da Tooltips ergänzend sind.
+
+## Props API
+
+### `TooltipContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Tooltip-Platzierung relativ zum Trigger |
+| `sideOffset` | `number` | `7` | Abstand in px zum Trigger |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `showArrow` | `boolean` | `false` | Richtungspfeil anzeigen |

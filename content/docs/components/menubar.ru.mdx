@@ -1,0 +1,64 @@
+---
+title: Menubar
+description: "Адаптивная строка меню Apple Liquid Glass: плавающая капсульная стеклянная панель macOS 27 с плавным переключением по наведению на десктопе и автоматической адаптацией в нижний Liquid Glass Drawer iOS 27 со сгруппированными строками на мобильных."
+keywords:
+  - Строка меню
+  - Верхнее меню
+  - Строка меню macOS
+  - Подменю
+  - Горячие клавиши
+  - Нижняя шторка
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Построен на `@base-ui/react/menubar` и `DropdownMenu`, полностью совместим со стандартным JSX API shadcn/ui (`<Menubar>` / `<MenubarMenu>` / `<MenubarTrigger>` / `<MenubarContent>` / `<MenubarGroup>` / `<MenubarItem>` / `<MenubarCheckboxItem>` / `<MenubarRadioGroup>` / `<MenubarSub>`):
+
+- **Десктоп (`>= 768px` · macOS 27)**: Плавающая капсульная панель Liquid Glass (`<LiquidSurfaceBackdrop />`), где активные триггеры выделяются сплошным Apple Blue с плавным переключением при наведении между соседними меню и стеклянными меню с радиусом `14px` и галочками справа (`✓`).
+- **Мобильные (`< 768px` · iOS 27)**: Нажатие на меню открывает нижний Liquid Glass Drawer с верхним радиусом `32px`, заголовками Inset Grouped (`MenubarGroup` + `MenubarLabel`) и переходом по подменю с `‹ Назад`.
+
+## Адаптивный интерактивный предпросмотр
+
+Включает горячие клавиши, вложенные подменю, радиогруппы, чекбоксы и отключённые пункты; откройте любое меню на десктопе и проведите курсором по соседним или переключитесь на **иконку Мобильный** справа сверху, чтобы посмотреть нижний Drawer:
+
+<ComponentPreview name="menubar-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/menubar.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/menubar
+```
+
+## Меню форматирования
+
+Компактная строка меню, сочетающая радиовыбор шрифта и стандартные пункты меню:
+
+<ComponentPreview name="menubar-compact" />
+
+## Props API
+
+### `Menubar`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Направление расположения строки меню |
+| `loopFocus` | `boolean` | `true` | Зацикливать навигацию стрелками клавиатуры между первым и последним триггером |
+| `disabled` | `boolean` | `false` | Отключить всю строку меню |
+
+### `MenubarContent`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность |
+| `title` | `React.ReactNode` | — | Центрированный заголовок для мобильного нижнего Drawer |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Только десктоп: выравнивание относительно триггера |
+| `sideOffset` | `number` | `8` | Только десктоп: расстояние в px от строки меню |
+| `alignOffset` | `number` | `-4` | Только десктоп: смещение в px вдоль оси выравнивания |

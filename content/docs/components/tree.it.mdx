@@ -1,0 +1,109 @@
+---
+title: Tree
+description: "Albero in stile Outline View macOS 27 con espansione/compressione, selezione singola e caselle di controllo a cascata, più un TreeSelect che apre un menu Liquid Glass su desktop e un Drawer inferiore iOS 27 su mobile."
+keywords:
+  - Albero
+  - TreeSelect
+  - Vista ad albero
+  - Vista struttura
+  - Albero con caselle
+  - Selettore a cascata
+  - Gerarchia
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Due componenti per dati gerarchici che leggono semplici oggetti `{ id, label | name, children }` (o qualsiasi altra struttura tramite `getId` / `getChildren` / `renderLabel`):
+
+- **`Tree`**: un elenco gerarchico con espansione/compressione (altezza animata nel rispetto di `prefers-reduced-motion`), selezione singola e caselle di controllo con cascata genitore/figlio e stato indeterminato. Le righe misurano `28px / 13px` su desktop (macOS 27 Outline View) e `44pt / 16pt` su mobile (area tattile iOS 27). Supporto tastiera completo: `↑ ↓` sposta, `← →` comprimi/espandi (`←` su una riga compressa salta al genitore), `Home / End`, `Enter / Space` seleziona o spunta.
+- **`TreeSelect`**: sceglie un nodo da un albero. Il trigger è identico a `SelectTrigger` (capsula in vetro, Bordered o Over-Glass). Su desktop (`>= 768px`) apre un menu Liquid Glass da `14px` le cui righe usano l'evidenziazione d'accento macOS Menu Item; su mobile (`< 768px`) apre il Drawer inferiore standard iOS 27.
+- **Mobile (`< 768px` · iOS 27)**: entrambi passano alla navigazione per livelli, come l'app File o GitHub su smartphone — un livello per pagina in schede Inset Grouped; una riga genitore termina con `›` e fa scorrere dentro i figli, con un pulsante indietro. Si apre al livello che contiene il nodo selezionato. In selezione singola ogni riga selezionabile ha un pulsante radio iniziale: il radio seleziona il nodo elencato (genitori inclusi), mentre toccare una riga genitore la apre; le foglie si selezionano toccando ovunque sulla riga. `expandedIds` si applica solo alla struttura desktop.
+
+## Albero di navigazione
+
+`showSelectedCheck={false}` evidenzia l'intera riga selezionata, come una voce attiva della Sidebar. `getSelectable` impedisce la selezione delle cartelle — il clic le apre o chiude soltanto. `renderIcon` riceve lo stato espanso così le cartelle possono cambiare icona:
+
+<ComponentPreview name="tree-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tree
+```
+
+## Caselle di controllo
+
+`checkable` attiva la selezione multipla. Spuntare un genitore spunta tutti i figli abilitati; un genitore risulta spuntato quando tutti i suoi figli lo sono e mostra lo stato indeterminato altrimenti. I figli disabilitati mantengono il proprio stato — in tal caso il clic successivo sul genitore deseleziona il resto. `checkStrictly` disaccoppia genitori e figli. `checkedIds` elenca solo i nodi completamente spuntati:
+
+<ComponentPreview name="tree-checkable" />
+
+## TreeSelect
+
+Supporta `value` controllato/non controllato, `allowClear`, `size="sm"`, `disabled` e invio nativo di moduli tramite `name` / `required` (un input nascosto). Passa l'etichetta del campo come `title` per l'intestazione del Drawer mobile.
+
+`multiple` passa alle caselle di controllo con la stessa cascata genitore/figlio di `Tree` (`checkStrictly` la disattiva); `value` diventa `string[]`. Il trigger elenca solo le scelte di livello più alto — un genitore completamente spuntato rappresenta l'intero sottoalbero — mostrando la prima più un contatore `+N`. Il menu desktop resta aperto durante la spunta; il Drawer mobile aggiunge un pulsante Fine e `name` invia un input nascosto per id:
+
+<ComponentPreview name="tree-select" />
+
+## Props API
+
+### `Tree`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `data` | `T[]` | — | Nodi radice |
+| `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | Legge id e figli di un nodo |
+| `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Contenuto della riga |
+| `renderIcon` | `(node, { expanded }) => ReactNode` | — | Icona iniziale (tinta con colore d'accento per impostazione predefinita) |
+| `getDisabled` / `getSelectable` | `(node) => boolean` | — | Disabilita una riga / impedisce la selezione di un nodo |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Stato di espansione (struttura desktop; mobile naviga per livelli) |
+| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Selezione singola; abilitata passando una qualsiasi di queste prop |
+| `showSelectedCheck` | `boolean` | `true` | Spunta finale su desktop, radio iniziale su mobile; `false` evidenzia invece l'intera riga |
+| `checkable` | `boolean` | `false` | Attiva caselle di controllo |
+| `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | Nodi completamente spuntati |
+| `checkStrictly` | `boolean` | `false` | Genitori e figli sono spuntati in modo indipendente |
+| `glass` | `boolean` | Ereditato | Materiale delle caselle di controllo |
+| `disableMotion` | `boolean` | `false` | Disabilita l'animazione di espansione/compressione |
+
+### `TreeSelect`
+
+Accetta `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` e `disableMotion` come `Tree`, più:
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `multiple` | `boolean` | `false` | Selezione multipla con caselle di controllo |
+| `value` / `defaultValue` / `onValueChange` | `string \| null` (`string[]` with `multiple`) | `null` / `[]` | ID del nodo o dei nodi selezionati; `null` / `[]` quando azzerato |
+| `checkStrictly` | `boolean` | `false` | Con `multiple`: nessuna cascata genitore/figlio |
+| `placeholder` | `ReactNode` | `'Select'` | Testo del trigger quando nulla è selezionato |
+| `title` | `ReactNode` | `'Select'` | Intestazione del Drawer mobile |
+| `emptyText` | `ReactNode` | `'No options'` | Mostrato quando `data` è vuoto |
+| `allowClear` | `boolean` | `false` | Pulsante di azzeramento sul trigger |
+| `size` | `'default' \| 'sm'` | `'default'` | Stessa scala di `SelectTrigger` |
+| `glass` | `boolean` | `true` | Trigger e menu in vetro; `false` renderizza entrambi opachi al 100% |
+| `name` / `required` / `disabled` | — | — | Integrazione modulo (input nascosto) |
+| `contentClassName` | `string` | — | Classi per il menu desktop / Drawer mobile |
+
+{/* i18n:auto */}
+
+## Lingua e testi
+
+`Tree`, `TreeSelect` accetta `locale` e `messages`, applicati a tutte le parti e agli overlay aperti, con priorità rispetto a `<LiquidGlassProvider locale messages>`. Per sovrascrivere i testi globalmente usa `messages.tree` sul provider. Vedi [Internazionalizzazione](/it/docs/i18n).
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Lingua dell’interfaccia di questo componente (qualsiasi tag BCP 47; fallback in inglese se non supportata) |
+| `messages` | `Partial<TreeMessages>` | Sovrascritture di testo unite ai testi integrati e al `messages.tree` globale |
+
+| Chiave | Testo integrato (Italiano) |
+| :--- | :--- |
+| `title` | Seleziona |
+| `empty` | Nessuna opzione |
+| `clear` | Cancella |
+| `back` | Indietro |
+| `done` | Fine |

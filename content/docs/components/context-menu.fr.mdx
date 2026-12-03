@@ -1,0 +1,87 @@
+---
+title: ContextMenu
+description: "Menu contextuel responsif Apple Liquid Glass ouvrant un menu flottant Liquid Glass macOS 27 au clic droit sur bureau, et un Drawer inférieur Liquid Glass glissable iOS 27 avec navigation dans les sous-menus sur appui long sur mobile."
+keywords:
+  - ContextMenu
+  - Menu clic droit
+  - Menu appui long
+  - "Sous-menu"
+  - Tiroir
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<ContextMenu>` / `<ContextMenuTrigger>` / `<ContextMenuContent>` / `<ContextMenuGroup>` / `<ContextMenuItem>` / `<ContextMenuCheckboxItem>` / `<ContextMenuRadioGroup>` / `<ContextMenuSub>`), s'adaptant automatiquement via `useIsMobile()` (`768px`) :
+
+- **Bureau (`>= 768px` · macOS 27)** : propulsé par `@base-ui/react/context-menu`, un clic droit dans le déclencheur ouvre un menu flottant Liquid Glass au rayon de `14px` avec surbrillance `#0069F9`, raccourcis clavier et sous-menus en cascade.
+- **Mobile (`< 768px` · iOS 27)** : supprime les menus natifs de sélection de texte (`select-none [-webkit-touch-callout:none]`) ; **un appui long (450ms, annulé au défilement) ou un clic droit** ouvre un **Drawer inférieur Liquid Glass iOS 27 au rayon supérieur de `32px`** avec cartes groupées, fermeture par glissement et navigation dans les sous-menus avec `‹ Retour`.
+
+## Aperçu en direct responsif
+
+**Faites un clic droit** sur la carte de fichier ci-dessous sur bureau ; passez à l'**icône mobile** en haut à droite pour tester l'appui long ou clic droit, le Drawer inférieur Liquid Glass et le sous-menu « Ouvrir avec » :
+
+<ComponentPreview name="context-menu-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/context-menu.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/context-menu
+```
+
+## Options de canevas (Case à cocher et Radio)
+
+Combinez `ContextMenuCheckboxItem` et `ContextMenuRadioGroup` pour les repères du canevas et les niveaux de zoom, avec les coches toujours alignées à droite :
+
+<ComponentPreview name="context-menu-view-options" />
+
+## Props API
+
+### `ContextMenuContent`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque |
+| `title` | `React.ReactNode` | — | Titre centré de l'en-tête du Drawer inférieur mobile (se met automatiquement à jour sur le titre du sous-menu avec bouton Retour) |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | Bureau uniquement : côté d'ouverture relatif au pointeur |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Bureau uniquement : alignement le long de l'axe du menu |
+| `sideOffset` | `number` | `2` | Bureau uniquement : décalage en px depuis le pointeur |
+| `alignOffset` | `number` | `4` | Bureau uniquement : décalage en px le long de l'axe d'alignement |
+
+### `ContextMenuItem`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` applique le style destructif Apple Red |
+| `inset` | `boolean` | `false` | Ajoute un retrait initial pour s'aligner sur les éléments avec icône |
+| `closeOnClick` | `boolean` | `true` | Ferme automatiquement le menu / Drawer après sélection |
+| `disabled` | `boolean` | `false` | Désactive l'interaction |
+
+### `ContextMenuSubContent`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | Bureau uniquement : côté du sous-menu (sur mobile, navigation interne au Drawer avec bouton Retour) |
+| `sideOffset` | `number` | `4` | Bureau uniquement : écart en px depuis le menu parent |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`ContextMenu` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.contextMenu` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<ContextMenuMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.contextMenu` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `back` | Retour |
+| `title` | Menu contextuel |

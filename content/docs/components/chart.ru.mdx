@@ -1,0 +1,67 @@
+---
+title: Chart
+description: "Визуализации данных Recharts в стиле Apple с системными палитрами, тонкими линиями сетки, подсказками Liquid Glass и точечными легендами."
+keywords:
+  - График
+  - Столбчатая диаграмма
+  - Диаграмма с областями
+  - Линейный график
+  - Кольцевая диаграмма
+  - Круговая диаграмма
+  - Recharts
+  - Визуализация данных
+---
+
+Полностью совместим со стандартным Chart API shadcn/ui (`ChartContainer` / `ChartTooltip` / `ChartTooltipContent` / `ChartLegend` / `ChartLegendContent` / `ChartStyle` и `ChartConfig`), рендеря графики напрямую примитивами Recharts:
+
+- **Системная палитра Apple**: `--chart-1`…`--chart-5` соответствуют системным Синему, Зелёному, Оранжевому, Фиолетовому и Голубому со светлыми/тёмными значениями iOS 27 и macOS 27 в `liquid-glass`.
+- **Подсказка Liquid Glass**: использует уровень стекла `menu`, реагирующий на глобальный оттенок, с жирными заголовками, табличными цифрами и точечными или скруглёнными линейными индикаторами.
+- **Сдержанные оси**: вторичные подписи делений (12px мобильные ↔ 11px десктоп), системные разделители сетки и деликатный курсор наведения.
+- **Точечные легенды**: `ChartLegendContent` использует цветные точки и вторичный текст с автоматическим переносом при нехватке места.
+
+<ComponentPreview name="chart-bar-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/chart.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/chart
+```
+
+## Диаграмма с областями
+
+<ComponentPreview name="chart-area-demo" />
+
+## Кольцевая диаграмма
+
+<ComponentPreview name="chart-donut-demo" />
+
+## Props API
+
+### ChartContainer
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `config` | `ChartConfig` | — | Задаёт `label`, `icon` и `color` (или `theme` для `light`/`dark`) для каждого ключа данных, генерируя CSS-переменные `--color-<key>` |
+| `initialDimension` | `{ width: number; height: number }` | `320 × 200` | Запасные размеры до первичного измерения раскладки |
+
+### ChartTooltipContent
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность |
+| `indicator` | `'dot' \| 'line' \| 'dashed'` | `'dot'` | Стиль индикатора серии |
+| `hideLabel` | `boolean` | `false` | Скрывает строку заголовка подсказки |
+| `hideIndicator` | `boolean` | `false` | Скрывает цветные индикаторы серий |
+| `nameKey` / `labelKey` | `string` | — | Ключи данных для имени серии и подписи подсказки |
+
+### ChartLegendContent
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `hideIcon` | `boolean` | `false` | Скрывает пользовательские иконки из `config` и показывает вместо них цветные точки |
+| `nameKey` | `string` | — | Ключ данных для подписей элементов легенды |

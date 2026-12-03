@@ -143,7 +143,7 @@ keywords:
   - 响应式
 ---
 
-当前脚手架已按 `shadcn@latest init --defaults`（`base-nova` / `@base-ui/react` / Tailwind CSS v4）安装全部 63 个基础组件，并统一采用 **Tailwind 原生断点（`md:` / `768px`）+ `useIsMobile()`** 与 **`@liqui-design/glass` + `motion/react`** 实现 Apple Liquid Glass 质感与响应式切换。
+当前脚手架已按 `shadcn@latest init --defaults`（`base-nova` / `@base-ui/react` / Tailwind CSS v4）安装全部 63 个基础组件，并统一采用 **Tailwind 原生断点（`md:` / `768px`）+ `useIsMobile()`** 与 **内置 Liquid Glass 内核 + `motion/react`** 实现 Apple Liquid Glass 质感与响应式切换。
 
 ## 已完成改造
 
@@ -501,7 +501,7 @@ keywords:
 执行 `pnpm registry:build` 后，基础样式包 `liquid-glass` 与所有 `components/ui/*.tsx` 会自动同步到根目录 `registry.json`，并编译为 `public/r/<name>.json`（静态导出时位于 `out/r/<name>.json`）。
 
 - `public/r/registry.json`：完整组件目录清单
-- `public/r/liquid-glass.json`：Apple 系统色、`@liqui-design/glass` Token 与 Motion 弹簧预设
+- `public/r/liquid-glass.json`：Apple 系统色、Liquid Glass 材质 Token 与 Motion 弹簧预设
 - `public/r/button.json`：响应式 Liquid Glass Button
 - `public/r/tabs.json`：响应式 Liquid Glass Tabs（自动关联 `@liquid-glass/liquid-lens`）
 - `public/r/select.json`：响应式 Select（自动关联 `@liquid-glass/drawer`、`hooks/use-mobile.ts` 与 `@liquid-glass/liquid-glass`）

@@ -1,0 +1,61 @@
+---
+title: Popover
+description: "Popover adaptable Apple Liquid Glass que muestra un panel flotante Liquid Glass de macOS 27 con radio de 20px en escritorio, y cambia automáticamente a un Sheet inferior Liquid Glass de iOS 27 cerrable deslizando en móvil."
+keywords:
+  - Popover
+  - Panel flotante
+  - Hoja
+  - Cajón inferior
+  - macOS 27
+  - iOS 27
+  - Responsivo
+  - Liquid Glass
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`), siguiendo las Apple 27 HIG mediante `useIsMobile()` (`768px`):
+
+- **Escritorio (`>= 768px` · macOS 27)**: Impulsado por `@base-ui/react/popover`, anclado alrededor del disparador con radio de `20px` y refracción de borde `<LiquidSurfaceBackdrop tone="menu" />` para que los controles `Switch` y `Slider` `LiquidLens` anidados refracten con nitidez sin conflictos de Backdrop Root.
+- **Móvil (`< 768px` · iOS 27)**: Sigue la guía de Apple "Los popovers se adaptan a Sheets en ancho compacto", cambiando automáticamente a un `Drawer` inferior Liquid Glass con radio superior de `32px`, cierre deslizando y relleno para área segura. Dentro de un `Drawer` inferior se abre como la siguiente página de ese drawer con un botón Atrás ([Páginas del Drawer](/es/docs/components/drawer#pages)).
+
+## Vista previa interactiva responsiva
+
+Combina `Slider` y `Switch` directamente dentro de un popover Liquid Glass; alterna **Escritorio / Tablet / Móvil** arriba a la derecha y ajusta el deslizador Glass Tint a la izquierda para inspeccionar la refracción óptica:
+
+<ComponentPreview name="popover-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/popover.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/popover
+```
+
+## Ubicación en múltiples lados
+
+Admite `side="top" | "bottom" | "left" | "right"` y `align="start" | "center" | "end"` con prevención automática de colisiones con el viewport en escritorio y adaptación a Drawer inferior en móvil:
+
+<ComponentPreview name="popover-alignment" />
+
+## Formulario compacto de ajustes
+
+Ideal para controles de barra de herramientas o inspector, combinado con `PopoverClose` para cerrar tras aplicar los cambios:
+
+<ComponentPreview name="popover-quick-form" />
+
+## Props API
+
+### `PopoverContent`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte de cristal; `false` renderiza una superficie 100% opaca |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Lado emergente en escritorio relativo al disparador |
+| `sideOffset` | `number` | `8` | Distancia en escritorio en px desde el disparador |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alineación en escritorio a lo largo del eje de anclaje |
+| `alignOffset` | `number` | `0` | Desplazamiento de alineación en escritorio en px |
+| `mobileTitle` | `React.ReactNode` | — | Título opcional centrado del Drawer móvil cuando no hay `<PopoverTitle>` |
+| `className` | `string` | — | Personalizar el ancho o espaciado del panel (por defecto `w-80` en escritorio, ancho completo en móvil) |

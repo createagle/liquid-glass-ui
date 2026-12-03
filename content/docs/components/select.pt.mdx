@@ -1,0 +1,88 @@
+---
+title: Select
+description: "Seletor responsivo Apple Liquid Glass apresentando um menu suspenso flutuante Liquid Glass macOS 27 no desktop, alternando automaticamente para uma lista Drawer inferior Liquid Glass do iOS 27 fechável por deslize no mobile."
+keywords:
+  - Seletor
+  - Menu suspenso
+  - Gaveta inferior
+  - Gaveta
+  - Folha
+  - macOS 27
+  - iOS 27
+  - Responsivo
+  - Liquid Glass
+---
+
+API JSX padrão do shadcn/ui (`<Select>` / `<SelectTrigger>` / `<SelectValue>` / `<SelectContent>` / `<SelectGroup>` / `<SelectItem>`) que se adapta automaticamente via `useIsMobile()` (`768px`):
+
+- **Desktop (`>= 768px` · macOS 27)**: Alimentado por `@base-ui/react/select`, abrindo um menu flutuante Liquid Glass com destaques ao passar o cursor `#0069F9`, marcas de seleção ao final e navegação por teclado.
+- **Mobile (`< 768px` · iOS 27)**: Alterna automaticamente para um `Drawer` inferior flutuante Liquid Glass (`@base-ui/react/drawer`) com fechamento por deslize, alça superior, linhas Inset Grouped de `50px+` e marcas de seleção Apple Blue ao final.
+
+## Pré-visualização interativa responsiva
+
+Exibe o menu suspenso do macOS 27 por padrão; clique no **ícone Mobile** no canto superior direito para experimentar o Drawer inferior do iOS 27, ou alterne **Code** para inspecionar o código completo:
+
+<ComponentPreview name="select-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/select.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/select
+```
+
+## Estilos e tamanhos de acionador
+
+Os acionadores usam Liquid Glass por padrão (cápsula `Regular - Small` compatível com `Button`); passe `glass={false}` para acionadores Bordered opacos, ou aninhe dentro de Dialog/Popover/glass Card para preenchimentos planos Over-Glass automáticos. Suporta `default`, `sm` e estados desabilitados:
+
+<ComponentPreview name="select-variants" />
+
+## Grupos e separadores
+
+Renderiza cabeçalhos de seção compactos e linhas finas no desktop, transformando-se automaticamente em cartões Inset Grouped do iOS 27 no mobile:
+
+<ComponentPreview name="select-grouped" />
+
+## Estado controlado
+
+Suporta totalmente `value` / `onValueChange` controlados e envio nativo de formulário via `name` / `required` (sincroniza automaticamente um `<input>` oculto no modo Drawer mobile):
+
+<ComponentPreview name="select-controlled" />
+
+## Props API
+
+### `SelectTrigger`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material de controle Liquid Glass; `false` renderiza o equivalente Bordered 100% opaco; alterna automaticamente para Over-Glass sobre superfícies de vidro |
+| `surface` | `'default' \| 'over-glass'` | Detectado automaticamente | Substituir contexto de superfície |
+| `size` | `'default' \| 'sm'` | `'default'` | Desktop `32px / 28px`, alterna automaticamente para `46px / 38px` no mobile |
+| `disableMotion` | `boolean` | `false` | Desabilitar animação de mola ao pressionar o acionador |
+
+### `SelectContent`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reage à tonalidade do vidro; `false` renderiza uma superfície 100% opaca |
+| `title` | `React.ReactNode` | `'Select'` | Título do cabeçalho exibido no Drawer inferior mobile |
+| `side` / `align` / `sideOffset` | Base UI Positioner | `'bottom' / 'start' / 6` | Somente posicionamento do menu suspenso no desktop |
+
+{/* i18n:auto */}
+
+## Idioma e textos
+
+`Select` aceita `locale` e `messages`, aplicados a todas as suas partes e sobreposições, com prioridade sobre `<LiquidGlassProvider locale messages>`. Para substituir textos globalmente, defina `messages.select` no provider. Veja [Internacionalização](/pt/docs/i18n).
+
+| Prop | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma da interface deste componente (qualquer tag BCP 47; idiomas não suportados usam inglês) |
+| `messages` | `Partial<SelectMessages>` | Substituições de texto mescladas sobre os textos integrados e o `messages.select` global |
+
+| Chave | Texto integrado (Português) |
+| :--- | :--- |
+| `title` | Selecionar |

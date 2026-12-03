@@ -1,0 +1,49 @@
+---
+title: Badge
+description: "Badge pilule responsif Apple Liquid Glass conservant les 6 variantes sémantiques shadcn avec Liquid Glass activé par défaut, teinte d'accent dynamique et mode opaque `glass={false}`."
+keywords:
+  - Badge
+  - Étiquette
+  - Pilule
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Badge>`, avec support du `render` polymorphe comme `<a>`), conservant les 6 variantes sémantiques avec Apple Liquid Glass et les couleurs d'accent dynamiques prêts à l'emploi :
+
+- **Silhouette pilule intégrale** : utilise systématiquement `rounded-full` avec les tailles responsives `sm`, `default` et `lg`.
+- **Liquid Glass par défaut** : activé par défaut (`glass={true}`), réagit en temps réel à la Teinte du verre et à la Couleur d'accent globales ; passez `glass={false}` à tout moment pour un badge opaque à fort contraste.
+
+## Toutes les variantes sémantiques
+
+Modifiez la Couleur d'accent et la Teinte du verre dans la barre latérale gauche pour voir chaque variante réagir en temps réel :
+
+<ComponentPreview name="badge-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/badge.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/badge
+```
+
+## Échelle des tailles
+
+Disponible en tailles de capsule `sm`, `default` et `lg` :
+
+<ComponentPreview name="badge-sizes" />
+
+## Props API
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | Les 6 variantes sémantiques standard de shadcn (`default` et `link` suivent la couleur d'accent globale) |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Échelle de taille de la capsule |
+| `glass` | `boolean` | `true` | Matériau de contrôle Liquid Glass ; `false` rend l'équivalent Bordered 100 % opaque |
+| `render` | `ReactElement` | — | Rendu polymorphe Base UI, p. ex. `render={<a href="..." />}` |

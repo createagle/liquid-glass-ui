@@ -79,7 +79,7 @@ keywords:
   - Responsive
 ---
 
-All 63 base components are initialized via `shadcn@latest init --defaults` (`base-nova` / `@base-ui/react` / Tailwind CSS v4) and unified around **native Tailwind breakpoints (`md:` / `768px`) + `useIsMobile()`** and **`@liqui-design/glass` + `motion/react`** for Apple Liquid Glass materials and responsive adaptation.
+All 63 base components are initialized via `shadcn@latest init --defaults` (`base-nova` / `@base-ui/react` / Tailwind CSS v4) and unified around **native Tailwind breakpoints (`md:` / `768px`) + `useIsMobile()`** and **the built-in Liquid Glass core + `motion/react`** for Apple Liquid Glass materials and responsive adaptation.
 
 ## Available Components
 
@@ -437,7 +437,7 @@ Click to switch or **press and drag the active capsule horizontally** to see the
 Running `pnpm registry:build` syncs the base `liquid-glass` style package and all `components/ui/*.tsx` files into the root `registry.json` and compiles them into `public/r/<name>.json` (or `out/r/<name>.json` in static export builds).
 
 - `public/r/registry.json`: Full component catalog manifest
-- `public/r/liquid-glass.json`: Apple system colors, `@liqui-design/glass` tokens, and Motion spring presets
+- `public/r/liquid-glass.json`: Apple system colors, Liquid Glass material tokens, and Motion spring presets
 - `public/r/button.json`: Responsive Liquid Glass Button
 - `public/r/tabs.json`: Responsive Liquid Glass Tabs (includes `@liquid-glass/liquid-lens`)
 - `public/r/select.json`: Responsive Select (includes `@liquid-glass/drawer`, `hooks/use-mobile.ts`, and `@liquid-glass/liquid-glass`)

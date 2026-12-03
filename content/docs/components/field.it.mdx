@@ -1,0 +1,49 @@
+---
+title: Field
+description: "Tipografia per moduli in stile Apple 27 che combina etichette, controlli, descrizioni ed errori di validazione, con layout verticali, orizzontali e responsive, legende, separatori e card di scelta Inset Grouped."
+keywords:
+  - Campo
+  - Campo modulo
+  - Modulo
+  - FieldSet
+  - FieldLegend
+  - Validazione
+  - Card di scelta
+  - macOS 27
+  - iOS 27
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`), tarata sulla tipografia moduli Apple 27:
+
+- **Tipografia responsive**: le etichette usano 15px (iOS `Subheadline`) su mobile ↔ 13px su desktop; descrizioni ed errori usano 13px (`Footnote`) ↔ 11.5px.
+- **Colori semantici**: Gli errori utilizzano in modo coerente Apple Red (`--liquid-red`), e i link nelle descrizioni ereditano il colore d'accento del tema.
+- **Card di scelta**: avvolgere un `Field` in `FieldLabel` renderizza una card opzione raggruppata arrotondata (18px mobile ↔ 12px desktop) con bordo di accento e tinta morbida quando selezionata.
+
+## Composizione campi modulo
+
+<ComponentPreview name="field-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/field.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/field
+```
+
+## Card di scelta
+
+<ComponentPreview name="field-choice-card" />
+
+## Props API
+
+| Componente | Prop | Tipo | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | Layout del campo (`responsive` si adatta in base alla larghezza del contenitore `FieldGroup`) |
+| `Field` | `data-invalid` | `boolean` | Segna lo stato non valido, passando etichette/errori in Apple Red |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | Scala tipografica della legenda di sezione |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | Deduplica e visualizza i messaggi di errore di validazione |
+| `FieldSeparator` | `children` | `ReactNode` | Etichetta divisore centrata opzionale |

@@ -1,0 +1,87 @@
+---
+title: CodeBlock
+description: "Afficheur de code Liquid Glass par défaut avec typographie SF Mono, numéros de ligne fixes, surlignage diff, coloration syntaxique style Xcode et copie en un clic."
+keywords:
+  - CodeBlock
+  - Code
+  - Copier
+  - Numéros de ligne
+  - Diff
+  - Terminal
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / `CodeBlockActions` / `CodeBlockWrapButton` / `CodeBlockCopyButton` / `CodeBlockContent` / `CodeBlockLine` / `CodeBlockFooter`) :
+
+- **Liquid Glass par défaut** : utilise le fond Liquid Glass `medium` réagissant à la teinte globale ; passez `glass={false}` pour une surface de code 100 % opaque, et bascule automatiquement en Over-Glass dans les Cards en verre ou Dialogs.
+- **Typographie responsive** : rayon 14px et monospace 13px sur mobile ↔ rayon 10px et monospace 12px sur bureau, `size="sm"` réduisant d'un cran.
+- **Numéros de ligne fixes et lignes diff** : `lineNumbers` active la numérotation (`startLine` fixe le décalage) épinglée à gauche lors du défilement horizontal ; `CodeBlockLine` prend en charge `added`, `removed` et `highlighted` avec barre d'accent latérale.
+- **Coloration syntaxique Xcode** : passez `language` (p. ex. `"tsx"`, `"bash"`, `"swift"`) à `CodeBlockContent` pour la coloration shiki inspirée des thèmes clair/sombre par défaut de Xcode. Chargement différé dans le navigateur en regex JS pur (sans WASM) et sans décalage de mise en page.
+- **Boutons retour à la ligne et copie** : placez `CodeBlockWrapButton` et `CodeBlockCopyButton` dans `CodeBlockActions` (toujours visibles dans `CodeBlockHeader`, ou flottants en haut à droite au survol/focus sur bureau et persistants sur tactile).
+
+<ComponentPreview name="code-block-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/code-block.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/code-block
+```
+
+## Lignes diff, terminal et erreurs
+
+<ComponentPreview name="code-block-diff" />
+
+## Props API
+
+### CodeBlock
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` ajoute une bordure et un texte rouges pour les journaux d'erreur |
+| `size` | `'default' \| 'sm'` | `'default'` | Densité typographique et des marges internes |
+| `wrap` | `boolean` | — | État contrôlé de retour à la ligne synchronisé avec `CodeBlockWrapButton` |
+| `defaultWrap` | `boolean` | `false` | État initial non contrôlé de retour à la ligne |
+| `onWrapChange` | `(wrap: boolean) => void` | — | Déclenché lorsque `CodeBlockWrapButton` bascule le retour à la ligne |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque. Passe automatiquement en Over-Glass sur les surfaces en verre |
+| `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Remplace manuellement le contexte de la surface hôte |
+
+### CodeBlockContent
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `lineNumbers` | `boolean` | `false` | Affiche des numéros de ligne fixes (découpe automatiquement les chaînes enfants par ligne) |
+| `startLine` | `number` | `1` | Numéro de ligne de départ |
+| `wrap` | `boolean` | `false` | Renvoie les lignes longues à la ligne au lieu du défilement horizontal |
+| `language` | `BundledLanguage \| string` | — | Coloration syntaxique Shiki avec palette Xcode ; les langages inconnus restent en texte brut |
+
+### CodeBlockLine
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'added' \| 'removed' \| 'highlighted'` | `'default'` | Style de ligne diff ajoutée, supprimée ou surlignée |
+
+La coloration syntaxique ne s'applique qu'aux `children` de type chaîne ; les lignes `CodeBlockLine` composées manuellement restent en texte brut. L'installation de ce composant ajoute aussi `shiki`.
+
+`CodeBlockWrapButton` bascule le retour à la ligne sur son `CodeBlock` parent et `CodeBlockCopyButton` copie la `value` fournie ; les deux transmettent les autres props à `Button` (par défaut `variant="ghost"`, `size="icon-xs"`).
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`CodeBlock` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.codeBlock` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<CodeBlockMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.codeBlock` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `copy` | Copier |
+| `copied` | Copié |
+| `enableWrap` | Activer le retour à la ligne |
+| `disableWrap` | Désactiver le retour à la ligne |

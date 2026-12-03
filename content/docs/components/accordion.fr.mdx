@@ -1,0 +1,54 @@
+---
+title: Accordion
+description: "Liste dépliable style Apple 27 avec séparateurs ultrafins, chevron final pivotant à 90° à l'ouverture et animation élastique de hauteur. S'adapte entre des lignes tactiles de 44px sur mobile et 32px sur bureau, et devient une section Inset Grouped dans une Card en verre."
+keywords:
+  - Accordéon
+  - Dépliable
+  - Extensible
+  - FAQ
+  - macOS 27
+  - iOS 27
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`, prenant en charge `multiple` et `value` / `defaultValue`) :
+
+- **Indicateur d'ouverture** : un unique `chevron.right` en fin de ligne pivote de 90° vers le bas à l'ouverture selon la courbe Apple 27 `cubic-bezier(.32,.72,0,1)`.
+- **Hauteur et typographie responsives** : lignes tactiles de 44px et texte de 17px (iOS `Body`) sur mobile ↔ lignes compactes de 32px et texte de 13px sur bureau.
+- **Animation de hauteur** : anime avec fluidité la hauteur et l'opacité à l'ouverture et à la fermeture ; bascule instantanément lorsque Réduire les animations est activé.
+- **Liquid Glass par défaut** : s'affiche comme un panneau Liquid Glass Inset Grouped réagissant à la teinte globale du verre ; passez `glass={false}` pour une liste simple sans fond. Passe automatiquement en liste simple lorsqu'il est imbriqué dans une `Card` en verre afin d'éviter l'empilement verre sur verre.
+
+## Accordéon Liquid Glass
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/accordion.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/accordion
+```
+
+## Plusieurs éléments ouverts
+
+<ComponentPreview name="accordion-multiple" />
+
+## Imbriqué dans une Card en verre
+
+Passe automatiquement en liste simple à l'intérieur d'une `Card` en verre pour éviter l'empilement verre sur verre :
+
+<ComponentPreview name="accordion-plain" />
+
+## Props API
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte globale du verre ; `false` rend l'équivalent 100 % opaque (sans teinte). Passe automatiquement en Over-Glass sur une surface en verre |
+| `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Remplace manuellement le contexte de la surface hôte |
+| `multiple` | `boolean` | `false` | Autorise l'ouverture simultanée de plusieurs éléments |
+| `value` / `defaultValue` | `any[]` | — | Valeurs contrôlées / non contrôlées des éléments ouverts |
+| `onValueChange` | `(value: any[]) => void` | — | Callback déclenché lorsque les éléments ouverts changent |
+| `disabled` | `boolean` | `false` | Désactive tout l'accordéon ou un `AccordionItem` individuel |

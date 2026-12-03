@@ -1,0 +1,76 @@
+---
+title: NavigationMenu
+description: "Responsive schwebende Apple-Liquid-Glass-Kapsel-Navigationsleiste mit größenadaptiven Liquid-Glass-Popovers und gerichteten Übergängen auf dem Desktop, die auf Mobilgeräten automatisch in einen unteren iOS-27-Liquid-Glass-Drawer umschaltet."
+keywords:
+  - NavigationMenu
+  - Obere Navigation
+  - "Kapsel-Navigation"
+  - "Mega-Menü"
+  - "Bottom-Drawer"
+  - Drawer
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Basiert auf `@base-ui/react/navigation-menu` und `Drawer`, vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`<NavigationMenu>` / `<NavigationMenuList>` / `<NavigationMenuItem>` / `<NavigationMenuTrigger>` / `<NavigationMenuContent>` / `<NavigationMenuLink>`):
+
+- **Desktop (`>= 768px` · macOS 27)**: `<NavigationMenuList>` rendert eine Kapselleiste `<LiquidSurfaceBackdrop />`; beim Wechseln zwischen Triggern morphen die Abmessungen des Popovers (`22px` Radius) sanft und Inhalte animieren gerichtet.
+- **Mobil (`< 768px` · iOS 27)**: Tippen auf `<NavigationMenuTrigger>` öffnet einen unteren Liquid-Glass-Drawer mit `32px` oberem Radius, zentriertem Triggertitel und Wischen-zum-Schließen; direkte `<NavigationMenuLink>`-Einträge behalten leichtgewichtige Kapsel-Klicks bei.
+
+## Responsive Live-Vorschau
+
+Fahren Sie auf dem Desktop über die Trigger oder klicken Sie darauf, um das sanfte Viewport-Morphing zu erleben; wechseln Sie oben rechts zum **Mobil-Symbol** und tippen Sie auf die Trigger, um den unteren iOS-27-Liquid-Glass-Drawer zu testen:
+
+<ComponentPreview name="navigation-menu-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/navigation-menu.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/navigation-menu
+```
+
+## Hervorhebung des aktiven Zustands
+
+Markieren Sie die aktuelle Seite mit `active` für eine konstante, sanfte Apple-Blue-Kapselhervorhebung:
+
+<ComponentPreview name="navigation-menu-compact" />
+
+## Props API
+
+### `NavigationMenu`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Desktop-Popover-Ausrichtung relativ zum Trigger (auf Mobilgeräten zentriert) |
+| `delay` | `number` | `50` | Verzögerung beim Öffnen per Hover in ms |
+| `closeDelay` | `number` | `50` | Verzögerung beim Schließen per Hover in ms |
+
+### `NavigationMenuLink`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `active` | `boolean` | `false` | Markiert die aktive Seite mit einer konstanten Apple-Blue-Kapselhervorhebung |
+| `closeOnClick` | `boolean` | `false` | Popover beim Klick auf den Link automatisch schließen |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`NavigationMenu` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.navigationMenu` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<NavigationMenuMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.navigationMenu` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `title` | Navigationsmenü |

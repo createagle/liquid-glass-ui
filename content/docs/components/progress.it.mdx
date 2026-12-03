@@ -1,0 +1,39 @@
+---
+title: Progress
+description: "Indicatore di avanzamento lineare Apple 27 con traccia a capsula, contorno sottile da 0.5px, riempimento d'accento pieno, dimensioni sm/default e animazione shimmer indeterminata."
+keywords:
+  - Avanzamento
+  - Barra di avanzamento
+  - Caricamento
+  - Indeterminato
+  - macOS 27
+  - iOS 27
+---
+
+Completamente compatibile con l'API JSX standard di shadcn/ui (`Progress` / `ProgressLabel` / `ProgressValue` / `ProgressTrack` / `ProgressIndicator`), fedele ad Apple 27 `Progress Indicators / Linear / Determinate`:
+
+- **Traccia a capsula**: Riempimento traccia discreto (`rgba(0,0,0,.06)` chiaro / `rgba(255,255,255,.1)` scuro) con tratto sottile da 0.5px e riempimento a pillola nel colore d'accento pieno del tema (larghezza minima pari all'altezza della traccia, mostrando un punto allo `0%`).
+- **Dimensionamento responsive**: `sm` 4px mobile ↔ 6px desktop (`2 Sm`); `default` 6px mobile ↔ 10px desktop (`3 Rg`).
+- **Stato indeterminato**: Passa `value={null}` per una scia luminosa orizzontale fluida (rallenta dolcemente con Movimento ridotto).
+
+<ComponentPreview name="progress-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/progress.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/progress
+```
+
+## Props API
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `value` | `number \| null` | — | Avanzamento corrente; `null` mostra lo shimmer indeterminato |
+| `size` | `'sm' \| 'default'` | `'default'` | Spessore della traccia |
+| `min` / `max` | `number` | `0` / `100` | Intervallo di valori |
+| `format` | `Intl.NumberFormatOptions` | — | Formattazione numerica per `ProgressValue` |

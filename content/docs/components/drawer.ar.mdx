@@ -1,0 +1,90 @@
+---
+title: Drawer
+description: درج يعمل بالإيماءات مبني وفق إرشادات Liquid Glass المستديرة في iOS 27، يدعم السحب من الحواف الأربع ونقاط التوقف المتعددة Snap Points والانكسار البصري SDF على طبقة معزولة.
+keywords:
+  - درج
+  - درج سفلي
+  - إيماءة
+  - نقاط التوقف
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Drawer>` / `<DrawerTrigger>` / `<DrawerContent>` / `<DrawerHeader>` / `<DrawerFooter>` / `<DrawerTitle>` / `<DrawerDescription>` / `<DrawerClose>`)، ويعمل كحاوية الإيماءات الأساسية على الهاتف (`< 768px`) لمكوّنات `Select` و`Dialog` و`Popover` و`DropdownMenu` و`ContextMenu`:
+
+- **انكسار Liquid Glass على طبقة معزولة**: يركّب `DrawerContent` المكوّن `<LiquidSurfaceBackdrop />` (`glass={true}`) افتراضيًا مع زوايا علوية `32px` وانكسار `openBottom` من الأسفل دون قصّ عينات `LiquidLens` لعناصر `Switch` أو `Slider` الفرعية.
+- **إيماءات أصلية**: يتضمن مقبض سحب Apple 27 (`showSwipeHandle` مفعّل افتراضيًا)، والاتجاهات الأربعة `swipeDirection="down" | "up" | "left" | "right"`، ونقاط الارتفاع `snapPoints`.
+
+## معاينة Drawer بنمط Liquid Glass
+
+اسحب المقبض العلوي للإغلاق؛ تحتفظ عناصر `Slider` و`Switch` المضمّنة بانكسارها البصري الكامل فوق خلفية Liquid Glass. اضبط تظليل الزجاج في الشريط الجانبي للمقارنة:
+
+<ComponentPreview name="drawer-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/drawer.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/drawer
+```
+
+## الصفحات
+
+على الهواتف، يصبح `DropdownMenu` أو `Popover` المفتوح داخل درج سفلي الصفحة التالية من ذلك الدرج كما في إعدادات iOS، بدلًا من فتح درج ثانٍ فوقه. يحدث ذلك تلقائيًا ويعمل أيضًا عندما تكون القائمة مغلّفة داخل مكوّنك الخاص:
+
+- يعود زر **رجوع** إلى الصفحة السابقة، وكذلك اختيار عنصر يغلق قائمته، ومفتاح <kbd>Esc</kbd>، وإيماءة الرجوع في Android. ويؤدي السحب لأسفل أو النقر خارج الدرج إلى إغلاق الدرج بالكامل.
+- يأتي عنوان الصفحة من `title` على `DropdownMenuContent`، أو من `PopoverTitle` داخل `PopoverHeader`.
+- تبقى الصفحة السابقة مثبّتة وتحتفظ بحالتها.
+- لا تزال مكوّنات `Dialog` و`AlertDialog` و`Sheet` و`Drawer` المتداخل تُفتح فوقه.
+
+<ComponentPreview name="drawer-pages" />
+
+## أربعة اتجاهات
+
+اسحب من الأسفل أو الأعلى أو اليسار أو اليمين عبر `swipeDirection` مع ضبط تلقائي لاستدارة الحواف واتجاه المقبض:
+
+<ComponentPreview name="drawer-directions" />
+
+## نقاط التوقف
+
+مرّر `snapPoints={[0.45, 0.85]}` لنقاط توقف إيمائية بنصف الارتفاع ↔ موسّع بأسلوب خرائط Apple:
+
+<ComponentPreview name="drawer-snap-points" />
+
+## Props API
+
+### `Drawer`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `swipeDirection` | `'down' \| 'up' \| 'left' \| 'right'` | `'down'` | حافة الدخول واتجاه السحب للإغلاق |
+| `showSwipeHandle` | `boolean` | `true` | إظهار مقبض السحب العلوي/الجانبي |
+| `snapPoints` | `(number \| string)[]` | — | نقاط ارتفاع متعددة المراحل (مثل `[0.45, 0.85]`) |
+| `modal` | `boolean` | `true` | العرض مع خلفية مشروطة |
+
+### `DrawerContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `backdrop` | `React.ReactNode` | — | عقدة انكسار خلفية مخصصة للمكوّنات المركّبة |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Drawer` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.drawer` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<DrawerMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.drawer` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `back` | رجوع |

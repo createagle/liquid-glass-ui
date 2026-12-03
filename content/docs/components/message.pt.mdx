@@ -1,0 +1,47 @@
+---
+title: Message
+description: "Layout de linha de mensagem de chat em grupo combinando avatar, nome do remetente, balões de chat e status de entrega dimensionados conforme as diretrizes do Apple Messages."
+keywords:
+  - Mensagem
+  - Chat
+  - Chat em grupo
+  - Avatar
+  - Confirmação de leitura
+  - iMessage
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`), projetado para combinar diretamente com [Bubble](/pt/docs/components/bubble):
+
+- **Tipografia de chat em grupo**: Nomes de remetente (`MessageHeader`) e confirmações de entrega (`MessageFooter`) usam texto secundário de 12px no iOS ↔ 11px no macOS alinhado ao recuo interno do texto do balão.
+- **Avatar**: `MessageAvatar` renderiza um círculo de 28px no iOS ↔ 24px no macOS com gradiente cinza no estilo Contatos (aceitando iniciais ou um componente `Avatar`) e alinha-se automaticamente ao último balão quando `MessageFooter` está presente.
+- **Alinhamento**: `Message align="end"` inverte a linha e alinha à direita os balões filhos e as confirmações de entrega.
+
+<ComponentPreview name="message-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message
+```
+
+## Diferenças entre plataformas
+
+| Propriedade | Celular (`< 768px`, iOS 27) | Desktop (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Avatar size | 28px | 24px |
+| Header / footer font size | 12px | 11px |
+| Avatar-to-bubble gap | 8px | 6px |
+| Message row spacing | 12px | 10px |
+
+## Props API
+
+### Mensagem
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` posiciona o avatar à direita e alinha à direita os balões e o texto de status |

@@ -1,0 +1,68 @@
+---
+title: Slider
+description: "Horizontaler Liquid-Glass-Kapsel-Schieberegler inspiriert von Apple iOS 27 und macOS 27, der sich beim Ziehen zu einem transparenten brechenden Tropfen ausdehnt – mit Skalenstrichen, Doppelregler-Bereichen und Kontrollzentrum-Glasspuren."
+keywords:
+  - Schieberegler
+  - Lautstärkeregler
+  - Helligkeitsregler
+  - Liquid Glass
+  - Optische Brechung
+  - Skalenstriche
+  - Bewegung
+---
+
+Basiert auf `@base-ui/react/slider`, `LiquidLens` und `motion/react`, um die Proportionen und Ziehbrechung der Liquid-Glass-Schieberegler von **Apple macOS 27** und **iOS 27** originalgetreu wiederzugeben:
+
+- **Brechender Tropfen-Regler**: Beim Drücken oder Ziehen dehnt sich der Kapselregler zu einer transparenten optischen Linse (`LiquidLens`) aus, die die darunterliegende blaue Spur und die Skalenstriche vergrößert und krümmt, bevor er beim Loslassen sanft zurückfedert.
+- **Native Skalenstriche & Bereich**: Unterstützt Einzelwerte, Doppelregler-Bereiche und gleichmäßig verteilte Skalenstriche im Stil der macOS-Systemeinstellungen (`ticks`).
+- **Viewport-responsiv**: Passt Spurdicke und Reglerabmessungen automatisch zwischen `< 768px` (iOS 27) und `>= 768px` (macOS 27) an.
+
+## Brechender Liquid-Glass-Schieberegler
+
+Drücken und ziehen Sie den horizontalen Kapselregler nach links oder rechts, um zu beobachten, wie der Flüssigkeitstropfen den blauen Füllbalken mit subtiler Randdispersion bricht:
+
+<ComponentPreview name="slider-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/slider.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/slider
+```
+
+## macOS-Skalenstriche
+
+Übergeben Sie `ticks` (Boolean oder benutzerdefinierte Anzahl) für gleichmäßig verteilte Skalenstriche im Stil der macOS-Systemeinstellungen unterhalb der Spur:
+
+<ComponentPreview name="slider-ticks" />
+
+## Doppelregler-Bereich
+
+Übergeben Sie ein Array aus zwei Zahlen für die Bereichsauswahl, sodass jeder Regler seinen eigenen unabhängigen brechenden Tropfen erhält:
+
+<ComponentPreview name="slider-range" />
+
+## Kontrollzentrum-Glasspur
+
+Kombinieren Sie die Standard-`glass`-Spur mit `size="lg"` für Helligkeits- und Lautstärkeregler im Stil des Apple-Kontrollzentrums:
+
+<ComponentPreview name="slider-control-center" />
+
+## Props API
+
+### `Slider`
+
+Unterstützt alle Standard-`Slider.Root`-Props von `@base-ui/react/slider` (`value`, `defaultValue`, `onValueChange`, `min`, `max`, `step`, `orientation`, `disabled` usw.) sowie:
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Transluzente Liquid-Glass-Spur und brechender Tropfen-Regler beim Ziehen; `false` rendert eine 100 % opake graue Spur und einen deckend weißen Regler |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Responsive Größenskala abgestimmt für Mobilgeräte und Desktop |
+| `ticks` | `boolean \| number` | `false` | Gleichmäßig verteilte Skalenstriche im macOS-Stil anzeigen (oder genaue Anzahl angeben) |
+| `refraction` | `number` | `1` | Snell-Brechungsmultiplikator für den Rand des gezogenen Tropfens |
+| `dispersion` | `number` | `0.055` | Subtile RGB-Farbdispersion an den Tropfenrändern (`0` deaktiviert sie) |
+| `disableMotion` | `boolean` | `false` | Flüssiglinsen-Brechung und Federphysik deaktivieren (respektiert `prefers-reduced-motion`) |

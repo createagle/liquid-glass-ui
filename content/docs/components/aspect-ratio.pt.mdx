@@ -1,0 +1,31 @@
+---
+title: AspectRatio
+description: "Utilitário de layout sem estilos para exibir imagens, vídeos ou cards em proporção fixa usando CSS nativo `aspect-ratio`."
+keywords:
+  - AspectRatio
+  - Proporção
+  - Imagem
+  - Vídeo
+  - Layout
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui. `AspectRatio` é um utilitário de layout puro baseado em `aspect-ratio` nativo do CSS, sem material nem raio de borda para se aninhar perfeitamente em Cards de vidro, Carousels e outros contêineres. Adicione raios estilo Apple via `className`, como `rounded-[18px]` no celular ↔ `md:rounded-[12px]` no desktop.
+
+<ComponentPreview name="aspect-ratio-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/aspect-ratio.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/aspect-ratio
+```
+
+## Props API
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `ratio` | `number` | — | Proporção desejada entre largura e altura, ex.: `16 / 9` ou `1` (obrigatório) |

@@ -1,0 +1,67 @@
+---
+title: ToggleGroup
+description: "يندمج في تحكّم مجزّأ Apple 27 عند spacing={0} وشريط أدوات مجزّأ Liquid Glass لنظام macOS 27 مع glass، مع دعم الاختيار الفردي/المتعدّد والاتجاه العمودي والتبديل التلقائي إلى Over-Glass."
+keywords:
+  - ToggleGroup
+  - تحكم مجزأ
+  - مجموعة شريط الأدوات
+  - اختيار متعدّد
+  - اختيار فردي
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<ToggleGroup>` + `<ToggleGroupItem value>`، مع دعم `multiple` و`value` / `defaultValue` / `onValueChange` و`orientation`):
+
+- **تحكّم مجزّأ (`spacing={0}` افتراضيًا)**: تشترك العناصر في كبسولة واحدة (هامش داخلي `4px` في iOS / `2px` في macOS، مطابق لارتفاع `ButtonGroup`) مع فواصل رفيعة تختفي تلقائيًا بجوار العناصر الممرّر عليها أو المضغوطة؛ وتمتلئ العناصر المضغوطة بلون التمييز المصمت للسمة.
+- **أزرار متباعدة (`spacing > 0`)**: يعرض أزرار `Toggle` منفصلة ترث خاصية `glass` من المجموعة (متوافق مع `variant="outline"`).
+- **Liquid Glass ومعتم (`glass`)**: عند `spacing={0}` يستخدم افتراضيًا كبسولة مشتركة `Regular - Small` Liquid Glass مع عناصر فرعية Over-Glass، بينما يحافظ `glass={false}` على نفس هندسة الكبسولة معتمة 100%. وعند `spacing > 0` تُعرض المفاتيح الفرعية كأزرار زجاجية أو مصمتة متباعدة. يتحوّل تلقائيًا إلى Over-Glass عند وضعه داخل سطح زجاجي آخر.
+
+## شريط أدوات Liquid Glass
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle-group.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle-group
+```
+
+## تحكم مجزأ
+
+المجموعة الأولى اختيار فردي متحكّم به؛ والمجموعة الثانية مقاطع نصية باختيار متعدّد بمقاس `size="sm"`:
+
+<ComponentPreview name="toggle-group-segmented" />
+
+## متباعد واتجاه عمودي
+
+<ComponentPreview name="toggle-group-spacing" />
+
+## تكيف سطح Over-Glass
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+### ToggleGroup
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `spacing` | `number` | `0` | المسافة بين العناصر (مقياس تباعد Tailwind)؛ القيمة `0` تعرض تحكّمًا مجزّأ |
+| `glass` | `boolean` | `true` | عند `spacing={0}` يعرض كبسولة Liquid Glass مشتركة (أو نفس الكبسولة معتمة 100% عند `false`)؛ وعند `spacing > 0` تُمرّر إلى عناصر `Toggle` المتباعدة؛ يتحوّل تلقائيًا إلى Over-Glass فوق الأسطح الزجاجية |
+| `variant` | `'default' \| 'outline'` | — | تُمرّر إلى العناصر (تُطبّق عند `spacing > 0`) |
+| `size` | `'sm' \| 'default' \| 'lg'` | — | الحجم الممرّر إلى العناصر |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | اتجاه التخطيط |
+| `multiple` | `boolean` | `false` | السماح بضغط عدة عناصر في وقت واحد |
+| `value` / `defaultValue` | `string[]` | — | قيم العناصر المضغوطة المتحكّم بها / غير المتحكّم بها |
+| `onValueChange` | `(value: string[]) => void` | — | دالة استدعاء تُطلق عند تغيّر العناصر المضغوطة |
+
+### ToggleGroupItem
+
+يرث جميع خصائص [`Toggle`](/ar/docs/components/toggle) (باستثناء `glass` التي تتحكّم بها المجموعة الأب)؛ خاصية `value` مطلوبة.

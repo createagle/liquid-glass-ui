@@ -1,0 +1,73 @@
+---
+title: InputGroup
+description: "Составное поле ввода по гайдлайнам Apple 27 Text Fields, объединяющее строки поиска, адреса и поля сообщений в одной капсуле с Liquid Glass по умолчанию и автопереключением на Over-Glass."
+keywords:
+  - InputGroup
+  - Поле поиска
+  - Адресная строка
+  - Префикс
+  - Суффикс
+  - Дополнение
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`InputGroup` / `InputGroupAddon` / `InputGroupInput` / `InputGroupTextarea` / `InputGroupButton` / `InputGroupText`):
+
+- **Единая капсульная поверхность**: `InputGroup` рендерит внешнюю оболочку по высоте `Input` (44px мобильные ↔ 34px десктоп), пока внутренние элементы остаются прозрачными внутри той же капсулы.
+- **Liquid Glass по умолчанию**: разделяет материал `Regular - Small` и SDF-преломление со стеклянным `Input` / `Button`; передайте `glass={false}` для 100% непрозрачного белого поля.
+- **Автопереключение на Over-Glass**: переходит на плоскую заливку Over-Glass на стеклянных поверхностях, автоматически передавая режим дочерним `InputGroupButton`.
+- **Многострочный режим**: автоматически переходит к скруглённому прямоугольнику (18px мобильные ↔ 12px десктоп) при наличии `InputGroupTextarea` или дополнений `block-start` / `block-end`.
+
+## Строка поиска и адреса Liquid Glass
+
+<ComponentPreview name="input-group-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input-group.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input-group
+```
+
+## Префиксные и суффиксные дополнения
+
+Текстовый префикс, суффикс горячей клавиши, суффикс единицы `size="sm"` и ошибочное состояние (все с `glass={false}`):
+
+<ComponentPreview name="input-group-addons" />
+
+## Многострочный ввод и действия в подвале
+
+<ComponentPreview name="input-group-textarea" />
+
+## Адаптация поверхности Over-Glass
+
+<ComponentPreview name="input-group-over-glass" />
+
+## Props API
+
+### InputGroup
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Высота поля, автоматически синхронизированная с `InputGroupInput` |
+| `glass` | `boolean` | `true` | Материал элемента Liquid Glass; `false` — 100% непрозрачный Bordered; автопереключение на Over-Glass на стеклянных поверхностях |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Вручную переопределяет контекст внешней поверхности |
+
+### InputGroupAddon
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | Расположение дополнения; клик по пустой области дополнения фокусирует поле |
+
+### InputGroupButton
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'` | `'xs'` | Следует шкале размеров `Button` |
+| `variant` | `Button['variant']` | `'ghost'` | Семантический вариант кнопки |

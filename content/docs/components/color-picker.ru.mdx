@@ -1,0 +1,94 @@
+---
+title: Color Picker
+description: "Поле HEX-цвета с палитрой в стиле Apple 27: кнопка образца открывает панель Liquid Glass (спектр, полоса оттенка и системные образцы) на десктопе и нижний Drawer iOS 27 на мобильных."
+keywords:
+  - Выбор цвета
+  - ColorPicker
+  - Образец цвета
+  - HEX
+  - Образцы
+  - "react-colorful"
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`ColorPicker` — поле формы из трёх частей: круглая **кнопка образца** (показывает текущий цвет или красную черту, если пусто), **HEX-`Input`** и **кнопка очистки**. Образец открывает панель через `Popover`, адаптируясь автоматически:
+
+- **Десктоп (`>= 768px` · macOS 27)**: парящий Liquid Glass Popover со спектром `10px`, капсульной полосой оттенка и образцами `26px`.
+- **Мобильные (`< 768px` · iOS 27)**: стандартный нижний Drawer от края до края с крупным спектром под `44pt`, бегунками `28pt` и образцами `36pt`.
+
+Спектр построен на [`react-colorful`](https://github.com/omgovich/react-colorful) (2,8 КБ) в стиле выбора цвета Apple. По умолчанию используются системные цвета Apple 27 (красный, оранжевый, жёлтый, зелёный, мятный, бирюзовый, голубой, синий, индиго, фиолетовый, розовый, коричневый).
+
+## Интерактивный предпросмотр
+
+<ComponentPreview name="color-picker-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/color-picker.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/color-picker
+```
+
+## Встроенная панель
+
+`ColorPickerPanel` — только спектр и образцы, для инспекторов и меню редактора, которым нужно сохранять собственное выделение:
+
+<ComponentPreview name="color-picker-panel" />
+
+## Размеры, пресеты и состояния
+
+`size="sm"` соответствует малому `Input`; `presets` заменяет образцы (`[]` скрывает их). `readOnly` сохраняет насыщенность образца, но не открывает панель; `disabled` приглушает всё. Ввод `#abc` раскрывается в `#AABBCC` при потере фокуса:
+
+<ComponentPreview name="color-picker-states" />
+
+## Props API
+
+### `ColorPicker`
+
+Остальные пропсы (`id`, `name`, `aria-*`, `onBlur`, …) передаются в HEX-`Input`, поэтому компонент работает внутри `Field` как обычное поле.
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | HEX-цвет; пустая строка означает отсутствие цвета |
+| `title` | `ReactNode` | `'Color'` | Заголовок панели (шапка мобильного Drawer) |
+| `presets` | `readonly string[]` | Системные цвета Apple 27 | Образцы; `[]` скрывает их |
+| `allowClear` | `boolean` | `true` | Кнопка очистки при заданном цвете |
+| `size` | `'default' \| 'sm'` | `'default'` | Мобильные `44px / 36px` ↔ десктоп `34px / 28px` |
+| `glass` | `boolean` | `true` | Материал кнопки образца и поля; `false` делает их непрозрачными (Bordered) |
+| `disabled` / `readOnly` | `boolean` | `false` | `disabled` приглушает всё; `readOnly` показывает цвет, но запрещает изменение |
+| `inputClassName` | `string` | — | Классы для HEX-поля (`className` применяется к обёртке) |
+
+### `ColorPickerPanel`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | HEX-цвет |
+| `presets` | `readonly string[]` | Системные цвета Apple 27 | Образцы |
+| `disabled` | `boolean` | `false` | Приглушает и блокирует панель |
+
+Также экспортируется `COLOR_PICKER_PRESETS` (образцы по умолчанию).
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`ColorPicker`, `ColorPickerPanel` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.colorPicker` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<ColorPickerMessages>` | Переопределения текстов поверх встроенных и глобального `messages.colorPicker` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `trigger` | Выбрать цвет |
+| `title` | Цвет |
+| `placeholder` | напр. #0088FF |
+| `clear` | Очистить цвет |
+| `presets` | Готовые цвета |

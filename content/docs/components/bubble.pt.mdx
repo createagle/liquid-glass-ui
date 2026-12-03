@@ -1,0 +1,70 @@
+---
+title: Bubble
+description: "Balões de chat estilo Mensagens da Apple com preenchimento sólido de destaque para enviadas, cinza do sistema para recebidas, balões Liquid Glass opcionais e emblemas de reação Tapback."
+keywords:
+  - Balão
+  - Balão de chat
+  - Mensagens
+  - iMessage
+  - Tapback
+  - Reações
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`, com `render` polimórfico em `BubbleContent` para botões ou links), inspirado no Mensagens do iOS 27 / macOS 27:
+
+- **Tipografia responsiva**: iOS 27 `Body` 17/22 com raio de 18px no celular ↔ macOS 27 13/18 com raio de 14px no desktop; balões consecutivos se agrupam de forma compacta via `BubbleGroup` (4px ↔ 2px).
+- **Cores semânticas**: `default` para mensagens enviadas (segue o destaque do tema, padrão azul iMessage), `secondary` para recebidas (`#E9E9EB` claro / `#262629` escuro) e demais variantes shadcn mapeadas para preenchimentos do sistema Apple.
+- **Reações Tapback**: `BubbleReactions` renderiza uma cápsula sólida elevada ancorada em um canto do balão com espaçamento vertical automático.
+- **Liquid Glass opcional**: acompanha o Mensagens com balões sólidos por padrão ou Liquid Glass translúcido em balões neutros (`secondary` / `muted` / `outline`) ao ativar `glass` sobre papéis de parede ou fotos; balões enviados permanecem sólidos para legibilidade.
+- **Alternância automática para Over-Glass**: dentro de superfícies de vidro (Card de vidro, Dialog, Sheet etc.), balões neutros mudam automaticamente para preenchimentos planos Over-Glass para evitar vidro sobre vidro.
+
+<ComponentPreview name="bubble-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/bubble.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/bubble
+```
+
+## Todas as variantes
+
+<ComponentPreview name="bubble-variants" />
+
+## Balões Liquid Glass
+
+Altere o plano de fundo da pré-visualização e arraste o controle Tonalidade do vidro na barra lateral esquerda para observar a transição contínua de vidro claro para tingido:
+
+<ComponentPreview name="bubble-glass" />
+
+## Diferenças entre plataformas
+
+| Propriedade | Celular (`< 768px`, iOS 27) | Desktop (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Font size / line height | 17px / 22px | 13px / 18px |
+| Border radius | 18px | 14px |
+| Padding | 12px × 7px | 10px × 5px |
+| Consecutive bubble gap | 4px | 2px |
+| Max width | 80% | 72% |
+
+## Props API
+
+### Balão
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | Estilo semântico do balão; `default` para enviado, `secondary` para recebido |
+| `align` | `'start' \| 'end'` | `'start'` | Alinhamento horizontal; alinhado automaticamente à direita dentro de `Message align="end"` |
+| `glass` | `boolean` | `true` | Renderiza balões neutros (`secondary` / `muted` / `outline`) em Liquid Glass; `false` renderiza balões 100% opacos do Mensagens da Apple. `default` / `tinted` / `destructive` mantêm seus preenchimentos coloridos |
+| `surface` | `'default' \| 'over-glass'` | Detectado automaticamente | Sobrescreve manualmente o contexto de superfície; `'over-glass'` automático em contêineres de vidro |
+
+### BubbleReactions
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | Define se o emblema de reação se fixa à borda superior ou inferior |
+| `align` | `'start' \| 'end'` | `'end'` | Define se o emblema de reação se alinha ao lado inicial ou final |

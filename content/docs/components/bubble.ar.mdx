@@ -1,0 +1,70 @@
+---
+title: Bubble
+description: فقاعات محادثة بأسلوب رسائل Apple بتعبئة تمييز صلبة للرسائل المرسلة ورمادي النظام للمستلمة، مع خيار فقاعات Liquid Glass وشارات تفاعل Tapback.
+keywords:
+  - فقاعة
+  - فقاعة محادثة
+  - الرسائل
+  - iMessage
+  - Tapback
+  - تفاعلات
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`، مع `render` متعدد الأشكال في `BubbleContent` للأزرار أو الروابط)، مستوحى من تطبيق الرسائل في iOS 27 / macOS 27:
+
+- **طباعة متجاوبة**: iOS 27 `Body` 17/22 بنصف قطر 18px على الهاتف ↔ macOS 27 13/18 بنصف قطر 14px على سطح المكتب؛ وتتجمع الفقاعات المتتالية بإحكام عبر `BubbleGroup` (4px ↔ 2px).
+- **ألوان دلالية**: `default` للرسائل المرسلة (يتبع لون التمييز، افتراضيًا أزرق iMessage)، و`secondary` للمستلمة (`#E9E9EB` فاتح / `#262629` داكن)، وبقية أنماط shadcn مربوطة بتعبئات نظام Apple.
+- **تفاعلات Tapback**: يعرض `BubbleReactions` كبسولة صلبة بارزة مثبتة في زاوية الفقاعة مع تباعد عمودي تلقائي.
+- **Liquid Glass اختياري**: يطابق تطبيق الرسائل بفقاعات صلبة افتراضيًا أو زجاج Liquid Glass شفاف للفقاعات المحايدة (`secondary` / `muted` / `outline`) عند تفعيل `glass` فوق الخلفيات أو الصور؛ وتبقى الرسائل المرسلة صلبة لضمان الوضوح.
+- **تحويل تلقائي إلى Over-Glass**: داخل الأسطح الزجاجية (Card زجاجية، Dialog، Sheet وغيرها)، تتحول الفقاعات المحايدة تلقائيًا إلى تعبئة Over-Glass مسطحة.
+
+<ComponentPreview name="bubble-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/bubble.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/bubble
+```
+
+## جميع الأنماط
+
+<ComponentPreview name="bubble-variants" />
+
+## فقاعات Liquid Glass
+
+بدّل خلفية المعاينة واسحب شريط تظليل الزجاج في الشريط الجانبي لملاحظة الانتقال المستمر من الزجاج الصافي إلى المظلّل:
+
+<ComponentPreview name="bubble-glass" />
+
+## الفروق بين المنصات
+
+| الخاصية | الهاتف (`< 768px`، iOS 27) | سطح المكتب (`>= 768px`، macOS 27) |
+| :--- | :--- | :--- |
+| Font size / line height | 17px / 22px | 13px / 18px |
+| Border radius | 18px | 14px |
+| Padding | 12px × 7px | 10px × 5px |
+| Consecutive bubble gap | 4px | 2px |
+| Max width | 80% | 72% |
+
+## Props API
+
+### فقاعة
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | النمط الدلالي للفقاعة؛ `default` للمرسلة و`secondary` للمستلمة |
+| `align` | `'start' \| 'end'` | `'start'` | المحاذاة الأفقية؛ تحاذى تلقائيًا للنهاية داخل `Message align="end"` |
+| `glass` | `boolean` | `true` | يعرض الفقاعات المحايدة (`secondary` / `muted` / `outline`) بنمط Liquid Glass؛ `false` يعرض فقاعات رسائل Apple معتمة 100%. يحتفظ `default` / `tinted` / `destructive` بتعبئته اللونية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح يدويًا؛ يكون `'over-glass'` تلقائيًا داخل الحاويات الزجاجية |
+
+### BubbleReactions
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | يحدد ما إذا كانت شارة التفاعل تثبت على الحافة العلوية أو السفلية |
+| `align` | `'start' \| 'end'` | `'end'` | يحدد محاذاة شارة التفاعل إلى جهة البداية أو النهاية |

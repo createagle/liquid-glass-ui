@@ -1,0 +1,63 @@
+---
+title: Toggle
+description: "Кнопка-переключатель по размерам панели инструментов macOS 27 и сенсорных целей iOS 27 со сплошным акцентным нажатым состоянием, ортогональным материалом Liquid Glass и автопереключением на Over-Glass."
+keywords:
+  - "Кнопка-переключатель"
+  - "Кнопка-переключатель"
+  - Панель инструментов
+  - Нажатое состояние
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<Toggle pressed onPressedChange defaultPressed>`), сохраняя варианты `default` и `outline` по спецификации Apple 27:
+
+- **Нажатое состояние**: Использует сплошную акцентную заливку темы с белой иконкой (`Segmented Controls / On`), реагируя в реальном времени на глобальный Accent Color.
+- **Ортогональный материал `glass`**: По умолчанию рендерится как стеклянная кнопка панели инструментов Liquid Glass `Regular - Small`; при нажатии акцентная заливка аккуратно ложится поверх стекла.
+- **Автоматическое переключение на Over-Glass**: Внутри стеклянных поверхностей (Card, Popover, Sheet и др.) `glass` автоматически уступает место плоскому стилю Over-Glass.
+
+## Панель инструментов Liquid Glass
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle
+```
+
+## Варианты и размеры
+
+Верхний ряд показывает `default`, `outline`, `glass` и отключённое состояние; нижний ряд — `sm`, `default` и `lg` в нажатом состоянии:
+
+<ComponentPreview name="toggle-variants" />
+
+## Адаптивные размеры
+
+| Размер | Мобильные (iOS 27) | Десктоп (macOS 27) |
+| :--- | :--- | :--- |
+| `sm` | 34px | 24px (Обычная панель инструментов / Сегментированный) |
+| `default` | 44px (Минимальная сенсорная цель HIG) | 28px (Крупный) |
+| `lg` | 48px (Панель инструментов 48pt) | 36px (XL) |
+
+## Адаптация поверхности Over-Glass
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'outline'` | `'default'` | `default` безрамочный переключатель панели, `outline` нейтральная заливка Bordered |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Адаптивная шкала размеров (см. таблицу выше) |
+| `glass` | `boolean` | `true` | Материал элемента Liquid Glass; `false` — 100% непрозрачный Bordered; автопереключение на Over-Glass на стеклянных поверхностях |
+| `surface` | `'content' \| 'over-glass'` | Определяется автоматически | Вручную переопределить контекст поверхности |
+| `pressed` / `defaultPressed` | `boolean` | — | Управляемое / неуправляемое нажатое состояние |
+| `onPressedChange` | `(pressed: boolean) => void` | — | Коллбэк при изменении нажатого состояния |
+| `disableMotion` | `boolean` | `false` | Отключить пружинную анимацию масштаба при нажатии (учитывает `prefers-reduced-motion`) |

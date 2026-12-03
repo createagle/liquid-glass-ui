@@ -1,0 +1,50 @@
+---
+title: Textarea
+description: "حقل نص متعدّد الأسطر متجاوب بأسلوب Apple Liquid Glass مع توسّع تلقائي عبر CSS field-sizing-content وحلقة تركيز Apple Blue بسماكة 3.5px وأنماط سطح default / over-glass / glass."
+keywords:
+  - مربع نص
+  - إدخال متعدّد الأسطر
+  - ملاحظات
+  - نموذج
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Textarea>`)، ويشارك تايبوغرافي وتنسيق التركيز لنظامي Apple macOS 27 وiOS 27 مع `Input`، مع تفعيل الارتفاع التلقائي CSS `field-sizing-content` افتراضيًا:
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: نص `13px` وانحناء `12px` وارتفاع أدنى افتراضي `84px`.
+- **الجوّال (`< 768px` · iOS 27)**: نص مانع للتكبير `16px` وانحناء `16px` وارتفاع أدنى للمس `96px`.
+- **Liquid Glass افتراضيًا**: يتفاعل فورًا مع `--liquid-glass-tint`، مشاركًا خامة `Regular - Small` وانكسار الحواف SDF مع `Button` / `Input` الزجاجي (مع بديل سلس على Safari/Firefox). مرّر `glass={false}` لحقل معتم؛ ويتحوّل تلقائيًا إلى Over-Glass داخل الأسطح الزجاجية.
+
+## معاينة حية متجاوبة
+
+محرّر ملاحظات متعدّد الأسطر داخل بطاقة Liquid Glass (تلقائيًا Over-Glass) يتمدّد أثناء الكتابة مع عدّاد أحرف فوري:
+
+<ComponentPreview name="textarea-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/textarea.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/textarea
+```
+
+## الأحجام والتحقّق والحالات المعطّلة
+
+يدعم الأحجام `sm` / `default` / `lg` وحلقات الخطأ Apple Red عبر `aria-invalid` وحالات `disabled`:
+
+<ComponentPreview name="textarea-states" />
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | مقياس متكيّف للحجم والانحناء والارتفاع الأدنى |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass؛ `false` يعرض Bordered المعتم 100%؛ يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | سياق السطح؛ يكون `'over-glass'` تلقائيًا داخل الحاويات الزجاجية أو يُمرّر صراحةً للتجاوز |

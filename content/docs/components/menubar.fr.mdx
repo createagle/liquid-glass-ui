@@ -1,0 +1,64 @@
+---
+title: Menubar
+description: "Barre de menus adaptative Apple Liquid Glass affichant une barre en verre flottante en pilule macOS 27 avec basculement fluide au survol sur ordinateur, et s'adaptant automatiquement en Drawer inférieur Liquid Glass iOS 27 avec lignes groupées sur mobile."
+keywords:
+  - Barre de menus
+  - Menu supérieur
+  - Barre de menus macOS
+  - "Sous-menu"
+  - Raccourcis
+  - Tiroir inférieur
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Basé sur `@base-ui/react/menubar` et `DropdownMenu`, entièrement compatible avec l'API JSX standard de shadcn/ui (`<Menubar>` / `<MenubarMenu>` / `<MenubarTrigger>` / `<MenubarContent>` / `<MenubarGroup>` / `<MenubarItem>` / `<MenubarCheckboxItem>` / `<MenubarRadioGroup>` / `<MenubarSub>`) :
+
+- **Ordinateur (`>= 768px` · macOS 27)** : Barre flottante en pilule Liquid Glass (`<LiquidSurfaceBackdrop />`) où les déclencheurs actifs se mettent en valeur en Apple Blue uni avec basculement fluide au survol entre menus voisins, ouvrant des menus en verre au rayon de `14px` avec coches en fin de ligne (`✓`).
+- **Mobile (`< 768px` · iOS 27)** : Appuyer sur un menu ouvre un Drawer inférieur Liquid Glass au rayon supérieur de `32px` avec en-têtes Inset Grouped (`MenubarGroup` + `MenubarLabel`) et navigation dans les sous-menus avec `‹ Retour`.
+
+## Aperçu en direct responsif
+
+Inclut des raccourcis, des sous-menus imbriqués, des groupes radio, des cases à cocher et des éléments désactivés ; ouvrez n'importe quel menu sur ordinateur et survolez les voisins, ou passez à l'**icône Mobile** en haut à droite pour explorer le Drawer inférieur :
+
+<ComponentPreview name="menubar-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/menubar.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/menubar
+```
+
+## Barre de menus de mise en forme
+
+Barre de menus compacte combinant des choix de police radio et des éléments de menu standard :
+
+<ComponentPreview name="menubar-compact" />
+
+## Props API
+
+### `Menubar`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Direction de disposition de la barre de menus |
+| `loopFocus` | `boolean` | `true` | Boucler la navigation au clavier entre le premier et le dernier déclencheur |
+| `disabled` | `boolean` | `false` | Désactiver toute la barre de menus |
+
+### `MenubarContent`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque |
+| `title` | `React.ReactNode` | — | Titre centré d'en-tête pour le Drawer inférieur mobile |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Ordinateur uniquement : alignement relatif au déclencheur |
+| `sideOffset` | `number` | `8` | Ordinateur uniquement : distance en px depuis la barre de menus |
+| `alignOffset` | `number` | `-4` | Bureau uniquement : décalage en px le long de l'axe d'alignement |

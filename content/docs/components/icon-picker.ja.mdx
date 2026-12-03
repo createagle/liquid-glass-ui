@@ -11,8 +11,14 @@ keywords:
   - Liquid Glass
 ---
 
-- **`DynamicIcon`**：名前で Iconify アイコンを描画（`"mdi:home"`、またはプレフィックスなしの Lucide 名 `"BookOpen"`）。初回使用時に Iconify API から取得してキャッシュし、読み込み中は同サイズのプレースホルダーを表示します。
-- **`IconPicker`**：フォームコントロール。トリガーは `SelectTrigger` と同一でクリアボタン付き。パネルは検索欄（300ms デバウンス）、アイコンセット `Select`（200 以上、カテゴリ別）、表示行のみ描画する仮想スクロールグリッドで構成。デスクトップは 8 列 32px、モバイルは底部 Drawer で 7 列 44pt（キーボードが隠さないよう自動フォーカスなし）。
+1 つのファイルから 2 つのコンポーネントをエクスポートします：
+
+- **`DynamicIcon`**：名前で任意の Iconify アイコンを描画します（`"mdi:home"`、またはプレフィックスなしの Lucide 名 `"BookOpen"` / `"book-open"`）。アイコンデータは初回使用時に Iconify API から取得してキャッシュするため、アイコンセット全体をバンドルしなくても、データベースに保存した名前を描画できます。読み込み中は同サイズの点滅プレースホルダーを表示し、レイアウトはずれません。
+- **`IconPicker`**：フォームコントロールです。トリガーは `SelectTrigger` と同一（ガラスカプセル、Bordered、Over-Glass）で、クリアボタンが付きます。パネルは検索欄（300ms デバウンス）、アイコンセットの `Select`（200 以上のセットをカテゴリ別に表示）、仮想スクロールグリッドで構成されます。表示中の行だけを描画するため、7,000 個のアイコンを含むセットも滑らかにスクロールします。
+  - **デスクトップ（`>= 768px` · macOS 27）**：Liquid Glass ポップオーバー、32px セルの 8 列。
+  - **モバイル（`< 768px` · iOS 27）**：標準のボトム Drawer、44pt セルの 7 列。キーボードがシートを隠さないよう、検索欄には自動フォーカスしません。
+
+リクエストはページ単位でキャッシュされ、複数のピッカーで共有されます。失敗時は「再試行」を表示します。
 
 <ComponentPreview name="icon-picker-liquid-hero" />
 
@@ -27,11 +33,17 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/icon-picker
 ```
 
+`@iconify/react` と、`popover`、`select`、`input-group`、`empty`、`skeleton`、`spinner` を一緒に追加します。
+
 ## DynamicIcon
 
 <ComponentPreview name="dynamic-icon" />
 
 ## Props API
+
+### `IconPicker`
+
+その他のプロパティ（`id`、`aria-*`、`onBlur`、`disabled` など）はトリガーに渡るため、そのまま `Field` に入れられます。
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
@@ -42,6 +54,10 @@ npx shadcn@latest add @liquid-glass/icon-picker
 | `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger` と同じサイズ |
 | `glass` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
 | `name` | `string` | — | hidden input でフォーム送信 |
+
+### `DynamicIcon`
+
+`icon` 以外の `@iconify/react` `Icon` の全プロパティに加え、`name`（Iconify のフルネーム、またはプレフィックスなしの Lucide 名）を受け取ります。
 
 {/* i18n:auto */}
 

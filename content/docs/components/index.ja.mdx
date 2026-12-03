@@ -80,7 +80,7 @@ keywords:
   - レスポンシブ
 ---
 
-全 63 個のベースコンポーネントは `shadcn@latest init --defaults`（`base-nova` / `@base-ui/react` / Tailwind CSS v4）で構築されており、**Tailwind ネイティブブレークポイント（`md:` / `768px`）+ `useIsMobile()`** と **`@liqui-design/glass` + `motion/react`** により Apple Liquid Glass の質感とレスポンシブ切り替えを統一実現しています。
+全 63 個のベースコンポーネントは `shadcn@latest init --defaults`（`base-nova` / `@base-ui/react` / Tailwind CSS v4）で構築されており、**Tailwind ネイティブブレークポイント（`md:` / `768px`）+ `useIsMobile()`** と **内蔵の Liquid Glass コア + `motion/react`** により Apple Liquid Glass の質感とレスポンシブ切り替えを統一実現しています。
 
 ## 提供コンポーネント
 
@@ -433,7 +433,7 @@ keywords:
 `pnpm registry:build` を実行すると、ベーススタイルパッケージ `liquid-glass` と全 `components/ui/*.tsx` がルート `registry.json` に同期され、`public/r/<name>.json`（静的エクスポート時は `out/r/<name>.json`）としてビルドされます。
 
 - `public/r/registry.json`：全コンポーネントカタログマニフェスト
-- `public/r/liquid-glass.json`：Apple システムカラー、`@liqui-design/glass` トークン、Motion スプリングプリセット
+- `public/r/liquid-glass.json`：Apple システムカラー、Liquid Glass マテリアルトークン、Motion スプリングプリセット
 - `public/r/button.json`：レスポンシブ Liquid Glass Button
 - `public/r/tabs.json`：レスポンシブ Liquid Glass Tabs（`@liquid-glass/liquid-lens` を自動連携）
 - `public/r/select.json`：レスポンシブ Select（`@liquid-glass/drawer`、`hooks/use-mobile.ts`、`@liquid-glass/liquid-glass` を自動連携）

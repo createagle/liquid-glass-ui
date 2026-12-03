@@ -1,0 +1,72 @@
+---
+title: Tabs
+description: علامات تبويب Liquid Glass ومكوّن تحكّم مجزّأ وشريط تبويب عائم وفق إرشادات Apple iOS 27 وmacOS 27، مع تكبير بالعدسة السائلة عند الضغط والسحب وتكيّف متجاوب تلقائي.
+keywords:
+  - علامات التبويب
+  - تحكم مجزأ
+  - شريط التبويب
+  - شريط تبويب عائم
+  - Liquid Glass
+  - عدسة بصرية
+  - حركة
+---
+
+مبني على `@base-ui/react/tabs` و`liquid-lens` المدمج و`motion/react`، متّبعًا بأمانة **Apple iOS 27 (Segmented Controls / Tab Bars)** و**Apple macOS 27 (Segmented Controls)**:
+
+- **عدسة قطرة سائلة ديناميكية**: يؤدي النقر أو **الضغط وسحب الكبسولة النشطة أفقيًا** إلى رفعها في عدسة بصرية نقية (`blur: 0`، `dispersion: 0.06`) تكبّر وتكسر التسميات أسفلها مع تمدّد وانضغاط مدفوع بالسرعة.
+- **متجاوب مع منطقة العرض**: يكيّف تلقائيًا المقاسات والانحناءات وتراص الأيقونة/التسمية وتخميد النابض بين `< 768px` (iOS 27) و`>= 768px` (macOS 27).
+
+## Liquid Glass عائم (Glass)
+
+انقر للتبديل، أو **اضغط واسحب الكبسولة النشطة يمينًا ويسارًا** لمشاهدة العدسة السائلة تكبّر وتشتّت النص أسفلها:
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tabs.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tabs
+```
+
+## شريط تبويب عائم (iOS 27 ↔ macOS / iPad 27)
+
+نمط واحد `variant="tab-bar"` يتكيّف تلقائيًا عبر نقاط التوقّف:
+- **الجوّال (`< 768px`)**: كبسولة زجاجية عائمة مميّزة لنظام iOS 27 بارتفاع `62px` مع أيقونات متراصّة وتسميات `11px` ولون نشط Apple Blue `#0088FF` / `#0091FF` وتبديل بالسحب.
+- **سطح المكتب (`>= 768px`)**: يتوسّع إلى شريط تنقّل عائم بشكل كبسولة أفقية بارتفاع `44px` بأيقونة + تسمية بأسلوب iPad / macOS 27.
+
+<ComponentPreview name="tabs-floating-tab-bar" />
+
+## تحكّم مجزّأ (Default)
+
+متوافق مع iOS 27 (مسار كبسولة `44px`) وmacOS 27 (مسار كبسولة مدمج `32px`)، مع نفس قطرة الانكسار أثناء السحب:
+
+<ComponentPreview name="tabs-segmented" />
+
+## تسطير بسيط (Line)
+
+مثالي لأقسام المحتوى والنماذج وصفحات الإعدادات مع مؤشر تسطير نابضي باللون Apple Blue:
+
+<ComponentPreview name="tabs-line" />
+
+## علامات تبويب زجاجية عمودية
+
+مرّر `orientation="vertical"` للحصول على شريط تبويب عمودي عائم من Liquid Glass:
+
+<ComponentPreview name="tabs-vertical" />
+
+## Props API
+
+### `TabsList`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | وضع التخطيط: `default` تحكّم مجزّأ، `tab-bar` شريط أيقونات متجاوب، `line` تسطير بسيط |
+| `glass` | `boolean` | `true` | خامة Liquid Glass (القيمة `false` تعرض شريطًا مجزّأ/شريط تبويب معتمًا 100% ومقبضًا نابضيًا مصمتًا؛ تُتجاهل في `line`) |
+| `refraction` | `number` | `28` | قوة انكسار العدسة المحدّبة (بكسل) للقطرة السائلة المسحوبة |
+| `dispersion` | `number` | `0.055` | تشتّت لوني RGB لطيف عند حواف القطرة (القيمة `0` تعطّله) |
+| `disableMotion` | `boolean` | `false` | تعطيل التبديل بالسحب وتأثيرات العدسة الانكسارية (يحترم `prefers-reduced-motion`) |

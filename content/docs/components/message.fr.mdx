@@ -1,0 +1,47 @@
+---
+title: Message
+description: "Disposition de ligne de message de chat de groupe combinant avatar, nom de l'expéditeur, bulles de chat et statut de livraison dimensionnés selon les directives Apple Messages."
+keywords:
+  - Message
+  - Chat
+  - Chat de groupe
+  - Avatar
+  - Accusé de lecture
+  - iMessage
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`), conçu pour s'associer directement à [Bubble](/fr/docs/components/bubble) :
+
+- **Typographie de chat de groupe** : Les noms d'expéditeur (`MessageHeader`) et accusés de livraison (`MessageFooter`) utilisent un texte secondaire de 12px sur iOS ↔ 11px sur macOS aligné avec le retrait du texte de la bulle.
+- **Avatar** : `MessageAvatar` affiche un cercle de 28px sur iOS ↔ 24px sur macOS avec un dégradé gris façon Contacts (acceptant des initiales ou un composant `Avatar`) et s'aligne automatiquement avec la dernière bulle lorsque `MessageFooter` est présent.
+- **Alignement** : `Message align="end"` inverse la ligne et aligne à droite les bulles enfants et les accusés de livraison.
+
+<ComponentPreview name="message-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message
+```
+
+## Différences entre plateformes
+
+| Propriété | Mobile (`< 768px`, iOS 27) | Bureau (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Avatar size | 28px | 24px |
+| Header / footer font size | 12px | 11px |
+| Avatar-to-bubble gap | 8px | 6px |
+| Message row spacing | 12px | 10px |
+
+## Props API
+
+### Message
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` place l'avatar à droite et aligne à droite les bulles et le texte de statut |

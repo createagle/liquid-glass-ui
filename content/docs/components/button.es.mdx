@@ -1,0 +1,79 @@
+---
+title: Button
+description: "Botón adaptable Liquid Glass diseñado según las guías de Apple macOS 27 e iOS 27, impulsado por un núcleo integrado de refracción óptica, Base UI y física de resorte de Motion."
+keywords:
+  - Botón
+  - Liquid Glass
+  - Refracción óptica
+  - macOS 27
+  - iOS 27
+  - Movimiento
+  - Animación elástica
+  - Responsivo
+---
+
+Basado en el **núcleo Liquid Glass** propio de la biblioteca (`liquid-surface` / `liquid-lens`: refracción por desplazamiento SDF de rectángulos redondeados en navegadores Chromium y cristal esmerilado equivalente en Safari y Firefox), `@base-ui/react/button` y `motion/react`, siguiendo fielmente el **Apple macOS 27 UI Kit** y el **Apple iOS 27 UI Kit**.
+
+No requiere props ni envoltorios de plataforma: el botón se adapta automáticamente entre escritorio y móvil mediante el breakpoint `md:` (`768px`) de Tailwind y `useIsMobile()`.
+
+## Vista previa interactiva responsiva
+
+Alterna entre **Vista previa / Código** en la parte superior para inspeccionar el fuente, o cambia entre **Escritorio / Tableta / Móvil** a la derecha para comparar la ergonomía de macOS 27 e iOS 27. Cambia el fondo global en la parte inferior de la barra lateral izquierda:
+
+<ComponentPreview name="button-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button
+```
+
+## Especificación responsiva: macOS 27 frente a iOS 27
+
+Usa breakpoints mobile-first estándar de Tailwind (`< 768px` adopta iOS 27; `md:` y superiores cambian a macOS 27) combinados con `useIsMobile()`:
+
+| Característica | macOS 27 (Escritorio `>= 768px`) | iOS 27 (Móvil `< 768px`) |
+| :--- | :--- | :--- |
+| **Corner silhouette** | Cápsula completa (`rounded-full`) en todos los tamaños; sobrescríbelo con `className` de Tailwind (p. ej. `rounded-md`) si lo necesitas | Cápsula completa (`rounded-full`) en todos los tamaños para ergonomía táctil |
+| **Sizing scale** | Densidad compacta de escritorio (`default`: `32px` / `13.5px`, `icon`: `32px`) | Áreas táctiles Apple HIG (`default`: `46px` / `17px`, `lg`: `50px`, `icon`: `44px`) |
+| **Optical curvature** | Bisel equilibrado de escritorio (`bezel: 11`, `refraction: 46`) | Curvatura líquida móvil más pronunciada (`bezel: 14`, `refraction: 56`) |
+| **Motion spring** | Pulsación precisa de escritorio (`scale: 0.97`, `stiffness: 520`) | Rebote líquido elástico (`scale: 0.935`, `stiffness: 380, damping: 22`) |
+
+## Todas las variantes visuales
+
+`variant` conserva estrictamente las **6 variantes semánticas** de shadcn/ui (`default` / `secondary` / `outline` / `ghost` / `destructive` / `link`), mientras que la prop ortogonal `glass` activa o desactiva la refracción Apple Liquid Glass:
+
+<ComponentPreview name="button-all-variants" />
+
+**El material se controla únicamente mediante `glass`**: activado por defecto (`default` corresponde a Glass Prominent y el resto a Glass); pasa `glass={false}` para el estilo Bordered 100% opaco (`default` acento sólido, `secondary` gris neutro, `ghost` transparente); cambia automáticamente a rellenos planos Over-Glass sobre superficies de cristal. Para unir varios botones de barra de herramientas en una sola cápsula de cristal, usa [`<ButtonGroup>`](/es/docs/components/button-group).
+
+`destructive` replica el relleno rojo suave con texto rojo de Apple: macOS 27 Alert Destructive en escritorio (`#F52F32` al 23% en claro / `#FF4747` al 25% en oscuro) e iOS 27 Bordered Destructive en móvil (14% de relleno rojo); con `glass`, renderiza iOS 27 Glass / Destructive (cristal claro + texto rojo).
+
+## Escala de tamaños
+
+Una única escala `xs / sm / default / lg` y de botones de icono se adapta automáticamente a las proporciones de cada plataforma:
+
+<ComponentPreview name="button-sizes" />
+
+## Adaptación de superficie Over-Glass (Apple 27 UI Kit)
+
+Apple nunca apila cristal sobre cristal: los botones dentro de superficies Liquid Glass (Dialog, Popover, Sheet, Drawer, Card de cristal, Toast o un contenedor `<OverGlass>` personalizado) pasan automáticamente a los rellenos planos **Over-Glass** de Sketch (`Prominent` acento sólido, `Bordered` neutro translúcido), ignorando `glass`. Anúlalo explícitamente con `surface="content" | "over-glass"` cuando sea necesario:
+
+<ComponentPreview name="button-over-glass" />
+
+## Props API
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | Variantes semánticas estándar de shadcn |
+| `glass` | `boolean` | `true` | Material de control Liquid Glass `Regular - Small` (`default` cristal tintado, el resto cristal claro, `destructive` etiqueta roja; sincronizado con el tinte global); `false` renderiza el equivalente Bordered 100% opaco; cambia automáticamente a Over-Glass sobre superficies de cristal |
+| `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | Escala de tamaño responsiva (iOS 27 en móvil, macOS 27 en escritorio) |
+| `surface` | `'content' \| 'over-glass'` | Detectado automáticamente | Contexto de superficie; `'over-glass'` automáticamente dentro de superficies de cristal, o pásalo explícitamente para anularlo |
+| `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Ajuste óptico cuando `glass` está activo: multiplicador de refracción, ancho del bisel de borde (px), dispersión cromática (predeterminado `0`) |
+| `disableMotion` | `boolean` | `false` | Desactiva la animación elástica al pulsar de Motion (respeta `prefers-reduced-motion`) |
+| `render` | `React.ReactElement` | — | Heredado de `@base-ui/react/button` para elementos personalizados (p. ej. `<Link />` de Next.js) |

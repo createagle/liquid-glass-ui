@@ -1,0 +1,76 @@
+---
+title: NavigationMenu
+description: شريط تنقّل كبسولي عائم متجاوب بأسلوب Apple Liquid Glass مع قوائم منبثقة Liquid Glass متكيّفة الحجم وانتقالات اتجاهية على سطح المكتب، ويتحوّل تلقائيًا إلى درج سفلي Liquid Glass بأسلوب iOS 27 على الجوّال.
+keywords:
+  - NavigationMenu
+  - تنقّل علوي
+  - تنقّل كبسولي
+  - قائمة موسّعة
+  - درج سفلي
+  - درج
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+مبني على `@base-ui/react/navigation-menu` و`Drawer`، ومتوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<NavigationMenu>` / `<NavigationMenuList>` / `<NavigationMenuItem>` / `<NavigationMenuTrigger>` / `<NavigationMenuContent>` / `<NavigationMenuLink>`):
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: يعرض `<NavigationMenuList>` شريط كبسولة `<LiquidSurfaceBackdrop />`؛ ويؤدي التبديل بين المشغّلات إلى تحوّل سلس في أبعاد القائمة المنبثقة بانحناء `22px` وتحريك المحتوى باتجاه الانتقال.
+- **الجوّال (`< 768px` · iOS 27)**: يؤدي النقر على `<NavigationMenuTrigger>` إلى فتح درج سفلي Liquid Glass بانحناء علوي `32px` وعنوان متوسّط وإغلاق بالسحب؛ بينما تحافظ عناصر `<NavigationMenuLink>` المباشرة على نقرات كبسولية خفيفة.
+
+## معاينة حية متجاوبة
+
+مرّر المؤشر أو انقر على المشغّلات على سطح المكتب لتجربة التحوّل السلس لمنطقة العرض؛ وبدّل إلى **أيقونة الجوّال** أعلى اليمين وانقر على المشغّلات لمعاينة الدرج السفلي Liquid Glass بأسلوب iOS 27:
+
+<ComponentPreview name="navigation-menu-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/navigation-menu.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/navigation-menu
+```
+
+## إبراز الحالة النشطة
+
+وسم الصفحة الحالية بخاصية `active` للحصول على إبراز كبسولي ثابت باللون Apple Blue الهادئ:
+
+<ComponentPreview name="navigation-menu-compact" />
+
+## Props API
+
+### `NavigationMenu`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | محاذاة القائمة المنبثقة على سطح المكتب بالنسبة للمشغّل (متوسّطة على الجوّال) |
+| `delay` | `number` | `50` | مهلة الفتح عند التمرير بالمللي ثانية |
+| `closeDelay` | `number` | `50` | مهلة الإغلاق عند التمرير بالمللي ثانية |
+
+### `NavigationMenuLink`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `active` | `boolean` | `false` | يوسم الصفحة النشطة بإبراز كبسولي ثابت باللون Apple Blue |
+| `closeOnClick` | `boolean` | `false` | إغلاق القائمة المنبثقة تلقائيًا عند النقر على الرابط |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `NavigationMenu` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.navigationMenu` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<NavigationMenuMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.navigationMenu` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `title` | قائمة التنقل |

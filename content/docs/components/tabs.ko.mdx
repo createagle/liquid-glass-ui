@@ -11,12 +11,14 @@ keywords:
   - Motion
 ---
 
-`@base-ui/react/tabs`, `@liqui-design/glass`, `motion/react` 기반으로 **Apple iOS 27(Segmented Controls / Tab Bars)**과 **macOS 27(Segmented Controls)** 규격을 구현했습니다:
+`@base-ui/react/tabs`, 내장 `liquid-lens`, `motion/react` 기반으로 <strong>Apple iOS 27(Segmented Controls / Tab Bars)</strong>과 **macOS 27(Segmented Controls)** 규격을 구현했습니다:
 
 - **다이내믹 액체 렌즈**: 클릭하거나 **활성 캡슐을 길게 눌러 좌우로 드래그**하면 투명한 광학 렌즈(`blur: 0`, `dispersion: 0.06`)로 떠올라 아래 텍스트와 아이콘을 확대·굴절시키며 이동 속도에 따라 자연스럽게 늘어납니다.
 - **반응형 자동 전환**: `< 768px`(iOS 27)과 `>= 768px`(macOS 27)에 맞춰 크기, 모서리, 배치 방향, 스프링 감쇠가 자동 조정됩니다.
 
 ## 플로팅 Liquid Glass (Glass)
+
+클릭해서 전환하거나 **활성 캡슐을 누른 채 좌우로 드래그**하면 액체 렌즈가 아래 글자를 확대하고 색을 분산시키는 모습을 볼 수 있습니다:
 
 <ComponentPreview name="tabs-liquid-hero" />
 
@@ -33,19 +35,28 @@ npx shadcn@latest add @liquid-glass/tabs
 
 ## 플로팅 Tab Bar (iOS 27 ↔ macOS / iPad 27)
 
-하나의 `variant="tab-bar"`가 모바일에서는 `62px` 세로 아이콘+라벨(드래그 스크럽 지원), 데스크톱에서는 `44px` 가로 캡슐 바로 자동 전환됩니다:
+하나의 `variant="tab-bar"`가 브레이크포인트에 따라 자동으로 바뀝니다:
+
+- **모바일(`< 768px`)**: iOS 27 특유의 `62px` 플로팅 유리 캡슐입니다. 아이콘과 `11px` 라벨을 세로로 쌓고, 활성 색상은 Apple Blue `#0088FF` / `#0091FF`이며, 드래그 스크럽 전환을 지원합니다.
+- **데스크톱(`>= 768px`)**: iPad / macOS 27의 `44px` 가로형(아이콘 + 라벨) 플로팅 캡슐 내비게이션으로 확장됩니다.
 
 <ComponentPreview name="tabs-floating-tab-bar" />
 
 ## 세그먼트 컨트롤 (Default)
 
+iOS 27(`44px` 캡슐 트랙)과 macOS 27(`32px` 컴팩트 트랙) 규격을 따르며, 드래그 중에는 같은 물방울 굴절을 표시합니다:
+
 <ComponentPreview name="tabs-segmented" />
 
 ## 미니멀 언더라인 (Line)
 
+콘텐츠 섹션, 폼, 설정 페이지에 적합하며 Apple Blue 스프링 밑줄 인디케이터가 표시됩니다:
+
 <ComponentPreview name="tabs-line" />
 
 ## 세로 글래스 탭 (Vertical)
+
+`orientation="vertical"`을 전달하면 세로형 플로팅 Liquid Glass 탭이 됩니다:
 
 <ComponentPreview name="tabs-vertical" />
 

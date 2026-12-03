@@ -1,0 +1,47 @@
+---
+title: Message
+description: "Disposición de fila de mensajes de chat grupal que combina avatar, nombre del remitente, burbujas de chat y estado de entrega dimensionados según las guías de Apple Messages."
+keywords:
+  - Mensaje
+  - Chat
+  - Chat grupal
+  - Avatar
+  - Confirmación de lectura
+  - iMessage
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`), diseñado para combinarse directamente con [Bubble](/es/docs/components/bubble):
+
+- **Tipografía de chat grupal**: Los nombres de remitente (`MessageHeader`) y confirmaciones de entrega (`MessageFooter`) usan texto secundario de 12px en iOS ↔ 11px en macOS alineado con el margen interno del texto de la burbuja.
+- **Avatar**: `MessageAvatar` renderiza un círculo de 28px en iOS ↔ 24px en macOS con un degradado gris estilo Contactos (acepta iniciales o un componente `Avatar`) y se alinea automáticamente con la última burbuja cuando `MessageFooter` está presente.
+- **Alineación**: `Message align="end"` invierte la fila y alinea a la derecha las burbujas hijas y las confirmaciones de entrega.
+
+<ComponentPreview name="message-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message
+```
+
+## Diferencias entre plataformas
+
+| Propiedad | Móvil (`< 768px`, iOS 27) | Escritorio (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Avatar size | 28px | 24px |
+| Header / footer font size | 12px | 11px |
+| Avatar-to-bubble gap | 8px | 6px |
+| Message row spacing | 12px | 10px |
+
+## Props API
+
+### Mensaje
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` coloca el avatar a la derecha y alinea a la derecha las burbujas y el texto de estado |

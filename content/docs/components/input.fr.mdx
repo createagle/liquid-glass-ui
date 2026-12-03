@@ -1,0 +1,56 @@
+---
+title: Input
+description: "Champ texte monoligne responsif Apple Liquid Glass aligné sur les directives Text Fields macOS 27 et iOS 27, avec anneau de focus Apple Blue 3.5px, police anti-zoom Safari et adaptation glass/over-glass."
+keywords:
+  - Champ de saisie
+  - Champ de texte
+  - Formulaire
+  - Champ de recherche
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Input>`), s'adaptant de manière responsive aux spécifications `Text Fields` d'Apple macOS 27 et iOS 27 :
+
+- **Bureau (`>= 768px` · macOS 27)** : silhouette pilule complète (`rounded-full`) par défaut avec hauteurs compactes (`sm: 28px`, `default: 34px`, `lg: 40px`), typographie `13px`, anneau de focus et curseur Apple Blue `3.5px` (rayon personnalisable via `className`).
+- **Mobile (`< 768px` · iOS 27)** : conserve la capsule en s'élargissant à des hauteurs tactiles généreuses (`36/44/48px`) et une police de `16px` évitant le zoom automatique d'iOS Safari au focus.
+- **Liquid Glass par défaut** : réagit en direct à `--liquid-glass-tint`, partageant le matériau `Regular - Small` et la réfraction SDF de bord avec `Button` en verre (repli sur verre dépoli sous Safari/Firefox). Passez `glass={false}` pour un champ opaque contrasté ; dans `Dialog`, `Popover`, `Sheet` ou `Card` en verre, bascule automatiquement en remplissage creusé Over-Glass.
+
+## Aperçu en direct responsif
+
+En haut, le champ de recherche pilule Liquid Glass par défaut ; en bas, un champ dans une Card en verre s'adaptant automatiquement en Over-Glass. Basculez **Bureau / Mobile** en haut à droite :
+
+<ComponentPreview name="input-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input
+```
+
+## Échelle des tailles
+
+Disponible en tailles responsives `sm`, `default` et `lg` :
+
+<ComponentPreview name="input-sizes" />
+
+## États validation, désactivé et mot de passe
+
+Prend en charge les anneaux d'erreur Apple Red `aria-invalid`, l'état `disabled` et tous les types `<input>` natifs dont mot de passe et fichier :
+
+<ComponentPreview name="input-states" />
+
+## Props API
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Échelle de tailles (mobile `36/44/48px` ↔ bureau `28/34/40px`) |
+| `glass` | `boolean` | `true` | Matériau de contrôle Liquid Glass ; `false` rend l'équivalent Bordered 100 % opaque ; passe automatiquement en Over-Glass sur les surfaces en verre |
+| `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Contexte de surface ; `'over-glass'` automatiquement dans les conteneurs en verre, ou passez-le explicitement pour le remplacer |

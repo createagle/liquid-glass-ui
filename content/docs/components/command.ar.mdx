@@ -1,0 +1,82 @@
+---
+title: Command
+description: لوحة أوامر متجاوبة بنمط Liquid Glass بأسلوب Spotlight في macOS 27 تدعم اختصارات لوحة مفاتيح مخصصة على سطح المكتب، وتتكيف تلقائيًا إلى Drawer سفلي قابل للسحب لـ iOS 27 بصفوف مجمّعة على الهاتف.
+keywords:
+  - أمر
+  - لوحة الأوامر
+  - Spotlight
+  - بحث سريع
+  - اختصارات
+  - درج
+  - cmdk
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+مبنية على `cmdk` و`<Dialog>` و`<Drawer>`، ومتوافقة تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Command>` / `<CommandDialog>` / `<CommandInput>` / `<CommandList>` / `<CommandGroup>` / `<CommandItem>` / `<CommandShortcut>` / `<CommandSeparator>`):
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: يفتح لوحة Liquid Glass متوسّطة بأسلوب Spotlight عبر مشغّل أو `shortcut` مخصّص (مثل `⌘J` / `Ctrl+J` و`⇧⌘K`)، مع إبراز العناصر باللون Apple Blue (`--liquid-blue`) وأزرار اختصار معكوسة.
+- **الهاتف (`< 768px` · iOS 27)**: يفتح كل من `<CommandDialog>` و`<Command>` المستقل (مع `mobileDrawer={true}` افتراضيًا) `Drawer` سفليًا بنمط Liquid Glass بنصف قطر علوي `32px` وشريط بحث كبسولي وصفوف Inset Grouped تغلق عند الاختيار.
+
+## لوحة أوامر متجاوبة Liquid Glass (⌘J)
+
+تُفتح عبر زر البحث أو `shortcut="j"` (`⌘J` / `Ctrl+J` لتجنب `⌘K` العام و`⌘L` المحجوز للمتصفح)؛ بدّل بين **سطح المكتب / الهاتف** أعلى اليمين لمقارنة النافذة المتمركزة والدرج السفلي:
+
+<ComponentPreview name="command-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/command.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/command
+```
+
+## اختصارات مع مفاتيح تعديل (`shortcut="shift+k"`)
+
+يدعم `shortcut` مفاتيح مفردة (مثل `'j'`) وتركيبات مع مفاتيح تعديل (مثل `'shift+k'` لـ `⇧⌘K / Ctrl+Shift+K` و`'alt+k'` لـ `⌥⌘K`)، مما يتيح عدة لوحات أوامر في نفس الصفحة دون تعارض:
+
+<ComponentPreview name="command-dialog" />
+
+## Props API
+
+### `CommandDialog`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `shortcut` | `string \| false` | — | اختصار عام اختياري `⌘ / Ctrl + <مفتاح>` (`'j'`، `'shift+k'`، `'alt+k'` إلخ؛ اتركه أو مرّر `false` للتعطيل؛ تجنب `⌘L` / `⌘T` / `⌘W` المحجوزة للمتصفح) |
+| `open` | `boolean` | — | حالة الفتح المتحكم بها |
+| `onOpenChange` | `(open: boolean) => void` | — | دالة رد نداء لتغير حالة الفتح/الإغلاق |
+| `title` | `string` | `'Command Palette'` | عنوان متمركز للدرج السفلي على الهاتف (عنوان وصول على سطح المكتب) |
+| `showCloseButton` | `boolean` | `false` | إظهار زر الإغلاق أعلى اليمين على سطح المكتب |
+| `glass` | `boolean` | `true` | مادة Liquid Glass لحوار سطح المكتب / درج الهاتف؛ `false` يعرض معتمًا 100%. يرث `<Command>` الداخلي السطح |
+
+### `Command`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض معتمًا 100% (يوفره الحوار الخارجي داخل `<CommandDialog>`) |
+| `mobileDrawer` | `boolean` | `true` | عند استخدامه مستقلًا، ينطوي إلى مشغّل بحث على الهاتف (`< 768px`) يفتح Drawer سفليًا |
+| `mobileTriggerPlaceholder` | `string` | `'Search commands or apps…'` | نص عنصر نائب لمشغّل البحث المطوي على الهاتف |
+| `mobileTitle` | `React.ReactNode` | `'Command Palette'` | عنوان متمركز للدرج السفلي على الهاتف |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Command`، `CommandDialog` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.command` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<CommandMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.command` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `title` | لوحة الأوامر |
+| `description` | اكتب كلمة للبحث عن أمر أو تنفيذه… |
+| `mobileTriggerPlaceholder` | البحث عن الأوامر أو التطبيقات… |

@@ -1,0 +1,38 @@
+---
+title: Alert
+description: "Встроенный баннер уведомления в стиле Apple 27 со сгруппированной поверхностью, обводкой 0.5px, акцентной иконкой, радиусом 18px на мобильных ↔ 12px на десктопе и деструктивным вариантом в оттенке Apple Red."
+keywords:
+  - Предупреждение
+  - Баннер
+  - Встроенное уведомление
+  - Предупреждение
+  - macOS 27
+  - iOS 27
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Alert` / `AlertTitle` / `AlertDescription` / `AlertAction`, с сохранением вариантов `default` и `destructive`):
+
+- **Иконка**: окрашивается в активный акцентный цвет темы.
+- **Деструктивный вариант**: использует поверхность с оттенком Apple Red и красный текст.
+- **Слот действия**: `AlertAction` выравнивается по вертикальному центру справа — идеально для `Button size="xs"`.
+- **Liquid Glass по умолчанию**: рендерится как панель Liquid Glass, реагирующая на глобальный оттенок (`destructive` добавляет лёгкий красный оттенок); передайте `glass={false}` для 100% непрозрачной поверхности.
+
+<ComponentPreview name="alert-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/alert
+```
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность. На стеклянных поверхностях автоматически переключается на Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Вручную переопределяет контекст внешней поверхности |

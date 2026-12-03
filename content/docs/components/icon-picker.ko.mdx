@@ -11,8 +11,14 @@ keywords:
   - Liquid Glass
 ---
 
-- **`DynamicIcon`**: 이름으로 Iconify 아이콘을 렌더링합니다(`"mdi:home"` 또는 접두사 없는 Lucide 이름 `"BookOpen"`). 처음 사용할 때 Iconify API에서 받아 캐시하며, 불러오는 동안 같은 크기의 자리 표시자를 보여 줍니다.
-- **`IconPicker`**: 폼 컨트롤입니다. 트리거는 `SelectTrigger`와 같고 지우기 버튼이 있습니다. 패널은 검색 필드(300ms 디바운스), 아이콘 세트 `Select`(200개 이상, 카테고리별), 보이는 행만 그리는 가상 스크롤 그리드로 구성됩니다. 데스크톱은 8열 32px, 모바일은 하단 Drawer에 7열 44pt(키보드가 가리지 않도록 자동 포커스 없음)입니다.
+하나의 파일에서 두 컴포넌트를 내보냅니다:
+
+- **`DynamicIcon`**: 이름으로 모든 Iconify 아이콘을 렌더링합니다(`"mdi:home"` 또는 접두사 없는 Lucide 이름 `"BookOpen"` / `"book-open"`). 아이콘 데이터는 처음 사용할 때 Iconify API에서 받아 캐시하므로, 아이콘 세트 전체를 번들하지 않아도 데이터베이스에 저장된 이름을 렌더링할 수 있습니다. 불러오는 동안에는 같은 크기의 깜박이는 자리 표시자를 보여 주어 레이아웃이 흔들리지 않습니다.
+- **`IconPicker`**: 폼 컨트롤입니다. 트리거는 `SelectTrigger`와 같고(유리 캡슐, Bordered, Over-Glass) 지우기 버튼이 있습니다. 패널은 검색 필드(300ms 디바운스), 아이콘 세트 `Select`(200개 이상의 세트를 카테고리별로 표시), 가상 스크롤 그리드로 구성됩니다. 보이는 행만 렌더링하므로 아이콘 7,000개짜리 세트도 부드럽게 스크롤됩니다.
+  - **데스크톱(`>= 768px` · macOS 27)**: Liquid Glass 팝오버, 32px 셀 8열.
+  - **모바일(`< 768px` · iOS 27)**: 표준 하단 Drawer, 44pt 셀 7열. 키보드가 시트를 가리지 않도록 검색 필드에 자동 포커스하지 않습니다.
+
+요청은 페이지 단위로 캐시되어 여러 피커가 공유하며, 실패하면 '다시 시도'를 표시합니다.
 
 <ComponentPreview name="icon-picker-liquid-hero" />
 
@@ -27,11 +33,17 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/icon-picker
 ```
 
+`@iconify/react`와 함께 `popover`, `select`, `input-group`, `empty`, `skeleton`, `spinner`를 추가합니다.
+
 ## DynamicIcon
 
 <ComponentPreview name="dynamic-icon" />
 
 ## Props API
+
+### `IconPicker`
+
+그 밖의 속성(`id`, `aria-*`, `onBlur`, `disabled` 등)은 트리거에 전달되므로 `Field` 안에 그대로 넣을 수 있습니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
@@ -42,6 +54,10 @@ npx shadcn@latest add @liquid-glass/icon-picker
 | `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger`와 같은 크기 |
 | `glass` | `boolean` | `true` | 유리 / 가장자리 굴절; `glass={false}`면 불투명 |
 | `name` | `string` | — | hidden input으로 폼 제출 |
+
+### `DynamicIcon`
+
+`icon`을 제외한 `@iconify/react` `Icon`의 모든 속성과 `name`(Iconify 전체 이름 또는 접두사 없는 Lucide 이름)을 받습니다.
 
 {/* i18n:auto */}
 

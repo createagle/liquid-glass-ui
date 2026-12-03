@@ -1,0 +1,35 @@
+---
+title: Direction
+description: يوفر سياق اتجاه النص من اليمين إلى اليسار (RTL) للواجهات العربية والعبرية وغيرها بحيث ينعكس Slider وSwitch وعناصر Base UI تلقائيًا.
+keywords:
+  - الاتجاه
+  - RTL
+  - LTR
+  - التدويل
+  - تعدد اللغات
+---
+
+متوافق تمامًا مع واجهة shadcn/ui القياسية، ويعيد تصدير `DirectionProvider` و`useDirection()` مباشرةً من `@base-ui/react`. إحاطة شجرة فرعية بـ `DirectionProvider` (مع `dir="rtl"` على الحاوية) تعكس تفاعلات Base UI تلقائيًا—مثل امتلاء `Slider` من اليمين وعكس مفاتيح الأسهم وانعكاس `Switch`. وتُستخدم خصائص CSS المنطقية (`ms-*` و`me-*` و`start-*` و`end-*`) في كامل المكتبة لضمان محاذاة RTL دقيقة.
+
+<ComponentPreview name="direction-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/direction.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/direction
+```
+
+## Props API
+
+### DirectionProvider
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'ltr' \| 'rtl'` | `'ltr'` | اتجاه النص للشجرة الفرعية المحاطة |
+
+تعيد `useDirection()` الاتجاه النشط للمكوّنات المخصصة.

@@ -1,0 +1,44 @@
+---
+title: Spinner
+description: مؤشر تحميل دائري غير محدّد بأسلوب Apple 27 بثمانية أذرع مستديرة تدور بإيقاع متدرّج، بحجم 20px على الجوّال ↔ 16px على سطح المكتب، ويرث لون النص الحالي ليندج بسلاسة داخل الأزرار.
+keywords:
+  - مؤشر التحميل
+  - مؤشر النشاط
+  - جارٍ التحميل
+  - macOS 27
+  - iOS 27
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Spinner className="size-6" />`):
+
+- **مؤشر نشاط أصلي**: ثمانية أذرع مستديرة تتحرّك بخطوات نقية حول القرص، مطابقة لمكوّن `Progress Indicators / Indeterminate Spinner` في Apple 27.
+- **حجم ولون متجاوبان**: الافتراضي 20px (iOS `Regular`) على الجوّال ↔ 16px على سطح المكتب، قابل للتجاوز عبر `size-*`؛ ويرث `currentColor` ليطابق تسميات الأزرار تلقائيًا.
+- **إمكانية الوصول**: يتضمّن `role="status"` و`aria-label` مترجمًا يُستمد تلقائيًا من `<LiquidGlassProvider locale={lang}>`؛ ويبطّئ الدوران عند تفعيل تقليل الحركة.
+
+<ComponentPreview name="spinner-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/spinner.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/spinner
+```
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Spinner` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.spinner` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<SpinnerMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.spinner` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `loading` | جارٍ التحميل |

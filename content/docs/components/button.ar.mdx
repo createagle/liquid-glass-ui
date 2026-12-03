@@ -1,0 +1,79 @@
+---
+title: Button
+description: زر متجاوب بأسلوب Liquid Glass مصمّم وفق إرشادات Apple macOS 27 وiOS 27، ومدعوم بنواة انكسار بصري مدمجة وBase UI وفيزياء النابض من Motion.
+keywords:
+  - زر
+  - Liquid Glass
+  - انكسار بصري
+  - macOS 27
+  - iOS 27
+  - حركة
+  - حركة نابضية
+  - متجاوب
+---
+
+مبني على **نواة Liquid Glass** الخاصة بالمكتبة (`liquid-surface` / `liquid-lens`: انكسار إزاحة SDF للمستطيلات المستديرة في متصفحات Chromium وزجاج مصنفر متطابق في Safari وFirefox) و`@base-ui/react/button` و`motion/react`، متّبعًا بأمانة **Apple macOS 27 UI Kit** و**Apple iOS 27 UI Kit**.
+
+لا حاجة لخاصية منصة أو غلاف إضافي؛ يتكيف الزر تلقائيًا بين سطح المكتب والهاتف عبر نقطة توقف Tailwind `md:` (`768px`) ودالة `useIsMobile()`.
+
+## معاينة حية متجاوبة
+
+بدّل بين **معاينة / كود** أعلى شريط المعاينة لفحص الشيفرة، أو بدّل بين **سطح المكتب / لوحي / هاتف** يمينًا لمقارنة macOS 27 وiOS 27. يمكنك تغيير الخلفية العامة أسفل الشريط الجانبي:
+
+<ComponentPreview name="button-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button
+```
+
+## المواصفة المتجاوبة: macOS 27 مقابل iOS 27
+
+يستخدم نقاط توقف Tailwind القياسية (`< 768px` يعتمد iOS 27؛ ومن `md:` فما فوق ينتقل إلى macOS 27) مع `useIsMobile()`:
+
+| الميزة | macOS 27 (سطح المكتب `>= 768px`) | iOS 27 (الهاتف `< 768px`) |
+| :--- | :--- | :--- |
+| **Corner silhouette** | كبسولة كاملة (`rounded-full`) لجميع الأحجام؛ قابلة للتجاوز عبر `className` (مثل `rounded-md`) عند الحاجة | كبسولة كاملة (`rounded-full`) لجميع الأحجام لراحة اللمس |
+| **Sizing scale** | كثافة مدمجة لسطح المكتب (`default`: `32px` / `13.5px`، `icon`: `32px`) | أهداف لمس Apple HIG (`default`: `46px` / `17px`، `lg`: `50px`، `icon`: `44px`) |
+| **Optical curvature** | حافة متوازنة لسطح المكتب (`bezel: 11`، `refraction: 46`) | انحناء سائل أكبر للهاتف (`bezel: 14`، `refraction: 56`) |
+| **Motion spring** | ضغطة حاسمة على سطح المكتب (`scale: 0.97`، `stiffness: 520`) | ارتداد سائل مرن (`scale: 0.935`، `stiffness: 380, damping: 22`) |
+
+## جميع الأنماط البصرية
+
+تحافظ خاصية `variant` بدقة على **الأنماط الدلالية الستة** في shadcn/ui (`default` / `secondary` / `outline` / `ghost` / `destructive` / `link`)، بينما تتحكم الخاصية المستقلة `glass` في انكسار Apple Liquid Glass:
+
+<ComponentPreview name="button-all-variants" />
+
+**تُضبط المادة حصريًا عبر `glass`**: مفعّلة افتراضيًا (`default` تقابل Glass Prominent والباقي Glass)؛ مرّر `glass={false}` لنمط Bordered المعتم 100% (`default` لون تمييز صلب، `secondary` رمادي محايد، `ghost` شفاف)؛ وتتحول تلقائيًا إلى تعبئة Over-Glass مسطحة على الأسطح الزجاجية. لدمج عدة أزرار شريط أدوات في كبسولة زجاجية واحدة استخدم [`<ButtonGroup>`](/ar/docs/components/button-group).
+
+يحاكي `destructive` تعبئة Apple الحمراء اللطيفة مع النص الأحمر: macOS 27 Alert Destructive على سطح المكتب (`#F52F32` بنسبة 23% فاتح / `#FF4747` بنسبة 25% داكن) وiOS 27 Bordered Destructive على الهاتف (تعبئة حمراء 14%)؛ ومع `glass` يعرض iOS 27 Glass / Destructive (زجاج صافٍ + نص أحمر).
+
+## سلم الأحجام
+
+سلم واحد `xs / sm / default / lg` وأزرار الأيقونات تتكيف تلقائيًا مع نسب كل منصة:
+
+<ComponentPreview name="button-sizes" />
+
+## تكيف سطح Over-Glass (Apple 27 UI Kit)
+
+لا تكدّس Apple الزجاج فوق الزجاج أبدًا: تتحول الأزرار داخل أسطح Liquid Glass (Dialog، Popover، Sheet، Drawer، Card زجاجية، Toast أو حاوية `<OverGlass>` مخصصة) تلقائيًا إلى تعبئات **Over-Glass** المسطحة (`Prominent` صلب و`Bordered` محايد شفاف) متجاهلة `glass`. يمكنك التجاوز صراحةً عبر `surface="content" | "over-glass"` عند الحاجة:
+
+<ComponentPreview name="button-over-glass" />
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'outline' \| 'ghost' \| 'destructive' \| 'link'` | `'default'` | الأنماط الدلالية القياسية في shadcn |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass `Regular - Small` (`default` زجاج مظلّل، والباقي زجاج صافٍ، و`destructive` نص أحمر؛ متزامنة مع التظليل العام)؛ `false` يعرض Bordered المعتم 100%؛ يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `size` | `'xs' \| 'sm' \| 'default' \| 'lg' \| 'icon-xs' \| 'icon-sm' \| 'icon' \| 'icon-lg'` | `'default'` | سلم أحجام متجاوب (iOS 27 على الهاتف وmacOS 27 على سطح المكتب) |
+| `surface` | `'content' \| 'over-glass'` | كشف تلقائي | سياق السطح؛ يكون `'over-glass'` تلقائيًا داخل الأسطح الزجاجية أو يُمرّر صراحةً للتجاوز |
+| `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | ضبط بصري عند تفعيل `glass`: معامل الانكسار، عرض الحافة (px)، التشتت اللوني (الافتراضي `0`) |
+| `disableMotion` | `boolean` | `false` | تعطيل حركة النابض من Motion عند الضغط (يحترم `prefers-reduced-motion`) |
+| `render` | `React.ReactElement` | — | موروث من `@base-ui/react/button` للعناصر المخصصة (مثل `<Link />` في Next.js) |

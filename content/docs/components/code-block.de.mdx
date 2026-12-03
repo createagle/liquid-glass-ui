@@ -1,0 +1,87 @@
+---
+title: CodeBlock
+description: "Code-Viewer standardmäßig in Liquid Glass mit SF-Mono-Typografie, fixierten Zeilennummern, Diff-Hervorhebung, Syntax-Highlighting im Xcode-Stil und Ein-Klick-Kopieren."
+keywords:
+  - CodeBlock
+  - Code
+  - Kopieren
+  - Zeilennummern
+  - Diff
+  - Terminal
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / `CodeBlockActions` / `CodeBlockWrapButton` / `CodeBlockCopyButton` / `CodeBlockContent` / `CodeBlockLine` / `CodeBlockFooter`):
+
+- **Standardmäßig Liquid Glass**: Nutzt den `medium`-Liquid-Glass-Hintergrund passend zum globalen Glaston; `glass={false}` liefert eine 100 % opake Codefläche, und innerhalb von Glas-Cards oder Dialogen erfolgt automatischer Wechsel zu Over-Glass.
+- **Responsive Typografie**: 14px Radius und 13px Monospace mobil ↔ 10px Radius und 12px Monospace am Desktop; `size="sm"` reduziert um eine Stufe.
+- **Fixierte Zeilennummern & Diff-Zeilen**: `lineNumbers` aktiviert links fixierte Zeilennummern (`startLine` setzt den Startwert) beim horizontalen Scrollen; `CodeBlockLine` unterstützt `added`, `removed` und `highlighted` mit Akzentbalken links.
+- **Xcode-Syntax-Highlighting**: Übergib `language` (z. B. `"tsx"`, `"bash"`, `"swift"`) an `CodeBlockContent` für shiki-Highlighting nach den Standard-Hell-/Dunkel-Themes von Xcode. Wird im Browser verzögert mit reinem JS-Regex (ohne WASM) und ohne Layout-Shift geladen.
+- **Umbruch- & Kopier-Buttons**: Platziere `CodeBlockWrapButton` und `CodeBlockCopyButton` in `CodeBlockActions` (im `CodeBlockHeader` immer sichtbar, sonst oben rechts beim Hover/Fokus am Desktop bzw. dauerhaft auf Touch-Geräten).
+
+<ComponentPreview name="code-block-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/code-block.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/code-block
+```
+
+## Diff-Zeilen, Terminal & Fehler
+
+<ComponentPreview name="code-block-diff" />
+
+## Props API
+
+### CodeBlock
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` fügt roten Rahmen und Text für Fehlerprotokolle hinzu |
+| `size` | `'default' \| 'sm'` | `'default'` | Dichte von Typografie und Abständen |
+| `wrap` | `boolean` | — | Kontrollierter Zeilenumbruch-Zustand synchron zu `CodeBlockWrapButton` |
+| `defaultWrap` | `boolean` | `false` | Anfänglicher unkontrollierter Zeilenumbruch-Zustand |
+| `onWrapChange` | `(wrap: boolean) => void` | — | Wird ausgelöst, wenn `CodeBlockWrapButton` den Zeilenumbruch umschaltet |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche. Wechselt auf Glasflächen automatisch zu Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Überschreibt den umgebenden Oberflächenkontext manuell |
+
+### CodeBlockContent
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `lineNumbers` | `boolean` | `false` | Zeigt fixierte Zeilennummern (teilt String-Children automatisch zeilenweise) |
+| `startLine` | `number` | `1` | Start-Zeilennummer |
+| `wrap` | `boolean` | `false` | Bricht lange Zeilen um statt horizontal zu scrollen |
+| `language` | `BundledLanguage \| string` | — | Shiki-Syntax-Highlighting mit Xcode-Palette; unbekannte Sprachen bleiben Klartext |
+
+### CodeBlockLine
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'added' \| 'removed' \| 'highlighted'` | `'default'` | Diff-Zeilenstil für hinzugefügt, entfernt oder hervorgehoben |
+
+Syntax-Highlighting gilt nur für String-`children`; manuell zusammengesetzte `CodeBlockLine`-Zeilen bleiben Klartext. Bei der Installation wird zudem `shiki` hinzugefügt.
+
+`CodeBlockWrapButton` schaltet den Umbruch am übergeordneten `CodeBlock` um und `CodeBlockCopyButton` kopiert `value`; beide leiten übrige Props an `Button` weiter (Standard `variant="ghost"`, `size="icon-xs"`).
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`CodeBlock` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.codeBlock` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<CodeBlockMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.codeBlock` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `copy` | Kopieren |
+| `copied` | Kopiert |
+| `enableWrap` | Zeilenumbruch aktivieren |
+| `disableWrap` | Zeilenumbruch deaktivieren |

@@ -1,0 +1,72 @@
+---
+title: Tabs
+description: "Abas Liquid Glass, Controle Segmentado e Barra de Abas Flutuante construídos conforme as diretrizes do Apple iOS 27 e macOS 27, com ampliação por lente líquida ao pressionar e arrastar e adaptação responsiva automática."
+keywords:
+  - Abas
+  - Controle segmentado
+  - Barra de abas
+  - Barra de abas flutuante
+  - Liquid Glass
+  - Lente óptica
+  - Movimento
+---
+
+Construído sobre `@base-ui/react/tabs`, o `liquid-lens` integrado e `motion/react`, seguindo fielmente **Apple iOS 27 (Segmented Controls / Tab Bars)** e **Apple macOS 27 (Segmented Controls)**:
+
+- **Lente dinâmica de gota líquida**: Clicar ou **pressionar e arrastar horizontalmente a cápsula ativa** eleva-a em uma lente óptica cristalina (`blur: 0`, `dispersion: 0.06`) que amplia e refrata os rótulos abaixo com deformação elástica guiada pela velocidade.
+- **Responsivo ao viewport**: Adapta automaticamente tamanhos, raios, empilhamento de ícone/rótulo e amortecimento com mola entre `< 768px` (iOS 27) e `>= 768px` (macOS 27).
+
+## Liquid Glass flutuante (Glass)
+
+Clique para alternar, ou **pressione e arraste a cápsula ativa para a esquerda e direita** para ver a lente líquida ampliar e dispersar o texto subjacente:
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tabs.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tabs
+```
+
+## Barra de abas flutuante (iOS 27 ↔ macOS / iPad 27)
+
+Um único `variant="tab-bar"` adapta-se automaticamente entre breakpoints:
+- **Mobile (`< 768px`)**: Cápsula de vidro flutuante característica do iOS 27 de `62px` com ícones empilhados e rótulos de `11px`, tonalidade ativa Apple Blue `#0088FF` / `#0091FF` e troca por arraste.
+- **Desktop (`>= 768px`)**: Expande-se em uma barra de navegação flutuante em cápsula horizontal de ícone + rótulo de `44px` no estilo iPad / macOS 27.
+
+<ComponentPreview name="tabs-floating-tab-bar" />
+
+## Controle segmentado (Default)
+
+Alinhado ao iOS 27 (trilha em cápsula de `44px`) e macOS 27 (trilha em cápsula compacta de `32px`), com a mesma gota refrativa ao arrastar:
+
+<ComponentPreview name="tabs-segmented" />
+
+## Sublinhado minimalista (Line)
+
+Ideal para seções de conteúdo, formulários e páginas de configurações com indicador sublinhado elástico em Apple Blue:
+
+<ComponentPreview name="tabs-line" />
+
+## Abas verticais de vidro
+
+Passe `orientation="vertical"` para uma trilha vertical flutuante de abas Liquid Glass:
+
+<ComponentPreview name="tabs-vertical" />
+
+## Props API
+
+### `TabsList`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | Modo de layout: `default` controle segmentado, `tab-bar` barra de ícones responsiva, `line` sublinhado minimalista |
+| `glass` | `boolean` | `true` | Material Liquid Glass (`false` renderiza barra segmentada/de abas 100% opaca e alça sólida com mola; ignorado em `line`) |
+| `refraction` | `number` | `28` | Intensidade de refração de lente convexa (px) para a gota líquida arrastada |
+| `dispersion` | `number` | `0.055` | Dispersão cromática RGB sutil nas bordas da gota (`0` desativa) |
+| `disableMotion` | `boolean` | `false` | Desativar troca por arraste e efeitos de lente refrativa (respeita `prefers-reduced-motion`) |

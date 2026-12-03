@@ -1,0 +1,67 @@
+---
+title: Calendar
+description: تقويم ومنتقي تاريخ متجاوب بأسلوب Apple Liquid Glass مع أقراص دائرية بلون Apple Blue، وأشرطة نطاق متصلة ناعمة، وقوائم منسدلة للشهر/السنة، وتكامل سلس مع Popover / Drawer.
+keywords:
+  - تقويم
+  - DatePicker
+  - تقويم النطاقات
+  - "react-day-picker"
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+مبني على `react-day-picker` v10 ومتوافق مع تفاعلات ومظهر التقويم في Apple macOS 27 وiOS 27:
+
+- **سطح Liquid Glass مستقل**: زجاج بانكسار حواف بصري `24px` افتراضيًا، ويتخلى تلقائيًا عن خلفيته وظله عند تضمينه داخل `Popover` أو `Drawer` أو `Card` لتجنب طبقتي زجاج.
+- **خلايا لمس متجاوبة**: يتوسع إلى خلايا دائرية `40px` على الهاتف (`< 768px`) ويحافظ على شبكة دقيقة `32px` على سطح المكتب (`>= 768px`).
+- **تحديد عالي التباين ثابت**: تستخدم التواريخ المحددة وأطراف النطاق ومؤشر اليوم أقراص Apple Blue عالية التباين غير متأثرة بـ `--liquid-glass-tint`، مع شريط شفاف ناعم يربط النطاقات المتصلة.
+
+## معاينة حية متجاوبة
+
+يدعم التحديد المفرد والتنقل الشهري والتسميات المترجمة؛ انقر **أيقونة الهاتف** أعلى اليمين لمعاينة شبكة اللمس المكبّرة في iOS 27 أو اضبط تظليل الزجاج في الشريط الجانبي:
+
+<ComponentPreview name="calendar-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/calendar.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/calendar
+```
+
+## تحديد النطاق
+
+يعرض شهرين جنبًا إلى جنب على سطح المكتب (`numberOfMonths={2}`) وينطوي تلقائيًا إلى شهر واحد على الهاتف، مع أطراف دائرية بلون Apple Blue وشريط ربط ناعم:
+
+<ComponentPreview name="calendar-range" />
+
+## القوائم المنسدلة للشهر والسنة
+
+تعيين `captionLayout="dropdown"` يعرض منتقيات الشهر والسنة باستخدام `Select` المدمج بنمط Liquid Glass: قوائم macOS 27 العائمة على سطح المكتب وأدراج iOS 27 السفلية على الهاتف، مثالية لتواريخ الميلاد والتنقل بين السنوات:
+
+<ComponentPreview name="calendar-dropdown" />
+
+## منتقي تاريخ مركّب (Popover ↔ Drawer)
+
+اجمعه مع `Popover` لمنتقي تاريخ متجاوب دون إعدادات: نافذة Liquid Glass عائمة بنصف قطر `20px` على سطح المكتب تتحول تلقائيًا إلى Drawer سفلي قابل للسحب بنصف قطر `32px` على الهاتف:
+
+<ComponentPreview name="calendar-date-picker" />
+
+## Props API
+
+### `Calendar`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `mode` | `'single' \| 'multiple' \| 'range'` | — | وضع تحديد التاريخ (موروث من `react-day-picker`) |
+| `locale` | `LiquidGlassLocaleInput \| Locale` | `locale` العام | لغة التقويم. ينسّق وسم اللغة (`'ja'`، `'zh-CN'`، …) أسماء الأشهر والأيام وبداية الأسبوع واتجاه RTL عبر `Intl`؛ ويُستخدم كائن `react-day-picker/locale` كما هو. الافتراضي `<LiquidGlassProvider locale>` |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100%. يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | وضع عرض الشهر/السنة في الترويسة (يدعم القوائم المنسدلة) |
+| `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | النمط الدلالي لأزرار الشهر السابق/التالي |
+| `showOutsideDays` | `boolean` | `true` | عرض أيام الأشهر المجاورة في البداية والنهاية |

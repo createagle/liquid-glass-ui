@@ -17,7 +17,7 @@ keywords:
 完全兼容 shadcn/ui 标准 JSX API（`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`），遵循 Apple 27 官方人机交互规范，通过 `useIsMobile()`（`768px`）自动完成双端形态切换：
 
 - **桌面端（`>= 768px` · macOS 27）**：基于 `@base-ui/react/popover` 锚定在触发元素四周，采用 macOS 27 官方 `20px` 圆角与 `<LiquidSurfaceBackdrop tone="menu" />` 真实边缘折射基座，内部嵌套 `Switch`、`Slider` 等 `LiquidLens` 控件不会产生 Backdrop Root 冲突。
-- **移动端（`< 768px` · iOS 27）**：对应官方 UI Kit 中“Popover 仅用于宽屏，紧凑屏自适应 Sheet”的规范，自动切换为贴边 `32px` 顶圆角液态玻璃底部 `Drawer`，支持手势下滑关闭与安全区适配。
+- **移动端（`< 768px` · iOS 27）**：对应官方 UI Kit 中“Popover 仅用于宽屏，紧凑屏自适应 Sheet”的规范，自动切换为贴边 `32px` 顶圆角液态玻璃底部 `Drawer`，支持手势下滑关闭与安全区适配。位于底部 `Drawer` 内时，会成为该抽屉的下一页并带「返回」按钮（见 [抽屉内分页](/zh/docs/components/drawer#pages)）。
 
 ## 响应式实时预览
 

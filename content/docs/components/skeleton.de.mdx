@@ -1,0 +1,25 @@
+---
+title: Skeleton
+description: "Inhaltsplatzhalter im Apple-27-Stil inspiriert von SwiftUI redacted, mit sanften Systemfüllungen und einer dezenten Pulsanimation abgestimmt für Standard-, Liquid-Glass- und Over-Glass-Flächen."
+keywords:
+  - Skelett
+  - Platzhalter
+  - Laden
+  - Geschwärzt
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`<Skeleton className="h-4 w-32" />`). Verwendet im Alleinstand eine klarere Systemfüllung (`rgba(0,0,0,.14)` hell / `rgba(255,255,255,.20)` dunkel) mit 0.5px-Innenkontur und weicht innerhalb von `Card` und Glascontainern automatisch auf `rgba(0,0,0,.10)` / `rgba(255,255,255,.14)` mit 7px Eckenradius ab. Pausiert die Pulsanimation bei Reduzierter Bewegung.
+
+<ComponentPreview name="skeleton-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/skeleton.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/skeleton
+```
+

@@ -1,0 +1,94 @@
+---
+title: Color Picker
+description: حقل لون سداسي عشري مع منتقي ألوان بأسلوب Apple 27 — يفتح زر العينة لوحة Liquid Glass (الطيف وشريط التدرج وعينات النظام) على سطح المكتب وDrawer سفلي لـ iOS 27 على الهاتف.
+keywords:
+  - منتقي الألوان
+  - ColorPicker
+  - بئر الألوان
+  - سداسي عشري
+  - عينات لونية
+  - "react-colorful"
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+يتألف `ColorPicker` من ثلاثة أجزاء: **زر عينة** دائري (يعرض اللون الحالي أو شرطة حمراء عند الفراغ)، و**حقل `Input` سداسي عشري**، و**زر مسح**. يفتح زر العينة اللوحة عبر `Popover` ليتكيف تلقائيًا:
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: نافذة Liquid Glass عائمة بطيف `10px` وشريط تدرج كبسولي وعينات `26px`.
+- **الهاتف (`< 768px` · iOS 27)**: Drawer سفلي قياسي من الحافة للحافة بطيف أوسع مناسب لـ `44pt` ومقابض `28pt` وعينات `36pt`.
+
+يعتمد الطيف على [`react-colorful`](https://github.com/omgovich/react-colorful) (2.8 كيلوبايت) بتصميم منتقي ألوان Apple. وتأتي العينات افتراضيًا بألوان نظام Apple 27 (الأحمر والبرتقالي والأصفر والأخضر والنعناعي والأزرق المخضر والسماوي والأزرق والنيلي والبنفسجي والوردي والبني).
+
+## معاينة حية
+
+<ComponentPreview name="color-picker-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/color-picker.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/color-picker
+```
+
+## لوحة مضمّنة
+
+يوفر `ColorPickerPanel` الطيف والعينات بمفردهما، للمفتشين وقوائم المحررات التي تحتاج للاحتفاظ بتحديدها الخاص:
+
+<ComponentPreview name="color-picker-panel" />
+
+## الأحجام والقيم المسبقة والحالات
+
+يطابق `size="sm"` الحقل الصغير `Input`؛ ويستبدل `presets` العينات (مرّر `[]` لإخفائها). يحافظ `readOnly` على العينة دون فتح اللوحة؛ ويعتم `disabled` الكل. يتوسع `#abc` تلقائيًا إلى `#AABBCC` عند فقدان التركيز:
+
+<ComponentPreview name="color-picker-states" />
+
+## Props API
+
+### `ColorPicker`
+
+تُمرَّر بقية الخصائص (`id` و`name` و`aria-*` و`onBlur` …) إلى حقل `Input` السداسي العشري ليعمل داخل `Field` مثل أي حقل إدخال.
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | اللون السداسي العشري؛ السلسلة الفارغة تعني بلا لون |
+| `title` | `ReactNode` | `'Color'` | عنوان اللوحة (ترويسة Drawer على الهاتف) |
+| `presets` | `readonly string[]` | ألوان نظام Apple 27 | العينات اللونية؛ `[]` يخفيها |
+| `allowClear` | `boolean` | `true` | زر المسح عند تعيين لون |
+| `size` | `'default' \| 'sm'` | `'default'` | الهاتف `44px / 36px` ↔ سطح المكتب `34px / 28px` |
+| `glass` | `boolean` | `true` | مادة زر العينة والحقل؛ `false` يعرضهما معتمين (Bordered) |
+| `disabled` / `readOnly` | `boolean` | `false` | `disabled` يعتم الكل؛ `readOnly` يعرض اللون دون السماح بتعديله |
+| `inputClassName` | `string` | — | فئات CSS لحقل الإدخال السداسي العشري (تذهب `className` للحاوية) |
+
+### `ColorPickerPanel`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | لون سداسي عشري |
+| `presets` | `readonly string[]` | ألوان نظام Apple 27 | عينات لونية |
+| `disabled` | `boolean` | `false` | يعتم اللوحة ويقفلها |
+
+يتم تصدير `COLOR_PICKER_PRESETS` (العينات الافتراضية) أيضًا.
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `ColorPicker`، `ColorPickerPanel` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.colorPicker` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<ColorPickerMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.colorPicker` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `trigger` | اختر لونًا |
+| `title` | اللون |
+| `placeholder` | مثال #0088FF |
+| `clear` | مسح اللون |
+| `presets` | الألوان الجاهزة |

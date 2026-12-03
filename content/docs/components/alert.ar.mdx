@@ -1,0 +1,38 @@
+---
+title: Alert
+description: لافتة تنبيه مضمّنة بأسلوب Apple 27 بسطح مجمّع وحد دقيق 0.5px وأيقونة بلون التمييز ونصف قطر 18px على الهاتف ↔ 12px على سطح المكتب، مع نمط تدميري بدرجة Apple Red.
+keywords:
+  - تنبيه
+  - لافتة
+  - إشعار مضمّن
+  - تحذير
+  - macOS 27
+  - iOS 27
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Alert` / `AlertTitle` / `AlertDescription` / `AlertAction`، مع الحفاظ على النمطين `default` و`destructive`):
+
+- **الأيقونة**: تأخذ لون التمييز النشط في السمة.
+- **النمط التدميري**: يستخدم سطحًا بدرجة Apple Red ونصًا أحمر.
+- **خانة الإجراء**: يصطف `AlertAction` عموديًا في المنتصف جهة الطرف، مثالي لـ `Button size="xs"`.
+- **Liquid Glass افتراضيًا**: يُعرض كلوحة Liquid Glass تستجيب للتظليل العام (`destructive` يضيف مسحة حمراء خفيفة)؛ مرّر `glass={false}` لسطح معتم 100%.
+
+<ComponentPreview name="alert-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/alert
+```
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100%. يتحول تلقائيًا إلى Over-Glass عند تداخله على سطح زجاجي |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |

@@ -1,0 +1,28 @@
+---
+title: ScrollArea
+description: "Barres de défilement superposées macOS 27 / iOS 27 qui restent masquées au repos, apparaissent en fondu au défilement ou au survol, s'épaississent au survol du pointeur et n'occupent jamais la largeur du contenu."
+keywords:
+  - ScrollArea
+  - Barre de défilement
+  - Défilement superposé
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`ScrollArea` / `ScrollBar`) :
+
+- **Barres de défilement superposées** : Entièrement masquées au repos, apparaissant au défilement ou au survol puis s'estompant doucement.
+- **Épaississement au survol** : Le curseur fin s'élargit et se renforce au survol pour faciliter le glissement.
+- **Zéro décalage de mise en page** : Se superpose directement au contenu sans réserver de gouttière.
+
+<ComponentPreview name="scroll-area-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/scroll-area.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/scroll-area
+```
+

@@ -1,0 +1,69 @@
+---
+title: Switch
+description: "Переключатель Liquid Glass в стиле Apple iOS 27 и macOS 27, расширяющийся в прозрачную преломляющую каплю при нажатии или перетаскивании с живой интерполяцией цвета дорожки и растяжением от скорости."
+keywords:
+  - Переключатель
+  - "Кнопка-переключатель"
+  - Liquid Glass
+  - Преломление при перетаскивании
+  - Оптическая линза
+  - Адаптивный
+  - Анимация
+---
+
+Построен на `@base-ui/react/switch`, `LiquidLens` и `motion/react` для точного воспроизведения физики переключателей Liquid Glass в **Apple iOS 27** и **macOS 27**:
+
+- **Преломляющая капля при нажатии и перетаскивании**: Клик или **нажатие с горизонтальным перетаскиванием бегунка** расширяет белую капсулу в прозрачную оптическую линзу (`LiquidLens`), искривляющую дорожку и фон под ней и плавно смешивающую цвет дорожки.
+- **Растяжение от скорости и пружинная фиксация**: Сочетает `useVelocity` и `useSpring` из Motion для живой деформации при быстрых смахиваниях и чёткого срабатывания при отпускании.
+- **Адаптивность к вьюпорту**: Автоматически переключается между `< 768px` (широкий iOS 27 `60×28px` · Apple Green) и `>= 768px` (компактный macOS 27 `40×22px` · Apple Blue).
+
+## Преломляющий переключатель Liquid Glass
+
+Нажмите для переключения или **зажмите и медленно тяните бегунок влево и вправо**, чтобы увидеть, как преломляющая капля искривляет край дорожки и смешивает цвет в реальном времени:
+
+<ComponentPreview name="switch-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/switch.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/switch
+```
+
+## Цветовые варианты и метки доступности
+
+Поддерживает варианты `default` (авто iOS Green ↔ macOS Blue), `green` и `blue`, ортогональные полупрозрачные дорожки `glass` и метки доступности Apple `I / O` через `showLabels`:
+
+<ComponentPreview name="switch-variants" />
+
+## Шкала размеров и отключённые состояния
+
+Включает адаптивные размеры `sm`, `default` и `lg`, отключённые состояния и кольца фокуса с клавиатуры:
+
+<ComponentPreview name="switch-sizes" />
+
+## Панель связанных настроек
+
+Управляемый пример `checked` / `onCheckedChange` по образцу Системных настроек Apple, где включение Авиарежима автоматически отключает Wi-Fi, Bluetooth и AirDrop:
+
+<ComponentPreview name="switch-settings-panel" />
+
+## Props API
+
+### `Switch`
+
+Поддерживает все стандартные пропы `Switch.Root` из `@base-ui/react/switch` (`checked`, `defaultChecked`, `onCheckedChange`, `disabled`, `readOnly`, `name`, `required` и др.), а также:
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'green' \| 'blue'` | `'default'` | Активный цвет; `default` автоматически подстраивается под вьюпорт (iOS Green ↔ macOS Blue) |
+| `glass` | `boolean` | `true` | Полупрозрачная дорожка Liquid Glass и преломляющий бегунок-капля при нажатии/перетаскивании; `false` рендерит 100% непрозрачную дорожку и сплошной белый бегунок |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Адаптивная шкала размеров, откалиброванная для мобильных и десктопа |
+| `showLabels` | `boolean` | `false` | Показывать индикаторы доступности `I / O` в стиле Apple на дорожке |
+| `refraction` | `number` | `1` | Множитель преломления Снелла для края перетаскиваемой капли |
+| `dispersion` | `number` | `0.055` | Тонкая RGB-дисперсия по краям капли (`0` отключает) |
+| `disableMotion` | `boolean` | `false` | Отключить преломление жидкой линзы и пружинную физику (учитывает `prefers-reduced-motion`) |

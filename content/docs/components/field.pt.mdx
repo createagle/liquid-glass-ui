@@ -1,0 +1,49 @@
+---
+title: Field
+description: "Tipografia de formulário estilo Apple 27 combinando rótulos, controles, descrições e erros de validação, com layouts verticais, horizontais e responsivos, legendas, separadores e cards de escolha Inset Grouped."
+keywords:
+  - Campo
+  - Campo de formulário
+  - Formulário
+  - FieldSet
+  - FieldLegend
+  - Validação
+  - Card de escolha
+  - macOS 27
+  - iOS 27
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`), ajustada à tipografia de formulários Apple 27:
+
+- **Tipografia responsiva**: rótulos usam 15px (iOS `Subheadline`) no celular ↔ 13px no desktop; descrições e erros usam 13px (`Footnote`) ↔ 11.5px.
+- **Cores semânticas**: Erros usam consistentemente Apple Red (`--liquid-red`), e links dentro de descrições herdam a cor de destaque do tema.
+- **Cards de escolha**: envolver um `Field` dentro de `FieldLabel` renderiza um card de opção agrupado arredondado (18px celular ↔ 12px desktop) com borda de destaque e tonalidade suave quando selecionado.
+
+## Composição de campos de formulário
+
+<ComponentPreview name="field-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/field.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/field
+```
+
+## Card de escolha
+
+<ComponentPreview name="field-choice-card" />
+
+## Props API
+
+| Componente | Prop | Tipo | Descrição |
+| :--- | :--- | :--- | :--- |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | Layout do campo (`responsive` adapta-se conforme a largura do contêiner `FieldGroup`) |
+| `Field` | `data-invalid` | `boolean` | Marca o estado inválido, alternando rótulos/erros para Apple Red |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | Escala tipográfica da legenda de seção |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | Remove duplicatas e renderiza mensagens de erro de validação |
+| `FieldSeparator` | `children` | `ReactNode` | Rótulo divisor centralizado opcional |

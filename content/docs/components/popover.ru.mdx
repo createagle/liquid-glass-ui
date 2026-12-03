@@ -1,0 +1,61 @@
+---
+title: Popover
+description: "Адаптивный поповер Apple Liquid Glass: плавающая панель Liquid Glass macOS 27 с радиусом 20px на десктопе, автоматически переключающаяся в закрываемый свайпом нижний Liquid Glass Sheet iOS 27 на мобильных."
+keywords:
+  - Поповер
+  - Плавающая панель
+  - Боковая панель
+  - Нижняя шторка
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`), следуя Apple 27 HIG через `useIsMobile()` (`768px`):
+
+- **Десктоп (`>= 768px` · macOS 27)**: Работает на `@base-ui/react/popover`, привязывается к триггеру с радиусом `20px` и преломлением краёв `<LiquidSurfaceBackdrop tone="menu" />`, чтобы вложенные `Switch` и `Slider` `LiquidLens` чисто преломляли свет без конфликтов Backdrop Root.
+- **Мобильные (`< 768px` · iOS 27)**: Соответствует правилу Apple «Поповеры адаптируются в Sheet при компактной ширине», автоматически переключаясь в нижний Liquid Glass `Drawer` с верхним радиусом `32px`, закрытием свайпом и отступом safe-area. Внутри нижнего `Drawer` открывается как следующая страница этого Drawer с кнопкой Назад ([Страницы Drawer](/ru/docs/components/drawer#pages)).
+
+## Адаптивный интерактивный предпросмотр
+
+Объединяет `Slider` и `Switch` прямо внутри поповера Liquid Glass; переключайте **Десктоп / Планшет / Мобильный** справа сверху и двигайте ползунок Glass Tint слева для проверки оптического преломления:
+
+<ComponentPreview name="popover-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/popover.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/popover
+```
+
+## Размещение с разных сторон
+
+Поддерживает `side="top" | "bottom" | "left" | "right"` и `align="start" | "center" | "end"` с автоматическим обходом границ вьюпорта на десктопе и адаптацией в нижний Drawer на мобильных:
+
+<ComponentPreview name="popover-alignment" />
+
+## Компактная форма настроек
+
+Идеально подходит для панелей инструментов или инспекторов в паре с `PopoverClose` для закрытия после применения изменений:
+
+<ComponentPreview name="popover-quick-form" />
+
+## Props API
+
+### `PopoverContent`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Сторона всплытия на десктопе относительно триггера |
+| `sideOffset` | `number` | `8` | Расстояние на десктопе в px от триггера |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Выравнивание на десктопе вдоль оси привязки |
+| `alignOffset` | `number` | `0` | Смещение выравнивания на десктопе в px |
+| `mobileTitle` | `React.ReactNode` | — | Необязательный центрированный заголовок мобильного Drawer при отсутствии `<PopoverTitle>` |
+| `className` | `string` | — | Настройка ширины или отступов панели (по умолчанию `w-80` на десктопе, полная ширина на мобильных) |

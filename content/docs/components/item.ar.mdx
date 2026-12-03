@@ -1,0 +1,36 @@
+---
+title: Item
+description: خلية صف قائمة بأسلوب Apple 27 مستوحاة من صفوف إعدادات iOS، تجمع الأيقونات والعناوين والأوصاف وعناصر التحكم الطرفية بنمط Inset Grouped واستجابة لمس للروابط.
+keywords:
+  - عنصر
+  - عنصر قائمة
+  - صف إعدادات
+  - خلية قائمة
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Item` / `ItemMedia` / `ItemContent` / `ItemTitle` / `ItemDescription` / `ItemActions` / `ItemGroup` / `ItemSeparator`، مع `render` متعدد الأشكال على `Item` للروابط):
+
+- **طباعة صف الإعدادات**: عنوان 17px (iOS `Body`) على الهاتف ↔ 13px على سطح المكتب مع أوصاف ثانوية هادئة.
+- **الأنماط**: `default` شفاف، `outline` بحد دقيق، و`muted` بتعبئة Inset Grouped.
+- **الأيقونة والتفاعل**: يستخدم `ItemMedia variant="icon"` لون التمييز النشط؛ وتوفر عناصر الروابط استجابة عند التمرير والضغط.
+- **Liquid Glass افتراضيًا**: يُعرض `outline` و`muted` كخلايا Liquid Glass افتراضيًا؛ مرّر `glass={false}` لخلايا معتمة 100% (يبقى `default` شفافًا).
+
+<ComponentPreview name="item-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/item.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/item
+```
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100%. يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |

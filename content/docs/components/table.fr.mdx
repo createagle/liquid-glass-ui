@@ -1,0 +1,36 @@
+---
+title: Table
+description: "Tableau de liste façon Finder Apple 27 avec séparateurs de lignes fins, surbrillances subtiles au survol, lignes sélectionnées teintées à la couleur d'accentuation et en-têtes secondaires semi-gras (15px mobile ↔ 13px ordinateur)."
+keywords:
+  - Tableau
+  - Tableau de données
+  - Liste
+  - Liste Finder
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`) :
+
+- **Style liste Finder** : Filets séparateurs fins entre les lignes avec remplissage discret au survol.
+- **Lignes sélectionnées** : `data-state="selected"` sur `TableRow` applique une douce teinte de couleur d'accentuation du thème.
+- **En-têtes** : Petit texte secondaire semi-gras (13px sur mobile ↔ 11.5px sur ordinateur).
+- **Liquid Glass par défaut** : Enveloppé par défaut dans un panneau Liquid Glass arrondi (l'arrière-plan reste hors du conteneur de défilement horizontal pour ne jamais défiler avec le contenu) ; passez `glass={false}` pour un tableau sans fond.
+
+<ComponentPreview name="table-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/table.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/table
+```
+
+## Props API
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` affiche une variante sans fond / opaque. Bascule automatiquement en Over-Glass sur les surfaces en verre |
+| `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Remplace manuellement le contexte de la surface hôte |

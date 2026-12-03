@@ -20,7 +20,7 @@ keywords:
 完全相容 shadcn/ui 標準 JSX API（`<DropdownMenu>` / `<DropdownMenuTrigger>` / `<DropdownMenuContent>` / `<DropdownMenuGroup>` / `<DropdownMenuItem>` / `<DropdownMenuCheckboxItem>` / `<DropdownMenuRadioGroup>` / `<DropdownMenuSub>`），無需手寫雙端判斷，透過 `useIsMobile()`（`768px`）自動按設備形態切換交互容器：
 
 - **桌面端（`>= 768px` · macOS 27）**：基於 `@base-ui/react/menu` 展開 `14px` 圓角懸浮液態玻璃選單，具備 `28px` 緊湊行高、`#0069F9` 經典藍色懸停高亮、右側勾選態（`✓`）、快捷鍵提示與向右側展開的子選單。
-- **行動端（`< 768px` · iOS 27）**：自動切換為基於 `@base-ui/react/drawer` 的**頂部 `32px` 大圓角 iOS 27 底部液態玻璃 Drawer**，支援手勢下滑關閉、頂部拖曳手柄、分組卡片列表（Inset Grouped List）與右側 Apple Blue 勾選態；點擊子選單時在 Drawer 內平滑切入二級視圖並在頂部提供 `‹ 返回` 導覽欄。
+- **行動端（`< 768px` · iOS 27）**：自動切換為基於 `@base-ui/react/drawer` 的**頂部 `32px` 大圓角 iOS 27 底部液態玻璃 Drawer**，支援手勢下滑關閉、頂部拖曳手柄、分組卡片列表（Inset Grouped List）與右側 Apple Blue 勾選態；點擊子選單時在 Drawer 內平滑切入二級視圖並在頂部提供 `‹ 返回` 導覽欄。位於底部 `Drawer` 內時，會成為該抽屜的下一頁並帶「返回」按鈕（見 [抽屜內分頁](/zh-TW/docs/components/drawer#pages)）。
 
 ## 響應式實時預覽
 
@@ -81,7 +81,7 @@ npx shadcn@latest add @liquid-glass/dropdown-menu
 
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | 僅桌面端：子選單彈出方向（行動端會自動轉為 Drawer 內二級視圖與返回欄） |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | 僅桌面端：子選單彈出方向（行動端會自動轉為 Drawer 內二級視圖與返回欄） |
 | `sideOffset` | `number` | `4` | 僅桌面端：與父級選單之間的間距（px） |
 
 {/* i18n:auto */}

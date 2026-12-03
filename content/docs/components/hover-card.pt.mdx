@@ -1,0 +1,67 @@
+---
+title: HoverCard
+description: "Card flutuante de pré-visualização Liquid Glass do macOS 27 com raio de 22px para perfis de usuário, resumos de links e pré-visualizações rápidas com adaptação automática para toque."
+keywords:
+  - HoverCard
+  - PreviewCard
+  - "Pré-visualização ao passar o cursor"
+  - "Pré-visualização por toque longo"
+  - Toque
+  - macOS 27
+  - Liquid Glass
+---
+
+Construído sobre `@base-ui/react/preview-card`, preservando a API compositiva `<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` com raio de `22px` e refração de borda `<LiquidSurfaceBackdrop tone="menu" />` para pré-visualizações leves e legíveis.
+
+## Pré-visualização de projeto Liquid Glass
+
+Passe o cursor ou foque no botão gatilho no desktop (toque ou mantenha pressionado em telas táteis) para visualizar o card, e ajuste a Tonalidade do vidro à esquerda para observar a refração do texto:
+
+<ComponentPreview name="hover-card-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/hover-card.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/hover-card
+```
+
+## Card de colaborador em linha
+
+Exiba pré-visualizações discretas de perfil para colegas ou entidades mencionadas em textos, comentários ou documentação:
+
+<ComponentPreview name="hover-card-profile" />
+
+## Posicionamento
+
+Personalize o lado de abertura e o alinhamento com `side` e `align`:
+
+<ComponentPreview name="hover-card-link-preview" />
+
+## Interação com ponteiro vs. toque
+
+Como telas táteis não têm estado hover, `HoverCardTrigger` adapta-se pelo tipo de ponteiro (dedo/caneta, independentemente da largura da tela — funciona também no iPad):
+
+| Tipo de entrada | Abrir | Fechar |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Passar o cursor ou focar com teclado após breve atraso | Afaste o ponteiro do gatilho e do card, ou pressione `Esc` |
+| Touch / Stylus (iOS 27) | **Toque** para alternar; **toque longo** (~0,45s) sempre abre a pré-visualização | Toque novamente no gatilho ou em qualquer ponto fora do card |
+
+- Quando o gatilho é um link real (`<a href>`), tocar navega normalmente enquanto **manter pressionado** abre a pré-visualização, como no iOS.
+- Abrir por toque longo suprime o clique seguinte e bloqueia menus nativos/seleção de texto.
+- O card permanece ancorado próximo ao gatilho, inverte automaticamente quando falta espaço e dispara `onOpenChange` normalmente.
+
+## Props API
+
+### `HoverCardContent`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Lado do popup |
+| `sideOffset` | `number` | `8` | Distância em px entre o card e o gatilho |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alinhamento ao longo do eixo de ancoragem |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reage à tonalidade do vidro; `false` renderiza uma superfície 100% opaca |

@@ -1,0 +1,45 @@
+---
+title: Pagination
+description: "Button-basierte Apple-27-Seitennummerierung mit Akzentkapsel für die aktive Seite, Ghost-Schaltflächen für weitere Seiten und 44px-Mobil- ↔ 32px-Desktop-Klickflächen."
+keywords:
+  - Seitennummerierung
+  - Seitenzahlen
+  - Navigation
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`):
+
+- **Seitenkapseln**: Die aktive Seite wird mit `default` (deckende Theme-Akzentfarbe mit fetten weißen Ziffern) gerendert, während andere Seiten randlose `ghost`-Schaltflächen nutzen.
+- **Touch-Ziele**: Übernimmt die `icon`-Größe von `Button` — 44px auf Mobilgeräten ↔ 32px auf dem Desktop.
+- **Integriertes i18n**: Löst `Previous`- / `Next`-Beschriftungen automatisch über `<LiquidGlassProvider locale={lang}>` (12 Hauptsprachen) auf oder lässt sich mit der Prop `text` überschreiben.
+
+<ComponentPreview name="pagination-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/pagination.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/pagination
+```
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Pagination` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.pagination` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<PaginationMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.pagination` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `label` | Seitennummerierung |
+| `previous` | Zurück |
+| `next` | Weiter |
+| `morePages` | Weitere Seiten |

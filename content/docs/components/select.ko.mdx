@@ -14,9 +14,11 @@ keywords:
 표준 shadcn/ui JSX API(`<Select>` / `<SelectTrigger>` / `<SelectValue>` / `<SelectContent>` / `<SelectGroup>` / `<SelectItem>`) 그대로 `useIsMobile()`(`768px`)에 따라 자동 전환됩니다:
 
 - **데스크톱(`>= 768px` · macOS 27)**: `@base-ui/react/select` 기반 플로팅 Liquid Glass 드롭다운(`#0069F9` 하이라이트, 우측 체크 표시, 키보드 탐색).
-- **모바일(`< 768px` · iOS 27)**: `@base-ui/react/drawer` 기반 **하단 Liquid Glass Drawer**로 자동 전환되어 스와이프 닫기와 `50px+` Inset Grouped 목록을 제공합니다.
+- **모바일(`< 768px` · iOS 27)**: `@base-ui/react/drawer` 기반 **하단 Liquid Glass Drawer**로 자동 전환되어 스와이프 닫기와 `50px+` Inset Grouped 목록을 제공합니다. 하단 `Drawer` 안에서는 뒤로 버튼이 있는 해당 드로어의 다음 페이지로 열립니다([드로어 내 페이지](/ko/docs/components/drawer#pages)).
 
 ## 반응형 실시간 미리보기
+
+기본으로 macOS 27 드롭다운이 표시됩니다. 우측 상단의 **모바일 아이콘**으로 iOS 27 하단 Drawer를 체험하거나 **Code**로 전환해 전체 코드를 확인하세요:
 
 <ComponentPreview name="select-liquid-hero" />
 
@@ -33,13 +35,19 @@ npx shadcn@latest add @liquid-glass/select
 
 ## 트리거 스타일 및 크기
 
+트리거는 기본적으로 Liquid Glass(`Button`과 같은 `Regular - Small` 캡슐)입니다. `glass={false}`이면 불투명한 Bordered가 되고, Dialog / Popover / 유리 Card 안에서는 자동으로 Over-Glass 플랫 채움으로 전환됩니다. `default`, `sm`, 비활성화 상태를 지원합니다:
+
 <ComponentPreview name="select-variants" />
 
 ## 그룹 및 구분선
 
+데스크톱에서는 간결한 섹션 제목과 가는 구분선을 표시하고, 모바일에서는 자동으로 iOS 27 Inset Grouped 카드로 바뀝니다:
+
 <ComponentPreview name="select-grouped" />
 
 ## 제어 상태
+
+제어되는 `value` / `onValueChange`와 `name` / `required`를 통한 네이티브 폼 제출을 완전히 지원합니다(모바일 Drawer에서는 숨겨진 `<input>`을 자동으로 동기화합니다):
 
 <ComponentPreview name="select-controlled" />
 

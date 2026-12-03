@@ -1,0 +1,71 @@
+---
+title: Sheet
+description: "Адаптивная боковая и нижняя панель Apple Liquid Glass, рендерящая плавающий инспектор Liquid Glass macOS 27 с радиусом 26px на десктопе и автоматически адаптирующаяся в прилегающую к краю скруглённую панель iOS 27 на мобильных."
+keywords:
+  - Боковая панель
+  - Боковая панель
+  - Инспектор
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Построен на `@base-ui/react/dialog`, полностью совместим со стандартным JSX API shadcn/ui (`<Sheet>` / `<SheetTrigger>` / `<SheetContent>` / `<SheetHeader>` / `<SheetFooter>` / `<SheetTitle>` / `<SheetDescription>` / `<SheetClose>`):
+
+- **Десктоп (`>= 768px` · macOS 27)**: Парит с отступом `12px` и радиусом скругления `26px` над контентом, передавая лёгкую иерархию панели инспектора macOS 27.
+- **Мобильные (`< 768px` · iOS 27)**: Автоматически примыкает вплотную к краю вьюпорта с крупными радиусами `28px` / `32px` и нижним отступом safe-area.
+
+## Адаптивный интерактивный предпросмотр
+
+Встраивает `Input` (авто Over-Glass), `Slider` и `Switch` прямо внутрь панели; переключайте **Десктоп / Планшет / Мобильный** справа сверху, чтобы сравнить плавающий и прилегающий режимы:
+
+<ComponentPreview name="sheet-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sheet.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sheet
+```
+
+## Четыре стороны
+
+Поддерживает `side="right" | "left" | "bottom" | "top"`, плавающий на десктопе и прилегающий к краю на мобильных:
+
+<ComponentPreview name="sheet-sides" />
+
+## Инспектор файла
+
+Идеально подходит как правая панель свойств и метаданных в стиле Finder или дизайн-инструментов:
+
+<ComponentPreview name="sheet-inspector" />
+
+## Props API
+
+### `SheetContent`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | Край, со стороны которого выезжает панель |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность |
+| `showCloseButton` | `boolean` | `true` | Отображать круглую кнопку закрытия справа сверху |
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`Sheet` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.sheet` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<SheetMessages>` | Переопределения текстов поверх встроенных и глобального `messages.sheet` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `close` | Закрыть |

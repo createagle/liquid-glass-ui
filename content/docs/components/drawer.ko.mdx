@@ -34,6 +34,17 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/drawer
 ```
 
+## 드로어 내 페이지 [#pages]
+
+휴대폰에서 하단 드로어 안에서 연 `DropdownMenu`, `Popover`, `Select`, `Combobox`는 두 번째 드로어를 겹치지 않고, iOS 설정처럼 같은 드로어의 다음 페이지가 됩니다. 자동으로 적용되며 메뉴를 직접 만든 컴포넌트로 감싸도 동작합니다:
+
+- 뒤로 버튼, 메뉴를 닫는 항목 선택, <kbd>Esc</kbd>, Android 뒤로 제스처는 이전 페이지로 돌아갑니다. 아래로 스와이프하거나 바깥을 탭하면 드로어 전체가 닫힙니다.
+- 페이지 제목은 `DropdownMenuContent` / `SelectContent`의 `title`, `ComboboxContent`의 `mobileTitle` 또는 `PopoverHeader` 안의 `PopoverTitle`에서 가져옵니다.
+- 이전 페이지는 마운트된 상태로 남아 상태를 유지합니다.
+- `Dialog`, `AlertDialog`, `Sheet`, `ContextMenu`, 중첩된 `Drawer`는 그대로 위에 열립니다.
+
+<ComponentPreview name="drawer-pages" />
+
 ## 4방향 슬라이드 (Directions)
 
 `swipeDirection`으로 하단·상단·좌측·우측 슬라이드를 지원하며 모서리 반경과 핸들 방향이 자동 조정됩니다:
@@ -63,3 +74,18 @@ npx shadcn@latest add @liquid-glass/drawer
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass. `false`는 100% 불투명 |
 | `backdrop` | `React.ReactNode` | — | 복합 컴포넌트용 커스텀 굴절 배경 노드 |
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`Drawer`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.drawer`에 지정하세요. 자세한 내용은 [다국어](/ko/docs/i18n)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<DrawerMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.drawer` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `back` | 뒤로 |

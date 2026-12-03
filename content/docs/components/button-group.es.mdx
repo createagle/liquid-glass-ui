@@ -1,0 +1,52 @@
+---
+title: ButtonGroup
+description: "Combina varios botones en una cápsula de barra de herramientas compartida estilo Apple 27 (`rounded-full` en horizontal, `22px / 14px` en vertical), usando Liquid Glass por defecto o la misma cápsula 100% opaca con `glass={false}`."
+keywords:
+  - ButtonGroup
+  - Barra de herramientas
+  - Botones segmentados
+  - Cápsula de cristal
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`, con soporte para `orientation`):
+
+- **Geometría de cápsula compartida**: los grupos horizontales siempre usan `rounded-full` y los verticales radios de `22px ↔ 14px`, con un margen interior de 4px (iOS) / 2px (macOS) acorde a la altura de un botón individual.
+- **Prefijo de texto**: `ButtonGroupText` renderiza una cápsula Bordered neutra que coincide con la altura interior.
+- **Liquid Glass y opaco (`glass`)**: por defecto es una cápsula Liquid Glass `Regular - Small` cuyos botones hijos pasan automáticamente a Over-Glass (ideal con `variant="ghost"`). Pasar `glass={false}` mantiene exactamente la misma cápsula en versión 100% opaca; dentro de otra superficie de cristal cambia automáticamente a cápsula plana Over-Glass.
+
+<ComponentPreview name="button-group-demo" />
+
+## Cápsula de cristal compartida
+
+<ComponentPreview name="button-group-glass" />
+
+```tsx
+<ButtonGroup glass aria-label="Document actions">
+  <Button size="icon" variant="ghost" aria-label="Share">
+    <ShareIcon />
+  </Button>
+  <Button size="icon" variant="ghost" aria-label="Edit">
+    <PencilIcon />
+  </Button>
+</ButtonGroup>
+```
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button-group
+```
+
+## Props
+
+### ButtonGroup
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Dirección de disposición |
+| `glass` | `boolean` | `true` | Cápsula de barra de herramientas Liquid Glass compartida con botones hijos Over-Glass; `false` mantiene la misma cápsula redondeada 100% opaca; dentro de otra superficie de cristal cambia a una cápsula plana Over-Glass |

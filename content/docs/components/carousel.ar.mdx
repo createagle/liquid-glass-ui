@@ -1,0 +1,42 @@
+---
+title: Carousel
+description: "عارض شرائح مدعوم بـ Embla مع أزرار تنقل دائرية بأسلوب Apple 27 Liquid Glass (`glass` + `secondary`) افتراضيًا، ويدعم الاتجاهين الأفقي والعمودي."
+keywords:
+  - عارض شرائح
+  - عرض شرائح
+  - Embla
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Carousel` / `CarouselContent` / `CarouselItem` / `CarouselPrevious` / `CarouselNext`، مدعوم بـ Embla Carousel):
+
+- **أزرار تنقل Liquid Glass**: يكون `CarouselPrevious` و`CarouselNext` افتراضيًا أزرارًا دائرية `glass` + `secondary`؛ مرّر `glass={false}` للتبديل إلى النمط المعتم.
+- **الاتجاه**: يدعم `orientation="horizontal" | "vertical"`.
+
+<ComponentPreview name="carousel-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/carousel.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/carousel
+```
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Carousel` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.carousel` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<CarouselMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.carousel` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `previous` | الشريحة السابقة |
+| `next` | الشريحة التالية |

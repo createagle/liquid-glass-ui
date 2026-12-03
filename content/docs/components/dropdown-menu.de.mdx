@@ -1,0 +1,98 @@
+---
+title: DropdownMenu
+description: "Responsives Apple-Liquid-Glass-Dropdown-Menü: zeigt am Desktop ein schwebendes macOS-27-Liquid-Glass-Menü mit #0069F9-Hervorhebung und wechselt mobil automatisch zu einem wischbaren iOS-27-Bottom-Liquid-Glass-Drawer mit Untermenü-Navigation."
+keywords:
+  - DropdownMenu
+  - Menü
+  - Untermenü
+  - "Bottom-Drawer"
+  - Drawer
+  - Tastenkürzel
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`<DropdownMenu>` / `<DropdownMenuTrigger>` / `<DropdownMenuContent>` / `<DropdownMenuGroup>` / `<DropdownMenuItem>` / `<DropdownMenuCheckboxItem>` / `<DropdownMenuRadioGroup>` / `<DropdownMenuSub>`), automatisch angepasst via `useIsMobile()` (`768px`):
+
+- **Desktop (`>= 768px` · macOS 27)**: Betrieben von `@base-ui/react/menu`, öffnet ein schwebendes Liquid-Glass-Menü mit `14px` Radius, kompakten `28px`-Zeilen, `#0069F9`-Hover-Highlight, rechten Häkchen (`✓`), Tastenkürzeln und kaskadierenden Untermenüs.
+- **Mobil (`< 768px` · iOS 27)**: Wechselt automatisch zu einem **unteren iOS-27-Liquid-Glass-Drawer mit `32px` oberem Radius**, angetrieben von `@base-ui/react/drawer`, komplett mit Wischen-zum-Schließen, oberem Griff, Inset-Grouped-Listen, nachgestellten Apple-Blue-Häkchen und Untermenü-Navigation im Drawer mit `‹ Zurück`. Innerhalb eines unteren `Drawer` öffnet es als nächste Seite dieses Drawers mit einer Zurück-Schaltfläche ([Drawer-Seiten](/de/docs/components/drawer#pages)).
+
+## Responsive Live-Vorschau
+
+Enthält Gruppenüberschriften, Kürzel, verschachtelte Untermenüs, deaktivierte Einträge und destruktive Aktionen; klicke oben rechts auf das **Mobil-Symbol**, um den iOS-27-Bottom-Drawer und Untermenüs zu testen, oder regle den Glaston in der Seitenleiste:
+
+<ComponentPreview name="dropdown-menu-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dropdown-menu.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dropdown-menu
+```
+
+## Checkbox-Einträge
+
+Gemäß Apple-27-Menürichtlinien stehen Häkchen **rechts**, damit führende Icons, Beschriftungen und Abschnittsüberschriften sauber vertikal fluchten; mobil bleibt der Drawer für mehrfaches Umschalten standardmäßig geöffnet:
+
+<ComponentPreview name="dropdown-menu-checkboxes" />
+
+## Radio-Gruppe
+
+Nutze `DropdownMenuRadioGroup` und `DropdownMenuRadioItem` für sich gegenseitig ausschließende Optionen:
+
+<ComponentPreview name="dropdown-menu-radio-group" />
+
+## Hinweise
+
+> **Hinweis**: Base UI verlangt, dass `DropdownMenuLabel` innerhalb von `<DropdownMenuGroup>` steht – für korrekte Barrierefreiheit am Desktop und Inset-Grouped-Überschriften mobil.
+
+## Props API
+
+### `DropdownMenuContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `title` | `React.ReactNode` | — | Zentrierter Kopftitel für den mobilen Bottom-Drawer (wechselt bei Untermenüs automatisch samt Zurück-Button) |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Nur Desktop: Popup-Seite relativ zum Auslöser |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Nur Desktop: Ausrichtung entlang der Popup-Achse |
+| `sideOffset` | `number` | `6` | Nur Desktop: Abstand in px vom Auslöser |
+| `alignOffset` | `number` | `0` | Nur Desktop: Versatz in px entlang der Ausrichtungsachse |
+
+### `DropdownMenuItem`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` wendet den destruktiven Apple-Red-Stil an |
+| `inset` | `boolean` | `false` | Fügt linken Einzug hinzu, um mit Icon-Einträgen bündig abzuschließen |
+| `closeOnClick` | `boolean` | `true` | Schließt Menü / Drawer beim Klick automatisch |
+| `disabled` | `boolean` | `false` | Interaktion für den Eintrag deaktivieren |
+
+### `DropdownMenuSubContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | Nur Desktop: Seite des Untermenüs (mobil mit Ansichtenstapel im Drawer) |
+| `sideOffset` | `number` | `4` | Nur Desktop: Abstand in px vom übergeordneten Menü |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`DropdownMenu` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.dropdownMenu` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<DropdownMenuMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.dropdownMenu` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `back` | Zurück |
+| `title` | Menü |

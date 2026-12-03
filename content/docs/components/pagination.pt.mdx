@@ -1,0 +1,45 @@
+---
+title: Pagination
+description: "Paginador Apple 27 baseado em Button com cápsula de destaque para a página ativa, botões ghost para as demais páginas e alvos de toque de 44px no mobile ↔ 32px no desktop."
+keywords:
+  - Paginação
+  - Números de página
+  - Navegação
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`):
+
+- **Cápsulas de página**: A página ativa é renderizada com `default` (cor de destaque sólida do tema com dígitos brancos em negrito), enquanto as demais páginas usam botões sem borda `ghost`.
+- **Alvos de toque**: Herda o dimensionamento `icon` de `Button` — 44px no mobile ↔ 32px no desktop.
+- **i18n integrado**: Resolve automaticamente os rótulos `Previous` / `Next` a partir de `<LiquidGlassProvider locale={lang}>` (12 idiomas principais), ou substitua via prop `text`.
+
+<ComponentPreview name="pagination-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/pagination.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/pagination
+```
+
+{/* i18n:auto */}
+
+## Idioma e textos
+
+`Pagination` aceita `locale` e `messages`, aplicados a todas as suas partes e sobreposições, com prioridade sobre `<LiquidGlassProvider locale messages>`. Para substituir textos globalmente, defina `messages.pagination` no provider. Veja [Internacionalização](/pt/docs/i18n).
+
+| Prop | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma da interface deste componente (qualquer tag BCP 47; idiomas não suportados usam inglês) |
+| `messages` | `Partial<PaginationMessages>` | Substituições de texto mescladas sobre os textos integrados e o `messages.pagination` global |
+
+| Chave | Texto integrado (Português) |
+| :--- | :--- |
+| `label` | Paginação |
+| `previous` | Anterior |
+| `next` | Próximo |
+| `morePages` | Mais páginas |

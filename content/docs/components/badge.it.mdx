@@ -1,0 +1,49 @@
+---
+title: Badge
+description: "Badge pillola responsive Apple Liquid Glass che conserva le 6 varianti semantiche shadcn con Liquid Glass attivo di default, tinta di accento dinamica e fallback opaco con `glass={false}`."
+keywords:
+  - Badge
+  - Etichetta
+  - Pillola
+  - macOS 27
+  - iOS 27
+  - Responsive
+  - Liquid Glass
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`<Badge>`, con `render` polimorfico come `<a>`), conservando le 6 varianti semantiche con Apple Liquid Glass e colori di accento dinamici subito pronti:
+
+- **Profilo a pillola piena**: utilizza sempre `rounded-full` nelle dimensioni responsive `sm`, `default` e `lg`.
+- **Liquid Glass predefinito**: attivo di default (`glass={true}`), reagisce in tempo reale a Tinta vetro e Colore di accento globali; passa `glass={false}` in qualsiasi momento per un badge opaco ad alto contrasto.
+
+## Tutte le varianti semantiche
+
+Cambia Colore di accento e Tinta vetro nella barra laterale sinistra per vedere ogni variante reagire in tempo reale:
+
+<ComponentPreview name="badge-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/badge.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/badge
+```
+
+## Scala delle dimensioni
+
+Disponibile nelle dimensioni capsula `sm`, `default` e `lg`:
+
+<ComponentPreview name="badge-sizes" />
+
+## Props API
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | Le 6 varianti semantiche standard di shadcn (`default` e `link` seguono il colore di accento globale) |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Scala di dimensione della capsula |
+| `glass` | `boolean` | `true` | Materiale di controllo Liquid Glass; `false` renderizza l'equivalente Bordered 100% opaco |
+| `render` | `ReactElement` | — | Rendering polimorfico Base UI, es. `render={<a href="..." />}` |

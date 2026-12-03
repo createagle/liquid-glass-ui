@@ -1,0 +1,109 @@
+---
+title: Tree
+description: شجرة بأسلوب macOS 27 Outline View مع توسيع/طي واختيار فردي ومربّعات اختيار متتالية، بالإضافة إلى TreeSelect يفتح قائمة Liquid Glass على سطح المكتب ودرجًا سفليًا iOS 27 على الجوّال.
+keywords:
+  - شجرة
+  - TreeSelect
+  - عرض شجري
+  - عرض هيكلي
+  - شجرة بمربّعات اختيار
+  - محدّد متتالي
+  - تسلسل هرمي
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+مكوّنان للبيانات الهرمية يقرآن كائنات بسيطة `{ id, label | name, children }` (أو أي بنية أخرى عبر `getId` / `getChildren` / `renderLabel`):
+
+- **`Tree`**: قائمة هيكلية مع توسيع/طي (حركة ارتفاع تحترم `prefers-reduced-motion`) واختيار فردي ومربّعات اختيار بتتابع أب/ابن وحالة غير محدّدة. تبلغ أبعاد الصفوف `28px / 13px` على سطح المكتب (macOS 27 Outline View) و`44pt / 16pt` على الجوّال (هدف لمس iOS 27). دعم كامل للوحة المفاتيح: `↑ ↓` للتنقّل، `← →` للطي/التوسيع (`←` على صف مطوي ينتقل إلى الأب)، `Home / End`، و`Enter / Space` للاختيار أو التحديد.
+- **`TreeSelect`**: يختار عقدة من شجرة. المشغّل مطابق لـ `SelectTrigger` (كبسولة زجاجية أو Bordered أو Over-Glass). على سطح المكتب (`>= 768px`) يفتح قائمة Liquid Glass بانحناء `14px` تستخدم صفوفها إبراز التمييز الخاص بـ macOS Menu Item؛ وعلى الجوّال (`< 768px`) يفتح الدرج السفلي القياسي لنظام iOS 27.
+- **الجوّال (`< 768px` · iOS 27)**: يتحوّل كلاهما إلى تنقّل متدرّج بالمستويات مثل تطبيق الملفات أو GitHub على الهاتف — مستوى واحد لكل صفحة في بطاقات Inset Grouped؛ ينتهي صف الأب بـ `›` ويدفع أبناءه بانزلاق مع زر رجوع. يفتح عند المستوى الذي يحتوي العقدة المحدّدة. في وضع الاختيار الفردي يحمل كل صف قابل للاختيار زر راديو في البداية: يختار الراديو العقدة مباشرة (بما فيها الآباء)، بينما يفتح النقر على صف الأب محتواه؛ وتُختار الأوراق بالنقر في أي مكان على الصف. تنطبق `expandedIds` على العرض الهيكلي لسطح المكتب فقط.
+
+## شجرة تنقّل
+
+يُبرز `showSelectedCheck={false}` الصف المحدّد بالكامل مثل عنصر نشط في Sidebar. ويمنع `getSelectable` اختيار المجلدات — حيث يؤدي النقر عليها إلى فتحها/إغلاقها فقط. ويتلقّى `renderIcon` حالة التوسيع كي تتمكّن المجلدات من تبديل أيقوناتها:
+
+<ComponentPreview name="tree-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tree
+```
+
+## مربّعات الاختيار
+
+يفعّل `checkable` الاختيار المتعدّد. تحديد الأب يحدّد جميع الأبناء المفعّلين؛ ويصبح الأب محدّدًا عند تحديد كل أبنائه ويعرض الحالة غير المحدّدة خلاف ذلك. يحتفظ الأبناء المعطّلون بحالتهم — وفي هذه الحالة تلغي النقرة التالية على الأب تحديد البقية. ويفصل `checkStrictly` بين الآباء والأبناء. وتضم `checkedIds` العقد المحدّدة بالكامل فقط:
+
+<ComponentPreview name="tree-checkable" />
+
+## TreeSelect
+
+يدعم `value` المتحكّم به/غير المتحكّم به و`allowClear` و`size="sm"` و`disabled` وإرسال النماذج الأصلي عبر `name` / `required` (حقل مخفي). مرّر تسمية الحقل في `title` لعنوان الدرج السفلي على الجوّال.
+
+يبدّل `multiple` إلى مربّعات اختيار بنفس تتابع الأب/الابن في `Tree` (يعطّله `checkStrictly`)؛ وتصبح `value` من نوع `string[]`. يعرض المشغّل الخيارات العليا فقط — إذ يمثّل الأب المحدّد بالكامل شجرته الفرعية — كأول خيار مع عدّاد `+N`. وتبقى قائمة سطح المكتب مفتوحة أثناء التحديد؛ بينما يحصل الدرج على الجوّال على زر «تم» ويرسل `name` حقلًا مخفيًا لكل معرّف:
+
+<ComponentPreview name="tree-select" />
+
+## Props API
+
+### `Tree`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `data` | `T[]` | — | العقد الجذرية |
+| `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | قراءة معرّف العقدة وأبنائها |
+| `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | محتوى الصف |
+| `renderIcon` | `(node, { expanded }) => ReactNode` | — | الأيقونة البادئة (بلون التمييز افتراضيًا) |
+| `getDisabled` / `getSelectable` | `(node) => boolean` | — | تعطيل صف / منع اختيار عقدة |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | حالة التوسيع (عرض سطح المكتب؛ الجوّال يتنقّل بالمستويات) |
+| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | اختيار فردي؛ يُفعّل بتمرير أي من هذه الخصائص |
+| `showSelectedCheck` | `boolean` | `true` | علامة اختيار لاحقة على سطح المكتب وراديو بادئ على الجوّال؛ القيمة `false` تُبرز الصف بالكامل بدلًا من ذلك |
+| `checkable` | `boolean` | `false` | تفعيل مربّعات الاختيار |
+| `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | العقد المحدّدة بالكامل |
+| `checkStrictly` | `boolean` | `false` | يتم تحديد الآباء والأبناء بشكل مستقل |
+| `glass` | `boolean` | موروث | خامة مربّعات الاختيار |
+| `disableMotion` | `boolean` | `false` | تعطيل حركة التوسيع/الطي |
+
+### `TreeSelect`
+
+يقبل `data` و`getId` و`getChildren` و`getDisabled` و`getSelectable` و`renderLabel` و`renderIcon` و`defaultExpandedIds` و`disableMotion` مثل `Tree`، بالإضافة إلى:
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `multiple` | `boolean` | `false` | اختيار متعدّد بمربّعات اختيار |
+| `value` / `defaultValue` / `onValueChange` | `string \| null` (`string[]` with `multiple`) | `null` / `[]` | معرّف(ات) العقدة المختارة؛ `null` / `[]` عند المسح |
+| `checkStrictly` | `boolean` | `false` | مع `multiple`: دون تتابع أب/ابن |
+| `placeholder` | `ReactNode` | `'Select'` | نص المشغّل عند عدم اختيار شيء |
+| `title` | `ReactNode` | `'Select'` | ترويسة الدرج على الهاتف |
+| `emptyText` | `ReactNode` | `'No options'` | يُعرض عندما تكون `data` فارغة |
+| `allowClear` | `boolean` | `false` | زر المسح على المشغّل |
+| `size` | `'default' \| 'sm'` | `'default'` | نفس تدرجات `SelectTrigger` |
+| `glass` | `boolean` | `true` | مشغّل وقائمة زجاجيان؛ القيمة `false` تعرض كليهما معتمين 100% |
+| `name` / `required` / `disabled` | — | — | التكامل مع النماذج (حقل مخفي) |
+| `contentClassName` | `string` | — | فئات CSS لقائمة سطح المكتب / الدرج على الجوّال |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Tree`، `TreeSelect` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.tree` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<TreeMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.tree` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `title` | اختر |
+| `empty` | لا توجد خيارات |
+| `clear` | مسح |
+| `back` | رجوع |
+| `done` | تم |

@@ -1,0 +1,62 @@
+---
+title: Attachment
+description: "Карточки файловых и графических вложений с Liquid Glass по умолчанию, состояниями загрузки, обработки, ошибки и ожидания, а также автопереключением на Over-Glass в поле ввода сообщений."
+keywords:
+  - Вложение
+  - Файл
+  - Загрузка
+  - Изображение
+  - Поле ввода
+  - Chat
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`):
+
+- **Liquid Glass по умолчанию**: рендерится со стеклянным фоном, реагирующим на глобальный оттенок; передайте `glass={false}` для 100% непрозрачной карточки.
+- **Автопереключение на Over-Glass**: внутри поля ввода (`InputGroup`), стеклянной `Card` или `Dialog` автоматически переходит на плоскую заливку Over-Glass вместе с кнопкой удаления.
+- **Состояния**: `uploading` / `processing` добавляет мерцание заголовку, `error` применяет системную красную рамку и текст, а `idle` показывает пунктирный плейсхолдер «Добавить вложение».
+- **Адаптивные размеры**: радиус 14px и текст 15px на мобильных ↔ радиус 10px и текст 13px на десктопе; миниатюры используют системные заливки `Bordered` iOS / macOS.
+- **Горизонтальная прокрутка**: `AttachmentGroup` поддерживает snap-прокрутку с затуханием по краям и скрытыми полосами прокрутки.
+
+<ComponentPreview name="attachment-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/attachment.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/attachment
+```
+
+## Графические вложения и размеры
+
+<ComponentPreview name="attachment-gallery" />
+
+## Внутри поля ввода сообщений
+
+Автоматически адаптируется к Over-Glass внутри `InputGroup` с Liquid Glass. Нажмите `×` на вложении для удаления или `+` для восстановления:
+
+<ComponentPreview name="attachment-composer" />
+
+## Props API
+
+### Вложение
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Статус вложения |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | Плотность карточки |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Горизонтальная строка файла или вертикальная карточка с миниатюрой |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность. На стеклянных поверхностях автоматически переключается на Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Вручную переопределяет контекст внешней поверхности |
+
+### AttachmentMedia
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'icon' \| 'image'` | `'icon'` | Плитка иконки или миниатюра изображения (полупрозрачная во время загрузки) |
+
+`AttachmentAction` пробрасывает все свойства `Button` (по умолчанию `variant="ghost"`, `size="icon-xs"`); `AttachmentTrigger` — прозрачный триггер на всю карточку с полиморфным `render` (например, как ссылка).

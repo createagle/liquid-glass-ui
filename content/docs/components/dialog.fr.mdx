@@ -1,0 +1,83 @@
+---
+title: Dialog
+description: "Boîte de dialogue centrée Apple Liquid Glass avec présentation modale unifiée sur bureau et mobile, bouton intégré de maximisation plein écran, en-tête/pied fixes et corps défilant."
+keywords:
+  - Boîte de dialogue
+  - Modale
+  - Maximiser
+  - Plein écran
+  - macOS 27
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogBody>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`), offrant une modale Liquid Glass centrée unifiée sur bureau et mobile :
+
+- **Modale centrée unifiée** : propulsée par `@base-ui/react/dialog`, rendant une fenêtre Liquid Glass centrée au rayon de `26px` sur bureau comme sur mobile avec reflets spéculaires doux, boutons circulaires en haut à droite et réactivité en direct à `--liquid-glass-tint`.
+- **Maximiser en plein écran** : un bouton intégré maximiser/restaurer à gauche du bouton de fermeture étend la boîte de dialogue à tout le viewport (avec marges de zone sûre sur mobile) et la restaure au clic.
+- **En-tête et pied fixes** : `DialogHeader` reste épinglé en haut et `DialogFooter` en bas tandis que le contenu central occupe toute la hauteur restante et défile indépendamment en cas de débordement.
+
+## Aperçu en direct
+
+Ouvrez la boîte de dialogue pour essayer la modale centrée Liquid Glass et le bouton plein écran en haut à droite, ou ajustez le curseur Opacité du verre dans la barre latérale :
+
+<ComponentPreview name="dialog-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dialog.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dialog
+```
+
+## Boîte de dialogue de partage
+
+Composez `Switch`, `Button` et des cartes groupées avec netteté dans la surface Liquid Glass, ou activez `showCloseButton` sur `DialogFooter` :
+
+<ComponentPreview name="dialog-share-sheet" />
+
+## Contenu long défilant et maximisation
+
+Élargissez via `className` (p. ex. `md:max-w-lg`) tandis que l'en-tête et le pied restent fixes et que le contenu central occupe la hauteur restante avec défilement indépendant :
+
+<ComponentPreview name="dialog-scrollable" />
+
+## Props API
+
+### `DialogContent`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque |
+| `showCloseButton` | `boolean` | `true` | Affiche le bouton circulaire de fermeture Apple en haut à droite |
+| `showMaximizeButton` | `boolean` | `true` | Affiche le bouton maximiser/restaurer à gauche du bouton de fermeture |
+| `maximized` | `boolean` | — | État maximisé contrôlé étendant la boîte de dialogue à tout le viewport |
+| `defaultMaximized` | `boolean` | `false` | État maximisé initial non contrôlé |
+| `onMaximizedChange` | `(maximized: boolean) => void` | — | Callback déclenché lorsque l'état maximisé change |
+| `className` | `string` | — | Personnalise la largeur, le rayon ou l'espacement du panneau (`md:max-w-md` par défaut hors plein écran) |
+
+### `DialogFooter`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `showCloseButton` | `boolean` | `false` | Ajoute automatiquement un bouton secondaire « Fermer » dans le pied |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Dialog` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.dialog` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<DialogMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.dialog` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `close` | Fermer |
+| `maximize` | Agrandir |
+| `restore` | Restaurer |

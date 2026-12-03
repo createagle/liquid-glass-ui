@@ -1,0 +1,62 @@
+---
+title: Attachment
+description: "Datei- und Bildanhangskarten standardmäßig in Liquid Glass, mit Zuständen für Hochladen, Verarbeitung, Fehler und Leerlauf sowie automatischem Wechsel zu Over-Glass in Nachrichtenfeldern."
+keywords:
+  - Anhang
+  - Datei
+  - Upload
+  - Bild
+  - Eingabefeld
+  - Chat
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`):
+
+- **Standardmäßig Liquid Glass**: Rendert mit Liquid-Glass-Hintergrund passend zum globalen Glaston; `glass={false}` liefert eine 100 % opake Karte.
+- **Automatischer Wechsel zu Over-Glass**: In einem Nachrichtenfeld (`InputGroup`), einer Glas-`Card` oder einem `Dialog` wechselt die Karte samt Entfernen-Button automatisch zu flachem Over-Glass.
+- **Zustände**: `uploading` / `processing` versieht den Titel mit einem Schimmer-Effekt, `error` nutzt roten Systemrahmen und -text, und `idle` zeigt einen gestrichelten Platzhalter „Anhang hinzufügen“.
+- **Responsive Größen**: 14px Radius und 15px Text mobil ↔ 10px Radius und 13px Text am Desktop; Vorschaubilder nutzen iOS-/macOS-`Bordered`-Systemfüllungen.
+- **Horizontal scrollbare Gruppe**: `AttachmentGroup` unterstützt Snap-Scrolling mit sanften Randausblendungen und ausgeblendeten Scrollbalken.
+
+<ComponentPreview name="attachment-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/attachment.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/attachment
+```
+
+## Bildanhänge & Größen
+
+<ComponentPreview name="attachment-gallery" />
+
+## In einem Nachrichtenfeld
+
+Passt sich innerhalb einer Liquid-Glass-`InputGroup` automatisch an Over-Glass an. Klicke auf `×`, um einen Anhang zu entfernen, oder auf `+`, um ihn wiederherzustellen:
+
+<ComponentPreview name="attachment-composer" />
+
+## Props API
+
+### Anhang
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Status des Anhangs |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | Kartendichte |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Horizontale Dateizeile oder vertikale Vorschaubild-Karte |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche. Wechselt auf Glasflächen automatisch zu Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Überschreibt den umgebenden Oberflächenkontext manuell |
+
+### AttachmentMedia
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'icon' \| 'image'` | `'icon'` | Icon-Kachel oder Bildminiatur (halbtransparent während des Uploads) |
+
+`AttachmentAction` leitet alle `Button`-Props weiter (Standard: `variant="ghost"`, `size="icon-xs"`); `AttachmentTrigger` ist ein transparenter Vollkarten-Auslöser mit polymorphem `render` (z. B. als Link).

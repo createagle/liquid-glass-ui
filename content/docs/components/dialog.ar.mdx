@@ -1,0 +1,83 @@
+---
+title: Dialog
+description: مربع حوار متمركز بأسلوب Apple Liquid Glass بعرض موحّد على سطح المكتب والهاتف، وزر مدمج للتكبير إلى ملء الشاشة، وتخطيط بترويسة وتذييل ثابتين ومحتوى قابل للتمرير.
+keywords:
+  - مربع حوار
+  - نافذة مشروطة
+  - تكبير
+  - ملء الشاشة
+  - macOS 27
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogBody>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`)، مقدمًا نافذة Liquid Glass متمركزة موحدة على سطح المكتب والهاتف:
+
+- **نافذة متمركزة موحّدة**: مدعومة بـ `@base-ui/react/dialog`، تعرض نافذة Liquid Glass متمركزة بنصف قطر `26px` على سطح المكتب والهاتف مع إضاءات داخلية ناعمة وأزرار دائرية أعلى الزاوية واستجابة لحظية لـ `--liquid-glass-tint`.
+- **التكبير إلى ملء الشاشة**: زر مدمج للتكبير/الاستعادة بجانب زر الإغلاق يوسّع الحوار لملء الشاشة بالكامل (مع حواشي المنطقة الآمنة على الهاتف) ويعيده بالنقر.
+- **ترويسة وتذييل ثابتان**: يبقى `DialogHeader` مثبتًا بالأعلى و`DialogFooter` بالأسفل بينما يشغل المحتوى الأوسط بقية الارتفاع ويتمرر باستقلالية عند الفيض.
+
+## معاينة حية
+
+افتح مربع الحوار لتجربة النافذة المتمركزة Liquid Glass وزر التكبير أعلى اليمين، أو اضبط شريط شفافية الزجاج في الشريط الجانبي:
+
+<ComponentPreview name="dialog-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dialog.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dialog
+```
+
+## مربع حوار إعدادات المشاركة
+
+ركّب `Switch` و`Button` والبطاقات المجمّعة بسلاسة داخل سطح Liquid Glass، أو فعّل `showCloseButton` في `DialogFooter`:
+
+<ComponentPreview name="dialog-share-sheet" />
+
+## محتوى طويل قابل للتمرير والتكبير
+
+وسّع العرض عبر `className` (مثل `md:max-w-lg`) بينما تبقى الترويسة والتذييل ثابتين ويتمرر المحتوى الأوسط باستقلالية:
+
+<ComponentPreview name="dialog-scrollable" />
+
+## Props API
+
+### `DialogContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `showCloseButton` | `boolean` | `true` | عرض زر الإغلاق الدائري بأسلوب Apple أعلى الزاوية |
+| `showMaximizeButton` | `boolean` | `true` | عرض زر التكبير/الاستعادة بجانب زر الإغلاق |
+| `maximized` | `boolean` | — | حالة التكبير المتحكم بها لتوسيع الحوار إلى ملء الشاشة |
+| `defaultMaximized` | `boolean` | `false` | حالة التكبير الأولية غير المتحكم بها |
+| `onMaximizedChange` | `(maximized: boolean) => void` | — | دالة رد نداء تُستدعى عند تغير حالة التكبير |
+| `className` | `string` | — | تخصيص عرض اللوحة أو نصف القطر أو التباعد (الافتراضي `md:max-w-md` عند عدم التكبير) |
+
+### `DialogFooter`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `showCloseButton` | `boolean` | `false` | إضافة زر ثانوي «إغلاق» تلقائيًا في التذييل |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Dialog` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.dialog` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<DialogMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.dialog` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `close` | إغلاق |
+| `maximize` | تكبير |
+| `restore` | استعادة |

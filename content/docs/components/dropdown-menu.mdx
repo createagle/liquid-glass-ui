@@ -17,7 +17,7 @@ keywords:
 Fully compatible with the standard shadcn/ui JSX API (`<DropdownMenu>` / `<DropdownMenuTrigger>` / `<DropdownMenuContent>` / `<DropdownMenuGroup>` / `<DropdownMenuItem>` / `<DropdownMenuCheckboxItem>` / `<DropdownMenuRadioGroup>` / `<DropdownMenuSub>`), adapting automatically via `useIsMobile()` (`768px`):
 
 - **Desktop (`>= 768px` · macOS 27)**: Powered by `@base-ui/react/menu`, opening a floating `14px`-radius Liquid Glass menu with compact `28px` rows, `#0069F9` hover highlight, trailing checkmarks (`✓`), keyboard shortcuts, and cascading submenus.
-- **Mobile (`< 768px` · iOS 27)**: Automatically switches to a **`32px` top-radius iOS 27 bottom Liquid Glass Drawer** powered by `@base-ui/react/drawer`, complete with swipe-to-dismiss, top grabber handle, Inset Grouped lists, trailing Apple Blue checkmarks, and in-drawer submenu navigation with `‹ Back`.
+- **Mobile (`< 768px` · iOS 27)**: Automatically switches to a **`32px` top-radius iOS 27 bottom Liquid Glass Drawer** powered by `@base-ui/react/drawer`, complete with swipe-to-dismiss, top grabber handle, Inset Grouped lists, trailing Apple Blue checkmarks, and in-drawer submenu navigation with `‹ Back`. Inside a bottom `Drawer` it opens as the next page of that drawer, with a Back button ([Drawer pages](/docs/components/drawer#pages)).
 
 ## Responsive Live Preview
 
@@ -78,7 +78,7 @@ Use `DropdownMenuRadioGroup` and `DropdownMenuRadioItem` for mutually exclusive 
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | Desktop only: submenu side (mobile uses in-Drawer view stack) |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | Desktop only: submenu side (mobile uses in-Drawer view stack) |
 | `sideOffset` | `number` | `4` | Desktop only: distance in px from parent menu |
 
 {/* i18n:auto */}

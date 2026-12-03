@@ -1,0 +1,88 @@
+---
+title: Select
+description: محدّد متجاوب بأسلوب Apple Liquid Glass يعرض قائمة منسدلة عائمة Liquid Glass لنظام macOS 27 على سطح المكتب، ويتحوّل تلقائيًا إلى قائمة درج سفلي Liquid Glass لنظام iOS 27 قابلة للإغلاق بالسحب على الجوّال.
+keywords:
+  - قائمة اختيار
+  - قائمة منسدلة
+  - درج سفلي
+  - درج
+  - لوحة جانبية
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+واجهة JSX القياسية في shadcn/ui (`<Select>` / `<SelectTrigger>` / `<SelectValue>` / `<SelectContent>` / `<SelectGroup>` / `<SelectItem>`) تتكيّف تلقائيًا عبر `useIsMobile()` (`768px`):
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: مدعوم بـ `@base-ui/react/select`، يفتح قائمة عائمة Liquid Glass مع إبراز تمرير `#0069F9` وعلامات اختيار لاحقة وتنقّل بلوحة المفاتيح.
+- **الجوّال (`< 768px` · iOS 27)**: يتحوّل تلقائيًا إلى `Drawer` سفلي عائم Liquid Glass (`@base-ui/react/drawer`) مع إغلاق بالسحب ومقبض علوي وصفوف Inset Grouped بارتفاع `50px+` وعلامات اختيار Apple Blue لاحقة.
+
+## معاينة حية متجاوبة
+
+يعرض القائمة المنسدلة لنظام macOS 27 افتراضيًا؛ انقر على **أيقونة الجوّال** أعلى اليمين لتجربة الدرج السفلي لنظام iOS 27، أو بدّل إلى **Code** لفحص الشيفرة الكاملة:
+
+<ComponentPreview name="select-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/select.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/select
+```
+
+## أنماط وأحجام المشغّل
+
+تستخدم المشغّلات Liquid Glass افتراضيًا (كبسولة `Regular - Small` مطابقة لـ `Button`)؛ مرّر `glass={false}` لمشغّلات Bordered معتمة، أو ضعها داخل Dialog/Popover/البطاقة الزجاجية لتعبئة Over-Glass مسطّحة تلقائيًا. يدعم `default` و`sm` والحالة المعطّلة:
+
+<ComponentPreview name="select-variants" />
+
+## المجموعات والفواصل
+
+يعرض عناوين أقسام مدمجة وخطوطًا رفيعة على سطح المكتب، ويتحوّل تلقائيًا إلى بطاقات Inset Grouped لنظام iOS 27 على الجوّال:
+
+<ComponentPreview name="select-grouped" />
+
+## الحالة المتحكّم بها
+
+يدعم بالكامل `value` / `onValueChange` المتحكّم بهما وإرسال النماذج الأصلي عبر `name` / `required` (يزامن تلقائيًا `<input>` مخفيًا في وضع الدرج على الجوّال):
+
+<ComponentPreview name="select-controlled" />
+
+## Props API
+
+### `SelectTrigger`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass؛ `false` يعرض Bordered المعتم 100%؛ يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح |
+| `size` | `'default' \| 'sm'` | `'default'` | سطح المكتب `32px / 28px`، ويتحوّل تلقائيًا إلى `46px / 38px` على الجوّال |
+| `disableMotion` | `boolean` | `false` | تعطيل حركة الضغط النابضية للمشغّل |
+
+### `SelectContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `title` | `React.ReactNode` | `'Select'` | عنوان الرأس المعروض في الدرج السفلي على الجوّال |
+| `side` / `align` / `sideOffset` | Base UI Positioner | `'bottom' / 'start' / 6` | تموضع القائمة المنسدلة على سطح المكتب فقط |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Select` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.select` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<SelectMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.select` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `title` | اختر |

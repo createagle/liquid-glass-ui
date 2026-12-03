@@ -1,0 +1,49 @@
+---
+title: Field
+description: "Tipografía de formulario estilo Apple 27 que combina etiquetas, controles, descripciones y errores de validación, con diseños verticales, horizontales y responsivos, leyendas, separadores y tarjetas de elección Inset Grouped."
+keywords:
+  - Campo
+  - Campo de formulario
+  - Formulario
+  - FieldSet
+  - FieldLegend
+  - Validación
+  - Tarjeta de elección
+  - macOS 27
+  - iOS 27
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`), ajustada a la tipografía de formularios de Apple 27:
+
+- **Tipografía responsiva**: las etiquetas usan 15px (iOS `Subheadline`) en móvil ↔ 13px en escritorio; las descripciones y errores usan 13px (`Footnote`) ↔ 11.5px.
+- **Colores semánticos**: Los errores usan de forma consistente Apple Red (`--liquid-red`), y los enlaces dentro de las descripciones heredan el color de acento del tema.
+- **Tarjetas de elección**: envolver un `Field` dentro de `FieldLabel` renderiza una tarjeta de opción agrupada redondeada (18px móvil ↔ 12px escritorio) con borde de acento y tinte suave al seleccionarse.
+
+## Composición de campos de formulario
+
+<ComponentPreview name="field-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/field.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/field
+```
+
+## Tarjeta de elección
+
+<ComponentPreview name="field-choice-card" />
+
+## Props API
+
+| Componente | Prop | Tipo | Descripción |
+| :--- | :--- | :--- | :--- |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | Disposición del campo (`responsive` se adapta según el ancho del contenedor `FieldGroup`) |
+| `Field` | `data-invalid` | `boolean` | Marca el estado inválido, cambiando etiquetas/errores a Apple Red |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | Escala tipográfica de la leyenda de sección |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | Elimina duplicados y renderiza los mensajes de error de validación |
+| `FieldSeparator` | `children` | `ReactNode` | Etiqueta divisora centrada opcional |

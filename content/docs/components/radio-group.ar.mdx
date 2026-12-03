@@ -1,0 +1,59 @@
+---
+title: RadioGroup
+description: مجموعة أزرار راديو متجاوبة بأسلوب Apple Liquid Glass تتكيّف بين حلقات لمس 22px على الجوّال وأزرار راديو دقيقة 16px على macOS 27، مع وراثة الحجم/الزجاج على مستوى المجموعة ونقاط داخلية نابضية.
+keywords:
+  - RadioGroup
+  - راديو
+  - زر راديو
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<RadioGroup>` / `<RadioGroupItem>`)، ويتكيّف تلقائيًا عبر نقاط توقّف CSS لمنطقة العرض (`md:` / `768px`):
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: مطابق لمجموعة macOS 27 UI Kit `3 Rg` بحلقة دائرية `16×16` ونقطة داخلية بيضاء لامعة `6px` وبريق Apple Blue.
+- **الجوّال (`< 768px` · iOS 27)**: يتوسّع إلى هدف لمس دائري `22×22` بمساحة نقر مكبّرة لاختيار مريح بيد واحدة.
+- **الوراثة على مستوى المجموعة**: اضبط `size` أو `glass` أو `disableMotion` مرة واحدة على `<RadioGroup>` لتمريرها إلى جميع عناصر `<RadioGroupItem>` الفرعية، مع إمكانية التجاوز لكل عنصر.
+
+## معاينة حية متجاوبة
+
+بدّل مستوى ظهور AirDrop داخل لوحة Liquid Glass؛ بدّل بين **سطح المكتب / الجوّال** أعلى اليمين لمقارنة الأحجام:
+
+<ComponentPreview name="radio-group-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/radio-group.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/radio-group
+```
+
+## سلم الأحجام والحالات المعطّلة
+
+يتضمّن الأحجام المتجاوبة `sm` و`default` و`lg` ومعاينات الحالة المعطّلة:
+
+<ComponentPreview name="radio-group-sizes" />
+
+## Props API
+
+### `RadioGroup`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | الحجم الافتراضي الممرّر للعناصر (الجوّال `18/22/26px` ↔ سطح المكتب `14/16/20px`) |
+| `glass` | `boolean` | `true` | خيار Liquid Glass الممرّر للعناصر؛ القيمة `false` تعرض تعبئة Bordered معتمة 100% |
+| `disableMotion` | `boolean` | `false` | تعطيل حركة التكبير النابضية للنقطة الداخلية المختارة |
+
+### `RadioGroupItem`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | موروث من `RadioGroup` | تجاوز الحجم لهذا العنصر |
+| `glass` | `boolean` | موروث من `RadioGroup` | تجاوز خامة الزجاج لهذا العنصر |
+| `disableMotion` | `boolean` | موروث من `RadioGroup` | تجاوز إعداد الحركة لهذا العنصر |

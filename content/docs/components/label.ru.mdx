@@ -1,0 +1,25 @@
+---
+title: Label
+description: "Подпись формы Apple 27 размером 15px (iOS Subheadline) на мобильных ↔ 13px на десктопе, автоматически приглушаемая при отключении связанного контрола или группы."
+keywords:
+  - Подпись
+  - Подпись формы
+  - macOS 27
+  - iOS 27
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (нативный `<label>` с `htmlFor`). Масштабируется от 15px на мобильных ↔ 13px на десктопе и автоматически приглушается, когда связанный контрол `peer` или родительская группа отключены.
+
+<ComponentPreview name="label-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/label.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/label
+```
+

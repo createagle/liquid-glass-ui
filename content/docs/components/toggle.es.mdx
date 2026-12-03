@@ -1,0 +1,63 @@
+---
+title: Toggle
+description: "Botón de alternancia alineado con la barra de herramientas de macOS 27 y dimensiones táctiles de iOS 27, con estado pulsado en acento sólido, material Liquid Glass ortogonal y cambio automático a Over-Glass."
+keywords:
+  - Botón de alternancia
+  - Botón de alternancia
+  - Barra de herramientas
+  - Estado pulsado
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`<Toggle pressed onPressedChange defaultPressed>`), conservando las variantes `default` y `outline` ajustadas a las especificaciones de Apple 27:
+
+- **Estado pulsado**: Usa relleno sólido del color de acento del tema con icono blanco (`Segmented Controls / On`), reaccionando en vivo al Accent Color global.
+- **Material `glass` ortogonal**: Se renderiza por defecto como botón de barra de herramientas Liquid Glass `Regular - Small`; el relleno de acento se superpone limpiamente sobre el cristal al pulsarlo.
+- **Cambio automático a Over-Glass**: Dentro de superficies de cristal (Card, Popover, Sheet, etc.), `glass` cede automáticamente al estilo plano Over-Glass.
+
+## Barra de herramientas Liquid Glass
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle
+```
+
+## Variantes y tamaños
+
+La fila superior muestra `default`, `outline`, `glass` y deshabilitado; la fila inferior muestra `sm`, `default` y `lg` en estado pulsado:
+
+<ComponentPreview name="toggle-variants" />
+
+## Dimensionamiento adaptable
+
+| Tamaño | Móvil (iOS 27) | Escritorio (macOS 27) |
+| :--- | :--- | :--- |
+| `sm` | 34px | 24px (Barra de herramientas regular / Segmentado) |
+| `default` | 44px (Objetivo táctil mínimo HIG) | 28px (Grande) |
+| `lg` | 48px (Barra de herramientas 48pt) | 36px (XL) |
+
+## Adaptación de superficie Over-Glass
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'outline'` | `'default'` | `default` alternancia de barra sin borde, `outline` relleno neutro Bordered |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Escala de tamaños adaptable (ver tabla superior) |
+| `glass` | `boolean` | `true` | Material de control Liquid Glass; `false` renderiza el equivalente Bordered 100% opaco; cambia automáticamente a Over-Glass sobre superficies de cristal |
+| `surface` | `'content' \| 'over-glass'` | Detectado automáticamente | Sobrescribir manualmente el contexto de superficie |
+| `pressed` / `defaultPressed` | `boolean` | — | Estado pulsado controlado / no controlado |
+| `onPressedChange` | `(pressed: boolean) => void` | — | Callback ejecutado cuando cambia el estado pulsado |
+| `disableMotion` | `boolean` | `false` | Desactivar la animación elástica de escala al pulsar (respeta `prefers-reduced-motion`) |

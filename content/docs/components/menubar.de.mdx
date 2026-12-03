@@ -1,0 +1,64 @@
+---
+title: Menubar
+description: "Responsive Apple-Liquid-Glass-Menüleiste mit schwebender macOS-27-Glasleiste in Kapselform und nahtlosem Hover-Wechsel auf dem Desktop, die sich auf Mobilgeräten automatisch in einen unteren iOS-27-Liquid-Glass-Drawer mit gruppierten Zeilen verwandelt."
+keywords:
+  - Menüleiste
+  - Oberes Menü
+  - "macOS-Menüleiste"
+  - Untermenü
+  - Tastenkürzel
+  - "Bottom-Drawer"
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Basiert auf `@base-ui/react/menubar` und `DropdownMenu`, vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`<Menubar>` / `<MenubarMenu>` / `<MenubarTrigger>` / `<MenubarContent>` / `<MenubarGroup>` / `<MenubarItem>` / `<MenubarCheckboxItem>` / `<MenubarRadioGroup>` / `<MenubarSub>`):
+
+- **Desktop (`>= 768px` · macOS 27)**: Schwebende Liquid-Glass-Kapselleiste (`<LiquidSurfaceBackdrop />`), bei der aktive Trigger in deckendem Apple Blue hervorgehoben werden und beim Überfahren nahtlos zwischen benachbarten Menüs wechseln, mit Glasmenüs (`14px` Radius) und nachgestellten Häkchen (`✓`).
+- **Mobil (`< 768px` · iOS 27)**: Ein Tippen auf ein Menü öffnet einen unteren Liquid-Glass-Drawer mit `32px` oberem Radius, Inset-Grouped-Überschriften (`MenubarGroup` + `MenubarLabel`) und Untermenü-Navigation mit `‹ Zurück`.
+
+## Responsive Live-Vorschau
+
+Enthält Tastenkürzel, verschachtelte Untermenüs, Radio-Gruppen, Checkboxen und deaktivierte Einträge; öffnen Sie ein beliebiges Menü auf dem Desktop und fahren Sie über benachbarte Einträge, oder wechseln Sie oben rechts zum **Mobil-Symbol**, um den unteren Drawer zu testen:
+
+<ComponentPreview name="menubar-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/menubar.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/menubar
+```
+
+## Formatierungs-Menüleiste
+
+Kompakte Menüleiste, die Radio-Schriftauswahl und Standard-Menüeinträge kombiniert:
+
+<ComponentPreview name="menubar-compact" />
+
+## Props API
+
+### `Menubar`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Ausrichtung der Menüleiste |
+| `loopFocus` | `boolean` | `true` | Tastaturnavigation mit Pfeiltasten zwischen erstem und letztem Trigger zyklisch wiederholen |
+| `disabled` | `boolean` | `false` | Gesamte Menüleiste deaktivieren |
+
+### `MenubarContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `title` | `React.ReactNode` | — | Zentrierter Kopftitel für den unteren mobilen Drawer |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Nur Desktop: Ausrichtung relativ zum Trigger |
+| `sideOffset` | `number` | `8` | Nur Desktop: Abstand in px zur Menüleiste |
+| `alignOffset` | `number` | `-4` | Nur Desktop: Versatz in px entlang der Ausrichtungsachse |

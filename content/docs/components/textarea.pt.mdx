@@ -1,0 +1,50 @@
+---
+title: Textarea
+description: "Entrada de texto multilinha responsiva Apple Liquid Glass com crescimento automático CSS field-sizing-content, anel de foco Apple Blue de 3.5px e variantes de superfície default / over-glass / glass."
+keywords:
+  - Área de texto
+  - Entrada multilinha
+  - Notas
+  - Formulário
+  - macOS 27
+  - iOS 27
+  - Responsivo
+  - Liquid Glass
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`<Textarea>`), compartilhando tipografia e estilo de foco do Apple macOS 27 e iOS 27 com `Input`, com altura automática CSS `field-sizing-content` ativada por padrão:
+
+- **Desktop (`>= 768px` · macOS 27)**: Texto de `13px`, raio de `12px` e altura mínima padrão de `84px`.
+- **Mobile (`< 768px` · iOS 27)**: Texto antizoom de `16px`, raio de `16px` e altura mínima de toque de `96px`.
+- **Liquid Glass por padrão**: Reage ao vivo a `--liquid-glass-tint`, compartilhando material `Regular - Small` e refração de borda SDF com `Button` / `Input` de vidro (com fallback limpo no Safari/Firefox). Passe `glass={false}` para um campo opaco; alterna automaticamente para Over-Glass em superfícies de vidro.
+
+## Pré-visualização interativa responsiva
+
+Compositor de notas multilinha dentro de um cartão Liquid Glass (automaticamente Over-Glass) que cresce conforme você digita com contador de caracteres em tempo real:
+
+<ComponentPreview name="textarea-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/textarea.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/textarea
+```
+
+## Tamanhos, validação e estados desabilitados
+
+Suporta tamanhos `sm` / `default` / `lg`, anéis de erro Apple Red via `aria-invalid` e estados `disabled`:
+
+<ComponentPreview name="textarea-states" />
+
+## Props API
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Escala adaptativa de tamanho, raio e altura mínima |
+| `glass` | `boolean` | `true` | Material de controle Liquid Glass; `false` renderiza o equivalente Bordered 100% opaco; alterna automaticamente para Over-Glass sobre superfícies de vidro |
+| `surface` | `'default' \| 'over-glass'` | Detectado automaticamente | Contexto de superfície; `'over-glass'` automaticamente em contêineres de vidro, ou passe explicitamente para sobrescrever |

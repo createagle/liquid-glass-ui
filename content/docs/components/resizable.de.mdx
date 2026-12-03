@@ -1,0 +1,28 @@
+---
+title: Resizable
+description: "Größenveränderbare Bereiche im macOS-27-Split-View-Stil mit 1px-Systemtrennern, die beim Überfahren/Ziehen in der Akzentfarbe aufleuchten, sowie optionalen Kapselgriffen."
+keywords:
+  - Größenveränderbar
+  - Split View
+  - Bereiche
+  - Ziehen
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle`, basierend auf `react-resizable-panels`):
+
+- **Systemtrenner**: 1px-Haarlinientrenner, der beim Überfahren zu transluzenter Akzentfarbe und beim Ziehen oder Fokussieren zu deckender Akzentfarbe wechselt.
+- **Ziehgriff**: `withHandle` rendert einen abgerundeten Kapselgriff (32px auf Mobilgeräten ↔ 24px auf dem Desktop).
+
+<ComponentPreview name="resizable-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/resizable.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/resizable
+```
+

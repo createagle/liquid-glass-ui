@@ -1,0 +1,67 @@
+---
+title: ToggleGroup
+description: "Si combina in un Controllo Segmentato Apple 27 con spacing={0} e in una barra segmentata Liquid Glass macOS 27 con glass, supportando selezione singola/multipla, orientamento verticale e passaggio automatico a Over-Glass."
+keywords:
+  - ToggleGroup
+  - Controllo segmentato
+  - Gruppo barra strumenti
+  - Scelta multipla
+  - Scelta singola
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Completamente compatibile con l'API JSX standard di shadcn/ui (`<ToggleGroup>` + `<ToggleGroupItem value>`, supporta `multiple`, `value` / `defaultValue` / `onValueChange` e `orientation`):
+
+- **Controllo segmentato (`spacing={0}` predefinito)**: Gli elementi condividono una singola capsula (rientro `4px` iOS / `2px` macOS, pari all'altezza di `ButtonGroup`) con linee sottili che si nascondono automaticamente accanto agli elementi sorvolati o premuti; gli elementi premuti si riempiono del colore d'accento pieno del tema.
+- **Pulsanti distanziati (`spacing > 0`)**: Renderizza pulsanti `Toggle` distinti che ereditano la prop `glass` del gruppo (compatibile con `variant="outline"`).
+- **Liquid Glass e opaco (`glass`)**: Con `spacing={0}`, usa per impostazione predefinita una capsula condivisa `Regular - Small` Liquid Glass con elementi figli Over-Glass, mentre `glass={false}` mantiene esattamente la stessa geometria di capsula opaca al 100%. Con `spacing > 0`, i toggle figli si renderizzano come pulsanti distanziati in vetro o pieni. Passa automaticamente a Over-Glass dentro un'altra superficie in vetro.
+
+## Barra strumenti Liquid Glass
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle-group.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle-group
+```
+
+## Controllo segmentato
+
+Il primo gruppo è a selezione singola controllata; il secondo gruppo contiene segmenti testuali a selezione multipla `size="sm"`:
+
+<ComponentPreview name="toggle-group-segmented" />
+
+## Distanziato e orientamento verticale
+
+<ComponentPreview name="toggle-group-spacing" />
+
+## Adattamento superficie Over-Glass
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+### ToggleGroup
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `spacing` | `number` | `0` | Spazio tra elementi (scala di spaziatura Tailwind); `0` renderizza un Controllo Segmentato |
+| `glass` | `boolean` | `true` | Con `spacing={0}`, renderizza una capsula Liquid Glass condivisa (o esattamente la stessa capsula opaca al 100% con `false`); con `spacing > 0`, inoltrato agli elementi `Toggle` distanziati; passa automaticamente a Over-Glass su superfici in vetro |
+| `variant` | `'default' \| 'outline'` | — | Inoltrato agli elementi (si applica quando `spacing > 0`) |
+| `size` | `'sm' \| 'default' \| 'lg'` | — | Dimensione inoltrata agli elementi |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Orientamento del layout |
+| `multiple` | `boolean` | `false` | Consenti la pressione simultanea di più elementi |
+| `value` / `defaultValue` | `string[]` | — | Valori controllati / non controllati degli elementi premuti |
+| `onValueChange` | `(value: string[]) => void` | — | Callback invocato quando cambiano gli elementi premuti |
+
+### ToggleGroupItem
+
+Eredita tutte le prop di [`Toggle`](/it/docs/components/toggle) (tranne `glass`, controllata dal gruppo padre); `value` è obbligatorio.

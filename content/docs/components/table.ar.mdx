@@ -1,0 +1,36 @@
+---
+title: Table
+description: جدول قائمة بأسلوب Finder في Apple 27 مع فواصل صفوف رفيعة وإبراز خفيف عند التمرير وصفوف محدّدة بصبغة التمييز ورؤوس ثانوية شبه عريضة (15px على الجوّال ↔ 13px على سطح المكتب).
+keywords:
+  - جدول
+  - جدول بيانات
+  - قائمة
+  - قائمة Finder
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`):
+
+- **أسلوب قائمة Finder**: فواصل صفوف رفيعة مع تعبئة هادئة عند التمرير.
+- **الصفوف المحدّدة**: يطبّق `data-state="selected"` على `TableRow` صبغة تمييز ناعمة من السمة.
+- **الرؤوس**: نص ثانوي صغير شبه عريض (13px على الجوّال ↔ 11.5px على سطح المكتب).
+- **Liquid Glass افتراضيًا**: مغلّف افتراضيًا داخل لوحة Liquid Glass مستديرة (تبقى الخلفية خارج حاوية التمرير الأفقي كي لا تنزلق مع التمرير)؛ مرّر `glass={false}` لجدول بدون خلفية.
+
+<ComponentPreview name="table-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/table.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/table
+```
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | خامة Liquid Glass تتفاعل مع صبغة الزجاج؛ القيمة `false` تعرض نمطًا بلا خلفية / معتمًا. يتحوّل تلقائيًا إلى Over-Glass فوق الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |

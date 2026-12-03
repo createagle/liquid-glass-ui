@@ -1,0 +1,28 @@
+---
+title: Resizable
+description: ألواح قابلة لتغيير الحجم بأسلوب macOS 27 Split View مع فواصل نظام 1px تضيء بلون التمييز عند التمرير/السحب ومقابض كبسولية اختيارية.
+keywords:
+  - قابل لتغيير الحجم
+  - عرض مقسّم
+  - ألواح
+  - سحب
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle`، مبني على `react-resizable-panels`):
+
+- **فاصل النظام**: خط رفيع 1px يتحوّل إلى لون تمييز شبه شفاف عند التمرير وإلى تمييز مصمت أثناء السحب أو التركيز.
+- **مقبض السحب**: يعرض `withHandle` مقبضًا كبسوليًا مستديرًا (32px على الجوّال ↔ 24px على سطح المكتب).
+
+<ComponentPreview name="resizable-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/resizable.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/resizable
+```
+

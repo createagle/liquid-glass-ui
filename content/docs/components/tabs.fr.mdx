@@ -1,0 +1,72 @@
+---
+title: Tabs
+description: "Onglets Liquid Glass, contrôle segmenté et barre d'onglets flottante conformes aux directives Apple iOS 27 et macOS 27, avec grossissement par lentille liquide à l'appui-glissement et adaptation responsive automatique."
+keywords:
+  - Onglets
+  - Contrôle segmenté
+  - "Barre d'onglets"
+  - "Barre d'onglets flottante"
+  - Liquid Glass
+  - Lentille optique
+  - Animation
+---
+
+Basé sur `@base-ui/react/tabs`, le `liquid-lens` intégré et `motion/react`, suivant fidèlement **Apple iOS 27 (Segmented Controls / Tab Bars)** et **Apple macOS 27 (Segmented Controls)** :
+
+- **Lentille gouttelette liquide dynamique** : Cliquer ou **appuyer et faire glisser la capsule active horizontalement** la soulève en une lentille optique cristalline (`blur: 0`, `dispersion: 0.06`) qui grossit et réfracte les libellés dessous avec une déformation élastique pilotée par la vitesse.
+- **Adaptatif au viewport** : Adapte automatiquement les tailles, rayons, empilement icône/libellé et amortissement à ressort entre `< 768px` (iOS 27) et `>= 768px` (macOS 27).
+
+## Liquid Glass flottant (Glass)
+
+Cliquez pour changer, ou **appuyez et faites glisser la capsule active à gauche et à droite** pour observer la lentille liquide grossir et disperser le texte sous-jacent :
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tabs.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tabs
+```
+
+## Barre d'onglets flottante (iOS 27 ↔ macOS / iPad 27)
+
+Un seul `variant="tab-bar"` s'adapte automatiquement selon les points de rupture :
+- **Mobile (`< 768px`)** : Pilule en verre flottante emblématique d'iOS 27 de `62px` avec icônes empilées et libellés `11px`, teinte active Apple Blue `#0088FF` / `#0091FF` et changement par glissement.
+- **Ordinateur (`>= 768px`)** : S'étend en une barre de navigation flottante en pilule horizontale icône + libellé de `44px` façon iPad / macOS 27.
+
+<ComponentPreview name="tabs-floating-tab-bar" />
+
+## Contrôle segmenté (Default)
+
+Aligné sur iOS 27 (piste capsule de `44px`) et macOS 27 (piste capsule compacte de `32px`), avec la même gouttelette réfractive au glissement :
+
+<ComponentPreview name="tabs-segmented" />
+
+## Soulignement minimaliste (Line)
+
+Idéal pour les sections de contenu, formulaires et pages de réglages avec un indicateur souligné à ressort Apple Blue :
+
+<ComponentPreview name="tabs-line" />
+
+## Onglets verticaux en verre
+
+Passez `orientation="vertical"` pour un rail d'onglets vertical flottant Liquid Glass :
+
+<ComponentPreview name="tabs-vertical" />
+
+## Props API
+
+### `TabsList`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | Mode de mise en page : `default` contrôle segmenté, `tab-bar` barre d'icônes adaptative, `line` soulignement minimaliste |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass (`false` affiche une barre segmentée/d'onglets 100 % opaque et un curseur solide à ressort ; ignoré pour `line`) |
+| `refraction` | `number` | `28` | Intensité de réfraction de lentille convexe (px) pour la gouttelette liquide glissée |
+| `dispersion` | `number` | `0.055` | Subtile dispersion chromatique RVB sur les bords de la gouttelette (`0` la désactive) |
+| `disableMotion` | `boolean` | `false` | Désactiver le glissement et les effets de lentille réfractive (respecte `prefers-reduced-motion`) |

@@ -1,0 +1,34 @@
+---
+title: Collapsible
+description: "Conteneur dépliable sans style avec courbe de hauteur Apple 27 intégrée et prise en charge de Réduire les animations, idéal pour les dossiers latéraux et panneaux de détails."
+keywords:
+  - Repliable
+  - Dépliable
+  - Extensible
+  - Arborescence de dossiers
+  - macOS 27
+  - iOS 27
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`Collapsible` / `CollapsibleTrigger` / `CollapsibleContent`). Le déclencheur reste sans style pour une composition libre, tandis que `CollapsibleContent` assure des transitions fluides de hauteur et d'opacité avec la courbe Apple 27 `cubic-bezier(.32,.72,0,1)` (instantanées avec Réduire les animations).
+
+<ComponentPreview name="collapsible-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/collapsible.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/collapsible
+```
+
+## Props API
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `open` / `defaultOpen` | `boolean` | — | État ouvert contrôlé / non contrôlé |
+| `onOpenChange` | `(open: boolean) => void` | — | Callback déclenché lorsque l'état ouvert change |
+| `disabled` | `boolean` | `false` | Désactive le déclencheur dépliable |

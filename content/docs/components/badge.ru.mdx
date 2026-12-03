@@ -1,0 +1,49 @@
+---
+title: Badge
+description: "Адаптивный капсульный бейдж Apple Liquid Glass, сохраняющий все 6 семантических вариантов shadcn с Liquid Glass по умолчанию, динамическим акцентным оттенком и непрозрачным режимом `glass={false}`."
+keywords:
+  - Бейдж
+  - Тег
+  - Капсула
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<Badge>`, включая полиморфный `render`, например `<a>`), сохраняя все 6 семантических вариантов с Apple Liquid Glass и динамическими акцентами из коробки:
+
+- **Полная капсула**: всегда использует `rounded-full` с адаптивными размерами `sm`, `default` и `lg`.
+- **Liquid Glass по умолчанию**: включён по умолчанию (`glass={true}`), в реальном времени реагирует на глобальный оттенок стекла и акцентный цвет; передайте `glass={false}` для контрастного непрозрачного бейджа.
+
+## Все семантические варианты
+
+Переключайте акцентный цвет и оттенок стекла в левой панели, чтобы наблюдать реакцию каждого варианта в реальном времени:
+
+<ComponentPreview name="badge-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/badge.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/badge
+```
+
+## Шкала размеров
+
+Доступен в капсульных размерах `sm`, `default` и `lg`:
+
+<ComponentPreview name="badge-sizes" />
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | 6 стандартных семантических вариантов shadcn (`default` и `link` следуют глобальному акценту) |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Шкала размеров капсулы |
+| `glass` | `boolean` | `true` | Материал элемента управления Liquid Glass; `false` рендерит 100% непрозрачный аналог Bordered |
+| `render` | `ReactElement` | — | Полиморфный рендеринг Base UI, например `render={<a href="..." />}` |

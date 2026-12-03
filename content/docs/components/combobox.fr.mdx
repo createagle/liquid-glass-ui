@@ -1,0 +1,92 @@
+---
+title: Combobox
+description: "Sélecteur avec recherche responsif Apple Liquid Glass offrant un champ pilule en verre et un menu flottant macOS 27 sur bureau, et basculant automatiquement vers un Drawer inférieur Liquid Glass iOS 27 avec barre de recherche et liste groupée sur mobile."
+keywords:
+  - Combobox
+  - Autocomplétion
+  - Liste déroulante avec recherche
+  - Puces de sélection multiple
+  - Tiroir
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Construit sur Combobox de `@base-ui/react` et `Drawer`, suivant l'architecture responsive basée sur le viewport (`useIsMobile()` à `768px`) pour une cohérence multiplateforme avec `Select` :
+
+- **Bureau (`>= 768px` · macOS 27)** : champ de recherche pilule Liquid Glass (partageant `useLiquidFieldRefraction` avec `Input`) couplé à un menu flottant `<LiquidSurfaceBackdrop tone="menu" />` avec surbrillance clavier Apple Blue et coches à droite (`✓`).
+- **Mobile (`< 768px` · iOS 27)** : toucher le champ ou le conteneur de puces ouvre un `Drawer` inférieur Liquid Glass au rayon supérieur de `32px` avec barre de recherche capsule iOS 27 et liste Inset Grouped (la sélection simple ferme au toucher ; la sélection multiple propose un bouton « Terminé » en bas).
+
+## Liste déroulante avec recherche à sélection unique
+
+Saisissez pour filtrer les options en temps réel ; basculez **Bureau / Mobile** en haut à droite pour comparer le menu flottant et le tiroir inférieur Liquid Glass :
+
+<ComponentPreview name="combobox-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/combobox.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/combobox
+```
+
+## Puces de sélection multiple
+
+Activez `multiple` avec `<ComboboxChips>` et `useComboboxAnchor()` pour saisir en ligne et supprimer au clavier sur bureau, et profiter d'un tiroir inférieur multisélection sur mobile :
+
+<ComponentPreview name="combobox-multiple" />
+
+## Recherche groupée
+
+Organisez vos données avec `<ComboboxGroup>`, `<ComboboxLabel>` et `<ComboboxCollection>`, rendus automatiquement sous forme de cartes Inset Grouped iOS 27 sur mobile :
+
+<ComponentPreview name="combobox-grouped" />
+
+## Props API
+
+### `ComboboxInput`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau de contrôle Liquid Glass ; `false` rend un remplissage Bordered 100 % opaque ; bascule automatiquement en Over-Glass sur les surfaces en verre |
+| `surface` | `'default' \| 'over-glass'` | `'default'` | Passez `'over-glass'` pour forcer la surface dans une carte en verre |
+| `showTrigger` | `boolean` | `true` | Affiche le bouton chevron déroulant à droite |
+| `showClear` | `boolean` | `false` | Affiche un bouton d'effacement à droite lorsqu'une valeur est sélectionnée |
+
+### `ComboboxContent`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque |
+| `mobileTitle` | `React.ReactNode` | `'Search & Select'` / `'Select Items'` | Titre centré dans l'en-tête du tiroir inférieur mobile |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Côté d'ouverture du menu sur bureau |
+| `sideOffset` | `number` | `8` | Distance en px entre le menu bureau et le champ |
+| `anchor` | `React.RefObject<HTMLElement \| null>` | — | Ancre la largeur et la position du menu multisélection bureau sur `<ComboboxChips>` |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Combobox` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.combobox` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<ComboboxMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.combobox` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `searchPlaceholder` | Rechercher… |
+| `selectPlaceholder` | Sélectionner… |
+| `multiplePlaceholder` | Appuyer pour choisir… |
+| `addMorePlaceholder` | Ajouter… |
+| `mobileTitleSingle` | Rechercher et choisir |
+| `mobileTitleMultiple` | Sélectionner |
+| `clearSelection` | Effacer la sélection |
+| `clearSearch` | Effacer la recherche |
+| `removeTag` | Supprimer l’étiquette |
+| `done` | Terminé |

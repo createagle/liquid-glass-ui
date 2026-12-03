@@ -1,0 +1,87 @@
+---
+title: ContextMenu
+description: قائمة سياق متجاوبة بأسلوب Apple Liquid Glass تفتح قائمة عائمة لـ macOS 27 عند النقر بالزر الأيمن على سطح المكتب، وDrawer سفليًا قابلًا للسحب لـ iOS 27 مع تنقل القوائم الفرعية عند الضغط المطوّل على الهاتف.
+keywords:
+  - ContextMenu
+  - قائمة النقر الأيمن
+  - قائمة الضغط المطوّل
+  - قائمة فرعية
+  - درج
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<ContextMenu>` / `<ContextMenuTrigger>` / `<ContextMenuContent>` / `<ContextMenuGroup>` / `<ContextMenuItem>` / `<ContextMenuCheckboxItem>` / `<ContextMenuRadioGroup>` / `<ContextMenuSub>`)، ويتكيف تلقائيًا عبر `useIsMobile()` (`768px`):
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: مدعوم بـ `@base-ui/react/context-menu`؛ النقر بالزر الأيمن داخل المشغّل يفتح قائمة Liquid Glass عائمة بنصف قطر `14px` وتمييز `#0069F9` واختصارات وقوائم فرعية متتالية.
+- **الهاتف (`< 768px` · iOS 27)**: يمنع قوائم تحديد النص الأصلية (`select-none [-webkit-touch-callout:none]`)؛ و**الضغط المطوّل (450 مللي ثانية، يُلغى عند التمرير) أو النقر الأيمن** يفتح **Drawer سفليًا بنمط Liquid Glass لـ iOS 27 بنصف قطر علوي `32px`** مع بطاقات مجمّعة والسحب للإغلاق وتنقل القوائم الفرعية بزر `‹ رجوع`.
+
+## معاينة حية متجاوبة
+
+**انقر بالزر الأيمن** على بطاقة الملف أدناه على سطح المكتب؛ بدّل إلى **أيقونة الهاتف** أعلى اليمين لتجربة الضغط المطوّل أو النقر الأيمن والدرج السفلي والقائمة الفرعية «فتح باستخدام»:
+
+<ComponentPreview name="context-menu-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/context-menu.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/context-menu
+```
+
+## خيارات اللوحة (مربع اختيار وراديو)
+
+اجمع بين `ContextMenuCheckboxItem` و`ContextMenuRadioGroup` لأدلة اللوحة ومستويات التكبير، مع محاذاة علامات الاختيار باستمرار عند الطرف:
+
+<ComponentPreview name="context-menu-view-options" />
+
+## Props API
+
+### `ContextMenuContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `title` | `React.ReactNode` | — | عنوان متمركز لترويسة الدرج السفلي على الهاتف (يتحدث تلقائيًا لعنوان القائمة الفرعية مع زر الرجوع) |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | سطح المكتب فقط: جهة فتح القائمة بالنسبة للمؤشر |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | سطح المكتب فقط: المحاذاة على محور القائمة |
+| `sideOffset` | `number` | `2` | سطح المكتب فقط: الإزاحة بالبكسل عن المؤشر |
+| `alignOffset` | `number` | `4` | سطح المكتب فقط: الإزاحة بالبكسل على محور المحاذاة |
+
+### `ContextMenuItem`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | يطبق `destructive` النمط التدميري Apple Red |
+| `inset` | `boolean` | `false` | يضيف مسافة بادئة للمحاذاة مع العناصر ذات الأيقونات |
+| `closeOnClick` | `boolean` | `true` | إغلاق القائمة / الدرج تلقائيًا بعد الاختيار |
+| `disabled` | `boolean` | `false` | تعطيل التفاعل |
+
+### `ContextMenuSubContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | سطح المكتب فقط: جهة القائمة الفرعية (يستخدم الهاتف التنقل داخل الدرج مع زر رجوع) |
+| `sideOffset` | `number` | `4` | سطح المكتب فقط: المسافة بالبكسل عن القائمة الأب |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `ContextMenu` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.contextMenu` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<ContextMenuMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.contextMenu` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `back` | رجوع |
+| `title` | قائمة السياق |

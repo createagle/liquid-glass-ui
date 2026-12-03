@@ -15,9 +15,11 @@ keywords:
 표준 shadcn/ui JSX API(`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`)와 완벽히 호환되며 `useIsMobile()`(`768px`)로 자동 전환됩니다:
 
 - **데스크톱(`>= 768px` · macOS 27)**: `@base-ui/react/popover` 기반 `20px` 모서리 + `<LiquidSurfaceBackdrop tone="menu" />` 가장자리 굴절 패널로, 내부 `Switch`와 `Slider`의 광학 굴절을 방해하지 않습니다.
-- **모바일(`< 768px` · iOS 27)**: Apple 컴팩트 너비 가이드라인에 맞춰 상단 `32px` 둥근 모서리의 하단 Liquid Glass `Drawer`로 자동 전환됩니다.
+- **모바일(`< 768px` · iOS 27)**: Apple 컴팩트 너비 가이드라인에 맞춰 상단 `32px` 둥근 모서리의 하단 Liquid Glass `Drawer`로 자동 전환됩니다. 하단 `Drawer` 안에서는 뒤로 버튼이 있는 해당 드로어의 다음 페이지로 열립니다([드로어 내 페이지](/ko/docs/components/drawer#pages)).
 
 ## 반응형 실시간 미리보기
+
+Liquid Glass 팝오버 안에 `Slider`와 `Switch`를 직접 배치했습니다. 우측 상단의 **데스크톱 / 태블릿 / 모바일**을 전환하고 왼쪽의 유리 투명도 슬라이더를 조절해 광학 굴절을 확인하세요:
 
 <ComponentPreview name="popover-liquid-hero" />
 
@@ -34,11 +36,13 @@ npx shadcn@latest add @liquid-glass/popover
 
 ## 다방향 앵커 배치 (Placement)
 
-`side`와 `align`으로 4방향 앵커링을 지원하며 모바일에서는 하단 Drawer로 통일됩니다:
+`side="top" | "bottom" | "left" | "right"`와 `align="start" | "center" | "end"`를 지원합니다. 데스크톱에서는 화면 가장자리 충돌을 자동으로 피하고, 모바일에서는 하단 Drawer로 표시됩니다:
 
 <ComponentPreview name="popover-alignment" />
 
 ## 컴팩트 설정 폼
+
+툴바나 인스펙터 설정에 적합하며, `PopoverClose`와 함께 쓰면 변경을 적용한 뒤 패널을 닫을 수 있습니다:
 
 <ComponentPreview name="popover-quick-form" />
 

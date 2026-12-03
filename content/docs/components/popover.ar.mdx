@@ -1,0 +1,61 @@
+---
+title: Popover
+description: نافذة منبثقة متجاوبة بأسلوب Apple Liquid Glass تعرض لوحة عائمة Liquid Glass لنظام macOS 27 بانحناء 20px على سطح المكتب، وتتحوّل تلقائيًا إلى ورقة سفلية Liquid Glass لنظام iOS 27 قابلة للإغلاق بالسحب على الجوّال.
+keywords:
+  - نافذة منبثقة
+  - لوحة عائمة
+  - لوحة جانبية
+  - درج سفلي
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`)، وفق إرشادات Apple 27 HIG عبر `useIsMobile()` (`768px`):
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: مدعوم بـ `@base-ui/react/popover`، مثبّت حول المشغّل بانحناء `20px` وانكسار حواف `<LiquidSurfaceBackdrop tone="menu" />` بحيث تنكسر عناصر `Switch` و`Slider` `LiquidLens` المتداخلة بنقاء دون تعارض Backdrop Root.
+- **الجوّال (`< 768px` · iOS 27)**: يطابق إرشاد Apple «تتكيّف النوافذ المنبثقة إلى Sheets في العرض المضغوط»، متحوّلًا تلقائيًا إلى `Drawer` سفلي Liquid Glass بانحناء علوي `32px` مع إغلاق بالسحب وهامش المنطقة الآمنة. وداخل `Drawer` سفلي يُفتح كالصفحة التالية من ذلك الدرج مع زر رجوع ([صفحات الدرج](/ar/docs/components/drawer#pages)).
+
+## معاينة حية متجاوبة
+
+يجمع `Slider` و`Switch` مباشرة داخل نافذة منبثقة Liquid Glass؛ بدّل بين **سطح المكتب / الجهاز اللوحي / الجوّال** أعلى اليمين وعدّل منزلق Glass Tint يسارًا لفحص الانكسار البصري:
+
+<ComponentPreview name="popover-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/popover.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/popover
+```
+
+## التموضع متعدد الجوانب
+
+يدعم `side="top" | "bottom" | "left" | "right"` و`align="start" | "center" | "end"` مع تجنّب تلقائي لتصادم حواف العرض على سطح المكتب وتكيّف كدرج سفلي على الجوّال:
+
+<ComponentPreview name="popover-alignment" />
+
+## نموذج إعدادات مدمج
+
+مثالي لعناصر شريط الأدوات أو الفاحص، مقترنًا مع `PopoverClose` للإغلاق بعد تطبيق التغييرات:
+
+<ComponentPreview name="popover-quick-form" />
+
+## Props API
+
+### `PopoverContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | جهة الظهور على سطح المكتب بالنسبة للمشغّل |
+| `sideOffset` | `number` | `8` | المسافة على سطح المكتب بالبكسل عن المشغّل |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | المحاذاة على سطح المكتب على طول محور الارتكاز |
+| `alignOffset` | `number` | `0` | إزاحة المحاذاة على سطح المكتب بالبكسل |
+| `mobileTitle` | `React.ReactNode` | — | عنوان متوسّط اختياري للدرج السفلي على الجوّال عند غياب `<PopoverTitle>` |
+| `className` | `string` | — | تخصيص عرض اللوحة أو التباعد (الافتراضي `w-80` على سطح المكتب وعرض كامل على الجوّال) |

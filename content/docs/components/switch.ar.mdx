@@ -1,0 +1,69 @@
+---
+title: Switch
+description: مفتاح تبديل Liquid Glass مستوحى من Apple iOS 27 وmacOS 27 يتمدّد إلى قطرة انكسار شفافة عند الضغط أو السحب، مع تدرّج فوري للون المسار وتمدّد حسب السرعة.
+keywords:
+  - مفتاح تبديل
+  - زر تبديل
+  - Liquid Glass
+  - انكسار السحب
+  - عدسة بصرية
+  - متجاوب
+  - حركة
+---
+
+مبني على `@base-ui/react/switch` و`LiquidLens` و`motion/react` لمحاكاة فيزياء مفاتيح Liquid Glass في **Apple iOS 27** و**macOS 27** بأمانة:
+
+- **ضغط وسحب قطرة الانكسار**: يؤدي النقر أو **الضغط وسحب المقبض أفقيًا** إلى تمدّد الكبسولة البيضاء في عدسة بصرية شفافة (`LiquidLens`) تثني المسار والخلفية أسفلها أثناء مزج لون المسار بسلاسة.
+- **التمدّد بالسرعة والاستقرار النابضي**: يجمع بين `useVelocity` و`useSpring` من Motion لانضغاط وتمدّد عضوي أثناء السحب السريع واستقرار دقيق عند الإفلات.
+- **متجاوب مع منطقة العرض**: يبدّل تلقائيًا بين `< 768px` (iOS 27 عريض `60×28px` · Apple Green) و`>= 768px` (macOS 27 مدمج `40×22px` · Apple Blue).
+
+## مفتاح تبديل Liquid Glass الانكساري
+
+انقر للتبديل، أو **اضغط واسحب المقبض ببطء يمينًا ويسارًا** لمشاهدة قطرة الانكسار تثني حافة المسار وتمزج اللون في الوقت الفعلي:
+
+<ComponentPreview name="switch-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/switch.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/switch
+```
+
+## أنماط الألوان وتسميات إمكانية الوصول
+
+يدعم الأنماط `default` (تلقائي iOS Green ↔ macOS Blue) و`green` و`blue`، ومسارات `glass` شبه الشفافة المستقلة، وتسميات إمكانية الوصول `I / O` من Apple عبر `showLabels`:
+
+<ComponentPreview name="switch-variants" />
+
+## سلم الأحجام والحالات المعطّلة
+
+يتضمّن الأحجام المتجاوبة `sm` و`default` و`lg` والحالات المعطّلة وحلقات تركيز لوحة المفاتيح:
+
+<ComponentPreview name="switch-sizes" />
+
+## لوحة إعدادات مترابطة
+
+مثال متحكّم به عبر `checked` / `onCheckedChange` مستوحى من إعدادات النظام في Apple حيث يؤدي تفعيل نمط الطيران إلى تعطيل Wi-Fi وBluetooth وAirDrop تلقائيًا:
+
+<ComponentPreview name="switch-settings-panel" />
+
+## Props API
+
+### `Switch`
+
+يدعم جميع خصائص `Switch.Root` القياسية من `@base-ui/react/switch` (`checked`، `defaultChecked`، `onCheckedChange`، `disabled`، `readOnly`، `name`، `required` وغيرها) بالإضافة إلى:
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'green' \| 'blue'` | `'default'` | اللون النشط؛ يتكيّف `default` تلقائيًا حسب منطقة العرض (iOS Green ↔ macOS Blue) |
+| `glass` | `boolean` | `true` | مسار Liquid Glass شبه شفاف ومقبض قطرة انكسار عند الضغط/السحب؛ القيمة `false` تعرض مسارًا معتمًا 100% ومقبضًا أبيض مصمتًا |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | مقياس حجم متجاوب معاير للجوّال وسطح المكتب |
+| `showLabels` | `boolean` | `false` | عرض مؤشرات إمكانية الوصول `I / O` بأسلوب Apple على المسار |
+| `refraction` | `number` | `1` | مضاعف انكسار سنيل لحافة القطرة المسحوبة |
+| `dispersion` | `number` | `0.055` | تشتّت لوني RGB لطيف عند حواف القطرة (القيمة `0` تعطّله) |
+| `disableMotion` | `boolean` | `false` | تعطيل انكسار العدسة السائلة وفيزياء النابض (يحترم `prefers-reduced-motion`) |

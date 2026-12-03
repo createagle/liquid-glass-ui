@@ -1,0 +1,25 @@
+---
+title: Skeleton
+description: "Заполнитель контента в стиле Apple 27, вдохновлённый SwiftUI redacted, с мягкими системными заливками и деликатной анимацией пульсации для стандартных, Liquid Glass и Over-Glass поверхностей."
+keywords:
+  - Скелетон
+  - Заполнитель
+  - Загрузка
+  - Скрытый текст
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<Skeleton className="h-4 w-32" />`). Использует более контрастную системную заливку (`rgba(0,0,0,.14)` светлая / `rgba(255,255,255,.20)` тёмная) с внутренней обводкой 0.5px в автономном виде, автоматически смягчаясь до `rgba(0,0,0,.10)` / `rgba(255,255,255,.14)` внутри `Card` и стеклянных контейнеров с радиусом 7px. Ставит пульсацию на паузу при Уменьшении движения.
+
+<ComponentPreview name="skeleton-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/skeleton.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/skeleton
+```
+

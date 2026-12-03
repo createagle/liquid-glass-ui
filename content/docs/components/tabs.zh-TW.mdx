@@ -15,7 +15,7 @@ keywords:
   - Motion
 ---
 
-基於 `@base-ui/react/tabs`、`@liqui-design/glass` 與 `motion/react` 建構，嚴格對照 **Apple iOS 27（Segmented Controls / Tab Bars）** 與 **Apple macOS 27（Segmented Controls）** 設計規範。
+基於 `@base-ui/react/tabs`、內建的 `liquid-lens` 與 `motion/react` 建構，嚴格對照 **Apple iOS 27（Segmented Controls / Tab Bars）** 與 **Apple macOS 27（Segmented Controls）** 設計規範。
 
 - **動態液態水滴透鏡**：點擊切換或**按住滑桿左右拖動**時，滑桿會浮起為高透光學透鏡（`blur: 0`、`dispersion: 0.06`），掠過標籤上方時真實放大並折彎底層文字與圖標，並隨移動速度產生液態拉伸（Squash & Stretch）。
 - **原生視口響應式**：無需額外 Provider，自動按 `< 768px`（iOS 27）與 `>= 768px`（macOS 27）切換尺寸、圓角、堆疊方向與彈簧阻尼。

@@ -1,0 +1,56 @@
+---
+title: Input
+description: "Адаптивное однострочное текстовое поле Apple Liquid Glass по гайдлайнам Text Fields macOS 27 и iOS 27 с фокус-кольцом Apple Blue 3.5px, шрифтом без автозума Safari и адаптацией glass/over-glass."
+keywords:
+  - Поле ввода
+  - Текстовое поле
+  - Форма
+  - Поле поиска
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<Input>`), адаптивно подстраиваясь под спецификации `Text Fields` Apple macOS 27 и iOS 27:
+
+- **Десктоп (`>= 768px` · macOS 27)**: полная капсула (`rounded-full`) по умолчанию с компактной высотой (`sm: 28px`, `default: 34px`, `lg: 40px`), шрифтом `13px` и фокус-кольцом Apple Blue `3.5px` (радиус переопределяется через `className`).
+- **Мобильные (`< 768px` · iOS 27)**: сохраняет форму капсулы с удобной сенсорной высотой (`36/44/48px`) и шрифтом `16px`, предотвращающим автозум iOS Safari при фокусе.
+- **Liquid Glass по умолчанию**: в реальном времени реагирует на `--liquid-glass-tint`, разделяя материал `Regular - Small` и SDF-преломление со стеклянной `Button` (матовое стекло в Safari/Firefox). `glass={false}` даёт контрастное непрозрачное поле; внутри `Dialog`, `Popover`, `Sheet` или стеклянной `Card` автоматически переходит на углублённую заливку Over-Glass.
+
+## Адаптивный интерактивный предпросмотр
+
+Сверху показано стандартное капсульное поле поиска Liquid Glass; снизу — поле внутри стеклянной Card с автоадаптацией к Over-Glass. Переключите **Десктоп / Телефон** справа сверху:
+
+<ComponentPreview name="input-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input
+```
+
+## Шкала размеров
+
+Доступно в адаптивных размерах `sm`, `default` и `lg`:
+
+<ComponentPreview name="input-sizes" />
+
+## Валидация, отключение и пароль
+
+Поддерживает красные кольца ошибок Apple Red через `aria-invalid`, состояние `disabled` и все нативные типы `<input>`, включая пароль и файл:
+
+<ComponentPreview name="input-states" />
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Шкала размеров (мобильные `36/44/48px` ↔ десктоп `28/34/40px`) |
+| `glass` | `boolean` | `true` | Материал элемента Liquid Glass; `false` — 100% непрозрачный Bordered; автопереключение на Over-Glass на стеклянных поверхностях |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Контекст поверхности; автоматически `'over-glass'` в стеклянных контейнерах или задаётся явно |

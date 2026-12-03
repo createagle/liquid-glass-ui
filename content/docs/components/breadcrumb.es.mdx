@@ -1,0 +1,43 @@
+---
+title: Breadcrumb
+description: "Navegación de migas de pan inspirada en la barra de ruta de Finder con resaltados redondeados al pasar el cursor, separadores chevrón ultrafinos y tipografía de 15px en móvil ↔ 13px en escritorio."
+keywords:
+  - Migas de pan
+  - Barra de ruta
+  - Navegación
+  - macOS 27
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`Breadcrumb` / `BreadcrumbList` / `BreadcrumbItem` / `BreadcrumbLink` / `BreadcrumbPage` / `BreadcrumbSeparator` / `BreadcrumbEllipsis`, con `render` polimórfico en `BreadcrumbLink`):
+
+- **Estilo barra de ruta de Finder**: los enlaces muestran un sutil resaltado redondeado al pasar el cursor, mientras que la página actual aparece en negrita.
+- **Separador ultrafino**: sutil separador `chevron.right` de 14px en móvil ↔ 12px en escritorio.
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/breadcrumb.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/breadcrumb
+```
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`Breadcrumb` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.breadcrumb` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<BreadcrumbMessages>` | Textos personalizados combinados sobre los integrados y el `messages.breadcrumb` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `label` | Ruta de navegación |
+| `more` | Más |

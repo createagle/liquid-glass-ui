@@ -1,0 +1,87 @@
+---
+title: ContextMenu
+description: "Адаптивное контекстное меню Apple Liquid Glass: на десктопе по правому клику открывает парящее меню Liquid Glass macOS 27, а на мобильных по долгому нажатию — свайпаемый нижний Liquid Glass Drawer iOS 27 с переходами в подменю."
+keywords:
+  - ContextMenu
+  - Контекстное меню
+  - Меню долгого нажатия
+  - Подменю
+  - Шторка
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<ContextMenu>` / `<ContextMenuTrigger>` / `<ContextMenuContent>` / `<ContextMenuGroup>` / `<ContextMenuItem>` / `<ContextMenuCheckboxItem>` / `<ContextMenuRadioGroup>` / `<ContextMenuSub>`), автоматически адаптируясь через `useIsMobile()` (`768px`):
+
+- **Десктоп (`>= 768px` · macOS 27)**: на базе `@base-ui/react/context-menu` — правый клик по триггеру открывает парящее меню Liquid Glass с радиусом `14px`, подсветкой `#0069F9`, горячими клавишами и каскадными подменю.
+- **Мобильные (`< 768px` · iOS 27)**: подавляет системное выделение текста (`select-none [-webkit-touch-callout:none]`); **долгое нажатие (450мс, отменяется при прокрутке) или правый клик** открывает **нижний Liquid Glass Drawer iOS 27 с верхним радиусом `32px`**, сгруппированными карточками, закрытием свайпом и навигацией по подменю с `‹ Назад`.
+
+## Адаптивный интерактивный предпросмотр
+
+**Нажмите правой кнопкой** по карточке файла ниже на десктопе; переключитесь на **значок телефона** справа сверху, чтобы проверить долгое нажатие или правый клик, нижний Drawer и подменю «Открыть с помощью»:
+
+<ComponentPreview name="context-menu-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/context-menu.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/context-menu
+```
+
+## Параметры холста (Checkbox и Radio)
+
+Комбинируйте `ContextMenuCheckboxItem` и `ContextMenuRadioGroup` для направляющих и масштаба — галочки всегда выровнены по правому краю:
+
+<ComponentPreview name="context-menu-view-options" />
+
+## Props API
+
+### `ContextMenuContent`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность |
+| `title` | `React.ReactNode` | — | Центрированный заголовок мобильного нижнего Drawer (автоматически меняется на заголовок подменю с кнопкой «Назад») |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | Только десктоп: сторона открытия относительно курсора |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Только десктоп: выравнивание вдоль оси меню |
+| `sideOffset` | `number` | `2` | Только десктоп: смещение в px от курсора |
+| `alignOffset` | `number` | `4` | Только десктоп: смещение в px вдоль оси выравнивания |
+
+### `ContextMenuItem`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` применяет деструктивный стиль Apple Red |
+| `inset` | `boolean` | `false` | Добавляет левый отступ для выравнивания с пунктами с иконками |
+| `closeOnClick` | `boolean` | `true` | Автоматически закрывать меню / Drawer после выбора |
+| `disabled` | `boolean` | `false` | Отключить взаимодействие |
+
+### `ContextMenuSubContent`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | Только десктоп: сторона подменю (на мобильных используется переход внутри Drawer с кнопкой «Назад») |
+| `sideOffset` | `number` | `4` | Только десктоп: зазор в px от родительского меню |
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`ContextMenu` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.contextMenu` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<ContextMenuMessages>` | Переопределения текстов поверх встроенных и глобального `messages.contextMenu` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `back` | Назад |
+| `title` | Контекстное меню |

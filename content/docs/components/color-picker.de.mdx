@@ -1,0 +1,94 @@
+---
+title: Color Picker
+description: "Hex-Farbfeld mit Apple-27-Farbwähler – ein Farbfeld-Button öffnet am Desktop ein Liquid-Glass-Panel (Spektrum, Farbtonleiste und System-Farbfelder) und mobil einen iOS-27-Bottom-Drawer."
+keywords:
+  - Farbwähler
+  - ColorPicker
+  - Farbfeld
+  - Hex
+  - Farbfelder
+  - "react-colorful"
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`ColorPicker` ist ein dreiteiliges Formularfeld: ein runder **Farbfeld-Button** (zeigt die aktuelle Farbe oder einen roten Schrägstrich wenn leer), ein **Hex-`Input`** und ein **Löschen-Button**. Das Farbfeld öffnet das Panel über `Popover` und passt sich automatisch an:
+
+- **Desktop (`>= 768px` · macOS 27)**: Ein schwebendes Liquid-Glass-Popover mit `10px`-Spektrum, kapselartigem Farbtonregler und `26px`-Farbfeldern.
+- **Mobil (`< 768px` · iOS 27)**: Der standardmäßige randlose Bottom-Drawer mit großem `44pt`-freundlichem Spektrum, `28pt`-Reglern und `36pt`-Farbfeldern.
+
+Das Spektrum nutzt [`react-colorful`](https://github.com/omgovich/react-colorful) (2,8 KB), im Stil des Apple-Farbwählers gestaltet. Als Vorgabe dienen die Apple-27-Systemfarben (Rot, Orange, Gelb, Grün, Mint, Petrol, Cyan, Blau, Indigo, Lila, Pink, Braun).
+
+## Live-Vorschau
+
+<ComponentPreview name="color-picker-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/color-picker.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/color-picker
+```
+
+## Inline-Panel
+
+`ColorPickerPanel` stellt Spektrum und Farbfelder eigenständig bereit – für Inspektoren und Editor-Menüs, die ihre eigene Auswahl behalten müssen:
+
+<ComponentPreview name="color-picker-panel" />
+
+## Größen, Vorgaben & Zustände
+
+`size="sm"` entspricht dem kleinen `Input`; `presets` ersetzt die Farbfelder (mit `[]` ausblendbar). `readOnly` zeigt das Farbfeld normal, öffnet aber kein Panel; `disabled` dunkelt alles ab. `#abc` wird beim Verlassen automatisch zu `#AABBCC` erweitert:
+
+<ComponentPreview name="color-picker-states" />
+
+## Props API
+
+### `ColorPicker`
+
+Weitere Props (`id`, `name`, `aria-*`, `onBlur`, …) gehen an das Hex-`Input`, sodass die Komponente wie jedes Eingabefeld in `Field` funktioniert.
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | Hex-Farbe; ein leerer String bedeutet keine Farbe |
+| `title` | `ReactNode` | `'Color'` | Paneltitel (Kopfzeile des mobilen Drawers) |
+| `presets` | `readonly string[]` | Apple-27-Systemfarben | Farbfelder; `[]` blendet sie aus |
+| `allowClear` | `boolean` | `true` | Löschen-Button, sobald eine Farbe gesetzt ist |
+| `size` | `'default' \| 'sm'` | `'default'` | Mobil `44px / 36px` ↔ Desktop `34px / 28px` |
+| `glass` | `boolean` | `true` | Material von Farbfeld-Button und Eingabe; `false` rendert sie opak (Bordered) |
+| `disabled` / `readOnly` | `boolean` | `false` | `disabled` dimmt alles; `readOnly` zeigt die Farbe, verhindert aber Änderungen |
+| `inputClassName` | `string` | — | Klassen für das Hex-Eingabefeld (`className` gilt für den Wrapper) |
+
+### `ColorPickerPanel`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | Hex-Farbe |
+| `presets` | `readonly string[]` | Apple-27-Systemfarben | Farbfelder |
+| `disabled` | `boolean` | `false` | Dimmt und sperrt das Panel |
+
+`COLOR_PICKER_PRESETS` (die Standard-Farbfelder) wird ebenfalls exportiert.
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`ColorPicker`, `ColorPickerPanel` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.colorPicker` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<ColorPickerMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.colorPicker` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `trigger` | Farbe wählen |
+| `title` | Farbe |
+| `placeholder` | z. B. #0088FF |
+| `clear` | Farbe löschen |
+| `presets` | Voreingestellte Farben |

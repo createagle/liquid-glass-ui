@@ -1,0 +1,32 @@
+---
+title: Avatar
+description: صورة رمزية لجهات الاتصال بأسلوب Apple 27 مع حد داخلي 0.5px لفصل الصور عن الخلفيات الفاتحة، وأحرف أولى بتدرج رمادي على نمط جهات اتصال iOS، وحجم 40px على الهاتف ↔ 32px على سطح المكتب، وشارات حالة ومجموعات صور رمزية.
+keywords:
+  - صورة رمزية
+  - جهة اتصال
+  - AvatarGroup
+  - أحرف أولى
+  - macOS 27
+  - iOS 27
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Avatar` / `AvatarImage` / `AvatarFallback` / `AvatarBadge` / `AvatarGroup` / `AvatarGroupCount`):
+
+- **حد داخلي 0.5px**: يمنع اندماج الصور الفاتحة مع الخلفية، ويتكيف بوضوح مع الوضعين الفاتح والداكن.
+- **أحرف جهات الاتصال**: يعرض `AvatarFallback` التدرج الرمادي المميز لجهات اتصال iOS مع أحرف بيضاء عريضة.
+- **أحجام متجاوبة**: `sm` بمقاس 28px ↔ 24px، و`default` بمقاس 40px ↔ 32px، و`lg` بمقاس 56px ↔ 40px (الهاتف ↔ سطح المكتب).
+- **شارة الحالة**: يستخدم `AvatarBadge` اللون Apple Green افتراضيًا مع حلقة متوافقة مع الخلفية.
+
+<ComponentPreview name="avatar-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/avatar.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/avatar
+```
+

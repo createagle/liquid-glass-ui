@@ -1,0 +1,90 @@
+---
+title: Drawer
+description: "Gestengesteuerter Drawer nach den abgerundeten iOS-27-Liquid-Glass-Richtlinien mit Wischgesten von allen vier Kanten, mehrstufigen Snap Points und optischer SDF-Brechung auf isolierter Ebene."
+keywords:
+  - Drawer
+  - "Bottom-Drawer"
+  - Geste
+  - Snap Points
+  - iOS 27
+  - macOS 27
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`<Drawer>` / `<DrawerTrigger>` / `<DrawerContent>` / `<DrawerHeader>` / `<DrawerFooter>` / `<DrawerTitle>` / `<DrawerDescription>` / `<DrawerClose>`) und zugleich der mobile (`< 768px`) Gestencontainer für `Select`, `Dialog`, `Popover`, `DropdownMenu` und `ContextMenu`:
+
+- **Liquid-Glass-Brechung auf isolierter Ebene**: `DrawerContent` bindet standardmäßig `<LiquidSurfaceBackdrop />` (`glass={true}`) ein – mit `32px` oberen Eckenradien und `openBottom`-Brechung beim Einschub von unten, ohne das `LiquidLens`-Sampling von `Switch` oder `Slider` abzuschneiden.
+- **Native Gesten**: Enthält einen Apple-27-Ziehgriff (`showSwipeHandle` standardmäßig aktiv), vier Richtungen `swipeDirection="down" | "up" | "left" | "right"` und `snapPoints`-Einrastpunkte.
+
+## Liquid-Glass-Drawer-Vorschau
+
+Ziehe am oberen Griff zum Schließen; eingebettete `Slider`- und `Switch`-Steuerelemente behalten ihre volle optische Brechung über dem Liquid-Glass-Hintergrund. Passe links den Glaston an, um klare und getönte Stufen zu vergleichen:
+
+<ComponentPreview name="drawer-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/drawer.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/drawer
+```
+
+## Seiten
+
+Auf Smartphones wird ein `DropdownMenu` oder `Popover`, das innerhalb eines unteren Drawers geöffnet wird, zur nächsten Seite dieses Drawers – wie in den iOS-Einstellungen – statt einen zweiten Drawer darüberzulegen. Dies geschieht automatisch und funktioniert auch, wenn das Menü in einer eigenen Komponente verpackt ist:
+
+- **Zurück** kehrt zur vorherigen Seite zurück, ebenso wie das Auswählen eines Eintrags, der sein Menü schließt, <kbd>Esc</kbd> und die Android-Zurück-Geste. Herunterwischen oder Tippen außerhalb schließt den gesamten Drawer.
+- Der Seitentitel stammt aus `title` auf `DropdownMenuContent` oder aus `PopoverTitle` innerhalb von `PopoverHeader`.
+- Die vorherige Seite bleibt gemountet und behält ihren Zustand.
+- `Dialog`, `AlertDialog`, `Sheet` und ein verschachtelter `Drawer` öffnen weiterhin darüber.
+
+<ComponentPreview name="drawer-pages" />
+
+## Vier Richtungen
+
+Öffne per `swipeDirection` von unten, oben, links oder rechts – Eckenradien und Griffausrichtung passen sich automatisch an:
+
+<ComponentPreview name="drawer-directions" />
+
+## Snap Points
+
+Übergib `snapPoints={[0.45, 0.85]}` für halbhohe ↔ ausgefahrene Einrastpunkte im Stil von Apple Karten:
+
+<ComponentPreview name="drawer-snap-points" />
+
+## Props API
+
+### `Drawer`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `swipeDirection` | `'down' \| 'up' \| 'left' \| 'right'` | `'down'` | Einschubkante und Wischrichtung zum Schließen |
+| `showSwipeHandle` | `boolean` | `true` | Zeigt den oberen/seitlichen Ziehgriff |
+| `snapPoints` | `(number \| string)[]` | — | Mehrstufige Höheneinrastpunkte (z. B. `[0.45, 0.85]`) |
+| `modal` | `boolean` | `true` | Mit modalem Hintergrund rendern |
+
+### `DrawerContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `backdrop` | `React.ReactNode` | — | Eigener Hintergrund-Brechungsknoten für zusammengesetzte Komponenten |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Drawer` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.drawer` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<DrawerMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.drawer` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `back` | Zurück |

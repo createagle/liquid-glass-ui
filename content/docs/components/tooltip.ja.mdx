@@ -15,6 +15,8 @@ keywords:
 
 ## ツールバーショートカット表示
 
+デスクトップではツールバーのボタンにホバーまたはフォーカス（タッチ端末では長押し）すると、`<Kbd>` の間隔を内蔵した Liquid Glass ツールチップが表示されます：
+
 <ComponentPreview name="tooltip-liquid-hero" />
 
 ## インストール（Shadcn Registry）
@@ -30,13 +32,19 @@ npx shadcn@latest add @liquid-glass/tooltip
 
 ## 配置方向（Placements）
 
+`side="top" | "bottom" | "left" | "right"` と `align` に対応し、画面端の近くでは自動で反転します：
+
 <ComponentPreview name="tooltip-placements" />
 
 ## 方向矢印
 
+macOS 27 に合わせて既定では矢印なしです。特定の対象を指し示したいときは `showArrow` を有効にします：
+
 <ComponentPreview name="tooltip-shortcut" />
 
 ## ポインタとタッチの操作差
+
+タッチ端末にはホバーがないため、`TooltipTrigger` はポインタの種類（指 / スタイラス。画面幅は無関係）に応じて動作を変えます：
 
 | 入力方式 | 表示 | 非表示 |
 | :--- | :--- | :--- |
@@ -44,7 +52,8 @@ npx shadcn@latest add @liquid-glass/tooltip
 | タッチ / スタイラス（iOS 27） | **長押し**（約 0.45 秒） | 指を離して約 1.5 秒後、または他所タップ |
 
 - タッチ端末では**タップ**でボタン本来の動作を実行し、**長押し**でのみツールチップを表示します。
-- アイコンボタンには必ず `aria-label` を併記してください。
+- 長押しの後に続くクリックと、システムの長押しメニューは抑制されます。
+- ツールチップは補足情報のため、アイコンボタンには必ず `aria-label` を併記してください。
 
 ## Props API
 

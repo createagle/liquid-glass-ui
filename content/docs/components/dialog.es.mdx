@@ -1,0 +1,83 @@
+---
+title: Dialog
+description: "Diálogo centrado Apple Liquid Glass con presentación modal unificada en escritorio y móvil, botón integrado para maximizar a pantalla completa y diseño con encabezado/pie fijos y cuerpo desplazable."
+keywords:
+  - Diálogo
+  - Modal
+  - Maximizar
+  - Pantalla completa
+  - macOS 27
+  - Liquid Glass
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogBody>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`), ofreciendo un modal Liquid Glass centrado unificado en escritorio y móvil:
+
+- **Modal centrado unificado**: impulsado por `@base-ui/react/dialog`, renderiza una ventana Liquid Glass centrada con radio de `26px` tanto en escritorio como en móvil, con reflejos especulares suaves, controles circulares arriba a la derecha y reactividad en vivo a `--liquid-glass-tint`.
+- **Maximizar a pantalla completa**: un botón integrado de maximizar/restaurar a la izquierda del botón de cierre expande el diálogo a todo el viewport (con relleno de zona segura en móvil) y lo restaura al hacer clic.
+- **Encabezado y pie fijos**: `DialogHeader` permanece fijo arriba y `DialogFooter` abajo, mientras el contenido central ocupa toda la altura restante y se desplaza de forma independiente cuando desborda.
+
+## Vista previa en vivo
+
+Abre el diálogo para probar el modal centrado Liquid Glass y el botón superior derecho de maximizar, o ajusta el deslizador de Opacidad de cristal en la barra lateral:
+
+<ComponentPreview name="dialog-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dialog.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dialog
+```
+
+## Diálogo de configuración de uso compartido
+
+Compón `Switch`, `Button` y tarjetas agrupadas limpiamente dentro de la superficie Liquid Glass, o activa `showCloseButton` en `DialogFooter`:
+
+<ComponentPreview name="dialog-share-sheet" />
+
+## Contenido largo desplazable y maximizar
+
+Amplía el ancho mediante `className` (p. ej. `md:max-w-lg`) mientras encabezado y pie permanecen fijos y el contenido central ocupa el resto con desplazamiento independiente:
+
+<ComponentPreview name="dialog-scrollable" />
+
+## Props API
+
+### `DialogContent`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte de cristal; `false` renderiza una superficie 100% opaca |
+| `showCloseButton` | `boolean` | `true` | Renderiza el botón circular de cierre estilo Apple arriba a la derecha |
+| `showMaximizeButton` | `boolean` | `true` | Renderiza el botón de maximizar/restaurar a la izquierda del botón de cierre |
+| `maximized` | `boolean` | — | Estado maximizado controlado que expande el diálogo a todo el viewport |
+| `defaultMaximized` | `boolean` | `false` | Estado maximizado inicial no controlado |
+| `onMaximizedChange` | `(maximized: boolean) => void` | — | Callback ejecutado cuando cambia el estado maximizado |
+| `className` | `string` | — | Personaliza el ancho, radio o espaciado del panel (por defecto `md:max-w-md` sin maximizar) |
+
+### `DialogFooter`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `showCloseButton` | `boolean` | `false` | Añade automáticamente un botón secundario «Cerrar» en el pie |
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`Dialog` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.dialog` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<DialogMessages>` | Textos personalizados combinados sobre los integrados y el `messages.dialog` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `close` | Cerrar |
+| `maximize` | Maximizar |
+| `restore` | Restaurar |

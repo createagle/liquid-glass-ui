@@ -1,0 +1,45 @@
+---
+title: Pagination
+description: مكوّن ترقيم صفحات Apple 27 مبني على Button بكبسولة تمييز للصفحة النشطة وأزرار ghost لبقية الصفحات وأهداف لمس 44px على الجوّال ↔ 32px على سطح المكتب.
+keywords:
+  - ترقيم الصفحات
+  - أرقام الصفحات
+  - التنقل
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`):
+
+- **كبسولات الصفحات**: تُعرض الصفحة النشطة بنمط `default` (لون التمييز المصمت للسمة مع أرقام بيضاء عريضة)، بينما تستخدم الصفحات الأخرى أزرار `ghost` بلا حدود.
+- **أهداف اللمس**: يرث مقاس `icon` من `Button` — 44px على الجوّال ↔ 32px على سطح المكتب.
+- **تدويل مدمج (i18n)**: يحدّد تسميات `Previous` / `Next` تلقائيًا من `<LiquidGlassProvider locale={lang}>` (12 لغة رئيسية)، أو يمكن تجاوزها عبر الخاصية `text`.
+
+<ComponentPreview name="pagination-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/pagination.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/pagination
+```
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Pagination` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.pagination` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<PaginationMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.pagination` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `label` | ترقيم الصفحات |
+| `previous` | السابق |
+| `next` | التالي |
+| `morePages` | المزيد من الصفحات |

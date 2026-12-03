@@ -1,0 +1,67 @@
+---
+title: HoverCard
+description: بطاقة معاينة عائمة عند التمرير بأسلوب macOS 27 Liquid Glass بنصف قطر 22px لملفات المستخدمين وملخصات الروابط ومعاينات المواصفات السريعة مع تكيف تلقائي للمس.
+keywords:
+  - HoverCard
+  - PreviewCard
+  - معاينة عند التمرير
+  - معاينة بالضغط المطوّل
+  - لمس
+  - macOS 27
+  - Liquid Glass
+---
+
+مبنية على `@base-ui/react/preview-card` مع الحفاظ على واجهة التركيب `<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` بنصف قطر `22px` وانكسار حواف `<LiquidSurfaceBackdrop tone="menu" />` لمعاينات خفيفة وواضحة.
+
+## معاينة مشروع Liquid Glass
+
+مرّر المؤشر أو ركّز على زر المشغّل على سطح المكتب (أو انقر/اضغط مطوّلًا على الشاشات اللمسية) لمعاينة البطاقة، واضبط تظليل الزجاج في الشريط الجانبي لملاحظة انكسار النص بالخلفية:
+
+<ComponentPreview name="hover-card-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/hover-card.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/hover-card
+```
+
+## بطاقة متعاون مضمّنة
+
+اعرض معاينات ملفات شخصية هادئة للزملاء أو الكيانات المذكورة داخل النصوص والتعليقات والتوثيق:
+
+<ComponentPreview name="hover-card-profile" />
+
+## الموضع
+
+خصّص جهة الفتح والمحاذاة باستخدام `side` و`align`:
+
+<ComponentPreview name="hover-card-link-preview" />
+
+## التفاعل بالمؤشر مقابل اللمس
+
+بما أن شاشات اللمس لا تحتوي على حالة تمرير، يتكيف `HoverCardTrigger` حسب نوع المؤشر (إصبع/قلم، بغض النظر عن عرض الشاشة — يعمل بسلاسة على iPad أيضًا):
+
+| نوع الإدخال | الفتح | الإغلاق |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | التمرير أو التركيز بلوحة المفاتيح بعد تأخير قصير | أبعد المؤشر عن المشغّل والبطاقة، أو اضغط `Esc` |
+| Touch / Stylus (iOS 27) | **النقر** للتبديل؛ و**الضغط المطوّل** (~0.45 ثانية) يفتح المعاينة دائمًا | انقر على المشغّل مجددًا أو في أي مكان خارج البطاقة |
+
+- عندما يكون المشغّل رابطًا حقيقيًا (`<a href>`) ينتقل النقر كالمعتاد بينما يفتح **الضغط المطوّل** المعاينة، تمامًا مثل معاينات الروابط في iOS.
+- يمنع الفتح بالضغط المطوّل حدث النقر اللاحق ويوقف القوائم الأصلية وتحديد النص.
+- تبقى البطاقة مثبتة قرب المشغّل وتنقلب تلقائيًا عند ضيق المساحة وتستدعي `onOpenChange` بشكل طبيعي.
+
+## Props API
+
+### `HoverCardContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | جهة النافذة المنبثقة |
+| `sideOffset` | `number` | `8` | المسافة بالبكسل بين البطاقة والمشغّل |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | المحاذاة على محور التثبيت |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |

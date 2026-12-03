@@ -1,0 +1,109 @@
+---
+title: Tree
+description: "Árbol estilo Outline View de macOS 27 con expandir/contraer, selección única y casillas en cascada, además de un TreeSelect que abre un menú Liquid Glass en escritorio y un Drawer inferior iOS 27 en móvil."
+keywords:
+  - Árbol
+  - TreeSelect
+  - Vista de árbol
+  - Vista de esquema
+  - Árbol con casillas
+  - Selector en cascada
+  - Jerarquía
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Dos componentes para datos jerárquicos que leen objetos simples `{ id, label | name, children }` (o cualquier otra estructura mediante `getId` / `getChildren` / `renderLabel`):
+
+- **`Tree`**: una lista de esquema con expandir/contraer (animación de altura que respeta `prefers-reduced-motion`), selección única y casillas de verificación con cascada padre/hijo y estado indeterminado. Las filas miden `28px / 13px` en escritorio (macOS 27 Outline View) y `44pt / 16pt` en móvil (objetivo táctil iOS 27). Soporte completo de teclado: `↑ ↓` mover, `← →` contraer/expandir (`←` en una fila contraída salta al padre), `Home / End`, `Enter / Space` seleccionar o marcar.
+- **`TreeSelect`**: elige un nodo de un árbol. El disparador es idéntico a `SelectTrigger` (cápsula de cristal, Bordered u Over-Glass). En escritorio (`>= 768px`) abre un menú Liquid Glass de `14px` cuyas filas usan el resaltado de acento de macOS Menu Item; en móvil (`< 768px`) abre el Drawer inferior estándar de iOS 27.
+- **Móvil (`< 768px` · iOS 27)**: ambos cambian a navegación paso a paso, como la app Archivos o GitHub en teléfono: un nivel por página en tarjetas Inset Grouped; una fila padre termina en `›` e introduce a sus hijos deslizando, y un botón de atrás regresa. Se abre en el nivel que contiene el nodo seleccionado. En modo selección única cada fila seleccionable tiene un radio inicial: el radio selecciona el nodo donde aparece (padres incluidos), mientras que tocar una fila padre la abre; las hojas se eligen tocando en cualquier parte de la fila. `expandedIds` solo aplica al esquema de escritorio.
+
+## Árbol de navegación
+
+`showSelectedCheck={false}` resalta toda la fila seleccionada, como un elemento activo de Sidebar. `getSelectable` impide seleccionar carpetas: hacer clic solo las despliega. `renderIcon` recibe el estado expandido para que las carpetas puedan cambiar de icono:
+
+<ComponentPreview name="tree-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tree
+```
+
+## Casillas de verificación
+
+`checkable` activa la selección múltiple. Marcar un padre marca todos los hijos habilitados; un padre queda marcado cuando todos sus hijos lo están y muestra estado indeterminado en caso contrario. Los hijos deshabilitados conservan su estado; en ese caso el siguiente clic en el padre desmarca el resto. `checkStrictly` desacopla padres e hijos. `checkedIds` solo enumera nodos completamente marcados:
+
+<ComponentPreview name="tree-checkable" />
+
+## TreeSelect
+
+Admite `value` controlado/no controlado, `allowClear`, `size="sm"`, `disabled` y envío nativo de formularios mediante `name` / `required` (un input oculto). Pasa la etiqueta del campo como `title` para el encabezado del Drawer móvil.
+
+`multiple` cambia a casillas de verificación con la misma cascada padre/hijo que `Tree` (`checkStrictly` la desactiva); `value` pasa a ser `string[]`. El disparador lista solo las selecciones de mayor nivel (un padre totalmente marcado representa todo su subárbol) mostrando el primero más un contador `+N`. El menú de escritorio permanece abierto al marcar; el Drawer móvil añade un botón Listo y `name` envía un input oculto por id:
+
+<ComponentPreview name="tree-select" />
+
+## Props API
+
+### `Tree`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `data` | `T[]` | — | Nodos raíz |
+| `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | Leer el id y los hijos de un nodo |
+| `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Contenido de fila |
+| `renderIcon` | `(node, { expanded }) => ReactNode` | — | Icono inicial (con tinte de acento por defecto) |
+| `getDisabled` / `getSelectable` | `(node) => boolean` | — | Deshabilitar una fila / impedir que un nodo sea seleccionado |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Estado de expansión (esquema de escritorio; móvil navega por niveles) |
+| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Selección única; se habilita pasando cualquiera de estas props |
+| `showSelectedCheck` | `boolean` | `true` | Marca de verificación final en escritorio, radio inicial en móvil; `false` resalta toda la fila en su lugar |
+| `checkable` | `boolean` | `false` | Activar casillas de verificación |
+| `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | Nodos completamente marcados |
+| `checkStrictly` | `boolean` | `false` | Padres e hijos se marcan de forma independiente |
+| `glass` | `boolean` | Heredado | Material de las casillas de verificación |
+| `disableMotion` | `boolean` | `false` | Desactivar la animación de expandir/contraer |
+
+### `TreeSelect`
+
+Acepta `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` y `disableMotion` igual que `Tree`, además de:
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `multiple` | `boolean` | `false` | Selección múltiple con casillas |
+| `value` / `defaultValue` / `onValueChange` | `string \| null` (`string[]` with `multiple`) | `null` / `[]` | ID(s) de nodo seleccionado; `null` / `[]` al limpiar |
+| `checkStrictly` | `boolean` | `false` | Con `multiple`: sin cascada padre/hijo |
+| `placeholder` | `ReactNode` | `'Select'` | Texto del disparador cuando no hay nada seleccionado |
+| `title` | `ReactNode` | `'Select'` | Encabezado del Drawer móvil |
+| `emptyText` | `ReactNode` | `'No options'` | Mostrado cuando `data` está vacío |
+| `allowClear` | `boolean` | `false` | Botón de limpiar en el disparador |
+| `size` | `'default' \| 'sm'` | `'default'` | Misma escala que `SelectTrigger` |
+| `glass` | `boolean` | `true` | Disparador y menú de cristal; `false` renderiza ambos 100% opacos |
+| `name` / `required` / `disabled` | — | — | Integración de formulario (input oculto) |
+| `contentClassName` | `string` | — | Clases para el menú de escritorio / Drawer móvil |
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`Tree`, `TreeSelect` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.tree` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<TreeMessages>` | Textos personalizados combinados sobre los integrados y el `messages.tree` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `title` | Seleccionar |
+| `empty` | Sin opciones |
+| `clear` | Borrar |
+| `back` | Atrás |
+| `done` | Listo |

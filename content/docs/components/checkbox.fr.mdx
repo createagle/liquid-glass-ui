@@ -1,0 +1,51 @@
+---
+title: Checkbox
+description: "Case à cocher responsive Apple Liquid Glass avec sémantique unifiée en carré arrondi sur toutes les plateformes (carré pour sélection multiple, cercle pour radio), zones tactiles agrandies sur mobile, précision bureau macOS 27, état indéterminé, verre orthogonal et animation à ressort."
+keywords:
+  - Case à cocher
+  - Indéterminé
+  - Sélection multiple
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Checkbox>`), s'adaptant proprement entre plateformes via des breakpoints CSS purs (`md:` / `768px`) :
+
+- **Sémantique unifiée** : conserve une silhouette de **carré arrondi** sur bureau comme sur mobile afin de rester visuellement distincte des boutons radio circulaires `RadioGroup`.
+- **Bureau (`>= 768px` · macOS 27)** : alignée sur Apple macOS 27 UI Kit `3 Rg`, par défaut `16×16` (rayon `5px`) avec surface non cochée subtilement translucide et remplissage brillant Apple Blue à fort contraste une fois cochée ou indéterminée.
+- **Mobile (`< 768px` · iOS 27)** : conserve la forme de carré arrondi en s'agrandissant à `22×22` (rayon `6px`) avec une zone tactile élargie pour le pouce.
+- **État indéterminé et animation** : prise en charge native de `indeterminate` (tiret arrondi centré) et indicateur à ressort `motion/react`, respectant `prefers-reduced-motion`.
+
+## Aperçu en direct responsif (Tout sélectionner et indéterminé)
+
+Cochez ou décochez les éléments enfants ci-dessous pour voir la case supérieure « Tout sélectionner » passer entre coché, mixte et décoché ; basculez **Bureau / Mobile** en haut à droite pour comparer les tailles :
+
+<ComponentPreview name="checkbox-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/checkbox.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/checkbox
+```
+
+## Échelle de tailles et états désactivés
+
+Inclut les tailles responsives `sm`, `default` et `lg` calibrées pour le tactile mobile et la précision sur bureau :
+
+<ComponentPreview name="checkbox-sizes" />
+
+## Props API
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Échelle de tailles (carré arrondi : mobile `18/22/26px` ↔ bureau `14/16/20px`) |
+| `glass` | `boolean` | `true` | L'état non coché utilise Liquid Glass réagissant à la teinte globale ; `false` rend un remplissage Bordered 100 % opaque |
+| `indeterminate` | `boolean` | `false` | Affiche l'état indéterminé à tiret centré de macOS 27 |
+| `disableMotion` | `boolean` | `false` | Désactive l'animation à ressort de l'indicateur de coche |

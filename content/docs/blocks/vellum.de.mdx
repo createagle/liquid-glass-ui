@@ -63,36 +63,39 @@ const storage: FileStorageAdapter = {
 <VellumEditor value={content} onChange={setContent} fileStorageAdapter={storage} />;
 ```
 
-Jeder Callback erhält `nodeType` (`image`, `file`, `excalidraw`, `drawio` oder `mindMap`) für ordner-, größen- oder rechteabhängige Regeln.
+Jeder Callback erhält `nodeType` (`image`, `file`, `excalidraw`, `drawio` oder `mindMap`), sodass Sie Ordner, Größenlimit oder Berechtigung je Knotentyp festlegen können. Wird ein externer Dateilink in Ihren Speicher übernommen, lautet der Typ `file`.
 
 Mit Adapter übernimmt der Editor außerdem:
 
-- automatisches Speichern eingefügter Screenshots, abgelegter Dateien und `blob:`/`data:`-Bilder;
-- Erkennung externer Dateien beim Einfügen oder Importieren mit Übernahme in Ihren Speicher (`fetchRemote` als Server-Proxy für CORS-gesperrte Quellen, `isOwnUrl` für eigene Domains).
+- speichert eingefügte Screenshots, abgelegte Dateien und `blob:`- / `data:`-Bilder automatisch: Bilder folgen dem Ressourcenmodus (hochgeladen und durch einen Speicherschlüssel ersetzt oder als Data-URL eingebettet, siehe unten), Anhänge werden immer hochgeladen;
+- listet externe Dateien auf, die beim Einfügen oder Importieren ankommen (Bilder, Anhänge, Links zu Dateien), und bietet an, die ausgewählten in Ihrem Speicher abzulegen. Browser können nur Dateien herunterladen, die Cross-Origin-Zugriffe erlauben; stellen Sie für alle übrigen `fetchRemote` bereit (meist ein eigener Server-Proxy) und `isOwnUrl` für URLs, die bereits Ihnen gehören (etwa die Domain eines öffentlichen Buckets).
 
-Der Editor löscht gespeicherte Dateien nie automatisch (für Undo); bereinigen Sie ungenutzte Dateien im eigenen Speicher-Flow.
+Der Editor löscht gespeicherte Dateien nie, auch nicht, wenn ein Bild entfernt wird, denn Rückgängig kann es zurückholen. Bereinigen Sie ungenutzte Dateien in Ihrem eigenen Speichervorgang.
 
-> **Zur Live-Demo**: Da diese Dokumentationsseite statisch ohne Backend exportiert wird, simuliert die Vorschau Uploads über **IndexedDB** im Browser (`idb:<nodeType>/…`, bis 10 MB pro Datei). Ersetzen Sie dies in Produktion durch Ihren Server oder Object Storage (Cloudflare R2, S3, Supabase Storage).
+> **Zur Live-Demo**: Da diese Dokumentationsseite statisch ohne Backend exportiert wird, simuliert die Vorschau Uploads über **IndexedDB** im Browser (`idb:<nodeType>/…`, bis 10 MB pro Datei). Die Dateien bleiben nur in Ihrem lokalen Browser, sodass Sie Upload-Fortschritt, Speicherschlüssel und den Wechsel zwischen Inline und Upload direkt testen können. Ersetzen Sie dies in Produktion durch Ihren Server oder Object Storage (Cloudflare R2, S3, Supabase Storage).
 
 ## Inline oder Upload
 
-Die gesamte Ressource eines Bild-, Excalidraw-, draw.io- oder Mindmap-Knotens kann im Dokument oder im Speicher liegen:
+Die **gesamte Ressource** eines Bild-, Excalidraw-, draw.io- oder Mindmap-Knotens kann im Dokument oder in Ihrem Speicher liegen:
 
 | Knoten | Inline | Upload |
 | :--- | :--- | :--- |
 | Bild | `src` ist eine Data-URL | Originaldatei wird hochgeladen; `src` ist der Speicherschlüssel |
 | Excalidraw / draw.io / Mindmap | Quelldaten `data` und SVG-Cache `svg` bleiben im Knoten | Diagramm wird als JSON (`{ type, data, svg }`) hochgeladen; der Knoten speichert nur `src` |
 
-- `resourceMode` (Standard `"upload"`) legt den Modus für neue Knoten fest; jeder Knoten lässt sich unter **Speicher** umstellen (rückgängig machbar).
-- Ohne Adapter sind alle Knoten inline. Inline-Bilder müssen PNG, JPEG, GIF, WebP oder AVIF sein.
-- Editor und Reader laden hochgeladene Diagramme über `resolve`; übergeben Sie `fileStorageAdapter` auch an `VellumRenderer`.
-- Fortschritt, Fehler und Moduswechsel werden per `toast` gemeldet; binden Sie `<Toaster />` einmal in Ihrer App ein.
+- `resourceMode` (Standard `"upload"`) legt fest, wie neue Knoten gespeichert werden. Jeder Knoten lässt sich in seinem Blockmenü unter **Speicherort** umstellen; dabei wird die gesamte Ressource umgewandelt, und die Änderung kann rückgängig gemacht werden.
+- Vorhandene Knoten behalten ihren Modus: Beim Bearbeiten eines hochgeladenen Diagramms wird eine neue Datei hochgeladen, ein eingebettetes bleibt eingebettet. Schlägt ein Upload fehl, wird der Knoten stattdessen inline gespeichert, sodass nichts verloren geht.
+- Ohne Speicheradapter sind alle Knoten inline. Inline-Bilder müssen PNG, JPEG, GIF, WebP oder AVIF sein (der Reader entfernt SVG-Data-URLs).
+- Editor und Reader laden hochgeladene Diagramme über `resolve`. `renderVellumHtml` gibt nur den Speicherschlüssel aus, und das Diagramm wird im Browser geladen; übergeben Sie `fileStorageAdapter` daher auch an den Reader.
+- Bilder innerhalb eines Diagramms werden immer als Data-URL in dessen Daten eingebettet. Zwei Laufzeiten greifen auf das Netzwerk zu: Der draw.io-Editor läuft in einem iframe auf `embed.diagrams.net` (das Diagramm-XML wird dorthin übergeben), und Excalidraw lädt seine handschriftlichen Schriften von `esm.sh` und bettet die verwendeten Glyphen in den SVG-Cache ein.
+- Ein Moduswechsel oder erneuter Upload löscht die vorherige Datei nie; bereinigen Sie sie in Ihrem eigenen Speichervorgang.
+- Upload-Fortschritt, Fehler und Speicherwechsel werden über `toast` aus dieser Bibliothek gemeldet; binden Sie `<Toaster />` einmal in Ihrer App ein, um sie anzuzeigen.
 
 ## Leseansicht
 
 <ComponentPreview name="vellum-renderer-demo" />
 
-`VellumRenderer` rendert gespeicherte Inhalte im selben Stil inklusive interaktiver Elemente: Codeblöcke mit Kopierfunktion, Mermaid, verschiebbare Diagramme, Mindmaps, Embeds und Toggles.
+`VellumRenderer` rendert gespeicherte Inhalte im selben Stil inklusive interaktiver Elemente: Codeblöcke mit Kopierfunktion, Mermaid, verschiebbare Diagramme, Mindmaps, Embeds und Toggles. Er ist transparent; platzieren Sie ihn daher direkt auf der Seite oder in einer `Card`.
 
 ```tsx
 import { VellumRenderer } from '@/components/blocks/vellum';
@@ -100,7 +103,7 @@ import { VellumRenderer } from '@/components/blocks/vellum';
 <VellumRenderer content={article.content} fileStorageAdapter={storage} />;
 ```
 
-Für Leseseiten rendern Sie bereinigtes HTML auf dem Server und übergeben es als `html`:
+Rendern Sie für Leseseiten bereinigtes HTML auf dem Server und übergeben Sie es als `html`, damit die erste Darstellung nicht auf das Editor-Schema wartet:
 
 ```tsx
 // app/articles/[id]/page.tsx (Server Component)
@@ -117,7 +120,7 @@ Der Server-Einstieg importiert `server-only`; niemals im Client-Code importieren
 
 ## Sprache
 
-Alle integrierten Texte folgen `<LiquidGlassProvider locale>` in 12 Sprachen — einschließlich Excalidraw und draw.io. Einzelne Texte überschreiben Sie mit `messages`:
+Alle integrierten Texte (Symbolleiste, Menüs, Dialoge, Platzhalter) folgen `<LiquidGlassProvider locale>` in 12 Sprachen, und die Oberflächen von Excalidraw und draw.io wechseln mit. Einzelne Texte überschreiben Sie mit `messages`:
 
 ```tsx
 <VellumEditor messages={{ placeholder: 'Antwort schreiben…' }} />
@@ -125,7 +128,7 @@ Alle integrierten Texte folgen `<LiquidGlassProvider locale>` in 12 Sprachen —
 
 ## Position der Symbolleiste
 
-`showToolbar={false}` blendet die integrierte Symbolleiste aus, um `EditorToolbar` an anderer Stelle zu platzieren:
+`showToolbar={false}` blendet die integrierte Symbolleiste aus, sodass Sie `EditorToolbar` an anderer Stelle rendern können (z. B. in einer fixierten Kopfzeile). Die Editor-Instanz erhalten Sie über `onCreate`:
 
 ```tsx
 const [editor, setEditor] = React.useState<Editor | null>(null);
@@ -150,7 +153,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `editable` | `boolean` | `true` | `false` aktiviert Schreibschutz und blendet Symbolleiste aus |
 | `showToolbar` | `boolean` | `true` | Integrierte Symbolleiste rendern |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Aktiviert Uploads und löst Speicherschlüssel auf |
-| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Speichermodus für neue Bild- und Diagrammknoten |
+| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Wie neue Bild- und Diagrammknoten ihre Ressource speichern (mit Adapter); pro Knoten umschaltbar |
 | `locale` | `LiquidGlassLocaleInput` | Globales `locale` | UI-Sprache dieser Instanz; überschreibt `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<VellumMessages>` | Standardtexte | Textüberschreibungen, zusammengeführt mit Standardtexten und globalem `messages.vellum` |
 | `glass` | `boolean` | `true` | Liquid Glass-Oberfläche (`medium`, wie `Card`); `glass={false}` ist 100 % deckend |

@@ -1,0 +1,68 @@
+---
+title: Slider
+description: شريط تمرير أفقي كبسولي Liquid Glass مستوحى من Apple iOS 27 وmacOS 27، يتمدّد إلى قطرة انكسار شفافة أثناء السحب مع علامات تدريج ونطاقات بمقبضين ومسارات زجاجية بأسلوب مركز التحكّم.
+keywords:
+  - شريط تمرير
+  - منزلق مستوى الصوت
+  - منزلق السطوع
+  - Liquid Glass
+  - انكسار بصري
+  - التدريجات
+  - حركة
+---
+
+مبني على `@base-ui/react/slider` و`LiquidLens` و`motion/react` لمحاكاة نسب وانكسار السحب في منزلقات Liquid Glass في **Apple macOS 27** و**iOS 27** بأمانة:
+
+- **مقبض قطرة انكسار**: يؤدي الضغط على مقبض الكبسولة أو سحبه إلى تمدّده في عدسة بصرية شفافة (`LiquidLens`) تكبّر وتثني المسار الأزرق وعلامات التدريج أسفلها قبل أن ترتد بسلاسة عند الإفلات.
+- **تدريجات ونطاق أصليان**: يدعم القيم الفردية والنطاقات ذات المقبضين وعلامات التدريج متساوية التباعد بأسلوب إعدادات النظام في macOS (`ticks`).
+- **متجاوب مع منطقة العرض**: يكيّف تلقائيًا سماكة المسار وأبعاد المقبض بين `< 768px` (iOS 27) و`>= 768px` (macOS 27).
+
+## منزلق Liquid Glass الانكساري
+
+اضغط واسحب مقبض الكبسولة الأفقي يمينًا أو يسارًا لمشاهدة القطرة السائلة تكسر شريط التعبئة الأزرق مع تشتّت لطيف عند الحواف:
+
+<ComponentPreview name="slider-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/slider.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/slider
+```
+
+## تدريجات macOS
+
+مرّر `ticks` (قيمة منطقية أو عدد مخصّص) لعرض علامات تدريج متساوية التباعد بأسلوب إعدادات النظام في macOS أسفل المسار:
+
+<ComponentPreview name="slider-ticks" />
+
+## نطاق بمقبضين
+
+مرّر مصفوفة من رقمين لاختيار نطاق، ليحصل كل مقبض على قطرته الانكسارية المستقلة:
+
+<ComponentPreview name="slider-range" />
+
+## مسار مركز التحكّم الزجاجي
+
+اقرن مسار `glass` الافتراضي مع `size="lg"` لمنزلقات السطوع ومستوى الصوت بأسلوب مركز التحكّم في Apple:
+
+<ComponentPreview name="slider-control-center" />
+
+## Props API
+
+### `Slider`
+
+يدعم جميع خصائص `Slider.Root` القياسية من `@base-ui/react/slider` (`value`، `defaultValue`، `onValueChange`، `min`، `max`، `step`، `orientation`، `disabled` وغيرها) بالإضافة إلى:
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مسار Liquid Glass شبه شفاف ومقبض قطرة انكسار أثناء السحب؛ القيمة `false` تعرض مسارًا رماديًا معتمًا 100% ومقبضًا أبيض مصمتًا |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | مقياس حجم متجاوب معاير للجوّال وسطح المكتب |
+| `ticks` | `boolean \| number` | `false` | عرض علامات تدريج متساوية التباعد بأسلوب macOS (أو تحديد العدد الدقيق) |
+| `refraction` | `number` | `1` | مضاعف انكسار سنيل لحافة القطرة المسحوبة |
+| `dispersion` | `number` | `0.055` | تشتّت لوني RGB لطيف عند حواف القطرة (القيمة `0` تعطّله) |
+| `disableMotion` | `boolean` | `false` | تعطيل انكسار العدسة السائلة وفيزياء النابض (يحترم `prefers-reduced-motion`) |

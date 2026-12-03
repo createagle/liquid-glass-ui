@@ -1,0 +1,52 @@
+---
+title: ButtonGroup
+description: "Unisce più pulsanti in una capsula toolbar condivisa Apple 27 (`rounded-full` in orizzontale, `22px / 14px` in verticale), in Liquid Glass di default o nella stessa identica capsula 100% opaca con `glass={false}`."
+keywords:
+  - ButtonGroup
+  - Barra strumenti
+  - Pulsanti segmentati
+  - Capsula in vetro
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`, con supporto per `orientation`):
+
+- **Geometria capsula condivisa**: i gruppi orizzontali usano sempre `rounded-full` e quelli verticali raggi `22px ↔ 14px`, mantenendo 4px (iOS) / 2px (macOS) di rientro interno coerente con l'altezza del singolo pulsante.
+- **Prefisso testo**: `ButtonGroupText` renderizza una capsula Bordered neutra allineata all'altezza interna.
+- **Liquid Glass e opaco (`glass`)**: di default una capsula Liquid Glass `Regular - Small` i cui pulsanti figli passano automaticamente a Over-Glass (ideale con `variant="ghost"`). Passare `glass={false}` mantiene esattamente la stessa geometria 100% opaca; dentro un'altra superficie in vetro diventa automaticamente una capsula piatta Over-Glass.
+
+<ComponentPreview name="button-group-demo" />
+
+## Capsula in vetro condivisa
+
+<ComponentPreview name="button-group-glass" />
+
+```tsx
+<ButtonGroup glass aria-label="Document actions">
+  <Button size="icon" variant="ghost" aria-label="Share">
+    <ShareIcon />
+  </Button>
+  <Button size="icon" variant="ghost" aria-label="Edit">
+    <PencilIcon />
+  </Button>
+</ButtonGroup>
+```
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button-group
+```
+
+## Props
+
+### ButtonGroup
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Direzione del layout |
+| `glass` | `boolean` | `true` | Capsula toolbar Liquid Glass condivisa con pulsanti figli Over-Glass; `false` mantiene la stessa capsula arrotondata 100% opaca; dentro un'altra superficie in vetro passa a una capsula piatta Over-Glass |

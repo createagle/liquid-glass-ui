@@ -1,0 +1,51 @@
+---
+title: Card
+description: "Carte conteneur responsive Apple Liquid Glass avec verre en couche isolée par défaut (préservant la réfraction des gouttes de Switch/Slider internes), réfraction optique de bord, mode opaque `glass={false}` et regroupement imbriqué Over-Glass automatique."
+keywords:
+  - Carte
+  - Conteneur
+  - Boîte de groupe
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`), conçue selon les directives Apple macOS 27 et iOS 27 :
+
+- **Liquid Glass en couche isolée par défaut** : utilise une couche d'arrière-plan sœur `-z-10` afin que Chromium ne crée pas de Backdrop Root imbriqué, préservant ainsi la réfraction optique des contrôles enfants `Switch`, `Slider` et `Tabs`.
+- **Véritable réfraction optique de bord** : le mode verre monte toujours `<LiquidSurfaceBackdrop />` pour des reflets SDF en direct (les navigateurs sans filtres SVG d'arrière-plan basculent sur du verre dépoli).
+- **Mode opaque et adaptation imbriquée Over-Glass** : passez `glass={false}` pour une carte 100 % opaque ; imbriquée dans une autre surface en verre (Card en verre, Dialog, Popover, etc.), elle passe automatiquement en Over-Glass (fidèle aux `Group Boxes` de macOS 27). Les contrôles enfants `Button`, `Input` et `Textarea` dans une Card en verre s'adaptent eux aussi automatiquement en Over-Glass.
+
+## Aperçu en direct responsif (Carte groupée imbriquée et Switch)
+
+La carte externe utilise la réfraction optique de bord tout en hébergeant une carte compacte Over-Glass automatique et un `Switch` ; ajustez la Teinte du verre et la Couleur d'accent dans la barre latérale gauche pour observer les changements en direct :
+
+<ComponentPreview name="card-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/card.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/card
+```
+
+## Carte de notification compacte (Small)
+
+Utilisez `size="sm"` pour des coins et marges internes plus compacts dans les résumés de notifications ou widgets de barre latérale :
+
+<ComponentPreview name="card-compact" />
+
+## Props API
+
+### `Card`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `size` | `'default' \| 'sm'` | `'default'` | Densité et rayon d'angle (`26px/22px` par défaut, `20px/16px` pour `sm`) |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque. Passe automatiquement en Over-Glass sur une surface en verre |
+| `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Contexte de surface ; `'over-glass'` automatiquement dans les conteneurs en verre, ou passez-le explicitement pour le remplacer |

@@ -1,0 +1,67 @@
+---
+title: HoverCard
+description: "Carte d'aperçu au survol Liquid Glass macOS 27 au rayon de 22px pour profils utilisateur, résumés de liens et aperçus rapides avec adaptation automatique au tactile."
+keywords:
+  - HoverCard
+  - PreviewCard
+  - Aperçu au survol
+  - Aperçu par appui long
+  - Tactile
+  - macOS 27
+  - Liquid Glass
+---
+
+Construite sur `@base-ui/react/preview-card`, conservant l'API compositive `<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` avec un rayon de `22px` et la réfraction de bord `<LiquidSurfaceBackdrop tone="menu" />` pour des aperçus légers et lisibles.
+
+## Aperçu de projet Liquid Glass
+
+Survolez ou focalisez le bouton déclencheur sur bureau (touchez ou maintenez appuyé sur tactile) pour afficher la carte, et ajustez la Teinte du verre à gauche pour observer la réfraction du texte :
+
+<ComponentPreview name="hover-card-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/hover-card.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/hover-card
+```
+
+## Carte collaborateur en ligne
+
+Affichez des aperçus de profil discrets pour les coéquipiers ou entités mentionnés dans un texte, des commentaires ou une documentation :
+
+<ComponentPreview name="hover-card-profile" />
+
+## Positionnement
+
+Personnalisez le côté d'ouverture et l'alignement à l'aide de `side` et `align` :
+
+<ComponentPreview name="hover-card-link-preview" />
+
+## Interaction pointeur vs tactile
+
+Comme les écrans tactiles n'ont pas d'état hover, `HoverCardTrigger` s'adapte au type de pointeur (doigt/stylet, quelle que soit la largeur du viewport — fonctionne aussi sur iPad) :
+
+| Type d'entrée | Ouvrir | Fermer |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Survol ou focus clavier après un court délai | Éloignez le pointeur du déclencheur et de la carte, ou appuyez sur `Esc` |
+| Touch / Stylus (iOS 27) | **Toucher** pour basculer ; **appui long** (~0,45s) ouvre toujours l'aperçu | Touchez à nouveau le déclencheur ou n'importe où hors de la carte |
+
+- Lorsque le déclencheur est un vrai lien (`<a href>`), toucher navigue normalement tandis qu'un **appui long** ouvre l'aperçu, comme les aperçus de liens iOS.
+- L'ouverture par appui long supprime le clic suivant et bloque les menus natifs/sélection de texte.
+- La carte reste ancrée près du déclencheur, se retourne automatiquement si l'espace manque et déclenche `onOpenChange` normalement.
+
+## Props API
+
+### `HoverCardContent`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Côté du popup |
+| `sideOffset` | `number` | `8` | Distance en px entre la carte et le déclencheur |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alignement le long de l'axe d'ancrage |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque |

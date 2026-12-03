@@ -13,7 +13,7 @@ keywords:
 
 `FilterPanel`은 목록 페이지 상단에 두는 블록(`registry:block`)입니다. 업무 로직이 없으므로 URL 쿼리를 `values`로 변환해 넘기고, `onApply` 결과를 다시 URL에 쓰면 됩니다.
 
-- **초안 방식**: 칩 선택과 검색어 입력은 초안만 바꾸며, '검색'(또는 검색 필드에서 Enter)으로 적용합니다. '초기화'는 즉시 지우고 적용합니다.
+- **초안 방식**: 칩 선택과 검색어 입력은 초안만 바꾸며, '검색'(또는 검색 필드에서 Enter)으로 적용합니다. '초기화'는 즉시 지우고 적용합니다. `values`가 외부에서 바뀌면(뒤로 / 앞으로) 초안도 그 값으로 다시 시작합니다.
 - **접기**: 앞쪽 `alwaysVisible` 행은 항상 보이고 나머지는 '필터 더 보기'에 접히며, 버튼에 숨겨진 적용 필터 수가 표시됩니다.
 - **Apple 27 칩**: `ToggleGroupItem variant="outline"` 캡슐로, 미선택은 Bordered, 선택 시 강조색 채움입니다. 단일 선택 행은 선택된 칩을 다시 누르면 해제됩니다.
 - **Liquid Glass**: 패널은 유리 `Card`이며(내부 검색 필드와 칩은 Over-Glass로 자동 전환) `glass={false}`면 100% 불투명입니다.
@@ -31,6 +31,12 @@ npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
 npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
+
+`card`, `drawer`, `input-group`, `toggle-group`, `badge`, `skeleton`과 함께 `components/blocks/filter-panel/`에 설치됩니다.
+
+## 참고
+
+[데이터 테이블](/ko/docs/blocks/data-table) 블록과 함께 쓰기 좋습니다. 둘 다 상태를 URL에 보관합니다.
 
 ## Props API
 

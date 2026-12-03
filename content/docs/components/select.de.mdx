@@ -1,0 +1,88 @@
+---
+title: Select
+description: "Responsives Apple-Liquid-Glass-Auswahlfeld, das auf dem Desktop ein schwebendes macOS-27-Liquid-Glass-Dropdown zeigt und auf Mobilgeräten automatisch zu einer wischbaren unteren iOS-27-Liquid-Glass-Drawer-Liste wechselt."
+keywords:
+  - Auswahl
+  - Dropdown
+  - "Bottom-Drawer"
+  - Drawer
+  - Sheet
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Standard-shadcn/ui-JSX-API (`<Select>` / `<SelectTrigger>` / `<SelectValue>` / `<SelectContent>` / `<SelectGroup>` / `<SelectItem>`), die sich automatisch via `useIsMobile()` (`768px`) anpasst:
+
+- **Desktop (`>= 768px` · macOS 27)**: Angetrieben von `@base-ui/react/select`, öffnet ein schwebendes Liquid-Glass-Menü mit `#0069F9`-Hover-Hervorhebung, nachgestellten Häkchen und Tastaturnavigation.
+- **Mobil (`< 768px` · iOS 27)**: Wechselt automatisch zu einem schwebenden unteren Liquid-Glass-`Drawer` (`@base-ui/react/drawer`) mit Wischen-zum-Schließen, oberem Griff, `50px+`-Inset-Grouped-Zeilen und nachgestellten Apple-Blue-Häkchen.
+
+## Responsive Live-Vorschau
+
+Zeigt standardmäßig das macOS-27-Dropdown; klicken Sie oben rechts auf das **Mobil-Symbol**, um den unteren iOS-27-Drawer zu testen, oder schalten Sie auf **Code** um, um das vollständige Beispiel zu prüfen:
+
+<ComponentPreview name="select-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/select.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/select
+```
+
+## Trigger-Stile & Größen
+
+Trigger nutzen standardmäßig Liquid Glass (`Regular - Small`-Kapsel passend zu `Button`); übergeben Sie `glass={false}` für opake Bordered-Trigger oder verschachteln Sie sie in Dialog/Popover/Glas-Card für automatische flache Over-Glass-Füllungen. Unterstützt `default`, `sm` und deaktivierte Zustände:
+
+<ComponentPreview name="select-variants" />
+
+## Gruppen & Trenner
+
+Rendert auf dem Desktop kompakte Abschnittsüberschriften und Haarlinien und verwandelt sich auf Mobilgeräten automatisch in iOS-27-Inset-Grouped-Karten:
+
+<ComponentPreview name="select-grouped" />
+
+## Gesteuerter Zustand
+
+Unterstützt vollständig gesteuertes `value` / `onValueChange` sowie native Formularübermittlung über `name` / `required` (synchronisiert im mobilen Drawer-Modus automatisch ein verstecktes `<input>`):
+
+<ComponentPreview name="select-controlled" />
+
+## Props API
+
+### `SelectTrigger`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Steuerelementmaterial; `false` rendert das 100 % opake Bordered-Pendant; wechselt auf Glasflächen automatisch zu Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Oberflächenkontext überschreiben |
+| `size` | `'default' \| 'sm'` | `'default'` | Desktop `32px / 28px`, wechselt auf Mobilgeräten automatisch zu `46px / 38px` |
+| `disableMotion` | `boolean` | `false` | Feder-Druckanimation des Triggers deaktivieren |
+
+### `SelectContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |
+| `title` | `React.ReactNode` | `'Select'` | Kopftitel, der im unteren mobilen Drawer angezeigt wird |
+| `side` / `align` / `sideOffset` | Base UI Positioner | `'bottom' / 'start' / 6` | Nur Desktop-Dropdown-Positionierung |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Select` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.select` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<SelectMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.select` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `title` | Auswählen |

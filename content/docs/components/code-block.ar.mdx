@@ -1,0 +1,87 @@
+---
+title: CodeBlock
+description: عارض شيفرة بمادة Liquid Glass افتراضيًا مع خط SF Mono، وأرقام أسطر ثابتة، وتمييز الفروقات diff، وتلوين صياغة بأسلوب Xcode، والنسخ بنقرة واحدة.
+keywords:
+  - CodeBlock
+  - شيفرة
+  - نسخ
+  - أرقام الأسطر
+  - الفروقات
+  - الطرفية
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / `CodeBlockActions` / `CodeBlockWrapButton` / `CodeBlockCopyButton` / `CodeBlockContent` / `CodeBlockLine` / `CodeBlockFooter`):
+
+- **Liquid Glass افتراضيًا**: يستخدم خلفية Liquid Glass `medium` المتفاعلة مع التظليل العام؛ مرّر `glass={false}` لسطح شيفرة معتم 100%، ويتحول تلقائيًا إلى Over-Glass داخل بطاقات الزجاج أو مربعات الحوار.
+- **طباعة متجاوبة**: نصف قطر 14px وخط أحادي 13px على الهاتف ↔ نصف قطر 10px وخط أحادي 12px على سطح المكتب، مع تصغير درجة واحدة عند `size="sm"`.
+- **أرقام أسطر ثابتة وصفوف الفروقات**: يفعّل `lineNumbers` الترقيم (`startLine` يحدد البداية) المثبّت عند التمرير الأفقي؛ ويدعم `CodeBlockLine` أنماط `added` و`removed` و`highlighted` مع شريط تمييز جانبي.
+- **تلوين صياغة بأسلوب Xcode**: مرّر `language` (مثل `"tsx"` و`"bash"` و`"swift"`) إلى `CodeBlockContent` لتلوين shiki المستوحى من سمات Xcode الفاتحة والداكنة. يُحمَّل كسولًا في المتصفح بتعبيرات JS خالصة (دون WASM) وبلا إزاحة في التخطيط.
+- **أزرار التفاف الأسطر والنسخ**: ضع `CodeBlockWrapButton` و`CodeBlockCopyButton` داخل `CodeBlockActions` (ظاهرة دائمًا في `CodeBlockHeader`، أو عائمة أعلى الزاوية عند التمرير/التركيز على سطح المكتب ودائمة على الأجهزة اللمسية).
+
+<ComponentPreview name="code-block-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/code-block.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/code-block
+```
+
+## أسطر الفروقات والطرفية والأخطاء
+
+<ComponentPreview name="code-block-diff" />
+
+## Props API
+
+### CodeBlock
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | يضيف `destructive` حدًا ونصًا أحمر لسجلات الأخطاء |
+| `size` | `'default' \| 'sm'` | `'default'` | كثافة الخط والحواشي |
+| `wrap` | `boolean` | — | حالة التفاف الأسطر المتحكم بها والمتزامنة مع `CodeBlockWrapButton` |
+| `defaultWrap` | `boolean` | `false` | حالة التفاف الأسطر الأولية غير المتحكم بها |
+| `onWrapChange` | `(wrap: boolean) => void` | — | تُستدعى عندما يبدّل `CodeBlockWrapButton` التفاف الأسطر |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100%. يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |
+
+### CodeBlockContent
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `lineNumbers` | `boolean` | `false` | عرض أرقام أسطر ثابتة (يقسّم الأبناء النصيين تلقائيًا حسب السطر) |
+| `startLine` | `number` | `1` | رقم السطر الابتدائي |
+| `wrap` | `boolean` | `false` | لفّ الأسطر الطويلة بدل التمرير الأفقي |
+| `language` | `BundledLanguage \| string` | — | تلوين صياغة Shiki بلوحة ألوان Xcode؛ تبقى اللغات غير المعروفة كنص عادي |
+
+### CodeBlockLine
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'added' \| 'removed' \| 'highlighted'` | `'default'` | نمط سطر الفروقات: مضاف أو محذوف أو مميّز |
+
+ينطبق تلوين الصياغة على `children` النصية فقط؛ وتبقى صفوف `CodeBlockLine` المركّبة يدويًا نصًا عاديًا. يضيف تثبيت هذا المكوّن أيضًا `shiki`.
+
+يبدّل `CodeBlockWrapButton` الالتفاف في `CodeBlock` الأب، وينسخ `CodeBlockCopyButton` القيمة `value`؛ ويمرّر كلاهما بقية الخصائص إلى `Button` (افتراضيًا `variant="ghost"` و`size="icon-xs"`).
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `CodeBlock` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.codeBlock` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<CodeBlockMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.codeBlock` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `copy` | نسخ |
+| `copied` | تم النسخ |
+| `enableWrap` | تفعيل التفاف النص |
+| `disableWrap` | تعطيل التفاف النص |

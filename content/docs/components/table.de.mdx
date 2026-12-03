@@ -1,0 +1,36 @@
+---
+title: Table
+description: "Apple-27-Listentabelle im Finder-Stil mit Haarlinien-Zeilentrennern, dezenten Hover-Hervorhebungen, akzentgetönten ausgewählten Zeilen und halbfetten sekundären Spaltenköpfen (15px mobil ↔ 13px Desktop)."
+keywords:
+  - Tabelle
+  - Datentabelle
+  - Liste
+  - "Finder-Liste"
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`):
+
+- **Finder-Listenstil**: Haarlinien zwischen Zeilen mit dezenter Hover-Füllung.
+- **Ausgewählte Zeilen**: `data-state="selected"` auf `TableRow` wendet eine sanfte Akzenttönung des Themes an.
+- **Spaltenköpfe**: Kleiner halbfetter Sekundärtext (13px auf Mobilgeräten ↔ 11.5px auf dem Desktop).
+- **Standardmäßig Liquid Glass**: Standardmäßig in ein abgerundetes Liquid-Glass-Panel eingebettet (der Hintergrund bleibt außerhalb des horizontalen Scroll-Containers, sodass er nie wegscrollt); übergeben Sie `glass={false}` für eine Tabelle ohne Hintergrund.
+
+<ComponentPreview name="table-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/table.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/table
+```
+
+## Props API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material, das auf die Glastönung reagiert; `false` rendert eine Variante ohne Hintergrund / opak. Schaltet auf Glasflächen automatisch auf Over-Glass um |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Überschreibt den umgebenden Oberflächenkontext manuell |

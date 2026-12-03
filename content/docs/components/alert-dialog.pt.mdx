@@ -1,0 +1,64 @@
+---
+title: AlertDialog
+description: "Diálogo de alerta responsivo Apple Liquid Glass que reproduz o alerta compacto com raio de 26px e botões cápsula do macOS 27 no desktop e adapta-se automaticamente ao alerta centralizado com raio de 34px e botões cápsula de 48px do iOS 27 no celular."
+keywords:
+  - AlertDialog
+  - Alerta
+  - Diálogo de confirmação
+  - Confirmação de exclusão
+  - macOS 27
+  - iOS 27
+  - Responsivo
+  - Liquid Glass
+---
+
+Criado diretamente a partir dos Sketch UI Kits oficiais do macOS 27 e iOS 27 sobre `@base-ui/react/alert-dialog` para semântica estrita de confirmação de interrupção (bloqueia fechamento acidental ao clicar fora e exige escolha explícita), adaptando-se via breakpoints nativos `md:` do Tailwind:
+
+- **Desktop (`>= 768px` · macOS 27)**: alerta Liquid Glass com raio de `26px`, largura de `340px` (`300px` para `size="sm"`), título alinhado à esquerda de `15px`, descrição de `13.5px` e botões cápsula de `36px` no rodapé (dois botões de mesma largura lado a lado, empilhando verticalmente automaticamente a partir de 3).
+- **Celular (`< 768px` · iOS 27)**: alerta Liquid Glass flutuante centralizado com raio de `34px`, título e descrição centralizados de `17px`, elevado aos icônicos **botões cápsula de largura total de `48px`** do iOS 27 empilhados verticalmente (ação principal acima e cancelar abaixo para uso com uma mão).
+
+## Pré-visualização interativa responsiva
+
+Exibe por padrão o alerta do macOS 27; clique no **ícone de celular** no canto superior direito para comparar o raio de `34px` e os botões cápsula de `48px` do iOS 27, ou arraste o controle Tonalidade do vidro na barra lateral para inspecionar a translucidez:
+
+<ComponentPreview name="alert-dialog-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/alert-dialog.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/alert-dialog
+```
+
+## Confirmação destrutiva
+
+Passe `variant="destructive"` em `<AlertDialogAction>` para o botão cápsula vermelho suave destrutivo do macOS 27, combinado com `size="sm"` e `<AlertDialogMedia>` para destacar ações irreversíveis:
+
+<ComponentPreview name="alert-dialog-destructive" />
+
+## Ações empilhadas
+
+Quando `<AlertDialogFooter>` contém **3 ou mais** botões de ação, o layout alterna automaticamente de uma linha de 2 colunas para uma pilha vertical (fiel à especificação `Stacked` do Apple 27):
+
+<ComponentPreview name="alert-dialog-stacked" />
+
+## Props API
+
+### `AlertDialogContent`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reage à tonalidade global do vidro; `false` renderiza o equivalente 100% opaco |
+| `size` | `'default' \| 'sm'` | `'default'` | Largura no desktop: `default` é `340px`, `sm` é `300px` |
+
+### `AlertDialogAction` / `AlertDialogCancel`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `variant` | `ButtonProps['variant']` | Action: `'default'` / Cancel: `'secondary'` | Suporta todas as variantes semânticas de Button como `'default'`, `'destructive'`, `'secondary'` |
+| `glass` | `boolean` | `true` | Igual a `Button`; renderiza automaticamente como preenchimento plano Over-Glass dentro do diálogo |
+| `disableMotion` | `boolean` | `false` | Desativa a animação elástica ao pressionar o botão |

@@ -1,0 +1,62 @@
+---
+title: Attachment
+description: "Cartes de pièces jointes (fichiers et images) en Liquid Glass par défaut, gérant les états d'envoi, traitement, erreur et inactif, et passant automatiquement en Over-Glass dans les éditeurs de messages."
+keywords:
+  - Pièce jointe
+  - Fichier
+  - Téléversement
+  - Image
+  - Compositeur
+  - Chat
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`) :
+
+- **Liquid Glass par défaut** : s'affiche avec un fond Liquid Glass réagissant à la teinte globale ; passez `glass={false}` pour une carte 100 % opaque.
+- **Passage automatique en Over-Glass** : imbriqué dans un éditeur de messages (`InputGroup`), une `Card` en verre ou un `Dialog`, il passe automatiquement en remplissage plat Over-Glass avec son bouton de suppression interne.
+- **États** : `uploading` / `processing` ajoute un reflet animé au titre, `error` applique une bordure et un texte rouges système, et `idle` affiche un espace réservé en pointillés « Ajouter une pièce jointe ».
+- **Dimensions responsives** : rayon de 14px et texte de 15px sur mobile ↔ rayon de 10px et texte de 13px sur bureau ; les vignettes utilisent les remplissages système `Bordered` iOS / macOS.
+- **Groupe défilant horizontal** : `AttachmentGroup` prend en charge le défilement magnétique avec masques de fondu latéraux et barres de défilement masquées.
+
+<ComponentPreview name="attachment-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/attachment.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/attachment
+```
+
+## Pièces jointes image et tailles
+
+<ComponentPreview name="attachment-gallery" />
+
+## Dans un éditeur de messages
+
+S'adapte automatiquement en Over-Glass dans un `InputGroup` Liquid Glass. Cliquez sur `×` sur une pièce jointe pour la retirer, ou sur `+` pour la restaurer :
+
+<ComponentPreview name="attachment-composer" />
+
+## Props API
+
+### Pièce jointe
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | État de la pièce jointe |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | Densité de la carte |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Ligne de fichier horizontale ou carte vignette verticale |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque. Passe automatiquement en Over-Glass sur les surfaces en verre |
+| `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Remplace manuellement le contexte de la surface hôte |
+
+### AttachmentMedia
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'icon' \| 'image'` | `'icon'` | Tuile d'icône ou vignette d'image (semi-transparente pendant l'envoi) |
+
+`AttachmentAction` transmet toutes les props de `Button` (par défaut `variant="ghost"`, `size="icon-xs"`) ; `AttachmentTrigger` est un déclencheur transparent couvrant toute la carte compatible avec `render` polymorphe (p. ex. en tant que lien).

@@ -1,0 +1,44 @@
+---
+title: Spinner
+description: "Indicateur de chargement indéterminé Apple 27 à huit rayons arrondis tournant par paliers, de 20px sur mobile ↔ 16px sur ordinateur, héritant de la couleur de texte courante pour une intégration fluide dans les boutons."
+keywords:
+  - Indicateur de chargement
+  - "Indicateur d'activité"
+  - Chargement
+  - macOS 27
+  - iOS 27
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Spinner className="size-6" />`) :
+
+- **Indicateur d'activité natif** : Huit rayons arrondis avançant par paliers nets autour du cadran, fidèle à `Progress Indicators / Indeterminate Spinner` d'Apple 27.
+- **Taille et couleur adaptatives** : 20px par défaut (iOS `Regular`) sur mobile ↔ 16px sur ordinateur, surchargeable via `size-*` ; hérite de `currentColor` pour s'accorder automatiquement aux libellés des boutons.
+- **Accessibilité** : Inclut `role="status"` et un `aria-label` localisé résolu automatiquement depuis `<LiquidGlassProvider locale={lang}>` ; ralentit la rotation sous Mouvement réduit.
+
+<ComponentPreview name="spinner-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/spinner.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/spinner
+```
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Spinner` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.spinner` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<SpinnerMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.spinner` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `loading` | Chargement |

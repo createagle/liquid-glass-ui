@@ -1,0 +1,44 @@
+---
+title: Kbd
+description: "Tasti scorciatoia Liquid Glass in stile Apple 27 con rendering Liquid Glass autonomo predefinito, fallback opaco `glass={false}` e stile piatto Over-Glass automatico dentro superfici in vetro o tooltip."
+keywords:
+  - Kbd
+  - Scorciatoia da tastiera
+  - Tasto
+  - Scorciatoia
+  - Liquid Glass
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`Kbd` / `KbdGroup`):
+
+- **Tasti Liquid Glass predefiniti**: monta un `<LiquidSurfaceBackdrop>` `small` reattivo alla tinta globale con rifrazione SDF quando autonomo; passa `glass={false}` per tasti 100% opachi.
+- **Adattamento Over-Glass automatico**: All'interno di superfici in vetro (`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog`, ecc.), passa automaticamente a tasti Over-Glass piatti per evitare la sovrapposizione vetro su vetro; `KbdGroup` propaga `glass` ai tasti figli.
+- **Dimensionamento responsive**: 22px (raggio `6px`) su mobile ↔ 20px (raggio `5px`) su desktop.
+
+<ComponentPreview name="kbd-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/kbd.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/kbd
+```
+
+## Props API
+
+### Kbd
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Tasto Liquid Glass che reagisce alla tinta globale; `false` mostra un tasto opaco al 100%; passa automaticamente a Over-Glass piatto nelle superfici in vetro |
+| `surface` | `'default' \| 'over-glass'` | Rilevato automaticamente | Sostituisci manualmente il contesto della superficie |
+
+### KbdGroup
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Propaga l'impostazione predefinita del vetro agli elementi `<Kbd>` figli |

@@ -1,0 +1,78 @@
+---
+title: DocsPage
+description: "Fumadocs-kompatibles Dokumentationsseiten-Layout mit responsivem Inhaltsverzeichnis: fixierte randlose Seitenleiste mit eigenem Scrollbereich am Desktop und vertikale klappbare Leiste mit rundem Lesefortschritt mobil."
+keywords:
+  - DocsPage
+  - Inhaltsverzeichnis
+  - TOC
+  - Ankernavigation
+  - ScrollSpy
+---
+
+`DocsPage` bringt das Dokumentations- und Gliederungserlebnis von Fumadocs in Liquid Glass UI. Das Layout richtet sich nach der eigenen Breite der Seite (Container Query), sodass auch eine durch eine Seitenleiste verschmälerte Seite gut nutzbar bleibt:
+
+- **Desktop (Seite `>= breakpoint`, Standard `768px`)**: Fixierte randlose rechte Text-Seitenleiste mit eigenem Scrollbereich (`min-h-0 flex-1 overflow-y-auto`), geschwungener Bézier- (`default`) oder gewinkelter (`clerk`) SVG-Hierarchieschiene, animierter `clip-path`-Hervorhebung und bewegtem Indikatorpunkt (`offset-path`).
+- **Mobil (Seite `< breakpoint`)**: Fixierte obere Leiste, die vertikal über `Collapsible` auf- und zuklappt, mit rundem Lesefortschrittsring und weichem Wechsel zwischen `"Auf dieser Seite"` und der aktiven Überschrift.
+- **ScrollSpy & eigene Container**: Integriertes `IntersectionObserver`-Ankertracking für Dokument-Scrolling wie auch eigene `scrollContainer`-Elemente, mit optionalem `single`-Modus und nummerierten `step`-Badges.
+
+<ComponentPreview name="docs-page-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/docs-page.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/docs-page
+```
+
+## Clerk-Schiene & Schrittmarkierungen
+
+Setze `tableOfContent={{ style: 'clerk', single: true }}`, um auf die gerade gewinkelte Schiene und Einzelüberschrift-Hervorhebung zu wechseln, optional mit `step`-Badges an `DocsPageTOCItem`.
+
+<ComponentPreview name="docs-page-clerk-style" />
+
+## Breakpoint
+
+`breakpoint` ist die Breite der DocsPage **selbst** (nicht des Viewports), ab der die Inhaltsverzeichnis-Spalte erscheint; darunter wird die klappbare TOC-Leiste genutzt. Übergib eine Zahl (px) oder eine beliebige CSS-Länge. Wähle sie so, dass dem Artikel neben der ~300px breiten TOC-Spalte (Spalte + Abstand) genug Platz bleibt. Diese Website nutzt `960`: bei geöffneter 16rem-Seitenleiste entspricht das einem Fenster ab 1280px, und beim Einklappen erscheint die Spalte früher wieder.
+
+```tsx
+<DocsPage toc={toc} breakpoint={960}>
+  …
+</DocsPage>
+```
+
+## API-Referenz
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `toc` | `DocsPageTOCItem[]` | `[]` | Überschrifteneinträge (`{ title, url, depth, step? }`) |
+| `full` | `boolean` | `false` | Erweitert die Artikelbreite und blendet das Desktop-Inhaltsverzeichnis standardmäßig aus |
+| `tableOfContent` | `DocsPageTableOfContentOptions` | `{}` | Konfiguration des Desktop-Seitenleisten-TOC (`enabled`, `single`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`) |
+| `tableOfContentPopover` | `DocsPageTableOfContentPopoverOptions` | `{}` | Konfiguration der klappbaren mobilen TOC-Leiste (`enabled`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`) |
+| `scrollContainer` | `RefObject<HTMLElement \| null> \| HTMLElement \| null` | `null` | Eigener Scroll-Container für ScrollSpy und Anker-Scrolling |
+| `breadcrumb` | `ReactNode` | — | Optionale Breadcrumb-Zeile über dem Artikeltitel |
+| `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Optionale Karten für vorherige/nächste Seite |
+| `breakpoint` | `number \| string` | `768` | Eigenbreite der DocsPage, ab der die Desktop-TOC-Spalte die mobile TOC-Leiste ersetzt (px oder beliebige CSS-Länge) |
+| `disableMotion` | `boolean` | geerbt (`false`) | Deaktiviert Übergänge von Schiene/Popover |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`DocsPage` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.docsPage` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<DocsPageMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.docsPage` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `onThisPage` | Auf dieser Seite |
+| `noHeadings` | Keine Überschriften |
+| `previousPage` | Zurück |
+| `nextPage` | Weiter |
+| `tocLabel` | Inhaltsverzeichnis |

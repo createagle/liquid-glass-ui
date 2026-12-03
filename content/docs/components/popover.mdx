@@ -15,7 +15,7 @@ keywords:
 Fully compatible with the standard shadcn/ui JSX API (`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`), following Apple 27 HIG via `useIsMobile()` (`768px`):
 
 - **Desktop (`>= 768px` · macOS 27)**: Powered by `@base-ui/react/popover`, anchored around the trigger with a `20px` radius and `<LiquidSurfaceBackdrop tone="menu" />` edge refraction so nested `Switch` and `Slider` `LiquidLens` controls refract cleanly without Backdrop Root conflicts.
-- **Mobile (`< 768px` · iOS 27)**: Matches Apple's "Popovers adapt to Sheets in compact width" guideline, automatically switching to a `32px` top-radius bottom Liquid Glass `Drawer` with swipe-to-dismiss and safe-area padding.
+- **Mobile (`< 768px` · iOS 27)**: Matches Apple's "Popovers adapt to Sheets in compact width" guideline, automatically switching to a `32px` top-radius bottom Liquid Glass `Drawer` with swipe-to-dismiss and safe-area padding. Inside a bottom `Drawer` it opens as the next page of that drawer, with a Back button ([Drawer pages](/docs/components/drawer#pages)).
 
 ## Responsive Live Preview
 

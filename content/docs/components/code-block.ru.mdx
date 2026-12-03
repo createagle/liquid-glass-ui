@@ -1,0 +1,87 @@
+---
+title: CodeBlock
+description: "Просмотрщик кода с Liquid Glass по умолчанию, шрифтом SF Mono, фиксированными номерами строк, подсветкой diff, синтаксисом в стиле Xcode и копированием в один клик."
+keywords:
+  - CodeBlock
+  - Код
+  - Копировать
+  - Номера строк
+  - Diff
+  - Терминал
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`CodeBlock` / `CodeBlockHeader` / `CodeBlockTitle` / `CodeBlockActions` / `CodeBlockWrapButton` / `CodeBlockCopyButton` / `CodeBlockContent` / `CodeBlockLine` / `CodeBlockFooter`):
+
+- **Liquid Glass по умолчанию**: использует фон Liquid Glass `medium`, реагирующий на глобальный оттенок; передайте `glass={false}` для 100% непрозрачной поверхности, а внутри стеклянных Card или Dialog автоматически переходит в Over-Glass.
+- **Адаптивная типографика**: радиус 14px и моноширинный 13px на мобильных ↔ радиус 10px и 12px на десктопе; `size="sm"` уменьшает на шаг.
+- **Фиксированные номера строк и diff**: `lineNumbers` включает нумерацию (`startLine` задаёт смещение), закреплённую слева при горизонтальной прокрутке; `CodeBlockLine` поддерживает оттенки `added`, `removed` и `highlighted` с акцентной полосой.
+- **Подсветка синтаксиса Xcode**: передайте `language` (например `"tsx"`, `"bash"`, `"swift"`) в `CodeBlockContent` для подсветки shiki в светлой/тёмной палитре Xcode. Загружается лениво в браузере на чистых JS-регулярках (без WASM) и без сдвига макета.
+- **Кнопки переноса и копирования**: разместите `CodeBlockWrapButton` и `CodeBlockCopyButton` в `CodeBlockActions` (всегда видны в `CodeBlockHeader` или всплывают сверху справа при наведении/фокусе на десктопе и постоянно видны на сенсорных экранах).
+
+<ComponentPreview name="code-block-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/code-block.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/code-block
+```
+
+## Строки diff, терминал и ошибки
+
+<ComponentPreview name="code-block-diff" />
+
+## Props API
+
+### CodeBlock
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` добавляет красную рамку и текст для логов ошибок |
+| `size` | `'default' \| 'sm'` | `'default'` | Плотность типографики и отступов |
+| `wrap` | `boolean` | — | Управляемое состояние переноса строк, синхронизированное с `CodeBlockWrapButton` |
+| `defaultWrap` | `boolean` | `false` | Начальное неуправляемое состояние переноса строк |
+| `onWrapChange` | `(wrap: boolean) => void` | — | Вызывается при переключении переноса через `CodeBlockWrapButton` |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность. На стеклянных поверхностях автоматически переключается на Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Вручную переопределяет контекст внешней поверхности |
+
+### CodeBlockContent
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `lineNumbers` | `boolean` | `false` | Показывает закреплённые номера строк (автоматически разбивает строковые children по строкам) |
+| `startLine` | `number` | `1` | Начальный номер строки |
+| `wrap` | `boolean` | `false` | Переносит длинные строки вместо горизонтальной прокрутки |
+| `language` | `BundledLanguage \| string` | — | Подсветка синтаксиса Shiki в палитре Xcode; неизвестные языки остаются обычным текстом |
+
+### CodeBlockLine
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'added' \| 'removed' \| 'highlighted'` | `'default'` | Стиль строки diff: добавленная, удалённая или выделенная |
+
+Подсветка синтаксиса применяется только к строковым `children`; собранные вручную строки `CodeBlockLine` остаются обычным текстом. Установка компонента также добавляет `shiki`.
+
+`CodeBlockWrapButton` переключает перенос у родительского `CodeBlock`, а `CodeBlockCopyButton` копирует `value`; обе кнопки пробрасывают остальные пропсы в `Button` (по умолчанию `variant="ghost"`, `size="icon-xs"`).
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`CodeBlock` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.codeBlock` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<CodeBlockMessages>` | Переопределения текстов поверх встроенных и глобального `messages.codeBlock` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `copy` | Копировать |
+| `copied` | Скопировано |
+| `enableWrap` | Включить перенос строк |
+| `disableWrap` | Выключить перенос строк |

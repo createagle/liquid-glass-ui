@@ -20,6 +20,8 @@ keywords:
 
 ## Liquid Glass 屈折スライダー
 
+横長のカプセル型つまみを押したまま左右にドラッグすると、水滴が青いバーを屈折させ、縁にわずかな色分散が現れます：
+
 <ComponentPreview name="slider-liquid-hero" />
 
 ## インストール（Shadcn Registry）
@@ -35,13 +37,19 @@ npx shadcn@latest add @liquid-glass/slider
 
 ## macOS 目盛り（Ticks）
 
+`ticks`（真偽値または目盛りの個数）を渡すと、トラックの下に macOS システム設定風の等間隔の目盛りを表示します：
+
 <ComponentPreview name="slider-ticks" />
 
 ## 範囲選択（Range）
 
+2 つの数値の配列を渡すと範囲選択になり、それぞれのつまみが独立した屈折水滴を持ちます：
+
 <ComponentPreview name="slider-range" />
 
 ## コントロールセンター風ガラストラック（Glass）
+
+デフォルトの `glass` トラックに `size="lg"` を組み合わせると、コントロールセンター風の明るさ・音量スライダーになります：
 
 <ComponentPreview name="slider-control-center" />
 

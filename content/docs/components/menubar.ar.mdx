@@ -1,0 +1,64 @@
+---
+title: Menubar
+description: شريط قوائم متجاوب بأسلوب Apple Liquid Glass يعرض شريطًا زجاجيًا عائمًا بشكل كبسولة macOS 27 مع تبديل سلس عند التمرير على سطح المكتب، ويتكيّف تلقائيًا إلى درج سفلي Liquid Glass بأسلوب iOS 27 بصفوف مجمّعة على الجوّال.
+keywords:
+  - شريط القوائم
+  - قائمة علوية
+  - شريط قوائم macOS
+  - قائمة فرعية
+  - اختصارات
+  - درج سفلي
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+مبني على `@base-ui/react/menubar` و`DropdownMenu`، ومتوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Menubar>` / `<MenubarMenu>` / `<MenubarTrigger>` / `<MenubarContent>` / `<MenubarGroup>` / `<MenubarItem>` / `<MenubarCheckboxItem>` / `<MenubarRadioGroup>` / `<MenubarSub>`):
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: شريط كبسولة عائم Liquid Glass (`<LiquidSurfaceBackdrop />`) تُبرز فيه المشغّلات النشطة باللون Apple Blue المصمت مع تبديل سلس بالتمرير بين القوائم المجاورة، وفتح قوائم زجاجية بانحناء `14px` وعلامات اختيار لاحقة (`✓`).
+- **الجوّال (`< 768px` · iOS 27)**: يؤدي النقر على قائمة إلى فتح درج سفلي Liquid Glass بانحناء علوي `32px` مع عناوين Inset Grouped (`MenubarGroup` + `MenubarLabel`) وتنقّل داخل القوائم الفرعية عبر `‹ رجوع`.
+
+## معاينة حية متجاوبة
+
+يتضمّن اختصارات وقوائم فرعية متداخلة ومجموعات راديو ومربّعات اختيار وعناصر معطّلة؛ افتح أي قائمة على سطح المكتب ومرّر المؤشر فوق القوائم المجاورة، أو بدّل إلى **أيقونة الجوّال** أعلى اليمين لاستكشاف الدرج السفلي:
+
+<ComponentPreview name="menubar-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/menubar.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/menubar
+```
+
+## شريط قوائم التنسيق
+
+شريط قوائم مدمج يجمع بين خيارات الخطوط بنمط الراديو وعناصر القائمة القياسية:
+
+<ComponentPreview name="menubar-compact" />
+
+## Props API
+
+### `Menubar`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | اتجاه تخطيط شريط القوائم |
+| `loopFocus` | `boolean` | `true` | تدوير التنقّل بأسهم لوحة المفاتيح بين أول وآخر مشغّل |
+| `disabled` | `boolean` | `false` | تعطيل شريط القوائم بالكامل |
+
+### `MenubarContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `title` | `React.ReactNode` | — | عنوان متوسّط لرأس الدرج السفلي على الجوّال |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | سطح المكتب فقط: المحاذاة بالنسبة للمشغّل |
+| `sideOffset` | `number` | `8` | سطح المكتب فقط: المسافة بالبكسل عن شريط القوائم |
+| `alignOffset` | `number` | `-4` | سطح المكتب فقط: الإزاحة بالبكسل على محور المحاذاة |

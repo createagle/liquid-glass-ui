@@ -1,0 +1,44 @@
+---
+title: Kbd
+description: "Teclas de atajo Liquid Glass estilo Apple 27 con renderizado Liquid Glass independiente por defecto, respaldo opaco `glass={false}` y estilo plano Over-Glass automático dentro de superficies de cristal o tooltips."
+keywords:
+  - Kbd
+  - Atajo de teclado
+  - Tecla
+  - Atajo
+  - Liquid Glass
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`Kbd` / `KbdGroup`):
+
+- **Teclas Liquid Glass por defecto**: monta un `<LiquidSurfaceBackdrop>` `small` sensible al tinte global con refracción SDF cuando es independiente; pasa `glass={false}` para teclas 100% opacas.
+- **Adaptación automática Over-Glass**: Dentro de superficies de cristal (`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog`, etc.), cambia automáticamente a teclas Over-Glass planas para evitar apilar cristal sobre cristal; `KbdGroup` propaga `glass` a las teclas hijas.
+- **Dimensionamiento adaptable**: 22px (radio de `6px`) en móvil ↔ 20px (radio de `5px`) en escritorio.
+
+<ComponentPreview name="kbd-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/kbd.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/kbd
+```
+
+## Props API
+
+### Kbd
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Tecla Liquid Glass que reacciona al tinte global; `false` renderiza una tecla 100% opaca; cambia automáticamente a Over-Glass plano dentro de superficies de cristal |
+| `surface` | `'default' \| 'over-glass'` | Detectado automáticamente | Sobrescribir manualmente el contexto de superficie |
+
+### KbdGroup
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Propaga la configuración predeterminada de cristal a los elementos `<Kbd>` hijos |

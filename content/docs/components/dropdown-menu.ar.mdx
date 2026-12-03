@@ -1,0 +1,98 @@
+---
+title: DropdownMenu
+description: "قائمة منسدلة متجاوبة بأسلوب Apple Liquid Glass تعرض قائمة عائمة لـ macOS 27 بتمييز #0069F9 على سطح المكتب، وتتكيف تلقائيًا إلى Drawer سفلي قابل للسحب لـ iOS 27 مع تنقل القوائم الفرعية على الهاتف."
+keywords:
+  - DropdownMenu
+  - قائمة
+  - قائمة فرعية
+  - درج سفلي
+  - درج
+  - اختصارات
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<DropdownMenu>` / `<DropdownMenuTrigger>` / `<DropdownMenuContent>` / `<DropdownMenuGroup>` / `<DropdownMenuItem>` / `<DropdownMenuCheckboxItem>` / `<DropdownMenuRadioGroup>` / `<DropdownMenuSub>`)، ويتكيف تلقائيًا عبر `useIsMobile()` (`768px`):
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: مدعوم بـ `@base-ui/react/menu`، يفتح قائمة Liquid Glass عائمة بنصف قطر `14px` وصفوف مدمجة `28px` وتمييز `#0069F9` وعلامات اختيار في الطرف (`✓`) واختصارات وقوائم فرعية متتالية.
+- **الجوّال (`< 768px` · iOS 27)**: يتحوّل تلقائيًا إلى **درج سفلي Liquid Glass لنظام iOS 27 بانحناء علوي `32px`** مدعوم بـ `@base-ui/react/drawer`، مكتملًا بالإغلاق بالسحب والمقبض العلوي وقوائم Inset Grouped وعلامات الاختيار اللاحقة Apple Blue والتنقّل في القوائم الفرعية داخل الدرج عبر `‹ رجوع`. وداخل `Drawer` سفلي يُفتح كالصفحة التالية من ذلك الدرج مع زر رجوع ([صفحات الدرج](/ar/docs/components/drawer#pages)).
+
+## معاينة حية متجاوبة
+
+تتضمن عناوين المجموعات والاختصارات والقوائم الفرعية المتداخلة والعناصر المعطّلة والإجراءات التدميرية؛ انقر **أيقونة الهاتف** أعلى اليمين لتجربة الدرج السفلي لـ iOS 27 أو اضبط تظليل الزجاج في الشريط الجانبي:
+
+<ComponentPreview name="dropdown-menu-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dropdown-menu.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dropdown-menu
+```
+
+## عناصر مربعات الاختيار
+
+وفق إرشادات قوائم Apple 27 تصطف علامات الاختيار عند **الطرف** لتبقى الأيقونات والتسميات وعناوين الأقسام محاذية عموديًا؛ وعلى الهاتف يبقى الدرج مفتوحًا افتراضيًا لتسهيل تبديل عدة خيارات:
+
+<ComponentPreview name="dropdown-menu-checkboxes" />
+
+## مجموعة خيارات راديو
+
+استخدم `DropdownMenuRadioGroup` و`DropdownMenuRadioItem` للخيارات المتنافية:
+
+<ComponentPreview name="dropdown-menu-radio-group" />
+
+## ملاحظات
+
+> **ملاحظة**: يتطلب Base UI وضع `DropdownMenuLabel` داخل `<DropdownMenuGroup>` لضمان قراءة الوصول الصحيحة على سطح المكتب وترويسات Inset Grouped على الهاتف.
+
+## Props API
+
+### `DropdownMenuContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `title` | `React.ReactNode` | — | عنوان متمركز لترويسة الدرج السفلي على الهاتف (يتحول تلقائيًا لعنوان القائمة الفرعية مع زر رجوع) |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | سطح المكتب فقط: جهة فتح القائمة بالنسبة للمشغّل |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | سطح المكتب فقط: المحاذاة على محور القائمة |
+| `sideOffset` | `number` | `6` | سطح المكتب فقط: المسافة بالبكسل عن المشغّل |
+| `alignOffset` | `number` | `0` | سطح المكتب فقط: الإزاحة بالبكسل على محور المحاذاة |
+
+### `DropdownMenuItem`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | يطبق `destructive` النمط التدميري Apple Red |
+| `inset` | `boolean` | `false` | يضيف مسافة بادئة للمحاذاة مع العناصر ذات الأيقونات |
+| `closeOnClick` | `boolean` | `true` | إغلاق القائمة / الدرج تلقائيًا عند النقر |
+| `disabled` | `boolean` | `false` | تعطيل التفاعل مع العنصر |
+
+### `DropdownMenuSubContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | سطح المكتب فقط: جهة القائمة الفرعية (يستخدم الهاتف مكدس عروض داخل الدرج) |
+| `sideOffset` | `number` | `4` | سطح المكتب فقط: المسافة بالبكسل عن القائمة الأب |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `DropdownMenu` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.dropdownMenu` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<DropdownMenuMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.dropdownMenu` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `back` | رجوع |
+| `title` | القائمة |

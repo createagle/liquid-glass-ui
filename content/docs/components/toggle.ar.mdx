@@ -1,0 +1,63 @@
+---
+title: Toggle
+description: "زر تبديل متوافق مع أبعاد شريط أدوات macOS 27 وأهداف اللمس في iOS 27، مع حالة ضغط بلون تمييز مصمت وخامة Liquid Glass مستقلة وتبديل تلقائي إلى Over-Glass."
+keywords:
+  - زر تبديل
+  - زر تبديل
+  - شريط أدوات
+  - الحالة المضغوطة
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Toggle pressed onPressedChange defaultPressed>`)، محافظًا على نمطي `default` و`outline` المضبوطين لمواصفات Apple 27:
+
+- **الحالة المضغوطة**: يستخدم تعبئة مصمتة بلون التمييز للسمة مع أيقونة بيضاء (`Segmented Controls / On`)، ويتفاعل فورًا مع Accent Color العام.
+- **خامة `glass` مستقلة**: يُعرض افتراضيًا كزر شريط أدوات Liquid Glass `Regular - Small`؛ وتتراكب تعبئة التمييز بنقاء فوق الزجاج عند الضغط.
+- **تبديل Over-Glass تلقائي**: داخل الأسطح الزجاجية (Card وPopover وSheet وغيرها)، يتراجع `glass` تلقائيًا إلى نمط Over-Glass المسطّح.
+
+## شريط أدوات Liquid Glass
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle
+```
+
+## الأنماط والأحجام
+
+يعرض الصف العلوي `default` و`outline` و`glass` والحالة المعطّلة؛ ويعرض الصف السفلي `sm` و`default` و`lg` في الحالة المضغوطة:
+
+<ComponentPreview name="toggle-variants" />
+
+## أحجام متجاوبة
+
+| الحجم | الجوّال (iOS 27) | سطح المكتب (macOS 27) |
+| :--- | :--- | :--- |
+| `sm` | 34px | 24px (شريط أدوات عادي / مجزّأ) |
+| `default` | 44px (الحد الأدنى لهدف اللمس في HIG) | 28px (كبير) |
+| `lg` | 48px (شريط أدوات 48pt) | 36px (XL) |
+
+## تكيف سطح Over-Glass
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'outline'` | `'default'` | `default` زر شريط أدوات بلا حدود، `outline` تعبئة Bordered محايدة |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | مقياس أحجام متجاوب (انظر الجدول أعلاه) |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass؛ `false` يعرض Bordered المعتم 100%؛ يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'content' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح يدويًا |
+| `pressed` / `defaultPressed` | `boolean` | — | حالة الضغط المتحكّم بها / غير المتحكّم بها |
+| `onPressedChange` | `(pressed: boolean) => void` | — | دالة استدعاء تُطلق عند تغيّر حالة الضغط |
+| `disableMotion` | `boolean` | `false` | تعطيل حركة التكبير النابضية عند الضغط (يحترم `prefers-reduced-motion`) |

@@ -1,0 +1,115 @@
+---
+title: Sidebar
+description: نظام شريط جانبي متجاوب بأسلوب Apple Liquid Glass مع ألواح زجاجية عائمة لنظام macOS 27 بانحناء 22px، ووضع طيّ بالأيقونات، ومقابض تقسيم قابلة لتغيير الحجم، وتكيّف تلقائي كـ Sheet منزلق لنظام iOS 27 على الجوّال.
+keywords:
+  - الشريط الجانبي
+  - شريط تنقّل جانبي
+  - شريط جانبي عائم
+  - شريط جانبي قابل للطي
+  - الاختصار ⌘B
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+متوافق تمامًا مع جميع المكوّنات الفرعية القابلة للتركيب القياسية الـ 24 في shadcn/ui (`<SidebarProvider>` / `<Sidebar>` / `<SidebarInset>` / `<SidebarHeader>` / `<SidebarContent>` / `<SidebarFooter>` / `<SidebarGroup>` / `<SidebarMenu>` / `<SidebarMenuButton>` / `<SidebarMenuSub>` / `<SidebarTrigger>` / `<SidebarRail>` وغيرها):
+
+- **Liquid Glass عائم لنظام macOS 27 (`variant="floating"`)**: يطفو بانحناء زوايا `22px` وانكسار حواف `<LiquidSurfaceBackdrop />` فوق مساحة العمل؛ كما يستخدم `variant="inset"` و`variant="sidebar"` طبقة زجاجية معزولة `-z-10` كي تحتفظ عناصر التحكّم الداخلية بكامل الانكسار البصري.
+- **مقبض تقسيم ديناميكي لتغيير الحجم**: مفعّل افتراضيًا (`resizable`)، ويظهر عند التمرير/التركيز/السحب في حالتي التوسيع والطي. يدعم سحب العرض المباشر والطي التلقائي عند السحب دون الحد الأدنى والتوسيع بالسحب من حالة الطي وإعادة التعيين بالنقر المزدوج والضبط بأسهم لوحة المفاتيح (بحد أقصى `55%` من عرض الحاوية).
+- **تجربة متجاوبة عبر المنصّات**: بدّل بين الوضع الموسّع ووضع الطي `icon` على سطح المكتب عبر `⌘B` / `Ctrl+B` أو `<SidebarTrigger>` (مع تلميحات Liquid Glass وقوائم `DropdownMenu` متتالية للأشجار المتداخلة `<SidebarMenuSub>`)؛ ويتحوّل تلقائيًا إلى `Sheet` منزلق Liquid Glass على الجوّال (`< 768px`).
+- **كبسولات نشطة ثابتة باللون Apple Blue**: تستخدم عناصر القائمة المختارة والعناصر الفرعية والشارات كبسولة ثابتة باللون Apple Blue الهادئ تبقى مقروءة عند أي مستوى لصبغة الزجاج.
+
+## معاينة حية متجاوبة
+
+يتضمّن تصفية البحث `SidebarInput` وعدّادات الشارات وقوائم فرعية متداخلة من 3 مستويات وقوائم منبثقة في وضع الطي `icon`؛ اطوِ الشريط عبر المشغّل أعلى اليسار أو بدّل إلى **أيقونة الجوّال** لمعاينة الـ Sheet الزجاجي المنزلق:
+
+<ComponentPreview name="sidebar-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sidebar.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sidebar
+```
+
+## مساحة عمل مقسّمة Inset
+
+مثالية لتخطيطات الرئيس-التفاصيل بأسلوب البريد أو الملاحظات مع لوحة رئيسية مرتفعة ومستديرة:
+
+<ComponentPreview name="sidebar-inset" />
+
+## فاحص أيمن (`side="right"`)
+
+اضبط `side="right"` للحصول على فاحص جانبي لأداة تصميم مع الحفاظ على الانكسار البصري الكامل للقطرة في عناصر `Switch` المدمجة:
+
+<ComponentPreview name="sidebar-right" />
+
+## Props API
+
+### `SidebarProvider`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `defaultOpen` | `boolean` | `true` | حالة الفتح الابتدائية غير المتحكّم بها على سطح المكتب |
+| `open` | `boolean` | — | حالة الفتح المتحكم بها |
+| `onOpenChange` | `(open: boolean) => void` | — | دالة استدعاء تُطلق عند تغيّر حالة الفتح (تُحفظ عبر ملف تعريف ارتباط) |
+| `defaultWidth` | `number` | `256` | العرض الابتدائي غير المتحكّم به على سطح المكتب (بكسل) |
+| `width` | `number` | — | العرض المتحكّم به على سطح المكتب (بكسل) |
+| `onWidthChange` | `(width: number) => void` | — | دالة استدعاء تُطلق عند تغيير الحجم أو إعادة التعيين |
+| `minWidth` | `number` | `180` | الحد الأدنى لعرض السحب (بكسل) |
+| `maxWidth` | `number` | `480` | الحد الأقصى لعرض السحب (بكسل، ومحدود أيضًا بـ `55%` من عرض الحاوية) |
+
+### `Sidebar`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `side` | `'left' \| 'right'` | `'left'` | حافة الإرساء |
+| `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | وضع التخطيط (مرسى / زجاج عائم / مقسّم inset) |
+| `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | وضع الطي (خارج الشاشة / شريط أيقونات / ثابت) |
+| `glass` | `boolean` | `true` | خامة Liquid Glass تتفاعل مع صبغة الزجاج؛ القيمة `false` تعرضه معتمًا 100% |
+| `resizable` | `boolean` | `true` | إظهار مقبض التقسيم القابل لتغيير الحجم بين الشريط الجانبي والمحتوى الرئيسي |
+
+### `SidebarInset`
+
+حاوية المحتوى الرئيسي (`<main>`). تشارك سطح Liquid Glass `large` (`LiquidSurfaceBackdrop`) افتراضيًا، وتحوّل المحتوى الداخلي تلقائيًا إلى Over-Glass.
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | خامة Liquid Glass تتفاعل مع صبغة الزجاج؛ القيمة `false` تعرضه معتمًا 100% |
+
+### `SidebarMenuSub`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `true` | يتحكّم في ظهور القائمة الفرعية الموسّعة مع إبقاء الأشجار المتداخلة متاحة في قوائم `DropdownMenu` المنبثقة بوضع الطي `icon` |
+
+### `SidebarTrigger`
+
+يمرّر جميع خصائص `Button`. مرّر `<SidebarTrigger glass />` خارج الحاويات الزجاجية؛ ويتحوّل تلقائيًا إلى Over-Glass داخل `SidebarInset`.
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `SidebarProvider` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.sidebar` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<SidebarMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.sidebar` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `title` | الشريط الجانبي |
+| `toggle` | تبديل الشريط الجانبي |
+| `expandDragAriaLabel` | اسحب لتوسيع الشريط الجانبي |
+| `resizeAriaLabel` | تغيير عرض الشريط الجانبي |
+| `expandDragTitle` | اسحب للتوسيع، انقر مرتين لإعادة الضبط |
+| `resizeTitle` | اسحب لتغيير العرض، انقر مرتين لإعادة الضبط |
+| `railAriaLabel` | تغيير عرض الشريط الجانبي أو طيه |
+| `railTitle` | اسحب لتغيير العرض، انقر للتبديل، انقر مرتين لإعادة الضبط |

@@ -1,0 +1,47 @@
+---
+title: Message
+description: تخطيط صف رسالة محادثة جماعية يجمع الصورة الرمزية واسم المرسل وفقاعات الدردشة وحالة التسليم بمقاسات مطابقة لإرشادات Apple Messages.
+keywords:
+  - رسالة
+  - Chat
+  - محادثة جماعية
+  - صورة رمزية
+  - إيصال القراءة
+  - iMessage
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`)، ومصمّم للعمل مباشرة مع [Bubble](/ar/docs/components/bubble):
+
+- **تايبوغرافي المحادثة الجماعية**: تستخدم أسماء المرسلين (`MessageHeader`) وإيصالات التسليم (`MessageFooter`) نصًا ثانويًا بحجم 12px على iOS ↔ 11px على macOS بمحاذاة هامش النص داخل الفقاعة.
+- **الصورة الرمزية**: يعرض `MessageAvatar` دائرة 28px على iOS ↔ 24px على macOS بتدرّج رمادي بأسلوب جهات الاتصال (يقبل الأحرف الأولى أو مكوّن `Avatar`) ويحاذي آخر فقاعة تلقائيًا عند وجود `MessageFooter`.
+- **المحاذاة**: يعكس `Message align="end"` اتجاه الصف ويحاذي الفقاعات الفرعية وإيصالات التسليم إلى جهة النهاية.
+
+<ComponentPreview name="message-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message
+```
+
+## الفروق بين المنصات
+
+| الخاصية | الهاتف (`< 768px`، iOS 27) | سطح المكتب (`>= 768px`، macOS 27) |
+| :--- | :--- | :--- |
+| Avatar size | 28px | 24px |
+| Header / footer font size | 12px | 11px |
+| Avatar-to-bubble gap | 8px | 6px |
+| Message row spacing | 12px | 10px |
+
+## Props API
+
+### رسالة
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` يضع الصورة الرمزية في جهة النهاية ويحاذي الفقاعات ونص الحالة نحوها |

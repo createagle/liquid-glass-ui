@@ -1,0 +1,87 @@
+---
+title: Icon Picker
+description: "Wähle aus über 200.000 Iconify-Icons – per Stichwortsuche oder Icon-Set – über einen Select-ähnlichen Auslöser, der am Desktop ein Liquid-Glass-Popover und mobil einen iOS-27-Bottom-Drawer öffnet. DynamicIcon rendert jedes Icon anhand seines Namens."
+keywords:
+  - IconPicker
+  - DynamicIcon
+  - Icon
+  - Iconify
+  - Lucide
+  - "Icon-Suche"
+  - Liquid Glass
+---
+
+Zwei Exporte in einer Datei:
+
+- **`DynamicIcon`** rendert jedes Iconify-Icon per Name (`"mdi:home"` oder bloßer Lucide-Name wie `"BookOpen"` / `"book-open"`). Die Icondaten werden beim ersten Einsatz von der Iconify-API geladen und gecacht, sodass in einer Datenbank gespeicherte Namen ohne Bündelung ganzer Icon-Sets gerendert werden. Während des Ladens verhindert ein gleich großer pulsierender Platzhalter Layout-Sprünge.
+- **`IconPicker`** ist ein Formular-Steuerelement. Der Auslöser entspricht `SelectTrigger` (Glaskapsel, Bordered oder Over-Glass) mit Löschen-Button. Das Panel enthält ein Suchfeld (300 ms Debounce), ein Icon-Set-`Select` (alle 200+ Sets nach Kategorie gruppiert) und ein virtualisiertes Raster, das nur sichtbare Zeilen rendert, sodass selbst Sets mit 7.000 Icons flüssig scrollen.
+  - **Desktop (`>= 768px` · macOS 27)**: Ein Liquid-Glass-Popover mit 8 Spalten aus 32px-Zellen.
+  - **Mobil (`< 768px` · iOS 27)**: Der standardmäßige Bottom-Drawer mit 7 Spalten aus 44pt-Zellen; das Suchfeld wird nicht automatisch fokussiert, damit die Tastatur das Sheet nicht verdeckt.
+
+Anfragen werden pro Seite gecacht und zwischen Pickern geteilt; bei Fehlern erscheint „Erneut versuchen“.
+
+<ComponentPreview name="icon-picker-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-picker.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-picker
+```
+
+Fügt `@iconify/react` zusammen mit `popover`, `select`, `input-group`, `empty`, `skeleton` und `spinner` hinzu.
+
+## DynamicIcon
+
+<ComponentPreview name="dynamic-icon" />
+
+## Props API
+
+### `IconPicker`
+
+Weitere Props (`id`, `aria-*`, `onBlur`, `disabled`…) gehen an den Auslöser, sodass die Komponente direkt in ein `Field` passt.
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | Vollständiger Iconify-Name; `''` wenn geleert |
+| `defaultPrefix` | `string` | `'lucide'` | Icon-Set, das bei leerem Suchfeld angezeigt wird |
+| `title` | `ReactNode` | `'Icon'` | Kopfzeile des mobilen Drawers |
+| `placeholder` | `string` | `'Choose an icon'` | Auslösertext im leeren Zustand |
+| `size` | `'default' \| 'sm'` | `'default'` | Gleiche Stufen wie `SelectTrigger` |
+| `glass` | `boolean` | `true` | Glas-Auslöser und -Popover; `glass={false}` ist 100 % opak |
+| `name` | `string` | — | Übermittelt den Wert über ein verstecktes Input-Feld |
+
+### `DynamicIcon`
+
+Akzeptiert alle `Icon`-Props von `@iconify/react` außer `icon`, plus `name` (vollständige Iconify-ID oder Lucide-Name).
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`IconPicker`, `IconPickerPanel` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.iconPicker` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<IconPickerMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.iconPicker` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `placeholder` | Symbol auswählen |
+| `label` | Symbol |
+| `searchPlaceholder` | Symbole suchen |
+| `collection` | Symbolpaket |
+| `allCollections` | Alle Pakete |
+| `searchTitle` | Iconify durchsuchen |
+| `searchDescription` | Gib einen Suchbegriff ein, um über 200.000 Open-Source-Symbole zu durchsuchen. |
+| `loadFailedTitle` | Symbole konnten nicht geladen werden |
+| `loadFailedDescription` | Die Iconify-API ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut. |
+| `retry` | Erneut versuchen |
+| `emptyTitle` | Keine passenden Symbole |
+| `emptyDescription` | Probiere einen anderen Begriff oder durchsuche alle Pakete. |
+| `clear` | Löschen |

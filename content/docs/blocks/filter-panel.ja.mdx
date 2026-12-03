@@ -14,7 +14,7 @@ keywords:
 
 `FilterPanel` は一覧ページ上部に置くブロック（`registry:block`）です。業務ロジックを持たず、URL のクエリを `values` に変換して渡し、`onApply` の結果を URL に書き戻すだけで使えます。
 
-- **下書き方式**：チップの選択や検索語の入力は下書きのみ変更し、「検索」（または検索欄で Enter）で適用。「リセット」は即座にクリアして適用します。
+- **下書き方式**：チップの選択や検索語の入力は下書きのみ変更し、「検索」（または検索欄で Enter）で適用。「リセット」は即座にクリアして適用します。`values` が外部で変わったとき（戻る / 進む）は、下書きもその値から始め直します。
 - **折りたたみ**：先頭 `alwaysVisible` 行は常に表示、残りは「その他のフィルタ」に収納し、ボタンに隠れた適用中の件数を表示します。
 - **Apple 27 チップ**：`ToggleGroupItem variant="outline"` のカプセル。未選択は Bordered、選択時はアクセントの塗り。単一選択行は選択中をもう一度タップで解除。
 - **Liquid Glass**：パネルはガラスの `Card`（中の検索欄とチップは Over-Glass に自動切替）。`glass={false}` で 100% 不透明。
@@ -32,6 +32,12 @@ npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/filter-panel.json
 npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
+
+`card`、`drawer`、`input-group`、`toggle-group`、`badge`、`skeleton` とともに `components/blocks/filter-panel/` にインストールされます。
+
+## 補足
+
+[データテーブル](/ja/docs/blocks/data-table) ブロックとの併用に適しています。どちらも状態を URL に保持します。
 
 ## Props API
 

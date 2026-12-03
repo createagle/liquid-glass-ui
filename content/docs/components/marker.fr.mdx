@@ -1,0 +1,38 @@
+---
+title: Marker
+description: "Horodatages, événements système et séparateurs de section pour les conversations et listes avec typographie secondaire, filets de séparation ou bordures inférieures en option, et liens d'accentuation."
+keywords:
+  - Marqueur
+  - Horodatage
+  - Séparateur
+  - Événement
+  - "En-tête de section"
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`Marker` / `MarkerIcon` / `MarkerContent`, avec `render` polymorphe sur `Marker`). Conçu pour les horodatages Apple Messages (« Aujourd'hui 14:32 »), les événements système (« Alex a rejoint la conversation ») et les en-têtes de section de liste :
+
+- **Typographie adaptative** : Texte de légende secondaire de 13px sur mobile ↔ 11px sur ordinateur, icônes de 16px ↔ 14px.
+- **Variantes** : `default` ligne simple, `separator` texte centré encadré par des filets fins, `border` séparateur inférieur pour les titres de section.
+- **Liens et emphase** : Les liens utilisent la couleur d'accentuation du thème (soulignés au survol), et `<strong>` met en valeur les noms dans la couleur de texte principale.
+
+<ComponentPreview name="marker-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/marker.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/marker
+```
+
+## Props API
+
+### Marqueur
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'separator' \| 'border'` | `'default'` | Texte simple, filets fins latéraux ou bordure inférieure |
+| `render` | `ReactElement \| function` | — | Afficher en tant qu'un autre élément (ex. `<li>`, `<a>`) |

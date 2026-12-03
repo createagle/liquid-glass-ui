@@ -1,0 +1,67 @@
+---
+title: HoverCard
+description: "Schwebende Liquid-Glass-Vorschaukarte nach macOS 27 mit 22px Radius für Benutzerprofile, Link-Zusammenfassungen und Design-Kurzinfos mit automatischer Touch-Anpassung."
+keywords:
+  - HoverCard
+  - PreviewCard
+  - "Hover-Vorschau"
+  - "Langes-Drücken-Vorschau"
+  - Touch
+  - macOS 27
+  - Liquid Glass
+---
+
+Basiert auf `@base-ui/react/preview-card`, behält die kompositorische API `<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` mit `22px` Eckenradius und `<LiquidSurfaceBackdrop tone="menu" />`-Randbrechung für leichte, gut lesbare Vorschauen bei.
+
+## Liquid-Glass-Projektvorschau
+
+Fahre am Desktop über den Auslösebutton oder fokussiere ihn (auf Touch-Geräten tippen oder lange drücken), um die Karte zu sehen, und regle links den Glaston für die Textbrechung im Hintergrund:
+
+<ComponentPreview name="hover-card-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/hover-card.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/hover-card
+```
+
+## Inline-Mitarbeiterkarte
+
+Zeige dezente Profilvorschauen für erwähnte Teammitglieder oder Entitäten direkt in Fließtext, Kommentaren oder Dokumentation:
+
+<ComponentPreview name="hover-card-profile" />
+
+## Platzierung
+
+Passe Öffnungsseite und Ausrichtung über `side` und `align` an:
+
+<ComponentPreview name="hover-card-link-preview" />
+
+## Zeiger- vs. Touch-Interaktion
+
+Da Touchscreens keinen Hover-Zustand kennen, passt sich `HoverCardTrigger` am Zeigertyp an (Finger/Stift, unabhängig von der Viewport-Breite – funktioniert auch auf dem iPad nahtlos):
+
+| Eingabetyp | Öffnen | Schließen |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Hover oder Tastaturfokus nach kurzer Verzögerung | Zeiger von Auslöser und Karte wegbewegen oder `Esc` drücken |
+| Touch / Stylus (iOS 27) | **Tippen** zum Umschalten; **langes Drücken** (~0,45s) öffnet die Vorschau immer | Auslöser erneut antippen oder außerhalb der Karte tippen |
+
+- Ist der Auslöser ein echter Link (`<a href>`), navigiert Tippen normal, während **langes Drücken** die Vorschau öffnet – wie bei iOS-Linkvorschauen.
+- Öffnen per langem Drücken unterdrückt den nachfolgenden Klick und blockiert native Callouts/Textauswahl.
+- Die Karte bleibt am Auslöser verankert, klappt bei Platzmangel automatisch um und feuert `onOpenChange` regulär.
+
+## Props API
+
+### `HoverCardContent`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Popup-Seite |
+| `sideOffset` | `number` | `8` | Abstand in px zwischen Karte und Auslöser |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Ausrichtung entlang der Ankerachse |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche |

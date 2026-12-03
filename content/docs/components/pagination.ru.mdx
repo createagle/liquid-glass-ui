@@ -1,0 +1,45 @@
+---
+title: Pagination
+description: "Пагинатор Apple 27 на базе Button с акцентной капсулой для активной страницы, кнопками ghost для остальных страниц и зонами нажатия 44px на мобильных ↔ 32px на десктопе."
+keywords:
+  - Пагинация
+  - Номера страниц
+  - Навигация
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`):
+
+- **Капсулы страниц**: Активная страница рендерится с `default` (сплошной акцентный цвет темы с жирными белыми цифрами), а остальные страницы используют безрамочные кнопки `ghost`.
+- **Зоны нажатия**: Наследует размер `icon` от `Button` — 44px на мобильных ↔ 32px на десктопе.
+- **Встроенная i18n**: Автоматически подставляет подписи `Previous` / `Next` из `<LiquidGlassProvider locale={lang}>` (12 основных языков) либо переопределяется пропом `text`.
+
+<ComponentPreview name="pagination-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/pagination.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/pagination
+```
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`Pagination` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.pagination` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<PaginationMessages>` | Переопределения текстов поверх встроенных и глобального `messages.pagination` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `label` | Навигация по страницам |
+| `previous` | Назад |
+| `next` | Далее |
+| `morePages` | Ещё страницы |

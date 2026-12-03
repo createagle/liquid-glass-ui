@@ -1,0 +1,39 @@
+---
+title: Progress
+description: "Линейный индикатор прогресса Apple 27 с капсульной дорожкой, тонкой обводкой 0.5px, сплошной акцентной заливкой, размерами sm/default и неопределённой анимацией мерцания."
+keywords:
+  - Прогресс
+  - Индикатор прогресса
+  - Загрузка
+  - Неопределённое состояние
+  - macOS 27
+  - iOS 27
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Progress` / `ProgressLabel` / `ProgressValue` / `ProgressTrack` / `ProgressIndicator`), точно воспроизводя Apple 27 `Progress Indicators / Linear / Determinate`:
+
+- **Капсульная дорожка**: Деликатная заливка дорожки (`rgba(0,0,0,.06)` светлая / `rgba(255,255,255,.1)` тёмная) с тонкой обводкой 0.5px и сплошной акцентной капсулой темы (минимальная ширина равна высоте дорожки, отображая точку при `0%`).
+- **Адаптивные размеры**: `sm` 4px мобильные ↔ 6px десктоп (`2 Sm`); `default` 6px мобильные ↔ 10px десктоп (`3 Rg`).
+- **Неопределённое состояние**: Передайте `value={null}` для плавного горизонтального перелива (мягко замедляется при Уменьшении движения).
+
+<ComponentPreview name="progress-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/progress.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/progress
+```
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `value` | `number \| null` | — | Текущий прогресс; `null` включает неопределённое мерцание |
+| `size` | `'sm' \| 'default'` | `'default'` | Толщина дорожки |
+| `min` / `max` | `number` | `0` / `100` | Диапазон значений |
+| `format` | `Intl.NumberFormatOptions` | — | Форматирование чисел для `ProgressValue` |

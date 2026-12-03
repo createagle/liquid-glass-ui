@@ -1,0 +1,68 @@
+---
+title: Slider
+description: "Curseur horizontal capsule Liquid Glass inspiré d'Apple iOS 27 et macOS 27, s'étendant en une gouttelette réfractive transparente lors du glissement avec graduations, plages à double curseur et pistes en verre façon Centre de contrôle."
+keywords:
+  - Curseur
+  - Curseur de volume
+  - Curseur de luminosité
+  - Liquid Glass
+  - Réfraction optique
+  - Graduations
+  - Animation
+---
+
+Basé sur `@base-ui/react/slider`, `LiquidLens` et `motion/react` pour reproduire fidèlement les proportions et la réfraction au glissement des curseurs Liquid Glass d'**Apple macOS 27** et **iOS 27** :
+
+- **Curseur en gouttelette réfractive** : Appuyer ou faire glisser le curseur capsule l'étend en une lentille optique transparente (`LiquidLens`) qui grossit et courbe la piste bleue sous-jacente et les graduations avant de revenir souplement par ressort au relâchement.
+- **Graduations natives et plage** : Prend en charge les valeurs uniques, les plages à double curseur et les graduations régulièrement espacées façon Réglages Système macOS (`ticks`).
+- **Adaptatif au viewport** : Adapte automatiquement l'épaisseur de la piste et les dimensions du curseur entre `< 768px` (iOS 27) et `>= 768px` (macOS 27).
+
+## Curseur réfractif Liquid Glass
+
+Appuyez et faites glisser le curseur capsule horizontal vers la gauche ou la droite pour voir la gouttelette liquide réfracter la barre de remplissage bleue avec une subtile dispersion de bord :
+
+<ComponentPreview name="slider-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/slider.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/slider
+```
+
+## Graduations macOS
+
+Passez `ticks` (booléen ou nombre personnalisé) pour des graduations régulièrement espacées façon Réglages Système macOS sous la piste :
+
+<ComponentPreview name="slider-ticks" />
+
+## Plage à double curseur
+
+Passez un tableau de deux nombres pour la sélection de plage, offrant à chaque curseur sa propre gouttelette réfractive indépendante :
+
+<ComponentPreview name="slider-range" />
+
+## Piste en verre Centre de contrôle
+
+Associez la piste `glass` par défaut à `size="lg"` pour des curseurs de luminosité et de volume façon Centre de contrôle Apple :
+
+<ComponentPreview name="slider-control-center" />
+
+## Props API
+
+### `Slider`
+
+Prend en charge toutes les props standard `Slider.Root` de `@base-ui/react/slider` (`value`, `defaultValue`, `onValueChange`, `min`, `max`, `step`, `orientation`, `disabled`, etc.) ainsi que :
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Piste Liquid Glass translucide et curseur gouttelette réfractif au glissement ; `false` affiche une piste grise 100 % opaque et un curseur blanc uni |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Échelle de taille adaptative calibrée pour mobile et ordinateur |
+| `ticks` | `boolean \| number` | `false` | Afficher des graduations régulièrement espacées style macOS (ou spécifier le nombre exact) |
+| `refraction` | `number` | `1` | Multiplicateur de réfraction de Snell pour le bord de la gouttelette glissée |
+| `dispersion` | `number` | `0.055` | Subtile dispersion chromatique RVB sur les bords de la gouttelette (`0` la désactive) |
+| `disableMotion` | `boolean` | `false` | Désactiver la réfraction par lentille liquide et la physique à ressort (respecte `prefers-reduced-motion`) |

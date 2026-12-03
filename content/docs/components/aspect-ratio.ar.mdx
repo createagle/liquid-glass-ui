@@ -1,0 +1,31 @@
+---
+title: AspectRatio
+description: "أداة تخطيط غير منسّقة لعرض الصور أو الفيديو أو البطاقات بنسبة أبعاد ثابتة باستخدام خاصية CSS الأصلية `aspect-ratio`."
+keywords:
+  - AspectRatio
+  - نسبة الأبعاد
+  - صورة
+  - فيديو
+  - تخطيط
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui. يُعد `AspectRatio` أداة تخطيط خالصة تعتمد على `aspect-ratio` الأصلية في CSS دون مادة سطح أو نصف قطر، ليندمج بسلاسة داخل بطاقات الزجاج وCarousel والحاويات الأخرى. أضف استدارة الزوايا بأسلوب Apple مباشرة عبر `className` مثل `rounded-[18px]` على الهاتف ↔ `md:rounded-[12px]` على سطح المكتب.
+
+<ComponentPreview name="aspect-ratio-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/aspect-ratio.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/aspect-ratio
+```
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `ratio` | `number` | — | نسبة العرض إلى الارتفاع المطلوبة، مثل `16 / 9` أو `1` (مطلوب) |

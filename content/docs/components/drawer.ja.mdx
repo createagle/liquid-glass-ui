@@ -34,6 +34,17 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/drawer
 ```
 
+## ドロワー内ページ [#pages]
+
+スマートフォンでは、ボトムドロワー内で開いた `DropdownMenu`、`Popover`、`Select`、`Combobox` は、2 枚目のドロワーを重ねず、iOS の「設定」のように同じドロワーの次のページになります。自動で適用され、メニューを独自コンポーネントで包んでいても機能します：
+
+- 「戻る」、メニューを閉じる項目の選択、<kbd>Esc</kbd>、Android の戻るジェスチャーで前のページへ戻ります。下スワイプや外側のタップはドロワー全体を閉じます。
+- ページタイトルは `DropdownMenuContent` / `SelectContent` の `title`、`ComboboxContent` の `mobileTitle`、または `PopoverHeader` 内の `PopoverTitle` から取得します。
+- 前のページはマウントされたままで、状態が保持されます。
+- `Dialog`、`AlertDialog`、`Sheet`、`ContextMenu`、入れ子の `Drawer` は従来どおり上に開きます。
+
+<ComponentPreview name="drawer-pages" />
+
 ## 4 方向スライド（Directions）
 
 `swipeDirection` で下・上・左・右の 4 方向に対応し、角丸とハンドル向きを自動調整します：
@@ -63,3 +74,18 @@ npx shadcn@latest add @liquid-glass/drawer
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明 |
 | `backdrop` | `React.ReactNode` | — | 複合コンポーネント用のカスタム屈折背景ノード |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`Drawer` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.drawer` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<DrawerMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.drawer` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `back` | 戻る |

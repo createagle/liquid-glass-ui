@@ -1,0 +1,36 @@
+---
+title: Item
+description: "Cella riga elenco stile Apple 27 ispirata alle Impostazioni iOS, che combina icone, titoli, descrizioni e controlli finali con stile Inset Grouped e feedback tattile sui link."
+keywords:
+  - Elemento
+  - Elemento elenco
+  - Riga impostazioni
+  - Cella elenco
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`Item` / `ItemMedia` / `ItemContent` / `ItemTitle` / `ItemDescription` / `ItemActions` / `ItemGroup` / `ItemSeparator`, con `render` polimorfico su `Item` per link):
+
+- **Tipografia riga impostazioni**: titolo 17px (iOS `Body`) su mobile ↔ 13px su desktop, con descrizioni secondarie attenuate.
+- **Varianti**: `default` trasparente, `outline` bordo sottile, `muted` riempimento Inset Grouped.
+- **Icona e feedback interattivo**: `ItemMedia variant="icon"` adotta il colore di accento del tema; gli elementi link offrono feedback al passaggio e alla pressione.
+- **Liquid Glass predefinito**: `outline` e `muted` si renderizzano come celle Liquid Glass predefinite; passa `glass={false}` per celle 100% opache (`default` resta trasparente).
+
+<ComponentPreview name="item-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/item.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/item
+```
+
+## Props API
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro; `false` renderizza una superficie 100% opaca. Passa automaticamente a Over-Glass sulle superfici in vetro |
+| `surface` | `'default' \| 'over-glass'` | Rilevato automaticamente | Sovrascrive manualmente il contesto della superficie contenitore |

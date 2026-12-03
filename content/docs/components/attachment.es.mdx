@@ -1,0 +1,62 @@
+---
+title: Attachment
+description: "Tarjetas de adjuntos de archivos e imágenes con Liquid Glass por defecto, soporte para estados de carga, procesamiento, error e inactivo, y cambio automático a Over-Glass dentro de redactores de mensajes."
+keywords:
+  - Adjunto
+  - Archivo
+  - Subida
+  - Imagen
+  - Redactor
+  - Chat
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`):
+
+- **Liquid Glass por defecto**: se renderiza con fondo Liquid Glass sensible al tinte global; pasa `glass={false}` para una tarjeta 100% opaca.
+- **Cambio automático a Over-Glass**: al anidarse en un redactor de mensajes (`InputGroup`), `Card` de cristal o `Dialog`, cambia automáticamente a relleno plano Over-Glass junto con su botón interno de eliminación.
+- **Estados**: `uploading` / `processing` añade un destello al título, `error` aplica borde y texto rojo del sistema, e `idle` muestra un marcador discontinuo «Añadir adjunto».
+- **Tamaños responsivos**: radio de 14px y texto de 15px en móvil ↔ radio de 10px y texto de 13px en escritorio; las miniaturas usan rellenos `Bordered` de iOS / macOS.
+- **Grupo con desplazamiento horizontal**: `AttachmentGroup` admite desplazamiento con ajuste magnético, desvanecimiento en los bordes y barras de desplazamiento ocultas.
+
+<ComponentPreview name="attachment-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/attachment.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/attachment
+```
+
+## Adjuntos de imagen y tamaños
+
+<ComponentPreview name="attachment-gallery" />
+
+## Dentro de un redactor de mensajes
+
+Se adapta automáticamente a Over-Glass dentro de un `InputGroup` Liquid Glass. Haz clic en `×` en un adjunto para eliminarlo o en `+` para restaurarlo:
+
+<ComponentPreview name="attachment-composer" />
+
+## Props API
+
+### Adjunto
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | Estado del adjunto |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | Densidad de la tarjeta |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Fila horizontal de archivo o tarjeta vertical con miniatura |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte de cristal; `false` renderiza una superficie 100% opaca. Cambia automáticamente a Over-Glass sobre superficies de cristal |
+| `surface` | `'default' \| 'over-glass'` | Detectado automáticamente | Anula manualmente el contexto de la superficie contenedora |
+
+### AttachmentMedia
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'icon' \| 'image'` | `'icon'` | Mosaico de icono o miniatura de imagen (semitransparente durante la carga) |
+
+`AttachmentAction` reenvía todas las props de `Button` (por defecto `variant="ghost"`, `size="icon-xs"`); `AttachmentTrigger` es un disparador transparente de tarjeta completa compatible con `render` polimórfico (p. ej. como enlace).

@@ -59,31 +59,35 @@ npx shadcn@latest add @liquid-glass/tree
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | 루트 노드 |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | id와 자식 노드 읽기 |
-| `renderLabel` / `renderIcon` | `(node) => ReactNode` | `node.label ?? node.name` | 행 내용 / 앞쪽 아이콘 |
+| `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | 행 내용 |
+| `renderIcon` | `(node, { expanded }) => ReactNode` | — | 앞쪽 아이콘(기본은 강조색) |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | 행 비활성 / 선택 불가 |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 펼침 상태(데스크톱 아웃라인 전용, 모바일은 단계별 이동) |
-| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` | — | 단일 선택 |
+| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 단일 선택. 하나라도 전달하면 활성화 |
 | `showSelectedCheck` | `boolean` | `true` | 데스크톱은 오른쪽 체크 표시, 모바일은 앞쪽 라디오; `false`면 행 전체 강조 |
-| `checkable` / `checkedIds` / `onCheckedChange` | `boolean` / `string[]` | `false` / `[]` | 체크 |
+| `checkable` | `boolean` | `false` | 체크박스 켜기 |
+| `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | 완전히 체크된 노드 |
 | `checkStrictly` | `boolean` | `false` | 부모·자식 연동 없음 |
 | `glass` | `boolean` | 상속 | 체크박스 재질 |
 | `disableMotion` | `boolean` | `false` | 펼치기 애니메이션 끄기 |
 
 ### `TreeSelect`
 
-`Tree`와 같은 데이터 속성에 더해:
+`Tree`와 같은 `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds`, `disableMotion`에 더해:
 
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `multiple` | `boolean` | `false` | 체크박스 다중 선택 |
 | `value` / `defaultValue` / `onValueChange` | `string \| null` (`multiple`이면 `string[]`) | `null` / `[]` | 선택한 노드 id |
 | `checkStrictly` | `boolean` | `false` | 다중 선택에서 부모·자식 연동 없음 |
-| `placeholder` / `title` | `ReactNode` | `'선택하세요'` | 트리거 문구 / 모바일 Drawer 제목 |
+| `placeholder` | `ReactNode` | `'선택하세요'` | 선택 전 트리거 문구 |
+| `title` | `ReactNode` | `'선택하세요'` | 모바일 Drawer 제목 |
 | `emptyText` | `ReactNode` | `'항목이 없습니다'` | `data`가 비었을 때 |
 | `allowClear` | `boolean` | `false` | 지우기 버튼 |
 | `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger`와 같은 크기 |
 | `glass` | `boolean` | `true` | 유리 재질 / 가장자리 굴절; `glass={false}`면 100% 불투명 |
-| `name` / `required` / `disabled` | — | — | 폼 연동 |
+| `name` / `required` / `disabled` | — | — | 폼 연동(hidden input) |
+| `contentClassName` | `string` | — | 데스크톱 메뉴 / 모바일 Drawer의 클래스 |
 
 {/* i18n:auto */}
 

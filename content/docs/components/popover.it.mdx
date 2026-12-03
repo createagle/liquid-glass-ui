@@ -1,0 +1,61 @@
+---
+title: Popover
+description: "Popover responsive Apple Liquid Glass che mostra un pannello fluttuante Liquid Glass macOS 27 con raggio 20px su desktop, passando automaticamente a uno Sheet inferiore Liquid Glass iOS 27 chiudibile a scorrimento su mobile."
+keywords:
+  - Popover
+  - Pannello fluttuante
+  - Foglio
+  - Cassetto inferiore
+  - macOS 27
+  - iOS 27
+  - Responsive
+  - Liquid Glass
+---
+
+Completamente compatibile con l'API JSX standard di shadcn/ui (`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`), secondo le Apple 27 HIG tramite `useIsMobile()` (`768px`):
+
+- **Desktop (`>= 768px` · macOS 27)**: Alimentato da `@base-ui/react/popover`, ancorato attorno al trigger con raggio `20px` e rifrazione dei bordi `<LiquidSurfaceBackdrop tone="menu" />` affinché i controlli `Switch` e `Slider` `LiquidLens` annidati rifrangano nitidamente senza conflitti di Backdrop Root.
+- **Mobile (`< 768px` · iOS 27)**: Segue la linea guida Apple "I popover si adattano a Sheet in larghezza compatta", passando automaticamente a un `Drawer` inferiore Liquid Glass con raggio superiore `32px`, chiusura a scorrimento e spaziatura safe-area. Dentro un `Drawer` inferiore si apre come pagina successiva di quel drawer con un pulsante Indietro ([Pagine Drawer](/it/docs/components/drawer#pages)).
+
+## Anteprima live responsive
+
+Combina `Slider` e `Switch` direttamente dentro un popover Liquid Glass; alterna **Desktop / Tablet / Mobile** in alto a destra e regola il cursore Glass Tint a sinistra per ispezionare la rifrazione ottica:
+
+<ComponentPreview name="popover-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/popover.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/popover
+```
+
+## Posizionamento multi-lato
+
+Supporta `side="top" | "bottom" | "left" | "right"` e `align="start" | "center" | "end"` con prevenzione automatica delle collisioni col viewport su desktop e adattamento a Drawer inferiore su mobile:
+
+<ComponentPreview name="popover-alignment" />
+
+## Modulo impostazioni compatto
+
+Ideale per controlli di barra degli strumenti o ispettore, abbinato a `PopoverClose` per chiudere dopo l'applicazione delle modifiche:
+
+<ComponentPreview name="popover-quick-form" />
+
+## Props API
+
+### `PopoverContent`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro; `false` renderizza una superficie 100% opaca |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Lato di apertura desktop relativo al trigger |
+| `sideOffset` | `number` | `8` | Distanza desktop in px dal trigger |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Allineamento desktop lungo l'asse di ancoraggio |
+| `alignOffset` | `number` | `0` | Offset di allineamento desktop in px |
+| `mobileTitle` | `React.ReactNode` | — | Titolo centrato opzionale del Drawer mobile quando `<PopoverTitle>` non è presente |
+| `className` | `string` | — | Personalizza larghezza o spaziatura del pannello (`w-80` predefinito su desktop, larghezza piena su mobile) |

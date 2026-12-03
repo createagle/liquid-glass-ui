@@ -1,0 +1,82 @@
+---
+title: Command
+description: "Paleta de comandos responsiva Liquid Glass estilo Spotlight de macOS 27 con atajos de teclado personalizados en escritorio, adaptándose automáticamente a un Drawer inferior Liquid Glass deslizable de iOS 27 con filas agrupadas en móvil."
+keywords:
+  - Comando
+  - Paleta de comandos
+  - Spotlight
+  - Búsqueda rápida
+  - Atajos
+  - Cajón
+  - cmdk
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Construida sobre `cmdk`, `<Dialog>` y `<Drawer>`, totalmente compatible con la API JSX estándar de shadcn/ui (`<Command>` / `<CommandDialog>` / `<CommandInput>` / `<CommandList>` / `<CommandGroup>` / `<CommandItem>` / `<CommandShortcut>` / `<CommandSeparator>`):
+
+- **Escritorio (`>= 768px` · macOS 27)**: Abre una paleta centrada Liquid Glass al estilo Spotlight mediante disparador o `shortcut` personalizado (como `⌘J` / `Ctrl+J`, `⇧⌘K`), con resaltados de elementos en Apple Blue (`--liquid-blue`) y teclas de atajo invertidas.
+- **Móvil (`< 768px` · iOS 27)**: tanto `<CommandDialog>` como `<Command>` independiente (con `mobileDrawer={true}` por defecto) abren un `Drawer` inferior Liquid Glass con radio superior de `32px`, barra de búsqueda cápsula y filas Inset Grouped que se cierran al seleccionar.
+
+## Paleta de comandos responsiva Liquid Glass (⌘J)
+
+Se activa mediante el botón de búsqueda o `shortcut="j"` (`⌘J` / `Ctrl+J`, evitando el global `⌘K` y el reservado del navegador `⌘L`); alterna **Escritorio / Móvil** arriba a la derecha para comparar el modal centrado y el cajón inferior:
+
+<ComponentPreview name="command-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/command.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/command
+```
+
+## Atajos con modificadores (`shortcut="shift+k"`)
+
+`shortcut` admite teclas simples (p. ej. `'j'`) y combinaciones con modificadores (p. ej. `'shift+k'` para `⇧⌘K / Ctrl+Shift+K`, `'alt+k'` para `⌥⌘K`), permitiendo varias paletas en la misma página sin conflictos:
+
+<ComponentPreview name="command-dialog" />
+
+## Props API
+
+### `CommandDialog`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `shortcut` | `string \| false` | — | Atajo global opcional `⌘ / Ctrl + <tecla>` (`'j'`, `'shift+k'`, `'alt+k'`, etc.; omítelo o pasa `false` para desactivarlo; evita `⌘L` / `⌘T` / `⌘W` reservados por el navegador) |
+| `open` | `boolean` | — | Estado abierto controlado |
+| `onOpenChange` | `(open: boolean) => void` | — | Callback de cambio de estado abierto/cerrado |
+| `title` | `string` | `'Command Palette'` | Título centrado del cajón inferior móvil (título accesible en escritorio) |
+| `showCloseButton` | `boolean` | `false` | Muestra el botón de cierre arriba a la derecha en escritorio |
+| `glass` | `boolean` | `true` | Material Liquid Glass para el diálogo de escritorio / cajón móvil; `false` renderiza 100% opaco. El `<Command>` interno hereda la superficie |
+
+### `Command`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass sensible al tinte de cristal; `false` renderiza 100% opaco (provisto por el diálogo exterior dentro de `<CommandDialog>`) |
+| `mobileDrawer` | `boolean` | `true` | Cuando se usa de forma independiente, se colapsa en un disparador de búsqueda en móvil (`< 768px`) que abre un Drawer inferior |
+| `mobileTriggerPlaceholder` | `string` | `'Search commands or apps…'` | Texto de marcador de posición para el disparador de búsqueda móvil colapsado |
+| `mobileTitle` | `React.ReactNode` | `'Command Palette'` | Título centrado para el cajón inferior móvil |
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`Command`, `CommandDialog` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.command` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<CommandMessages>` | Textos personalizados combinados sobre los integrados y el `messages.command` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `title` | Paleta de comandos |
+| `description` | Escribe una palabra clave para buscar o ejecutar un comando… |
+| `mobileTriggerPlaceholder` | Buscar comandos o aplicaciones… |

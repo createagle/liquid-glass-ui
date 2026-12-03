@@ -1,0 +1,51 @@
+---
+title: Card
+description: "بطاقة حاوية متجاوبة بأسلوب Apple Liquid Glass بطبقة زجاج معزولة افتراضيًا (للحفاظ على انكسار قطرات Switch/Slider الداخلية)، وانكسار بصري للحواف، ووضع معتم `glass={false}`، وتجميع متداخل Over-Glass تلقائي."
+keywords:
+  - بطاقة
+  - حاوية
+  - مربع مجموعة
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`)، وفق إرشادات Apple macOS 27 وiOS 27:
+
+- **طبقة Liquid Glass معزولة افتراضيًا**: يستخدم طبقة خلفية شقيقة `-z-10` حتى لا ينشئ Chromium جذر Backdrop متداخلًا، مما يحافظ على انكسار القطرات البصري في عناصر `Switch` و`Slider` و`Tabs` الفرعية.
+- **انكسار بصري حقيقي للحواف**: يركّب وضع الزجاج دائمًا `<LiquidSurfaceBackdrop />` لإضاءات SDF الحية (وتعود المتصفحات التي لا تدعم فلاتر SVG إلى الزجاج المصنفر).
+- **الوضع المعتم وتكيف Over-Glass المتداخل**: مرّر `glass={false}` لبطاقة معتمة 100%؛ وعند تداخلها داخل سطح زجاجي آخر (Card زجاجية، Dialog، Popover إلخ) تتحول تلقائيًا إلى Over-Glass (مثل `Group Boxes` في macOS 27). كما تتكيف عناصر `Button` و`Input` و`Textarea` الفرعية تلقائيًا مع Over-Glass.
+
+## معاينة حية متجاوبة (بطاقة مجموعة متداخلة وSwitch)
+
+تستخدم البطاقة الخارجية انكسار الحواف البصري وتحتضن بطاقة Over-Glass مدمجة تلقائية مع `Switch`؛ اضبط تظليل الزجاج ولون التمييز في الشريط الجانبي لمشاهدة التغييرات لحظيًا:
+
+<ComponentPreview name="card-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/card.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/card
+```
+
+## بطاقة إشعار مدمجة (Small)
+
+استخدم `size="sm"` لزوايا وحواشٍ أكثر إحكامًا في ملخصات الإشعارات أو أدوات الشريط الجانبي:
+
+<ComponentPreview name="card-compact" />
+
+## Props API
+
+### `Card`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `size` | `'default' \| 'sm'` | `'default'` | الكثافة ونصف قطر الزوايا (`26px/22px` افتراضيًا، و`20px/16px` مع `sm`) |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100%. يتحول تلقائيًا إلى Over-Glass عند وضعه على سطح زجاجي |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | سياق السطح؛ يكون `'over-glass'` تلقائيًا داخل الحاويات الزجاجية أو يُمرّر صراحةً للتجاوز |

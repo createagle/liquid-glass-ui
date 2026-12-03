@@ -1,0 +1,67 @@
+---
+title: Tooltip
+description: "Infobulle flottante en pilule Liquid Glass macOS 27 avec prise en charge des badges de raccourcis clavier, ancrage sur quatre côtés, adaptation à l'appui long tactile et mode opaque glass={false}."
+keywords:
+  - Infobulle
+  - Infobulle au survol
+  - Infobulle par appui long
+  - Tactile
+  - Raccourcis
+  - macOS 27
+  - Liquid Glass
+---
+
+Basé sur `@base-ui/react/tooltip`, présentant la capsule flottante minimaliste Liquid Glass de macOS 27 (sans flèche par défaut, avec `showArrow` en option) propulsée par `<LiquidSurfaceBackdrop tone="menu" />` synchronisée sur `--liquid-glass-tint` global.
+
+## Infobulle de raccourci de barre d'outils
+
+Survolez ou mettez le focus sur les boutons de la barre d'outils sur ordinateur (appui long sur appareil tactile) pour afficher l'infobulle Liquid Glass avec espacement intégré pour `<Kbd>` :
+
+<ComponentPreview name="tooltip-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tooltip.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tooltip
+```
+
+## Positions
+
+Prend en charge `side="top" | "bottom" | "left" | "right"` et `align`, se retournant automatiquement près des bords du viewport :
+
+<ComponentPreview name="tooltip-placements" />
+
+## Flèche directionnelle
+
+Sans flèche par défaut pour correspondre à macOS 27 ; activez `showArrow` lorsque vous pointez vers un ancrage précis :
+
+<ComponentPreview name="tooltip-shortcut" />
+
+## Interaction pointeur vs tactile
+
+Comme les appareils tactiles n'ont pas d'état de survol, `TooltipTrigger` s'adapte selon le type de pointeur (doigt/stylet, indépendamment de la largeur du viewport) :
+
+| Type d'entrée | Afficher | Masquer |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Survol ou focus clavier après un court délai | Éloignez le pointeur ou appuyez sur `Esc` |
+| Touch / Stylus (iOS 27) | **Appui long** (~0.45s) | Se masque automatiquement ~1.5s après le relâchement, ou en appuyant ailleurs |
+
+- Un appui bref sur appareil tactile déclenche immédiatement l'action principale du bouton sans faire clignoter d'infobulle, conformément aux conventions des barres d'outils iOS.
+- L'appui long supprime le clic qui suit ainsi que le menu contextuel natif.
+- Fournissez toujours un `aria-label` sur les boutons à icône seule, les infobulles étant complémentaires.
+
+## Props API
+
+### `TooltipContent`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Placement de l'infobulle relatif au déclencheur |
+| `sideOffset` | `number` | `7` | Distance en px depuis le déclencheur |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque |
+| `showArrow` | `boolean` | `false` | Afficher la flèche directionnelle |

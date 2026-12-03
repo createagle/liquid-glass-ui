@@ -1,0 +1,44 @@
+---
+title: Spinner
+description: "Indicador giratório indeterminado Apple 27 com oito raios arredondados girando em cadência escalonada, com 20px no mobile ↔ 16px no desktop, herdando a cor de texto atual para incorporação perfeita em botões."
+keywords:
+  - Indicador de carregamento
+  - Indicador de atividade
+  - Carregando
+  - macOS 27
+  - iOS 27
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`<Spinner className="size-6" />`):
+
+- **Indicador de atividade nativo**: Oito raios arredondados avançando suavemente ao redor do mostrador, fiel a `Progress Indicators / Indeterminate Spinner` do Apple 27.
+- **Tamanho e cor responsivos**: Padrão de 20px (iOS `Regular`) no mobile ↔ 16px no desktop, substituível via `size-*`; herda `currentColor` para combinar automaticamente com rótulos de botões.
+- **Acessibilidade**: Inclui `role="status"` e `aria-label` localizado resolvido automaticamente via `<LiquidGlassProvider locale={lang}>`; desacelera a rotação em Movimento Reduzido.
+
+<ComponentPreview name="spinner-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/spinner.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/spinner
+```
+
+{/* i18n:auto */}
+
+## Idioma e textos
+
+`Spinner` aceita `locale` e `messages`, aplicados a todas as suas partes e sobreposições, com prioridade sobre `<LiquidGlassProvider locale messages>`. Para substituir textos globalmente, defina `messages.spinner` no provider. Veja [Internacionalização](/pt/docs/i18n).
+
+| Prop | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma da interface deste componente (qualquer tag BCP 47; idiomas não suportados usam inglês) |
+| `messages` | `Partial<SpinnerMessages>` | Substituições de texto mescladas sobre os textos integrados e o `messages.spinner` global |
+
+| Chave | Texto integrado (Português) |
+| :--- | :--- |
+| `loading` | Carregando |

@@ -1,0 +1,73 @@
+---
+title: InputGroup
+description: "Campo compuesto acorde a Apple 27 Text Fields que reúne barras de búsqueda, barras de direcciones y redactores de mensajes en una sola cápsula con Liquid Glass por defecto y cambio automático a Over-Glass."
+keywords:
+  - InputGroup
+  - Campo de búsqueda
+  - Barra de direcciones
+  - Prefijo
+  - Sufijo
+  - Complemento
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`InputGroup` / `InputGroupAddon` / `InputGroupInput` / `InputGroupTextarea` / `InputGroupButton` / `InputGroupText`):
+
+- **Superficie cápsula unificada**: `InputGroup` renderiza la superficie exterior igualando las alturas de `Input` (44px móvil ↔ 34px escritorio) mientras los controles internos permanecen transparentes dentro de la misma cápsula.
+- **Liquid Glass por defecto**: comparte material `Regular - Small` y refracción SDF con `Input` / `Button` de cristal; pasa `glass={false}` para un campo blanco 100% opaco.
+- **Cambio automático a Over-Glass**: cambia a relleno plano Over-Glass cuando se anida en una superficie de cristal, propagándose automáticamente a los `InputGroupButton` hijos.
+- **Diseño multilínea**: cambia automáticamente a un rectángulo redondeado (18px móvil ↔ 12px escritorio) cuando contiene `InputGroupTextarea` o complementos `block-start` / `block-end`.
+
+## Barra de búsqueda y direcciones Liquid Glass
+
+<ComponentPreview name="input-group-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input-group.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input-group
+```
+
+## Complementos prefijo y sufijo
+
+Prefijo de texto, sufijo de atajo de teclado, sufijo de unidad `size="sm"` y estado inválido (todos con `glass={false}`):
+
+<ComponentPreview name="input-group-addons" />
+
+## Redactor multilínea y acciones de pie
+
+<ComponentPreview name="input-group-textarea" />
+
+## Adaptación de superficie Over-Glass
+
+<ComponentPreview name="input-group-over-glass" />
+
+## Props API
+
+### InputGroup
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Altura del campo, sincronizada automáticamente con `InputGroupInput` |
+| `glass` | `boolean` | `true` | Material de control Liquid Glass; `false` renderiza el equivalente Bordered 100% opaco; cambia automáticamente a Over-Glass sobre superficies de cristal |
+| `surface` | `'default' \| 'over-glass'` | Detectado automáticamente | Anula manualmente el contexto de la superficie contenedora |
+
+### InputGroupAddon
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | Ubicación del complemento; hacer clic en el espacio vacío del complemento enfoca el campo |
+
+### InputGroupButton
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'` | `'xs'` | Sigue la escala de tamaños de `Button` |
+| `variant` | `Button['variant']` | `'ghost'` | Variante semántica de botón |

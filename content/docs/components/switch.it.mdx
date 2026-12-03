@@ -1,0 +1,69 @@
+---
+title: Switch
+description: "Interruttore Liquid Glass ispirato ad Apple iOS 27 e macOS 27 che si espande in una goccia rifrattiva trasparente alla pressione o al trascinamento, interpolando il colore della traccia in tempo reale con allungamento in base alla velocità."
+keywords:
+  - Interruttore
+  - Pulsante di attivazione
+  - Liquid Glass
+  - Rifrazione al trascinamento
+  - Lente ottica
+  - Responsive
+  - Movimento
+---
+
+Basato su `@base-ui/react/switch`, `LiquidLens` e `motion/react` per riprodurre fedelmente la fisica degli interruttori Liquid Glass di **Apple iOS 27** e **macOS 27**:
+
+- **Pressione e trascinamento a goccia rifrattiva**: Facendo clic o **premendo e trascinando il cursore orizzontalmente**, la pillola bianca si espande in una lente ottica trasparente (`LiquidLens`) che curva la traccia e lo sfondo sottostanti interpolando fluidamente il colore della traccia.
+- **Allungamento per velocità e scatto elastico**: Combina `useVelocity` e `useSpring` di Motion per una deformazione organica nei movimenti rapidi e uno scatto netto al rilascio.
+- **Responsive al viewport**: Passa automaticamente tra `< 768px` (iOS 27 ampio `60×28px` · Apple Green) e `>= 768px` (macOS 27 compatto `40×22px` · Apple Blue).
+
+## Interruttore rifrattivo Liquid Glass
+
+Fai clic per commutare, oppure **premi e trascina lentamente il cursore a sinistra e a destra** per vedere la goccia rifrattiva curvare il bordo della traccia e sfumare il colore in tempo reale:
+
+<ComponentPreview name="switch-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/switch.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/switch
+```
+
+## Varianti di colore ed etichette di accessibilità
+
+Supporta le varianti `default` (automatico iOS Green ↔ macOS Blue), `green` e `blue`, tracce traslucide `glass` ortogonali ed etichette di accessibilità Apple `I / O` tramite `showLabels`:
+
+<ComponentPreview name="switch-variants" />
+
+## Scala dimensioni e stati disabilitati
+
+Include dimensioni responsive `sm`, `default` e `lg`, stati disabilitati e anelli di focus da tastiera:
+
+<ComponentPreview name="switch-sizes" />
+
+## Pannello impostazioni collegate
+
+Esempio controllato `checked` / `onCheckedChange` ispirato alle Impostazioni di Sistema Apple in cui l'attivazione della Modalità aereo disabilita automaticamente Wi-Fi, Bluetooth e AirDrop:
+
+<ComponentPreview name="switch-settings-panel" />
+
+## Props API
+
+### `Switch`
+
+Supporta tutte le prop standard `Switch.Root` di `@base-ui/react/switch` (`checked`, `defaultChecked`, `onCheckedChange`, `disabled`, `readOnly`, `name`, `required`, ecc.) oltre a:
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'green' \| 'blue'` | `'default'` | Colore attivo; `default` si adatta automaticamente al viewport (iOS Green ↔ macOS Blue) |
+| `glass` | `boolean` | `true` | Traccia Liquid Glass traslucida e cursore a goccia rifrattiva alla pressione/trascinamento; `false` renderizza traccia opaca al 100% e cursore bianco pieno |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Scala dimensionale responsive calibrata per mobile e desktop |
+| `showLabels` | `boolean` | `false` | Mostra indicatori di accessibilità `I / O` in stile Apple sulla traccia |
+| `refraction` | `number` | `1` | Moltiplicatore di rifrazione di Snell per il bordo della goccia trascinata |
+| `dispersion` | `number` | `0.055` | Sottile dispersione cromatica RGB ai bordi della goccia (`0` la disattiva) |
+| `disableMotion` | `boolean` | `false` | Disabilita la rifrazione della lente liquida e la fisica elastica (rispetta `prefers-reduced-motion`) |

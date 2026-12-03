@@ -1,0 +1,50 @@
+---
+title: Textarea
+description: "Zone de texte multiligne adaptative Apple Liquid Glass avec croissance automatique CSS field-sizing-content, anneau de focus Apple Blue de 3.5px et variantes de surface default / over-glass / glass."
+keywords:
+  - Zone de texte
+  - Champ multiligne
+  - Remarques
+  - Formulaire
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Textarea>`), partageant la typographie et le style de focus Apple macOS 27 et iOS 27 avec `Input`, avec hauteur automatique CSS `field-sizing-content` activée par défaut :
+
+- **Ordinateur (`>= 768px` · macOS 27)** : Texte `13px`, rayon `12px` et hauteur minimale par défaut de `84px`.
+- **Mobile (`< 768px` · iOS 27)** : Texte anti-zoom `16px`, rayon `16px` et hauteur tactile minimale de `96px`.
+- **Liquid Glass par défaut** : Réagit en direct à `--liquid-glass-tint`, partageant le matériau `Regular - Small` et la réfraction de bord SDF avec les `Button` / `Input` en verre (avec repli propre sur Safari/Firefox). Passez `glass={false}` pour un champ opaque ; bascule automatiquement en Over-Glass dans les surfaces en verre.
+
+## Aperçu en direct responsif
+
+Éditeur de notes multiligne dans une carte Liquid Glass (automatiquement Over-Glass) qui grandit au fil de la saisie avec compteur de caractères en direct :
+
+<ComponentPreview name="textarea-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/textarea.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/textarea
+```
+
+## Tailles, validation et états désactivés
+
+Prend en charge les tailles `sm` / `default` / `lg`, les anneaux d'erreur Apple Red via `aria-invalid` et les états `disabled` :
+
+<ComponentPreview name="textarea-states" />
+
+## Props API
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Échelle adaptative de taille, rayon et hauteur minimale |
+| `glass` | `boolean` | `true` | Matériau de contrôle Liquid Glass ; `false` rend l'équivalent Bordered 100 % opaque ; passe automatiquement en Over-Glass sur les surfaces en verre |
+| `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Contexte de surface ; `'over-glass'` automatiquement dans les conteneurs en verre, ou passez-le explicitement pour le remplacer |

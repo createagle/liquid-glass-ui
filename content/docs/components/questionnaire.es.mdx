@@ -1,0 +1,89 @@
+---
+title: Questionnaire
+description: "Encuesta paso a paso de una pregunta a la vez con tarjetas de opción de selección única/múltiple al estilo Apple, atajos de teclado por letra/número, entradas de texto Liquid Glass y navegación Anterior / Omitir / Siguiente."
+keywords:
+  - Cuestionario
+  - Encuesta
+  - Formulario
+  - Selección única
+  - Selección múltiple
+  - Paso a paso
+  - Atajos
+---
+
+Basado en primitivas `@shadcn/react/questionnaire` y totalmente compatible con la API JSX estándar de shadcn/ui (`Questionnaire` / `QuestionnaireProgress` / `QuestionnaireItem` / `QuestionnaireTitle` / `QuestionnaireDescription` / `QuestionnaireChoices` / `QuestionnaireChoice` / `QuestionnaireInput` / `QuestionnaireError` / `QuestionnaireActions` y botones de navegación):
+
+- **Una pregunta a la vez**: Muestra solo la pregunta activa; `QuestionnaireProgress` sigue el progreso e impide avanzar en elementos obligatorios sin responder mostrando un aviso de error.
+- **Tarjetas de opción**: Por defecto usan celdas Liquid Glass que reaccionan al tinte global del cristal (cambiando automáticamente a rellenos planos Over-Glass dentro de Cards de cristal; pasa `glass={false}` para rellenos `Bordered`). Las tarjetas seleccionadas muestran un tinte de acento y un borde de acento de 1.5px con puntos circulares de radio o marcas de verificación en cuadrado redondeado acordes a `RadioGroup` / `Checkbox`.
+- **Atajos de teclado**: Pasa `shortcuts="letters"` o `"numbers"` en la raíz para mostrar teclas A / B / C y habilitar la selección instantánea con el teclado.
+- **Controles nativos de la biblioteca**: Las preguntas de texto renderizan `Input` Liquid Glass y los botones de navegación renderizan `Button` con física de pulsación de Apple, adaptándose automáticamente a Over-Glass dentro de Cards de cristal.
+- **Tipografía adaptable**: Título de pregunta 20px (iOS `Title 3`) ↔ 15px (macOS), opciones 17px ↔ 13px, altura mínima de opción de 52px en móvil.
+
+<ComponentPreview name="questionnaire-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/questionnaire.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/questionnaire
+```
+
+## Dentro de una Glass Card
+
+<ComponentPreview name="questionnaire-card" />
+
+## Notas
+
+`QuestionnaireProgress` muestra `"Question 1 of 3"` por defecto y puede personalizarse mediante su prop `render`, p. ej. `render={(props, state) => <div {...props}>Step {state.current} / {state.total}</div>}`. Los botones de navegación siguen `<LiquidGlassProvider locale={lang}>`.
+
+## Props API
+
+### Cuestionario
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `shortcuts` | `'letters' \| 'numbers'` | — | Habilitar atajos de teclado de letras o números para las opciones |
+| `defaultItem` / `item` | `string` | — | `name` inicial / controlado de la pregunta activa |
+| `onItemChange` | `(item: string) => void` | — | Callback ejecutado al cambiar de pregunta |
+| `onSubmit` | `FormEventHandler` | — | Manejador nativo de envío `<form>` |
+
+### QuestionnaireItem
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | — | Nombre de campo de la pregunta (obligatorio) |
+| `multiple` | `boolean` | `false` | Modo de selección múltiple (casilla de verificación) |
+| `required` | `boolean` | `false` | Marca la pregunta como obligatoria |
+
+### QuestionnaireChoice
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `value` | `string` | — | Valor de la opción (obligatorio) |
+| `disabled` | `boolean` | `false` | Deshabilitar la opción |
+| `glass` | `boolean` | `true` | Material de control Liquid Glass; `false` renderiza relleno Bordered 100% opaco; cambia automáticamente a Over-Glass sobre superficies de cristal |
+| `surface` | `'default' \| 'over-glass'` | Detectado automáticamente | Sobrescribir manualmente el contexto de superficie |
+
+Los botones de navegación (`QuestionnairePrevious` / `QuestionnaireSkip` / `QuestionnaireNext` / `QuestionnaireSubmit`) admiten las props `variant` y `size` de `Button` (por defecto `outline` / `ghost` / `default` / `default`).
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`Questionnaire` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.questionnaire` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<QuestionnaireMessages>` | Textos personalizados combinados sobre los integrados y el `messages.questionnaire` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `previous` | Anterior |
+| `skip` | Omitir |
+| `next` | Siguiente |
+| `submit` | Enviar |

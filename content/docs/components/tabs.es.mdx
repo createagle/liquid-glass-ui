@@ -1,0 +1,72 @@
+---
+title: Tabs
+description: "Pestañas Liquid Glass, Control Segmentado y Barra de Pestañas Flotante construidos según las guías de Apple iOS 27 y macOS 27, con ampliación por lente líquida al pulsar y arrastrar y adaptación responsive automática."
+keywords:
+  - Pestañas
+  - Control segmentado
+  - Barra de pestañas
+  - Barra de pestañas flotante
+  - Liquid Glass
+  - Lente óptica
+  - Movimiento
+---
+
+Basado en `@base-ui/react/tabs`, el `liquid-lens` integrado y `motion/react`, siguiendo fielmente **Apple iOS 27 (Segmented Controls / Tab Bars)** y **Apple macOS 27 (Segmented Controls)**:
+
+- **Lente de gota líquida dinámica**: Al hacer clic o **pulsar y arrastrar horizontalmente la cápsula activa**, esta se eleva en una lente óptica cristalina (`blur: 0`, `dispersion: 0.06`) que amplía y refracta las etiquetas debajo con deformación elástica impulsada por la velocidad.
+- **Adaptable al viewport**: Ajusta automáticamente tamaños, radios, apilamiento de icono/etiqueta y amortiguación elástica entre `< 768px` (iOS 27) y `>= 768px` (macOS 27).
+
+## Liquid Glass flotante (Glass)
+
+Haz clic para cambiar, o **pulsa y arrastra la cápsula activa a izquierda y derecha** para ver cómo la lente líquida amplía y dispersa el texto subyacente:
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tabs.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tabs
+```
+
+## Barra de pestañas flotante (iOS 27 ↔ macOS / iPad 27)
+
+Un único `variant="tab-bar"` se adapta automáticamente entre puntos de ruptura:
+- **Móvil (`< 768px`)**: Cápsula flotante de cristal distintiva de iOS 27 de `62px` con iconos apilados y etiquetas de `11px`, tinte activo Apple Blue `#0088FF` / `#0091FF` y cambio deslizando.
+- **Escritorio (`>= 768px`)**: Se expande a una barra de navegación flotante en cápsula horizontal de icono + etiqueta de `44px` estilo iPad / macOS 27.
+
+<ComponentPreview name="tabs-floating-tab-bar" />
+
+## Control segmentado (Default)
+
+Alineado con iOS 27 (pista cápsula de `44px`) y macOS 27 (pista cápsula compacta de `32px`), con la misma gota refractiva al arrastrar:
+
+<ComponentPreview name="tabs-segmented" />
+
+## Subrayado minimalista (Line)
+
+Ideal para secciones de contenido, formularios y páginas de ajustes con un indicador subrayado elástico en Apple Blue:
+
+<ComponentPreview name="tabs-line" />
+
+## Pestañas verticales de cristal
+
+Pasa `orientation="vertical"` para una barra vertical flotante de pestañas Liquid Glass:
+
+<ComponentPreview name="tabs-vertical" />
+
+## Props API
+
+### `TabsList`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | Modo de diseño: `default` control segmentado, `tab-bar` barra de iconos adaptable, `line` subrayado minimalista |
+| `glass` | `boolean` | `true` | Material Liquid Glass (`false` renderiza barra segmentada/de pestañas 100% opaca y pulgar elástico sólido; se ignora en `line`) |
+| `refraction` | `number` | `28` | Intensidad de refracción de lente convexa (px) para la gota líquida arrastrada |
+| `dispersion` | `number` | `0.055` | Dispersión cromática RGB sutil en los bordes de la gota (`0` la desactiva) |
+| `disableMotion` | `boolean` | `false` | Desactivar el deslizamiento y los efectos de lente refractiva (respeta `prefers-reduced-motion`) |

@@ -1,0 +1,54 @@
+---
+title: Accordion
+description: "Раскрывающийся список в стиле Apple 27 с тонкими разделителями, шевроном справа, поворачивающимся на 90° при открытии, и пружинной анимацией высоты. Адаптируется между сенсорными строками 44px на мобильных и 32px на десктопе, а внутри стеклянной Card превращается в секцию Inset Grouped."
+keywords:
+  - Аккордеон
+  - Раскрывающийся блок
+  - Сворачиваемый список
+  - FAQ
+  - macOS 27
+  - iOS 27
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`, включая `multiple` и `value` / `defaultValue`):
+
+- **Индикатор раскрытия**: одиночный `chevron.right` справа поворачивается на 90° вниз при раскрытии по кривой Apple 27 `cubic-bezier(.32,.72,0,1)`.
+- **Адаптивная высота и типографика**: сенсорные строки 44px и текст 17px (iOS `Body`) на мобильных ↔ компактные строки 32px и текст 13px на десктопе.
+- **Анимация высоты**: плавно анимирует высоту и прозрачность при открытии и закрытии; переключается мгновенно при включённом режиме «Уменьшение движения».
+- **Liquid Glass по умолчанию**: отображается как панель Liquid Glass Inset Grouped, реагирующая на глобальный оттенок стекла; передайте `glass={false}` для простого списка без фона. Внутри стеклянной `Card` автоматически становится простым списком, избегая наложения стекла на стекло.
+
+## Аккордеон Liquid Glass
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/accordion.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/accordion
+```
+
+## Несколько раскрытых элементов
+
+<ComponentPreview name="accordion-multiple" />
+
+## Вложенный в стеклянную Card
+
+Автоматически переключается в простой список внутри стеклянной `Card`, чтобы избежать наложения стекла на стекло:
+
+<ComponentPreview name="accordion-plain" />
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на глобальный оттенок стекла; `false` рендерит 100% непрозрачный аналог (без оттенка). На стеклянных поверхностях автоматически переключается на Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Вручную переопределяет контекст внешней поверхности |
+| `multiple` | `boolean` | `false` | Разрешает одновременное раскрытие нескольких элементов |
+| `value` / `defaultValue` | `any[]` | — | Управляемые / неуправляемые значения раскрытых элементов |
+| `onValueChange` | `(value: any[]) => void` | — | Коллбэк при изменении раскрытых элементов |
+| `disabled` | `boolean` | `false` | Отключает весь аккордеон или отдельный `AccordionItem` |

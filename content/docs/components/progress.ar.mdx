@@ -1,0 +1,39 @@
+---
+title: Progress
+description: مؤشر تقدّم خطّي بأسلوب Apple 27 بمسار كبسولي وحافة رفيعة 0.5px وتعبئة تمييز مصمتة ومقاسي sm/default وحركة وميض غير محدّدة.
+keywords:
+  - شريط التقدم
+  - شريط التقدّم
+  - جارٍ التحميل
+  - غير محدد
+  - macOS 27
+  - iOS 27
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Progress` / `ProgressLabel` / `ProgressValue` / `ProgressTrack` / `ProgressIndicator`)، ومطابق لـ `Progress Indicators / Linear / Determinate` في Apple 27:
+
+- **مسار كبسولي**: تعبئة مسار هادئة (`rgba(0,0,0,.06)` في الفاتح / `rgba(255,255,255,.1)` في الداكن) بحد رفيع 0.5px وتعبئة كبسولية بلون التمييز المصمت للسمة (العرض الأدنى يساوي ارتفاع المسار، ليظهر كنقطة عند `0%`).
+- **أحجام متجاوبة**: `sm` 4px على الجوّال ↔ 6px على سطح المكتب (`2 Sm`)؛ `default` 6px على الجوّال ↔ 10px على سطح المكتب (`3 Rg`).
+- **الحالة غير المحدّدة**: مرّر `value={null}` لمسح وميض أفقي سلس (يتباطأ بلطف عند تفعيل تقليل الحركة).
+
+<ComponentPreview name="progress-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/progress.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/progress
+```
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `value` | `number \| null` | — | التقدّم الحالي؛ القيمة `null` تعرض وميضًا غير محدّد |
+| `size` | `'sm' \| 'default'` | `'default'` | سماكة المسار |
+| `min` / `max` | `number` | `0` / `100` | نطاق القيم |
+| `format` | `Intl.NumberFormatOptions` | — | تنسيق الأرقام لمكوّن `ProgressValue` |

@@ -1,0 +1,69 @@
+---
+title: Switch
+description: "Interrupteur à bascule Liquid Glass inspiré d'Apple iOS 27 et macOS 27 qui s'étend en une gouttelette réfractive transparente à l'appui ou au glissement, interpolant la couleur de piste en direct avec étirement selon la vitesse."
+keywords:
+  - Interrupteur
+  - Bouton bascule
+  - Liquid Glass
+  - Réfraction au glissement
+  - Lentille optique
+  - Responsif
+  - Animation
+---
+
+Basé sur `@base-ui/react/switch`, `LiquidLens` et `motion/react` pour reproduire fidèlement la physique des interrupteurs Liquid Glass d'**Apple iOS 27** et **macOS 27** :
+
+- **Appui et glissement en gouttelette réfractive** : Cliquer ou **appuyer et faire glisser le curseur horizontalement** étend la pilule blanche en une lentille optique transparente (`LiquidLens`) qui courbe la piste et l'arrière-plan tout en interpolant en douceur la couleur de la piste.
+- **Étirement par vitesse et verrouillage à ressort** : Combine `useVelocity` et `useSpring` de Motion pour une déformation organique lors des mouvements rapides et un enclenchement net au relâchement.
+- **Adaptatif au viewport** : Bascule automatiquement entre `< 768px` (iOS 27 large `60×28px` · Apple Green) et `>= 768px` (macOS 27 compact `40×22px` · Apple Blue).
+
+## Interrupteur réfractif Liquid Glass
+
+Cliquez pour basculer, ou **appuyez et faites glisser lentement le curseur vers la gauche et la droite** pour voir la gouttelette réfractive courber le bord de la piste et fondre les couleurs en temps réel :
+
+<ComponentPreview name="switch-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/switch.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/switch
+```
+
+## Variantes de couleur et libellés d'accessibilité
+
+Prend en charge les variantes `default` (automatique iOS Green ↔ macOS Blue), `green` et `blue`, les pistes translucides `glass` orthogonales et les libellés d'accessibilité Apple `I / O` via `showLabels` :
+
+<ComponentPreview name="switch-variants" />
+
+## Échelle de tailles et états désactivés
+
+Inclut les tailles adaptatives `sm`, `default` et `lg`, les états désactivés et les anneaux de focus clavier :
+
+<ComponentPreview name="switch-sizes" />
+
+## Panneau de réglages liés
+
+Exemple contrôlé `checked` / `onCheckedChange` inspiré des Réglages Système Apple où l'activation du mode Avion désactive automatiquement le Wi-Fi, le Bluetooth et AirDrop :
+
+<ComponentPreview name="switch-settings-panel" />
+
+## Props API
+
+### `Switch`
+
+Prend en charge toutes les props standard `Switch.Root` de `@base-ui/react/switch` (`checked`, `defaultChecked`, `onCheckedChange`, `disabled`, `readOnly`, `name`, `required`, etc.) ainsi que :
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'green' \| 'blue'` | `'default'` | Couleur active ; `default` s'adapte automatiquement selon le viewport (iOS Green ↔ macOS Blue) |
+| `glass` | `boolean` | `true` | Piste Liquid Glass translucide et curseur gouttelette réfractif à l'appui/au glissement ; `false` affiche une piste 100 % opaque et un curseur blanc uni |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Échelle de taille adaptative calibrée pour mobile et ordinateur |
+| `showLabels` | `boolean` | `false` | Afficher les indicateurs d'accessibilité `I / O` style Apple sur la piste |
+| `refraction` | `number` | `1` | Multiplicateur de réfraction de Snell pour le bord de la gouttelette glissée |
+| `dispersion` | `number` | `0.055` | Subtile dispersion chromatique RVB sur les bords de la gouttelette (`0` la désactive) |
+| `disableMotion` | `boolean` | `false` | Désactiver la réfraction par lentille liquide et la physique à ressort (respecte `prefers-reduced-motion`) |

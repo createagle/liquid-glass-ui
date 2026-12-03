@@ -20,6 +20,8 @@ keywords:
 
 ## Liquid Glass 굴절 슬라이더
 
+가로 캡슐 엄지를 누른 채 좌우로 드래그하면 물방울이 파란 막대를 굴절시키고 가장자리에 은은한 색 분산이 나타납니다:
+
 <ComponentPreview name="slider-liquid-hero" />
 
 ## 설치 (Shadcn Registry)
@@ -35,13 +37,19 @@ npx shadcn@latest add @liquid-glass/slider
 
 ## macOS 눈금 스냅 (Ticks)
 
+`ticks`(불리언 또는 눈금 개수)를 전달하면 트랙 아래에 macOS 시스템 설정 스타일의 등간격 눈금을 표시합니다:
+
 <ComponentPreview name="slider-ticks" />
 
 ## 이중 엄지 범위 (Range)
 
+숫자 두 개의 배열을 전달하면 범위 선택이 되며, 각 엄지가 독립된 굴절 물방울을 가집니다:
+
 <ComponentPreview name="slider-range" />
 
 ## 제어 센터 글래스 트랙 (Glass)
+
+기본 `glass` 트랙에 `size="lg"`를 조합하면 제어 센터 스타일의 밝기·음량 슬라이더가 됩니다:
 
 <ComponentPreview name="slider-control-center" />
 

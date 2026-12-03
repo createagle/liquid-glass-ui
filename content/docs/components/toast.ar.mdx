@@ -1,0 +1,70 @@
+---
+title: Toast
+description: شعارات إشعارات Liquid Glass أعلى اليمين في Apple macOS 27 وأعلى الوسط في iOS 27 مع توسيع المكدّس عند التمرير والإغلاق بالسحب وأيقونات الحالة الدلالية.
+keywords:
+  - Toast
+  - إشعار
+  - لافتة
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+مبني على `@base-ui/react/toast`، ومتوافق تمامًا مع `Toaster` و`toast` و`createToastManager` و`useToastManager` لمحاكاة شعارات إشعارات النظام في Apple 27:
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: مثبّت أعلى اليمين (`position="top-right"`) ببطاقات Liquid Glass بانحناء `20px` تتكدّس بأناقة وتتفرّد عند التمرير.
+- **الجوّال (`< 768px` · iOS 27)**: يتوسّط تلقائيًا أعلى الشاشة كشعار Liquid Glass بانحناء `24px` مع إغلاق بالسحب لأعلى أو أفقيًا.
+
+## معاينة حية متجاوبة
+
+أطلق عدة إشعارات ومرّر المؤشر لتوسيع المكدّس؛ بدّل بين **سطح المكتب / الجوّال** لفحص التكيّف بين أعلى اليمين ↔ أعلى الوسط:
+
+<ComponentPreview name="toast-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toast.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toast
+```
+
+## الأنواع الدلالية
+
+شارات حالة مدمجة بألوان نظام Apple تغطّي `success` و`info` و`warning` و`error` و`loading`:
+
+<ComponentPreview name="toast-types" />
+
+## زر إجراء
+
+أدرج زر إجراء كبسولي `over-glass` (مثل "تراجع" أو "عرض") عبر `actionProps` لتنفيذ إجراءات سريعة غير معطّلة:
+
+<ComponentPreview name="toast-action" />
+
+## Props API
+
+### `Toaster`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `position` | `'top-right' \| 'top-center' \| 'bottom-right'` | `'top-right'` | مرساة منطقة العرض (`top-right` يتوسّط تلقائيًا على الجوّال) |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `toastManager` | `ToastManager` | `toast` العام المدمج | مدير إشعارات محصور النطاق اختياري يُنشأ عبر `createToastManager()` |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Toaster` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.toast` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<ToastMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.toast` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `close` | إغلاق الإشعار |

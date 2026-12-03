@@ -14,7 +14,8 @@ Apple macOS 27 및 iOS 27 Liquid Glass 디자인을 따르는 조합형 파일 �
 - **세련된 기본 Liquid Glass 드롭존**: SDF 엣지 굴절을 갖춘 글래스 패널, 내부 점선 프레임, 강조색 아이콘 배지, 드래그 오버 하이라이트를 기본 제공합니다.
 - **완전한 커스텀 트리거 지원**: `render` prop으로 `Button`, 아바타 선택기 등 원하는 요소로 교체하거나 `unstyled` / `children`(render-prop 지원)으로 자유롭게 스타일링할 수 있습니다.
 - **3가지 크기**: `default`, `sm`, 가로형 `compact`를 지원하며 글래스 `Card` 내부에서는 자동으로 Over-Glass로 전환됩니다.
-- **파일 검증 및 비동기 업로드**: 클릭과 드래그 모두에서 `accept` / `maxSize` / `maxFiles`를 검증하고 `onUpload` 진행률, 재시도, 이미지 썸네일 미리보기를 지원합니다.
+- **파일 검증 및 비동기 업로드**: 클릭과 드래그 모두에서 `accept` / `maxSize` / `maxFiles`를 검증하고 `onUpload` 진행률 추적, 삭제 시 중단, 재시도, `Attachment`를 통한 이미지 썸네일 자동 미리보기를 지원합니다.
+- **12개 언어 i18n 내장**: `<LiquidGlassProvider locale>`을 자동으로 따르며 `messages`로 개별 재정의할 수 있습니다.
 
 <ComponentPreview name="upload-liquid-hero" />
 
@@ -31,15 +32,64 @@ npx shadcn@latest add @liquid-glass/upload
 
 ## 커스텀 트리거 스타일
 
+`render`로 원하는 요소(`Button`, 아바타, 아이콘 버튼 등)를 클릭과 드롭이 가능한 업로드 트리거로 만들 수 있습니다. `children`에 render-prop 함수를 전달하면 Liquid Glass 드롭존 안의 내용만 바꿀 수 있습니다:
+
 <ComponentPreview name="upload-custom-trigger" />
 
 ## 컴팩트 모드 및 글래스 카드 내부
+
+`size="compact"`는 깔끔한 한 줄 드롭존으로, Liquid Glass `Card` 안에서는 자동으로 Over-Glass로 전환됩니다:
 
 <ComponentPreview name="upload-compact" />
 
 ## 이미지 갤러리 그리드
 
+`UploadList`에 `layout="grid"`를 지정하면 업로드한 파일을 세로형 썸네일 카드의 스냅 스크롤 갤러리로 표시합니다:
+
 <ComponentPreview name="upload-gallery" />
+
+## Props API
+
+### Upload
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `value` | `UploadFileItem[]` | — | 제어되는 파일 목록 |
+| `defaultValue` | `UploadFileItem[]` | `[]` | 비제어 방식의 초기 파일 목록 |
+| `onValueChange` | `(files: UploadFileItem[]) => void` | — | 파일 목록이 바뀔 때마다 호출 |
+| `onFilesAdded` | `(items: UploadFileItem[], rawFiles: File[]) => void` | — | 검증을 통과한 새 파일과 함께 호출 |
+| `onUpload` | `UploadHandler` | — | `(item, { setProgress, setStatus, signal })`을 받는 비동기 업로드 핸들러 |
+| `onRemove` | `(item: UploadFileItem) => void` | — | 파일이 삭제될 때 호출 |
+| `onReject` | `(rejections: UploadRejection[]) => void` | — | 파일이 검증에 실패할 때 호출 |
+| `accept` | `string` | — | 허용할 MIME 유형 / 확장자(예: `"image/*,.pdf"`) |
+| `multiple` | `boolean` | `true` | 여러 파일 선택 및 드롭 허용 |
+| `maxFiles` | `number` | — | 허용할 최대 파일 수 |
+| `maxSize` | `number` | — | 파일당 최대 크기(바이트) |
+| `disabled` | `boolean` | `false` | 선택, 드롭, 삭제를 비활성화 |
+| `glass` | `boolean` | `true` | Liquid Glass 재질. `false`는 100% 불투명 |
+| `messages` | `Partial<UploadMessages>` | — | 내장 라벨과 검증 메시지 재정의 |
+
+### UploadTrigger
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `render` | `RenderProp<UploadTriggerRenderState>` | — | 기본 드롭존을 원하는 트리거 요소로 교체 |
+| `children` | `ReactNode \| ((state) => ReactNode)` | — | 드롭존(또는 `render` 요소) 안의 사용자 지정 콘텐츠. `{ isDragging, disabled, fileCount }` 상태를 실시간으로 전달받음 |
+| `unstyled` | `boolean` | `false` | 기본 유리 드롭존 스타일을 제거하고 `className`으로 직접 스타일링 |
+| `size` | `'default' \| 'sm' \| 'compact'` | `'default'` | 드롭존 크기(`compact`는 가로 한 줄 막대) |
+| `title` / `draggingTitle` | `ReactNode` | 언어별 문구 | 기본 상태와 드래그 상태의 제목 |
+| `description` | `ReactNode` | 자동 생성 | 도움말 텍스트(생략하면 `accept`, `maxSize`, `maxFiles`로 자동 생성) |
+| `icon` | `ReactNode` | `<CloudUploadIcon />` | 배지 안의 아이콘 |
+| `browseLabel` | `ReactNode \| null` | 언어별 문구 | 선택 버튼 모양 라벨의 문구(`null`이면 숨김) |
+| `disableDrop` | `boolean` | `false` | 클릭 선택은 유지하고 드래그 앤 드롭만 비활성화 |
+
+### UploadList
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `layout` | `'list' \| 'grid'` | `'list'` | 세로 목록 또는 가로 스냅 스크롤 썸네일 카드 |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | `Attachment` 항목에 전달할 크기 |
+| `children` | `ReactNode \| ((item: UploadFileItem) => ReactNode)` | — | 항목 사용자 지정 렌더러(선택) |
 
 {/* i18n:auto */}
 

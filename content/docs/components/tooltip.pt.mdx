@@ -1,0 +1,67 @@
+---
+title: Tooltip
+description: "Cápsula flutuante de dica Liquid Glass macOS 27 com suporte a emblemas de atalhos de teclado, ancoragem em quatro lados, adaptação a toque longo e modo opaco glass={false}."
+keywords:
+  - Tooltip
+  - Dica ao passar o cursor
+  - Dica por toque longo
+  - Toque
+  - Atalhos
+  - macOS 27
+  - Liquid Glass
+---
+
+Construído sobre `@base-ui/react/tooltip`, apresentando a cápsula flutuante minimalista Liquid Glass do macOS 27 (sem seta por padrão, com `showArrow` opcional) alimentada por `<LiquidSurfaceBackdrop tone="menu" />` sincronizada com `--liquid-glass-tint` global.
+
+## Tooltip de atalho na barra de ferramentas
+
+Passe o cursor ou foque os botões da barra de ferramentas no desktop (toque longo em dispositivos táteis) para revelar o tooltip Liquid Glass com espaçamento integrado para `<Kbd>`:
+
+<ComponentPreview name="tooltip-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tooltip.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tooltip
+```
+
+## Posicionamentos
+
+Suporta `side="top" | "bottom" | "left" | "right"` e `align`, invertendo automaticamente perto das bordas do viewport:
+
+<ComponentPreview name="tooltip-placements" />
+
+## Seta direcional
+
+Sem seta por padrão para combinar com o macOS 27; habilite `showArrow` ao apontar para uma âncora específica:
+
+<ComponentPreview name="tooltip-shortcut" />
+
+## Interação com ponteiro vs. toque
+
+Como dispositivos táteis não possuem estado hover, `TooltipTrigger` adapta-se conforme o tipo de ponteiro (dedo/caneta, independentemente da largura do viewport):
+
+| Tipo de entrada | Mostrar | Ocultar |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Passar o cursor ou focar com teclado após breve atraso | Afaste o ponteiro ou pressione `Esc` |
+| Touch / Stylus (iOS 27) | **Toque longo** (~0.45s) | Oculta automaticamente ~1.5s após soltar, ou ao tocar em outro lugar |
+
+- Tocar em dispositivos táteis invoca imediatamente a ação principal do botão sem piscar um tooltip, seguindo as convenções de barras de ferramentas do iOS.
+- O toque longo suprime o clique subsequente e o menu contextual nativo.
+- Sempre forneça um `aria-label` em botões somente ícone, pois tooltips são complementares.
+
+## Props API
+
+### `TooltipContent`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Posicionamento do tooltip relativo ao acionador |
+| `sideOffset` | `number` | `7` | Distância em px do acionador |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reage à tonalidade do vidro; `false` renderiza uma superfície 100% opaca |
+| `showArrow` | `boolean` | `false` | Exibir seta direcional |

@@ -1,0 +1,67 @@
+---
+title: Tooltip
+description: "Pillola tooltip fluttuante Liquid Glass macOS 27 con supporto per badge di scorciatoie da tastiera, ancoraggio su quattro lati, adattamento alla pressione prolungata touch e modalità opaca glass={false}."
+keywords:
+  - Tooltip
+  - Suggerimento al passaggio
+  - Suggerimento a pressione prolungata
+  - Touch
+  - Scorciatoie
+  - macOS 27
+  - Liquid Glass
+---
+
+Basato su `@base-ui/react/tooltip`, propone la capsula fluttuante minimale Liquid Glass di macOS 27 (senza freccia per impostazione predefinita, con `showArrow` opzionale) alimentata da `<LiquidSurfaceBackdrop tone="menu" />` sincronizzata con `--liquid-glass-tint` globale.
+
+## Tooltip scorciatoia barra strumenti
+
+Passa il mouse o sposta il focus sui pulsanti della barra strumenti su desktop (pressione prolungata su dispositivi touch) per rivelare il tooltip Liquid Glass con spaziatura integrata per `<Kbd>`:
+
+<ComponentPreview name="tooltip-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tooltip.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tooltip
+```
+
+## Posizionamenti
+
+Supporta `side="top" | "bottom" | "left" | "right"` e `align`, capovolgendosi automaticamente vicino ai bordi del viewport:
+
+<ComponentPreview name="tooltip-placements" />
+
+## Freccia direzionale
+
+Senza freccia per impostazione predefinita come su macOS 27; abilita `showArrow` quando punti a un'ancora specifica:
+
+<ComponentPreview name="tooltip-shortcut" />
+
+## Interazione puntatore vs touch
+
+Poiché i dispositivi touch non hanno stato hover, `TooltipTrigger` si adatta al tipo di puntatore (dito/stilo, indipendentemente dalla larghezza del viewport):
+
+| Tipo di input | Mostra | Nascondi |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Passaggio o focus tastiera dopo un breve ritardo | Sposta il puntatore o premi `Esc` |
+| Touch / Stylus (iOS 27) | **Pressione prolungata** (~0.45s) | Si nasconde automaticamente ~1.5s dopo il rilascio, oppure toccando altrove |
+
+- Un tocco rapido sui dispositivi touch esegue subito l'azione principale del pulsante senza mostrare fugacemente un tooltip, in linea con le convenzioni delle barre strumenti iOS.
+- La pressione prolungata sopprime il clic successivo e il menu contestuale nativo.
+- Fornisci sempre un `aria-label` sui pulsanti con sola icona, poiché i tooltip sono supplementari.
+
+## Props API
+
+### `TooltipContent`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Posizionamento del tooltip relativo al trigger |
+| `sideOffset` | `number` | `7` | Distanza in px dal trigger |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro; `false` renderizza una superficie 100% opaca |
+| `showArrow` | `boolean` | `false` | Mostra freccia direzionale |

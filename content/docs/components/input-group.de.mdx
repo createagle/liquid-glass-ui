@@ -1,0 +1,73 @@
+---
+title: InputGroup
+description: "Zusammengesetztes Eingabefeld nach Apple-27-Textfeldern, das Suchleisten, Adressleisten und Nachrichtenfelder in einer Kapsel vereint – standardmäßig in Liquid Glass mit automatischem Wechsel zu Over-Glass."
+keywords:
+  - InputGroup
+  - Suchfeld
+  - Adressleiste
+  - Präfix
+  - Suffix
+  - Zusatz
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`InputGroup` / `InputGroupAddon` / `InputGroupInput` / `InputGroupTextarea` / `InputGroupButton` / `InputGroupText`):
+
+- **Einheitliche Kapselfläche**: `InputGroup` rendert die äußere Oberfläche passend zu den `Input`-Höhen (44px mobil ↔ 34px Desktop), während innere Steuerelemente innerhalb derselben Kapsel transparent bleiben.
+- **Standardmäßig Liquid Glass**: Teilt `Regular - Small`-Material und SDF-Brechung mit Glas-`Input` / `Button`; `glass={false}` ergibt ein 100 % opakes weißes Eingabefeld.
+- **Automatischer Wechsel zu Over-Glass**: Wechselt auf Glasflächen zu flachem Over-Glass und gibt dies automatisch an untergeordnete `InputGroupButton`-Elemente weiter.
+- **Mehrzeiliges Layout**: Wechselt automatisch zu einem abgerundeten Rechteck (18px mobil ↔ 12px Desktop), sobald `InputGroupTextarea` oder `block-start` / `block-end`-Zusätze enthalten sind.
+
+## Liquid-Glass-Such- & Adressleiste
+
+<ComponentPreview name="input-group-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input-group.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input-group
+```
+
+## Präfix- & Suffix-Zusätze
+
+Textpräfix, Tastenkürzel-Suffix, Einheitensuffix `size="sm"` und ungültiger Zustand (alle mit `glass={false}`):
+
+<ComponentPreview name="input-group-addons" />
+
+## Mehrzeiliger Composer & Footer-Aktionen
+
+<ComponentPreview name="input-group-textarea" />
+
+## Over-Glass-Oberflächenanpassung
+
+<ComponentPreview name="input-group-over-glass" />
+
+## Props API
+
+### InputGroup
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Eingabehöhe, automatisch synchronisiert mit `InputGroupInput` |
+| `glass` | `boolean` | `true` | Liquid-Glass-Steuerelementmaterial; `false` rendert das 100 % opake Bordered-Pendant; wechselt auf Glasflächen automatisch zu Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Überschreibt den umgebenden Oberflächenkontext manuell |
+
+### InputGroupAddon
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `align` | `'inline-start' \| 'inline-end' \| 'block-start' \| 'block-end'` | `'inline-start'` | Position des Zusatzes; ein Klick auf freien Bereich fokussiert das Eingabefeld |
+
+### InputGroupButton
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `size` | `'xs' \| 'sm' \| 'icon-xs' \| 'icon-sm'` | `'xs'` | Folgt der Größenskala von `Button` |
+| `variant` | `Button['variant']` | `'ghost'` | Semantische Button-Variante |

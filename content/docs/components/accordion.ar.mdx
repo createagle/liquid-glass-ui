@@ -1,0 +1,54 @@
+---
+title: Accordion
+description: قائمة قابلة للتوسيع بأسلوب Apple 27 مع فواصل دقيقة، وسهم جانبي يدور بزاوية 90° عند الفتح، وحركة ارتفاع مرنة. تتكيف بين صفوف لمس 44px على الهاتف و32px على سطح المكتب، وتتحول إلى قسم Inset Grouped داخل بطاقة زجاجية.
+keywords:
+  - أكورديون
+  - قابل للطي
+  - قابل للتوسيع
+  - FAQ
+  - macOS 27
+  - iOS 27
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`، مع دعم `multiple` و`value` / `defaultValue`):
+
+- **مؤشر التوسيع**: سهم `chevron.right` مفرد في الطرف يدور 90° للأسفل عند التوسيع بمنحنى Apple 27 `cubic-bezier(.32,.72,0,1)`.
+- **ارتفاع صفوف وخطوط متجاوبة**: صفوف لمس 44px ونص 17px (iOS `Body`) على الهاتف ↔ صفوف مدمجة 32px ونص 13px على سطح المكتب.
+- **حركة الارتفاع**: يحرك الارتفاع والشفافية بسلاسة عند الفتح والإغلاق؛ ويتحول فوريًا عند تفعيل تقليل الحركة.
+- **Liquid Glass افتراضيًا**: يُعرض كلوحة Liquid Glass بنمط Inset Grouped تستجيب للون الزجاج العام؛ مرّر `glass={false}` لقائمة بسيطة بلا خلفية. يتحول تلقائيًا إلى قائمة بسيطة داخل `Card` زجاجية لمنع تكديس الزجاج فوق الزجاج.
+
+## أكورديون Liquid Glass
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/accordion.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/accordion
+```
+
+## توسيع عدة عناصر
+
+<ComponentPreview name="accordion-multiple" />
+
+## متداخل داخل Card زجاجية
+
+يتحول تلقائيًا إلى قائمة بسيطة داخل `Card` زجاجية لتجنب تكديس الزجاج فوق الزجاج:
+
+<ComponentPreview name="accordion-plain" />
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج العام؛ `false` يعرض المكافئ المعتم 100% (بلا تظليل). يتحول تلقائيًا إلى Over-Glass عند وضعه على سطح زجاجي |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |
+| `multiple` | `boolean` | `false` | السماح بتوسيع عدة عناصر في وقت واحد |
+| `value` / `defaultValue` | `any[]` | — | قيم العناصر الموسّعة (متحكم بها أو غير متحكم بها) |
+| `onValueChange` | `(value: any[]) => void` | — | دالة رد نداء تُستدعى عند تغير العناصر الموسّعة |
+| `disabled` | `boolean` | `false` | تعطيل الأكورديون بالكامل أو عنصر `AccordionItem` فردي |

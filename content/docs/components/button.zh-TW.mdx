@@ -1,6 +1,6 @@
 ---
 title: Button 按鈕
-description: 參考 Apple macOS 27 與 iOS 27 官方設計規範打造的響應式 Liquid Glass 按鈕，基於 @liqui-design/glass 真實光學折射內核、Base UI 與 Motion 彈簧動效實現。
+description: 參考 Apple macOS 27 與 iOS 27 官方設計規範打造的響應式 Liquid Glass 按鈕，基於內建的光學折射內核、Base UI 與 Motion 彈簧動效實現。
 keywords:
   - Button
   - 按鈕
@@ -14,7 +14,7 @@ keywords:
   - 響應式元件
 ---
 
-基於 **`@liqui-design/glass`**（真實圓角 SDF 凸透鏡置換折射 + 全局 SVG 濾鏡註冊表，支援 Chrome / Safari / Firefox）、`@base-ui/react/button` 與 `motion/react` 建構，嚴格對照 **Apple macOS 27 UI Kit** 與 **Apple iOS 27 UI Kit** 規範設計。
+基於元件庫內建的 **Liquid Glass 內核**（`liquid-surface` / `liquid-lens`：Chromium 瀏覽器中為圓角 SDF 位移折射，Safari / Firefox 中自動退回同色毛玻璃）、`@base-ui/react/button` 與 `motion/react` 建構，嚴格對照 **Apple macOS 27 UI Kit** 與 **Apple iOS 27 UI Kit** 規範設計。
 
 無需額外 Provider 或平台參數，元件直接按設備視口寬度（Tailwind `md:` 斷點 `768px` 與 `useIsMobile()`）自動切換桌面端與行動端形態。
 

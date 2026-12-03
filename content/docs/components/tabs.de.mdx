@@ -1,0 +1,72 @@
+---
+title: Tabs
+description: "Liquid-Glass-Tabs, Segmented Control und Floating Tab Bar nach Apple iOS 27- und macOS 27-Richtlinien mit Flüssiglinsen-Vergrößerung beim Drücken/Ziehen und automatischer responsiver Anpassung."
+keywords:
+  - Tabs
+  - Segmentsteuerung
+  - "Tab-Leiste"
+  - "Schwebende Tab-Leiste"
+  - Liquid Glass
+  - Optische Linse
+  - Bewegung
+---
+
+Basiert auf `@base-ui/react/tabs`, dem integrierten `liquid-lens` und `motion/react`, getreu **Apple iOS 27 (Segmented Controls / Tab Bars)** und **Apple macOS 27 (Segmented Controls)**:
+
+- **Dynamische Flüssigkeitstropfen-Linse**: Klicken oder **Drücken und horizontales Ziehen der aktiven Kapsel** hebt sie zu einer glasklaren optischen Linse (`blur: 0`, `dispersion: 0.06`), die darunterliegende Beschriftungen vergrößert und bricht – mit geschwindigkeitsabhängiger Verformung.
+- **Viewport-responsiv**: Passt Größen, Radien, Symbol-/Textstapelung und Federdämpfung automatisch zwischen `< 768px` (iOS 27) und `>= 768px` (macOS 27) an.
+
+## Schwebendes Liquid Glass (Glass)
+
+Klicken Sie zum Wechseln oder **drücken und ziehen Sie die aktive Kapsel nach links und rechts**, um zu sehen, wie die Flüssiglinse den darunterliegenden Text vergrößert und streut:
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tabs.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tabs
+```
+
+## Schwebende Tab-Leiste (iOS 27 ↔ macOS / iPad 27)
+
+Ein einziges `variant="tab-bar"` passt sich automatisch über Breakpoints hinweg an:
+- **Mobil (`< 768px`)**: Typische iOS-27-Glaskapsel mit `62px` Höhe, gestapelten Icons und `11px`-Beschriftungen, aktivem Apple-Blue-Farbton `#0088FF` / `#0091FF` und Wechsel per Ziehen.
+- **Desktop (`>= 768px`)**: Erweitert sich zu einer horizontalen iPad- / macOS-27-Kapsel-Navigationsleiste mit `44px` Höhe sowie Symbol + Beschriftung.
+
+<ComponentPreview name="tabs-floating-tab-bar" />
+
+## Segmented Control (Default)
+
+Abgestimmt auf iOS 27 (`44px`-Kapselspur) und macOS 27 (`32px`-Kompaktspur), mit demselben brechenden Tropfen beim Ziehen:
+
+<ComponentPreview name="tabs-segmented" />
+
+## Minimalistische Unterstreichung (Line)
+
+Ideal für Inhaltsabschnitte, Formulare und Einstellungsseiten mit gefedertem Apple-Blue-Unterstrich:
+
+<ComponentPreview name="tabs-line" />
+
+## Vertikale Glas-Tabs
+
+Übergeben Sie `orientation="vertical"` für eine schwebende vertikale Liquid-Glass-Tab-Leiste:
+
+<ComponentPreview name="tabs-vertical" />
+
+## Props API
+
+### `TabsList`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | Layout-Modus: `default` Segmented Control, `tab-bar` responsive Icon-Leiste, `line` minimalistische Unterstreichung |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material (`false` rendert 100 % opake Segment-/Tab-Leiste und festen Federschieber; bei `line` ignoriert) |
+| `refraction` | `number` | `28` | Konvexe Linsenbrechungsstärke (px) für den gezogenen Flüssigkeitstropfen |
+| `dispersion` | `number` | `0.055` | Subtile RGB-Farbdispersion an den Tropfenrändern (`0` deaktiviert sie) |
+| `disableMotion` | `boolean` | `false` | Ziehwechsel und Brechungslinseneffekte deaktivieren (respektiert `prefers-reduced-motion`) |

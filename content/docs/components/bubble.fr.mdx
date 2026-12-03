@@ -1,0 +1,70 @@
+---
+title: Bubble
+description: "Bulles de discussion style Messages d'Apple avec remplissage d'accent opaque pour les messages envoyés, gris système pour les reçus, bulles Liquid Glass en option et badges de réaction Tapback."
+keywords:
+  - Bulle
+  - Bulle de discussion
+  - Messages
+  - iMessage
+  - Tapback
+  - Réactions
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`, avec `render` polymorphe sur `BubbleContent` pour boutons ou liens), conçu d'après Messages sur iOS 27 / macOS 27 :
+
+- **Typographie responsive** : iOS 27 `Body` 17/22 avec rayon de 18px sur mobile ↔ macOS 27 13/18 avec rayon de 14px sur bureau ; les bulles consécutives se regroupent étroitement via `BubbleGroup` (4px ↔ 2px).
+- **Couleurs sémantiques** : `default` pour les messages envoyés (suit l'accent du thème, bleu iMessage par défaut), `secondary` pour les reçus (`#E9E9EB` clair / `#262629` sombre), et les autres variantes shadcn associées aux remplissages système Apple.
+- **Réactions Tapback** : `BubbleReactions` affiche une pilule opaque surélevée ancrée à un coin de la bulle avec dégagement vertical automatique.
+- **Liquid Glass optionnel** : reprend les bulles opaques de Messages par défaut ou un Liquid Glass translucide sur les bulles neutres (`secondary` / `muted` / `outline`) lorsque `glass` est activé sur des fonds ou photos ; les messages envoyés restent en couleur opaque pour la lisibilité.
+- **Passage automatique en Over-Glass** : dans une surface en verre (Card en verre, Dialog, Sheet, etc.), les bulles neutres basculent automatiquement en remplissage plat Over-Glass pour éviter l'empilement verre sur verre.
+
+<ComponentPreview name="bubble-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/bubble.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/bubble
+```
+
+## Toutes les variantes
+
+<ComponentPreview name="bubble-variants" />
+
+## Bulles Liquid Glass
+
+Changez l'arrière-plan de l'aperçu et faites glisser le curseur Teinte du verre dans la barre latérale gauche pour observer le passage continu du verre clair au verre teinté :
+
+<ComponentPreview name="bubble-glass" />
+
+## Différences entre plateformes
+
+| Propriété | Mobile (`< 768px`, iOS 27) | Bureau (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Font size / line height | 17px / 22px | 13px / 18px |
+| Border radius | 18px | 14px |
+| Padding | 12px × 7px | 10px × 5px |
+| Consecutive bubble gap | 4px | 2px |
+| Max width | 80% | 72% |
+
+## Props API
+
+### Bulle
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | Style sémantique de la bulle ; `default` pour envoyé, `secondary` pour reçu |
+| `align` | `'start' \| 'end'` | `'start'` | Alignement horizontal ; aligné automatiquement à droite dans `Message align="end"` |
+| `glass` | `boolean` | `true` | Affiche les bulles neutres (`secondary` / `muted` / `outline`) en Liquid Glass ; `false` rend des bulles Apple Messages 100 % opaques. `default` / `tinted` / `destructive` conservent leur couleur |
+| `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Remplace manuellement le contexte de surface ; `'over-glass'` automatique dans les conteneurs en verre |
+
+### BubbleReactions
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | Détermine si le badge de réaction s'ancre au bord supérieur ou inférieur |
+| `align` | `'start' \| 'end'` | `'end'` | Détermine si le badge de réaction s'aligne au bord de début ou de fin |

@@ -17,7 +17,7 @@ keywords:
 
 基於 `cmdk`、`<Dialog>` 與 `<Drawer>` 建構，完全相容 shadcn/ui 標準 JSX API（`<Command>` / `<CommandDialog>` / `<CommandInput>` / `<CommandList>` / `<CommandGroup>` / `<CommandItem>` / `<CommandShortcut>` / `<CommandSeparator>`）：
 
-- **桌面端（`>= 768px` · macOS 27）**：點擊觸發器或按下自訂 `shortcut`（如 `⌘J` / `Ctrl+J`、`⇧⌘K`）喚起 Spotlight 居中液態玻璃浮窗；選中項使用 Apple Blue（`--apple-blue`）高亮與反白快捷鍵提示。
+- **桌面端（`>= 768px` · macOS 27）**：點擊觸發器或按下自訂 `shortcut`（如 `⌘J` / `Ctrl+J`、`⇧⌘K`）喚起 Spotlight 居中液態玻璃浮窗；選中項使用 Apple Blue（`--liquid-blue`）高亮與反白快捷鍵提示。
 - **行動端（`< 768px` · iOS 27）**：無論是 `<CommandDialog>` 還是獨立 `<Command>`（預設 `mobileDrawer={true}`），均自動彈出貼邊 `32px` 頂圓角液態玻璃底部 `Drawer`，內置膠囊搜索欄與 Inset Grouped 卡片分組列表，點選命令後自動收起。
 
 ## 響應式液態玻璃命令面板（⌘J）

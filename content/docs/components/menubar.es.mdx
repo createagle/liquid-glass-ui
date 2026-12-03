@@ -1,0 +1,64 @@
+---
+title: Menubar
+description: "Barra de menú adaptable Apple Liquid Glass que muestra una barra de cristal flotante tipo cápsula de macOS 27 con cambio fluido al pasar el cursor en escritorio, y se adapta automáticamente a un Drawer inferior Liquid Glass de iOS 27 con filas agrupadas en móvil."
+keywords:
+  - Barra de menús
+  - Menú superior
+  - Barra de menú de macOS
+  - Submenú
+  - Atajos
+  - Cajón inferior
+  - macOS 27
+  - iOS 27
+  - Responsivo
+  - Liquid Glass
+---
+
+Basado en `@base-ui/react/menubar` y `DropdownMenu`, totalmente compatible con la API JSX estándar de shadcn/ui (`<Menubar>` / `<MenubarMenu>` / `<MenubarTrigger>` / `<MenubarContent>` / `<MenubarGroup>` / `<MenubarItem>` / `<MenubarCheckboxItem>` / `<MenubarRadioGroup>` / `<MenubarSub>`):
+
+- **Escritorio (`>= 768px` · macOS 27)**: Barra flotante tipo cápsula Liquid Glass (`<LiquidSurfaceBackdrop />`) donde los disparadores activos se resaltan en Apple Blue sólido con cambio fluido al pasar el cursor entre menús adyacentes, abriendo menús de cristal con radio de `14px` y marcas de verificación al final (`✓`).
+- **Móvil (`< 768px` · iOS 27)**: Al tocar un menú se abre un Drawer inferior Liquid Glass con radio superior de `32px`, encabezados Inset Grouped (`MenubarGroup` + `MenubarLabel`) y navegación por submenús con `‹ Atrás`.
+
+## Vista previa interactiva responsiva
+
+Incluye atajos, submenús anidados, grupos de radio, casillas de verificación y elementos deshabilitados; abre cualquier menú en escritorio y pasa el cursor por los vecinos, o cambia al **icono de Móvil** arriba a la derecha para explorar el Drawer inferior:
+
+<ComponentPreview name="menubar-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/menubar.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/menubar
+```
+
+## Barra de menú de formato
+
+Barra de menú compacta que combina opciones de fuente tipo radio y elementos de menú estándar:
+
+<ComponentPreview name="menubar-compact" />
+
+## Props API
+
+### `Menubar`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte de cristal; `false` renderiza una superficie 100% opaca |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Dirección de disposición de la barra de menú |
+| `loopFocus` | `boolean` | `true` | Ciclar la navegación con flechas del teclado entre el primer y el último disparador |
+| `disabled` | `boolean` | `false` | Deshabilitar toda la barra de menú |
+
+### `MenubarContent`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte de cristal; `false` renderiza una superficie 100% opaca |
+| `title` | `React.ReactNode` | — | Título centrado del encabezado para el Drawer inferior en móvil |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Solo escritorio: alineación relativa al disparador |
+| `sideOffset` | `number` | `8` | Solo escritorio: distancia en px desde la barra de menú |
+| `alignOffset` | `number` | `-4` | Solo escritorio: desplazamiento en px a lo largo del eje de alineación |

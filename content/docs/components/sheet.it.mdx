@@ -1,0 +1,71 @@
+---
+title: Sheet
+description: "Pannello laterale e inferiore responsive Apple Liquid Glass che renderizza un ispettore fluttuante Liquid Glass macOS 27 con raggio 26px su desktop, adattandosi automaticamente a un cassetto arrotondato aderente al bordo iOS 27 su mobile."
+keywords:
+  - Foglio
+  - Pannello laterale
+  - Ispettore
+  - macOS 27
+  - iOS 27
+  - Responsive
+  - Liquid Glass
+---
+
+Basato su `@base-ui/react/dialog`, completamente compatibile con l'API JSX standard di shadcn/ui (`<Sheet>` / `<SheetTrigger>` / `<SheetContent>` / `<SheetHeader>` / `<SheetFooter>` / `<SheetTitle>` / `<SheetDescription>` / `<SheetClose>`):
+
+- **Desktop (`>= 768px` · macOS 27)**: Fluttua con rientro di `12px` e raggio d'angolo di `26px` sopra il contenuto, restituendo la gerarchia ariosa di un pannello Ispettore macOS 27.
+- **Mobile (`< 768px` · iOS 27)**: Si aggancia automaticamente a filo del bordo del viewport con ampi raggi `28px` / `32px` e margine inferiore safe-area.
+
+## Anteprima live responsive
+
+Incorpora `Input` (Over-Glass automatico), `Slider` e `Switch` direttamente nel pannello; alterna **Desktop / Tablet / Mobile** in alto a destra per confrontare la modalità fluttuante e quella ancorata al bordo:
+
+<ComponentPreview name="sheet-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sheet.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sheet
+```
+
+## Quattro lati
+
+Supporta `side="right" | "left" | "bottom" | "top"`, fluttuante su desktop e aderente al bordo su mobile:
+
+<ComponentPreview name="sheet-sides" />
+
+## Ispettore file
+
+Ideale come ispettore laterale di proprietà e metadati in stile Finder o strumento di design:
+
+<ComponentPreview name="sheet-inspector" />
+
+## Props API
+
+### `SheetContent`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | Bordo da cui scorre in ingresso il pannello |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro; `false` renderizza una superficie 100% opaca |
+| `showCloseButton` | `boolean` | `true` | Mostra il pulsante circolare di chiusura in alto a destra |
+
+{/* i18n:auto */}
+
+## Lingua e testi
+
+`Sheet` accetta `locale` e `messages`, applicati a tutte le parti e agli overlay aperti, con priorità rispetto a `<LiquidGlassProvider locale messages>`. Per sovrascrivere i testi globalmente usa `messages.sheet` sul provider. Vedi [Internazionalizzazione](/it/docs/i18n).
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Lingua dell’interfaccia di questo componente (qualsiasi tag BCP 47; fallback in inglese se non supportata) |
+| `messages` | `Partial<SheetMessages>` | Sovrascritture di testo unite ai testi integrati e al `messages.sheet` globale |
+
+| Chiave | Testo integrato (Italiano) |
+| :--- | :--- |
+| `close` | Chiudi |

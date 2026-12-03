@@ -1,0 +1,54 @@
+---
+title: Accordion
+description: "Lista desplegable estilo Apple 27 con divisores ultrafinos, un chevrón final que gira 90° al abrirse y animación elástica de altura. Se adapta entre filas táctiles de 44px en móvil y 32px en escritorio, y se convierte en una sección Inset Grouped dentro de una Card de cristal."
+keywords:
+  - Acordeón
+  - Desplegable
+  - Expandible
+  - FAQ
+  - macOS 27
+  - iOS 27
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`Accordion` / `AccordionItem` / `AccordionTrigger` / `AccordionContent`, con soporte para `multiple` y `value` / `defaultValue`):
+
+- **Indicador desplegable**: un único `chevron.right` al final gira 90° hacia abajo al expandirse con la curva de Apple 27 `cubic-bezier(.32,.72,0,1)`.
+- **Altura y tipografía responsivas**: filas táctiles de 44px y texto de 17px (iOS `Body`) en móvil ↔ filas compactas de 32px y texto de 13px en escritorio.
+- **Animación de altura**: anima suavemente la altura y opacidad al abrir y cerrar paneles; cambia al instante si está activo Movimiento reducido.
+- **Liquid Glass por defecto**: se renderiza como un panel Liquid Glass Inset Grouped que reacciona al tinte global de cristal; pasa `glass={false}` para una lista plana sin fondo. Cambia automáticamente a lista plana dentro de una `Card` de cristal para evitar apilar cristal sobre cristal.
+
+## Acordeón Liquid Glass
+
+<ComponentPreview name="accordion-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/accordion.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/accordion
+```
+
+## Múltiples elementos expandidos
+
+<ComponentPreview name="accordion-multiple" />
+
+## Anidado dentro de una Card de cristal
+
+Cambia automáticamente a una lista plana dentro de una `Card` de cristal para evitar apilar cristal sobre cristal:
+
+<ComponentPreview name="accordion-plain" />
+
+## Props API
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte global de cristal; `false` renderiza el equivalente 100% opaco (sin tinte). Cambia automáticamente a Over-Glass sobre superficies de cristal |
+| `surface` | `'default' \| 'over-glass'` | Detectado automáticamente | Anula manualmente el contexto de la superficie contenedora |
+| `multiple` | `boolean` | `false` | Permite expandir varios elementos simultáneamente |
+| `value` / `defaultValue` | `any[]` | — | Valores controlados / no controlados de elementos expandidos |
+| `onValueChange` | `(value: any[]) => void` | — | Callback ejecutado cuando cambian los elementos expandidos |
+| `disabled` | `boolean` | `false` | Desactiva todo el acordeón o un `AccordionItem` individual |

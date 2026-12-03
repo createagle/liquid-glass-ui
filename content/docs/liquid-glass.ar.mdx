@@ -98,7 +98,7 @@ export function AppearanceSettings() {
 
 ## نطاق موضعي للشفافية ولون التمييز
 
-يكتب `<LiquidGlassProvider>` الخارجي القيم على `:root`. لإعطاء منطقة محددة قيمًا خاصة (مثل مقارنة **شفاف** و**ملوّن** جنبًا إلى جنب)، غلّفها بـ `<LiquidGlassConfig tint accent>`. وتحافظ النوافذ المنبثقة (Popover وSelect وDialog وDrawer…) على القيم الموضعية تلقائيًا:
+تتبع الشفافية ولون التمييز نموذج «عام / موضعي» نفسه المتبع في بقية الإعدادات. يكون `<LiquidGlassProvider>` الخارجي عامًا ويكتب القيم على `:root`. ولإعطاء منطقة محددة قيمًا خاصة بها (مثل مقارنة **شفاف** و**ملوّن** جنبًا إلى جنب)، غلّفها بـ `<LiquidGlassConfig tint accent>`. أما الطبقات المنبثقة التي تُفتح داخلها (Popover وSelect وDialog وDrawer…) فتُعرض عبر Portal في `<body>` لكنها تحتفظ بالقيم الموضعية:
 
 <ComponentPreview name="liquid-glass-scoped-compare" />
 
@@ -107,30 +107,52 @@ export function AppearanceSettings() {
 <LiquidGlassConfig tint={1} accent="purple">…</LiquidGlassConfig>
 ```
 
-ولشفافية موضعية يتحكم بها المستخدم بشريطها الخاص، ضمّن `<LiquidGlassProvider>` ثانيًا؛ فهو يصبح موضعيًا تلقائيًا دون الحاجة لـ `syncToRoot={false}`.
+قيم `LiquidGlassConfig` ثابتة (أنت من يتحكم بها). وإذا أردت شفافية موضعية يغيّرها المستخدم بشريط تمرير خاص، فضمّن `<LiquidGlassProvider>` ثانيًا: المزوّد المتداخل موضعي تلقائيًا، فلم تعد هناك حاجة إلى `syncToRoot={false}`.
 
 ## التجاوزات على مستوى المكوّن والأولوية
 
-من الأعلى إلى الأدنى أولوية:
+يحدد `<LiquidGlassProvider>` القيم الافتراضية التي يرثها كل مكوّن (`locale` و`messages` و`glass` و`disableMotion`)، ويمكن لكل مكوّن تجاوزها بخصائصه. من الأعلى إلى الأدنى أولوية:
 
 1. **خاصية المكوّن نفسه**: `glass` و`disableMotion` و`locale` و`messages`.
-2. **أقرب نطاق محيط**: سطح معتم (`glass={false}`) أو `locale` / `messages` لمكوّن أب أو `<LiquidGlassConfig>`.
+2. **أقرب نطاق محيط**: سطح أو مجموعة معتمة (`glass={false}`)، أو `locale` / `messages` لمكوّن محيط (وتسري أيضًا على أجزائه والطبقات التي يفتحها)، أو `<LiquidGlassConfig>`.
 3. **`<LiquidGlassProvider>`**: `glass` و`disableMotion` و`locale` و`messages`.
-4. **القيم الافتراضية المدمجة**: زجاجي، الحركة مفعّلة، الإنجليزية (مع احترام خيار النظام «تقليل الحركة» دائمًا).
+4. **القيم الافتراضية المدمجة**: مادة زجاجية (مع انكسار الحواف دائمًا)، والحركة مفعّلة، والنصوص بالإنجليزية. ويوقف خيار النظام «تقليل الحركة» الحركات دائمًا.
 
 | الإعداد | عالمي | لكل مكوّن |
 | :--- | :--- | :--- |
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
-| `messages` | `messages={{ select: { title: '…' } }}` | `<Select messages={{ title: '…' }}>` |
-| `glass` | `<LiquidGlassProvider glass={false}>` | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` | `<Switch disableMotion={false}>` |
-| `tint` / `accent` | `<LiquidGlassProvider>` الخارجي | `<LiquidGlassConfig tint accent>` أو مزوّد متداخل |
+| `messages` | `messages={{ select: { title: '…' } }}`، مرتبة حسب المكوّن | `<Select messages={{ title: '…' }}>` |
+| `glass` | `<LiquidGlassProvider glass={false}>` يجعل كل المكونات معتمة | `<Button glass>` / `<Card glass={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` يوقف حركات النوابض في Motion | `<Switch disableMotion={false}>` |
+| `tint` / `accent` | `<LiquidGlassProvider>` الخارجي (`defaultTint` / `accent`، وتُكتب على `:root`) | `<LiquidGlassConfig tint accent>` لمنطقة محددة، أو مزوّد متداخل |
 
 <ComponentPreview name="liquid-glass-config" />
 
-راجع [تعدد اللغات](/ar/docs/i18n) لقائمة مفاتيح النصوص الكاملة واللغات المخصصة.
+```tsx
+<LiquidGlassProvider
+  locale="ar"
+  glass={false}
+  messages={{
+    select: { title: 'اختر خيارًا' },
+    dataTable: { empty: 'لا توجد سجلات' },
+  }}
+>
+  <Select>…</Select> {/* اختر خيارًا · معتم */}
+  <Select locale="ja">…</Select> {/* نصوص يابانية */}
+  <Dialog messages={{ close: 'تجاهل' }}>…</Dialog> {/* مربع الحوار هذا فقط */}
+  <Button glass>Glass</Button> {/* خاصية المكوّن لها الأولوية: زجاجي */}
+</LiquidGlassProvider>
+```
+
+تسري الإعدادات الممرّرة إلى مكوّن على كل ما يعرضه: أجزائه وأبنائه والمكونات التي يستخدمها داخليًا والطبقات التي يفتحها. فمثلًا يجعل `<Card glass={false}>` أي Popover يُفتح منه معتمًا أيضًا، ويترجم `<DataTable locale="ja">` عنصر Select والأزرار الداخلية كذلك.
+
+تُدمج تجاوزات النصوص دمجًا عميقًا: النص المدمج للغة ← `messages.<key>` العام ← `messages` الخاصة بالمكوّن، لذا تكتب فقط النصوص التي تريد تغييرها.
+
+لضبط اللغة وتجاوز النصوص وإضافة لغات مخصصة والاطلاع على القائمة الكاملة لمفاتيح النصوص، راجع [تعدد اللغات](/ar/docs/i18n).
 
 ### إعدادات موضعية (`LiquidGlassConfig`)
+
+لتغيير إعدادات منطقة واحدة دون مزوّد ثانٍ (ودون المساس بالشفافية أو لون التمييز)، غلّفها بـ `<LiquidGlassConfig>`؛ وتُورَث الخصائص غير المحددة من الخارج:
 
 ```tsx
 import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
@@ -149,14 +171,14 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `defaultTint` | `number \| 'clear' \| 'regular' \| 'tinted'` | `0.75` | الشفافية الأولية (`0` شفاف، `1` ملوّن) |
 | `tint` | `number` | — | قيمة الشفافية المتحكَّم بها (`0`–`1`) |
 | `onTintChange` | `(tint: number) => void` | — | دالة تُستدعى عند تغيّر الشفافية |
-| `locale` | `LiquidGlassLocaleInput` | — | لغة الواجهة أو وسم BCP 47 |
+| `locale` | `LiquidGlassLocaleInput` | — | لغة الواجهة المتحكَّم بها أو وسم BCP 47 (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `de`, `pt`, `ru`, `it`, `ar`)؛ ويستخدم كل مكوّن ترجماته المدمجة |
 | `defaultLocale` | `LiquidGlassLocaleInput` | من المزوّد الأب أو `'en'` | اللغة الأولية عند عدم التحكم |
-| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | تُستدعى عند تغيّر اللغة |
-| `messages` | `LiquidGlassMessages` | — | تجاوزات نصوص عالمية لكل مكوّن |
-| `glass` | `boolean` | `true` | المادة الافتراضية للمكونات التي تترك `glass` غير محددة |
-| `disableMotion` | `boolean` | `false` | إيقاف حركات النوابض للمكونات التي تترك `disableMotion` غير محددة |
+| `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | تُستدعى عند تغيّر اللغة (يحتفظ `tag` باللغات المخصصة مثل `'vi'`) |
+| `messages` | `LiquidGlassMessages` | — | تجاوزات نصوص عامة لكل مكوّن (`{ select: { … }, dataTable: { … } }`)؛ والأولوية لـ `messages` الخاصة بالمكوّن |
+| `glass` | `boolean` | `true` | المادة الافتراضية لكل المكونات التي لم تُحدَّد فيها `glass`؛ و`false` يجعلها كلها معتمة. والأولوية لـ `glass` الخاصة بالمكوّن |
+| `disableMotion` | `boolean` | `false` | يوقف حركات النوابض في Motion (التصغير عند الضغط والمؤشرات السائلة وانتقالات القوائم) لكل المكونات التي لم تُحدَّد فيها `disableMotion`. والأولوية لـ `disableMotion` الخاصة بالمكوّن، ويسري خيار النظام «تقليل الحركة» دائمًا |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | مفتاح الحفظ في `localStorage`؛ `false` للتعطيل |
-| `syncToRoot` | `boolean` | `true` خارجي، `false` متداخل | ما إذا كانت القيم تُكتب على `:root` أو تبقى محلية |
+| `syncToRoot` | `boolean` | `true` خارجي، `false` متداخل | هل تُطبَّق الشفافية ولون التمييز على `:root` (عام) أم على الشجرة الفرعية للمزوّد وطبقاتها (موضعي). يُكتشف تلقائيًا ونادرًا ما تحتاج إليه |
 
 ### `useLiquidGlass()`
 
@@ -197,9 +219,9 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 
 | الخطاف | القيمة العائدة | الوصف |
 | :--- | :--- | :--- |
-| `useLiquidGlassLocale()` | `LiquidGlassLocale` | اللغة المدمجة النشطة |
+| `useLiquidGlassLocale()` | `LiquidGlassLocale` | اللغة المدمجة النشطة (`locale` المكوّن ← `LiquidGlassConfig` ← المزوّد) |
 | `useLiquidGlassLocaleTag()` | `string` | وسم اللغة الأصلي لتنسيق `Intl` |
-| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | نصوص مكوّنك مدمجة مع `messages[key]` العام |
-| `useInheritedGlass(glass?)` | `boolean` | يحسب قيمة `glass` النهائية بالوراثة |
-| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true` عند وجوب تخطي الحركات |
-| `useLiquidGlassPortalProps()` | `object` | يُمرّر لحاوية Portal للحفاظ على الشفافية ولون التمييز الموضعيين |
+| `useLiquidGlassTranslation(key, table, { locale, messages }?)` | `T` | نصوص مكوّنك: `table[locale]` مدمجة دمجًا عميقًا مع `messages[key]` العام وخصائص المكوّن نفسه |
+| `useInheritedGlass(glass?)` | `boolean` | يحسب قيمة `glass`: قيمة المكوّن ← السطح المحيط ← `glass` العام ← `true` (من `liquid-surface`) |
+| `useLiquidReducedMotion(disableMotion?)` | `boolean` | `true` عند وجوب تخطي الحركات: `disableMotion` الخاصة بالمكوّن ← الإعداد العام، أو خيار النظام «تقليل الحركة» |
+| `useLiquidGlassPortalProps()` | `object` | مرّرها إلى حاوية Portal مخصصة (`<XxxPrimitive.Portal {...props}>`) كي تحتفظ الطبقات المنبثقة بالشفافية ولون التمييز الموضعيين |

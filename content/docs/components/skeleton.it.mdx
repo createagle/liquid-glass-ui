@@ -1,0 +1,25 @@
+---
+title: Skeleton
+description: "Segnaposto di contenuto in stile Apple 27 ispirato a SwiftUI redacted, con riempimenti di sistema morbidi e una delicata animazione a impulsi calibrata per superfici standard, Liquid Glass e Over-Glass."
+keywords:
+  - Scheletro
+  - Segnaposto
+  - Caricamento
+  - Oscurato
+---
+
+Completamente compatibile con l'API JSX standard di shadcn/ui (`<Skeleton className="h-4 w-32" />`). Usa un riempimento di sistema più netto (`rgba(0,0,0,.14)` chiaro / `rgba(255,255,255,.20)` scuro) con bordo interno da 0.5px quando autonomo, attenuandosi automaticamente a `rgba(0,0,0,.10)` / `rgba(255,255,255,.14)` dentro `Card` e contenitori in vetro con raggio d'angolo 7px. Mette in pausa l'impulso con Movimento ridotto.
+
+<ComponentPreview name="skeleton-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/skeleton.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/skeleton
+```
+

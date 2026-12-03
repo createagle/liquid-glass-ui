@@ -21,6 +21,8 @@ shadcn/ui 標準の 24 サブコンポーネント（`<SidebarProvider>` / `<Sid
 
 ## レスポンシブライブプレビュー
 
+`SidebarInput` による検索絞り込み、件数バッジ、3 階層の入れ子サブメニュー、`icon` 折りたたみ時のフライアウトメニューを含みます。左上のトリガーで折りたたむか、**モバイルアイコン**に切り替えてスライド表示のガラス Sheet を確認できます：
+
 <ComponentPreview name="sidebar-liquid-hero" />
 
 ## インストール（Shadcn Registry）
@@ -36,9 +38,13 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 ## インセット 2 ペイン（Inset）
 
+メールやメモのような一覧 + 詳細レイアウトに最適で、メイン領域は浮き上がった角丸パネルになります：
+
 <ComponentPreview name="sidebar-inset" />
 
 ## 右側インスペクタ（Side Right）
+
+`side="right"` でデザインツール風の右側インスペクタになります。内部の `Switch` の水滴屈折もそのまま保たれます：
 
 <ComponentPreview name="sidebar-right" />
 

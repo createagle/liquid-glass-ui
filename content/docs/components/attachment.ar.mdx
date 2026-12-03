@@ -1,0 +1,62 @@
+---
+title: Attachment
+description: "بطاقات مرفقات الملفات والصور بمادة Liquid Glass افتراضيًا، تدعم حالات الرفع والمعالجة والخطأ والخمول، وتتحول تلقائيًا إلى Over-Glass داخل محررات الرسائل."
+keywords:
+  - مرفق
+  - ملف
+  - رفع
+  - صورة
+  - محرر رسائل
+  - Chat
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Attachment` / `AttachmentMedia` / `AttachmentContent` / `AttachmentTitle` / `AttachmentDescription` / `AttachmentActions` / `AttachmentAction` / `AttachmentTrigger` / `AttachmentGroup`):
+
+- **Liquid Glass افتراضيًا**: يُعرض بخلفية Liquid Glass تتفاعل مع التظليل العام؛ مرّر `glass={false}` لبطاقة معتمة 100%.
+- **تحويل تلقائي إلى Over-Glass**: عند التداخل داخل محرر رسائل (`InputGroup`) أو `Card` زجاجية أو `Dialog`، يتحول تلقائيًا إلى تعبئة Over-Glass مسطحة مع زر الإزالة الداخلي.
+- **الحالات**: تضيف `uploading` / `processing` وميضًا للعنوان، وتطبق `error` حدًا ونصًا أحمر للنظام، وتعرض `idle` عنصرًا متقطعًا «إضافة مرفق».
+- **أحجام متجاوبة**: نصف قطر 14px ونص 15px على الهاتف ↔ نصف قطر 10px ونص 13px على سطح المكتب؛ وتستخدم المصغّرات تعبئات `Bordered` لنظامي iOS / macOS.
+- **مجموعة تمرير أفقي**: يدعم `AttachmentGroup` التمرير الملتقط مع تلاشي الحواف وإخفاء أشرطة التمرير.
+
+<ComponentPreview name="attachment-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/attachment.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/attachment
+```
+
+## مرفقات الصور والأحجام
+
+<ComponentPreview name="attachment-gallery" />
+
+## داخل محرر الرسائل
+
+يتكيف تلقائيًا مع Over-Glass داخل `InputGroup` بنمط Liquid Glass. انقر `×` على مرفق لإزالته أو `+` لاستعادته:
+
+<ComponentPreview name="attachment-composer" />
+
+## Props API
+
+### مرفق
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `state` | `'idle' \| 'uploading' \| 'processing' \| 'error' \| 'done'` | `'done'` | حالة المرفق |
+| `size` | `'default' \| 'sm' \| 'xs'` | `'default'` | كثافة البطاقة |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | صف ملف أفقي أو بطاقة مصغّرة عمودية |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100%. يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |
+
+### AttachmentMedia
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'icon' \| 'image'` | `'icon'` | بلاطة أيقونة أو مصغّرة صورة (شبه شفافة أثناء الرفع) |
+
+يمرّر `AttachmentAction` جميع خصائص `Button` (افتراضيًا `variant="ghost"` و`size="icon-xs"`)؛ بينما `AttachmentTrigger` مشغّل شفاف لكامل البطاقة يدعم `render` متعدد الأشكال (مثل رابط).

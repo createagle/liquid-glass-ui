@@ -33,6 +33,8 @@ npx shadcn@latest add @liquid-glass/settings-split
 
 ## Props API
 
+### `SettingsSplit`
+
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | — | ナビゲーションのアクセシブル名 |
@@ -44,3 +46,7 @@ npx shadcn@latest add @liquid-glass/settings-split
 | `glass` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
 | `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
 | `messages` | `Partial<SettingsSplitMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.settingsSplit` の上にディープマージ |
+
+### `SettingsTabs`
+
+モバイルでは `SettingsSplit` が自動で表示します。独自レイアウトでは単体でも使えます。`label`、`items`、`linkComponent`、`glass`、`className` を受け取ります。

@@ -1,0 +1,50 @@
+---
+title: Textarea
+description: "Responsives mehrzeiliges Apple-Liquid-Glass-Textfeld mit automatischem CSS-field-sizing-content-Wachstum, 3.5px-Apple-Blue-Fokusring und den Oberflächenvarianten default / over-glass / glass."
+keywords:
+  - Textbereich
+  - Mehrzeilige Eingabe
+  - Hinweise
+  - Formular
+  - macOS 27
+  - iOS 27
+  - Responsiv
+  - Liquid Glass
+---
+
+Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`<Textarea>`), teilt Apple macOS 27- und iOS 27-Typografie sowie Fokus-Styling mit `Input`, mit standardmäßig aktivierter automatischer CSS-`field-sizing-content`-Höhe:
+
+- **Desktop (`>= 768px` · macOS 27)**: `13px`-Text, `12px`-Radius und `84px` Standard-Mindesthöhe.
+- **Mobil (`< 768px` · iOS 27)**: `16px`-Anti-Zoom-Text, `16px`-Radius und `96px` Touch-Mindesthöhe.
+- **Standardmäßig Liquid Glass**: Reagiert live auf `--liquid-glass-tint`, teilt `Regular - Small`-Material und SDF-Kantenbrechung mit Glas-`Button` / `Input` (mit sauberem Fallback auf Safari/Firefox). Übergeben Sie `glass={false}` für ein opakes Feld; schaltet in Glasflächen automatisch auf Over-Glass um.
+
+## Responsive Live-Vorschau
+
+Mehrzeiliger Notiz-Editor in einer Liquid-Glass-Karte (automatisch Over-Glass), der beim Tippen mit Live-Zeichenzähler mitwächst:
+
+<ComponentPreview name="textarea-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/textarea.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/textarea
+```
+
+## Größen, Validierung & Deaktivierte Zustände
+
+Unterstützt die Größen `sm` / `default` / `lg`, Apple-Red-Fehlerringe über `aria-invalid` sowie `disabled`-Zustände:
+
+<ComponentPreview name="textarea-states" />
+
+## Props API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Skala für Größe, Radius und adaptive Mindesthöhe |
+| `glass` | `boolean` | `true` | Liquid-Glass-Steuerelementmaterial; `false` rendert das 100 % opake Bordered-Pendant; wechselt auf Glasflächen automatisch zu Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Oberflächenkontext; in Glascontainern automatisch `'over-glass'` oder explizit überschreibbar |

@@ -1,0 +1,98 @@
+---
+title: DropdownMenu
+description: "Menú desplegable responsivo Apple Liquid Glass que muestra un menú flotante Liquid Glass de macOS 27 con resaltado #0069F9 en escritorio, y se adapta automáticamente a un Drawer inferior Liquid Glass deslizable de iOS 27 con navegación en submenús en móvil."
+keywords:
+  - DropdownMenu
+  - Menú
+  - Submenú
+  - Cajón inferior
+  - Cajón
+  - Atajos
+  - macOS 27
+  - iOS 27
+  - Responsivo
+  - Liquid Glass
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`<DropdownMenu>` / `<DropdownMenuTrigger>` / `<DropdownMenuContent>` / `<DropdownMenuGroup>` / `<DropdownMenuItem>` / `<DropdownMenuCheckboxItem>` / `<DropdownMenuRadioGroup>` / `<DropdownMenuSub>`), adaptándose automáticamente mediante `useIsMobile()` (`768px`):
+
+- **Escritorio (`>= 768px` · macOS 27)**: impulsado por `@base-ui/react/menu`, abre un menú flotante Liquid Glass con radio de `14px`, filas compactas de `28px`, resaltado `#0069F9`, marcas de verificación finales (`✓`), atajos de teclado y submenús en cascada.
+- **Móvil (`< 768px` · iOS 27)**: Cambia automáticamente a un **Drawer inferior Liquid Glass de iOS 27 con radio superior de `32px`** impulsado por `@base-ui/react/drawer`, con cierre deslizando, tirador superior, listas Inset Grouped, marcas de verificación Apple Blue al final y navegación de submenús dentro del drawer con `‹ Atrás`. Dentro de un `Drawer` inferior se abre como la siguiente página de ese drawer con un botón Atrás ([Páginas del Drawer](/es/docs/components/drawer#pages)).
+
+## Vista previa interactiva responsiva
+
+Incluye etiquetas de grupo, atajos, submenús anidados, elementos desactivados y acciones destructivas; pulsa el **icono de móvil** arriba a la derecha para explorar el Drawer inferior de iOS 27 y la navegación de submenús, o ajusta el Tinte de cristal en la barra lateral:
+
+<ComponentPreview name="dropdown-menu-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dropdown-menu.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dropdown-menu
+```
+
+## Elementos con casilla de verificación
+
+Siguiendo las guías de menú de Apple 27, las marcas de verificación se alinean a la **derecha** para mantener alineados verticalmente los iconos iniciales, etiquetas y encabezados; en móvil, el Drawer permanece abierto por defecto para facilitar múltiples cambios:
+
+<ComponentPreview name="dropdown-menu-checkboxes" />
+
+## Grupo de botones de radio
+
+Usa `DropdownMenuRadioGroup` y `DropdownMenuRadioItem` para selecciones mutuamente excluyentes:
+
+<ComponentPreview name="dropdown-menu-radio-group" />
+
+## Notas
+
+> **Nota**: Base UI requiere que `DropdownMenuLabel` esté anidado dentro de `<DropdownMenuGroup>` para los anuncios de accesibilidad en escritorio y encabezados de sección Inset Grouped en móvil.
+
+## Props API
+
+### `DropdownMenuContent`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte de cristal; `false` renderiza una superficie 100% opaca |
+| `title` | `React.ReactNode` | — | Título centrado del encabezado del Drawer inferior móvil (cambia automáticamente al título del submenú con botón Atrás) |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Solo escritorio: lado de apertura relativo al disparador |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | Solo escritorio: alineación a lo largo del eje del menú |
+| `sideOffset` | `number` | `6` | Solo escritorio: distancia en px desde el disparador |
+| `alignOffset` | `number` | `0` | Solo escritorio: desplazamiento en px a lo largo del eje de alineación |
+
+### `DropdownMenuItem`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'destructive'` | `'default'` | `destructive` aplica el estilo destructivo Apple Red |
+| `inset` | `boolean` | `false` | Añade sangría inicial para alinearse con elementos con icono |
+| `closeOnClick` | `boolean` | `true` | Cierra automáticamente el menú / Drawer al hacer clic |
+| `disabled` | `boolean` | `false` | Desactiva la interacción del elemento |
+
+### `DropdownMenuSubContent`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | Solo escritorio: lado del submenú (en móvil usa pila de vistas dentro del Drawer) |
+| `sideOffset` | `number` | `4` | Solo escritorio: distancia en px desde el menú padre |
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`DropdownMenu` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.dropdownMenu` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<DropdownMenuMessages>` | Textos personalizados combinados sobre los integrados y el `messages.dropdownMenu` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `back` | Atrás |
+| `title` | Menú |

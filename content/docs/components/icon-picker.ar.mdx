@@ -1,0 +1,87 @@
+---
+title: Icon Picker
+description: اختر من بين أكثر من 200 ألف أيقونة Iconify — ابحث بالكلمة المفتاحية أو تصفح مجموعة — من مشغّل بأسلوب Select يفتح نافذة Liquid Glass على سطح المكتب وDrawer سفليًا لـ iOS 27 على الهاتف. ويعرض DynamicIcon أي أيقونة بالاسم.
+keywords:
+  - IconPicker
+  - DynamicIcon
+  - أيقونة
+  - Iconify
+  - Lucide
+  - بحث الأيقونات
+  - Liquid Glass
+---
+
+تصديران في ملف واحد:
+
+- يعرض **`DynamicIcon`** أي أيقونة Iconify بالاسم (`"mdi:home"` أو اسم Lucide مباشر مثل `"BookOpen"` / `"book-open"`). تُجلب بيانات الأيقونة من واجهة Iconify عند أول استخدام وتُخزَّن مؤقتًا، فتُعرض الأسماء المحفوظة في قواعد البيانات دون تضمين حزم أيقونات كاملة. وأثناء التحميل يحافظ عنصر نابض بنفس الحجم على ثبات التخطيط.
+- يُعد **`IconPicker`** عنصر تحكم نموذج بمشغّل مطابق لـ `SelectTrigger` (كبسولة زجاجية أو Bordered أو Over-Glass) مع زر مسح. وتحتوي لوحته على حقل بحث (تأخير 300 مللي ثانية)، وقائمة `Select` للمجموعات (أكثر من 200 مجموعة مصنفة)، وشبكة افتراضية تعرض الصفوف المرئية فقط لتمرير سلس حتى مع 7,000 أيقونة.
+  - **سطح المكتب (`>= 768px` · macOS 27)**: نافذة Liquid Glass عائمة بـ 8 أعمدة من خلايا 32px.
+  - **الهاتف (`< 768px` · iOS 27)**: الدرج السفلي القياسي بـ 7 أعمدة من خلايا 44pt؛ لا يُركَّز حقل البحث تلقائيًا حتى لا تغطي لوحة المفاتيح الدرج.
+
+تُخزَّن الطلبات مؤقتًا لكل صفحة وتُشارك بين المنتقيات؛ وعند الفشل يظهر زر إعادة المحاولة.
+
+<ComponentPreview name="icon-picker-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-picker.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-picker
+```
+
+يضيف `@iconify/react` مع `popover` و`select` و`input-group` و`empty` و`skeleton` و`spinner`.
+
+## DynamicIcon
+
+<ComponentPreview name="dynamic-icon" />
+
+## Props API
+
+### `IconPicker`
+
+تُمرَّر الخصائص الأخرى (`id` و`aria-*` و`onBlur` و`disabled`…) إلى المشغّل ليعمل مباشرة داخل `Field`.
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | اسم Iconify الكامل؛ `''` عند المسح |
+| `defaultPrefix` | `string` | `'lucide'` | مجموعة الأيقونات المعروضة عندما يكون حقل البحث فارغًا |
+| `title` | `ReactNode` | `'Icon'` | ترويسة الدرج على الهاتف |
+| `placeholder` | `string` | `'Choose an icon'` | نص المشغّل عند الفراغ |
+| `size` | `'default' \| 'sm'` | `'default'` | نفس تدرجات `SelectTrigger` |
+| `glass` | `boolean` | `true` | مشغّل ونافذة زجاجية؛ `glass={false}` معتم 100% |
+| `name` | `string` | — | يرسل القيمة عبر حقل إدخال مخفي |
+
+### `DynamicIcon`
+
+يقبل جميع خصائص `Icon` من `@iconify/react` باستثناء `icon`، بالإضافة إلى `name` (معرّف Iconify الكامل أو اسم Lucide).
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `IconPicker`، `IconPickerPanel` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.iconPicker` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<IconPickerMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.iconPicker` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `placeholder` | اختر أيقونة |
+| `label` | أيقونة |
+| `searchPlaceholder` | البحث عن الأيقونات |
+| `collection` | مجموعة الأيقونات |
+| `allCollections` | كل المجموعات |
+| `searchTitle` | البحث في Iconify |
+| `searchDescription` | اكتب كلمة للبحث في أكثر من 200 ألف أيقونة مفتوحة المصدر. |
+| `loadFailedTitle` | تعذر تحميل الأيقونات |
+| `loadFailedDescription` | تعذر الوصول إلى Iconify. تحقق من الاتصال وحاول مرة أخرى. |
+| `retry` | إعادة المحاولة |
+| `emptyTitle` | لا توجد أيقونات مطابقة |
+| `emptyDescription` | جرّب كلمة أخرى أو ابحث في جميع المجموعات. |
+| `clear` | مسح |

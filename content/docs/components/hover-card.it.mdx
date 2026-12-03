@@ -1,0 +1,67 @@
+---
+title: HoverCard
+description: "Card flottante di anteprima al passaggio Liquid Glass macOS 27 con raggio 22px per profili utente, riepiloghi link e anteprime rapide con adattamento automatico al touch."
+keywords:
+  - HoverCard
+  - PreviewCard
+  - Anteprima al passaggio
+  - Anteprima pressione prolungata
+  - Touch
+  - macOS 27
+  - Liquid Glass
+---
+
+Costruita su `@base-ui/react/preview-card`, preservando l'API compositiva `<HoverCard>` / `<HoverCardTrigger>` / `<HoverCardContent>` con raggio `22px` e rifrazione bordo `<LiquidSurfaceBackdrop tone="menu" />` per anteprime leggere e leggibili.
+
+## Anteprima progetto Liquid Glass
+
+Passa sopra o focalizza il pulsante trigger su desktop (tocca o tieni premuto su touch) per vedere la card, e regola la Tinta vetro a sinistra per osservare la rifrazione del testo sottostante:
+
+<ComponentPreview name="hover-card-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/hover-card.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/hover-card
+```
+
+## Card collaboratore inline
+
+Mostra anteprime profilo discrete per colleghi o entità menzionate in testi, commenti o documentazione:
+
+<ComponentPreview name="hover-card-profile" />
+
+## Posizionamento
+
+Personalizza lato di apertura e allineamento usando `side` e `align`:
+
+<ComponentPreview name="hover-card-link-preview" />
+
+## Interazione puntatore vs touch
+
+Poiché gli schermi touch non hanno hover, `HoverCardTrigger` si adatta al tipo di puntatore (dito/stilo, indipendentemente dalla larghezza del viewport — funziona bene anche su iPad):
+
+| Tipo di input | Apri | Chiudi |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Passaggio o focus tastiera dopo un breve ritardo | Allontana il puntatore da trigger e card, oppure premi `Esc` |
+| Touch / Stylus (iOS 27) | **Tocca** per alternare; **pressione prolungata** (~0,45s) apre sempre l'anteprima | Tocca di nuovo il trigger o un punto qualsiasi fuori dalla card |
+
+- Quando il trigger è un vero link (`<a href>`), il tocco naviga normalmente mentre la **pressione prolungata** apre l'anteprima, come su iOS.
+- L'apertura tramite pressione prolungata sopprime il clic successivo e blocca i menu nativi/selezione testo.
+- La card resta ancorata vicino al trigger, si capovolge automaticamente se manca spazio e invoca `onOpenChange` normalmente.
+
+## Props API
+
+### `HoverCardContent`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Lato del popup |
+| `sideOffset` | `number` | `8` | Distanza in px tra la card e il trigger |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Allineamento lungo l'asse di ancoraggio |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro; `false` renderizza una superficie 100% opaca |

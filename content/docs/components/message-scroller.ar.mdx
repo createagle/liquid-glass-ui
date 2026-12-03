@@ -1,0 +1,72 @@
+---
+title: MessageScroller
+description: حاوية تمرير لسجل المحادثات تلتصق تلقائيًا بأحدث رسالة مع الحفاظ على موضع القراءة، وتكشف عن زر عائم Liquid Glass للانتقال إلى الأحدث عند التمرير لأعلى.
+keywords:
+  - MessageScroller
+  - تمرير
+  - سجل المحادثات
+  - تمرير تلقائي
+  - الانتقال إلى الأحدث
+---
+
+مبني على أساسيات `@shadcn/react/message-scroller` ومتوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`MessageScrollerProvider` / `MessageScroller` / `MessageScrollerViewport` / `MessageScrollerContent` / `MessageScrollerItem` / `MessageScrollerButton`، بالإضافة إلى `useMessageScroller()`):
+
+- **التثبيت التلقائي**: يتابع الرسائل الواردة تلقائيًا عندما يكون مثبّتًا بالأسفل، ويحافظ على موضع القراءة دون انقطاع عند التمرير لأعلى.
+- **زر القفز Liquid Glass**: يطفو `MessageScrollerButton` فوق المحتوى كزر دائري Liquid Glass بانتقالات تكبير/تلاشي بمنحنى Apple، ويتحوّل تلقائيًا إلى Over-Glass فوق الأسطح الزجاجية ويعطّل الحركة عند تفعيل تقليل الحركة.
+- **تلاشي الحافة السفلية**: يبهّت الحافة السفلية لمنطقة العرض بنعومة مع أشرطة تمرير دقيقة مخفية أثناء التمرير التلقائي.
+
+مرّر لأعلى في المعاينة أدناه لإظهار زر الانتقال إلى الأحدث، أو اكتب رسالة واضغط Enter لتلقّي رد تلقائي:
+
+<ComponentPreview name="message-scroller-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message-scroller.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message-scroller
+```
+
+## Props API
+
+### MessageScrollerProvider
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `defaultScrollPosition` | `'start' \| 'end' \| 'last-anchor'` | — | موضع التمرير الابتدائي عند التركيب |
+| `autoScroll` | `boolean` | — | متابعة الرسائل الجديدة تلقائيًا عند التثبيت في الأسفل |
+| `scrollEdgeThreshold` | `number` | — | المسافة بالبكسل من الحافة التي تُعدّ "في الأسفل / في الأعلى" |
+
+### MessageScrollerItem
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `messageId` | `string` | — | معرّف الرسالة لدالة `scrollToMessage()` وتتبّع الظهور |
+| `scrollAnchor` | `boolean` | `false` | يوسم العنصر كمرساة لموضع التمرير `last-anchor` |
+
+### MessageScrollerButton
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `direction` | `'start' \| 'end'` | `'end'` | التمرير إلى أحدث أو أقدم رسالة |
+| `variant` | `Button['variant']` | `'secondary'` | تُمرّر إلى زر `Button` Liquid Glass |
+| `size` | `Button['size']` | `'icon-sm'` | تُمرّر إلى `Button` |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `MessageScroller` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.messageScroller` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<MessageScrollerMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.messageScroller` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `scrollToEnd` | التمرير إلى الأسفل |
+| `scrollToStart` | التمرير إلى الأعلى |

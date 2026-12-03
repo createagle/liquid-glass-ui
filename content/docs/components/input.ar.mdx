@@ -1,0 +1,56 @@
+---
+title: Input
+description: "حقل نصي من سطر واحد متجاوب بأسلوب Apple Liquid Glass متوافق مع إرشادات Text Fields في macOS 27 وiOS 27، مع حلقة تركيز Apple Blue 3.5px وخط يمنع تكبير Safari وتكيف glass/over-glass."
+keywords:
+  - حقل إدخال
+  - حقل نصي
+  - نموذج
+  - حقل البحث
+  - macOS 27
+  - iOS 27
+  - متجاوب
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Input>`)، ويتكيف بمرونة مع مواصفات `Text Fields` في Apple macOS 27 وiOS 27:
+
+- **سطح المكتب (`>= 768px` · macOS 27)**: شكل كبسولي كامل (`rounded-full`) افتراضيًا بارتفاعات مدمجة (`sm: 28px`، `default: 34px`، `lg: 40px`)، وخط `13px`، وحلقة تركيز ومؤشر Apple Blue بسمك `3.5px` (يمكن تعديل الاستدارة عبر `className`).
+- **الهاتف (`< 768px` · iOS 27)**: يحافظ على الشكل الكبسولي مع التوسع إلى ارتفاعات لمس مريحة (`36/44/48px`) وحجم خط `16px` لمنع التكبير التلقائي في iOS Safari عند التركيز.
+- **Liquid Glass افتراضيًا**: يتفاعل لحظيًا مع `--liquid-glass-tint` ويشارك مادة `Regular - Small` وانكسار SDF للحواف مع زر `Button` الزجاجي (مع بديل الزجاج المصنفر في Safari/Firefox). مرّر `glass={false}` لحقل معتم عالي التباين؛ وداخل `Dialog` أو `Popover` أو `Sheet` أو `Card` زجاجية يتحول تلقائيًا إلى تعبئة Over-Glass غائرة.
+
+## معاينة حية متجاوبة
+
+في الأعلى حقل البحث الكبسولي Liquid Glass الافتراضي؛ وفي الأسفل حقل داخل Card زجاجية يتكيف تلقائيًا مع Over-Glass. بدّل بين **سطح المكتب / الهاتف** أعلى اليمين:
+
+<ComponentPreview name="input-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input
+```
+
+## سلم الأحجام
+
+متوفر بالأحجام المتجاوبة `sm` و`default` و`lg`:
+
+<ComponentPreview name="input-sizes" />
+
+## حالات التحقق والتعطيل وكلمة المرور
+
+يدعم حلقات خطأ Apple Red عبر `aria-invalid`، وحالات `disabled`، وجميع أنواع `<input>` الأصلية بما فيها كلمة المرور والملفات:
+
+<ComponentPreview name="input-states" />
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | سلم الأحجام (الهاتف `36/44/48px` ↔ سطح المكتب `28/34/40px`) |
+| `glass` | `boolean` | `true` | مادة تحكم Liquid Glass؛ `false` يعرض Bordered المعتم 100%؛ يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | سياق السطح؛ يكون `'over-glass'` تلقائيًا داخل الحاويات الزجاجية أو يُمرّر صراحةً للتجاوز |

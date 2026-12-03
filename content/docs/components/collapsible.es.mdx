@@ -1,0 +1,34 @@
+---
+title: Collapsible
+description: "Contenedor desplegable sin estilos con curva de altura Apple 27 integrada y soporte para Movimiento reducido, ideal para carpetas laterales y paneles de detalle."
+keywords:
+  - Colapsable
+  - Desplegable
+  - Expandible
+  - Árbol de carpetas
+  - macOS 27
+  - iOS 27
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`Collapsible` / `CollapsibleTrigger` / `CollapsibleContent`). El disparador permanece sin estilos para una composición flexible, mientras que `CollapsibleContent` ofrece transiciones suaves de altura y opacidad con la curva `cubic-bezier(.32,.72,0,1)` de Apple 27 (instantánea con Movimiento reducido).
+
+<ComponentPreview name="collapsible-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/collapsible.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/collapsible
+```
+
+## Props API
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `open` / `defaultOpen` | `boolean` | — | Estado abierto controlado / no controlado |
+| `onOpenChange` | `(open: boolean) => void` | — | Callback ejecutado cuando cambia el estado abierto |
+| `disabled` | `boolean` | `false` | Desactiva el disparador desplegable |

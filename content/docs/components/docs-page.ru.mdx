@@ -1,0 +1,78 @@
+---
+title: DocsPage
+description: "Макет страницы документации, совместимый с Fumadocs, с адаптивным оглавлением: закреплённая безрамочная боковая колонка с внутренней прокруткой на десктопе и сворачиваемая верхняя полоса с круговым индикатором прогресса на мобильных."
+keywords:
+  - DocsPage
+  - Оглавление
+  - TOC
+  - Якорная навигация
+  - ScrollSpy
+---
+
+`DocsPage` переносит опыт страниц документации и оглавления Fumadocs в Liquid Glass UI. Макет реагирует на собственную ширину страницы (container query), поэтому даже при открытой боковой панели страница остаётся удобной:
+
+- **Десктоп (страница `>= breakpoint`, по умолчанию `768px`)**: закреплённая безрамочная правая колонка с внутренней прокруткой (`min-h-0 flex-1 overflow-y-auto`), изогнутая кривая Безье (`default`) или ломаная (`clerk`) SVG-линия иерархии, анимированная подсветка `clip-path` и движущаяся точка (`offset-path`).
+- **Мобильные (страница `< breakpoint`)**: закреплённая верхняя полоса, раскрывающаяся вертикально через `Collapsible`, с круговым кольцом прогресса чтения и плавной сменой между `"На этой странице"` и текущим заголовком.
+- **ScrollSpy и свои контейнеры**: встроенное отслеживание якорей на `IntersectionObserver` для прокрутки документа и кастомного `scrollContainer`, с опциональным режимом `single` и нумерованными метками `step`.
+
+<ComponentPreview name="docs-page-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/docs-page.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/docs-page
+```
+
+## Линия Clerk и маркеры шагов
+
+Задайте `tableOfContent={{ style: 'clerk', single: true }}`, чтобы переключиться на прямую ломаную линию и подсветку одного заголовка с опциональными метками `step` у `DocsPageTOCItem`.
+
+<ComponentPreview name="docs-page-clerk-style" />
+
+## Брейкпоинт
+
+`breakpoint` — это ширина **самой** DocsPage (не viewport), при которой появляется колонка оглавления; ниже неё используется сворачиваемая полоса. Передайте число (px) или любую длину CSS так, чтобы статье хватало места рядом с колонкой ~300px (колонка + отступ). Этот сайт использует `960`: с открытой боковой панелью 16rem это окно от 1280px, а при её сворачивании колонка возвращается раньше.
+
+```tsx
+<DocsPage toc={toc} breakpoint={960}>
+  …
+</DocsPage>
+```
+
+## Справочник API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `toc` | `DocsPageTOCItem[]` | `[]` | Список заголовков (`{ title, url, depth, step? }`) |
+| `full` | `boolean` | `false` | Расширяет статью и скрывает десктопное оглавление по умолчанию |
+| `tableOfContent` | `DocsPageTableOfContentOptions` | `{}` | Настройки десктопного бокового оглавления (`enabled`, `single`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`) |
+| `tableOfContentPopover` | `DocsPageTableOfContentPopoverOptions` | `{}` | Настройки мобильной сворачиваемой полосы оглавления (`enabled`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`) |
+| `scrollContainer` | `RefObject<HTMLElement \| null> \| HTMLElement \| null` | `null` | Пользовательский контейнер прокрутки для ScrollSpy и перехода по якорям |
+| `breadcrumb` | `ReactNode` | — | Необязательные хлебные крошки над заголовком статьи |
+| `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Необязательные карточки перехода к предыдущей/следующей странице |
+| `breakpoint` | `number \| string` | `768` | Собственная ширина DocsPage, при которой десктопная колонка оглавления заменяет мобильную полосу (px или длина CSS) |
+| `disableMotion` | `boolean` | наследуется (`false`) | Отключает переходы направляющей/поповера |
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`DocsPage` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.docsPage` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<DocsPageMessages>` | Переопределения текстов поверх встроенных и глобального `messages.docsPage` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `onThisPage` | На этой странице |
+| `noHeadings` | Нет заголовков |
+| `previousPage` | Назад |
+| `nextPage` | Далее |
+| `tocLabel` | Содержание |

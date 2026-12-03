@@ -1,0 +1,67 @@
+---
+title: Chart
+description: "Visualizzazioni di dati Recharts in stile Apple con palette di sistema, griglie sottili, tooltip Liquid Glass e legende a punti."
+keywords:
+  - Grafico
+  - Grafico a barre
+  - Grafico ad area
+  - Grafico a linee
+  - Grafico ad anello
+  - Grafico a torta
+  - Recharts
+  - Visualizzazione dati
+---
+
+Pienamente compatibile con l'API Chart standard di shadcn/ui (`ChartContainer` / `ChartTooltip` / `ChartTooltipContent` / `ChartLegend` / `ChartLegendContent` / `ChartStyle` e `ChartConfig`), renderizzando grafici direttamente con primitive Recharts:
+
+- **Palette di sistema Apple**: `--chart-1`–`--chart-5` corrispondono a Blu, Verde, Arancione, Viola e Ciano di sistema con valori chiaro/scuro iOS 27 e macOS 27 inclusi in `liquid-glass`.
+- **Tooltip Liquid Glass**: condivide il livello vetro `menu` reattivo alla tinta globale, con titoli in grassetto, cifre tabellari e indicatori a punto o linea arrotondata.
+- **Assi discreti**: tacche secondarie (12px mobile ↔ 11px desktop), griglia con separatori di sistema e cursore tenue al passaggio.
+- **Legende a punti**: `ChartLegendContent` utilizza punti colorati circolari e testo secondario che va a capo automaticamente se lo spazio è limitato.
+
+<ComponentPreview name="chart-bar-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/chart.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/chart
+```
+
+## Grafico ad area
+
+<ComponentPreview name="chart-area-demo" />
+
+## Grafico ad anello
+
+<ComponentPreview name="chart-donut-demo" />
+
+## Props API
+
+### ChartContainer
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `config` | `ChartConfig` | — | Definisce `label`, `icon` e `color` (o `theme` per `light`/`dark`) per ogni chiave dati, generando le variabili CSS `--color-<key>` |
+| `initialDimension` | `{ width: number; height: number }` | `320 × 200` | Dimensioni di fallback prima della misurazione iniziale del layout |
+
+### ChartTooltipContent
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro; `false` renderizza una superficie 100% opaca |
+| `indicator` | `'dot' \| 'line' \| 'dashed'` | `'dot'` | Stile dell'indicatore di serie |
+| `hideLabel` | `boolean` | `false` | Nasconde la riga del titolo del tooltip |
+| `hideIndicator` | `boolean` | `false` | Nasconde gli indicatori di colore delle serie |
+| `nameKey` / `labelKey` | `string` | — | Chiavi dati usate per il nome della serie e l'etichetta del tooltip |
+
+### ChartLegendContent
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `hideIcon` | `boolean` | `false` | Nasconde le icone personalizzate da `config` e mostra invece punti colorati |
+| `nameKey` | `string` | — | Chiave dati usata per le etichette degli elementi della legenda |

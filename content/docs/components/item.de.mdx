@@ -1,0 +1,36 @@
+---
+title: Item
+description: "Listenzeilenzelle im Apple-27-Stil inspiriert von iOS Einstellungen – vereint Icons, Titel, Beschreibungen und rechte Steuerelemente mit Inset-Grouped-Stil und Link-Feedback."
+keywords:
+  - Eintrag
+  - Listeneintrag
+  - Einstellungszeile
+  - Listenzelle
+---
+
+Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`Item` / `ItemMedia` / `ItemContent` / `ItemTitle` / `ItemDescription` / `ItemActions` / `ItemGroup` / `ItemSeparator`, mit polymorphem `render` auf `Item` für Links):
+
+- **Einstellungszeilen-Typografie**: 17px Titel (iOS `Body`) mobil ↔ 13px am Desktop mit dezenten sekundären Beschreibungen.
+- **Varianten**: `default` transparent, `outline` Haarlinienrahmen, `muted` Inset-Grouped-Füllung.
+- **Icon & interaktives Feedback**: `ItemMedia variant="icon"` übernimmt die Theme-Akzentfarbe; Link-Einträge geben Hover- und Druck-Feedback.
+- **Standardmäßig Liquid Glass**: `outline` und `muted` rendern standardmäßig als Liquid-Glass-Zellen; `glass={false}` liefert 100 % opake Zellen (`default` bleibt transparent).
+
+<ComponentPreview name="item-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/item.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/item
+```
+
+## Props API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche. Wechselt auf Glasflächen automatisch zu Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Überschreibt den umgebenden Oberflächenkontext manuell |

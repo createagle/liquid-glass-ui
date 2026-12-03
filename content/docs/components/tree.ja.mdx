@@ -59,31 +59,35 @@ npx shadcn@latest add @liquid-glass/tree
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | ルートノード |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | id と子ノードの取得 |
-| `renderLabel` / `renderIcon` | `(node) => ReactNode` | `node.label ?? node.name` | 行の内容／先頭アイコン |
+| `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | 行の内容 |
+| `renderIcon` | `(node, { expanded }) => ReactNode` | — | 先頭アイコン（既定はアクセントカラー） |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | 行の無効化／選択不可 |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 展開状態（デスクトップのみ。モバイルは階層ナビゲーション） |
-| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` | — | 単一選択 |
+| `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 単一選択。いずれかを渡すと有効 |
 | `showSelectedCheck` | `boolean` | `true` | デスクトップは右側のチェックマーク、モバイルは先頭のラジオ；`false` で行全体ハイライト |
-| `checkable` / `checkedIds` / `onCheckedChange` | `boolean` / `string[]` | `false` / `[]` | チェック |
+| `checkable` | `boolean` | `false` | チェックボックスを有効化 |
+| `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | 完全にチェックされたノード |
 | `checkStrictly` | `boolean` | `false` | 親子連動なし |
 | `glass` | `boolean` | 継承 | チェックボックスの素材 |
 | `disableMotion` | `boolean` | `false` | 展開アニメーションを無効化 |
 
 ### `TreeSelect`
 
-`Tree` と共通のデータ系プロパティに加えて：
+`Tree` と同じ `data`、`getId`、`getChildren`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`disableMotion` に加えて：
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `multiple` | `boolean` | `false` | チェックボックスによる複数選択 |
 | `value` / `defaultValue` / `onValueChange` | `string \| null`（`multiple` では `string[]`） | `null` / `[]` | 選択ノード id |
 | `checkStrictly` | `boolean` | `false` | 複数選択で親子連動なし |
-| `placeholder` / `title` | `ReactNode` | `'選択してください'` | トリガー文言／モバイル Drawer の見出し |
+| `placeholder` | `ReactNode` | `'選択してください'` | 未選択時のトリガー文言 |
+| `title` | `ReactNode` | `'選択してください'` | モバイル Drawer の見出し |
 | `emptyText` | `ReactNode` | `'項目がありません'` | `data` が空のとき |
 | `allowClear` | `boolean` | `false` | クリアボタン |
 | `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger` と同じサイズ |
 | `glass` | `boolean` | `true` | ガラス素材／エッジ屈折；`glass={false}` で 100% 不透明 |
-| `name` / `required` / `disabled` | — | — | フォーム連携 |
+| `name` / `required` / `disabled` | — | — | フォーム連携（hidden input） |
+| `contentClassName` | `string` | — | デスクトップメニュー / モバイル Drawer のクラス |
 
 {/* i18n:auto */}
 

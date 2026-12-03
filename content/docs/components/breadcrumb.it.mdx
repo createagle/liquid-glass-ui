@@ -1,0 +1,43 @@
+---
+title: Breadcrumb
+description: "Navigazione breadcrumb ispirata alla barra percorso del Finder con evidenziazioni arrotondate al passaggio del mouse, separatori chevron sottili e tipografia 15px mobile ↔ 13px desktop."
+keywords:
+  - Breadcrumb
+  - Barra percorso
+  - Navigazione
+  - macOS 27
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`Breadcrumb` / `BreadcrumbList` / `BreadcrumbItem` / `BreadcrumbLink` / `BreadcrumbPage` / `BreadcrumbSeparator` / `BreadcrumbEllipsis`, con `render` polimorfico su `BreadcrumbLink`):
+
+- **Stile barra percorso del Finder**: i link mostrano una delicata evidenziazione arrotondata al passaggio, mentre la pagina corrente è in grassetto.
+- **Separatore sottile**: discreto separatore `chevron.right` da 14px su mobile ↔ 12px su desktop.
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/breadcrumb.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/breadcrumb
+```
+
+{/* i18n:auto */}
+
+## Lingua e testi
+
+`Breadcrumb` accetta `locale` e `messages`, applicati a tutte le parti e agli overlay aperti, con priorità rispetto a `<LiquidGlassProvider locale messages>`. Per sovrascrivere i testi globalmente usa `messages.breadcrumb` sul provider. Vedi [Internazionalizzazione](/it/docs/i18n).
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Lingua dell’interfaccia di questo componente (qualsiasi tag BCP 47; fallback in inglese se non supportata) |
+| `messages` | `Partial<BreadcrumbMessages>` | Sovrascritture di testo unite ai testi integrati e al `messages.breadcrumb` globale |
+
+| Chiave | Testo integrato (Italiano) |
+| :--- | :--- |
+| `label` | Percorso di navigazione |
+| `more` | Altro |

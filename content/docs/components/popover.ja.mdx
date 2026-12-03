@@ -15,9 +15,11 @@ keywords:
 shadcn/ui 標準 JSX API（`<Popover>` / `<PopoverTrigger>` / `<PopoverContent>` / `<PopoverHeader>` / `<PopoverTitle>` / `<PopoverDescription>` / `<PopoverClose>`）に完全互換で、`useIsMobile()`（`768px`）により自動切替します：
 
 - **デスクトップ（`>= 768px` · macOS 27）**：`@base-ui/react/popover` ベースの `20px` 角丸＋ `<LiquidSurfaceBackdrop tone="menu" />` 縁屈折パネル。内部の `Switch`・`Slider` の屈折を阻害しません。
-- **モバイル（`< 768px` · iOS 27）**：Apple のコンパクト幅ガイドラインに従い、上部 `32px` 角丸のボトム Liquid Glass `Drawer` へ自動切替します。
+- **モバイル（`< 768px` · iOS 27）**：Apple のコンパクト幅ガイドラインに従い、上部 `32px` 角丸のボトム Liquid Glass `Drawer` へ自動切替します。ボトム `Drawer` 内では、そのドロワーの次のページとして「戻る」ボタン付きで開きます（[ドロワー内ページ](/ja/docs/components/drawer#pages)）。
 
 ## レスポンシブライブプレビュー
+
+Liquid Glass ポップオーバー内に `Slider` と `Switch` を直接配置しています。右上の**デスクトップ / タブレット / モバイル**を切り替え、左側の透過度スライダーを動かして光学屈折を確認できます：
 
 <ComponentPreview name="popover-liquid-hero" />
 
@@ -34,11 +36,13 @@ npx shadcn@latest add @liquid-glass/popover
 
 ## 配置方向（Placement）
 
-`side` と `align` で 4 方向アンカーに対応し、モバイルでは自動でボトム Drawer になります：
+`side="top" | "bottom" | "left" | "right"` と `align="start" | "center" | "end"` に対応します。デスクトップでは画面端との衝突を自動で回避し、モバイルではボトム Drawer になります：
 
 <ComponentPreview name="popover-alignment" />
 
 ## コンパクト設定フォーム
+
+ツールバーやインスペクタの設定に最適です。`PopoverClose` を組み合わせると、変更の適用後にパネルを閉じられます：
 
 <ComponentPreview name="popover-quick-form" />
 

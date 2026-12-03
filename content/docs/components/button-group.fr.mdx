@@ -1,0 +1,52 @@
+---
+title: ButtonGroup
+description: "Fusionne plusieurs boutons dans une capsule de barre d'outils partagée Apple 27 (`rounded-full` à l'horizontale, `22px / 14px` à la verticale), en Liquid Glass par défaut ou dans la même capsule 100 % opaque avec `glass={false}`."
+keywords:
+  - ButtonGroup
+  - "Barre d'outils"
+  - Boutons segmentés
+  - Capsule en verre
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`, prenant en charge `orientation`) :
+
+- **Géométrie de capsule partagée** : les groupes horizontaux utilisent toujours `rounded-full` et les groupes verticaux des coins de `22px ↔ 14px`, avec une marge intérieure de 4px (iOS) / 2px (macOS) alignée sur la hauteur d'un bouton unique.
+- **Préfixe texte** : `ButtonGroupText` affiche une capsule Bordered neutre assortie à la hauteur intérieure.
+- **Liquid Glass et opaque (`glass`)** : par défaut, une capsule Liquid Glass `Regular - Small` dont les boutons enfants passent automatiquement en Over-Glass (idéal avec `variant="ghost"`). Passer `glass={false}` conserve exactement la même géométrie en version 100 % opaque ; dans une autre surface en verre, elle devient automatiquement une capsule plate Over-Glass.
+
+<ComponentPreview name="button-group-demo" />
+
+## Capsule en verre partagée
+
+<ComponentPreview name="button-group-glass" />
+
+```tsx
+<ButtonGroup glass aria-label="Document actions">
+  <Button size="icon" variant="ghost" aria-label="Share">
+    <ShareIcon />
+  </Button>
+  <Button size="icon" variant="ghost" aria-label="Edit">
+    <PencilIcon />
+  </Button>
+</ButtonGroup>
+```
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button-group
+```
+
+## Props
+
+### ButtonGroup
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Direction de disposition |
+| `glass` | `boolean` | `true` | Capsule de barre d'outils Liquid Glass partagée avec boutons enfants Over-Glass ; `false` conserve exactement la même capsule arrondie en version 100 % opaque ; dans une autre surface en verre, bascule en capsule plate Over-Glass |

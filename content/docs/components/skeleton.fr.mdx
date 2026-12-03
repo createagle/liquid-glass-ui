@@ -1,0 +1,25 @@
+---
+title: Skeleton
+description: "Espace réservé de contenu style Apple 27 inspiré de SwiftUI redacted, avec des remplissages système doux et une légère animation de pulsation calibrée pour les surfaces standard, Liquid Glass et Over-Glass."
+keywords:
+  - Squelette
+  - Espace réservé
+  - Chargement
+  - Masqué
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Skeleton className="h-4 w-32" />`). Utilise un remplissage système plus net (`rgba(0,0,0,.14)` en clair / `rgba(255,255,255,.20)` en sombre) avec un filet intérieur de 0.5px lorsqu'il est autonome, s'adoucissant automatiquement à `rgba(0,0,0,.10)` / `rgba(255,255,255,.14)` dans `Card` et les conteneurs en verre avec un rayon d'angle de 7px. Met en pause la pulsation sous Mouvement réduit.
+
+<ComponentPreview name="skeleton-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/skeleton.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/skeleton
+```
+

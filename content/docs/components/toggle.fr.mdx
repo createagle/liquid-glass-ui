@@ -1,0 +1,63 @@
+---
+title: Toggle
+description: "Bouton bascule aligné sur les dimensions de barre d'outils macOS 27 et tactiles iOS 27, avec état enfoncé d'accentuation uni, matériau Liquid Glass orthogonal et basculement automatique en Over-Glass."
+keywords:
+  - Bouton bascule
+  - Bouton bascule
+  - "Barre d'outils"
+  - État enfoncé
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Toggle pressed onPressedChange defaultPressed>`), conservant les variantes `default` et `outline` calibrées selon les spécifications Apple 27 :
+
+- **État enfoncé** : Utilise un remplissage uni dans la couleur d'accentuation du thème avec icône blanche (`Segmented Controls / On`), réagissant en direct à l'Accent Color globale.
+- **Matériau `glass` orthogonal** : S'affiche par défaut comme bouton de barre d'outils Liquid Glass `Regular - Small` ; le remplissage d'accentuation se superpose proprement sur le verre lorsqu'il est enfoncé.
+- **Basculement Over-Glass automatique** : À l'intérieur des surfaces en verre (Card, Popover, Sheet, etc.), `glass` cède automatiquement la place au style plat Over-Glass.
+
+## Barre d'outils Liquid Glass
+
+<ComponentPreview name="toggle-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toggle.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toggle
+```
+
+## Variantes et tailles
+
+La rangée supérieure montre `default`, `outline`, `glass` et désactivé ; la rangée inférieure montre `sm`, `default` et `lg` à l'état enfoncé :
+
+<ComponentPreview name="toggle-variants" />
+
+## Dimensionnement adaptatif
+
+| Taille | Mobile (iOS 27) | Ordinateur (macOS 27) |
+| :--- | :--- | :--- |
+| `sm` | 34px | 24px (Barre d'outils standard / Segmenté) |
+| `default` | 44px (Cible tactile minimale HIG) | 28px (Grand) |
+| `lg` | 48px (Barre d'outils 48pt) | 36px (XL) |
+
+## Adaptation de surface Over-Glass
+
+<ComponentPreview name="toggle-over-glass" />
+
+## Props API
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'outline'` | `'default'` | `default` bascule de barre sans bordure, `outline` remplissage neutre Bordered |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Échelle de tailles adaptative (voir tableau ci-dessus) |
+| `glass` | `boolean` | `true` | Matériau de contrôle Liquid Glass ; `false` rend l'équivalent Bordered 100 % opaque ; passe automatiquement en Over-Glass sur les surfaces en verre |
+| `surface` | `'content' \| 'over-glass'` | Détecté automatiquement | Remplacer manuellement le contexte de surface |
+| `pressed` / `defaultPressed` | `boolean` | — | État enfoncé contrôlé / non contrôlé |
+| `onPressedChange` | `(pressed: boolean) => void` | — | Callback déclenché lorsque l'état enfoncé change |
+| `disableMotion` | `boolean` | `false` | Désactiver l'animation d'échelle à ressort à l'appui (respecte `prefers-reduced-motion`) |

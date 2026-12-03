@@ -18,7 +18,7 @@ keywords:
 一套完全标准的 shadcn/ui JSX API（`<Select>` / `<SelectTrigger>` / `<SelectValue>` / `<SelectContent>` / `<SelectGroup>` / `<SelectItem>`），无需手写双端判断，通过 `useIsMobile()`（`768px`）自动按设备形态切换交互结构：
 
 - **桌面端（`>= 768px` · macOS 27）**：基于 `@base-ui/react/select` 展开悬浮液态玻璃下拉菜单，具备 `#0069F9` 经典蓝色悬停高亮、右侧勾选图标与键盘方向键导航。
-- **移动端（`< 768px` · iOS 27）**：自动切换为基于 `@base-ui/react/drawer` 的**悬浮液态玻璃底部 Drawer**，支持手指下滑手势关闭、顶部拖拽手柄、`50px+` 触控分组列表行与右侧 Apple Blue 勾选态。
+- **移动端（`< 768px` · iOS 27）**：自动切换为基于 `@base-ui/react/drawer` 的**悬浮液态玻璃底部 Drawer**，支持手指下滑手势关闭、顶部拖拽手柄、`50px+` 触控分组列表行与右侧 Apple Blue 勾选态。位于底部 `Drawer` 内时，会成为该抽屉的下一页并带「返回」按钮（见 [抽屉内分页](/zh/docs/components/drawer#pages)）。
 
 ## 响应式实时预览
 

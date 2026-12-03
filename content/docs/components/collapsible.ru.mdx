@@ -1,0 +1,34 @@
+---
+title: Collapsible
+description: Контейнер раскрытия без стилей со встроенной кривой высоты Apple 27 и поддержкой «Уменьшения движения» — идеален для папок в боковой панели и раскрывающихся деталей.
+keywords:
+  - Сворачиваемый блок
+  - Раскрывающийся блок
+  - Сворачиваемый список
+  - Дерево папок
+  - macOS 27
+  - iOS 27
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Collapsible` / `CollapsibleTrigger` / `CollapsibleContent`). Триггер остаётся без стилей для гибкой композиции, а `CollapsibleContent` обеспечивает плавные переходы высоты и прозрачности по кривой Apple 27 `cubic-bezier(.32,.72,0,1)` (мгновенно при «Уменьшении движения»).
+
+<ComponentPreview name="collapsible-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/collapsible.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/collapsible
+```
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `open` / `defaultOpen` | `boolean` | — | Управляемое / неуправляемое состояние открытия |
+| `onOpenChange` | `(open: boolean) => void` | — | Коллбэк при изменении состояния открытия |
+| `disabled` | `boolean` | `false` | Отключает триггер раскрытия |

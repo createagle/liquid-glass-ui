@@ -1,0 +1,51 @@
+---
+title: Checkbox
+description: "Casella di controllo responsive Apple Liquid Glass con semantica unificata a quadrato arrotondato su tutte le piattaforme (quadrato per selezione multipla, cerchio per radio), target touch più ampi su mobile, precisione desktop macOS 27, stato indeterminato, vetro ortogonale e animazione elastica."
+keywords:
+  - Casella di controllo
+  - Indeterminato
+  - Selezione multipla
+  - macOS 27
+  - iOS 27
+  - Responsive
+  - Liquid Glass
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`<Checkbox>`), adattandosi in modo pulito tra le piattaforme tramite puri breakpoint CSS (`md:` / `768px`):
+
+- **Semantica unificata**: mantiene una sagoma a **quadrato arrotondato** sia su desktop che su mobile per restare visivamente distinta dai controlli circolari `RadioGroup`.
+- **Desktop (`>= 768px` · macOS 27)**: allineata all'Apple macOS 27 UI Kit `3 Rg`, predefinita a `16×16` (raggio `5px`) con superficie non selezionata leggermente traslucida e riempimento lucido Apple Blue ad alto contrasto quando selezionata o indeterminata.
+- **Mobile (`< 768px` · iOS 27)**: mantiene il quadrato arrotondato espandendosi a `22×22` (raggio `6px`) con area touch ampliata per un tocco agevole col pollice.
+- **Indeterminato e movimento**: supporto nativo per `indeterminate` (trattino arrotondato centrato) e spunta elastica `motion/react`, rispettando `prefers-reduced-motion`.
+
+## Anteprima live responsive (Seleziona tutto e indeterminato)
+
+Attiva o disattiva gli elementi figli qui sotto per osservare la casella superiore «Seleziona tutto» passare tra selezionato, misto e deselezionato; alterna **Desktop / Mobile** in alto a destra per confrontare le dimensioni:
+
+<ComponentPreview name="checkbox-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/checkbox.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/checkbox
+```
+
+## Scala dimensioni e stati disabilitati
+
+Include le dimensioni responsive `sm`, `default` e `lg` calibrate per il tocco mobile e la precisione desktop:
+
+<ComponentPreview name="checkbox-sizes" />
+
+## Props API
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Scala dimensioni (quadrato arrotondato: mobile `18/22/26px` ↔ desktop `14/16/20px`) |
+| `glass` | `boolean` | `true` | Lo stato deselezionato usa Liquid Glass reattivo alla tinta globale; `false` renderizza riempimento Bordered 100% opaco |
+| `indeterminate` | `boolean` | `false` | Mostra lo stato indeterminato con trattino centrato di macOS 27 |
+| `disableMotion` | `boolean` | `false` | Disabilita l'animazione elastica di scala dell'indicatore di spunta |

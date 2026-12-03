@@ -1,0 +1,92 @@
+---
+title: Combobox
+description: "Адаптивный селектор с поиском Apple Liquid Glass: капсульное стеклянное поле и парящий список macOS 27 на десктопе и автоматический переход к нижнему Liquid Glass Drawer iOS 27 со строкой поиска и группированным списком на мобильных."
+keywords:
+  - Combobox
+  - Автодополнение
+  - Выбор с поиском
+  - Чипсы множественного выбора
+  - Шторка
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Построен на Combobox из `@base-ui/react` и `Drawer` по единой адаптивной архитектуре (`useIsMobile()` на `768px`) для согласованного поведения с `Select`:
+
+- **Десктоп (`>= 768px` · macOS 27)**: капсульное поле поиска Liquid Glass (делит `useLiquidFieldRefraction` с `Input`) и парящее меню `<LiquidSurfaceBackdrop tone="menu" />` с подсветкой Apple Blue и галочками справа (`✓`).
+- **Мобильные (`< 768px` · iOS 27)**: нажатие на поле или контейнер чипсов открывает нижний Liquid Glass `Drawer` с верхним радиусом `32px`, капсульной строкой поиска iOS 27 и списком Inset Grouped (одиночный выбор закрывается сразу; множественный предлагает кнопку «Готово» внизу).
+
+## Одиночный выбор с поиском
+
+Начните ввод для фильтрации вариантов в реальном времени; переключите **Десктоп / Телефон** справа сверху, чтобы сравнить парящее меню и нижний Liquid Glass Drawer:
+
+<ComponentPreview name="combobox-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/combobox.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/combobox
+```
+
+## Чипсы множественного выбора
+
+Включите `multiple` с `<ComboboxChips>` и `useComboboxAnchor()` для встроенного ввода и удаления через Backspace на десктопе и нижней шторки множественного выбора на мобильных:
+
+<ComponentPreview name="combobox-multiple" />
+
+## Группированный поиск
+
+Группируйте данные с помощью `<ComboboxGroup>`, `<ComboboxLabel>` и `<ComboboxCollection>` — на мобильных они автоматически отображаются как карточки Inset Grouped iOS 27:
+
+<ComponentPreview name="combobox-grouped" />
+
+## Props API
+
+### `ComboboxInput`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал элемента Liquid Glass; `false` — 100% непрозрачная заливка Bordered; автопереключение на Over-Glass на стеклянных поверхностях |
+| `surface` | `'default' \| 'over-glass'` | `'default'` | Передайте `'over-glass'` для ручного переопределения поверхности внутри стеклянной карточки |
+| `showTrigger` | `boolean` | `true` | Показывает кнопку-шеврон раскрытия справа |
+| `showClear` | `boolean` | `false` | Показывает кнопку очистки справа при выбранном значении |
+
+### `ComboboxContent`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность |
+| `mobileTitle` | `React.ReactNode` | `'Search & Select'` / `'Select Items'` | Центрированный заголовок в шапке мобильного нижнего Drawer |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Сторона открытия меню на десктопе |
+| `sideOffset` | `number` | `8` | Отступ в px между десктопным меню и полем |
+| `anchor` | `React.RefObject<HTMLElement \| null>` | — | Привязывает ширину и положение десктопного меню множественного выбора к `<ComboboxChips>` |
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`Combobox` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.combobox` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<ComboboxMessages>` | Переопределения текстов поверх встроенных и глобального `messages.combobox` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `searchPlaceholder` | Поиск вариантов… |
+| `selectPlaceholder` | Выберите… |
+| `multiplePlaceholder` | Нажмите для выбора… |
+| `addMorePlaceholder` | Добавить… |
+| `mobileTitleSingle` | Поиск и выбор |
+| `mobileTitleMultiple` | Выбор элементов |
+| `clearSelection` | Очистить выбор |
+| `clearSearch` | Очистить поиск |
+| `removeTag` | Удалить тег |
+| `done` | Готово |

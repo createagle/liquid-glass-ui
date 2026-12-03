@@ -1,0 +1,28 @@
+---
+title: ScrollArea
+description: "Barre di scorrimento in sovrimpressione macOS 27 / iOS 27 che restano nascoste a riposo, appaiono in dissolvenza allo scorrimento o al passaggio del mouse, si ispessiscono al passaggio del puntatore e non occupano mai spazio del contenuto."
+keywords:
+  - ScrollArea
+  - Barra di scorrimento
+  - Scorrimento in sovrimpressione
+---
+
+Completamente compatibile con l'API JSX standard di shadcn/ui (`ScrollArea` / `ScrollBar`):
+
+- **Barre di scorrimento in sovrimpressione**: Completamente nascoste a riposo, compaiono allo scorrimento o al passaggio del mouse per poi svanire dolcemente.
+- **Ispessimento al passaggio del mouse**: Il cursore sottile si allarga e si scurisce al passaggio per facilitare il trascinamento.
+- **Zero spostamenti di layout**: Si sovrappone direttamente al contenuto senza riservare margini laterali.
+
+<ComponentPreview name="scroll-area-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/scroll-area.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/scroll-area
+```
+

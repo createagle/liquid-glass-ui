@@ -1,0 +1,36 @@
+---
+title: Item
+description: "Ячейка строки списка в стиле Apple 27 по мотивам «Настроек» iOS: иконки, заголовки, описания и элементы справа в стиле Inset Grouped с откликом ссылок."
+keywords:
+  - Элемент
+  - Элемент списка
+  - Строка настроек
+  - Ячейка списка
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Item` / `ItemMedia` / `ItemContent` / `ItemTitle` / `ItemDescription` / `ItemActions` / `ItemGroup` / `ItemSeparator`, с полиморфным `render` на `Item` для ссылок):
+
+- **Типографика строки настроек**: заголовок 17px (iOS `Body`) на мобильных ↔ 13px на десктопе с приглушёнными вторичными описаниями.
+- **Варианты**: `default` прозрачный, `outline` тонкая рамка, `muted` заливка Inset Grouped.
+- **Иконка и отклик**: `ItemMedia variant="icon"` берёт акцентный цвет темы; ссылки обеспечивают отклик при наведении и нажатии.
+- **Liquid Glass по умолчанию**: `outline` и `muted` рендерятся как ячейки Liquid Glass; передайте `glass={false}` для 100% непрозрачных ячеек (`default` остаётся прозрачным).
+
+<ComponentPreview name="item-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/item.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/item
+```
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит 100% непрозрачную поверхность. На стеклянных поверхностях автоматически переключается на Over-Glass |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Вручную переопределяет контекст внешней поверхности |

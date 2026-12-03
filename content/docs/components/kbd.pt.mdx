@@ -1,0 +1,44 @@
+---
+title: Kbd
+description: "Teclas de atalho Liquid Glass estilo Apple 27 com renderização Liquid Glass independente por padrão, fallback opaco `glass={false}` e estilo plano Over-Glass automático em superfícies de vidro ou tooltips."
+keywords:
+  - Kbd
+  - Atalho de teclado
+  - Tecla
+  - Atalho
+  - Liquid Glass
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`Kbd` / `KbdGroup`):
+
+- **Teclas Liquid Glass por padrão**: monta um `<LiquidSurfaceBackdrop>` `small` reativo à tonalidade global com refração SDF quando isolado; passe `glass={false}` para teclas 100% opacas.
+- **Adaptação automática Over-Glass**: Dentro de superfícies de vidro (`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog`, etc.), alterna automaticamente para teclas Over-Glass planas para evitar empilhamento de vidro sobre vidro; `KbdGroup` propaga `glass` para as teclas filhas.
+- **Dimensionamento responsivo**: 22px (raio de `6px`) no mobile ↔ 20px (raio de `5px`) no desktop.
+
+<ComponentPreview name="kbd-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/kbd.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/kbd
+```
+
+## Props API
+
+### Kbd
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Tecla Liquid Glass que reage à tonalidade global; `false` renderiza uma tecla 100% opaca; alterna automaticamente para Over-Glass plano dentro de superfícies de vidro |
+| `surface` | `'default' \| 'over-glass'` | Detectado automaticamente | Substituir manualmente o contexto de superfície |
+
+### KbdGroup
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Propaga a configuração padrão de vidro para elementos `<Kbd>` filhos |

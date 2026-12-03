@@ -1,0 +1,25 @@
+---
+title: Skeleton
+description: "Marcador de posición de contenido al estilo Apple 27 inspirado en SwiftUI redacted, con rellenos suaves del sistema y una animación de pulso delicada ajustada para superficies estándar, Liquid Glass y Over-Glass."
+keywords:
+  - Esqueleto
+  - Marcador de posición
+  - Cargando
+  - Redactado
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`<Skeleton className="h-4 w-32" />`). Usa un relleno del sistema más nítido (`rgba(0,0,0,.14)` en claro / `rgba(255,255,255,.20)` en oscuro) con trazo interior de 0.5px cuando está independiente, suavizándose automáticamente a `rgba(0,0,0,.10)` / `rgba(255,255,255,.14)` dentro de `Card` y contenedores de cristal con radio de esquina de 7px. Pausa la animación de pulso con Movimiento Reducido.
+
+<ComponentPreview name="skeleton-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/skeleton.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/skeleton
+```
+

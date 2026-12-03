@@ -1,0 +1,42 @@
+---
+title: Carousel
+description: "Карусель на базе Embla с круглыми кнопками навигации Apple 27 Liquid Glass (`glass` + `secondary`) по умолчанию, с горизонтальной и вертикальной ориентацией."
+keywords:
+  - Карусель
+  - "Слайд-шоу"
+  - Embla
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Carousel` / `CarouselContent` / `CarouselItem` / `CarouselPrevious` / `CarouselNext`, на базе Embla Carousel):
+
+- **Кнопки навигации Liquid Glass**: `CarouselPrevious` и `CarouselNext` по умолчанию являются круглыми кнопками `glass` + `secondary`; передайте `glass={false}` для непрозрачного стиля.
+- **Ориентация**: поддерживает `orientation="horizontal" | "vertical"`.
+
+<ComponentPreview name="carousel-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/carousel.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/carousel
+```
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`Carousel` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.carousel` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<CarouselMessages>` | Переопределения текстов поверх встроенных и глобального `messages.carousel` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `previous` | Предыдущий слайд |
+| `next` | Следующий слайд |

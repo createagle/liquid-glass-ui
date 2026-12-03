@@ -1,0 +1,49 @@
+---
+title: Field
+description: طباعة نماذج بأسلوب Apple 27 تجمع التسميات وعناصر التحكم والأوصاف وأخطاء التحقق، مع تخطيطات عمودية وأفقية ومتجاوبة وعناوين مجموعات وفواصل وبطاقات اختيار Inset Grouped.
+keywords:
+  - حقل
+  - حقل نموذج
+  - نموذج
+  - FieldSet
+  - FieldLegend
+  - التحقق
+  - بطاقة اختيار
+  - macOS 27
+  - iOS 27
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`FieldSet` / `FieldLegend` / `FieldGroup` / `Field` / `FieldContent` / `FieldLabel` / `FieldTitle` / `FieldDescription` / `FieldError` / `FieldSeparator`)، مضبوط وفق طباعة نماذج Apple 27:
+
+- **طباعة متجاوبة**: تستخدم التسميات 15px (iOS `Subheadline`) على الهاتف ↔ 13px على سطح المكتب؛ وتستخدم الأوصاف والأخطاء 13px (`Footnote`) ↔ 11.5px.
+- **الألوان الدلالية**: تستخدم الأخطاء باستمرار Apple Red (`--liquid-red`)، وترث الروابط داخل الأوصاف لون التمييز الخاص بالسمة.
+- **بطاقات الاختيار**: إحاطة `Field` داخل `FieldLabel` تعرض بطاقة خيار مجمّعة مستديرة (18px على الهاتف ↔ 12px على سطح المكتب) بحد بلون التمييز وتظليل ناعم عند التحديد.
+
+## تركيب حقول النماذج
+
+<ComponentPreview name="field-liquid-hero" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/field.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/field
+```
+
+## بطاقة اختيار
+
+<ComponentPreview name="field-choice-card" />
+
+## Props API
+
+| المكوّن | الخاصية | النوع | الوصف |
+| :--- | :--- | :--- | :--- |
+| `Field` | `orientation` | `'vertical' \| 'horizontal' \| 'responsive'` | تخطيط الحقل (يتكيف `responsive` وفق عرض حاوية `FieldGroup`) |
+| `Field` | `data-invalid` | `boolean` | يميز الحالة غير الصالحة محوّلًا التسميات والأخطاء إلى Apple Red |
+| `FieldLegend` | `variant` | `'legend' \| 'label'` | سلم طباعة عنوان القسم |
+| `FieldError` | `errors` | `Array<{ message?: string }>` | يزيل التكرار ويعرض رسائل أخطاء التحقق |
+| `FieldSeparator` | `children` | `ReactNode` | تسمية فاصل متمركزة اختيارية |

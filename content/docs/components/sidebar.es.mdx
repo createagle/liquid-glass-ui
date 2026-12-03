@@ -1,0 +1,115 @@
+---
+title: Sidebar
+description: "Sistema de barra lateral adaptable Apple Liquid Glass con paneles de cristal flotantes de macOS 27 con radio de 22px, modo colapsado en iconos, tiradores divisores redimensionables y adaptación automática a Sheet deslizable de iOS 27 en móvil."
+keywords:
+  - Barra lateral
+  - Barra lateral de navegación
+  - Barra lateral flotante
+  - Barra lateral colapsable
+  - Atajo ⌘B
+  - macOS 27
+  - iOS 27
+  - Responsivo
+  - Liquid Glass
+---
+
+Totalmente compatible con los 24 subcomponentes componibles estándar de shadcn/ui (`<SidebarProvider>` / `<Sidebar>` / `<SidebarInset>` / `<SidebarHeader>` / `<SidebarContent>` / `<SidebarFooter>` / `<SidebarGroup>` / `<SidebarMenu>` / `<SidebarMenuButton>` / `<SidebarMenuSub>` / `<SidebarTrigger>` / `<SidebarRail>`, etc.):
+
+- **Liquid Glass flotante de macOS 27 (`variant="floating"`)**: Flota con radios de esquina de `22px` y refracción de borde `<LiquidSurfaceBackdrop />` sobre el lienzo; `variant="inset"` y `variant="sidebar"` también usan una capa de cristal aislada `-z-10` para que los controles internos conserven la refracción óptica completa.
+- **Tirador divisor dinámico de redimensionado**: Habilitado por defecto (`resizable`), apareciendo suavemente al pasar el cursor, enfocar o arrastrar tanto en estado expandido como colapsado. Admite arrastre de ancho en vivo, colapso automático al arrastrar por debajo del ancho mínimo, expansión arrastrando desde estado colapsado, reinicio de ancho con doble clic y ajuste con flechas del teclado (limitado al `55%` del ancho del contenedor).
+- **UX multiplataforma adaptable**: Alterna entre modo expandido y colapsado `icon` en escritorio con `⌘B` / `Ctrl+B` o `<SidebarTrigger>` (con Tooltips Liquid Glass y menús desplegables en cascada `DropdownMenu` para árboles `<SidebarMenuSub>` anidados); cambia automáticamente a un `Sheet` deslizable Liquid Glass en móvil (`< 768px`).
+- **Cápsulas activas constantes en Apple Blue**: Los elementos de menú seleccionados, subelementos y badges usan una cápsula constante en Apple Blue suave legible en cualquier nivel de tinte de cristal.
+
+## Vista previa interactiva responsiva
+
+Incluye filtrado de búsqueda `SidebarInput`, contadores badge, submenús anidados de 3 niveles y menús desplegables `icon` colapsados; colapsa con el disparador superior izquierdo o cambia al **icono de Móvil** para inspeccionar el Sheet de cristal deslizable:
+
+<ComponentPreview name="sidebar-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/sidebar.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/sidebar
+```
+
+## Espacio de trabajo dividido Inset
+
+Ideal para diseños maestro-detalle estilo Mail o Notas con un panel principal elevado y redondeado:
+
+<ComponentPreview name="sidebar-inset" />
+
+## Inspector derecho (`side="right"`)
+
+Establece `side="right"` para un inspector lateral de herramienta de diseño manteniendo la refracción óptica completa de gota en los controles `Switch` incrustados:
+
+<ComponentPreview name="sidebar-right" />
+
+## Props API
+
+### `SidebarProvider`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `defaultOpen` | `boolean` | `true` | Estado abierto inicial no controlado en escritorio |
+| `open` | `boolean` | — | Estado abierto controlado |
+| `onOpenChange` | `(open: boolean) => void` | — | Callback ejecutado cuando cambia el estado abierto (persistido mediante cookie) |
+| `defaultWidth` | `number` | `256` | Ancho inicial no controlado en escritorio (px) |
+| `width` | `number` | — | Ancho controlado en escritorio (px) |
+| `onWidthChange` | `(width: number) => void` | — | Callback ejecutado al redimensionar o restablecer |
+| `minWidth` | `number` | `180` | Ancho mínimo de arrastre (px) |
+| `maxWidth` | `number` | `480` | Ancho máximo de arrastre (px, también limitado al `55%` del ancho del contenedor) |
+
+### `Sidebar`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `side` | `'left' \| 'right'` | `'left'` | Borde de acoplamiento |
+| `variant` | `'sidebar' \| 'floating' \| 'inset'` | `'sidebar'` | Modo de diseño (acoplado / cristal flotante / dividido inset) |
+| `collapsible` | `'offcanvas' \| 'icon' \| 'none'` | `'offcanvas'` | Modo de colapso (deslizar fuera de pantalla / riel de iconos / fijo) |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte del cristal; `false` renderiza 100% opaco |
+| `resizable` | `boolean` | `true` | Mostrar tirador divisor de redimensionado entre la barra lateral y el contenido principal |
+
+### `SidebarInset`
+
+Contenedor de contenido principal (`<main>`). Comparte la superficie Liquid Glass `large` (`LiquidSurfaceBackdrop`) por defecto, cambiando automáticamente el contenido interno a Over-Glass.
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte del cristal; `false` renderiza 100% opaco |
+
+### `SidebarMenuSub`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `open` | `boolean` | `true` | Controla la visibilidad del submenú expandido manteniendo los árboles anidados disponibles en los `DropdownMenu` flotantes del modo `icon` colapsado |
+
+### `SidebarTrigger`
+
+Reenvía todas las props de `Button`. Pasa `<SidebarTrigger glass />` fuera de contenedores de cristal; cambia automáticamente a Over-Glass dentro de `SidebarInset`.
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`SidebarProvider` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.sidebar` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<SidebarMessages>` | Textos personalizados combinados sobre los integrados y el `messages.sidebar` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `title` | Barra lateral |
+| `toggle` | Alternar barra lateral |
+| `expandDragAriaLabel` | Arrastra para expandir la barra lateral |
+| `resizeAriaLabel` | Cambiar ancho de la barra lateral |
+| `expandDragTitle` | Arrastra para expandir, doble clic para restablecer |
+| `resizeTitle` | Arrastra para redimensionar, doble clic para restablecer |
+| `railAriaLabel` | Redimensionar o alternar barra lateral |
+| `railTitle` | Arrastra para redimensionar, clic para alternar, doble clic para restablecer |

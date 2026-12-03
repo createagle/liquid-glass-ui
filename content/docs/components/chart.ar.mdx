@@ -1,0 +1,67 @@
+---
+title: Chart
+description: مخططات بيانات Recharts بأسلوب Apple مع لوحات ألوان النظام، وخطوط شبكة دقيقة، وتلميحات Liquid Glass، ووسائل إيضاح نقطية.
+keywords:
+  - مخطط بياني
+  - مخطط أعمدة
+  - مخطط مساحي
+  - مخطط خطي
+  - مخطط حلقي
+  - مخطط دائري
+  - Recharts
+  - تصور البيانات
+---
+
+متوافق تمامًا مع واجهة Chart القياسية في shadcn/ui (`ChartContainer` / `ChartTooltip` / `ChartTooltipContent` / `ChartLegend` / `ChartLegendContent` / `ChartStyle` و`ChartConfig`)، لعرض المخططات مباشرةً بعناصر Recharts:
+
+- **لوحة ألوان نظام Apple**: تقابل `--chart-1` إلى `--chart-5` الأزرق والأخضر والبرتقالي والبنفسجي والسماوي بقيم الوضع الفاتح والداكن في iOS 27 وmacOS 27 المدمجة في `liquid-glass`.
+- **تلميح Liquid Glass**: يشارك طبقة الزجاج `menu` المتفاعلة مع التظليل العام، مع عناوين عريضة وأرقام جدولية ومؤشرات نقطية أو خطية مستديرة.
+- **محاور هادئة**: تسميات ثانوية (12px على الهاتف ↔ 11px على سطح المكتب)، وخطوط شبكة بفواصل النظام، ومؤشر تمرير ناعم.
+- **وسائل إيضاح نقطية**: يستخدم `ChartLegendContent` نقاطًا ملونة دائرية ونصًا ثانويًا يلتف تلقائيًا عند ضيق المساحة.
+
+<ComponentPreview name="chart-bar-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/chart.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/chart
+```
+
+## مخطط مساحي
+
+<ComponentPreview name="chart-area-demo" />
+
+## مخطط حلقي
+
+<ComponentPreview name="chart-donut-demo" />
+
+## Props API
+
+### ChartContainer
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `config` | `ChartConfig` | — | يحدد `label` و`icon` و`color` (أو `theme` لـ `light`/`dark`) لكل مفتاح بيانات، مولّدًا متغيرات CSS `--color-<key>` |
+| `initialDimension` | `{ width: number; height: number }` | `320 × 200` | أبعاد احتياطية قبل قياس التخطيط الأولي |
+
+### ChartTooltipContent
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100% |
+| `indicator` | `'dot' \| 'line' \| 'dashed'` | `'dot'` | نمط مؤشر السلسلة |
+| `hideLabel` | `boolean` | `false` | إخفاء صف عنوان التلميح |
+| `hideIndicator` | `boolean` | `false` | إخفاء مؤشرات ألوان السلاسل |
+| `nameKey` / `labelKey` | `string` | — | مفاتيح البيانات المستخدمة لاسم السلسلة وتسمية التلميح |
+
+### ChartLegendContent
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `hideIcon` | `boolean` | `false` | إخفاء الأيقونات المخصصة من `config` وعرض نقاط ملونة بدلًا منها |
+| `nameKey` | `string` | — | مفتاح البيانات المستخدم لتسميات عناصر وسيلة الإيضاح |

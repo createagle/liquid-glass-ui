@@ -1,0 +1,49 @@
+---
+title: Badge
+description: "Insignia cápsula responsiva Apple Liquid Glass que conserva las 6 variantes semánticas de shadcn con Liquid Glass activo por defecto, tinte de acento dinámico y respaldo sólido con `glass={false}`."
+keywords:
+  - Insignia
+  - Etiqueta
+  - Cápsula
+  - macOS 27
+  - iOS 27
+  - Responsivo
+  - Liquid Glass
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`<Badge>`, con soporte para `render` polimórfico como `<a>`), conservando las 6 variantes semánticas con Apple Liquid Glass y colores de acento dinámicos listos para usar:
+
+- **Silueta de cápsula completa**: usa siempre `rounded-full` con tamaños responsivos `sm`, `default` y `lg`.
+- **Liquid Glass por defecto**: activado por defecto (`glass={true}`), reacciona en vivo al Tinte de cristal y al Color de acento globales; pasa `glass={false}` en cualquier momento para una insignia sólida de alto contraste.
+
+## Todas las variantes semánticas
+
+Cambia el Color de acento y el Tinte de cristal en la barra lateral izquierda para ver cómo responde cada variante en tiempo real:
+
+<ComponentPreview name="badge-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/badge.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/badge
+```
+
+## Escala de tamaños
+
+Disponible en tamaños de cápsula `sm`, `default` y `lg`:
+
+<ComponentPreview name="badge-sizes" />
+
+## Props API
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'destructive' \| 'outline' \| 'ghost' \| 'link'` | `'default'` | Las 6 variantes semánticas estándar de shadcn (`default` y `link` siguen el color de acento global) |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Escala de tamaño de la cápsula |
+| `glass` | `boolean` | `true` | Material de control Liquid Glass; `false` renderiza el equivalente Bordered 100% opaco |
+| `render` | `ReactElement` | — | Renderizado polimórfico de Base UI, p. ej. `render={<a href="..." />}` |

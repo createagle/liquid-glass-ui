@@ -1,0 +1,44 @@
+---
+title: Spinner
+description: "Неопределённый спиннер Apple 27 с восемью скруглёнными лучами и ступенчатым вращением, 20px на мобильных ↔ 16px на десктопе, наследующий текущий цвет текста для органичного встраивания в кнопки."
+keywords:
+  - Спиннер
+  - Индикатор активности
+  - Загрузка
+  - macOS 27
+  - iOS 27
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<Spinner className="size-6" />`):
+
+- **Нативный индикатор активности**: Восемь скруглённых лучей чётко шагают по кругу, в точности повторяя Apple 27 `Progress Indicators / Indeterminate Spinner`.
+- **Адаптивный размер и цвет**: По умолчанию 20px (iOS `Regular`) на мобильных ↔ 16px на десктопе, переопределяется через `size-*`; наследует `currentColor`, автоматически подстраиваясь под подписи кнопок.
+- **Доступность**: Включает `role="status"` и локализованный `aria-label`, автоматически получаемый из `<LiquidGlassProvider locale={lang}>`; замедляет вращение при Уменьшении движения.
+
+<ComponentPreview name="spinner-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/spinner.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/spinner
+```
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`Spinner` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.spinner` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<SpinnerMessages>` | Переопределения текстов поверх встроенных и глобального `messages.spinner` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `loading` | Загрузка |

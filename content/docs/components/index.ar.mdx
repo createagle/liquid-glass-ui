@@ -1,0 +1,468 @@
+---
+title: المكوّنات
+description: مكتبة مكوّنات Liquid Glass متجاوبة مبنية وفق إرشادات Apple macOS 27 وiOS 27، تتكيف تلقائيًا بين سطح المكتب والهاتف مع دعم التثبيت عبر shadcn Registry.
+keywords:
+  - IconPicker
+  - شجرة
+  - TreeSelect
+  - ColorPicker
+  - جميع المكوّنات
+  - زر
+  - علامات التبويب
+  - تحكم مجزأ
+  - قائمة اختيار
+  - قائمة منسدلة
+  - درج سفلي
+  - مفتاح تبديل
+  - شريط تمرير
+  - مربع حوار
+  - DropdownMenu
+  - ContextMenu
+  - نافذة منبثقة
+  - مربع اختيار
+  - RadioGroup
+  - حقل إدخال
+  - مربع نص
+  - شارة
+  - بطاقة
+  - درج
+  - لوحة جانبية
+  - Toast
+  - تلميح
+  - HoverCard
+  - أمر
+  - Combobox
+  - شريط القوائم
+  - NavigationMenu
+  - تقويم
+  - DatePicker
+  - الشريط الجانبي
+  - زر تبديل
+  - ToggleGroup
+  - حقل
+  - نموذج
+  - InputGroup
+  - شريط البحث
+  - تسمية
+  - شريط التقدم
+  - مؤشر التحميل
+  - مؤشر النشاط
+  - هيكل تحميل
+  - أكورديون
+  - قابل للطي
+  - صورة رمزية
+  - تنبيه
+  - مسار التنقل
+  - ترقيم الصفحات
+  - جدول
+  - ScrollArea
+  - فاصل
+  - عنصر
+  - فارغ
+  - InputOTP
+  - ButtonGroup
+  - Kbd
+  - عارض شرائح
+  - قابل لتغيير الحجم
+  - فقاعة
+  - رسالة
+  - مرفق
+  - MessageScroller
+  - CodeBlock
+  - علامة
+  - تتبع الخطوات
+  - استبيان
+  - مخطط بياني
+  - AspectRatio
+  - الاتجاه
+  - Liquid Glass
+  - متجاوب
+---
+
+تُهيّأ جميع المكوّنات الأساسية الـ 63 عبر `shadcn@latest init --defaults` (`base-nova` / `@base-ui/react` / Tailwind CSS v4) وتُوحّد حول **نقاط توقّف Tailwind الأصلية (`md:` / `768px`) + `useIsMobile()`** و**نواة Liquid Glass المدمجة + `motion/react`** لخامات Apple Liquid Glass والتكيّف المتجاوب.
+
+## المكوّنات المتاحة
+
+<Cards>
+  <Card
+    title="Accordion"
+    description="قائمة قابلة للتوسيع بأسلوب Apple 27 مع فواصل دقيقة وسهم دوّار وحركة ارتفاع نابضية؛ ضعها داخل Card زجاجية لأقسام Inset Grouped."
+    href="/ar/docs/components/accordion"
+  />
+  <Card
+    title="Alert"
+    description="لافتة مضمّنة بسطح مجمّع وحد دقيق، تدعم أزرار الإجراءات ونمطًا تدميريًا بدرجة Apple Red."
+    href="/ar/docs/components/alert"
+  />
+  <Card
+    title="AlertDialog"
+    description="تحاكي إرشادات تنبيه Apple 27 بدقة: تخطيط مدمج بنصف قطر 26px على سطح المكتب، ونصف قطر 34px وأزرار كبسولية 48px على الهاتف."
+    href="/ar/docs/components/alert-dialog"
+  />
+  <Card
+    title="AspectRatio"
+    description="أداة تخطيط لعرض الصور أو الفيديو أو البطاقات بنسبة أبعاد ثابتة باستخدام CSS `aspect-ratio`."
+    href="/ar/docs/components/aspect-ratio"
+  />
+  <Card
+    title="Attachment"
+    description="بطاقات مرفقات ملفات وصور بمادة Liquid Glass افتراضيًا مع حالات الرفع والخطأ والانتظار؛ تتحول تلقائيًا إلى Over-Glass داخل حقول الرسائل."
+    href="/ar/docs/components/attachment"
+  />
+  <Card
+    title="Avatar"
+    description="صور رمزية بحد داخلي 0.5px وأحرف أولى متدرجة بأسلوب جهات اتصال iOS مع شارات حالة ومجموعات."
+    href="/ar/docs/components/avatar"
+  />
+  <Card
+    title="Badge"
+    description="شارات كبسولية بنمط Liquid Glass تحافظ على أنماط shadcn الستة مع تفعيل الزجاج افتراضيًا ولون تمييز ديناميكي."
+    href="/ar/docs/components/badge"
+  />
+  <Card
+    title="Breadcrumb"
+    description="شريط مسار بأسلوب Finder مع تمييز مستدير عند التمرير وفواصل أسهم دقيقة."
+    href="/ar/docs/components/breadcrumb"
+  />
+  <Card
+    title="Bubble"
+    description="فقاعات محادثة بأسلوب رسائل Apple: تمييز صلب للمرسلة ورمادي النظام للمستلمة مع تفاعلات Tapback وخيار Liquid Glass."
+    href="/ar/docs/components/bubble"
+  />
+  <Card
+    title="Button"
+    description="زر متجاوب يتكيف بين iOS 27 وmacOS 27، محافظًا على أنماط shadcn الستة مع خاصية `glass` المستقلة."
+    href="/ar/docs/components/button"
+  />
+  <Card
+    title="ButtonGroup"
+    description="يندمج افتراضيًا في كبسولة شريط أدوات Liquid Glass مشتركة؛ ويصبح صفًا مجزأً معتمًا مع `glass={false}` ويدعم الاتجاه العمودي."
+    href="/ar/docs/components/button-group"
+  />
+  <Card
+    title="Calendar"
+    description="تقويم Liquid Glass بأقراص دائرية Apple Blue وأشرطة نطاق ناعمة وقوائم شهر/سنة؛ يندمج بسلاسة في Popover وDrawer على الهاتف."
+    href="/ar/docs/components/calendar"
+  />
+  <Card
+    title="Card"
+    description="طبقة Liquid Glass معزولة افتراضيًا (تحفظ انكسار Switch/Slider الداخلي) مع انكسار حواف ووضع `glass={false}` وتداخل Over-Glass."
+    href="/ar/docs/components/card"
+  />
+  <Card
+    title="Carousel"
+    description="عارض شرائح Embla بأزرار تنقل دائرية Liquid Glass للسابق والتالي."
+    href="/ar/docs/components/carousel"
+  />
+  <Card
+    title="Chart"
+    description="مخططات Recharts بأسلوب Apple مع لوحات ألوان النظام وخطوط شبكة دقيقة وتلميحات Liquid Glass."
+    href="/ar/docs/components/chart"
+  />
+  <Card
+    title="Checkbox"
+    description="شكل مربع مستدير موحّد عبر المنصات، أهداف لمس أكبر على الهاتف ↔ دقة macOS 27، حالة غير محددة وزجاج مستقل وحركة نابضية."
+    href="/ar/docs/components/checkbox"
+  />
+  <Card
+    title="CodeBlock"
+    description="عارض شيفرة بمادة Liquid Glass افتراضيًا يدعم أرقام الأسطر وتمييز diff والنسخ بنقرة واحدة."
+    href="/ar/docs/components/code-block"
+  />
+  <Card
+    title="Collapsible"
+    description="حاوية قابلة للطي غير منسّقة بمنحنى ارتفاع Apple 27 المدمج، مثالية لأشجار المجلدات وتفاصيل اللوحات."
+    href="/ar/docs/components/collapsible"
+  />
+  <Card
+    title="Color Picker"
+    description="حقل لون سداسي عشري بمنتقي Apple 27: نافذة Liquid Glass بالطيف وشريط التدرج وعينات النظام على سطح المكتب؛ وDrawer سفلي لـ iOS 27 على الهاتف."
+    href="/ar/docs/components/color-picker"
+  />
+  <Card
+    title="Combobox"
+    description="حقل بحث كبسولي Liquid Glass بقائمة Apple Blue على سطح المكتب؛ يتحول تلقائيًا إلى Drawer سفلي زجاجي لـ iOS 27 بقائمة مجمّعة على الهاتف."
+    href="/ar/docs/components/combobox"
+  />
+  <Card
+    title="Command"
+    description="لوحة Liquid Glass بأسلوب Spotlight في macOS 27 على سطح المكتب؛ تتحول إلى Drawer سفلي قابل للسحب لـ iOS 27 بصفوف Inset Grouped على الهاتف."
+    href="/ar/docs/components/command"
+  />
+  <Card
+    title="ContextMenu"
+    description="قائمة سياق بالنقر الأيمن لـ macOS 27 على سطح المكتب؛ وDrawer سفلي بالضغط المطوّل لـ iOS 27 على الهاتف مع قوائم فرعية وزر رجوع."
+    href="/ar/docs/components/context-menu"
+  />
+  <Card
+    title="Dialog"
+    description="نافذة مشروطة متمركزة Liquid Glass لـ macOS 27 على سطح المكتب؛ تتكيف تلقائيًا إلى لوحة سفلية قابلة للسحب لـ iOS 27 على الهاتف."
+    href="/ar/docs/components/dialog"
+  />
+  <Card
+    title="Direction"
+    description="يوفر سياق اتجاه من اليمين إلى اليسار (RTL) لتنعكس Slider وSwitch وعناصر التحكم الاتجاهية تلقائيًا."
+    href="/ar/docs/components/direction"
+  />
+  <Card
+    title="DocsPage"
+    description="تخطيط صفحة توثيق متوافق مع Fumadocs بشريط جانبي ثابت بلا حدود على سطح المكتب وشريط عمودي قابل للطي على الهاتف."
+    href="/ar/docs/components/docs-page"
+  />
+  <Card
+    title="Drawer"
+    description="درج بالإيماءات وفق إرشادات Liquid Glass المستديرة لـ iOS 27 مع أربع حواف ونقاط توقف وانكسار بصري معزول."
+    href="/ar/docs/components/drawer"
+  />
+  <Card
+    title="DropdownMenu"
+    description="قائمة منسدلة عائمة Liquid Glass لـ macOS 27 على سطح المكتب؛ تتحول إلى Drawer سفلي لـ iOS 27 بصفوف مجمّعة وقوائم فرعية على الهاتف."
+    href="/ar/docs/components/dropdown-menu"
+  />
+  <Card
+    title="Empty"
+    description="حالة فارغة مستوحاة من ContentUnavailableView ببلاطة أيقونة وعنوان ووصف وأزرار إجراءات."
+    href="/ar/docs/components/empty"
+  />
+  <Card
+    title="Field"
+    description="طباعة نماذج Apple 27 تجمع التسميات والحقول والأوصاف وأخطاء التحقق مع تخطيطات أفقية/متجاوبة وبطاقات Inset Grouped."
+    href="/ar/docs/components/field"
+  />
+  <Card
+    title="HoverCard"
+    description="بطاقة معاينة عائمة Liquid Glass لـ macOS 27 بنصف قطر 22px لملفات المستخدمين وملخصات الروابط والمعاينات السريعة."
+    href="/ar/docs/components/hover-card"
+  />
+  <Card
+    title="Icon Picker"
+    description="اختر من أكثر من 200 ألف أيقونة Iconify بالبحث أو المجموعة: مشغّل Select ونافذة Liquid Glass ↔ Drawer سفلي لـ iOS 27؛ وDynamicIcon بالاسم."
+    href="/ar/docs/components/icon-picker"
+  />
+  <Card
+    title="Input"
+    description="متوافق مع إرشادات Text Fields في macOS 27 وiOS 27 مع حلقة تركيز Apple Blue 3.5px وخط يمنع تكبير Safari وتكيف glass/over-glass."
+    href="/ar/docs/components/input"
+  />
+  <Card
+    title="InputGroup"
+    description="يوحّد أشرطة البحث والعناوين ومحررات الرسائل في كبسولة Apple 27 واحدة مع Liquid Glass افتراضيًا وتحويل تلقائي إلى Over-Glass."
+    href="/ar/docs/components/input-group"
+  />
+  <Card
+    title="InputOTP"
+    description="إدخال رمز تحقق لمرة واحدة بخانات مستديرة منفصلة وحلقة تركيز بلون التمييز."
+    href="/ar/docs/components/input-otp"
+  />
+  <Card
+    title="Item"
+    description="خلية صف قائمة بأسلوب إعدادات iOS تدعم الأيقونات والأوصاف وعناصر التحكم الطرفية."
+    href="/ar/docs/components/item"
+  />
+  <Card
+    title="Kbd"
+    description="رموز مفاتيح اختصارات لوحة المفاتيح بتعبئة ناعمة للقوائم والتلميحات."
+    href="/ar/docs/components/kbd"
+  />
+  <Card
+    title="Label"
+    description="تسمية نموذج Apple 27 (15px على الهاتف ↔ 13px على سطح المكتب) تعكس تلقائيًا حالة تعطيل العنصر المجاور."
+    href="/ar/docs/components/label"
+  />
+  <Card
+    title="Marker"
+    description="طوابع زمنية وأحداث نظام وترويسات أقسام للمحادثات والقوائم مع فواصل دقيقة اختيارية."
+    href="/ar/docs/components/marker"
+  />
+  <Card
+    title="Menubar"
+    description="شريط قوائم كبسولي عائم Liquid Glass بتبديل سلس عند التمرير على سطح المكتب؛ ويتحول إلى Drawer سفلي لـ iOS 27 على الهاتف."
+    href="/ar/docs/components/menubar"
+  />
+  <Card
+    title="Message"
+    description="تخطيط صف رسالة محادثة جماعية مع الصورة الرمزية واسم المرسل والفقاعة وحالة التسليم بمقاسات iOS 27 ↔ macOS 27."
+    href="/ar/docs/components/message"
+  />
+  <Card
+    title="MessageScroller"
+    description="حاوية تمرير لسجل المحادثة تثبّت أحدث رسالة تلقائيًا مع الحفاظ على موضع القراءة وإظهار زر Liquid Glass للقفز للأحدث."
+    href="/ar/docs/components/message-scroller"
+  />
+  <Card
+    title="AppBar"
+    description="تنقل موقع يتغير موضعه حسب الشاشة: شريط علوي على سطح المكتب ينكمش إلى كبسولة زجاجية عند التمرير، وشريط تبويبات عائم لـ iOS 27 أسفل الهاتف."
+    href="/ar/docs/components/app-bar"
+  />
+  <Card
+    title="NavigationMenu"
+    description="شريط تنقل كبسولي عائم مع نوافذ زجاجية متكيفة على سطح المكتب؛ يتحول إلى Drawer سفلي لـ iOS 27 على الهاتف."
+    href="/ar/docs/components/navigation-menu"
+  />
+  <Card
+    title="Pagination"
+    description="ترقيم صفحات بكبسولة محايدة محددة للصفحة النشطة وأهداف لمس 44px على الهاتف."
+    href="/ar/docs/components/pagination"
+  />
+  <Card
+    title="Popover"
+    description="لوحة عائمة Liquid Glass لـ macOS 27 بنصف قطر 20px على سطح المكتب؛ تتحول إلى لوحة سفلية قابلة للسحب لـ iOS 27 على الهاتف."
+    href="/ar/docs/components/popover"
+  />
+  <Card
+    title="Progress"
+    description="شريط تقدم خطي كبسولي Apple 27 بتعبئة تمييز صلبة وحد مسار دقيق 0.5px وحجمين ووميض غير محدد."
+    href="/ar/docs/components/progress"
+  />
+  <Card
+    title="Questionnaire"
+    description="استبيان متدرج (سؤال واحد في كل خطوة) ببطاقات اختيار مفرد/متعدد بأسلوب Apple واختصارات حروف وحقول Liquid Glass."
+    href="/ar/docs/components/questionnaire"
+  />
+  <Card
+    title="RadioGroup"
+    description="حلقات لمس 22px على الهاتف ↔ أزرار راديو دقيقة 16px لـ macOS 27 مع توريث الحجم/الزجاج ونقاط داخلية نابضية."
+    href="/ar/docs/components/radio-group"
+  />
+  <Card
+    title="Resizable"
+    description="ألواح قابلة لتغيير الحجم بأسلوب Split View في macOS مع فواصل بلون التمييز عند التمرير والسحب."
+    href="/ar/docs/components/resizable"
+  />
+  <Card
+    title="ScrollArea"
+    description="أشرطة تمرير متراكبة بأسلوب Apple تبقى مخفية عند السكون وتظهر عند التمرير وتزداد سماكة عند التمرير عليها."
+    href="/ar/docs/components/scroll-area"
+  />
+  <Card
+    title="Select"
+    description="قائمة منسدلة Liquid Glass لـ macOS 27 على سطح المكتب؛ تتحول تلقائيًا إلى قائمة Drawer سفلية قابلة للسحب لـ iOS 27 على الهاتف."
+    href="/ar/docs/components/select"
+  />
+  <Card
+    title="Separator"
+    description="لون فاصل نظام Apple 27 يدعم الاتجاهين الأفقي والعمودي."
+    href="/ar/docs/components/separator"
+  />
+  <Card
+    title="Sheet"
+    description="لوحة مفتش عائمة Liquid Glass لـ macOS 27 بنصف قطر 26px على سطح المكتب؛ تتحول إلى درج مستدير محاذٍ للحافة في iOS 27 على الهاتف."
+    href="/ar/docs/components/sheet"
+  />
+  <Card
+    title="Sidebar"
+    description="شريط جانبي عائم Liquid Glass لـ macOS 27 بنصف قطر 22px مع وضع الطي لأيقونات؛ يتحول إلى Sheet زجاجي منزلق على الهاتف باختصار ⌘B."
+    href="/ar/docs/components/sidebar"
+  />
+  <Card
+    title="Skeleton"
+    description="كتل تحميل ناعمة بأسلوب SwiftUI redacted مضبوطة للأسطح القياسية وأسطح Liquid Glass."
+    href="/ar/docs/components/skeleton"
+  />
+  <Card
+    title="Slider"
+    description="شريط تمرير أفقي كبسولي Liquid Glass لـ macOS 27 / iOS 27 يتمدد كقطرة كاسرة للضوء عند السحب مع علامات ونطاقات ومسارات مركز التحكم."
+    href="/ar/docs/components/slider"
+  />
+  <Card
+    title="Spinner"
+    description="مؤشر نشاط نظام Apple 27 بثمانية أضلاع ودوران متدرج (20px على الهاتف ↔ 16px على سطح المكتب) يرث لون النص الحالي."
+    href="/ar/docs/components/spinner"
+  />
+  <Card
+    title="Switch"
+    description="يتمدد إلى قطرة شفافة كاسرة للضوء عند الضغط أو السحب مع تدرج لوني حي وتمدد حسب السرعة وأحجام iOS/macOS."
+    href="/ar/docs/components/switch"
+  />
+  <Card
+    title="Table"
+    description="جدول قوائم Apple 27 بفواصل صفوف دقيقة وصفوف محددة بلون التمييز وترويسات ثانوية."
+    href="/ar/docs/components/table"
+  />
+  <Card
+    title="Tabs"
+    description="يدعم الكبسولات الزجاجية العائمة وشريط التبويبات العائم في iOS 27 وSegmented Control؛ اضغط واسحب الكبسولة النشطة لتجربة العدسة السائلة."
+    href="/ar/docs/components/tabs"
+  />
+  <Card
+    title="Textarea"
+    description="يدعم التمدد التلقائي بـ CSS `field-sizing-content` وحلقة تركيز Apple Blue وأنماط السطح `default` / `over-glass` / `glass`."
+    href="/ar/docs/components/textarea"
+  />
+  <Card
+    title="Toast"
+    description="لافتات إشعارات Liquid Glass أعلى اليمين في macOS 27 وأعلى الوسط في iOS 27 مع توسع مكدس وسحب للإغلاق وأيقونات دلالية."
+    href="/ar/docs/components/toast"
+  />
+  <Card
+    title="Toggle"
+    description="متوافق مع أشرطة أدوات macOS 27 وأحجام لمس iOS 27 بحالة ضغط صلبة بلون التمييز ومادة `glass` مستقلة وتكيف Over-Glass تلقائي."
+    href="/ar/docs/components/toggle"
+  />
+  <Card
+    title="ToggleGroup"
+    description="يندمج إلى Segmented Control بأسلوب Apple 27 عند `spacing={0}` وشريط مجزأ Liquid Glass لـ macOS 27 مع `glass`، ويدعم الاختيار المفرد/المتعدد والاتجاه العمودي."
+    href="/ar/docs/components/toggle-group"
+  />
+  <Card
+    title="Tooltip"
+    description="كبسولة تلميح عائمة Liquid Glass لـ macOS 27 بشارات اختصار وتثبيت من أربع جهات؛ `glass={false}` يعرض تلميحًا معتمًا 100%."
+    href="/ar/docs/components/tooltip"
+  />
+  <Card
+    title="Trace"
+    description="قائمة خطوات تنفيذ الذكاء الاصطناعي أو المهام مع وميض التشغيل وحالة خطأ حمراء ولوحات تفاصيل قابلة للطي."
+    href="/ar/docs/components/trace"
+  />
+  <Card
+    title="Tree"
+    description="شجرة Outline View لـ macOS 27 بالتوسيع والطي والتحديد المفرد ومربعات الاختيار المتتالية، إضافة إلى `TreeSelect` بقائمة Liquid Glass ↔ Drawer سفلي لـ iOS 27."
+    href="/ar/docs/components/tree"
+  />
+  <Card
+    title="Upload"
+    description="مكوّن رفع ملفات Apple Liquid Glass بمنطقة إفلات افتراضية أنيقة وسحب وإفلات وتحقق وتقدم رفع ومشغلات قابلة للتخصيص بالكامل."
+    href="/ar/docs/components/upload"
+  />
+</Cards>
+
+## معاينة سريعة لـ Liquid Glass (Tabs)
+
+انقر للتبديل أو **اضغط مطوّلًا واسحب الكبسولة النشطة أفقيًا** لمشاهدة العدسة السائلة تكبّر وتكسر التسميات. استخدم أزرار أعلى اليمين للتبديل بين **سطح المكتب / لوحي / هاتف** أو معاينة الشيفرة، وبدّل الخلفية العامة أسفل الشريط الجانبي:
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## مخرجات Registry
+
+تشغيل `pnpm registry:build` يزامن الحزمة الأساسية `liquid-glass` وجميع ملفات `components/ui/*.tsx` في `registry.json` الجذري ويبنيها في `public/r/<name>.json` (أو `out/r/<name>.json` في التصدير الثابت).
+
+- `public/r/registry.json`: الفهرس الكامل لكتالوج المكوّنات
+- `public/r/liquid-glass.json`: ألوان نظام Apple ورموز خامة Liquid Glass وإعدادات نابض Motion المسبقة
+- `public/r/button.json`: زر Button متجاوب بنمط Liquid Glass
+- `public/r/tabs.json`: علامات تبويب Tabs متجاوبة بنمط Liquid Glass (تشمل `@liquid-glass/liquid-lens`)
+- `public/r/select.json`: قائمة Select متجاوبة (تشمل `@liquid-glass/drawer` و`hooks/use-mobile.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/switch.json`: مفتاح Switch متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/liquid-lens` و`hooks/use-mobile.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/slider.json`: شريط Slider متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/liquid-lens` و`hooks/use-mobile.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/dialog.json`: حوار Dialog متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/drawer` و`@liquid-glass/button` و`hooks/use-mobile.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/alert-dialog.json`: تنبيه AlertDialog متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/button` و`@liquid-glass/liquid-glass`)
+- `public/r/dropdown-menu.json`: قائمة DropdownMenu متجاوبة بنمط Liquid Glass (تشمل `@liquid-glass/drawer` و`@liquid-glass/liquid-surface` و`hooks/use-mobile.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/context-menu.json`: قائمة ContextMenu متجاوبة بنمط Liquid Glass (تشمل `@liquid-glass/drawer` و`@liquid-glass/liquid-surface` و`hooks/use-mobile.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/popover.json`: نافذة Popover متجاوبة بنمط Liquid Glass (تشمل `@liquid-glass/drawer` و`@liquid-glass/liquid-surface` و`hooks/use-mobile.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/checkbox.json`: مربع Checkbox متجاوب بنمط Liquid Glass (يشمل `lib/liquid-motion.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/radio-group.json`: مجموعة RadioGroup متجاوبة بنمط Liquid Glass (تشمل `lib/liquid-motion.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/input.json`: حقل Input متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/liquid-glass`)
+- `public/r/textarea.json`: مربع Textarea متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/liquid-glass`)
+- `public/r/card.json`: بطاقة Card متجاوبة بنمط Liquid Glass (تشمل `@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/badge.json`: شارة Badge متجاوبة بنمط Liquid Glass (تشمل `@liquid-glass/liquid-glass`)
+- `public/r/drawer.json`: درج Drawer متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/sheet.json`: لوحة Sheet متجاوبة بنمط Liquid Glass (تشمل `@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/toast.json`: إشعار Toast متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/button` و`@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/tooltip.json`: تلميح Tooltip بنمط Liquid Glass (يشمل `@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/hover-card.json`: بطاقة HoverCard بنمط Liquid Glass (تشمل `@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/command.json`: لوحة Command بنمط Liquid Glass بأسلوب Spotlight (تشمل `@liquid-glass/dialog` و`@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/combobox.json`: منتقي Combobox متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/button` و`@liquid-glass/input-group` و`@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/menubar.json`: شريط Menubar متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/dropdown-menu` و`@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/app-bar.json`: شريط AppBar متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/liquid-indicator` و`@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/navigation-menu.json`: قائمة NavigationMenu متجاوبة بنمط Liquid Glass (تشمل `@liquid-glass/drawer` و`@liquid-glass/liquid-surface` و`hooks/use-mobile.ts` و`@liquid-glass/liquid-glass`)
+- `public/r/calendar.json`: تقويم Calendar متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/button` و`@liquid-glass/select` و`@liquid-glass/liquid-surface` و`@liquid-glass/liquid-glass`)
+- `public/r/sidebar.json`: شريط Sidebar متجاوب بنمط Liquid Glass (يشمل `@liquid-glass/sheet` و`@liquid-glass/input` و`@liquid-glass/button` و`@liquid-glass/tooltip` و`@liquid-glass/liquid-surface` وغيرها)

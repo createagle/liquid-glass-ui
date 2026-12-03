@@ -1,0 +1,38 @@
+---
+title: Marker
+description: "Carimbos de data/hora, eventos do sistema e divisores de seção para conversas e listas com tipografia secundária, separadores finos ou bordas inferiores opcionais e links de destaque."
+keywords:
+  - Marcador
+  - Carimbo de hora
+  - Divisor
+  - Evento
+  - Cabeçalho de seção
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`Marker` / `MarkerIcon` / `MarkerContent`, com `render` polimórfico em `Marker`). Projetado para carimbos de hora do Apple Messages ("Hoje 14:32"), eventos do sistema ("Alex entrou na conversa") e cabeçalhos de seção de listas:
+
+- **Tipografia responsiva**: Texto secundário de legenda em 13px no mobile ↔ 11px no desktop, ícones de 16px ↔ 14px.
+- **Variantes**: `default` linha simples, `separator` texto centralizado ladeado por linhas finas, `border` divisor inferior para títulos de seção.
+- **Links e ênfase**: Os links usam a cor de destaque do tema (sublinhados ao passar o cursor), e `<strong>` destaca nomes na cor de texto principal.
+
+<ComponentPreview name="marker-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/marker.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/marker
+```
+
+## Props API
+
+### Marcador
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'separator' \| 'border'` | `'default'` | Texto simples, linhas finas laterais ou borda inferior |
+| `render` | `ReactElement \| function` | — | Renderizar como outro elemento (ex.: `<li>`, `<a>`) |

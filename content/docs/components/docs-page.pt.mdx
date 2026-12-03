@@ -1,0 +1,78 @@
+---
+title: DocsPage
+description: "Layout de página de documentação compatível com Fumadocs com sumário responsivo: barra lateral fixa sem bordas com rolagem interna no desktop e barra vertical recolhível com progresso circular no celular."
+keywords:
+  - DocsPage
+  - Sumário
+  - TOC
+  - Navegação por âncoras
+  - ScrollSpy
+---
+
+`DocsPage` traz a experiência de página de documentação e sumário do Fumadocs para o Liquid Glass UI. Seu layout segue a largura da própria página (container query), mantendo boa legibilidade mesmo quando uma barra lateral reduz o espaço:
+
+- **Desktop (página `>= breakpoint`, padrão `768px`)**: barra lateral direita fixa sem bordas com rolagem interna (`min-h-0 flex-1 overflow-y-auto`), trilha hierárquica SVG curva Bézier (`default`) ou angular (`clerk`), destaque ativo animado por `clip-path` e ponto indicador móvel (`offset-path`).
+- **Celular (página `< breakpoint`)**: barra superior fixa que expande e recolhe verticalmente via `Collapsible`, exibindo um anel circular de progresso de leitura e alternando suavemente entre `"Nesta página"` e o título ativo.
+- **ScrollSpy e contêineres personalizados**: rastreamento integrado de âncoras com `IntersectionObserver` compatível com rolagem do documento e elementos `scrollContainer` personalizados, modo `single` opcional e emblemas numerados `step`.
+
+<ComponentPreview name="docs-page-liquid-hero" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/docs-page.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/docs-page
+```
+
+## Trilha Clerk e marcadores de etapa
+
+Defina `tableOfContent={{ style: 'clerk', single: true }}` para alternar para a trilha angular reta e o destaque de título único, com emblemas `step` opcionais em `DocsPageTOCItem`.
+
+<ComponentPreview name="docs-page-clerk-style" />
+
+## Ponto de quebra
+
+`breakpoint` é a largura da **própria** DocsPage (não do viewport) a partir da qual a coluna de sumário aparece; abaixo dela a página usa a barra recolhível. Passe um número (px) ou qualquer comprimento CSS. Escolha-o para manter espaço suficiente ao lado da coluna de ~300px (coluna + espaçamento). Este site usa `960`: com a barra lateral de 16rem aberta corresponde a uma janela de 1280px ou mais, e recolher a barra faz a coluna reaparecer antes.
+
+```tsx
+<DocsPage toc={toc} breakpoint={960}>
+  …
+</DocsPage>
+```
+
+## Referência da API
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `toc` | `DocsPageTOCItem[]` | `[]` | Entradas de títulos (`{ title, url, depth, step? }`) |
+| `full` | `boolean` | `false` | Expande a largura do artigo e oculta o sumário de desktop por padrão |
+| `tableOfContent` | `DocsPageTableOfContentOptions` | `{}` | Configuração do sumário lateral desktop (`enabled`, `single`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`) |
+| `tableOfContentPopover` | `DocsPageTableOfContentPopoverOptions` | `{}` | Configuração da barra recolhível de sumário móvel (`enabled`, `style`, `thumbBox`, `title`, `header`, `footer`, `className`) |
+| `scrollContainer` | `RefObject<HTMLElement \| null> \| HTMLElement \| null` | `null` | Contêiner de rolagem personalizado para ScrollSpy e rolagem até âncoras |
+| `breadcrumb` | `ReactNode` | — | Breadcrumb opcional renderizado acima do título do artigo |
+| `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Cards opcionais de navegação anterior/próximo |
+| `breakpoint` | `number \| string` | `768` | Largura própria da DocsPage a partir da qual a coluna de sumário desktop substitui a barra móvel (px ou qualquer comprimento CSS) |
+| `disableMotion` | `boolean` | herdado (`false`) | Desativa transições da trilha/popover |
+
+{/* i18n:auto */}
+
+## Idioma e textos
+
+`DocsPage` aceita `locale` e `messages`, aplicados a todas as suas partes e sobreposições, com prioridade sobre `<LiquidGlassProvider locale messages>`. Para substituir textos globalmente, defina `messages.docsPage` no provider. Veja [Internacionalização](/pt/docs/i18n).
+
+| Prop | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma da interface deste componente (qualquer tag BCP 47; idiomas não suportados usam inglês) |
+| `messages` | `Partial<DocsPageMessages>` | Substituições de texto mescladas sobre os textos integrados e o `messages.docsPage` global |
+
+| Chave | Texto integrado (Português) |
+| :--- | :--- |
+| `onThisPage` | Nesta página |
+| `noHeadings` | Sem títulos |
+| `previousPage` | Anterior |
+| `nextPage` | Próximo |
+| `tocLabel` | Índice |

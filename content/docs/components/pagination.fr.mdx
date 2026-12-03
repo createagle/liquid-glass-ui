@@ -1,0 +1,45 @@
+---
+title: Pagination
+description: "Paginateur Apple 27 basé sur Button avec une capsule d'accentuation pour la page active, des boutons ghost pour les autres pages et des zones tactiles de 44px sur mobile ↔ 32px sur ordinateur."
+keywords:
+  - Pagination
+  - Numéros de page
+  - Navigation
+---
+
+Entièrement compatible avec l'API JSX standard de shadcn/ui (`Pagination` / `PaginationContent` / `PaginationItem` / `PaginationLink` / `PaginationPrevious` / `PaginationNext` / `PaginationEllipsis`) :
+
+- **Pilules de page** : La page active s'affiche avec `default` (couleur d'accentuation unie du thème avec chiffres blancs en gras), tandis que les autres pages utilisent des boutons sans bordure `ghost`.
+- **Zones tactiles** : Hérite du dimensionnement `icon` de `Button` — 44px sur mobile ↔ 32px sur ordinateur.
+- **i18n intégré** : Résout automatiquement les libellés `Previous` / `Next` depuis `<LiquidGlassProvider locale={lang}>` (12 langues principales), ou remplacez-les via la prop `text`.
+
+<ComponentPreview name="pagination-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/pagination.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/pagination
+```
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Pagination` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.pagination` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<PaginationMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.pagination` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `label` | Pagination |
+| `previous` | Précédent |
+| `next` | Suivant |
+| `morePages` | Plus de pages |

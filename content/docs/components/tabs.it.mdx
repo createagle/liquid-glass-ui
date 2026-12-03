@@ -1,0 +1,72 @@
+---
+title: Tabs
+description: "Schede Liquid Glass, Segmented Control e Floating Tab Bar realizzati secondo le linee guida Apple iOS 27 e macOS 27, con ingrandimento a lente liquida su pressione e trascinamento e adattamento responsive automatico."
+keywords:
+  - Schede
+  - Controllo segmentato
+  - Barra schede
+  - Barra schede fluttuante
+  - Liquid Glass
+  - Lente ottica
+  - Movimento
+---
+
+Basato su `@base-ui/react/tabs`, il `liquid-lens` integrato e `motion/react`, fedele ad **Apple iOS 27 (Segmented Controls / Tab Bars)** e **Apple macOS 27 (Segmented Controls)**:
+
+- **Lente dinamica a goccia liquida**: Facendo clic o **premendo e trascinando orizzontalmente la capsula attiva**, questa si solleva in una lente ottica cristallina (`blur: 0`, `dispersion: 0.06`) che ingrandisce e rifrange le etichette sottostanti con deformazione elastica guidata dalla velocità.
+- **Responsive al viewport**: Adatta automaticamente dimensioni, raggi, impilamento icona/etichetta e smorzamento elastico tra `< 768px` (iOS 27) e `>= 768px` (macOS 27).
+
+## Liquid Glass fluttuante (Glass)
+
+Fai clic per cambiare, oppure **premi e trascina la capsula attiva a sinistra e a destra** per osservare la lente liquida ingrandire e disperdere il testo sottostante:
+
+<ComponentPreview name="tabs-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tabs.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tabs
+```
+
+## Barra schede fluttuante (iOS 27 ↔ macOS / iPad 27)
+
+Un singolo `variant="tab-bar"` si adatta automaticamente tra i breakpoint:
+- **Mobile (`< 768px`)**: Inconfondibile pillola in vetro fluttuante iOS 27 da `62px` con icone impilate ed etichette da `11px`, tinta attiva Apple Blue `#0088FF` / `#0091FF` e cambio a trascinamento.
+- **Desktop (`>= 768px`)**: Si espande in una barra di navigazione fluttuante a pillola orizzontale con icona + etichetta da `44px` in stile iPad / macOS 27.
+
+<ComponentPreview name="tabs-floating-tab-bar" />
+
+## Controllo segmentato (Default)
+
+Allineato a iOS 27 (traccia capsula da `44px`) e macOS 27 (traccia capsula compatta da `32px`), con la stessa goccia rifrattiva durante il trascinamento:
+
+<ComponentPreview name="tabs-segmented" />
+
+## Sottolineatura minimale (Line)
+
+Ideale per sezioni di contenuto, moduli e pagine impostazioni con indicatore sottolineato elastico in Apple Blue:
+
+<ComponentPreview name="tabs-line" />
+
+## Schede verticali in vetro
+
+Passa `orientation="vertical"` per una barra verticale fluttuante di schede Liquid Glass:
+
+<ComponentPreview name="tabs-vertical" />
+
+## Props API
+
+### `TabsList`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | Modalità layout: `default` controllo segmentato, `tab-bar` barra icone responsive, `line` sottolineatura minimale |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass (`false` renderizza barra segmentata/schede opaca al 100% e cursore elastico pieno; ignorato per `line`) |
+| `refraction` | `number` | `28` | Intensità di rifrazione della lente convessa (px) per la goccia liquida trascinata |
+| `dispersion` | `number` | `0.055` | Sottile dispersione cromatica RGB ai bordi della goccia (`0` la disattiva) |
+| `disableMotion` | `boolean` | `false` | Disabilita trascinamento ed effetti di lente rifrattiva (rispetta `prefers-reduced-motion`) |

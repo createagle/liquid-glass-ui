@@ -1,0 +1,40 @@
+---
+title: Trace
+description: قائمة خطوات تنفيذ للذكاء الاصطناعي والمهام تضم وميض التشغيل وحالة الخطأ الحمراء وحالة الانتظار شبه الشفافة وتفاصيل خطوات قابلة للطي.
+keywords:
+  - تتبع الخطوات
+  - خطوات التنفيذ
+  - شريط التقدم
+  - AI
+  - السجلات
+  - قابل للطي
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Trace` / `TraceLine` / `TraceIcon` / `TraceTitle` / `TraceDescription` / `TraceCollapsible` / `TraceCollapsibleTrigger` / `TraceCollapsibleContent`):
+
+- **تايبوغرافي متجاوب**: تسميات خطوات ثانوية بحجم 15px على الجوّال ↔ 13px على سطح المكتب (تزداد وضوحًا عند التمرير/التركيز)، مع أرقام جدولية للمدد الزمنية.
+- **الحالات**: يحرّك `status="running"` وميضًا على العنوان (يتوقّف عند تقليل الحركة)، ويُبرز `error` بأحمر النظام، ويخفّت `pending` بلطف.
+- **تفاصيل قابلة للطي**: يعيد `TraceCollapsible` استخدام `Collapsible` بمنحنى Apple وسهم دوّار في النهاية وخط إرشادي عمودي رفيع محاذٍ أسفل أيقونة الخطوة.
+
+<ComponentPreview name="trace-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/trace.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/trace
+```
+
+## Props API
+
+### TraceLine
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `status` | `'running' \| 'error' \| 'pending'` | — | قيد التشغيل (وميض) أو خطأ (أحمر) أو قيد الانتظار (شبه شفاف) |
+
+يدعم `TraceCollapsible` خاصية `defaultOpen` أو `open` و`onOpenChange` المتحكّم بهما.

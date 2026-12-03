@@ -19,6 +19,8 @@ keywords:
 
 ## Liquid Glass 屈折スイッチ
 
+クリックで切り替えるか、**つまみを押したままゆっくり左右にドラッグ**すると、水滴がトラックの縁を屈折させ、色がリアルタイムに混ざる様子を確認できます：
+
 <ComponentPreview name="switch-liquid-hero" />
 
 ## インストール（Shadcn Registry）
@@ -34,13 +36,19 @@ npx shadcn@latest add @liquid-glass/switch
 
 ## カラーバリアント＆アクセシビリティ表示
 
+`default`（iOS 緑 ↔ macOS 青を自動切替）・`green`・`blue` の 3 種、独立した `glass` の半透明トラック、`showLabels` による Apple のアクセシビリティ表示 `I / O` に対応します：
+
 <ComponentPreview name="switch-variants" />
 
 ## サイズと無効状態
 
+`sm`・`default`・`lg` のレスポンシブサイズ、無効状態、キーボードフォーカスリングを含みます：
+
 <ComponentPreview name="switch-sizes" />
 
 ## 設定パネル連動例
+
+Apple のシステム設定を模した、制御された `checked` / `onCheckedChange` の例です。機内モードをオンにすると Wi-Fi・Bluetooth・AirDrop が自動で無効になります：
 
 <ComponentPreview name="switch-settings-panel" />
 

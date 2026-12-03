@@ -15,7 +15,7 @@ keywords:
 Built on `@base-ui/react` Combobox and `Drawer`, following the library's viewport-driven responsive architecture (`useIsMobile()` at `768px`) for consistent cross-platform behavior alongside `Select`:
 
 - **Desktop (`>= 768px` · macOS 27)**: Pill Liquid Glass search input (sharing `useLiquidFieldRefraction` with `Input`) paired with a floating `<LiquidSurfaceBackdrop tone="menu" />` dropdown featuring Apple Blue keyboard highlight and trailing checkmarks (`✓`).
-- **Mobile (`< 768px` · iOS 27)**: Tapping the input or chips container opens a `32px` top-radius bottom Liquid Glass `Drawer` with a built-in iOS 27 capsule search bar and Inset Grouped list (single-select dismisses on tap; multi-select provides a bottom "Done" button).
+- **Mobile (`< 768px` · iOS 27)**: Tapping the input or chips container opens a `32px` top-radius bottom Liquid Glass `Drawer` with a built-in iOS 27 capsule search bar and Inset Grouped list (single-select dismisses on tap; multi-select provides a bottom "Done" button). Inside a bottom `Drawer` it opens as the next page of that drawer, with a Back button ([Drawer pages](/docs/components/drawer#pages)).
 
 ## Single-Select Searchable Dropdown
 

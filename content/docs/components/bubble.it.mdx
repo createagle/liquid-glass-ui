@@ -1,0 +1,70 @@
+---
+title: Bubble
+description: "Fumetti chat in stile Messaggi di Apple con riempimento pieno di accento per i messaggi inviati, grigio di sistema per quelli ricevuti, fumetti Liquid Glass opzionali e badge di reazione Tapback."
+keywords:
+  - Fumetto
+  - Fumetto chat
+  - Messaggi
+  - iMessage
+  - Tapback
+  - Reazioni
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`, con `render` polimorfico su `BubbleContent` per pulsanti o link), modellato su Messaggi di iOS 27 / macOS 27:
+
+- **Tipografia responsive**: iOS 27 `Body` 17/22 con raggio 18px su mobile ↔ macOS 27 13/18 con raggio 14px su desktop; i fumetti consecutivi si raggruppano strettamente tramite `BubbleGroup` (4px ↔ 2px).
+- **Colori semantici**: `default` per i messaggi inviati (segue l'accento del tema, blu iMessage di default), `secondary` per i ricevuti (`#E9E9EB` chiaro / `#262629` scuro) e le altre varianti shadcn mappate ai riempimenti di sistema Apple.
+- **Reazioni Tapback**: `BubbleReactions` mostra una pillola opaca rialzata ancorata a un angolo del fumetto con spazio verticale automatico.
+- **Liquid Glass opzionale**: rispecchia Messaggi con fumetti opachi di default o Liquid Glass traslucido sui fumetti neutri (`secondary` / `muted` / `outline`) quando `glass` è attivo su sfondi o foto; i messaggi inviati restano opachi per la leggibilità.
+- **Passaggio automatico a Over-Glass**: dentro superfici in vetro (Card in vetro, Dialog, Sheet ecc.), i fumetti neutri passano automaticamente a riempimenti piatti Over-Glass per evitare vetro su vetro.
+
+<ComponentPreview name="bubble-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/bubble.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/bubble
+```
+
+## Tutte le varianti
+
+<ComponentPreview name="bubble-variants" />
+
+## Fumetti Liquid Glass
+
+Cambia lo sfondo dell'anteprima e trascina il cursore Tinta vetro nella barra laterale sinistra per osservare il passaggio continuo da vetro trasparente a vetro tinto:
+
+<ComponentPreview name="bubble-glass" />
+
+## Differenze tra piattaforme
+
+| Proprietà | Mobile (`< 768px`, iOS 27) | Desktop (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Font size / line height | 17px / 22px | 13px / 18px |
+| Border radius | 18px | 14px |
+| Padding | 12px × 7px | 10px × 5px |
+| Consecutive bubble gap | 4px | 2px |
+| Max width | 80% | 72% |
+
+## Props API
+
+### Fumetto
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | Stile semantico del fumetto; `default` per inviato, `secondary` per ricevuto |
+| `align` | `'start' \| 'end'` | `'start'` | Allineamento orizzontale; allineato automaticamente a destra dentro `Message align="end"` |
+| `glass` | `boolean` | `true` | Renderizza i fumetti neutri (`secondary` / `muted` / `outline`) in Liquid Glass; `false` renderizza fumetti Apple Messaggi 100% opachi. `default` / `tinted` / `destructive` mantengono i rispettivi colori |
+| `surface` | `'default' \| 'over-glass'` | Rilevato automaticamente | Sovrascrive manualmente il contesto di superficie; `'over-glass'` automatico nei contenitori in vetro |
+
+### BubbleReactions
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | Indica se il badge di reazione si aggancia al bordo superiore o inferiore |
+| `align` | `'start' \| 'end'` | `'end'` | Indica se il badge di reazione si allinea al lato iniziale o finale |

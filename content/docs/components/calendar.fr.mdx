@@ -1,0 +1,67 @@
+---
+title: Calendar
+description: "Calendrier et sélecteur de date responsif Apple Liquid Glass avec pastilles circulaires Apple Blue, bandes continues douces pour les plages, menus déroulants mois/année et composition fluide Popover / Drawer."
+keywords:
+  - Calendrier
+  - DatePicker
+  - Calendrier de plage
+  - "react-day-picker"
+  - macOS 27
+  - iOS 27
+  - Responsif
+  - Liquid Glass
+---
+
+Construit sur `react-day-picker` v10 et aligné sur les interactions et l'esthétique des calendriers Apple macOS 27 et iOS 27 :
+
+- **Surface Liquid Glass autonome** : verre avec réfraction optique de bord de `24px` par défaut, qui cède automatiquement son fond et son ombre lorsqu'il est intégré dans un `Popover`, `Drawer` ou `Card` afin d'éviter un double verre.
+- **Cellules tactiles responsives** : s'élargit en cellules tactiles circulaires de `40px` sur mobile (`< 768px`) et conserve une grille précise de `32px` sur bureau (`>= 768px`).
+- **Sélection constante à fort contraste** : les dates sélectionnées, bornes de plage et l'indicateur du jour utilisent des pastilles Apple Blue à fort contraste indépendantes de `--liquid-glass-tint`, reliées par une douce bande translucide.
+
+## Aperçu en direct responsif
+
+Prend en charge la sélection simple, la navigation mensuelle et les libellés localisés ; cliquez sur l'**icône mobile** en haut à droite pour prévisualiser la grille tactile agrandie d'iOS 27, ou ajustez la Teinte du verre dans la barre latérale pour observer la réfraction :
+
+<ComponentPreview name="calendar-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/calendar.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/calendar
+```
+
+## Sélection de plage
+
+Affiche deux mois côte à côte sur bureau (`numberOfMonths={2}`) et se réduit automatiquement à un seul mois sur mobile, avec extrémités circulaires Apple Blue et bande de liaison douce :
+
+<ComponentPreview name="calendar-range" />
+
+## Listes déroulantes mois et année
+
+Définir `captionLayout="dropdown"` affiche les sélecteurs de mois et d'année avec le composant `Select` Liquid Glass intégré : menus déroulants flottants macOS 27 sur bureau et tiroirs inférieurs iOS 27 sur mobile, idéaux pour une date de naissance ou un saut d'année :
+
+<ComponentPreview name="calendar-dropdown" />
+
+## Sélecteur de date composé (Popover ↔ Drawer)
+
+Associez-le à `Popover` pour un sélecteur de date responsif sans configuration : un popover flottant Liquid Glass au rayon de `20px` sur bureau qui devient automatiquement un Drawer inférieur glissable au rayon de `32px` sur mobile :
+
+<ComponentPreview name="calendar-date-picker" />
+
+## Props API
+
+### `Calendar`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `mode` | `'single' \| 'multiple' \| 'range'` | — | Mode de sélection de date (hérité de `react-day-picker`) |
+| `locale` | `LiquidGlassLocaleInput \| Locale` | `locale` global | Langue du calendrier. Une balise de langue (`'ja'`, `'zh-CN'`, …) formate les noms des mois/jours, le début de semaine et le RTL avec `Intl` ; un objet `react-day-picker/locale` est utilisé tel quel. Par défaut `<LiquidGlassProvider locale>` |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque. Passe automatiquement en Over-Glass sur les surfaces en verre |
+| `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Mode d'affichage mois/année dans l'en-tête (prend en charge les listes déroulantes) |
+| `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | Variante sémantique pour les boutons mois précédent/suivant |
+| `showOutsideDays` | `boolean` | `true` | Indique s'il faut afficher les jours des mois adjacents |

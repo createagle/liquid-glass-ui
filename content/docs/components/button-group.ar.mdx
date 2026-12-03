@@ -1,0 +1,52 @@
+---
+title: ButtonGroup
+description: "يدمج عدة أزرار في كبسولة شريط أدوات مشتركة بأسلوب Apple 27 (`rounded-full` أفقيًا، `22px / 14px` عموديًا)، باستخدام Liquid Glass افتراضيًا أو الكبسولة نفسها معتمة 100% عند `glass={false}`."
+keywords:
+  - ButtonGroup
+  - شريط أدوات
+  - أزرار مجزأة
+  - كبسولة زجاجية
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`ButtonGroup` / `ButtonGroupText` / `ButtonGroupSeparator`، مع دعم `orientation`):
+
+- **هندسة كبسولة مشتركة**: تستخدم المجموعات الأفقية دائمًا `rounded-full` والعمودية زوايا `22px ↔ 14px` مع حاشية داخلية 4px (iOS) / 2px (macOS) مطابقة لارتفاع الزر الفردي.
+- **بادئة نصية**: يعرض `ButtonGroupText` كبسولة Bordered محايدة متوافقة مع الارتفاع الداخلي.
+- **Liquid Glass والمعتم (`glass`)**: افتراضيًا كبسولة Liquid Glass `Regular - Small` تتحول أزرارها الفرعية تلقائيًا إلى Over-Glass (مثالية مع `variant="ghost"`). تمرير `glass={false}` يحافظ على نفس الكبسولة معتمة 100%؛ وداخل سطح زجاجي آخر تتحول تلقائيًا إلى كبسولة Over-Glass مسطحة.
+
+<ComponentPreview name="button-group-demo" />
+
+## كبسولة زجاجية مشتركة
+
+<ComponentPreview name="button-group-glass" />
+
+```tsx
+<ButtonGroup glass aria-label="Document actions">
+  <Button size="icon" variant="ghost" aria-label="Share">
+    <ShareIcon />
+  </Button>
+  <Button size="icon" variant="ghost" aria-label="Edit">
+    <PencilIcon />
+  </Button>
+</ButtonGroup>
+```
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/button-group.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/button-group
+```
+
+## Props
+
+### ButtonGroup
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | اتجاه التخطيط |
+| `glass` | `boolean` | `true` | كبسولة شريط أدوات Liquid Glass مشتركة مع أزرار فرعية Over-Glass؛ `false` يحافظ على الكبسولة نفسها معتمة 100%؛ وداخل سطح زجاجي آخر تتحول إلى كبسولة Over-Glass مسطحة |

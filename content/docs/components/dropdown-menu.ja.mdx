@@ -16,7 +16,7 @@ keywords:
 shadcn/ui 標準 JSX API（`<DropdownMenu>` / `<DropdownMenuTrigger>` / `<DropdownMenuContent>` / `<DropdownMenuGroup>` / `<DropdownMenuItem>` / `<DropdownMenuCheckboxItem>` / `<DropdownMenuRadioGroup>` / `<DropdownMenuSub>`）に完全互換で、`useIsMobile()`（`768px`）により自動切替します：
 
 - **デスクトップ（`>= 768px` · macOS 27）**：`@base-ui/react/menu` ベースの `14px` 角丸フローティング Liquid Glass メニュー。`28px` 行高、`#0069F9` ハイライト、右端チェックマーク（`✓`）、ショートカット、サブメニュー展開を備えます。
-- **モバイル（`< 768px` · iOS 27）**：`@base-ui/react/drawer` ベースの**上部 `32px` 角丸ボトム Liquid Glass Drawer** へ自動切替し、スワイプ閉じ・Inset Grouped リスト・`‹ 戻る` サブメニュー遷移に対応します。
+- **モバイル（`< 768px` · iOS 27）**：`@base-ui/react/drawer` ベースの**上部 `32px` 角丸ボトム Liquid Glass Drawer** へ自動切替し、スワイプ閉じ・Inset Grouped リスト・`‹ 戻る` サブメニュー遷移に対応します。ボトム `Drawer` 内では、そのドロワーの次のページとして「戻る」ボタン付きで開きます（[ドロワー内ページ](/ja/docs/components/drawer#pages)）。
 
 ## レスポンシブライブプレビュー
 
@@ -77,7 +77,7 @@ Apple 27 仕様に従いチェックマークは**右側**に統一され、モ�
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
-| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'right'` | デスクトップのみ：サブメニュー展開方向 |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'inline-start' \| 'inline-end'` | `'inline-end'` | デスクトップのみ：サブメニュー展開方向 |
 | `sideOffset` | `number` | `4` | デスクトップのみ：親メニューとの間隔（px） |
 
 {/* i18n:auto */}

@@ -1,0 +1,26 @@
+---
+title: Separator
+description: "Системный цвет разделителя Apple 27 (rgba(0,0,0,.1) светлая / rgba(255,255,255,.12) тёмная), настроенный для чёткого и сдержанного разделения на стандартных поверхностях и Liquid Glass."
+keywords:
+  - Разделитель
+  - Разделитель
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<Separator orientation="vertical" />`):
+
+- **Системный цвет разделителя**: `rgba(0,0,0,.1)` в светлой теме и `rgba(255,255,255,.12)` в тёмной, сохраняя читаемость на поверхностях Liquid Glass.
+- **Две ориентации**: Поддерживает `horizontal` и `vertical`.
+
+<ComponentPreview name="separator-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/separator.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/separator
+```
+

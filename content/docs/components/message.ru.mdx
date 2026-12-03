@@ -1,0 +1,47 @@
+---
+title: Message
+description: "Макет строки сообщения группового чата, объединяющий аватар, имя отправителя, облачка чата и статус доставки по рекомендациям Apple Messages."
+keywords:
+  - Сообщение
+  - Chat
+  - Групповой чат
+  - Аватар
+  - Отчёт о прочтении
+  - iMessage
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`MessageGroup` / `Message` / `MessageAvatar` / `MessageContent` / `MessageHeader` / `MessageFooter`), создан для совместной работы с [Bubble](/ru/docs/components/bubble):
+
+- **Типографика группового чата**: Имена отправителей (`MessageHeader`) и статусы доставки (`MessageFooter`) используют вторичный текст 12px на iOS ↔ 11px на macOS, выровненный по внутреннему отступу текста облачка.
+- **Аватар**: `MessageAvatar` рендерит круг 28px на iOS ↔ 24px на macOS с серым градиентом в стиле Контактов (принимает инициалы или компонент `Avatar`) и автоматически выравнивается по последнему облачку при наличии `MessageFooter`.
+- **Выравнивание**: `Message align="end"` разворачивает строку и выравнивает дочерние облачка и статусы доставки по правому краю.
+
+<ComponentPreview name="message-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/message.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/message
+```
+
+## Различия между платформами
+
+| Свойство | Мобильные (`< 768px`, iOS 27) | Десктоп (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Avatar size | 28px | 24px |
+| Header / footer font size | 12px | 11px |
+| Avatar-to-bubble gap | 8px | 6px |
+| Message row spacing | 12px | 10px |
+
+## Props API
+
+### Сообщение
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `align` | `'start' \| 'end'` | `'start'` | `end` размещает аватар справа и выравнивает облачка и текст статуса по правому краю |

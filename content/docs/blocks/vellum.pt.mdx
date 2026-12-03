@@ -63,36 +63,39 @@ const storage: FileStorageAdapter = {
 <VellumEditor value={content} onChange={setContent} fileStorageAdapter={storage} />;
 ```
 
-Cada callback recebe `nodeType` (`image`, `file`, `excalidraw`, `drawio` ou `mindMap`) para aplicar pastas, limites ou permissões por tipo.
+Cada callback recebe `nodeType` (`image`, `file`, `excalidraw`, `drawio` ou `mindMap`), para que você use uma pasta, um limite de tamanho ou uma permissão por tipo de nó. Quando um link externo para um arquivo é transferido para o seu armazenamento, ele é passado como `file`.
 
 Com um adaptador, o editor também:
 
-- armazena automaticamente capturas coladas, arquivos soltos e imagens `blob:` / `data:`;
-- lista arquivos externos colados ou importados e oferece salvá-los no seu armazenamento (`fetchRemote` para proxy de CORS e `isOwnUrl` para seus próprios domínios).
+- armazena automaticamente capturas coladas, arquivos soltos e imagens `blob:` / `data:`: as imagens seguem o modo de recurso (enviadas e trocadas por uma chave armazenada, ou incorporadas como data URL; veja abaixo) e os anexos são sempre enviados;
+- lista os arquivos externos que chegam ao colar ou importar (imagens, anexos, links para arquivos) e oferece salvar os marcados no seu armazenamento. Navegadores só conseguem baixar arquivos que permitem leitura entre origens; forneça `fetchRemote` (normalmente um proxy no seu servidor) para os demais e `isOwnUrl` para URLs que já são suas (como o domínio de um bucket público).
 
-O editor nunca apaga arquivos armazenados (para preservar desfazer); limpe arquivos sem uso no seu fluxo de salvamento.
+O editor nunca apaga arquivos armazenados, nem quando uma imagem é removida, pois desfazer pode trazê-la de volta. Limpe os arquivos sem uso no seu próprio fluxo de salvamento.
 
-> **Sobre a demo ao vivo**: como este site de documentação é exportado estaticamente sem backend, a pré-visualização usa **IndexedDB** do navegador para simular uploads (`idb:<nodeType>/…`, até 10 MB por arquivo). Em produção, substitua pelo seu servidor ou object storage (Cloudflare R2, S3 ou Supabase Storage).
+> **Sobre a demo ao vivo**: como este site de documentação é exportado estaticamente sem backend, a pré-visualização usa **IndexedDB** do navegador para simular uploads (`idb:<nodeType>/…`, até 10 MB por arquivo). Os arquivos ficam apenas no seu navegador, então você pode testar diretamente o progresso do upload, as chaves de armazenamento e a troca entre inline e upload. Em produção, substitua pelo seu servidor ou object storage (Cloudflare R2, S3 ou Supabase Storage).
 
 ## Inline ou upload
 
-Todo o recurso de uma imagem ou diagrama (Excalidraw, draw.io ou mapa mental) pode ficar no documento ou no armazenamento:
+**Todo o recurso** de um nó de imagem, Excalidraw, draw.io ou mapa mental pode ficar dentro do documento ou no seu armazenamento:
 
 | Nó | Inline | Upload |
 | :--- | :--- | :--- |
 | Imagem | `src` é um data URL | Arquivo original é enviado; `src` é a chave armazenada |
 | Excalidraw / draw.io / mapa mental | `data` e cache SVG `svg` ficam no nó | Diagrama enviado como um JSON (`{ type, data, svg }`); o nó guarda só `src` |
 
-- `resourceMode` (padrão `"upload"`) define como novos nós são salvos e pode ser alternado por nó em **Armazenamento** (com desfazer).
-- Sem adaptador, todos os nós são inline. Imagens inline devem ser PNG, JPEG, GIF, WebP ou AVIF.
-- Editor e leitor buscam diagramas enviados via `resolve`; passe `fileStorageAdapter` também ao `VellumRenderer`.
-- Progresso, falhas e trocas de armazenamento são exibidos via `toast`; monte `<Toaster />` uma vez no app.
+- `resourceMode` (padrão `"upload"`) define como os novos nós são salvos. Qualquer nó pode ser alternado no menu do bloco, em **Armazenamento**; o recurso inteiro é convertido e a mudança pode ser desfeita.
+- Nós existentes mantêm o próprio modo: editar um diagrama enviado faz upload de um novo arquivo, e um diagrama inline continua inline. Se um upload falhar, o nó é salvo inline para que nada se perca.
+- Sem adaptador de armazenamento, todos os nós são inline. Imagens inline devem ser PNG, JPEG, GIF, WebP ou AVIF (o leitor remove data URLs de SVG).
+- O editor e o leitor buscam diagramas enviados via `resolve`. `renderVellumHtml` gera apenas a chave armazenada e o diagrama é carregado no navegador, portanto passe `fileStorageAdapter` também ao leitor.
+- Imagens adicionadas dentro de um diagrama são sempre incorporadas como data URL nos dados dele. Dois ambientes acessam a rede: o editor do draw.io roda em um iframe de `embed.diagrams.net` (o XML do diagrama é enviado para ele), e o Excalidraw carrega suas fontes manuscritas de `esm.sh` e incorpora os glifos usados no cache SVG.
+- Trocar de modo ou reenviar nunca apaga o arquivo anterior; limpe-o no seu próprio fluxo de salvamento.
+- Progresso de upload, falhas e trocas de armazenamento são informados pelo `toast` da biblioteca; monte `<Toaster />` uma vez no app para exibi-los.
 
 ## Modo leitura
 
 <ComponentPreview name="vellum-renderer-demo" />
 
-`VellumRenderer` renderiza o conteúdo salvo com os mesmos estilos e reconstrói partes interativas: blocos de código com cópia, Mermaid, diagramas navegáveis, mapas mentais, incorporações e alternadores.
+`VellumRenderer` renderiza o conteúdo salvo com os mesmos estilos e reconstrói partes interativas: blocos de código com cópia, Mermaid, diagramas navegáveis, mapas mentais, incorporações e alternadores. Ele é transparente, então coloque-o direto na página ou dentro de um `Card`.
 
 ```tsx
 import { VellumRenderer } from '@/components/blocks/vellum';
@@ -100,7 +103,7 @@ import { VellumRenderer } from '@/components/blocks/vellum';
 <VellumRenderer content={article.content} fileStorageAdapter={storage} />;
 ```
 
-Em páginas de leitura, renderize HTML sanitizado no servidor e passe em `html`:
+Em páginas de leitura, renderize HTML sanitizado no servidor e passe-o em `html`, para que a primeira pintura não espere pelo esquema do editor:
 
 ```tsx
 // app/articles/[id]/page.tsx (Server Component)
@@ -117,7 +120,7 @@ A entrada de servidor importa `server-only`; nunca importe em código cliente.
 
 ## Idioma
 
-Todos os textos integrados seguem `<LiquidGlassProvider locale>` em 12 idiomas, incluindo Excalidraw e draw.io. Sobrescreva strings individuais com `messages`:
+Todos os textos integrados (barra de ferramentas, menus, diálogos, placeholders) seguem `<LiquidGlassProvider locale>` em 12 idiomas, e as interfaces do Excalidraw e do draw.io mudam junto. Sobrescreva strings individuais com `messages`:
 
 ```tsx
 <VellumEditor messages={{ placeholder: 'Escreva sua resposta…' }} />
@@ -125,7 +128,7 @@ Todos os textos integrados seguem `<LiquidGlassProvider locale>` em 12 idiomas, 
 
 ## Posicionamento da barra de ferramentas
 
-`showToolbar={false}` oculta a barra integrada para renderizar `EditorToolbar` em outro local:
+`showToolbar={false}` oculta a barra integrada para que você renderize `EditorToolbar` em outro local (por exemplo, um cabeçalho fixo). Obtenha a instância do editor em `onCreate`:
 
 ```tsx
 const [editor, setEditor] = React.useState<Editor | null>(null);
@@ -150,7 +153,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `editable` | `boolean` | `true` | `false` ativa somente leitura e oculta a barra |
 | `showToolbar` | `boolean` | `true` | Renderizar a barra de ferramentas integrada |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Habilita uploads e resolve chaves armazenadas |
-| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Como novos nós de imagem e diagrama armazenam recursos |
+| `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Como novos nós de imagem e diagrama armazenam o recurso (com adaptador); alternável por nó |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interface desta instância; sobrescreve `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<VellumMessages>` | Texto padrão | Sobrescritas de texto mescladas com o texto padrão e `messages.vellum` global |
 | `glass` | `boolean` | `true` | Superfície Liquid Glass (`medium`, como `Card`); `glass={false}` é 100% opaco |

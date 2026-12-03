@@ -1,0 +1,50 @@
+---
+title: Textarea
+description: "Адаптивное многострочное текстовое поле Apple Liquid Glass с автоувеличением высоты CSS field-sizing-content, кольцом фокуса Apple Blue 3.5px и вариантами поверхности default / over-glass / glass."
+keywords:
+  - Многострочное поле
+  - Многострочный ввод
+  - Примечания
+  - Форма
+  - macOS 27
+  - iOS 27
+  - Адаптивный
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`<Textarea>`), разделяя типографику и стиль фокуса Apple macOS 27 и iOS 27 с `Input`, с включённым по умолчанию автоподбором высоты CSS `field-sizing-content`:
+
+- **Десктоп (`>= 768px` · macOS 27)**: Текст `13px`, радиус `12px` и минимальная высота по умолчанию `84px`.
+- **Мобильные (`< 768px` · iOS 27)**: Текст `16px` без автозума, радиус `16px` и сенсорная минимальная высота `96px`.
+- **Liquid Glass по умолчанию**: Реагирует в реальном времени на `--liquid-glass-tint`, разделяя материал `Regular - Small` и преломление краёв SDF со стеклянными `Button` / `Input` (с аккуратным фолбэком в Safari/Firefox). Передайте `glass={false}` для непрозрачного поля; автоматически переключается на Over-Glass на стеклянных поверхностях.
+
+## Адаптивный интерактивный предпросмотр
+
+Многострочный редактор заметок внутри карточки Liquid Glass (автоматически Over-Glass), растущий по мере ввода со счётчиком символов в реальном времени:
+
+<ComponentPreview name="textarea-liquid-hero" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/textarea.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/textarea
+```
+
+## Размеры, валидация и отключённые состояния
+
+Поддерживает размеры `sm` / `default` / `lg`, красные кольца ошибок Apple Red через `aria-invalid` и состояния `disabled`:
+
+<ComponentPreview name="textarea-states" />
+
+## Props API
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `size` | `'sm' \| 'default' \| 'lg'` | `'default'` | Адаптивная шкала размера, радиуса и минимальной высоты |
+| `glass` | `boolean` | `true` | Материал элемента Liquid Glass; `false` — 100% непрозрачный Bordered; автопереключение на Over-Glass на стеклянных поверхностях |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Контекст поверхности; автоматически `'over-glass'` в стеклянных контейнерах или задаётся явно |

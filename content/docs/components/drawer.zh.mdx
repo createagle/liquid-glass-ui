@@ -34,6 +34,17 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/drawer
 ```
 
+## 抽屉内分页 [#pages]
+
+在手机端，底部抽屉里打开的 `DropdownMenu`、`Popover`、`Select` 与 `Combobox` 会像 iOS「设置」一样成为当前抽屉的下一页，不再叠加第二个抽屉。该行为自动生效，菜单封装在你自己的组件里也同样有效：
+
+- 点「返回」、选中会关闭菜单的选项、按 <kbd>Esc</kbd> 或使用 Android 返回手势，都会回到上一页；下滑或点击遮罩则关闭整个抽屉。
+- 页面标题取自 `DropdownMenuContent` / `SelectContent` 的 `title`、`ComboboxContent` 的 `mobileTitle`，或 `PopoverHeader` 中的 `PopoverTitle`。
+- 上一页保持挂载，状态不会丢失。
+- `Dialog`、`AlertDialog`、`Sheet`、`ContextMenu` 与嵌套的 `Drawer` 仍在上层打开。
+
+<ComponentPreview name="drawer-pages" />
+
 ## 四向滑出（Directions）
 
 通过 `swipeDirection` 支持底部、顶部、左侧、右侧四个方向滑出，并自动切换对应边缘的圆角与手柄方向：
@@ -63,3 +74,18 @@ npx shadcn@latest add @liquid-glass/drawer
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响） |
 | `backdrop` | `React.ReactNode` | — | 自定义底层折射节点（供复合组件覆盖默认参数） |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`Drawer` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.drawer` 下。详见 [多语言](/zh/docs/i18n)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<DrawerMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.drawer` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `back` | 返回 |

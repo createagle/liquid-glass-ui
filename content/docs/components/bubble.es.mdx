@@ -1,0 +1,70 @@
+---
+title: Bubble
+description: "Burbujas de chat estilo Mensajes de Apple con relleno de acento sólido para enviados, gris del sistema para recibidos, burbujas Liquid Glass opcionales e insignias de reacción Tapback."
+keywords:
+  - Burbuja
+  - Burbuja de chat
+  - Mensajes
+  - iMessage
+  - Tapback
+  - Reacciones
+---
+
+Totalmente compatible con la API JSX estándar de shadcn/ui (`BubbleGroup` / `Bubble` / `BubbleContent` / `BubbleReactions`, con `render` polimórfico en `BubbleContent` para botones o enlaces), diseñado a imagen de Mensajes en iOS 27 / macOS 27:
+
+- **Tipografía responsiva**: iOS 27 `Body` 17/22 con radio de 18px en móvil ↔ macOS 27 13/18 con radio de 14px en escritorio; las burbujas consecutivas se agrupan de forma compacta mediante `BubbleGroup` (4px ↔ 2px).
+- **Colores semánticos**: `default` para mensajes enviados (sigue el acento del tema, por defecto azul iMessage), `secondary` para recibidos (`#E9E9EB` claro / `#262629` oscuro) y el resto de variantes shadcn asignadas a rellenos del sistema Apple.
+- **Reacciones Tapback**: `BubbleReactions` renderiza una cápsula sólida elevada anclada a una esquina de la burbuja con margen vertical automático.
+- **Liquid Glass opcional**: imita a Mensajes con burbujas sólidas por defecto o Liquid Glass translúcido en burbujas neutras (`secondary` / `muted` / `outline`) al activar `glass` sobre fondos o fotos; los mensajes enviados permanecen en color sólido para mayor legibilidad.
+- **Cambio automático a Over-Glass**: dentro de superficies de cristal (Card de cristal, Dialog, Sheet, etc.), las burbujas neutras pasan automáticamente a rellenos planos Over-Glass para evitar apilar cristal sobre cristal.
+
+<ComponentPreview name="bubble-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/bubble.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/bubble
+```
+
+## Todas las variantes
+
+<ComponentPreview name="bubble-variants" />
+
+## Burbujas Liquid Glass
+
+Cambia el fondo de la vista previa y arrastra el control de Tinte de cristal en la barra lateral izquierda para observar la transición continua de cristal claro a tintado:
+
+<ComponentPreview name="bubble-glass" />
+
+## Diferencias entre plataformas
+
+| Propiedad | Móvil (`< 768px`, iOS 27) | Escritorio (`>= 768px`, macOS 27) |
+| :--- | :--- | :--- |
+| Font size / line height | 17px / 22px | 13px / 18px |
+| Border radius | 18px | 14px |
+| Padding | 12px × 7px | 10px × 5px |
+| Consecutive bubble gap | 4px | 2px |
+| Max width | 80% | 72% |
+
+## Props API
+
+### Burbuja
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `variant` | `'default' \| 'secondary' \| 'muted' \| 'tinted' \| 'outline' \| 'ghost' \| 'destructive'` | `'default'` | Estilo semántico de la burbuja; `default` para enviados, `secondary` para recibidos |
+| `align` | `'start' \| 'end'` | `'start'` | Alineación horizontal; se alinea automáticamente a la derecha dentro de `Message align="end"` |
+| `glass` | `boolean` | `true` | Renderiza burbujas neutras (`secondary` / `muted` / `outline`) en Liquid Glass; `false` renderiza burbujas 100% opacas de Mensajes de Apple. `default` / `tinted` / `destructive` conservan sus rellenos de color |
+| `surface` | `'default' \| 'over-glass'` | Detectado automáticamente | Anula manualmente el contexto de superficie; `'over-glass'` automático dentro de contenedores de cristal |
+
+### BubbleReactions
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom'` | `'bottom'` | Indica si la insignia de reacción se fija al borde superior o inferior |
+| `align` | `'start' \| 'end'` | `'end'` | Indica si la insignia de reacción se alinea al lado inicial o final |

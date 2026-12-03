@@ -1,0 +1,44 @@
+---
+title: Kbd
+description: "مفاتيح اختصارات لوحة المفاتيح بنمط Apple 27 Liquid Glass مع عرض Liquid Glass مستقل افتراضيًا، وبديل معتم `glass={false}`، ونمط Over-Glass مسطح تلقائي داخل الأسطح الزجاجية أو التلميحات."
+keywords:
+  - Kbd
+  - اختصار لوحة المفاتيح
+  - مفتاح
+  - اختصار
+  - Liquid Glass
+---
+
+متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Kbd` / `KbdGroup`):
+
+- **مفاتيح Liquid Glass افتراضيًا**: يركّب `<LiquidSurfaceBackdrop>` من الحجم `small` يتفاعل مع التظليل العام بانكسار SDF عند العرض المستقل؛ مرّر `glass={false}` لمفاتيح معتمة 100%.
+- **تكيّف Over-Glass تلقائي**: داخل الأسطح الزجاجية (`Card`، `Tooltip`، `InputGroup`، `Command`، `Dialog` وغيرها)، يتحوّل تلقائيًا إلى أزرار مفاتيح Over-Glass مسطّحة لتجنّب تراكب الزجاج فوق الزجاج؛ كما يمرّر `KbdGroup` خاصية `glass` إلى الأزرار الفرعية.
+- **أحجام متجاوبة**: 22px (انحناء `6px`) على الجوّال ↔ 20px (انحناء `5px`) على سطح المكتب.
+
+<ComponentPreview name="kbd-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/kbd.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/kbd
+```
+
+## Props API
+
+### Kbd
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | زر مفتاح Liquid Glass يتفاعل مع الصبغة العامة؛ القيمة `false` تعرض زرًا معتمًا بنسبة 100%؛ يتحوّل تلقائيًا إلى Over-Glass مسطّح داخل الأسطح الزجاجية |
+| `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح يدويًا |
+
+### KbdGroup
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | يمرّر إعداد الزجاج الافتراضي إلى عناصر `<Kbd>` الفرعية |

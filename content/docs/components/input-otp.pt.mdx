@@ -1,0 +1,36 @@
+---
+title: InputOTP
+description: "Entrada de código de uso único Apple 27 com espaços arredondados discretos, anel de foco e cursor de destaque, tamanho 48×56 no celular ↔ 34×40 no desktop."
+keywords:
+  - InputOTP
+  - Código de verificação
+  - Código de uso único
+  - OTP
+  - Autenticação em dois fatores
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`InputOTP` / `InputOTPGroup` / `InputOTPSlot` / `InputOTPSeparator`, baseado em `input-otp`):
+
+- **Espaços discretos**: cada dígito aparece em seu próprio campo arredondado (48×56 / raio 12px no celular ↔ 34×40 / raio 8px no desktop) compartilhando o sistema de superfície do `Input`.
+- **Foco e validação**: o campo ativo exibe anel de foco de 3.5px e cursor na cor de destaque; `aria-invalid` muda para Apple Red.
+- **Liquid Glass por padrão**: cada campo usa o material de vidro `Regular - Small` do `Input`; passe `glass={false}` para campos 100% opacos ou aninhe sobre vidro para preenchimentos planos Over-Glass automáticos.
+
+<ComponentPreview name="input-otp-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/input-otp.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/input-otp
+```
+
+## Props API
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Material de controle Liquid Glass; `false` renderiza o equivalente Bordered 100% opaco; alterna automaticamente para Over-Glass sobre superfícies de vidro |
+| `surface` | `'default' \| 'over-glass'` | Detectado automaticamente | Sobrescreve manualmente o contexto da superfície contêiner |

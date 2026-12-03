@@ -1,0 +1,67 @@
+---
+title: Tooltip
+description: "Cápsula flotante de información emergente Liquid Glass de macOS 27 con soporte para insignias de atajos de teclado, anclaje en cuatro lados, adaptación a pulsación larga táctil y modo opaco glass={false}."
+keywords:
+  - Tooltip
+  - Información al pasar el cursor
+  - Información con pulsación larga
+  - Táctil
+  - Atajos
+  - macOS 27
+  - Liquid Glass
+---
+
+Basado en `@base-ui/react/tooltip`, presentando la cápsula flotante minimalista Liquid Glass de macOS 27 (sin flecha por defecto, con `showArrow` opcional) impulsada por `<LiquidSurfaceBackdrop tone="menu" />` sincronizada con el `--liquid-glass-tint` global.
+
+## Tooltip de atajo en barra de herramientas
+
+Pasa el cursor o enfoca los botones de la barra de herramientas en escritorio (mantén pulsado en dispositivos táctiles) para revelar el tooltip Liquid Glass con espaciado integrado para `<Kbd>`:
+
+<ComponentPreview name="tooltip-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tooltip.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/tooltip
+```
+
+## Posiciones
+
+Admite `side="top" | "bottom" | "left" | "right"` y `align`, invirtiéndose automáticamente cerca de los bordes del viewport:
+
+<ComponentPreview name="tooltip-placements" />
+
+## Flecha direccional
+
+Sin flecha por defecto para coincidir con macOS 27; activa `showArrow` al apuntar a un anclaje específico:
+
+<ComponentPreview name="tooltip-shortcut" />
+
+## Interacción con puntero frente a táctil
+
+Dado que los dispositivos táctiles no tienen estado hover, `TooltipTrigger` se adapta según el tipo de puntero (dedo/lápiz, independientemente del ancho del viewport):
+
+| Tipo de entrada | Mostrar | Ocultar |
+| :--- | :--- | :--- |
+| Mouse / Trackpad (macOS 27) | Pasar el cursor o enfocar con teclado tras una breve pausa | Aparta el puntero o pulsa `Esc` |
+| Touch / Stylus (iOS 27) | **Pulsación larga** (~0.45s) | Se oculta automáticamente ~1.5s tras soltar, o al tocar en otro lugar |
+
+- Tocar en dispositivos táctiles invoca inmediatamente la acción principal del botón sin mostrar fugazmente un tooltip, siguiendo las convenciones de barras de herramientas de iOS.
+- La pulsación larga suprime el clic posterior y el menú contextual nativo.
+- Proporciona siempre un `aria-label` en botones de solo icono, ya que los tooltips son complementarios.
+
+## Props API
+
+### `TooltipContent`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `side` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Ubicación del tooltip relativa al disparador |
+| `sideOffset` | `number` | `7` | Distancia en px desde el disparador |
+| `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte de cristal; `false` renderiza una superficie 100% opaca |
+| `showArrow` | `boolean` | `false` | Mostrar flecha direccional |

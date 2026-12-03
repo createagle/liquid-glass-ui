@@ -1,0 +1,94 @@
+---
+title: Color Picker
+description: "Campo colore esadecimale con selettore in stile Apple 27: un pulsante campione apre un pannello Liquid Glass (spettro, barra tonalità e campioni di sistema) su desktop e un Drawer inferiore iOS 27 su mobile."
+keywords:
+  - Selettore colore
+  - ColorPicker
+  - Campione colore
+  - Esadecimale
+  - Campioni
+  - "react-colorful"
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+`ColorPicker` è un campo modulo composto da tre parti: un **pulsante campione** rotondo (mostra il colore corrente o una barra rossa se vuoto), un **`Input` esadecimale** e un **pulsante di cancellazione**. Il campione apre il pannello tramite `Popover`, adattandosi automaticamente:
+
+- **Desktop (`>= 768px` · macOS 27)**: popover flottante Liquid Glass con spettro da `10px`, barra tonalità a capsula e campioni da `26px`.
+- **Mobile (`< 768px` · iOS 27)**: Drawer inferiore standard da bordo a bordo con spettro ampio adatto a `44pt`, cursori da `28pt` e campioni da `36pt`.
+
+Lo spettro usa [`react-colorful`](https://github.com/omgovich/react-colorful) (2,8 KB), ridisegnato nello stile del selettore colore Apple. I campioni predefiniti sono i colori di sistema Apple 27 (rosso, arancione, giallo, verde, menta, ottanio, ciano, blu, indaco, viola, rosa, marrone).
+
+## Anteprima live
+
+<ComponentPreview name="color-picker-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/color-picker.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/color-picker
+```
+
+## Pannello inline
+
+`ColorPickerPanel` offre solo spettro e campioni, per ispettori e menu di editor che devono mantenere la propria selezione:
+
+<ComponentPreview name="color-picker-panel" />
+
+## Dimensioni, preset e stati
+
+`size="sm"` corrisponde al piccolo `Input`; `presets` sostituisce i campioni (passa `[]` per nasconderli). `readOnly` mantiene il campione visibile senza aprire il pannello; `disabled` attenua tutto. Digitare `#abc` si espande in `#AABBCC` alla perdita del focus:
+
+<ComponentPreview name="color-picker-states" />
+
+## Props API
+
+### `ColorPicker`
+
+Le altre prop (`id`, `name`, `aria-*`, `onBlur`, …) vanno all'`Input` esadecimale, funzionando in `Field` come qualsiasi campo.
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | Colore esadecimale; stringa vuota significa nessun colore |
+| `title` | `ReactNode` | `'Color'` | Titolo del pannello (intestazione del Drawer mobile) |
+| `presets` | `readonly string[]` | Colori di sistema Apple 27 | Campioni; `[]` li nasconde |
+| `allowClear` | `boolean` | `true` | Pulsante di cancellazione quando è impostato un colore |
+| `size` | `'default' \| 'sm'` | `'default'` | Mobile `44px / 36px` ↔ desktop `34px / 28px` |
+| `glass` | `boolean` | `true` | Materiale del pulsante campione e del campo; `false` li renderizza opachi (Bordered) |
+| `disabled` / `readOnly` | `boolean` | `false` | `disabled` attenua tutto; `readOnly` mostra il colore ma impedisce di cambiarlo |
+| `inputClassName` | `string` | — | Classi per il campo esadecimale (`className` si applica al contenitore) |
+
+### `ColorPickerPanel`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` / `onValueChange` | `string` | `''` | Colore esadecimale |
+| `presets` | `readonly string[]` | Colori di sistema Apple 27 | Campioni |
+| `disabled` | `boolean` | `false` | Attenua e blocca il pannello |
+
+Viene esportato anche `COLOR_PICKER_PRESETS` (i campioni predefiniti).
+
+{/* i18n:auto */}
+
+## Lingua e testi
+
+`ColorPicker`, `ColorPickerPanel` accetta `locale` e `messages`, applicati a tutte le parti e agli overlay aperti, con priorità rispetto a `<LiquidGlassProvider locale messages>`. Per sovrascrivere i testi globalmente usa `messages.colorPicker` sul provider. Vedi [Internazionalizzazione](/it/docs/i18n).
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Lingua dell’interfaccia di questo componente (qualsiasi tag BCP 47; fallback in inglese se non supportata) |
+| `messages` | `Partial<ColorPickerMessages>` | Sovrascritture di testo unite ai testi integrati e al `messages.colorPicker` globale |
+
+| Chiave | Testo integrato (Italiano) |
+| :--- | :--- |
+| `trigger` | Scegli colore |
+| `title` | Colore |
+| `placeholder` | es. #0088FF |
+| `clear` | Cancella colore |
+| `presets` | Colori predefiniti |

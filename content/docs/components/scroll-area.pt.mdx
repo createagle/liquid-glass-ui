@@ -1,0 +1,28 @@
+---
+title: ScrollArea
+description: "Barras de rolagem sobrepostas do macOS 27 / iOS 27 que permanecem ocultas em repouso, aparecem suavemente ao rolar ou passar o cursor, engrossam ao passar o ponteiro e nunca consomem largura do conteúdo."
+keywords:
+  - ScrollArea
+  - Barra de rolagem
+  - Rolagem sobreposta
+---
+
+Totalmente compatível com a API JSX padrão do shadcn/ui (`ScrollArea` / `ScrollBar`):
+
+- **Barras de rolagem sobrepostas**: Completamente ocultas em repouso, surgindo ao rolar ou passar o cursor e desaparecendo suavemente depois.
+- **Engrossamento ao passar o cursor**: O indicador fino se expande e escurece ao passar o cursor para facilitar o arraste.
+- **Zero deslocamento de layout**: Sobrepõe-se diretamente ao conteúdo sem reservar espaço lateral.
+
+<ComponentPreview name="scroll-area-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/scroll-area.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/scroll-area
+```
+

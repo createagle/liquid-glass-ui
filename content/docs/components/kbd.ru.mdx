@@ -1,0 +1,44 @@
+---
+title: Kbd
+description: "Клавиши горячих сочетаний Apple 27 Liquid Glass с автономным рендерингом Liquid Glass по умолчанию, непрозрачным `glass={false}` и автоматическим плоским Over-Glass на стеклянных поверхностях или в подсказках."
+keywords:
+  - Kbd
+  - Горячая клавиша
+  - Клавиша
+  - Сочетание клавиш
+  - Liquid Glass
+---
+
+Полностью совместим со стандартным JSX API shadcn/ui (`Kbd` / `KbdGroup`):
+
+- **Клавиши Liquid Glass по умолчанию**: монтирует `small` `<LiquidSurfaceBackdrop>`, реагирующий на глобальный оттенок со стеклянным SDF-преломлением; `glass={false}` делает клавиши 100% непрозрачными.
+- **Автоматическая адаптация Over-Glass**: Внутри стеклянных поверхностей (`Card`, `Tooltip`, `InputGroup`, `Command`, `Dialog` и др.) автоматически переключается на плоские клавиши Over-Glass, чтобы избежать наложения стекла на стекло; `KbdGroup` передаёт `glass` дочерним клавишам.
+- **Адаптивные размеры**: 22px (радиус `6px`) на мобильных ↔ 20px (радиус `5px`) на десктопе.
+
+<ComponentPreview name="kbd-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/kbd.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/kbd
+```
+
+## Props API
+
+### Kbd
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Клавиша Liquid Glass, реагирующая на глобальный оттенок стекла; `false` рендерит на 100% непрозрачную клавишу; автоматически переключается на плоский Over-Glass внутри стеклянных поверхностей |
+| `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Вручную переопределить контекст поверхности |
+
+### KbdGroup
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Передаёт настройку стекла по умолчанию дочерним элементам `<Kbd>` |

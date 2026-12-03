@@ -1,0 +1,83 @@
+---
+title: Dialog
+description: "Finestra di dialogo centrata Apple Liquid Glass con presentazione modale unificata su desktop e mobile, pulsante integrato per ingrandire a schermo intero e layout con intestazione/piè di pagina fissi e corpo scorrevole."
+keywords:
+  - Finestra di dialogo
+  - Modale
+  - Ingrandisci
+  - Schermo intero
+  - macOS 27
+  - Liquid Glass
+---
+
+Pienamente compatibile con l'API JSX standard di shadcn/ui (`<Dialog>` / `<DialogTrigger>` / `<DialogContent>` / `<DialogHeader>` / `<DialogBody>` / `<DialogTitle>` / `<DialogDescription>` / `<DialogFooter>` / `<DialogClose>`), offrendo una modale Liquid Glass centrata unificata su desktop e mobile:
+
+- **Modale centrata unificata**: basata su `@base-ui/react/dialog`, renderizza una finestra Liquid Glass centrata con raggio `26px` su desktop e mobile con morbidi riflessi speculari interni, controlli circolari in alto a destra e reattività live a `--liquid-glass-tint`.
+- **Ingrandisci a schermo intero**: un pulsante integrato ingrandisci/ripristina a sinistra del pulsante chiudi espande la finestra all'intero viewport (con margini safe-area su mobile) e la ripristina al clic.
+- **Intestazione e piè di pagina fissi**: `DialogHeader` resta ancorato in alto e `DialogFooter` in basso mentre il contenuto centrale occupa tutta l'altezza rimanente e scorre indipendentemente in caso di overflow.
+
+## Anteprima live
+
+Apri la finestra di dialogo per provare la modale centrata Liquid Glass e il pulsante schermo intero in alto a destra, oppure regola l'Opacità vetro nella barra laterale:
+
+<ComponentPreview name="dialog-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/dialog.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/dialog
+```
+
+## Finestra impostazioni di condivisione
+
+Componi `Switch`, `Button` e card raggruppate in modo pulito nella superficie Liquid Glass, oppure attiva `showCloseButton` su `DialogFooter`:
+
+<ComponentPreview name="dialog-share-sheet" />
+
+## Contenuto lungo scorrevole e ingrandimento
+
+Estendi la larghezza via `className` (es. `md:max-w-lg`) mentre intestazione e piè di pagina restano fissi e il contenuto centrale scorre autonomamente:
+
+<ComponentPreview name="dialog-scrollable" />
+
+## Props API
+
+### `DialogContent`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro; `false` renderizza una superficie 100% opaca |
+| `showCloseButton` | `boolean` | `true` | Renderizza il pulsante circolare di chiusura Apple in alto a destra |
+| `showMaximizeButton` | `boolean` | `true` | Renderizza il pulsante ingrandisci/ripristina a sinistra del pulsante di chiusura |
+| `maximized` | `boolean` | — | Stato massimizzato controllato che espande il dialogo all'intero viewport |
+| `defaultMaximized` | `boolean` | `false` | Stato massimizzato iniziale non controllato |
+| `onMaximizedChange` | `(maximized: boolean) => void` | — | Callback invocata quando cambia lo stato massimizzato |
+| `className` | `string` | — | Personalizza larghezza, raggio o spaziatura del pannello (predefinito `md:max-w-md` se non massimizzato) |
+
+### `DialogFooter`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `showCloseButton` | `boolean` | `false` | Aggiunge automaticamente un pulsante secondario «Chiudi» nel piè di pagina |
+
+{/* i18n:auto */}
+
+## Lingua e testi
+
+`Dialog` accetta `locale` e `messages`, applicati a tutte le parti e agli overlay aperti, con priorità rispetto a `<LiquidGlassProvider locale messages>`. Per sovrascrivere i testi globalmente usa `messages.dialog` sul provider. Vedi [Internazionalizzazione](/it/docs/i18n).
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Lingua dell’interfaccia di questo componente (qualsiasi tag BCP 47; fallback in inglese se non supportata) |
+| `messages` | `Partial<DialogMessages>` | Sovrascritture di testo unite ai testi integrati e al `messages.dialog` globale |
+
+| Chiave | Testo integrato (Italiano) |
+| :--- | :--- |
+| `close` | Chiudi |
+| `maximize` | Ingrandisci |
+| `restore` | Ripristina |

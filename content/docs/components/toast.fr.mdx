@@ -1,0 +1,70 @@
+---
+title: Toast
+description: "Bannières de notification Liquid Glass en haut à droite sur Apple macOS 27 et en haut au centre sur iOS 27 prenant en charge le déploiement au survol, la fermeture par glissement et les icônes d'état sémantiques."
+keywords:
+  - Toast
+  - Notification
+  - Bannière
+  - macOS 27
+  - iOS 27
+  - Liquid Glass
+---
+
+Basé sur `@base-ui/react/toast`, entièrement compatible avec `Toaster`, `toast`, `createToastManager` et `useToastManager`, reproduisant les bannières de notification système d'Apple 27 :
+
+- **Ordinateur (`>= 768px` · macOS 27)** : Ancré en haut à droite (`position="top-right"`) avec des cartes Liquid Glass au rayon de `20px` qui s'empilent proprement et se déploient au survol.
+- **Mobile (`< 768px` · iOS 27)** : Se centre automatiquement en haut de l'écran en bannière Liquid Glass au rayon de `24px` avec fermeture par glissement vers le haut ou latéral.
+
+## Aperçu en direct responsif
+
+Déclenchez plusieurs notifications et survolez pour déployer la pile ; basculez **Ordinateur / Mobile** pour inspecter l'adaptation haut-droite ↔ haut-centre :
+
+<ComponentPreview name="toast-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/toast.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/toast
+```
+
+## Types sémantiques
+
+Badges d'état intégrés aux couleurs système Apple couvrant `success`, `info`, `warning`, `error` et `loading` :
+
+<ComponentPreview name="toast-types" />
+
+## Bouton d'action
+
+Intégrez un bouton d'action capsule `over-glass` (comme « Annuler » ou « Voir ») via `actionProps` pour des actions rapides non bloquantes :
+
+<ComponentPreview name="toast-action" />
+
+## Props API
+
+### `Toaster`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `position` | `'top-right' \| 'top-center' \| 'bottom-right'` | `'top-right'` | Ancrage dans le viewport (`top-right` se centre automatiquement sur mobile) |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque |
+| `toastManager` | `ToastManager` | `toast` global intégré | Gestionnaire de toast cloisonné optionnel créé via `createToastManager()` |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Toaster` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.toast` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<ToastMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.toast` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `close` | Fermer la notification |
