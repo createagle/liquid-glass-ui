@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "form-value",
+  "title": "Form Value",
+  "description": "Form Value component from liquid-glass-ui.",
+  "files": [
+    {
+      "path": "components/ui/form-value.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nconst TRIGGER = \"button:not([disabled]), [role=button]\"\n\n/** Hands the focus of a failed validation to the trigger after the input. */\nfunction focusTrigger(event: React.FocusEvent<HTMLInputElement>) {\n  let next = event.currentTarget.nextElementSibling\n  while (next) {\n    const trigger = next.matches(TRIGGER) ? next : next.querySelector(TRIGGER)\n    if (trigger instanceof HTMLElement) {\n      trigger.focus()\n      return\n    }\n    next = next.nextElementSibling\n  }\n}\n\nexport interface FormValueProps {\n  name?: string\n  /** An array submits one entry per value. */\n  value: string | readonly string[]\n  required?: boolean\n  disabled?: boolean\n  /** Id of the owning form, when the field sits outside of it. */\n  form?: string\n}\n\n/**\n * Submits the value of a custom picker with its form. Render it right before\n * the trigger. Browsers never validate `type=\"hidden\"`, so an empty `required`\n * field adds an invisible text input that blocks the submit.\n */\nexport function FormValue({ name, value, required, disabled, form }: FormValueProps) {\n  const values = typeof value === \"string\" ? [value] : value\n  const empty = values.every((item) => item === \"\")\n\n  return (\n    <>\n      {name\n        ? values.map((item, index) => (\n            <input\n              key={`${index}-${item}`}\n              type=\"hidden\"\n              name={name}\n              value={item}\n              disabled={disabled}\n              form={form}\n            />\n          ))\n        : null}\n      {required && empty && !disabled ? (\n        <input\n          aria-hidden=\"true\"\n          tabIndex={-1}\n          required\n          value=\"\"\n          onChange={() => {}}\n          onFocus={focusTrigger}\n          form={form}\n          className=\"pointer-events-none absolute size-px opacity-0\"\n        />\n      ) : null}\n    </>\n  )\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

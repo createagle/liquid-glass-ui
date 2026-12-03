@@ -22,6 +22,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { FormValue } from "@/components/ui/form-value"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
   useLiquidGlassTranslation,
@@ -1269,26 +1270,12 @@ function TreeSelectRoot<T>({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      {name && multiple
-        ? values.map((item) => (
-            <input
-              key={item}
-              type="hidden"
-              name={name}
-              value={item}
-              disabled={disabled}
-            />
-          ))
-        : null}
-      {name && !multiple ? (
-        <input
-          type="hidden"
-          name={name}
-          value={value ?? ""}
-          required={required}
-          disabled={disabled}
-        />
-      ) : null}
+      <FormValue
+        name={name}
+        value={multiple ? values : (value ?? "")}
+        required={required}
+        disabled={disabled}
+      />
       <PopoverTrigger
         disabled={disabled}
         render={

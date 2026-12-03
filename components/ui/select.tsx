@@ -60,6 +60,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
+import { FormValue } from "@/components/ui/form-value"
 
 const MotionSelectTriggerPrimitive = motion.create(SelectPrimitive.Trigger)
 const MotionDrawerTrigger = motion.create(DrawerTrigger)
@@ -253,15 +254,12 @@ function SelectRoot({
   if (isMobile) {
     const field = (
       <>
-        {name ? (
-          <input
-            type="hidden"
-            name={name}
-            value={currentValue ?? ""}
-            required={required}
-            readOnly
-          />
-        ) : null}
+        <FormValue
+          name={name}
+          value={currentValue ?? ""}
+          required={required}
+          disabled={disabled}
+        />
         {children}
       </>
     )
@@ -302,6 +300,56 @@ function SelectRoot({
   )
 }
 
+/** iOS inset grouped list: rows share one rounded card. */
+const MOBILE_CARD =
+  "overflow-hidden rounded-2xl bg-black/[0.04] divide-y divide-black/[0.06] dark:bg-white/[0.07] dark:divide-white/[0.08]"
+
+/** Unwraps fragments and gives every child a key that is unique in the list. */
+function flattenChildren(nodes: React.ReactNode) {
+  return React.Children.toArray(
+    React.Children.toArray(nodes).map((child): React.ReactNode =>
+      React.isValidElement<{ children?: React.ReactNode }>(child) &&
+      child.type === React.Fragment
+        ? flattenChildren(child.props.children)
+        : child
+    )
+  )
+}
+
+/** Puts rows outside of a `SelectGroup` into cards; separators split them. */
+function groupLooseRows(children: React.ReactNode): React.ReactNode[] {
+  const result: React.ReactNode[] = []
+  let rows: React.ReactNode[] = []
+
+  const flush = () => {
+    if (rows.length === 0) return
+    result.push(
+      <div
+        key={`card-${result.length}`}
+        // A custom component may render a group of its own: no card around it
+        className={cn(MOBILE_CARD, "has-data-[slot=select-group]:contents")}
+      >
+        {rows}
+      </div>
+    )
+    rows = []
+  }
+
+  for (const child of flattenChildren(children)) {
+    const type = React.isValidElement(child) ? child.type : null
+    if (type === SelectGroup || type === SelectLabel) {
+      flush()
+      result.push(child)
+    } else if (type === SelectSeparator) {
+      flush()
+    } else {
+      rows.push(child)
+    }
+  }
+  flush()
+  return result
+}
+
 function SelectGroup({
   className,
   children,
@@ -334,9 +382,7 @@ function SelectGroup({
       >
         {labelNodes}
         {itemNodes.length > 0 ? (
-          <div className="overflow-hidden rounded-2xl bg-black/[0.04] divide-y divide-black/[0.06] dark:bg-white/[0.07] dark:divide-white/[0.08]">
-            {itemNodes}
-          </div>
+          <div className={MOBILE_CARD}>{itemNodes}</div>
         ) : null}
       </div>
     )
@@ -625,9 +671,10 @@ function SelectContentImpl({
   const mobileList = isMobile ? (
     <div
       role="listbox"
-      className="flex flex-col gap-3 overflow-y-auto px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+      // The cards clip their content, so they would shrink instead of letting the list scroll
+      className="flex flex-col gap-3 overflow-y-auto *:shrink-0 px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
     >
-      {children}
+      {groupLooseRows(children)}
     </div>
   ) : null
 

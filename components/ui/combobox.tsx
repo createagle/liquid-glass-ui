@@ -55,6 +55,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
+import { FormValue } from "@/components/ui/form-value"
 import {
   InputGroup,
   InputGroupAddon,
@@ -72,6 +73,52 @@ import {
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
+/** Same as Base UI, so a form gets the same value on phones and desktop. */
+function toFormValue(
+  item: unknown,
+  itemToStringValue?: (item: never) => string
+): string {
+  if (item === null || item === undefined) return ""
+  if (itemToStringValue) return itemToStringValue(item as never) ?? ""
+  const value =
+    typeof item === "object" && "value" in item && "label" in item
+      ? item.value
+      : item
+  if (value === null || value === undefined) return ""
+  if (typeof value === "string") return value
+  try {
+    return JSON.stringify(value) ?? String(value)
+  } catch {
+    // Circular, such as an item holding a React element
+    return String(value)
+  }
+}
+
+/** The second argument of `onValueChange`, which Base UI creates on desktop. */
+function createChangeDetails(
+  reason: "item-press" | "chip-remove-press" | "clear-press"
+) {
+  let canceled = false
+  let propagationAllowed = false
+  return {
+    reason,
+    event: new Event(reason),
+    trigger: undefined,
+    cancel() {
+      canceled = true
+    },
+    allowPropagation() {
+      propagationAllowed = true
+    },
+    get isCanceled() {
+      return canceled
+    },
+    get isPropagationAllowed() {
+      return propagationAllowed
+    },
+  }
+}
+
 interface ComboboxMobileContextValue {
   isMobile: boolean
   /** Set when the list is a page of the bottom drawer the field sits in. */
@@ -88,6 +135,8 @@ interface ComboboxMobileContextValue {
   setSearch: (next: string) => void
   items: readonly unknown[] | undefined
   filteredItems: readonly unknown[]
+  getLabel: (item: unknown) => string
+  isSelected: (itemValue: unknown) => boolean
   placeholder: string
   setPlaceholder: (text: string) => void
 }
@@ -138,7 +187,8 @@ function isGroupObject(
 
 function filterItemsByQuery(
   items: readonly unknown[] | undefined,
-  query: string
+  query: string,
+  getLabel: (item: unknown) => string
 ): readonly unknown[] {
   if (!items) return []
   const q = query.trim().toLowerCase()
@@ -151,12 +201,12 @@ function filterItemsByQuery(
       const matchedChildren = groupTitle.includes(q)
         ? entry.items
         : entry.items.filter((child) =>
-            getItemSearchText(child).toLowerCase().includes(q)
+            getLabel(child).toLowerCase().includes(q)
           )
       if (matchedChildren.length > 0) {
         result.push({ ...entry, items: matchedChildren })
       }
-    } else if (getItemSearchText(entry).toLowerCase().includes(q)) {
+    } else if (getLabel(entry).toLowerCase().includes(q)) {
       result.push(entry)
     }
   }
@@ -190,6 +240,12 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   onOpenChange,
   multiple,
   disabled = false,
+  name,
+  form,
+  required,
+  itemToStringLabel,
+  itemToStringValue,
+  isItemEqualToValue,
   ...props
 }: ComboboxPrimitive.Root.Props<Value, Multiple>) {
   const isMobile = useIsMobile()
@@ -223,13 +279,46 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   )
 
   const commitValue = React.useCallback(
-    (next: unknown) => {
-      if (!isValueControlled) {
+    (next: unknown, details: { isCanceled: boolean }) => {
+      ;(
+        onValueChange as
+          | ((val: unknown, details: { isCanceled: boolean }) => void)
+          | undefined
+      )?.(next, details)
+      if (!isValueControlled && !details.isCanceled) {
         setUncontrolledValue(next)
       }
-      ;(onValueChange as ((val: unknown) => void) | undefined)?.(next)
     },
     [isValueControlled, onValueChange]
+  )
+
+  const getLabel = React.useCallback(
+    (item: unknown) =>
+      itemToStringLabel && item !== null && item !== undefined
+        ? itemToStringLabel(item as never)
+        : getItemSearchText(item),
+    [itemToStringLabel]
+  )
+
+  const isSameItem = React.useCallback(
+    (item: unknown, selected: unknown) =>
+      Object.is(item, selected) ||
+      Boolean(
+        isItemEqualToValue &&
+          item != null &&
+          selected != null &&
+          isItemEqualToValue(item as never, selected as never)
+      ),
+    [isItemEqualToValue]
+  )
+
+  const isSelected = React.useCallback(
+    (itemValue: unknown) =>
+      isMultiple
+        ? Array.isArray(currentValue) &&
+          currentValue.some((v) => isSameItem(itemValue, v))
+        : isSameItem(itemValue, currentValue),
+    [currentValue, isMultiple, isSameItem]
   )
 
   const selectItem = React.useCallback(
@@ -237,19 +326,19 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
       if (disabled) return
       if (isMultiple) {
         const list = Array.isArray(currentValue) ? [...currentValue] : []
-        const idx = list.findIndex((v) => Object.is(v, itemValue))
+        const idx = list.findIndex((v) => isSameItem(itemValue, v))
         if (idx >= 0) {
           list.splice(idx, 1)
         } else {
           list.push(itemValue)
         }
-        commitValue(list)
+        commitValue(list, createChangeDetails("item-press"))
       } else {
-        commitValue(itemValue)
+        commitValue(itemValue, createChangeDetails("item-press"))
         setOpen(false)
       }
     },
-    [commitValue, currentValue, disabled, isMultiple, setOpen]
+    [commitValue, currentValue, disabled, isMultiple, isSameItem, setOpen]
   )
 
   const removeItem = React.useCallback(
@@ -257,24 +346,29 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
       if (disabled) return
       if (isMultiple) {
         const list = Array.isArray(currentValue)
-          ? currentValue.filter((v) => !Object.is(v, itemValue))
+          ? currentValue.filter((v) => !isSameItem(itemValue, v))
           : []
-        commitValue(list)
+        commitValue(list, createChangeDetails("chip-remove-press"))
       } else {
-        commitValue(null)
+        commitValue(null, createChangeDetails("chip-remove-press"))
       }
     },
-    [commitValue, currentValue, disabled, isMultiple]
+    [commitValue, currentValue, disabled, isMultiple, isSameItem]
   )
 
   const clearValue = React.useCallback(() => {
     if (disabled) return
-    commitValue(isMultiple ? [] : null)
+    commitValue(isMultiple ? [] : null, createChangeDetails("clear-press"))
   }, [commitValue, disabled, isMultiple])
 
   const filteredItems = React.useMemo(
-    () => filterItemsByQuery(items as readonly unknown[] | undefined, search),
-    [items, search]
+    () =>
+      filterItemsByQuery(
+        items as readonly unknown[] | undefined,
+        search,
+        getLabel
+      ),
+    [getLabel, items, search]
   )
 
   const page = useDrawerPage({
@@ -299,6 +393,8 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
       setSearch,
       items: items as readonly unknown[] | undefined,
       filteredItems,
+      getLabel,
+      isSelected,
       placeholder,
       setPlaceholder,
     }),
@@ -308,8 +404,10 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
       currentValue,
       disabled,
       filteredItems,
+      getLabel,
       isMobile,
       isMultiple,
+      isSelected,
       items,
       page,
       placeholder,
@@ -323,6 +421,19 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   if (isMobile) {
     return (
       <ComboboxMobileContext.Provider value={ctxValue}>
+        <FormValue
+          name={name}
+          value={
+            isMultiple
+              ? (Array.isArray(currentValue) ? currentValue : []).map((item) =>
+                  toFormValue(item, itemToStringValue)
+                )
+              : toFormValue(currentValue, itemToStringValue)
+          }
+          required={required}
+          disabled={disabled}
+          form={form}
+        />
         {page ? (
           children
         ) : (
@@ -343,14 +454,20 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
     <ComboboxMobileContext.Provider value={ctxValue}>
       <ComboboxPrimitive.Root
         items={items}
-        value={controlledValue}
-        defaultValue={defaultValue}
-        onValueChange={onValueChange}
+        // One value for both layouts, so it survives a change of window width
+        value={currentValue as typeof controlledValue}
+        onValueChange={commitValue as typeof onValueChange}
         open={controlledOpen}
         defaultOpen={defaultOpen}
         onOpenChange={onOpenChange}
         multiple={multiple}
         disabled={disabled}
+        name={name}
+        form={form}
+        required={required}
+        itemToStringLabel={itemToStringLabel}
+        itemToStringValue={itemToStringValue}
+        isItemEqualToValue={isItemEqualToValue}
         {...props}
       >
         {children}
@@ -366,7 +483,15 @@ function ComboboxValue({ children, ...props }: ComboboxPrimitive.Value.Props) {
     if (typeof children === "function") {
       return <>{children(ctx.value as never)}</>
     }
-    return <>{children ?? (ctx.value != null ? String(ctx.value) : null)}</>
+    return (
+      <>
+        {children ??
+          (Array.isArray(ctx.value) ? ctx.value : [ctx.value])
+            .map(ctx.getLabel)
+            .filter(Boolean)
+            .join(", ")}
+      </>
+    )
   }
 
   return (
@@ -504,8 +629,8 @@ function ComboboxInputImpl({
       (!Array.isArray(ctx.value) || ctx.value.length > 0)
     const displayLabel = hasValue
       ? Array.isArray(ctx.value)
-        ? ctx.value.map(getItemSearchText).join("、")
-        : getItemSearchText(ctx.value)
+        ? ctx.value.map(ctx.getLabel).join(", ")
+        : ctx.getLabel(ctx.value)
       : (placeholder ?? t.selectPlaceholder)
 
     return (
@@ -528,6 +653,12 @@ function ComboboxInputImpl({
         >
           <ComboboxMobileTrigger
             type="button"
+            // Keeps `<Label htmlFor>` and descriptions of the field working
+            id={props.id}
+            aria-label={props["aria-label"]}
+            aria-labelledby={props["aria-labelledby"]}
+            aria-describedby={props["aria-describedby"]}
+            aria-invalid={props["aria-invalid"]}
             disabled={disabled || ctx.disabled}
             className={cn(
               "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-start text-[16px] outline-none",
@@ -857,10 +988,7 @@ function ComboboxItem({
   const ctx = useComboboxMobile()
 
   if (ctx?.isMobile) {
-    const isSelected = ctx.multiple
-      ? Array.isArray(ctx.value) &&
-        ctx.value.some((v) => Object.is(v, value))
-      : Object.is(ctx.value, value)
+    const isSelected = ctx.isSelected(value)
 
     return (
       <button

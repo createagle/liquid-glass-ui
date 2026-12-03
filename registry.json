@@ -665,6 +665,7 @@
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/button.json",
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
+        "https://liquid-glass-ui.createagle.top/r/form-value.json",
         "https://liquid-glass-ui.createagle.top/r/input-group.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
@@ -896,6 +897,18 @@
         "https://liquid-glass-ui.createagle.top/r/label.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/separator.json"
+      ]
+    },
+    {
+      "name": "form-value",
+      "type": "registry:ui",
+      "title": "Form Value",
+      "description": "Form Value component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/form-value.tsx",
+          "type": "registry:ui"
+        }
       ]
     },
     {
@@ -1443,6 +1456,7 @@
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
+        "https://liquid-glass-ui.createagle.top/r/form-value.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
@@ -1823,6 +1837,7 @@
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/button.json",
         "https://liquid-glass-ui.createagle.top/r/checkbox.json",
+        "https://liquid-glass-ui.createagle.top/r/form-value.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
