@@ -37,12 +37,13 @@ npx shadcn@latest add @liquid-glass/drawer
 
 ## 抽屉内分页 [#pages]
 
-在手机端，底部抽屉里打开的 `DropdownMenu`、`Popover`、`Select` 与 `Combobox` 会像 iOS「设置」一样成为当前抽屉的下一页，不再叠加第二个抽屉。该行为自动生效，菜单封装在你自己的组件里也同样有效：
+在手机端，底部抽屉里打开的 `DropdownMenu`、`ContextMenu`、`Popover`、`Select`、`Combobox` 与 `Command` 会像 iOS「设置」一样成为当前抽屉的下一页，不再叠加第二个抽屉。该行为自动生效，菜单封装在你自己的组件里也同样有效：
 
 - 点「返回」、选中会关闭菜单的选项、按 <kbd>Esc</kbd> 或使用 Android 返回手势，都会回到上一页；下滑或点击遮罩则关闭整个抽屉。
-- 页面标题取自 `DropdownMenuContent` / `SelectContent` 的 `title`、`ComboboxContent` 的 `mobileTitle`，或 `PopoverHeader` 中的 `PopoverTitle`。
+- 页面标题取自 `DropdownMenuContent` / `ContextMenuContent` / `SelectContent` 的 `title`、`ComboboxContent` / `Command` 的 `mobileTitle`，或 `PopoverHeader` 中的 `PopoverTitle`。
+- 自带箭头的触发器在这里会改为向右箭头；自己写的触发器把箭头包在 `<DrawerPageChevron>` 里即可。
 - 上一页保持挂载，状态不会丢失。
-- `Dialog`、`AlertDialog`、`Sheet`、`ContextMenu` 与嵌套的 `Drawer` 仍在上层打开。
+- `Dialog`、`AlertDialog`、`Sheet` 与嵌套的 `Drawer` 仍在上层打开。
 
 <ComponentPreview name="drawer-pages" />
 

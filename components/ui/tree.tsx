@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import { useDirection } from "@base-ui/react/direction-provider"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -22,6 +23,12 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  DrawerPageChevron,
+  DrawerPageHeader,
+  DrawerTitle,
+  useDrawerPageContext,
+} from "@/components/ui/drawer"
 import { FormValue } from "@/components/ui/form-value"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import {
@@ -229,23 +236,26 @@ function getInlineKey(event: React.KeyboardEvent<HTMLElement>) {
   return event.key
 }
 
+/** Set by `TreeSelect`: the tree is all there is on its drawer page. */
+const TreeOwnsPageContext = React.createContext(false)
+
 interface DrillMotion {
   direction: 1 | -1
   rtl: boolean
 }
 
+/**
+ * iOS navigation push, same as the pages of a bottom drawer: both levels travel
+ * side by side, since overlapping ones would show through each other on glass.
+ */
 const drillVariants = {
-  // iOS navigation push: the new level slides in from the trailing edge while
-  // the old one drifts 30% toward the leading edge and fades; pop reverses it.
-  enter: ({ direction, rtl }: DrillMotion) =>
-    direction > 0
-      ? { x: rtl ? "-100%" : "100%", opacity: 1 }
-      : { x: rtl ? "30%" : "-30%", opacity: 0 },
-  center: { x: 0, opacity: 1 },
-  exit: ({ direction, rtl }: DrillMotion) =>
-    direction > 0
-      ? { x: rtl ? "30%" : "-30%", opacity: 0 }
-      : { x: rtl ? "-100%" : "100%", opacity: 1 },
+  enter: ({ direction, rtl }: DrillMotion) => ({
+    x: `${(rtl ? -100 : 100) * direction}%`,
+  }),
+  center: { x: 0 },
+  exit: ({ direction, rtl }: DrillMotion) => ({
+    x: `${(rtl ? 100 : -100) * direction}%`,
+  }),
 }
 
 /** One level of the mobile drill-down view. */
@@ -516,6 +526,8 @@ function TreeRoot<T>({
     if (meta.parentId !== (levelPath[levelPath.length - 1] ?? null)) break
     levelPath.push(id)
   }
+  const drawerPage = useDrawerPageContext()
+  const ownsPage = React.useContext(TreeOwnsPageContext)
   const levelParent = levelPath.length
     ? metaMap.get(levelPath[levelPath.length - 1])
     : undefined
@@ -779,6 +791,8 @@ function TreeRoot<T>({
       ? (getChildren(levelParent.node) ?? [])
       : data
     const levelDepth = levelPath.length
+    // One navigation bar: an opened level takes over the one of the drawer page
+    const barSlot = ownsPage ? drawerPage?.barSlot : null
     // Single-select pickers put a radio in front of every selectable row:
     // the radio picks the node right where it is listed (parents included),
     // while tapping a parent row opens its level. Rows that can't be selected
@@ -797,6 +811,9 @@ function TreeRoot<T>({
     )
     const drillCardClassName =
       "overflow-hidden rounded-2xl bg-black/[0.04] divide-y divide-black/[0.06] dark:bg-white/[0.07] dark:divide-white/[0.08]"
+
+    const drillBackClassName =
+      "inline-flex h-8 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60"
 
     const renderDrillIcon = (node: T, expanded: boolean) => {
       const icon = renderIcon?.(node, { expanded })
@@ -875,6 +892,33 @@ function TreeRoot<T>({
         className={cn("relative overflow-hidden", className)}
         {...ariaProps}
       >
+        {levelParent && barSlot
+          ? createPortal(
+              <DrawerPageHeader
+                data-slot="tree-drill-header"
+                leading={
+                  <button
+                    type="button"
+                    data-slot="drawer-back"
+                    // Unmounts with the level, so the focus goes to the parent row
+                    onClick={() => popLevel(true)}
+                    className={cn(
+                      "relative after:absolute after:-inset-2",
+                      drillBackClassName
+                    )}
+                  >
+                    <ChevronLeftIcon className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] rtl:rotate-180" />
+                    <span>{t.back}</span>
+                  </button>
+                }
+              >
+                <DrawerTitle className="truncate">
+                  {renderLabel(levelParent.node)}
+                </DrawerTitle>
+              </DrawerPageHeader>,
+              barSlot
+            )
+          : null}
         <AnimatePresence
           initial={false}
           mode="popLayout"
@@ -885,7 +929,7 @@ function TreeRoot<T>({
             animate={animate}
             direction={drillMotion}
           >
-            {levelParent ? (
+            {levelParent && !barSlot ? (
               // iOS 27 navigation bar: back button + title of the opened parent
               <div
                 data-slot="tree-drill-header"
@@ -895,7 +939,10 @@ function TreeRoot<T>({
                   type="button"
                   data-slot="tree-drill-back"
                   onClick={() => popLevel()}
-                  className="absolute top-1/2 start-0 inline-flex h-8 -translate-y-1/2 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60"
+                  className={cn(
+                    "absolute top-1/2 start-0 -translate-y-1/2",
+                    drillBackClassName
+                  )}
                 >
                   <ChevronLeftIcon className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] rtl:rotate-180" />
                   <span>{t.back}</span>
@@ -944,7 +991,9 @@ function TreeRoot<T>({
                               "font-semibold text-(--liquid-blue)")
                       )}
                       onClick={() =>
-                        hasChildren ? pushLevel(id) : activateRow(id, node)
+                        hasChildren
+                          ? pushLevel(id, Boolean(barSlot))
+                          : activateRow(id, node)
                       }
                       onFocus={(event) => {
                         if (event.target === event.currentTarget)
@@ -1351,7 +1400,9 @@ function TreeSelectRoot<T>({
             <XIcon className="size-3.5 md:size-3" />
           </span>
         ) : null}
-        <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
+        <DrawerPageChevron>
+          <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
+        </DrawerPageChevron>
       </PopoverTrigger>
 
       <TreeSelectPopup
@@ -1364,7 +1415,9 @@ function TreeSelectRoot<T>({
             {/* Mobile Tree is the iOS 27 drill-down list: one level per page with a back button */}
             <div ref={scrollRef} data-slot="tree-select-content">
               {data.length > 0 ? (
-                tree
+                <TreeOwnsPageContext.Provider value={true}>
+                  {tree}
+                </TreeOwnsPageContext.Provider>
               ) : (
                 <div className="rounded-2xl bg-black/[0.04] dark:bg-white/[0.07]">
                   {tree}

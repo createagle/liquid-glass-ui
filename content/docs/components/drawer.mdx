@@ -36,12 +36,13 @@ npx shadcn@latest add @liquid-glass/drawer
 
 ## Pages
 
-On phones, a `DropdownMenu`, `Popover`, `Select` or `Combobox` opened inside a bottom drawer becomes the next page of that drawer, as in iOS Settings, instead of a second drawer on top. This is automatic and also works when the menu is wrapped in your own component:
+On phones, a `DropdownMenu`, `ContextMenu`, `Popover`, `Select`, `Combobox` or `Command` opened inside a bottom drawer becomes the next page of that drawer, as in iOS Settings, instead of a second drawer on top. This is automatic and also works when the menu is wrapped in your own component:
 
 - **Back** returns to the previous page, and so do choosing an item that closes its menu, <kbd>Esc</kbd> and the Android back gesture. Swiping down or tapping outside closes the whole drawer.
-- The page title comes from `title` on `DropdownMenuContent` and `SelectContent`, `mobileTitle` on `ComboboxContent`, or `PopoverTitle` inside `PopoverHeader`.
+- The page title comes from `title` on `DropdownMenuContent` / `ContextMenuContent` and `SelectContent`, `mobileTitle` on `ComboboxContent` / `Command`, or `PopoverTitle` inside `PopoverHeader`.
+- Built-in triggers show “›” there instead of their usual arrow. In a trigger of your own, wrap the arrow in `<DrawerPageChevron>`.
 - The previous page stays mounted and keeps its state.
-- `Dialog`, `AlertDialog`, `Sheet`, `ContextMenu` and a nested `Drawer` still open on top.
+- `Dialog`, `AlertDialog`, `Sheet` and a nested `Drawer` still open on top.
 
 <ComponentPreview name="drawer-pages" />
 

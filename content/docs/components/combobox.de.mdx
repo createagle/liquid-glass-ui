@@ -15,7 +15,7 @@ keywords:
 Aufgebaut auf `@base-ui/react` Combobox und `Drawer` nach derselben viewport-gesteuerten Architektur (`useIsMobile()` bei `768px`) für konsistentes plattformübergreifendes Verhalten wie `Select`:
 
 - **Desktop (`>= 768px` · macOS 27)**: Kapselartiges Liquid-Glass-Suchfeld (teilt `useLiquidFieldRefraction` mit `Input`) zusammen mit einem schwebenden `<LiquidSurfaceBackdrop tone="menu" />`-Dropdown mit Apple-Blue-Tastaturhervorhebung und Häkchen rechts (`✓`).
-- **Mobil (`< 768px` · iOS 27)**: Ein Tippen auf das Feld oder den Chip-Container öffnet einen Bottom-Liquid-Glass-`Drawer` mit `32px`-Radius oben, integrierter iOS-27-Kapsel-Suchleiste und Inset-Grouped-Liste (Einzelauswahl schließt beim Tippen; Mehrfachauswahl bietet unten „Fertig“).
+- **Mobil (`< 768px` · iOS 27)**: Ein Tippen auf das Feld oder den Chip-Container öffnet einen Bottom-Liquid-Glass-`Drawer` mit `32px`-Radius oben, integrierter iOS-27-Kapsel-Suchleiste und Inset-Grouped-Liste (Einzelauswahl schließt beim Tippen; Mehrfachauswahl bietet unten „Fertig“). Innerhalb eines unteren `Drawer` öffnet es als nächste Seite dieses Drawers mit einer Zurück-Schaltfläche ([Drawer-Seiten](/de/docs/components/drawer#pages)).
 
 ## Durchsuchbares Einzelauswahl-Dropdown
 

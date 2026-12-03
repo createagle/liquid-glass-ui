@@ -15,7 +15,7 @@ keywords:
 Construído sobre Combobox do `@base-ui/react` e `Drawer`, seguindo a arquitetura responsiva guiada por viewport (`useIsMobile()` em `768px`) para consistência multiplataforma ao lado de `Select`:
 
 - **Desktop (`>= 768px` · macOS 27)**: campo de busca cápsula Liquid Glass (compartilhando `useLiquidFieldRefraction` com `Input`) acompanhado de um menu flutuante `<LiquidSurfaceBackdrop tone="menu" />` com destaque de teclado Apple Blue e marcas de seleção à direita (`✓`).
-- **Celular (`< 768px` · iOS 27)**: tocar no campo ou contêiner de chips abre um `Drawer` inferior Liquid Glass com raio superior de `32px`, barra de busca cápsula do iOS 27 e lista Inset Grouped (seleção única fecha ao tocar; seleção múltipla oferece botão inferior «Concluir»).
+- **Celular (`< 768px` · iOS 27)**: tocar no campo ou contêiner de chips abre um `Drawer` inferior Liquid Glass com raio superior de `32px`, barra de busca cápsula do iOS 27 e lista Inset Grouped (seleção única fecha ao tocar; seleção múltipla oferece botão inferior «Concluir»). Dentro de um `Drawer` inferior, abre como a próxima página desse drawer com um botão Voltar ([Páginas do Drawer](/pt/docs/components/drawer#pages)).
 
 ## Menu pesquisável de seleção única
 

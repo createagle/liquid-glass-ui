@@ -16,6 +16,7 @@ import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { DrawerPush } from "@/components/ui/drawer"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -129,6 +130,7 @@ function DataTableFilterPanel<TData extends RowData>({
   const backLabel = t.back
   const [open, setOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<string | null>(null)
+  const panelRef = React.useRef<HTMLSpanElement>(null)
   const values = new Map(draftFilters.map((filter) => [filter.id, filter.value]))
   const fields = Object.entries(options).filter(
     (entry): entry is [string, DataFilterOption] =>
@@ -144,7 +146,8 @@ function DataTableFilterPanel<TData extends RowData>({
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
-        if (!next) setEditing(null)
+        // 打开时才复位：关闭过程中内容保持不变，不触发换页动画
+        if (next) setEditing(null)
       }}
     >
       <PopoverTrigger
@@ -172,6 +175,9 @@ function DataTableFilterPanel<TData extends RowData>({
           editingOption?.type === "dateRange" && "md:w-auto"
         )}
       >
+        {/* 手机端抽屉：字段列表与编辑页之间左右切换；桌面端不在抽屉里，不生效 */}
+        <span ref={panelRef} hidden />
+        <DrawerPush depth={editing ? 1 : 0} within={panelRef} />
         {editing && editingOption ? (
           <>
             <PopoverHeader

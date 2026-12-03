@@ -56,6 +56,7 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerPage,
+  DrawerPageChevron,
   DrawerPageTrigger,
   DrawerTitle,
   DrawerTrigger,
@@ -574,7 +575,9 @@ function SelectTriggerImpl({
     : LIQUID_PRESS_SCALE.macos
 
   const chevron = (
-    <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
+    <DrawerPageChevron>
+      <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
+    </DrawerPageChevron>
   )
 
   if (isMobile) {

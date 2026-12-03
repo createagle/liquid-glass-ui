@@ -37,12 +37,13 @@ npx shadcn@latest add @liquid-glass/drawer
 
 ## 드로어 내 페이지 [#pages]
 
-휴대폰에서 하단 드로어 안에서 연 `DropdownMenu`, `Popover`, `Select`, `Combobox`는 두 번째 드로어를 겹치지 않고, iOS 설정처럼 같은 드로어의 다음 페이지가 됩니다. 자동으로 적용되며 메뉴를 직접 만든 컴포넌트로 감싸도 동작합니다:
+휴대폰에서 하단 드로어 안에서 연 `DropdownMenu`, `ContextMenu`, `Popover`, `Select`, `Combobox`, `Command`는 두 번째 드로어를 겹치지 않고, iOS 설정처럼 같은 드로어의 다음 페이지가 됩니다. 자동으로 적용되며 메뉴를 직접 만든 컴포넌트로 감싸도 동작합니다:
 
 - 뒤로 버튼, 메뉴를 닫는 항목 선택, <kbd>Esc</kbd>, Android 뒤로 제스처는 이전 페이지로 돌아갑니다. 아래로 스와이프하거나 바깥을 탭하면 드로어 전체가 닫힙니다.
-- 페이지 제목은 `DropdownMenuContent` / `SelectContent`의 `title`, `ComboboxContent`의 `mobileTitle` 또는 `PopoverHeader` 안의 `PopoverTitle`에서 가져옵니다.
+- 페이지 제목은 `DropdownMenuContent` / `ContextMenuContent` / `SelectContent`의 `title`, `ComboboxContent` / `Command`의 `mobileTitle` 또는 `PopoverHeader` 안의 `PopoverTitle`에서 가져옵니다.
+- 기본 트리거의 화살표는 여기서 “›”로 바뀝니다. 직접 만든 트리거는 화살표를 `<DrawerPageChevron>`으로 감싸세요.
 - 이전 페이지는 마운트된 상태로 남아 상태를 유지합니다.
-- `Dialog`, `AlertDialog`, `Sheet`, `ContextMenu`, 중첩된 `Drawer`는 그대로 위에 열립니다.
+- `Dialog`, `AlertDialog`, `Sheet`, 중첩된 `Drawer`는 그대로 위에 열립니다.
 
 <ComponentPreview name="drawer-pages" />
 

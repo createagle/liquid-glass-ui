@@ -5,6 +5,7 @@ import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "cn"
 import { CheckIcon, ChevronUpIcon, SearchIcon } from "lucide-react"
 
+import { useDrawerPage } from "@/hooks/use-drawer-page"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   Dialog,
@@ -17,6 +18,9 @@ import {
   Drawer,
   DrawerContent,
   DrawerHeader,
+  DrawerPage,
+  DrawerPageChevron,
+  DrawerPageTrigger,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
@@ -143,6 +147,13 @@ function CommandRoot({
     shouldWrapMobileDrawer && glassTrigger
   )
 
+  // Inside a bottom drawer the palette is its next page
+  const page = useDrawerPage({
+    enabled: shouldWrapMobileDrawer,
+    open: drawerOpen,
+    onOpenChange: setDrawerOpen,
+  })
+
   const mobileSheetCtx = React.useMemo<CommandContextValue>(
     () => ({
       inDialog: true,
@@ -153,6 +164,60 @@ function CommandRoot({
   )
 
   if (shouldWrapMobileDrawer) {
+    const triggerProps = {
+      ref: refraction.ref,
+      type: "button",
+      "data-slot": "command-mobile-trigger",
+      "data-surface": onGlass ? "over-glass" : "default",
+      style: glassTrigger ? refraction.style : undefined,
+      className: cn(
+        "flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full px-4 text-start text-[15px] text-muted-foreground/85 outline-none transition-colors",
+        glassTrigger
+          ? liquidFieldGlassClassName
+          : onGlass
+            ? "bg-(--liquid-fill-over-glass) active:bg-(--liquid-fill-over-glass-pressed)"
+            : "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
+        className
+      ),
+      children: (
+        <>
+          <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+          <span className="flex-1 truncate">{resolvedTriggerPlaceholder}</span>
+          <DrawerPageChevron>
+            <ChevronUpIcon className="size-4 shrink-0 text-muted-foreground/70" />
+          </DrawerPageChevron>
+        </>
+      ),
+    } as const
+    const palette = (
+      <CommandContext.Provider value={mobileSheetCtx}>
+        <CommandPrimitive
+          data-slot="command"
+          data-mobile-sheet="true"
+          className="flex size-full flex-col overflow-hidden bg-transparent text-inherit outline-none"
+          {...props}
+        >
+          {children}
+        </CommandPrimitive>
+      </CommandContext.Provider>
+    )
+
+    if (page) {
+      return (
+        <>
+          <DrawerPageTrigger page={page} {...triggerProps} />
+          {glassTrigger ? refraction.portal : null}
+          <DrawerPage
+            data-slot="command-mobile-content"
+            page={page}
+            title={resolvedMobileTitle}
+          >
+            {palette}
+          </DrawerPage>
+        </>
+      )
+    }
+
     return (
       <Drawer
         open={drawerOpen}
@@ -160,26 +225,7 @@ function CommandRoot({
         swipeDirection="down"
         showSwipeHandle
       >
-        <DrawerTrigger
-          ref={refraction.ref}
-          type="button"
-          data-slot="command-mobile-trigger"
-          data-surface={onGlass ? "over-glass" : "default"}
-          style={glassTrigger ? refraction.style : undefined}
-          className={cn(
-            "flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full px-4 text-start text-[15px] text-muted-foreground/85 outline-none transition-colors",
-            glassTrigger
-              ? liquidFieldGlassClassName
-              : onGlass
-                ? "bg-(--liquid-fill-over-glass) active:bg-(--liquid-fill-over-glass-pressed)"
-                : "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
-            className
-          )}
-        >
-          <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
-          <span className="flex-1 truncate">{resolvedTriggerPlaceholder}</span>
-          <ChevronUpIcon className="size-4 shrink-0 text-muted-foreground/70" />
-        </DrawerTrigger>
+        <DrawerTrigger {...triggerProps} />
         {glassTrigger ? refraction.portal : null}
         <DrawerContent
           data-slot="command-mobile-content"
@@ -198,24 +244,15 @@ function CommandRoot({
               {resolvedMobileTitle}
             </DrawerTitle>
           </DrawerHeader>
-          <CommandContext.Provider value={mobileSheetCtx}>
-            <CommandPrimitive
-              data-slot="command"
-              data-mobile-sheet="true"
-              className="flex size-full flex-col overflow-hidden bg-transparent text-inherit outline-none"
-              {...props}
-            >
-              {children}
-            </CommandPrimitive>
-          </CommandContext.Provider>
+          {palette}
         </DrawerContent>
       </Drawer>
     )
   }
 
-  // Standalone palettes are a surface (opaque with `glass={false}`); inside
-  // `CommandDialog` the dialog already hosts the glass
-  const useBackdrop = !parentCtx.inDialog
+  // Standalone palettes are a surface (opaque with `glass={false}`); in
+  // `CommandDialog` or a Popover the host already is one
+  const useBackdrop = !parentCtx.inDialog && !onGlass
   const opaque = useBackdrop && !glass
 
   return (
@@ -226,7 +263,7 @@ function CommandRoot({
       data-mobile-sheet={parentCtx.isMobileSheet ? "true" : undefined}
       className={cn(
         "relative isolate flex size-full flex-col overflow-hidden outline-none",
-        parentCtx.inDialog
+        !useBackdrop
           ? "rounded-none bg-transparent text-inherit"
           : [
               "rounded-[22px] bg-transparent text-neutral-900 dark:text-white",
@@ -435,6 +472,7 @@ function CommandInput({
           <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
           <CommandPrimitive.Input
             data-slot="command-input"
+            data-page-search=""
             className={cn(
               "h-full w-full bg-transparent text-[16px] text-foreground caret-(--liquid-blue) outline-hidden placeholder:text-muted-foreground/80 disabled:cursor-not-allowed disabled:opacity-50",
               className

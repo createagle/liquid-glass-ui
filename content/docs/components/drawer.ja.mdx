@@ -37,12 +37,13 @@ npx shadcn@latest add @liquid-glass/drawer
 
 ## ドロワー内ページ [#pages]
 
-スマートフォンでは、ボトムドロワー内で開いた `DropdownMenu`、`Popover`、`Select`、`Combobox` は、2 枚目のドロワーを重ねず、iOS の「設定」のように同じドロワーの次のページになります。自動で適用され、メニューを独自コンポーネントで包んでいても機能します：
+スマートフォンでは、ボトムドロワー内で開いた `DropdownMenu`、`ContextMenu`、`Popover`、`Select`、`Combobox`、`Command` は、2 枚目のドロワーを重ねず、iOS の「設定」のように同じドロワーの次のページになります。自動で適用され、メニューを独自コンポーネントで包んでいても機能します：
 
 - 「戻る」、メニューを閉じる項目の選択、<kbd>Esc</kbd>、Android の戻るジェスチャーで前のページへ戻ります。下スワイプや外側のタップはドロワー全体を閉じます。
-- ページタイトルは `DropdownMenuContent` / `SelectContent` の `title`、`ComboboxContent` の `mobileTitle`、または `PopoverHeader` 内の `PopoverTitle` から取得します。
+- ページタイトルは `DropdownMenuContent` / `ContextMenuContent` / `SelectContent` の `title`、`ComboboxContent` / `Command` の `mobileTitle`、または `PopoverHeader` 内の `PopoverTitle` から取得します。
+- 組み込みトリガーの矢印はここでは「›」になります。独自のトリガーでは矢印を `<DrawerPageChevron>` で包みます。
 - 前のページはマウントされたままで、状態が保持されます。
-- `Dialog`、`AlertDialog`、`Sheet`、`ContextMenu`、入れ子の `Drawer` は従来どおり上に開きます。
+- `Dialog`、`AlertDialog`、`Sheet`、入れ子の `Drawer` は従来どおり上に開きます。
 
 <ComponentPreview name="drawer-pages" />
 

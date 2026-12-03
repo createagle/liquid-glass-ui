@@ -34,12 +34,13 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/drawer
 ```
 
-## الصفحات
+## الصفحات [#pages]
 
-على الهواتف، يصبح `DropdownMenu` أو `Popover` المفتوح داخل درج سفلي الصفحة التالية من ذلك الدرج كما في إعدادات iOS، بدلًا من فتح درج ثانٍ فوقه. يحدث ذلك تلقائيًا ويعمل أيضًا عندما تكون القائمة مغلّفة داخل مكوّنك الخاص:
+على الهواتف، يصبح `DropdownMenu` أو `ContextMenu` أو `Popover` أو `Select` أو `Combobox` أو `Command` المفتوح داخل درج سفلي الصفحة التالية من ذلك الدرج كما في إعدادات iOS، بدلًا من فتح درج ثانٍ فوقه. يحدث ذلك تلقائيًا ويعمل أيضًا عندما تكون القائمة مغلّفة داخل مكوّنك الخاص:
 
 - يعود زر **رجوع** إلى الصفحة السابقة، وكذلك اختيار عنصر يغلق قائمته، ومفتاح <kbd>Esc</kbd>، وإيماءة الرجوع في Android. ويؤدي السحب لأسفل أو النقر خارج الدرج إلى إغلاق الدرج بالكامل.
-- يأتي عنوان الصفحة من `title` على `DropdownMenuContent`، أو من `PopoverTitle` داخل `PopoverHeader`.
+- يأتي عنوان الصفحة من `title` على `DropdownMenuContent` / `ContextMenuContent` و`SelectContent`، أو من `mobileTitle` على `ComboboxContent` / `Command`، أو من `PopoverTitle` داخل `PopoverHeader`.
+- تعرض المشغّلات المدمجة هناك سهمًا يشير إلى الصفحة التالية بدل سهمها المعتاد. وفي مشغّلك الخاص ضع السهم داخل `<DrawerPageChevron>`.
 - تبقى الصفحة السابقة مثبّتة وتحتفظ بحالتها.
 - لا تزال مكوّنات `Dialog` و`AlertDialog` و`Sheet` و`Drawer` المتداخل تُفتح فوقه.
 

@@ -9,6 +9,7 @@ import { motion } from "motion/react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import { Button } from "@/components/ui/button"
+import { DrawerPageChevron } from "@/components/ui/drawer"
 import {
   Empty,
   EmptyContent,
@@ -681,7 +682,9 @@ function IconPickerRoot({
             <XIcon className="size-3.5 md:size-3" />
           </span>
         ) : null}
-        <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
+        <DrawerPageChevron>
+          <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
+        </DrawerPageChevron>
       </PopoverTrigger>
       <PopoverContent
         align="start"

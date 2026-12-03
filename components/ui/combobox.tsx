@@ -51,6 +51,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerPage,
+  DrawerPageChevron,
   DrawerPageTrigger,
   DrawerTitle,
   DrawerTrigger,
@@ -517,7 +518,9 @@ function ComboboxTrigger({
         {...(props as React.ComponentProps<typeof DrawerTrigger>)}
       >
         {children}
-        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+        <DrawerPageChevron>
+          <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+        </DrawerPageChevron>
       </ComboboxMobileTrigger>
     )
   }
@@ -668,7 +671,11 @@ function ComboboxInputImpl({
           >
             <span className="truncate">{displayLabel}</span>
             {showTrigger && (!showClear || !hasValue) && (
-              <ChevronDownIcon className="me-1.5 size-4 shrink-0 text-muted-foreground" />
+              <span className="me-1.5 shrink-0">
+                <DrawerPageChevron>
+                  <ChevronDownIcon className="size-4 text-muted-foreground" />
+                </DrawerPageChevron>
+              </span>
             )}
           </ComboboxMobileTrigger>
           {showClear && hasValue && <ComboboxClear />}

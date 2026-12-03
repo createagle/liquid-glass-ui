@@ -683,6 +683,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "hooks/use-drawer-page.ts",
+          "type": "registry:hook"
+        },
+        {
           "path": "hooks/use-mobile.ts",
           "type": "registry:hook"
         }
@@ -711,6 +715,10 @@
           "type": "registry:ui"
         },
         {
+          "path": "hooks/use-drawer-page.ts",
+          "type": "registry:hook"
+        },
+        {
           "path": "hooks/use-mobile.ts",
           "type": "registry:hook"
         },
@@ -722,8 +730,7 @@
       "dependencies": [
         "@base-ui/react",
         "cn",
-        "lucide-react",
-        "motion"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
@@ -808,6 +815,10 @@
         {
           "path": "hooks/use-drawer-page.ts",
           "type": "registry:hook"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
         }
       ],
       "dependencies": [
@@ -847,8 +858,7 @@
       "dependencies": [
         "@base-ui/react",
         "cn",
-        "lucide-react",
-        "motion"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
@@ -958,6 +968,7 @@
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/button.json",
+        "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/empty.json",
         "https://liquid-glass-ui.createagle.top/r/input-group.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
@@ -1837,6 +1848,7 @@
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/button.json",
         "https://liquid-glass-ui.createagle.top/r/checkbox.json",
+        "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/form-value.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
@@ -1945,6 +1957,7 @@
         "https://liquid-glass-ui.createagle.top/r/button-group.json",
         "https://liquid-glass-ui.createagle.top/r/button.json",
         "https://liquid-glass-ui.createagle.top/r/calendar.json",
+        "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/dropdown-menu.json",
         "https://liquid-glass-ui.createagle.top/r/empty.json",
         "https://liquid-glass-ui.createagle.top/r/input.json",

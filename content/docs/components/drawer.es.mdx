@@ -34,12 +34,13 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/drawer
 ```
 
-## Páginas
+## Páginas [#pages]
 
-En teléfonos, un `DropdownMenu` o `Popover` abierto dentro de un drawer inferior se convierte en la siguiente página de ese drawer, como en Ajustes de iOS, en lugar de apilar un segundo drawer encima. Esto es automático y también funciona cuando el menú está envuelto en tu propio componente:
+En teléfonos, un `DropdownMenu`, `ContextMenu`, `Popover`, `Select`, `Combobox` o `Command` abierto dentro de un drawer inferior se convierte en la siguiente página de ese drawer, como en Ajustes de iOS, en lugar de apilar un segundo drawer encima. Esto es automático y también funciona cuando el menú está envuelto en tu propio componente:
 
 - **Atrás** vuelve a la página anterior, al igual que elegir un elemento que cierra su menú, pulsar <kbd>Esc</kbd> y el gesto atrás de Android. Deslizar hacia abajo o tocar fuera cierra todo el drawer.
-- El título de la página proviene de `title` en `DropdownMenuContent`, o de `PopoverTitle` dentro de `PopoverHeader`.
+- El título de la página proviene de `title` en `DropdownMenuContent` / `ContextMenuContent` y `SelectContent`, de `mobileTitle` en `ComboboxContent` / `Command`, o de `PopoverTitle` dentro de `PopoverHeader`.
+- Los disparadores integrados muestran ahí «›» en lugar de su flecha habitual. En un disparador propio, envuelve la flecha en `<DrawerPageChevron>`.
 - La página anterior permanece montada y conserva su estado.
 - `Dialog`, `AlertDialog`, `Sheet` y un `Drawer` anidado siguen abriéndose por encima.
 

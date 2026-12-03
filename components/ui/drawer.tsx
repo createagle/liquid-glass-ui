@@ -5,7 +5,7 @@ import { createPortal } from "react-dom"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { cn } from "cn"
-import { ChevronLeftIcon } from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import {
   DrawerPagesContext,
@@ -13,6 +13,7 @@ import {
   type DrawerPageHandle,
   type DrawerPagesContextValue,
 } from "@/hooks/use-drawer-page"
+import { useIsMobile } from "@/hooks/use-mobile"
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -358,6 +359,166 @@ function animateDrawerHeight(popup: HTMLElement, from: number) {
   return settle
 }
 
+/** What `getSnapshotBeforeUpdate` keeps of the page that is about to leave. */
+interface LeavingPage {
+  height: number
+  ghosts: HTMLElement[]
+  scrolls: [element: Element, top: number, left: number][]
+}
+
+const runningPush = new WeakMap<HTMLElement, () => void>()
+
+/** Elements of the visible page: the drawer's own content or an opened page. */
+function getPageElements(parent: HTMLElement): HTMLElement[] {
+  return Array.from(parent.children).flatMap((child) => {
+    if (
+      !(child instanceof HTMLElement) ||
+      child.hasAttribute("data-drawer-ghost") ||
+      child.getClientRects().length === 0
+    ) {
+      return []
+    }
+    return child.dataset.slot === "drawer-pages"
+      ? getPageElements(child)
+      : [child]
+  })
+}
+
+/**
+ * Copies the visible page, which is hidden or unmounted by the time it should
+ * slide out. The copies are inert and never submit or load anything.
+ */
+function copyPage(content: HTMLElement): LeavingPage {
+  runningPush.get(content)?.()
+  const scrolls: LeavingPage["scrolls"] = []
+  const ghosts = getPageElements(content).map((element) => {
+    const ghost = element.cloneNode(true) as HTMLElement
+    const originals = [element, ...element.querySelectorAll("*")]
+    const copies = [ghost, ...ghost.querySelectorAll("*")]
+    copies.forEach((copy, index) => {
+      const { scrollTop, scrollLeft } = originals[index]
+      if (scrollTop || scrollLeft) scrolls.push([copy, scrollTop, scrollLeft])
+      copy.removeAttribute("name")
+      if (copy.matches("iframe, video, audio")) copy.removeAttribute("src")
+    })
+    ghost.setAttribute("data-drawer-ghost", "")
+    ghost.setAttribute("aria-hidden", "true")
+    ghost.inert = true
+    const style = {
+      display: getComputedStyle(element).display,
+      position: "absolute",
+      inset: "auto",
+      top: `${element.offsetTop}px`,
+      left: `${element.offsetLeft}px`,
+      width: `${element.offsetWidth}px`,
+      height: `${element.offsetHeight}px`,
+      "max-width": "none",
+      "max-height": "none",
+      margin: "0",
+    }
+    for (const [property, value] of Object.entries(style)) {
+      ghost.style.setProperty(property, value, "important")
+    }
+    return ghost
+  })
+  const popup = content.closest<HTMLElement>("[data-swipe-axis]")
+  return { height: popup?.offsetHeight ?? 0, ghosts, scrolls }
+}
+
+/**
+ * iOS navigation push: the new page slides in from the trailing edge and moves
+ * the old one out; going back reverses it. They travel side by side, since
+ * overlapping pages would show through each other on glass.
+ */
+function pushPage(
+  content: HTMLElement,
+  { height, ghosts, scrolls }: LeavingPage,
+  forward: boolean
+) {
+  const entering = getPageElements(content)
+  const popup = content.closest<HTMLElement>("[data-swipe-axis]")
+  const inline = getComputedStyle(content).direction === "rtl" ? -1 : 1
+  const width = content.clientWidth * inline
+  const trailing = { translate: `${width}px 0` }
+  const leading = { translate: `${-width}px 0` }
+  const center = { translate: "0 0" }
+
+  content.append(...ghosts)
+  for (const [element, top, left] of scrolls) {
+    element.scrollTo({ top, left, behavior: "instant" })
+  }
+
+  const animations = [
+    ...entering.map((element) =>
+      element.animate([forward ? trailing : leading, center], PAGE_TIMING)
+    ),
+    ...ghosts.map((ghost) =>
+      ghost.animate([center, forward ? leading : trailing], {
+        ...PAGE_TIMING,
+        fill: "forwards",
+      })
+    ),
+  ]
+  const settleHeight = popup ? animateDrawerHeight(popup, height) : undefined
+  const stop = () => {
+    runningPush.delete(content)
+    for (const animation of animations) animation.cancel()
+    for (const ghost of ghosts) ghost.remove()
+    settleHeight?.()
+  }
+  runningPush.set(content, stop)
+  const last = animations.at(-1)
+  if (last) last.onfinish = stop
+  else stop()
+}
+
+interface DrawerPushProps {
+  /** Grows when a page opens, shrinks on the way back. */
+  depth: number
+  /** The drawer's content or anything in it. */
+  within: React.RefObject<HTMLElement | null>
+}
+
+// A class for `getSnapshotBeforeUpdate`: the only moment the old page is still there
+class DrawerPushTransition extends React.Component<
+  DrawerPushProps & { disabled: boolean }
+> {
+  getContent() {
+    return (
+      this.props.within.current?.closest<HTMLElement>(
+        "[data-slot=drawer-content]"
+      ) ?? null
+    )
+  }
+
+  getSnapshotBeforeUpdate(previous: DrawerPushProps): LeavingPage | null {
+    const content = this.getContent()
+    return content && !this.props.disabled && previous.depth !== this.props.depth
+      ? copyPage(content)
+      : null
+  }
+
+  componentDidUpdate(
+    previous: DrawerPushProps,
+    _state: unknown,
+    leaving: LeavingPage | null
+  ) {
+    const content = this.getContent()
+    if (content && leaving) {
+      pushPage(content, leaving, this.props.depth > previous.depth)
+    }
+  }
+
+  render() {
+    return null
+  }
+}
+
+/** Slides between the pages or levels of a bottom drawer when `depth` changes. */
+function DrawerPush(props: DrawerPushProps) {
+  return <DrawerPushTransition {...props} disabled={useLiquidReducedMotion()} />
+}
+
 /**
  * Content of the drawer plus the pages opened in it (see `useDrawerPage`). The
  * content stays mounted behind a page, so it keeps its state and scroll position.
@@ -370,59 +531,49 @@ function DrawerPages({
   children?: React.ReactNode
 }) {
   const { pagesRef } = useDrawer()
-  const reduceMotion = useLiquidReducedMotion()
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [slot, setSlot] = React.useState<HTMLElement | null>(null)
   const [stack, setStack] = React.useState<readonly string[]>([])
-  const shown = React.useRef({ depth: 0, height: 0 })
+  const shownDepth = React.useRef(0)
   const returnFocus = React.useRef<HTMLElement | null>(null)
-  const settleHeight = React.useRef<(() => void) | undefined>(undefined)
   const cancelFocus = React.useRef<(() => void) | undefined>(undefined)
 
-  const value = React.useMemo<Omit<DrawerPagesContextValue, "slot" | "stack">>(() => {
-    const popup = () =>
-      contentRef.current?.closest<HTMLElement>("[data-swipe-axis]") ?? null
-    return {
+  const value = React.useMemo<Omit<DrawerPagesContextValue, "slot" | "stack">>(
+    () => ({
       add(id, entry) {
-        shown.current.height = popup()?.offsetHeight ?? 0
         pagesRef.current.set(id, entry)
         setStack((prev) => (prev.includes(id) ? prev : [...prev, id]))
       },
       remove(id) {
         const entry = pagesRef.current.get(id)
         if (!entry) return
-        shown.current.height = popup()?.offsetHeight ?? 0
         returnFocus.current = entry.trigger
         pagesRef.current.delete(id)
         setStack((prev) => prev.filter((item) => item !== id))
       },
-    }
-  }, [pagesRef])
+    }),
+    [pagesRef]
+  )
 
   React.useLayoutEffect(() => {
     const content = contentRef.current
-    const { depth, height } = shown.current
+    const depth = shownDepth.current
     if (!content || depth === stack.length) return
-    shown.current.depth = stack.length
+    shownDepth.current = stack.length
 
     const forward = stack.length > depth
-    const visible = Array.from(
-      (stack.length > 0 ? slot : content)?.children ?? []
-    ).filter(
-      (child): child is HTMLElement =>
-        child instanceof HTMLElement && child.getClientRects().length > 0
-    )
+    const page = getPageElements(content)[0]
 
     // A search field only where that does not bring up an on-screen keyboard
     const search = window.matchMedia("(pointer: fine)").matches
-      ? visible[0]?.querySelector<HTMLElement>("[data-page-search]")
+      ? page?.querySelector<HTMLElement>("[data-page-search]")
       : null
     const moveFocus = () => {
       const targets = forward
         ? [
             search,
             ...Array.from(
-              visible[0]?.querySelectorAll<HTMLElement>("[data-slot=drawer-back]") ?? []
+              page?.querySelectorAll<HTMLElement>("[data-slot=drawer-back]") ?? []
             ),
           ]
         : [returnFocus.current]
@@ -434,20 +585,7 @@ function DrawerPages({
     cancelFocus.current?.()
     const focusFrame = requestAnimationFrame(moveFocus)
     cancelFocus.current = () => cancelAnimationFrame(focusFrame)
-
-    if (reduceMotion) return
-    const rtl = getComputedStyle(content).direction === "rtl"
-    const offset = (forward ? 24 : -24) * (rtl ? -1 : 1)
-    for (const element of visible) {
-      element.animate(
-        { opacity: [0, 1], translate: [`${offset}px 0`, "0 0"] },
-        PAGE_TIMING
-      )
-    }
-    const popup = content.closest<HTMLElement>("[data-swipe-axis]")
-    settleHeight.current?.()
-    settleHeight.current = popup ? animateDrawerHeight(popup, height) : undefined
-  }, [reduceMotion, slot, stack])
+  }, [stack])
 
   const contextValue = React.useMemo(
     () => (enabled ? { ...value, slot, stack } : null),
@@ -467,6 +605,7 @@ function DrawerPages({
           )}
         >
           {children}
+          <DrawerPush depth={stack.length} within={contentRef} />
           {enabled ? (
             <div
               ref={setSlot}
@@ -576,6 +715,23 @@ function DrawerBackButton() {
       />
       <span>{t.back}</span>
     </button>
+  )
+}
+
+/**
+ * Arrow of a trigger: `children` (↓, ↕), or "›" in a bottom drawer on phones,
+ * where the menu or picker opens as the next page.
+ */
+function DrawerPageChevron({ children }: { children: React.ReactNode }) {
+  const isMobile = useIsMobile()
+  const pages = React.useContext(DrawerPagesContext)
+  return isMobile && pages ? (
+    <ChevronRightIcon
+      aria-hidden="true"
+      className="pointer-events-none size-4 shrink-0 text-muted-foreground/80 rtl:rotate-180"
+    />
+  ) : (
+    children
   )
 }
 
@@ -771,8 +927,10 @@ export {
   DrawerTitle,
   DrawerDescription,
   DrawerPage,
+  DrawerPageChevron,
   DrawerPageHeader,
   DrawerPageTrigger,
+  DrawerPush,
   scrollToSelected,
   useDrawerPageContext,
 }
