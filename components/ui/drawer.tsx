@@ -539,6 +539,16 @@ function DrawerPage({ page, title, className, children, ...props }: DrawerPagePr
   )
 }
 
+/** `ref` of a list in a drawer: opens it with the selected row in the middle. */
+function scrollToSelected(list: HTMLElement | null) {
+  const row = list?.querySelector<HTMLElement>('[aria-selected="true"]')
+  if (!list || !row) return
+  // Not `scrollIntoView`: it would also scroll the drawer and the page behind it
+  const offset =
+    row.getBoundingClientRect().top - list.getBoundingClientRect().top
+  list.scrollTop += offset - (list.clientHeight - row.offsetHeight) / 2
+}
+
 /** Navigation bar of a page: "Back" unless `leading` replaces it. */
 function DrawerPageHeader({ leading, className, ...props }: DrawerHeaderProps) {
   return (
@@ -763,5 +773,6 @@ export {
   DrawerPage,
   DrawerPageHeader,
   DrawerPageTrigger,
+  scrollToSelected,
   useDrawerPageContext,
 }

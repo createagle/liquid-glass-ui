@@ -68,3 +68,23 @@ npx shadcn@latest add @liquid-glass/calendar
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | 頂部年月標題樣式（支援下拉快速跳轉） |
 | `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | 左右翻月導覽按鈕語義變體 |
 | `showOutsideDays` | `boolean` | `true` | 是否顯示相鄰月份的補齊日期 |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Calendar` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.calendar` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<CalendarMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.calendar` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `month` | 月份 |
+| `year` | 年份 |
+| `previousMonth` | 上個月 |
+| `nextMonth` | 下個月 |
+| `today` | 今天 |
+| `selected` | 已選取 |

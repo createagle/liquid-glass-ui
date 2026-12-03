@@ -65,3 +65,23 @@ Combínalo con `Popover` para obtener un selector de fechas responsivo sin confi
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Modo de visualización de mes/año en el encabezado (admite saltos desplegables) |
 | `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | Variante semántica para los botones de mes anterior/siguiente |
 | `showOutsideDays` | `boolean` | `true` | Indica si se muestran días iniciales/finales de meses adyacentes |
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`Calendar` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.calendar` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<CalendarMessages>` | Textos personalizados combinados sobre los integrados y el `messages.calendar` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `month` | Mes |
+| `year` | Año |
+| `previousMonth` | Mes anterior |
+| `nextMonth` | Mes siguiente |
+| `today` | Hoy |
+| `selected` | Seleccionado |

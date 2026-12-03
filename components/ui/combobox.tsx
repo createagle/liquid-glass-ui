@@ -54,6 +54,7 @@ import {
   DrawerPageTrigger,
   DrawerTitle,
   DrawerTrigger,
+  scrollToSelected,
 } from "@/components/ui/drawer"
 import { FormValue } from "@/components/ui/form-value"
 import {
@@ -805,6 +806,7 @@ function ComboboxContentImpl({
       </div>
 
       <div
+        ref={scrollToSelected}
         role="listbox"
         className={cn(
           // The cards clip their content, so they would shrink instead of letting the list scroll

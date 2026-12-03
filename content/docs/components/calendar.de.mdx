@@ -65,3 +65,23 @@ Kombiniere ihn mit `Popover` für einen responsiven Date Picker ohne Zusatzkonfi
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Darstellungsmodus für Monat/Jahr im Kopf (unterstützt Dropdown-Sprünge) |
 | `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | Semantische Variante für die Buttons zum vorherigen/nächsten Monat |
 | `showOutsideDays` | `boolean` | `true` | Ob Tage angrenzender Monate am Anfang/Ende angezeigt werden |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Calendar` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.calendar` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<CalendarMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.calendar` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `month` | Monat |
+| `year` | Jahr |
+| `previousMonth` | Vorheriger Monat |
+| `nextMonth` | Nächster Monat |
+| `today` | Heute |
+| `selected` | Ausgewählt |

@@ -13,10 +13,13 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
-  LiquidGlassConfig,
+  LiquidGlassComponentConfig,
   resolveLiquidGlassLocale,
   useLiquidGlassLocaleTag,
+  useLiquidGlassTranslation,
+  type LiquidGlassLocale,
   type LiquidGlassLocaleInput,
+  type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidMaterial,
@@ -35,11 +38,123 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+export interface CalendarMessages {
+  /** Month dropdown, and the title of its list on phones. */
+  month: string
+  /** Year dropdown, and the title of its list on phones. */
+  year: string
+  previousMonth: string
+  nextMonth: string
+  /** Read out before today's date. */
+  today: string
+  /** Read out after a selected date. */
+  selected: string
+}
+
+const CALENDAR_MESSAGES: Record<LiquidGlassLocale, CalendarMessages> = {
+  en: {
+    month: "Month",
+    year: "Year",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    today: "Today",
+    selected: "Selected",
+  },
+  "zh-CN": {
+    month: "月份",
+    year: "年份",
+    previousMonth: "上个月",
+    nextMonth: "下个月",
+    today: "今天",
+    selected: "已选择",
+  },
+  "zh-TW": {
+    month: "月份",
+    year: "年份",
+    previousMonth: "上個月",
+    nextMonth: "下個月",
+    today: "今天",
+    selected: "已選取",
+  },
+  ja: {
+    month: "月",
+    year: "年",
+    previousMonth: "前の月",
+    nextMonth: "次の月",
+    today: "今日",
+    selected: "選択中",
+  },
+  ko: {
+    month: "월",
+    year: "연도",
+    previousMonth: "이전 달",
+    nextMonth: "다음 달",
+    today: "오늘",
+    selected: "선택됨",
+  },
+  es: {
+    month: "Mes",
+    year: "Año",
+    previousMonth: "Mes anterior",
+    nextMonth: "Mes siguiente",
+    today: "Hoy",
+    selected: "Seleccionado",
+  },
+  fr: {
+    month: "Mois",
+    year: "Année",
+    previousMonth: "Mois précédent",
+    nextMonth: "Mois suivant",
+    today: "Aujourd’hui",
+    selected: "Sélectionné",
+  },
+  de: {
+    month: "Monat",
+    year: "Jahr",
+    previousMonth: "Vorheriger Monat",
+    nextMonth: "Nächster Monat",
+    today: "Heute",
+    selected: "Ausgewählt",
+  },
+  pt: {
+    month: "Mês",
+    year: "Ano",
+    previousMonth: "Mês anterior",
+    nextMonth: "Próximo mês",
+    today: "Hoje",
+    selected: "Selecionado",
+  },
+  ru: {
+    month: "Месяц",
+    year: "Год",
+    previousMonth: "Предыдущий месяц",
+    nextMonth: "Следующий месяц",
+    today: "Сегодня",
+    selected: "Выбрано",
+  },
+  it: {
+    month: "Mese",
+    year: "Anno",
+    previousMonth: "Mese precedente",
+    nextMonth: "Mese successivo",
+    today: "Oggi",
+    selected: "Selezionato",
+  },
+  ar: {
+    month: "الشهر",
+    year: "السنة",
+    previousMonth: "الشهر السابق",
+    nextMonth: "الشهر التالي",
+    today: "اليوم",
+    selected: "محدد",
+  },
+}
+
 // Keeps DayPicker's `mode` union intact (a plain `Omit` would collapse it).
 type DayPickerPropsWithoutLocale<T = React.ComponentProps<typeof DayPicker>> =
   T extends unknown ? Omit<T, "locale"> : never
 
-export type CalendarProps = DayPickerPropsWithoutLocale & {
+type CalendarImplProps = DayPickerPropsWithoutLocale & {
   /**
    * Calendar language. A language tag (`"ja"`, `"zh-CN"`, `"vi"`, ...) formats
    * month and weekday names with `Intl`; a date-fns / react-day-picker `Locale`
@@ -59,6 +174,9 @@ export type CalendarProps = DayPickerPropsWithoutLocale & {
    */
   glass?: boolean
 }
+
+export type CalendarProps = CalendarImplProps &
+  Pick<LiquidGlassTextProps<CalendarMessages>, "messages">
 
 /**
  * `Intl`-based captions and weekday names for a language tag, so the calendar
@@ -86,7 +204,14 @@ function getCalendarIntl(tag: string) {
     // Older engines: keep react-day-picker's default (Sunday)
   }
   if (lang.toLowerCase().startsWith("en")) {
-    return { lang, dir, weekStartsOn, formatters: undefined }
+    return {
+      lang,
+      dir,
+      weekStartsOn,
+      fullDate: undefined,
+      labels: undefined,
+      formatters: undefined,
+    }
   }
   const caption = new Intl.DateTimeFormat(lang, {
     year: "numeric",
@@ -94,10 +219,17 @@ function getCalendarIntl(tag: string) {
   })
   const weekdayShort = new Intl.DateTimeFormat(lang, { weekday: "short" })
   const weekdayNarrow = new Intl.DateTimeFormat(lang, { weekday: "narrow" })
+  const weekdayLong = new Intl.DateTimeFormat(lang, { weekday: "long" })
+  const fullDate = new Intl.DateTimeFormat(lang, { dateStyle: "full" })
   return {
     lang,
     dir,
     weekStartsOn,
+    fullDate,
+    labels: {
+      labelGrid: (month: Date) => caption.format(month),
+      labelWeekday: (weekday: Date) => weekdayLong.format(weekday),
+    },
     formatters: {
       formatCaption: (month: Date) => caption.format(month),
       // Short names where they fit a day cell ("周一", "Mo."), else narrow ("L")
@@ -109,14 +241,19 @@ function getCalendarIntl(tag: string) {
   }
 }
 
-function Calendar(props: React.ComponentProps<typeof CalendarImpl>) {
+function Calendar({ messages, ...props }: CalendarProps) {
   // The component's own settings reach everything it renders (parts, children, overlays)
   return (
-    <LiquidGlassConfig
+    <LiquidGlassComponentConfig
+      component="calendar"
       glass={props.glass}
+      locale={
+        typeof props.locale === "object" ? props.locale.code : props.locale
+      }
+      messages={messages}
     >
       <CalendarImpl {...props} />
-    </LiquidGlassConfig>
+    </LiquidGlassComponentConfig>
   )
 }
 
@@ -129,10 +266,12 @@ function CalendarImpl({
   glass: glassProp,
   locale: localeProp,
   formatters,
+  labels,
   components,
   ...props
-}: CalendarProps) {
+}: CalendarImplProps) {
   const defaultClassNames = getDefaultClassNames()
+  const t = useLiquidGlassTranslation("calendar", CALENDAR_MESSAGES)
   const globalTag = useLiquidGlassLocaleTag()
   // A date-fns locale object wins; otherwise format with Intl in the given
   // (or global) language.
@@ -157,6 +296,8 @@ function CalendarImpl({
       showOutsideDays={showOutsideDays}
       className={cn(
         "group/calendar p-3.5 [--cell-radius:9999px] [--cell-size:2.5rem] md:p-3 md:[--cell-size:2rem]",
+        // Centered in the full width of a bottom drawer
+        "in-data-[slot=drawer-content]:mx-auto",
         "in-data-[slot=popover-content]:p-0 in-data-[slot=drawer-content]:p-0 in-data-[slot=card-content]:p-0",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
@@ -172,6 +313,25 @@ function CalendarImpl({
           date.toLocaleString(locale?.code ?? intl?.lang, { month: "short" }),
         ...intl?.formatters,
         ...formatters,
+      }}
+      labels={{
+        ...intl?.labels,
+        labelNav: () => t.month,
+        labelMonthDropdown: () => t.month,
+        labelYearDropdown: () => t.year,
+        labelPrevious: () => t.previousMonth,
+        labelNext: () => t.nextMonth,
+        labelDayButton: (date, modifiers, _options, dateLib) =>
+          [
+            modifiers.today && t.today,
+            intl?.fullDate?.format(date) ??
+              dateLib?.format(date, "PPPP") ??
+              date.toDateString(),
+            modifiers.selected && t.selected,
+          ]
+            .filter(Boolean)
+            .join(", "),
+        ...labels,
       }}
       classNames={{
         root: cn("w-fit", defaultClassNames.root),
@@ -377,7 +537,11 @@ function CalendarDayButton({
       variant="ghost"
       size="icon"
       data-day={day.date.toLocaleDateString(localeCode)}
-      data-today={modifiers.today || undefined}
+      // The solid selection wins over the tint of today's date
+      data-today={
+        (modifiers.today && (!modifiers.selected || modifiers.range_middle)) ||
+        undefined
+      }
       data-selected-single={
         modifiers.selected &&
         !modifiers.range_start &&

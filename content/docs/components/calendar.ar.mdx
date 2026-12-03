@@ -65,3 +65,23 @@ npx shadcn@latest add @liquid-glass/calendar
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | وضع عرض الشهر/السنة في الترويسة (يدعم القوائم المنسدلة) |
 | `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | النمط الدلالي لأزرار الشهر السابق/التالي |
 | `showOutsideDays` | `boolean` | `true` | عرض أيام الأشهر المجاورة في البداية والنهاية |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Calendar` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.calendar` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<CalendarMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.calendar` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `month` | الشهر |
+| `year` | السنة |
+| `previousMonth` | الشهر السابق |
+| `nextMonth` | الشهر التالي |
+| `today` | اليوم |
+| `selected` | محدد |

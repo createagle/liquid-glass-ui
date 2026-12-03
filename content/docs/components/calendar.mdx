@@ -65,3 +65,23 @@ Pair with `Popover` for a zero-config responsive date picker: a floating `20px`-
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Header month/year display mode (supports dropdown jumps) |
 | `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | Semantic variant for previous/next month buttons |
 | `showOutsideDays` | `boolean` | `true` | Whether to show leading/trailing days from adjacent months |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`Calendar` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.calendar` on the provider. See [Internationalization](/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<CalendarMessages>` | Text overrides, merged over the built-in text and the global `messages.calendar` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `month` | Month |
+| `year` | Year |
+| `previousMonth` | Previous month |
+| `nextMonth` | Next month |
+| `today` | Today |
+| `selected` | Selected |

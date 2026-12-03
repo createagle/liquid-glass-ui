@@ -65,3 +65,23 @@ npx shadcn@latest add @liquid-glass/calendar
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Режим отображения месяца/года в шапке (поддерживает выпадающие списки) |
 | `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | Семантический вариант кнопок предыдущего/следующего месяца |
 | `showOutsideDays` | `boolean` | `true` | Показывать ли дни соседних месяцев |
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`Calendar` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.calendar` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<CalendarMessages>` | Переопределения текстов поверх встроенных и глобального `messages.calendar` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `month` | Месяц |
+| `year` | Год |
+| `previousMonth` | Предыдущий месяц |
+| `nextMonth` | Следующий месяц |
+| `today` | Сегодня |
+| `selected` | Выбрано |

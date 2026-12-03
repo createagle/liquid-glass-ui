@@ -13,6 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const items = [
   ["app-bar", "appBar", "APP_BAR_MESSAGES", "AppBarMessages", ["AppBar"]],
   ["breadcrumb", "breadcrumb", "BREADCRUMB_MESSAGES", "BreadcrumbMessages", ["Breadcrumb"]],
+  ["calendar", "calendar", "CALENDAR_MESSAGES", "CalendarMessages", ["Calendar"]],
   ["carousel", "carousel", "CAROUSEL_MESSAGES", "CarouselMessages", ["Carousel"]],
   ["code-block", "codeBlock", "CODE_BLOCK_MESSAGES", "CodeBlockMessages", ["CodeBlock"]],
   ["color-picker", "colorPicker", "COLOR_PICKER_MESSAGES", "ColorPickerMessages", ["ColorPicker", "ColorPickerPanel"]],

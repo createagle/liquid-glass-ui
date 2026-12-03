@@ -66,3 +66,23 @@ npx shadcn@latest add @liquid-glass/calendar
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | 상단 연/월 표시 형식 |
 | `buttonVariant` | `ButtonProps['variant']` | `'ghost'` | 이전/다음 달 이동 버튼의 시맨틱 변형 |
 | `showOutsideDays` | `boolean` | `true` | 인접 월 날짜 표시 여부 |
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`Calendar`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.calendar`에 지정하세요. 자세한 내용은 [다국어](/ko/docs/i18n)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<CalendarMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.calendar` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `month` | 월 |
+| `year` | 연도 |
+| `previousMonth` | 이전 달 |
+| `nextMonth` | 다음 달 |
+| `today` | 오늘 |
+| `selected` | 선택됨 |

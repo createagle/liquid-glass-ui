@@ -59,6 +59,7 @@ import {
   DrawerPageTrigger,
   DrawerTitle,
   DrawerTrigger,
+  scrollToSelected,
 } from "@/components/ui/drawer"
 import { FormValue } from "@/components/ui/form-value"
 
@@ -670,6 +671,7 @@ function SelectContentImpl({
 
   const mobileList = isMobile ? (
     <div
+      ref={scrollToSelected}
       role="listbox"
       // The cards clip their content, so they would shrink instead of letting the list scroll
       className="flex flex-col gap-3 overflow-y-auto *:shrink-0 px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
