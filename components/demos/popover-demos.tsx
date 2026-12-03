@@ -2,11 +2,13 @@
 
 import * as React from 'react';
 import {
+  ChevronDownIcon,
   CompassIcon,
   SlidersHorizontalIcon,
   SunIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DrawerPageChevron } from '@/components/ui/drawer';
 import {
   Popover,
   PopoverClose,
@@ -205,5 +207,62 @@ export function PopoverQuickFormDemo({ glass = true }: { glass?: boolean }) {
         {width}px W · {radius}px radius · {padding}px padding
       </p>
     </div>
+  );
+}
+
+/** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
+export function PopoverInDrawerDemo({ glass = true }: { glass?: boolean }) {
+  const [warmth, setWarmth] = React.useState(40);
+  const [scheduled, setScheduled] = React.useState(true);
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button glass={glass} variant="secondary">
+            Display
+          </Button>
+        }
+      />
+      <PopoverContent glass={glass} className="w-80">
+        <PopoverHeader>
+          <PopoverTitle>Display</PopoverTitle>
+        </PopoverHeader>
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button variant="secondary" className="w-full justify-between">
+                Night Shift
+                <span className="ms-auto font-normal text-muted-foreground">
+                  {scheduled ? 'Scheduled' : 'Off'}
+                </span>
+                <DrawerPageChevron>
+                  <ChevronDownIcon className="opacity-70" />
+                </DrawerPageChevron>
+              </Button>
+            }
+          />
+          <PopoverContent className="w-72">
+            <PopoverHeader>
+              <PopoverTitle>Night Shift</PopoverTitle>
+            </PopoverHeader>
+            <label className="flex items-center justify-between text-[15px] md:text-[13px]">
+              Sunset to Sunrise
+              <Switch checked={scheduled} onCheckedChange={setScheduled} />
+            </label>
+            <div className="flex flex-col gap-2 text-[15px] md:text-[13px]">
+              Color Temperature
+              <Slider
+                aria-label="Color Temperature"
+                value={warmth}
+                onValueChange={(next) =>
+                  setWarmth(Array.isArray(next) ? next[0] : next)
+                }
+              />
+            </div>
+          </PopoverContent>
+        </Popover>
+      </PopoverContent>
+    </Popover>
   );
 }

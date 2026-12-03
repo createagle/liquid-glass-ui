@@ -21,6 +21,7 @@ import {
 import {
   SelectControlledDemo,
   SelectGroupedDemo,
+  SelectInDrawerDemo,
   SelectLiquidHeroDemo,
   SelectVariantsDemo,
 } from '@/components/demos/select-demos';
@@ -28,8 +29,10 @@ import {
   TreeCheckableDemo,
   TreeLiquidHeroDemo,
   TreeSelectDemo,
+  TreeSelectInDrawerDemo,
 } from '@/components/demos/tree-demos';
 import {
+  ColorPickerInDrawerDemo,
   ColorPickerLiquidHeroDemo,
   ColorPickerPanelDemo,
   ColorPickerStatesDemo,
@@ -45,6 +48,7 @@ import { FilePreviewDemo, PreviewDialogDemo } from '@/components/demos/file-prev
 import { VellumEditorDemo, VellumRendererDemo } from '@/components/demos/vellum-demos';
 import {
   DynamicIconDemo,
+  IconPickerInDrawerDemo,
   IconPickerLiquidHeroDemo,
 } from '@/components/demos/icon-picker-demos';
 import {
@@ -76,15 +80,18 @@ import {
 } from '@/components/demos/alert-dialog-demos';
 import {
   DropdownMenuCheckboxesDemo,
+  DropdownMenuInDrawerDemo,
   DropdownMenuLiquidHeroDemo,
   DropdownMenuRadioGroupDemo,
 } from '@/components/demos/dropdown-menu-demos';
 import {
+  ContextMenuInDrawerDemo,
   ContextMenuLiquidHeroDemo,
   ContextMenuViewOptionsDemo,
 } from '@/components/demos/context-menu-demos';
 import {
   PopoverAlignmentDemo,
+  PopoverInDrawerDemo,
   PopoverLiquidHeroDemo,
   PopoverQuickFormDemo,
 } from '@/components/demos/popover-demos';
@@ -141,10 +148,12 @@ import {
 } from '@/components/demos/hover-card-demos';
 import {
   CommandDialogDemo,
+  CommandInDrawerDemo,
   CommandLiquidHeroDemo,
 } from '@/components/demos/command-demos';
 import {
   ComboboxGroupedDemo,
+  ComboboxInDrawerDemo,
   ComboboxLiquidHeroDemo,
   ComboboxMultipleDemo,
 } from '@/components/demos/combobox-demos';
@@ -158,6 +167,7 @@ import {
 } from '@/components/demos/navigation-menu-demos';
 import {
   CalendarDatePickerDemo,
+  CalendarInDrawerDemo,
   CalendarDropdownDemo,
   CalendarLiquidHeroDemo,
   CalendarRangeDemo,
@@ -391,6 +401,15 @@ export const DEMO_REGISTRY = {
     mobileHeight: 520,
     tabletHeight: 400,
   },
+  'select-in-drawer': {
+    title: '抽屉中的 Select',
+    component: SelectInDrawerDemo,
+    filePath: 'components/demos/select-demos.tsx',
+    exportName: 'SelectInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 640,
+    tabletHeight: 480,
+  },
   'tree-liquid-hero': {
     title: '文件树（导航选中）',
     component: TreeLiquidHeroDemo,
@@ -419,6 +438,15 @@ export const DEMO_REGISTRY = {
     mobileHeight: 720,
     tabletHeight: 620,
   },
+  'tree-select-in-drawer': {
+    title: '抽屉中的 Tree Select',
+    component: TreeSelectInDrawerDemo,
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeSelectInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 640,
+    tabletHeight: 480,
+  },
   'color-picker-liquid-hero': {
     title: '颜色输入（色块 + 十六进制）',
     component: ColorPickerLiquidHeroDemo,
@@ -445,6 +473,15 @@ export const DEMO_REGISTRY = {
     exportName: 'ColorPickerStatesDemo',
     glassCompare: true,
     mobileHeight: 600,
+    tabletHeight: 480,
+  },
+  'color-picker-in-drawer': {
+    title: '抽屉中的 Color Picker',
+    component: ColorPickerInDrawerDemo,
+    filePath: 'components/demos/color-picker-demos.tsx',
+    exportName: 'ColorPickerInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 640,
     tabletHeight: 480,
   },
   'filter-panel-demo': {
@@ -529,6 +566,15 @@ export const DEMO_REGISTRY = {
     exportName: 'DynamicIconDemo',
     mobileHeight: 420,
     tabletHeight: 300,
+  },
+  'icon-picker-in-drawer': {
+    title: '抽屉中的 Icon Picker',
+    component: IconPickerInDrawerDemo,
+    filePath: 'components/demos/icon-picker-demos.tsx',
+    exportName: 'IconPickerInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 640,
+    tabletHeight: 480,
   },
   'liquid-glass-settings': {
     title: 'Apple 系统同款通透度调节（透明 ↔ 色调）',
@@ -713,6 +759,15 @@ export const DEMO_REGISTRY = {
     mobileHeight: 520,
     tabletHeight: 400,
   },
+  'dropdown-menu-in-drawer': {
+    title: '抽屉中的 Dropdown Menu',
+    component: DropdownMenuInDrawerDemo,
+    filePath: 'components/demos/dropdown-menu-demos.tsx',
+    exportName: 'DropdownMenuInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 640,
+    tabletHeight: 480,
+  },
   'context-menu-liquid-hero': {
     title: '液态玻璃上下文菜单（右键 / 长按）',
     component: ContextMenuLiquidHeroDemo,
@@ -731,6 +786,15 @@ export const DEMO_REGISTRY = {
     glassCompare: true,
     mobileHeight: 560,
     tabletHeight: 440,
+  },
+  'context-menu-in-drawer': {
+    title: '抽屉中的 Context Menu',
+    component: ContextMenuInDrawerDemo,
+    filePath: 'components/demos/context-menu-demos.tsx',
+    exportName: 'ContextMenuInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 640,
+    tabletHeight: 480,
   },
   'popover-liquid-hero': {
     title: '液态玻璃气泡卡片（macOS 27 ↔ iOS 27）',
@@ -759,6 +823,15 @@ export const DEMO_REGISTRY = {
     glassCompare: true,
     mobileHeight: 520,
     tabletHeight: 420,
+  },
+  'popover-in-drawer': {
+    title: '抽屉中的 Popover',
+    component: PopoverInDrawerDemo,
+    filePath: 'components/demos/popover-demos.tsx',
+    exportName: 'PopoverInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 640,
+    tabletHeight: 480,
   },
   'checkbox-liquid-hero': {
     title: '响应式复选框（含全选与半选联动）',
@@ -1051,6 +1124,15 @@ export const DEMO_REGISTRY = {
     mobileHeight: 520,
     tabletHeight: 440,
   },
+  'command-in-drawer': {
+    title: '抽屉中的 Command',
+    component: CommandInDrawerDemo,
+    filePath: 'components/demos/command-demos.tsx',
+    exportName: 'CommandInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 640,
+    tabletHeight: 480,
+  },
   'combobox-liquid-hero': {
     title: '单选可搜索下拉框',
     component: ComboboxLiquidHeroDemo,
@@ -1078,6 +1160,15 @@ export const DEMO_REGISTRY = {
     glassCompare: true,
     mobileHeight: 440,
     tabletHeight: 380,
+  },
+  'combobox-in-drawer': {
+    title: '抽屉中的 Combobox',
+    component: ComboboxInDrawerDemo,
+    filePath: 'components/demos/combobox-demos.tsx',
+    exportName: 'ComboboxInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 640,
+    tabletHeight: 480,
   },
   'menubar-liquid-hero': {
     title: '液态玻璃菜单栏（macOS 27 ↔ iOS 27）',
@@ -1153,6 +1244,15 @@ export const DEMO_REGISTRY = {
     glassCompare: true,
     mobileHeight: 540,
     tabletHeight: 440,
+  },
+  'calendar-in-drawer': {
+    title: '抽屉中的日历与长列表',
+    component: CalendarInDrawerDemo,
+    filePath: 'components/demos/calendar-demos.tsx',
+    exportName: 'CalendarInDrawerDemo',
+    glassCompare: true,
+    mobileHeight: 720,
+    tabletHeight: 640,
   },
   'app-bar-liquid-hero': {
     title: '双端站点导航（桌面顶栏 / 手机标签栏）',

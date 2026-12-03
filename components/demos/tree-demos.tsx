@@ -13,6 +13,15 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Tree, TreeSelect } from '@/components/ui/tree';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 
 interface FileNode {
   id: string;
@@ -245,5 +254,63 @@ export function TreeSelectDemo({ glass = true }: { glass?: boolean }) {
         </Field>
       </FieldGroup>
     </form>
+  );
+}
+
+/** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
+export function TreeSelectInDrawerDemo({ glass = true }: { glass?: boolean }) {
+  const uid = React.useId();
+  const departments = [
+    {
+      id: 'eng',
+      name: 'Engineering',
+      children: [
+        { id: 'eng-design', name: 'Design Systems' },
+        { id: 'eng-web', name: 'Web Frontend' },
+        { id: 'eng-ios', name: 'iOS' },
+      ],
+    },
+    {
+      id: 'design',
+      name: 'Design',
+      children: [
+        { id: 'design-hig', name: 'Human Interface' },
+        { id: 'design-motion', name: 'Motion' },
+      ],
+    },
+    { id: 'ops', name: 'Operations' },
+  ];
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button glass={glass} variant="secondary">
+            Invite Member
+          </Button>
+        }
+      />
+      <PopoverContent glass={glass} className="w-80">
+        <PopoverHeader>
+          <PopoverTitle>Invite Member</PopoverTitle>
+        </PopoverHeader>
+        <FieldGroup className="gap-4">
+          <Field>
+            <FieldLabel htmlFor={`${uid}-name`}>Name</FieldLabel>
+            <Input id={`${uid}-name`} defaultValue="Ada Chen" />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${uid}-department`}>Department</FieldLabel>
+            <TreeSelect
+              id={`${uid}-department`}
+              className="w-full"
+              title="Department"
+              data={departments}
+              defaultValue="eng-web"
+            />
+          </Field>
+        </FieldGroup>
+      </PopoverContent>
+    </Popover>
   );
 }

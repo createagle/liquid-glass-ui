@@ -113,6 +113,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 720,
     tabletHeight: 620,
   },
+  'tree-select-in-drawer': {
+    title: 'Tree Select in a Drawer',
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeSelectInDrawerDemo',
+    mobileHeight: 640,
+    tabletHeight: 480,
+  },
   'color-picker-liquid-hero': {
     title: 'Color Input (Swatch + Hex)',
     filePath: 'components/demos/color-picker-demos.tsx',
@@ -133,6 +140,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     filePath: 'components/demos/color-picker-demos.tsx',
     exportName: 'ColorPickerStatesDemo',
     mobileHeight: 600,
+    tabletHeight: 480,
+  },
+  'color-picker-in-drawer': {
+    title: 'Color Picker in a Drawer',
+    filePath: 'components/demos/color-picker-demos.tsx',
+    exportName: 'ColorPickerInDrawerDemo',
+    mobileHeight: 640,
     tabletHeight: 480,
   },
   'filter-panel-demo': {
@@ -198,6 +212,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 420,
     tabletHeight: 300,
   },
+  'icon-picker-in-drawer': {
+    title: 'Icon Picker in a Drawer',
+    filePath: 'components/demos/icon-picker-demos.tsx',
+    exportName: 'IconPickerInDrawerDemo',
+    mobileHeight: 640,
+    tabletHeight: 480,
+  },
   'select-liquid-hero': {
     title: 'Responsive Select (Dropdown / Drawer)',
     filePath: 'components/demos/select-demos.tsx',
@@ -226,6 +247,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     exportName: 'SelectControlledDemo',
     mobileHeight: 520,
     tabletHeight: 400,
+  },
+  'select-in-drawer': {
+    title: 'Select in a Drawer',
+    filePath: 'components/demos/select-demos.tsx',
+    exportName: 'SelectInDrawerDemo',
+    mobileHeight: 640,
+    tabletHeight: 480,
   },
   'liquid-glass-settings': {
     title: 'Liquid Glass Opacity (Clear ↔ Tinted)',
@@ -373,6 +401,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 520,
     tabletHeight: 400,
   },
+  'dropdown-menu-in-drawer': {
+    title: 'Dropdown Menu in a Drawer',
+    filePath: 'components/demos/dropdown-menu-demos.tsx',
+    exportName: 'DropdownMenuInDrawerDemo',
+    mobileHeight: 640,
+    tabletHeight: 480,
+  },
   'context-menu-liquid-hero': {
     title: 'Liquid Glass Context Menu',
     filePath: 'components/demos/context-menu-demos.tsx',
@@ -387,6 +422,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     exportName: 'ContextMenuViewOptionsDemo',
     mobileHeight: 560,
     tabletHeight: 440,
+  },
+  'context-menu-in-drawer': {
+    title: 'Context Menu in a Drawer',
+    filePath: 'components/demos/context-menu-demos.tsx',
+    exportName: 'ContextMenuInDrawerDemo',
+    mobileHeight: 640,
+    tabletHeight: 480,
   },
   'popover-liquid-hero': {
     title: 'Liquid Glass Popover',
@@ -409,6 +451,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     exportName: 'PopoverQuickFormDemo',
     mobileHeight: 520,
     tabletHeight: 420,
+  },
+  'popover-in-drawer': {
+    title: 'Popover in a Drawer',
+    filePath: 'components/demos/popover-demos.tsx',
+    exportName: 'PopoverInDrawerDemo',
+    mobileHeight: 640,
+    tabletHeight: 480,
   },
   'checkbox-liquid-hero': {
     title: 'Checkbox with Indeterminate State',
@@ -639,6 +688,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 520,
     tabletHeight: 440,
   },
+  'command-in-drawer': {
+    title: 'Command in a Drawer',
+    filePath: 'components/demos/command-demos.tsx',
+    exportName: 'CommandInDrawerDemo',
+    mobileHeight: 640,
+    tabletHeight: 480,
+  },
   'combobox-liquid-hero': {
     title: 'Searchable Combobox',
     filePath: 'components/demos/combobox-demos.tsx',
@@ -660,6 +716,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     exportName: 'ComboboxGroupedDemo',
     mobileHeight: 440,
     tabletHeight: 380,
+  },
+  'combobox-in-drawer': {
+    title: 'Combobox in a Drawer',
+    filePath: 'components/demos/combobox-demos.tsx',
+    exportName: 'ComboboxInDrawerDemo',
+    mobileHeight: 640,
+    tabletHeight: 480,
   },
   'menubar-liquid-hero': {
     title: 'Liquid Glass Menubar',
@@ -719,6 +782,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     exportName: 'CalendarDatePickerDemo',
     mobileHeight: 540,
     tabletHeight: 440,
+  },
+  'calendar-in-drawer': {
+    title: 'Calendar & Long Lists in Drawers',
+    filePath: 'components/demos/calendar-demos.tsx',
+    exportName: 'CalendarInDrawerDemo',
+    mobileHeight: 720,
+    tabletHeight: 640,
   },
   'app-bar-liquid-hero': {
     title: 'Responsive Site Navigation',

@@ -39,6 +39,12 @@ npx shadcn@latest add @liquid-glass/icon-picker
 
 <ComponentPreview name="dynamic-icon" />
 
+## ドロワー内で使う [#in-drawer]
+
+モバイルでは、下部ドロワー内の `IconPicker` は 2 枚目のドロワーを重ねず、[同じドロワーの次のページ](/ja/docs/components/drawer#pages)として開きます。デスクトップではこれまでどおりフローティング表示です。この例の外側は `Popover` で、モバイルでは自動的に下部ドロワーになります：
+
+<ComponentPreview name="icon-picker-in-drawer" />
+
 ## Props API
 
 ### `IconPicker`

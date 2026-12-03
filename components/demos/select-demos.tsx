@@ -23,6 +23,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 
 export function SelectLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
@@ -185,5 +193,61 @@ export function SelectControlledDemo({ glass = true }: { glass?: boolean }) {
         Clear (Current: {value ?? 'None'})
       </Button>
     </div>
+  );
+}
+
+/** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
+export function SelectInDrawerDemo({ glass = true }: { glass?: boolean }) {
+  const uid = React.useId();
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button glass={glass} variant="secondary">
+            Export Settings
+          </Button>
+        }
+      />
+      <PopoverContent glass={glass} className="w-80">
+        <PopoverHeader>
+          <PopoverTitle>Export Settings</PopoverTitle>
+        </PopoverHeader>
+        <FieldGroup className="gap-4">
+          <Field>
+            <FieldLabel htmlFor={`${uid}-format`}>Format</FieldLabel>
+            <Select defaultValue="HEIF">
+              <SelectTrigger id={`${uid}-format`} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent title="Format">
+                {['HEIF', 'JPEG', 'PNG', 'TIFF', 'RAW'].map((format) => (
+                  <SelectItem key={format} value={format}>
+                    {format}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${uid}-width`}>Width</FieldLabel>
+            <Select defaultValue="2400 px">
+              <SelectTrigger id={`${uid}-width`} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent title="Width">
+                {Array.from({ length: 40 }, (_, i) => `${(i + 1) * 100} px`).map(
+                  (width) => (
+                    <SelectItem key={width} value={width}>
+                      {width}
+                    </SelectItem>
+                  )
+                )}
+              </SelectContent>
+            </Select>
+          </Field>
+        </FieldGroup>
+      </PopoverContent>
+    </Popover>
   );
 }

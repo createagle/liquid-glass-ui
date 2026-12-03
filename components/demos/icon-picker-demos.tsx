@@ -4,6 +4,15 @@ import * as React from 'react';
 
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { DynamicIcon, IconPicker } from '@/components/ui/icon-picker';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 
 export function IconPickerLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const uid = React.useId();
@@ -63,5 +72,42 @@ export function DynamicIconDemo() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
+export function IconPickerInDrawerDemo({ glass = true }: { glass?: boolean }) {
+  const uid = React.useId();
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button glass={glass} variant="secondary">
+            Edit Category
+          </Button>
+        }
+      />
+      <PopoverContent glass={glass} className="w-80">
+        <PopoverHeader>
+          <PopoverTitle>Edit Category</PopoverTitle>
+        </PopoverHeader>
+        <FieldGroup className="gap-4">
+          <Field>
+            <FieldLabel htmlFor={`${uid}-name`}>Name</FieldLabel>
+            <Input id={`${uid}-name`} defaultValue="Travel" />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${uid}-icon`}>Icon</FieldLabel>
+            <IconPicker
+              id={`${uid}-icon`}
+              className="w-full"
+              title="Icon"
+              defaultValue="lucide:plane"
+            />
+          </Field>
+        </FieldGroup>
+      </PopoverContent>
+    </Popover>
   );
 }

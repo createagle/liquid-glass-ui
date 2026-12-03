@@ -48,6 +48,12 @@ npx shadcn@latest add @liquid-glass/dropdown-menu
 
 <ComponentPreview name="dropdown-menu-radio-group" />
 
+## Внутри Drawer [#in-drawer]
+
+На телефонах `DropdownMenu` внутри нижнего Drawer открывается как [следующая страница этого Drawer](/ru/docs/components/drawer#pages), а не вторым Drawer поверх. На десктопе остаётся плавающий вид. Внешняя панель в примере — `Popover`, который на телефонах становится нижним Drawer:
+
+<ComponentPreview name="dropdown-menu-in-drawer" />
+
 ## Примечания
 
 > **Примечание**: Base UI требует вкладывать `DropdownMenuLabel` внутрь `<DropdownMenuGroup>` для корректной доступности на десктопе и заголовков секций Inset Grouped на мобильных.

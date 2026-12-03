@@ -8,10 +8,29 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from '@/components/ui/combobox';
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import {
   Popover,
   PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export function CalendarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [date, setDate] = React.useState<Date | undefined>(
@@ -138,5 +157,111 @@ export function CalendarDatePickerDemo({ glass = true }: { glass?: boolean }) {
         </PopoverContent>
       </Popover>
     </div>
+  );
+}
+
+/** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
+export function CalendarInDrawerDemo({ glass = true }: { glass?: boolean }) {
+  const uid = React.useId();
+  const [dates, setDates] = React.useState<Record<string, Date | undefined>>({
+    Birthday: new Date(1996, 5, 12),
+    Date: new Date(2026, 5, 12),
+  });
+  const [openField, setOpenField] = React.useState<string | null>(null);
+  const rooms = Array.from({ length: 60 }, (_, index) => `Room ${index + 1}`);
+
+  const dateField = (label: string, fieldGlass?: boolean) => (
+    <Field>
+      <FieldLabel htmlFor={`${uid}-${label}`}>{label}</FieldLabel>
+      <Popover
+        open={openField === label}
+        onOpenChange={(open) => setOpenField(open ? label : null)}
+      >
+        <PopoverTrigger
+          render={
+            <Button
+              id={`${uid}-${label}`}
+              variant="secondary"
+              glass={fieldGlass}
+              className="w-full justify-start"
+            >
+              <CalendarIcon className="size-4 text-(--liquid-blue)" />
+              {dates[label]?.toLocaleDateString('en-US', { dateStyle: 'long' }) ??
+                'Pick a date'}
+            </Button>
+          }
+        />
+        <PopoverContent
+          glass={fieldGlass}
+          align="center"
+          mobileTitle={label}
+          className="w-auto p-3.5"
+        >
+          <Calendar
+            mode="single"
+            captionLayout="dropdown"
+            defaultMonth={dates[label]}
+            selected={dates[label]}
+            onSelect={(next) => {
+              setDates((prev) => ({ ...prev, [label]: next }));
+              if (next) setOpenField(null);
+            }}
+          />
+        </PopoverContent>
+      </Popover>
+    </Field>
+  );
+
+  return (
+    <FieldGroup className="w-full max-w-xs gap-5">
+      {dateField('Birthday', glass)}
+
+      <Popover>
+        <PopoverTrigger render={<Button glass={glass}>New Event</Button>} />
+        <PopoverContent glass={glass} className="w-80">
+          <PopoverHeader>
+            <PopoverTitle>New Event</PopoverTitle>
+          </PopoverHeader>
+          <FieldGroup className="gap-4">
+            <Field>
+              <FieldLabel htmlFor={`${uid}-title`}>Title</FieldLabel>
+              <Input id={`${uid}-title`} defaultValue="Weekly Sync" />
+            </Field>
+            {dateField('Date')}
+            <Field>
+              <FieldLabel htmlFor={`${uid}-room`}>Room</FieldLabel>
+              <Select defaultValue="Room 45">
+                <SelectTrigger id={`${uid}-room`} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent title="Room">
+                  {rooms.map((room) => (
+                    <SelectItem key={room} value={room}>
+                      {room}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${uid}-backup`}>Backup Room</FieldLabel>
+              <Combobox items={rooms} defaultValue="Room 45">
+                <ComboboxInput id={`${uid}-backup`} placeholder="Search rooms" />
+                <ComboboxContent mobileTitle="Backup Room">
+                  <ComboboxEmpty>No rooms found</ComboboxEmpty>
+                  <ComboboxList>
+                    {(room: string) => (
+                      <ComboboxItem key={room} value={room}>
+                        {room}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxList>
+                </ComboboxContent>
+              </Combobox>
+            </Field>
+          </FieldGroup>
+        </PopoverContent>
+      </Popover>
+    </FieldGroup>
   );
 }

@@ -27,6 +27,13 @@ import {
   CommandShortcut,
 } from '@/components/ui/command';
 import { Kbd } from '@/components/ui/kbd';
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 
 export function CommandLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [open, setOpen] = React.useState(false);
@@ -177,5 +184,54 @@ export function CommandDialogDemo({ glass = true }: { glass?: boolean }) {
         </Command>
       </CommandDialog>
     </div>
+  );
+}
+
+/** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
+export function CommandInDrawerDemo({ glass = true }: { glass?: boolean }) {
+  const [action, setAction] = React.useState('Calculator');
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button glass={glass} variant="secondary">
+            Action Button
+          </Button>
+        }
+      />
+      <PopoverContent glass={glass} className="w-80">
+        <PopoverHeader>
+          <PopoverTitle>Action Button</PopoverTitle>
+        </PopoverHeader>
+        <p className="text-[15px] text-muted-foreground md:text-[13px]">
+          Opens <span className="font-medium text-foreground">{action}</span>
+        </p>
+        <Command mobileTriggerPlaceholder="Choose an app" mobileTitle="Choose an App">
+          <CommandInput placeholder="Search apps" />
+          <CommandList>
+            <CommandEmpty>No apps found</CommandEmpty>
+            <CommandGroup heading="Apps">
+              <CommandItem onSelect={() => setAction('Calculator')}>
+                <CalculatorIcon />
+                Calculator
+              </CommandItem>
+              <CommandItem onSelect={() => setAction('Calendar')}>
+                <CalendarIcon />
+                Calendar
+              </CommandItem>
+              <CommandItem onSelect={() => setAction('Files')}>
+                <FolderOpenIcon />
+                Files
+              </CommandItem>
+              <CommandItem onSelect={() => setAction('Settings')}>
+                <SettingsIcon />
+                Settings
+              </CommandItem>
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

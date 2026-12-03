@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DrawerPageChevron } from '@/components/ui/drawer';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -33,6 +34,13 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 
 export function DropdownMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [lastAction, setLastAction] = React.useState<string | null>(null);
@@ -233,5 +241,92 @@ export function DropdownMenuRadioGroupDemo({ glass = true }: { glass?: boolean }
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
+  );
+}
+
+/** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
+export function DropdownMenuInDrawerDemo({ glass = true }: { glass?: boolean }) {
+  const [sort, setSort] = React.useState('Name');
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button glass={glass} variant="secondary">
+            Album Options
+          </Button>
+        }
+      />
+      <PopoverContent glass={glass} className="w-80">
+        <PopoverHeader>
+          <PopoverTitle>Album Options</PopoverTitle>
+        </PopoverHeader>
+        <div className="flex flex-col gap-2.5">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="secondary" className="w-full justify-between">
+                  Sort By
+                  <span className="ms-auto font-normal text-muted-foreground">
+                    {sort}
+                  </span>
+                  <DrawerPageChevron>
+                    <ChevronDownIcon className="opacity-70" />
+                  </DrawerPageChevron>
+                </Button>
+              }
+            />
+            <DropdownMenuContent title="Sort By" className="w-56">
+              <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
+                {['Name', 'Date Added', 'Date Taken', 'Size'].map((option) => (
+                  <DropdownMenuRadioItem key={option} value={option} closeOnClick>
+                    {option}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="secondary" className="w-full justify-between">
+                  Actions
+                  <DrawerPageChevron>
+                    <ChevronDownIcon className="opacity-70" />
+                  </DrawerPageChevron>
+                </Button>
+              }
+            />
+            <DropdownMenuContent title="Actions" className="w-56">
+              <DropdownMenuItem>
+                <CopyIcon />
+                Duplicate Album
+              </DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <Share2Icon />
+                  Share
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem>
+                    <WifiIcon />
+                    AirDrop
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <MailIcon />
+                    Mail
+                  </DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive">
+                <Trash2Icon />
+                Delete Album
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

@@ -135,6 +135,7 @@ pnpm start           # 启动静态产物预览服务 (serve out)
    - 保持标准 shadcn 导出名、简明清晰的 props 与 `motion/react` 动效（尊重 `useReducedMotion()`）。
 3. **编写并注册 Demo**：
    - 在 `components/demos/<name>-demos.tsx` 编写交互示例；
+   - 手机端为抽屉形态的组件须另有一个 `<name>-in-drawer` 示例与「在抽屉中使用」小节（`#in-drawer`）：外层用 `Popover`（桌面悬浮、手机抽屉），不要在桌面端也弹出 `Drawer`；
    - **同时更新 `lib/demos.tsx`（客户端组件映射）和 `lib/demo-source.ts`（服务端代码提取元信息及设备框高度）**，确保静态导出路由 `/preview/<demo-name>` 与 `Code` 源码视图同时生效。
 4. **编写中文文档与搜索索引**：
    - 新建 `content/docs/components/<name>.mdx`，包含中文标题、简介、**中文 `keywords`（供内置静态全文搜索命中）**、`<ComponentPreview name="..." />`、Shadcn Registry 安装小节（同时展示完整 URL 直接安装与先注册 `@liquid-glass` Registry 再安装两种方式，可用 `node scripts/sync-install-docs.mjs` 自动同步）、双端响应式差异说明及 Props API 表格。

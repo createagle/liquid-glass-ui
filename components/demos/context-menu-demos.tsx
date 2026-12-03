@@ -34,6 +34,14 @@ import {
 } from '@/components/ui/context-menu';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 
 export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   const [starred, setStarred] = React.useState(false);
@@ -244,5 +252,51 @@ export function ContextMenuViewOptionsDemo({ glass = true }: { glass?: boolean }
         </ContextMenuContent>
       </ContextMenu>
     </div>
+  );
+}
+
+/** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
+export function ContextMenuInDrawerDemo({ glass = true }: { glass?: boolean }) {
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button glass={glass} variant="secondary">
+            Recent Files
+          </Button>
+        }
+      />
+      <PopoverContent glass={glass} className="w-80">
+        <PopoverHeader>
+          <PopoverTitle>Recent Files</PopoverTitle>
+        </PopoverHeader>
+        <div className="flex flex-col divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-black/[0.04] dark:divide-white/[0.08] dark:bg-white/[0.07]">
+          {['Poster.sketch', 'Icons.fig', 'Layout.tsx'].map((file) => (
+            <ContextMenu key={file}>
+              <ContextMenuTrigger className="flex min-h-11 items-center gap-2.5 px-3.5 text-[15px] md:min-h-9 md:text-[13px]">
+                <FileCode2Icon className="size-4 text-muted-foreground" />
+                {file}
+                <ContextMenuButton className="-me-1.5 ms-auto" />
+              </ContextMenuTrigger>
+              <ContextMenuContent title={file} className="w-52">
+                <ContextMenuItem>
+                  <EyeIcon />
+                  Quick Look
+                </ContextMenuItem>
+                <ContextMenuItem>
+                  <CopyIcon />
+                  Copy
+                </ContextMenuItem>
+                <ContextMenuSeparator />
+                <ContextMenuItem variant="destructive">
+                  <Trash2Icon />
+                  Remove from List
+                </ContextMenuItem>
+              </ContextMenuContent>
+            </ContextMenu>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
