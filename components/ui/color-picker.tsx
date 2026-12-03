@@ -148,7 +148,8 @@ function ColorPickerPanelRoot({
       data-slot="color-picker-panel"
       aria-disabled={disabled || undefined}
       className={cn(
-        "flex flex-col gap-4 md:gap-3.5",
+        // Top space: the knob overhangs the spectrum, and the sheet's scroll area would clip it
+        "flex flex-col gap-4 pt-2.5 md:gap-3.5 md:pt-0",
         // react-colorful, restyled to the Apple 27 color well: rounded spectrum,
         // capsule hue track and white ring knobs. Its stylesheet is injected
         // unlayered, which beats Tailwind's layered utilities, hence the `!`.

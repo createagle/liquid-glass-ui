@@ -461,10 +461,11 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="w-full min-[769px]:w-56">
                   <div
-                    className="p-2"
+                    className="p-4 md:p-2"
                     onClick={(event) => event.stopPropagation()}
                   >
                     <ColorPickerField
+                      inlineOnMobile
                       label={m.cardColor}
                       clearLabel={m.colorClear}
                       placeholder={m.colorPlaceholder}
@@ -475,9 +476,9 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                       showLabel={false}
                       onValueChange={(next) => {
                         const color = normalizeBlockColor(next)
+                        // No `.focus()`: it would interrupt the picker and open the phone keyboard
                         editor
                           .chain()
-                          .focus()
                           .command(({ tr }) => {
                             tr.setNodeAttribute(target.pos, "color", color)
                             tr.setNodeAttribute(

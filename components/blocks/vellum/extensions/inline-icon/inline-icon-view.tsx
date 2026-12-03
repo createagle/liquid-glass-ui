@@ -12,15 +12,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer"
 import { Slider } from "@/components/ui/slider"
-import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "cn"
 
 import { ColorPickerField } from "../../controls/color-field"
@@ -41,7 +33,6 @@ function InlineIconViewBase({
   messages: m,
 }: ReactNodeViewProps & { messages: VellumMessages }) {
   const [open, setOpen] = React.useState(false)
-  const mobile = useIsMobile()
 
   const name = normalizeIconName(node.attrs.name)
   const size = normalizeIconSize(node.attrs.size)
@@ -151,24 +142,16 @@ function InlineIconViewBase({
 
   return (
     <NodeViewWrapper as="span" data-content-type="inline-icon">
-      {mobile ? (
-        <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerTrigger nativeButton={false} render={trigger} />
-          <DrawerContent>
-            <DrawerHeader className="px-0 pt-0 pb-3">
-              <DrawerTitle>{m.inlineIcon}</DrawerTitle>
-            </DrawerHeader>
-            <div className="space-y-3">{panelContent}</div>
-          </DrawerContent>
-        </Drawer>
-      ) : (
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger nativeButton={false} render={trigger} />
-          <PopoverContent align="start" className="w-72 space-y-3 p-3">
-            {panelContent}
-          </PopoverContent>
-        </Popover>
-      )}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger nativeButton={false} render={trigger} />
+        <PopoverContent
+          align="start"
+          mobileTitle={m.inlineIcon}
+          className="w-72 md:gap-3 md:p-3"
+        >
+          {panelContent}
+        </PopoverContent>
+      </Popover>
     </NodeViewWrapper>
   )
 }

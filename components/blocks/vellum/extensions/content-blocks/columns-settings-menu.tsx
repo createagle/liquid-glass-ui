@@ -177,9 +177,9 @@ export function ColumnsSettingsItems({
 
   const setColor = (next: string) => {
     const color = normalizeBlockColor(next)
+    // No `.focus()`: it would interrupt the picker and open the phone keyboard
     editor
       .chain()
-      .focus()
       .command(({ tr }) => {
         tr.setNodeAttribute(pos, "color", color)
         tr.setNodeAttribute(pos, "variant", "neutral")
