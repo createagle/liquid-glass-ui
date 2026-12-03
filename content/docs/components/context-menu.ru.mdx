@@ -41,7 +41,39 @@ npx shadcn@latest add @liquid-glass/context-menu
 
 <ComponentPreview name="context-menu-view-options" />
 
+## Открытие на телефонах [#phone]
+
+На экране ничто не подсказывает о долгом нажатии, поэтому дайте меню видимый вход:
+
+- **`<ContextMenuButton>`**: кнопка «⋯» внутри триггера, открывающая то же меню касанием. На десктопе скрыта. Подходит для строк и карточек, которые по касанию уже что-то открывают.
+- **`openOnTap`**: касание любой части триггера открывает меню. Для областей без другого действия по касанию, например изображения или холста.
+
+Долгое нажатие работает всегда. Пока палец удерживается, триггер слегка уменьшается, показывая, что сейчас что-то откроется.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | Телефоны: касание открывает меню наряду с долгим нажатием; элементы внутри триггера сохраняют своё касание |
+
+### `ContextMenuButton`
+
+| Свойство | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | Заменяет значок «⋯» |
+| `className` | `string` | — | Укажите `md:inline-flex`, чтобы показать кнопку и на десктопе |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ npx shadcn@latest add @liquid-glass/context-menu
 | :--- | :--- |
 | `back` | Назад |
 | `title` | Контекстное меню |
+| `more` | Другие действия |

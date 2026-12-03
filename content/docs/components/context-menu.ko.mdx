@@ -41,7 +41,39 @@ npx shadcn@latest add @liquid-glass/context-menu
 
 <ComponentPreview name="context-menu-view-options" />
 
+## 모바일에서 열기 [#phone]
+
+길게 누를 수 있다는 것은 화면에 드러나지 않으므로 눈에 보이는 진입점을 제공하세요:
+
+- **`<ContextMenuButton>`**: 트리거 안에 두는 “⋯” 버튼입니다. 탭하면 같은 메뉴가 열리고 데스크톱에서는 숨겨집니다. 탭하면 다른 내용이 열리는 목록 행과 카드에 적합합니다.
+- **`openOnTap`**: 트리거 어디를 탭해도 메뉴가 열립니다. 이미지나 캔버스처럼 탭에 다른 동작이 없는 영역에 적합합니다.
+
+길게 누르기는 항상 동작합니다. 누르고 있는 동안 트리거가 살짝 작아져 곧 무언가 열린다는 것을 알려 줍니다.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | 모바일에서 길게 누르기와 함께 탭으로도 메뉴를 엶. 트리거 안의 컨트롤은 자체 탭을 유지 |
+
+### `ContextMenuButton`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | “⋯” 아이콘 대체 |
+| `className` | `string` | — | `md:inline-flex`로 데스크톱에도 버튼 표시 |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ npx shadcn@latest add @liquid-glass/context-menu
 | :--- | :--- |
 | `back` | 뒤로 |
 | `title` | 컨텍스트 메뉴 |
+| `more` | 추가 작업 |

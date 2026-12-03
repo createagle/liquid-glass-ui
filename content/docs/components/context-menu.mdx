@@ -41,7 +41,39 @@ Combine `ContextMenuCheckboxItem` and `ContextMenuRadioGroup` for canvas guides 
 
 <ComponentPreview name="context-menu-view-options" />
 
+## Opening on Phones [#phone]
+
+Nothing on screen hints at a long press, so give the menu a visible way in:
+
+- **`<ContextMenuButton>`**: a “⋯” button inside the trigger that opens the same menu on tap. Hidden on desktop. Best for list rows and cards that already open something when tapped.
+- **`openOnTap`**: a tap anywhere on the trigger opens the menu. For areas that do nothing else when tapped, such as an image or a canvas.
+
+A long press always works too. The trigger shrinks slightly while it is held, so an accidental press shows that something is about to open.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | Phones: a tap opens the menu as well as a long press; controls inside the trigger keep their own tap |
+
+### `ContextMenuButton`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | Replaces the “⋯” icon |
+| `className` | `string` | — | Use `md:inline-flex` to show the button on desktop too |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ Combine `ContextMenuCheckboxItem` and `ContextMenuRadioGroup` for canvas guides 
 | :--- | :--- |
 | `back` | Back |
 | `title` | Context menu |
+| `more` | More actions |

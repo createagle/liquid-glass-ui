@@ -41,7 +41,39 @@ Combinez `ContextMenuCheckboxItem` et `ContextMenuRadioGroup` pour les repères 
 
 <ComponentPreview name="context-menu-view-options" />
 
+## Ouvrir sur téléphone [#phone]
+
+Rien à l’écran n’indique qu’un appui long est possible : donnez donc au menu un accès visible :
+
+- **`<ContextMenuButton>`** : un bouton « ⋯ » dans le déclencheur qui ouvre le même menu d’un toucher. Masqué sur ordinateur. Idéal pour les lignes et cartes qui ouvrent déjà quelque chose au toucher.
+- **`openOnTap`** : toucher n’importe où dans le déclencheur ouvre le menu. Pour les zones sans autre action au toucher, comme une image ou un canevas.
+
+L’appui long fonctionne toujours. Le déclencheur rétrécit légèrement pendant l’appui pour signaler qu’un élément va s’ouvrir.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | Téléphone : un toucher ouvre aussi le menu, en plus de l’appui long ; les contrôles internes gardent leur propre toucher |
+
+### `ContextMenuButton`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | Remplace l’icône « ⋯ » |
+| `className` | `string` | — | Utilisez `md:inline-flex` pour afficher aussi le bouton sur ordinateur |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ Combinez `ContextMenuCheckboxItem` et `ContextMenuRadioGroup` pour les repères 
 | :--- | :--- |
 | `back` | Retour |
 | `title` | Menu contextuel |
+| `more` | Plus d’actions |

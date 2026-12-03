@@ -44,7 +44,39 @@ npx shadcn@latest add @liquid-glass/context-menu
 
 <ComponentPreview name="context-menu-view-options" />
 
+## 手机端入口 [#phone]
+
+界面上看不出可以长按，因此要给菜单一个看得见的入口：
+
+- **`<ContextMenuButton>`**：放在触发区域里的「⋯」按钮，轻点打开同一个菜单，桌面端默认隐藏。适合轻点本身就会打开内容的列表行和卡片。
+- **`openOnTap`**：轻点触发区域任意位置即可打开菜单。适合轻点没有其他作用的区域，例如图片或画布。
+
+长按始终可用。按住时触发区域会轻微缩小，让无意中按住的用户也知道即将打开菜单。
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | 手机端轻点也能打开菜单（长按仍可用）；触发区域内的按钮等控件保留自己的点击 |
+
+### `ContextMenuButton`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | 替换「⋯」图标 |
+| `className` | `string` | — | 传 `md:inline-flex` 可在桌面端也显示该按钮 |
 
 ### `ContextMenuContent`
 
@@ -88,3 +120,4 @@ npx shadcn@latest add @liquid-glass/context-menu
 | :--- | :--- |
 | `back` | 返回 |
 | `title` | 上下文菜单 |
+| `more` | 更多操作 |

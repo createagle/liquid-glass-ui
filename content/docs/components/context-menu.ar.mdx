@@ -41,7 +41,39 @@ npx shadcn@latest add @liquid-glass/context-menu
 
 <ComponentPreview name="context-menu-view-options" />
 
+## الفتح على الهواتف [#phone]
+
+لا شيء على الشاشة يوحي بإمكانية الضغط المطوّل، لذا وفّر للقائمة مدخلًا مرئيًا:
+
+- **`<ContextMenuButton>`**: زر «⋯» داخل المشغّل يفتح القائمة نفسها بنقرة، ويكون مخفيًا على سطح المكتب. مناسب لصفوف القوائم والبطاقات التي يفتح النقر عليها محتوى آخر.
+- **`openOnTap`**: النقر في أي مكان من المشغّل يفتح القائمة. مناسب للمساحات التي لا إجراء آخر للنقر عليها، مثل صورة أو لوحة رسم.
+
+يعمل الضغط المطوّل دائمًا. ويتقلص المشغّل قليلًا أثناء الضغط للإشارة إلى أن شيئًا على وشك الفتح.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | على الهواتف: تفتح النقرة القائمة إضافة إلى الضغط المطوّل، وتحتفظ عناصر التحكم الداخلية بنقرتها |
+
+### `ContextMenuButton`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | يستبدل أيقونة «⋯» |
+| `className` | `string` | — | استخدم `md:inline-flex` لإظهار الزر على سطح المكتب أيضًا |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ npx shadcn@latest add @liquid-glass/context-menu
 | :--- | :--- |
 | `back` | رجوع |
 | `title` | قائمة السياق |
+| `more` | إجراءات أخرى |

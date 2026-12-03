@@ -41,7 +41,39 @@ Combine `ContextMenuCheckboxItem` e `ContextMenuRadioGroup` para guias e níveis
 
 <ComponentPreview name="context-menu-view-options" />
 
+## Abrir no celular [#phone]
+
+Nada na tela indica que é possível tocar e segurar, então ofereça uma entrada visível para o menu:
+
+- **`<ContextMenuButton>`**: um botão “⋯” dentro do gatilho que abre o mesmo menu com um toque. Oculto no desktop. Ideal para linhas e cartões que já abrem algo ao tocar.
+- **`openOnTap`**: tocar em qualquer parte do gatilho abre o menu. Para áreas sem outra ação ao tocar, como uma imagem ou tela de desenho.
+
+O toque longo sempre funciona. O gatilho encolhe levemente enquanto é pressionado, indicando que algo está prestes a abrir.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | Celular: um toque também abre o menu, além do toque longo; os controles internos mantêm o próprio toque |
+
+### `ContextMenuButton`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | Substitui o ícone “⋯” |
+| `className` | `string` | — | Use `md:inline-flex` para mostrar o botão também no desktop |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ Combine `ContextMenuCheckboxItem` e `ContextMenuRadioGroup` para guias e níveis
 | :--- | :--- |
 | `back` | Voltar |
 | `title` | Menu de contexto |
+| `more` | Mais ações |

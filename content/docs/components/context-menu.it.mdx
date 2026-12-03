@@ -41,7 +41,39 @@ Combina `ContextMenuCheckboxItem` e `ContextMenuRadioGroup` per guide e livelli 
 
 <ComponentPreview name="context-menu-view-options" />
 
+## Apertura su smartphone [#phone]
+
+Nulla sullo schermo suggerisce la pressione prolungata, quindi offri al menu un accesso visibile:
+
+- **`<ContextMenuButton>`**: un pulsante «⋯» dentro il trigger che apre lo stesso menu con un tocco. Nascosto su desktop. Ideale per righe e card che al tocco aprono già qualcosa.
+- **`openOnTap`**: toccare qualsiasi punto del trigger apre il menu. Per aree senza altre azioni al tocco, come un’immagine o un’area di disegno.
+
+La pressione prolungata funziona sempre. Il trigger si riduce leggermente mentre è premuto, per indicare che qualcosa sta per aprirsi.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | Smartphone: il tocco apre il menu oltre alla pressione prolungata; i controlli interni mantengono il proprio tocco |
+
+### `ContextMenuButton`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | Sostituisce l’icona «⋯» |
+| `className` | `string` | — | Usa `md:inline-flex` per mostrare il pulsante anche su desktop |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ Combina `ContextMenuCheckboxItem` e `ContextMenuRadioGroup` per guide e livelli 
 | :--- | :--- |
 | `back` | Indietro |
 | `title` | Menu contestuale |
+| `more` | Altre azioni |

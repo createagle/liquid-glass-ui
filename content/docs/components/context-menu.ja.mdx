@@ -41,7 +41,39 @@ npx shadcn@latest add @liquid-glass/context-menu
 
 <ComponentPreview name="context-menu-view-options" />
 
+## モバイルでの開き方 [#phone]
+
+長押しできることは画面からは分からないため、見える入口を用意します：
+
+- **`<ContextMenuButton>`**：トリガー内に置く「⋯」ボタン。タップで同じメニューを開き、デスクトップでは非表示です。タップで何かを開くリスト行やカードに向いています。
+- **`openOnTap`**：トリガーのどこをタップしてもメニューを開きます。画像やキャンバスなど、タップに他の動作がない領域向けです。
+
+長押しは常に使えます。押している間トリガーがわずかに縮み、まもなく何かが開くことを伝えます。
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | モバイルで長押しに加えてタップでもメニューを開く。トリガー内のコントロールは自身のタップを維持 |
+
+### `ContextMenuButton`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | 「⋯」アイコンを置き換え |
+| `className` | `string` | — | `md:inline-flex` でデスクトップにも表示 |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ npx shadcn@latest add @liquid-glass/context-menu
 | :--- | :--- |
 | `back` | 戻る |
 | `title` | コンテキストメニュー |
+| `more` | その他の操作 |

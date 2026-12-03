@@ -41,7 +41,39 @@ Combina `ContextMenuCheckboxItem` y `ContextMenuRadioGroup` para guías de lienz
 
 <ComponentPreview name="context-menu-view-options" />
 
+## Abrir en móvil [#phone]
+
+Nada en pantalla indica que se puede mantener pulsado, así que ofrece una entrada visible al menú:
+
+- **`<ContextMenuButton>`**: un botón «⋯» dentro del disparador que abre el mismo menú al tocarlo. Oculto en escritorio. Ideal para filas y tarjetas que ya abren algo al tocarlas.
+- **`openOnTap`**: tocar cualquier parte del disparador abre el menú. Para zonas sin otra acción al tocar, como una imagen o un lienzo.
+
+La pulsación larga siempre funciona. El disparador se encoge un poco mientras se mantiene pulsado, para indicar que algo está a punto de abrirse.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | Móvil: tocar también abre el menú, además de la pulsación larga; los controles internos conservan su propio toque |
+
+### `ContextMenuButton`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | Sustituye el icono «⋯» |
+| `className` | `string` | — | Usa `md:inline-flex` para mostrar el botón también en escritorio |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ Combina `ContextMenuCheckboxItem` y `ContextMenuRadioGroup` para guías de lienz
 | :--- | :--- |
 | `back` | Atrás |
 | `title` | Menú contextual |
+| `more` | Más acciones |

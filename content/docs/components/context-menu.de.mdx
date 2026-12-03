@@ -41,7 +41,39 @@ Kombiniere `ContextMenuCheckboxItem` und `ContextMenuRadioGroup` für Hilfslinie
 
 <ComponentPreview name="context-menu-view-options" />
 
+## Öffnen auf Smartphones [#phone]
+
+Dass langes Drücken möglich ist, sieht man nicht. Gib dem Menü deshalb einen sichtbaren Zugang:
+
+- **`<ContextMenuButton>`**: eine „⋯“-Schaltfläche im Auslöser, die per Tippen dasselbe Menü öffnet. Am Desktop ausgeblendet. Ideal für Listenzeilen und Karten, die beim Tippen bereits etwas öffnen.
+- **`openOnTap`**: Tippen irgendwo auf den Auslöser öffnet das Menü. Für Bereiche ohne andere Tippaktion, etwa ein Bild oder eine Leinwand.
+
+Langes Drücken funktioniert immer. Der Auslöser wird beim Halten leicht kleiner und zeigt so, dass sich gleich etwas öffnet.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger className="flex items-center">
+    Poster.sketch
+    <ContextMenuButton className="ms-auto" />
+  </ContextMenuTrigger>
+  <ContextMenuContent>…</ContextMenuContent>
+</ContextMenu>
+```
+
 ## Props API
+
+### `ContextMenuTrigger`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `openOnTap` | `boolean` | `false` | Smartphones: Tippen öffnet das Menü zusätzlich zum langen Drücken; Steuerelemente im Auslöser behalten ihr eigenes Tippen |
+
+### `ContextMenuButton`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | `⋯` | Ersetzt das „⋯“-Symbol |
+| `className` | `string` | — | Mit `md:inline-flex` auch am Desktop anzeigen |
 
 ### `ContextMenuContent`
 
@@ -85,3 +117,4 @@ Kombiniere `ContextMenuCheckboxItem` und `ContextMenuRadioGroup` für Hilfslinie
 | :--- | :--- |
 | `back` | Zurück |
 | `title` | Kontextmenü |
+| `more` | Weitere Aktionen |

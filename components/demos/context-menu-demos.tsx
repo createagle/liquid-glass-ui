@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import {
   ContextMenu,
+  ContextMenuButton,
   ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuGroup,
@@ -43,7 +44,7 @@ export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean })
       <ContextMenu>
         <ContextMenuTrigger
           render={<Card glass={glass} />}
-          className="w-full cursor-context-menu gap-0 p-5 text-start transition-transform duration-150 active:scale-[0.99]"
+          className="w-full cursor-context-menu gap-0 p-5 text-start"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -59,12 +60,15 @@ export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean })
                 </p>
               </div>
             </div>
-            {starred ? (
-              <StarIcon className="size-4 shrink-0 fill-amber-400 text-amber-400" />
-            ) : null}
+            <div className="flex shrink-0 items-center gap-2">
+              {starred ? (
+                <StarIcon className="size-4 fill-amber-400 text-amber-400" />
+              ) : null}
+              <ContextMenuButton />
+            </div>
           </div>
-          <div className="mt-4 rounded-xl border border-dashed border-foreground/15 bg-black/[0.03] px-3 py-2 text-center text-xs text-muted-foreground dark:bg-white/[0.05]">
-            Right-click or long-press here
+          <div className="mt-4 rounded-xl border border-dashed border-foreground/15 bg-black/[0.03] px-3 py-2 text-center text-xs text-muted-foreground max-md:hidden dark:bg-white/[0.05]">
+            Right-click here
           </div>
         </ContextMenuTrigger>
 
@@ -159,6 +163,7 @@ export function ContextMenuViewOptionsDemo({ glass = true }: { glass?: boolean }
     <div className="flex w-full max-w-sm flex-col items-center gap-3">
       <ContextMenu>
         <ContextMenuTrigger
+          openOnTap
           render={<Card glass={glass} />}
           className="h-44 w-full cursor-context-menu items-center justify-center gap-0 p-5 text-center"
         >

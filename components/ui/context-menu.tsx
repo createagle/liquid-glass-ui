@@ -9,6 +9,7 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  EllipsisIcon,
 } from "lucide-react"
 
 import { useDrawerPage, type DrawerPageHandle } from "@/hooks/use-drawer-page"
@@ -27,21 +28,23 @@ import {
 export interface ContextMenuMessages {
   back: string
   title: string
+  /** Name of `<ContextMenuButton>`. */
+  more: string
 }
 
 const CONTEXT_MENU_MESSAGES: Record<LiquidGlassLocale, ContextMenuMessages> = {
-  en: { back: "Back", title: "Context menu" },
-  "zh-CN": { back: "返回", title: "上下文菜单" },
-  "zh-TW": { back: "返回", title: "內容選單" },
-  ja: { back: "戻る", title: "コンテキストメニュー" },
-  ko: { back: "뒤로", title: "컨텍스트 메뉴" },
-  es: { back: "Atrás", title: "Menú contextual" },
-  fr: { back: "Retour", title: "Menu contextuel" },
-  de: { back: "Zurück", title: "Kontextmenü" },
-  pt: { back: "Voltar", title: "Menu de contexto" },
-  ru: { back: "Назад", title: "Контекстное меню" },
-  it: { back: "Indietro", title: "Menu contestuale" },
-  ar: { back: "رجوع", title: "قائمة السياق" },
+  en: { back: "Back", title: "Context menu", more: "More actions" },
+  "zh-CN": { back: "返回", title: "上下文菜单", more: "更多操作" },
+  "zh-TW": { back: "返回", title: "內容選單", more: "更多動作" },
+  ja: { back: "戻る", title: "コンテキストメニュー", more: "その他の操作" },
+  ko: { back: "뒤로", title: "컨텍스트 메뉴", more: "추가 작업" },
+  es: { back: "Atrás", title: "Menú contextual", more: "Más acciones" },
+  fr: { back: "Retour", title: "Menu contextuel", more: "Plus d’actions" },
+  de: { back: "Zurück", title: "Kontextmenü", more: "Weitere Aktionen" },
+  pt: { back: "Voltar", title: "Menu de contexto", more: "Mais ações" },
+  ru: { back: "Назад", title: "Контекстное меню", more: "Другие действия" },
+  it: { back: "Indietro", title: "Menu contestuale", more: "Altre azioni" },
+  ar: { back: "رجوع", title: "قائمة السياق", more: "إجراءات أخرى" },
 }
 import {
   LiquidMaterial,
@@ -70,6 +73,8 @@ interface ContextMenuContextValue {
   page: DrawerPageHandle | null
   open: boolean
   setOpen: (next: boolean) => void
+  /** Opens on phones; the trigger gets the focus back. */
+  openFrom: (trigger: HTMLElement) => void
   subStack: SubmenuEntry[]
   pushSub: (id: string, title: React.ReactNode) => void
   popSub: () => void
@@ -246,12 +251,21 @@ function ContextMenuRoot({
     },
   })
 
+  const openFrom = React.useCallback(
+    (trigger: HTMLElement) => {
+      if (page) page.show(trigger)
+      else setOpen(true)
+    },
+    [page, setOpen]
+  )
+
   const ctxValue = React.useMemo<ContextMenuContextValue>(
     () => ({
       isMobile,
       page,
       open: currentOpen,
       setOpen,
+      openFrom,
       subStack,
       pushSub,
       popSub,
@@ -261,6 +275,7 @@ function ContextMenuRoot({
     [
       currentOpen,
       isMobile,
+      openFrom,
       page,
       popSub,
       pushSub,
@@ -331,40 +346,93 @@ function ContextMenuTouchTarget({
   return useRender({ defaultTagName: "div", render, props })
 }
 
+/** Time until a held finger opens the menu; the press starts to show after `delay`. */
+const LONG_PRESS = { total: 450, delay: 150 }
+
+/** Controls inside the trigger keep their own tap. */
+const TAP_TARGETS =
+  "a, button, input, select, textarea, label, [role=button], [role=switch], [role=checkbox]"
+
+export interface ContextMenuTriggerProps
+  extends ContextMenuPrimitive.Trigger.Props {
+  /**
+   * Phones: a tap opens the menu as well as a long press. For areas that do
+   * nothing else when tapped, such as an image or a canvas.
+   * @default false
+   */
+  openOnTap?: boolean
+}
+
 function ContextMenuTrigger({
   className,
   render,
+  openOnTap = false,
   onPointerDown,
   onPointerMove,
   onPointerUp,
   onPointerCancel,
   onPointerLeave,
+  onTouchEnd,
+  onClick,
   onClickCapture,
   onContextMenu,
+  onKeyDown,
   children,
   ...props
-}: ContextMenuPrimitive.Trigger.Props) {
-  const { isMobile, setOpen } = useContextMenuContext()
+}: ContextMenuTriggerProps) {
+  const { isMobile, open, openFrom } = useContextMenuContext()
+  const reduceMotion = useLiquidReducedMotion()
   const timerRef = React.useRef<number | null>(null)
   const startPosRef = React.useRef<{ x: number; y: number } | null>(null)
   const longPressedRef = React.useRef(false)
+  const pressRef = React.useRef<Animation | null>(null)
 
-  const clearTimer = React.useCallback(() => {
+  const endPress = React.useCallback(() => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current)
       timerRef.current = null
     }
     startPosRef.current = null
+
+    const press = pressRef.current
+    const element = (press?.effect as KeyframeEffect | null)?.target
+    pressRef.current = null
+    if (!press || !element) return
+    const { scale } = getComputedStyle(element)
+    press.cancel()
+    if (scale !== getComputedStyle(element).scale) {
+      element.animate(
+        { scale: [scale, "1"] },
+        { duration: 220, easing: "cubic-bezier(0.22,1,0.36,1)" }
+      )
+    }
   }, [])
 
-  React.useEffect(() => clearTimer, [clearTimer])
+  React.useEffect(() => endPress, [endPress])
 
   if (isMobile) {
+    const openMenu = (trigger: HTMLElement) => {
+      // The area itself usually cannot take the focus back, its "⋯" button can
+      openFrom(
+        trigger.tabIndex >= 0
+          ? trigger
+          : (trigger.querySelector<HTMLElement>(
+              "[data-slot=context-menu-button]"
+            ) ?? trigger)
+      )
+    }
+
     return (
       <ContextMenuTouchTarget
         render={render as useRender.ComponentProps<"div">["render"]}
         data-slot="context-menu-trigger"
         className={cn("select-none [-webkit-touch-callout:none]", className as string)}
+        {...(openOnTap && {
+          role: "button",
+          tabIndex: 0,
+          "aria-haspopup": "menu",
+          "aria-expanded": open,
+        })}
         onPointerDown={(e) => {
           ;(
             onPointerDown as
@@ -372,14 +440,29 @@ function ContextMenuTrigger({
               | undefined
           )?.(e)
           if (e.button !== 0 && e.pointerType === "mouse") return
+          endPress()
           longPressedRef.current = false
           startPosRef.current = { x: e.clientX, y: e.clientY }
-          clearTimer()
+          const trigger = e.currentTarget
+          if (!reduceMotion) {
+            // Gives way while held: something is about to open
+            pressRef.current = trigger.animate(
+              { scale: ["1", "0.97"] },
+              {
+                delay: LONG_PRESS.delay,
+                duration: LONG_PRESS.total - LONG_PRESS.delay,
+                easing: "ease-out",
+                fill: "forwards",
+              }
+            )
+          }
           timerRef.current = window.setTimeout(() => {
             longPressedRef.current = true
-            timerRef.current = null
-            setOpen(true)
-          }, 450)
+            endPress()
+            // Android; browsers block it before the first tap on the page
+            if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(10)
+            openMenu(trigger)
+          }, LONG_PRESS.total)
         }}
         onPointerMove={(e) => {
           ;(
@@ -393,7 +476,7 @@ function ContextMenuTrigger({
               e.clientY - startPosRef.current.y
             )
             if (dist > 10) {
-              clearTimer()
+              endPress()
             }
           }
         }}
@@ -401,7 +484,7 @@ function ContextMenuTrigger({
           ;(
             onPointerUp as React.PointerEventHandler<HTMLDivElement> | undefined
           )?.(e)
-          clearTimer()
+          endPress()
         }}
         onPointerCancel={(e) => {
           ;(
@@ -409,7 +492,7 @@ function ContextMenuTrigger({
               | React.PointerEventHandler<HTMLDivElement>
               | undefined
           )?.(e)
-          clearTimer()
+          endPress()
         }}
         onPointerLeave={(e) => {
           ;(
@@ -417,7 +500,17 @@ function ContextMenuTrigger({
               | React.PointerEventHandler<HTMLDivElement>
               | undefined
           )?.(e)
-          clearTimer()
+          endPress()
+        }}
+        onTouchEnd={(e) => {
+          ;(onTouchEnd as React.TouchEventHandler<HTMLDivElement> | undefined)?.(
+            e
+          )
+          if (longPressedRef.current) {
+            // Or the tap that follows lands on the menu, now under the finger
+            if (e.cancelable) e.preventDefault()
+            longPressedRef.current = false
+          }
         }}
         onClickCapture={(e) => {
           ;(
@@ -431,14 +524,45 @@ function ContextMenuTrigger({
             longPressedRef.current = false
           }
         }}
+        onClick={(e) => {
+          ;(onClick as React.MouseEventHandler<HTMLDivElement> | undefined)?.(e)
+          if (!openOnTap || e.defaultPrevented) return
+          const control = (e.target as Element).closest(TAP_TARGETS)
+          if (
+            control &&
+            control !== e.currentTarget &&
+            e.currentTarget.contains(control)
+          ) {
+            return
+          }
+          openMenu(e.currentTarget)
+        }}
+        onKeyDown={(e) => {
+          ;(onKeyDown as React.KeyboardEventHandler<HTMLDivElement> | undefined)?.(
+            e
+          )
+          if (
+            openOnTap &&
+            !e.defaultPrevented &&
+            e.target === e.currentTarget &&
+            // Native buttons already turn these keys into a click
+            !e.currentTarget.matches("button, a[href]") &&
+            (e.key === "Enter" || e.key === " ")
+          ) {
+            e.preventDefault()
+            openMenu(e.currentTarget)
+          }
+        }}
         onContextMenu={(e) => {
           ;(
             onContextMenu as React.MouseEventHandler<HTMLDivElement> | undefined
           )?.(e)
           if (!e.defaultPrevented) {
             e.preventDefault()
-            clearTimer()
-            setOpen(true)
+            // Android also sends this event for the long press handled above
+            if (longPressedRef.current) return
+            endPress()
+            openMenu(e.currentTarget)
           }
         }}
         {...(props as React.HTMLAttributes<HTMLDivElement>)}
@@ -457,13 +581,77 @@ function ContextMenuTrigger({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       onPointerLeave={onPointerLeave}
+      onTouchEnd={onTouchEnd}
+      onClick={onClick}
       onClickCapture={onClickCapture}
       onContextMenu={onContextMenu}
+      onKeyDown={onKeyDown}
       render={render}
       {...props}
     >
       {children}
     </ContextMenuPrimitive.Trigger>
+  )
+}
+
+/**
+ * Visible way in for phones, where nothing hints at a long press: a "⋯" button
+ * that opens the same menu on tap. Place it inside `<ContextMenuTrigger>`.
+ * Hidden on desktop; `className="md:inline-flex"` shows it there too.
+ */
+function ContextMenuButton({
+  className,
+  children,
+  onClick,
+  onPointerDown,
+  ...props
+}: React.ComponentProps<"button">) {
+  const { isMobile, open, openFrom } = useContextMenuContext()
+  const t = useLiquidGlassTranslation("contextMenu", CONTEXT_MENU_MESSAGES)
+
+  return (
+    <button
+      type="button"
+      aria-label={t.more}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      data-slot="context-menu-button"
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        // Not a long press on the area around it
+        event.stopPropagation()
+      }}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented) return
+        // The row may be a link or open something when tapped
+        event.preventDefault()
+        event.stopPropagation()
+        const button = event.currentTarget
+        if (isMobile) {
+          openFrom(button)
+          return
+        }
+        const { left, bottom } = button.getBoundingClientRect()
+        button.dispatchEvent(
+          new MouseEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            clientX: left,
+            clientY: bottom,
+          })
+        )
+      }}
+      className={cn(
+        "relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none select-none md:hidden",
+        "transition-colors after:absolute after:-inset-1.5 hover:bg-black/[0.06] focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45 active:bg-black/[0.1] dark:hover:bg-white/[0.1] dark:active:bg-white/[0.16]",
+        "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5",
+        className
+      )}
+      {...props}
+    >
+      {children ?? <EllipsisIcon aria-hidden="true" />}
+    </button>
   )
 }
 
@@ -1249,6 +1437,7 @@ function ContextMenuShortcut({
 export {
   ContextMenu,
   ContextMenuTrigger,
+  ContextMenuButton,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuCheckboxItem,
