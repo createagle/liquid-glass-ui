@@ -31,7 +31,7 @@ declare module "@tiptap/core" {
 }
 
 const CARD_BASE_CLASS =
-  "flex flex-col rounded-[16px] border bg-(--vellum-well) p-4 transition-colors duration-200 ease-apple"
+  "flex flex-col rounded-[16px] border bg-(--vellum-well) p-4 transition-colors duration-200"
 
 /**
  * A generic card container. It imposes no structure — the user composes it

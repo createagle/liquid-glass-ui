@@ -160,7 +160,7 @@ function ColorPickerPanelRoot({
         "md:[&>.react-colorful>:first-child]:h-36! md:[&>.react-colorful>:first-child]:rounded-[10px]!",
         "[&>.react-colorful>:last-child]:h-7! [&>.react-colorful>:last-child]:flex-none! [&>.react-colorful>:last-child]:rounded-full! md:[&>.react-colorful>:last-child]:h-5!",
         "[&_[role=slider]>div]:size-7! [&_[role=slider]>div]:border-[3px]! [&_[role=slider]>div]:shadow-[0_1px_5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(0,0,0,0.12)]! md:[&_[role=slider]>div]:size-[22px]!",
-        "[&_[role=slider]:focus-visible>div]:ring-3 [&_[role=slider]:focus-visible>div]:ring-(--apple-blue)/45",
+        "[&_[role=slider]:focus-visible>div]:ring-3 [&_[role=slider]:focus-visible>div]:ring-(--liquid-blue)/45",
         disabled && "pointer-events-none opacity-45",
         className
       )}
@@ -190,7 +190,7 @@ function ColorPickerPanelRoot({
                 className={cn(
                   "size-9 cursor-pointer rounded-full shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.14)] outline-offset-2 transition-transform duration-150 ease-out active:scale-90 motion-reduce:transition-none md:size-6.5",
                   "aria-pressed:outline-[2.5px] aria-pressed:outline-current aria-pressed:outline-solid",
-                  "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                  "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 )}
                 style={{ backgroundColor: preset, color: preset }}
                 onClick={() => setValue(normalizeHex(preset))}
@@ -313,7 +313,7 @@ function ColorPickerRoot({
           >
             {!valid && (
               // "No color": the system's red diagonal slash
-              <span className="absolute top-1/2 left-1/2 h-[1.5px] w-[120%] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-(--apple-red)" />
+              <span className="absolute top-1/2 left-1/2 h-[1.5px] w-[120%] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-(--liquid-red)" />
             )}
           </span>
         </PopoverTrigger>
@@ -340,7 +340,9 @@ function ColorPickerRoot({
         maxLength={7}
         autoComplete="off"
         spellCheck={false}
-        className={cn("font-mono tabular-nums", inputClassName)}
+        // Hex codes read left to right; the empty field keeps the placeholder's direction
+        dir={value ? "ltr" : undefined}
+        className={cn("font-mono tabular-nums rtl:text-right", inputClassName)}
         onChange={(event) => setValue(event.target.value)}
         onBlur={(event) => {
           // Expand `#abc` and uppercase once the user leaves the field.

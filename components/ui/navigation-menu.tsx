@@ -390,10 +390,10 @@ const navigationMenuTriggerStyle = cva(
   [
     "group/navigation-menu-trigger inline-flex h-8.5 w-max cursor-pointer items-center justify-center rounded-full px-3 py-1 text-[14px] font-medium whitespace-nowrap text-foreground/90 outline-none select-none md:h-7.5 md:px-3 md:text-[13px]",
     "transition-[background-color,color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
-    "focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45",
+    "focus-visible:ring-2 focus-visible:ring-(--liquid-blue)/45",
     "disabled:pointer-events-none disabled:opacity-45",
     "data-popup-open:bg-black/[0.09] data-popup-open:text-foreground dark:data-popup-open:bg-white/[0.16]",
-    "data-active:bg-(--apple-blue)/14! data-active:font-semibold data-active:text-(--apple-blue)! dark:data-active:bg-(--apple-blue)/22!",
+    "data-active:bg-(--liquid-blue)/14! data-active:font-semibold data-active:text-(--liquid-blue)! dark:data-active:bg-(--liquid-blue)/22!",
     "hover:bg-black/[0.06] dark:hover:bg-white/[0.11]",
   ].join(" ")
 )
@@ -450,7 +450,7 @@ function NavigationMenuTrigger({
       >
         {children}{" "}
         <ChevronDownIcon
-          className="relative top-px ml-1 size-3.5 opacity-70 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-popup-open/navigation-menu-trigger:rotate-180"
+          className="relative top-px ms-1 size-3.5 opacity-70 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-popup-open/navigation-menu-trigger:rotate-180"
           aria-hidden="true"
         />
       </NavigationMenuMobileTrigger>
@@ -471,7 +471,7 @@ function NavigationMenuTrigger({
     >
       {children}{" "}
       <ChevronDownIcon
-        className="relative top-px ml-1 size-3.5 opacity-70 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-popup-open/navigation-menu-trigger:rotate-180"
+        className="relative top-px ms-1 size-3.5 opacity-70 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-popup-open/navigation-menu-trigger:rotate-180"
         aria-hidden="true"
       />
     </NavigationMenuPrimitive.Trigger>
@@ -588,8 +588,8 @@ function NavigationMenuPositioner({
 const navigationMenuLinkClassName = cn(
   "flex items-center gap-2 rounded-full px-3 py-1.5 text-[14px] font-medium text-foreground/90 transition-[background-color,color] duration-150 outline-none select-none md:text-[13px]",
   "hover:bg-black/[0.06] focus:bg-black/[0.06] dark:hover:bg-white/[0.11] dark:focus:bg-white/[0.11]",
-  "focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45",
-  "data-active:bg-(--apple-blue)/14! data-active:font-semibold data-active:text-(--apple-blue)! dark:data-active:bg-(--apple-blue)/22!",
+  "focus-visible:ring-2 focus-visible:ring-(--liquid-blue)/45",
+  "data-active:bg-(--liquid-blue)/14! data-active:font-semibold data-active:text-(--liquid-blue)! dark:data-active:bg-(--liquid-blue)/22!",
   "in-data-[slot=navigation-menu-content]:flex-col in-data-[slot=navigation-menu-content]:items-start in-data-[slot=navigation-menu-content]:gap-1 in-data-[slot=navigation-menu-content]:rounded-[16px] in-data-[slot=navigation-menu-content]:bg-black/[0.04] in-data-[slot=navigation-menu-content]:p-3.5 in-data-[slot=navigation-menu-content]:hover:bg-black/[0.05] in-data-[slot=navigation-menu-content]:focus:bg-black/[0.05] in-data-[slot=navigation-menu-content]:active:bg-black/[0.08] md:in-data-[slot=navigation-menu-content]:rounded-[14px] md:in-data-[slot=navigation-menu-content]:bg-transparent md:in-data-[slot=navigation-menu-content]:p-2.5 dark:in-data-[slot=navigation-menu-content]:bg-white/[0.07] dark:in-data-[slot=navigation-menu-content]:hover:bg-white/[0.08] dark:in-data-[slot=navigation-menu-content]:focus:bg-white/[0.08] md:dark:in-data-[slot=navigation-menu-content]:bg-transparent",
   "[&_svg:not([class*='size-'])]:size-4"
 )

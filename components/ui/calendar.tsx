@@ -186,12 +186,12 @@ function CalendarImpl({
         ),
         button_previous: cn(
           buttonVariants({ variant: buttonVariant, size: "icon" }),
-          "pointer-events-auto size-9 rounded-full p-0 text-(--apple-blue) select-none hover:bg-black/[0.06] aria-disabled:opacity-35 md:size-7 dark:hover:bg-white/[0.1]",
+          "pointer-events-auto size-9 rounded-full p-0 text-(--liquid-blue) select-none hover:bg-black/[0.06] aria-disabled:opacity-35 md:size-7 dark:hover:bg-white/[0.1]",
           defaultClassNames.button_previous
         ),
         button_next: cn(
           buttonVariants({ variant: buttonVariant, size: "icon" }),
-          "pointer-events-auto size-9 rounded-full p-0 text-(--apple-blue) select-none hover:bg-black/[0.06] aria-disabled:opacity-35 md:size-7 dark:hover:bg-white/[0.1]",
+          "pointer-events-auto size-9 rounded-full p-0 text-(--liquid-blue) select-none hover:bg-black/[0.06] aria-disabled:opacity-35 md:size-7 dark:hover:bg-white/[0.1]",
           defaultClassNames.button_next
         ),
         month_caption: cn(
@@ -203,7 +203,7 @@ function CalendarImpl({
           defaultClassNames.dropdowns
         ),
         dropdown_root: cn(
-          "relative inline-flex items-center rounded-full bg-black/[0.05] px-2.5 py-1 transition-colors hover:bg-black/[0.09] focus-within:ring-2 focus-within:ring-(--apple-blue)/45 dark:bg-white/[0.09] dark:hover:bg-white/[0.14]",
+          "relative inline-flex items-center rounded-full bg-black/[0.05] px-2.5 py-1 transition-colors hover:bg-black/[0.09] focus-within:ring-2 focus-within:ring-(--liquid-blue)/45 dark:bg-white/[0.09] dark:hover:bg-white/[0.14]",
           defaultClassNames.dropdown_root
         ),
         dropdown: cn(
@@ -237,15 +237,15 @@ function CalendarImpl({
           defaultClassNames.day
         ),
         range_start: cn(
-          "relative isolate z-0 rounded-l-full before:pointer-events-none before:absolute before:inset-y-0 before:right-0 before:left-1/2 before:-z-10 before:bg-(--apple-blue)/14 dark:before:bg-(--apple-blue)/22 [&:has([data-range-end=true])]:before:hidden",
+          "relative isolate z-0 rounded-s-full before:pointer-events-none before:absolute before:inset-y-0 before:end-0 before:start-1/2 before:-z-10 before:bg-(--liquid-blue)/14 dark:before:bg-(--liquid-blue)/22 [&:has([data-range-end=true])]:before:hidden",
           defaultClassNames.range_start
         ),
         range_middle: cn(
-          "relative isolate z-0 rounded-none bg-(--apple-blue)/14 first:rounded-l-full last:rounded-r-full dark:bg-(--apple-blue)/22",
+          "relative isolate z-0 rounded-none bg-(--liquid-blue)/14 first:rounded-s-full last:rounded-e-full dark:bg-(--liquid-blue)/22",
           defaultClassNames.range_middle
         ),
         range_end: cn(
-          "relative isolate z-0 rounded-r-full before:pointer-events-none before:absolute before:inset-y-0 before:right-1/2 before:left-0 before:-z-10 before:bg-(--apple-blue)/14 dark:before:bg-(--apple-blue)/22 [&:has([data-range-start=true])]:before:hidden",
+          "relative isolate z-0 rounded-e-full before:pointer-events-none before:absolute before:inset-y-0 before:end-1/2 before:start-0 before:-z-10 before:bg-(--liquid-blue)/14 dark:before:bg-(--liquid-blue)/22 [&:has([data-range-start=true])]:before:hidden",
           defaultClassNames.range_end
         ),
         today: cn("rounded-full", defaultClassNames.today),
@@ -391,12 +391,12 @@ function CalendarDayButton({
         "relative isolate z-10 flex aspect-square size-(--cell-size) w-full min-w-(--cell-size) flex-col gap-0.5 rounded-full border-0 p-0 text-[15px] leading-none font-normal text-foreground tabular-nums md:text-[13px]",
         "hover:bg-black/[0.07] hover:text-foreground dark:hover:bg-white/[0.12]",
         "group-data-[outside=true]/day:text-foreground/30",
-        "group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-3 group-data-[focused=true]/day:ring-(--apple-blue)/40",
-        "data-[today=true]:bg-(--apple-blue)/12! data-[today=true]:font-semibold data-[today=true]:text-(--apple-blue)!",
-        "data-[range-middle=true]:rounded-full data-[range-middle=true]:bg-transparent data-[range-middle=true]:font-medium data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-(--apple-blue)/18!",
-        "data-[selected-single=true]:bg-(--apple-blue)! data-[selected-single=true]:font-semibold data-[selected-single=true]:text-white! data-[selected-single=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)]",
-        "data-[range-start=true]:bg-(--apple-blue)! data-[range-start=true]:font-semibold data-[range-start=true]:text-white! data-[range-start=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)]",
-        "data-[range-end=true]:bg-(--apple-blue)! data-[range-end=true]:font-semibold data-[range-end=true]:text-white! data-[range-end=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)]",
+        "group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-3 group-data-[focused=true]/day:ring-(--liquid-blue)/40",
+        "data-[today=true]:bg-(--liquid-blue)/12! data-[today=true]:font-semibold data-[today=true]:text-(--liquid-blue)!",
+        "data-[range-middle=true]:rounded-full data-[range-middle=true]:bg-transparent data-[range-middle=true]:font-medium data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-(--liquid-blue)/18!",
+        "data-[selected-single=true]:bg-(--liquid-blue)! data-[selected-single=true]:font-semibold data-[selected-single=true]:text-white! data-[selected-single=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--liquid-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)]",
+        "data-[range-start=true]:bg-(--liquid-blue)! data-[range-start=true]:font-semibold data-[range-start=true]:text-white! data-[range-start=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--liquid-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)]",
+        "data-[range-end=true]:bg-(--liquid-blue)! data-[range-end=true]:font-semibold data-[range-end=true]:text-white! data-[range-end=true]:shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--liquid-blue)_52%,transparent),inset_0_1px_0_rgba(255,255,255,0.3)]",
         "[&>span]:text-[11px] [&>span]:opacity-75",
         defaultClassNames.day,
         className

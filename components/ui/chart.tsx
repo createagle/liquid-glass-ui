@@ -77,8 +77,10 @@ function ChartContainer({
           // grid and cursor washes in the system separator / fill colors
           "flex aspect-video justify-center text-[12px] md:text-[11px] [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground",
           "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-black/[0.08] dark:[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-white/[0.1] [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-black/[0.08] dark:[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-white/[0.1] [&_.recharts-reference-line_[stroke='#ccc']]:stroke-black/[0.16] dark:[&_.recharts-reference-line_[stroke='#ccc']]:stroke-white/[0.2]",
-          "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-black/[0.16] dark:[&_.recharts-curve.recharts-tooltip-cursor]:stroke-white/[0.2] [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-black/[0.04] dark:[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-white/[0.06] [&_.recharts-radial-bar-background-sector]:fill-(--apple-fill-bordered-ios) md:[&_.recharts-radial-bar-background-sector]:fill-(--apple-fill-bordered-mac)",
+          "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-black/[0.16] dark:[&_.recharts-curve.recharts-tooltip-cursor]:stroke-white/[0.2] [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-black/[0.04] dark:[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-white/[0.06] [&_.recharts-radial-bar-background-sector]:fill-(--liquid-fill-bordered-ios) md:[&_.recharts-radial-bar-background-sector]:fill-(--liquid-fill-bordered-mac)",
           "[&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-surface]:outline-hidden",
+          // Recharts lays text out with left-to-right `text-anchor`
+          "[&_.recharts-surface]:[direction:ltr]",
           className
         )}
         {...props}

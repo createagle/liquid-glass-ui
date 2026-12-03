@@ -185,10 +185,10 @@ export function themeConfigFromTokens() {
     lineStyle: "curve",
     generalizationLineColor: v("--muted-foreground"),
     associativeLineColor: v("--muted-foreground"),
-    associativeLineActiveColor: v("--apple-blue"),
+    associativeLineActiveColor: v("--liquid-blue"),
     associativeLineTextColor: v("--foreground"),
     root: {
-      fillColor: v("--apple-blue"),
+      fillColor: v("--liquid-blue"),
       color: "#fff",
       borderWidth: 0,
       fontSize: 18,
@@ -223,10 +223,10 @@ export function themeConfigFromTokens() {
  * live, so frames follow theme changes in the canvas and in saved SVGs.
  */
 export const OUTER_FRAME_STYLE = {
-  strokeColor: "var(--apple-blue)",
-  fill: "color-mix(in oklab, var(--apple-blue) 8%, transparent)",
+  strokeColor: "var(--liquid-blue)",
+  fill: "color-mix(in oklab, var(--liquid-blue) 8%, transparent)",
   /** Label chip: theme accent background, white text. */
-  textFill: "var(--apple-blue)",
+  textFill: "var(--liquid-blue)",
   color: "#fff",
 }
 

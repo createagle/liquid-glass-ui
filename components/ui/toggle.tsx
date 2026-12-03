@@ -30,15 +30,15 @@ const toggleVariants = cva(
   [
     "group/toggle relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent font-medium whitespace-nowrap outline-none select-none",
     "transition-[background-color,color,border-color,box-shadow,opacity] duration-200 ease-out",
-    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+    "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-45",
-    "aria-invalid:border-(--apple-red) aria-invalid:ring-3 aria-invalid:ring-(--apple-red)/25",
+    "aria-invalid:border-(--liquid-red) aria-invalid:ring-3 aria-invalid:ring-(--liquid-red)/25",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
     "tracking-[-0.015em] md:tracking-[-0.005em]",
     // Pressed: kit `Segmented Controls / On` (solid accent, white glyph).
     // `!important` so hover / press washes (incl. `md:` / `dark:` /
     // Over-Glass ones) never turn it gray under the white glyph.
-    "data-pressed:bg-(--apple-blue)! data-pressed:text-white! data-pressed:active:bg-(--apple-blue-pressed)!",
+    "data-pressed:bg-(--liquid-blue)! data-pressed:text-white! data-pressed:active:bg-(--liquid-blue-pressed)!",
   ].join(" "),
   {
     variants: {
@@ -46,16 +46,16 @@ const toggleVariants = cva(
         // Borderless toolbar item: neutral wash on hover / press
         default: [
           "bg-transparent text-foreground/85",
-          "hover:bg-(--apple-fill-bordered-ios) active:bg-(--apple-fill-bordered-ios-pressed)",
-          "md:hover:bg-(--apple-fill-bordered-mac-hover) md:active:bg-(--apple-fill-bordered-mac-pressed)",
-          "data-[surface=over-glass]:hover:bg-(--apple-fill-over-glass) data-[surface=over-glass]:active:bg-(--apple-fill-over-glass-pressed)",
+          "hover:bg-(--liquid-fill-bordered-ios) active:bg-(--liquid-fill-bordered-ios-pressed)",
+          "md:hover:bg-(--liquid-fill-bordered-mac-hover) md:active:bg-(--liquid-fill-bordered-mac-pressed)",
+          "data-[surface=over-glass]:hover:bg-(--liquid-fill-over-glass) data-[surface=over-glass]:active:bg-(--liquid-fill-over-glass-pressed)",
         ].join(" "),
 
         // Bordered: kit `Bordered` neutral fill (iOS tertiary fill -> macOS 8%)
         outline: [
-          "bg-(--apple-fill-bordered-ios) text-foreground/90 active:bg-(--apple-fill-bordered-ios-pressed)",
-          "md:bg-(--apple-fill-bordered-mac) md:hover:bg-(--apple-fill-bordered-mac-hover) md:active:bg-(--apple-fill-bordered-mac-pressed)",
-          "data-[surface=over-glass]:bg-(--apple-fill-over-glass) data-[surface=over-glass]:active:bg-(--apple-fill-over-glass-pressed)",
+          "bg-(--liquid-fill-bordered-ios) text-foreground/90 active:bg-(--liquid-fill-bordered-ios-pressed)",
+          "md:bg-(--liquid-fill-bordered-mac) md:hover:bg-(--liquid-fill-bordered-mac-hover) md:active:bg-(--liquid-fill-bordered-mac-pressed)",
+          "data-[surface=over-glass]:bg-(--liquid-fill-over-glass) data-[surface=over-glass]:active:bg-(--liquid-fill-over-glass-pressed)",
         ].join(" "),
       },
       size: {
@@ -144,7 +144,7 @@ function Toggle({
           "hover:after:bg-white/10 active:after:bg-black/6 dark:hover:after:bg-white/6 dark:active:after:bg-white/16",
           // Pressed glass: the accent washes over the glass (kit `Tinted`)
           "data-pressed:bg-transparent! data-pressed:active:bg-transparent!",
-          "data-pressed:after:bg-(--apple-blue)/90! data-pressed:active:after:bg-(--apple-blue-pressed)!",
+          "data-pressed:after:bg-(--liquid-blue)/90! data-pressed:active:after:bg-(--liquid-blue-pressed)!",
           // Opacity on the host would make it a Backdrop Root and blank the glass
           "disabled:opacity-100 disabled:*:opacity-45 disabled:text-(--lq-text-dim)",
         ],

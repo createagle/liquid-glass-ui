@@ -90,7 +90,7 @@ function MermaidViewBase({
         className={cn(
           "rounded-lg outline-none",
           editor.isEditable &&
-            "cursor-pointer hover:bg-(--vellum-well) focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45",
+            "cursor-pointer hover:bg-(--vellum-well) focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
         )}
       >
         {error ? (

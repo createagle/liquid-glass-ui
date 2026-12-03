@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useDirection } from "@base-ui/react/direction-provider"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -179,14 +180,14 @@ const treeRowAppearance: Record<TreeAppearance, string> = {
   list: [
     "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
     "md:hover:bg-black/[0.045] dark:md:hover:bg-white/[0.07] md:active:bg-black/[0.07] dark:md:active:bg-white/[0.11]",
-    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+    "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
   ].join(" "),
   // macOS 27 Menu Item: accent highlight with white label (same as SelectItem)
   menu: [
     "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
-    "md:hover:bg-(--apple-blue) md:hover:text-white md:focus-visible:bg-(--apple-blue) md:focus-visible:text-white",
-    "md:active:bg-(--apple-blue) md:hover:data-selected:text-white md:focus-visible:data-selected:text-white",
-    "max-md:focus-visible:ring-3 max-md:focus-visible:ring-(--apple-blue)/40",
+    "md:hover:bg-(--liquid-blue) md:hover:text-white md:focus-visible:bg-(--liquid-blue) md:focus-visible:text-white",
+    "md:active:bg-(--liquid-blue) md:hover:data-selected:text-white md:focus-visible:data-selected:text-white",
+    "max-md:focus-visible:ring-3 max-md:focus-visible:ring-(--liquid-blue)/40",
   ].join(" "),
 }
 
@@ -218,14 +219,32 @@ function TreeGroup({
   )
 }
 
+/** `event.key` with ← → swapped in right-to-left layouts, where → points at the parent. */
+function getInlineKey(event: React.KeyboardEvent<HTMLElement>) {
+  if (getComputedStyle(event.currentTarget).direction === "rtl") {
+    if (event.key === "ArrowLeft") return "ArrowRight"
+    if (event.key === "ArrowRight") return "ArrowLeft"
+  }
+  return event.key
+}
+
+interface DrillMotion {
+  direction: 1 | -1
+  rtl: boolean
+}
+
 const drillVariants = {
   // iOS navigation push: the new level slides in from the trailing edge while
   // the old one drifts 30% toward the leading edge and fades; pop reverses it.
-  enter: (direction: 1 | -1) =>
-    direction > 0 ? { x: "100%", opacity: 1 } : { x: "-30%", opacity: 0 },
+  enter: ({ direction, rtl }: DrillMotion) =>
+    direction > 0
+      ? { x: rtl ? "-100%" : "100%", opacity: 1 }
+      : { x: rtl ? "30%" : "-30%", opacity: 0 },
   center: { x: 0, opacity: 1 },
-  exit: (direction: 1 | -1) =>
-    direction > 0 ? { x: "-30%", opacity: 0 } : { x: "100%", opacity: 1 },
+  exit: ({ direction, rtl }: DrillMotion) =>
+    direction > 0
+      ? { x: rtl ? "30%" : "-30%", opacity: 0 }
+      : { x: rtl ? "-100%" : "100%", opacity: 1 },
 }
 
 /** One level of the mobile drill-down view. */
@@ -236,7 +255,7 @@ function TreeDrillLevel({
   ref,
 }: {
   animate: boolean
-  direction: 1 | -1
+  direction: DrillMotion
   children: React.ReactNode
   ref?: React.Ref<HTMLDivElement>
 }) {
@@ -482,6 +501,11 @@ function TreeRoot<T>({
     return path
   })
   const [drillDirection, setDrillDirection] = React.useState<1 | -1>(1)
+  const rtl = useDirection() === "rtl"
+  const drillMotion = React.useMemo<DrillMotion>(
+    () => ({ direction: drillDirection, rtl }),
+    [drillDirection, rtl]
+  )
   const focusAfterDrill = React.useRef(false)
   // Drop any part of the path that no longer exists (data changed).
   const levelPath: string[] = []
@@ -569,7 +593,7 @@ function TreeRoot<T>({
   ) => {
     const meta = metaMap.get(id)
     const hasChildren = (meta?.childrenIds.length ?? 0) > 0
-    switch (event.key) {
+    switch (getInlineKey(event)) {
       case "ArrowDown":
         event.preventDefault()
         focusRow("next", event.currentTarget)
@@ -645,16 +669,16 @@ function TreeRoot<T>({
             tabIndex={id === tabStopId ? 0 : -1}
             className={cn(
               // Apple iOS 27 list row (44pt touch target, 16pt) ↔ macOS 27 Outline View row (28px, 13px)
-              "group/tree-row relative flex min-h-11 w-full cursor-default items-center gap-1.5 rounded-[10px] pr-2.5 pl-1.5 text-[16px] text-foreground outline-none select-none",
+              "group/tree-row relative flex min-h-11 w-full cursor-default items-center gap-1.5 rounded-[10px] pe-2.5 ps-1.5 text-[16px] text-foreground outline-none select-none",
               "transition-colors duration-100 motion-reduce:transition-none",
-              "md:min-h-7 md:rounded-[7px] md:pr-2 md:pl-1 md:text-[13px]",
+              "md:min-h-7 md:rounded-[7px] md:pe-2 md:ps-1 md:text-[13px]",
               "[&_svg]:pointer-events-none [&_svg]:shrink-0",
               treeRowAppearance[appearance],
               isSelected &&
                 (showSelectedCheck
-                  ? "font-medium text-(--apple-blue)"
+                  ? "font-medium text-(--liquid-blue)"
                   : // Navigation tree: whole-row highlight, same as an active Sidebar item
-                    "bg-(--apple-blue)/14 font-semibold text-(--apple-blue) md:hover:bg-(--apple-blue)/18 dark:bg-(--apple-blue)/22 dark:md:hover:bg-(--apple-blue)/26"),
+                    "bg-(--liquid-blue)/14 font-semibold text-(--liquid-blue) md:hover:bg-(--liquid-blue)/18 dark:bg-(--liquid-blue)/22 dark:md:hover:bg-(--liquid-blue)/26"),
               "data-disabled:pointer-events-none data-disabled:opacity-40"
             )}
             onClick={() => activateRow(id, node)}
@@ -694,7 +718,7 @@ function TreeRoot<T>({
                   <ChevronRightIcon
                     className={cn(
                       "size-[18px] stroke-[2.25] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:size-3.5",
-                      expanded && "rotate-90"
+                      expanded ? "rotate-90" : "rtl:rotate-180"
                     )}
                   />
                 )}
@@ -720,7 +744,7 @@ function TreeRoot<T>({
               <span
                 data-slot="tree-icon"
                 className={cn(
-                  "flex shrink-0 items-center text-(--apple-blue) [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4",
+                  "flex shrink-0 items-center text-(--liquid-blue) [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4",
                   appearance === "menu" &&
                     "md:group-hover/tree-row:text-white md:group-focus-visible/tree-row:text-white"
                 )}
@@ -734,7 +758,7 @@ function TreeRoot<T>({
             {showCheck && (
               <CheckIcon
                 data-slot="tree-check"
-                className="size-[18px] stroke-[2.25] text-(--apple-blue) md:size-3.5 md:group-hover/tree-row:text-current md:group-focus-visible/tree-row:text-current"
+                className="size-[18px] stroke-[2.25] text-(--liquid-blue) md:size-3.5 md:group-hover/tree-row:text-current md:group-focus-visible/tree-row:text-current"
               />
             )}
           </div>
@@ -764,7 +788,7 @@ function TreeRoot<T>({
 
     const drillRowClassName = cn(
       // Apple iOS 27 inset grouped list row (50pt, 16pt), same as Select / DropdownMenu on mobile
-      "group/tree-row flex min-h-[50px] w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-[16px] text-foreground outline-none select-none",
+      "group/tree-row flex min-h-[50px] w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-start text-[16px] text-foreground outline-none select-none",
       "transition-colors active:bg-black/[0.06] dark:active:bg-white/[0.1]",
       "focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08]",
       "data-disabled:pointer-events-none data-disabled:opacity-40",
@@ -778,7 +802,7 @@ function TreeRoot<T>({
       return icon != null && icon !== false ? (
         <span
           data-slot="tree-icon"
-          className="flex shrink-0 items-center text-(--apple-blue) [&_svg:not([class*='size-'])]:size-5"
+          className="flex shrink-0 items-center text-(--liquid-blue) [&_svg:not([class*='size-'])]:size-5"
         >
           {icon}
         </span>
@@ -791,7 +815,7 @@ function TreeRoot<T>({
       node: T
     ) => {
       const hasChildren = (metaMap.get(id)?.childrenIds.length ?? 0) > 0
-      switch (event.key) {
+      switch (getInlineKey(event)) {
         case "ArrowDown":
           event.preventDefault()
           focusRow("next", event.currentTarget)
@@ -853,12 +877,12 @@ function TreeRoot<T>({
         <AnimatePresence
           initial={false}
           mode="popLayout"
-          custom={drillDirection}
+          custom={drillMotion}
         >
           <TreeDrillLevel
             key={levelKey}
             animate={animate}
-            direction={drillDirection}
+            direction={drillMotion}
           >
             {levelParent ? (
               // iOS 27 navigation bar: back button + title of the opened parent
@@ -870,9 +894,9 @@ function TreeRoot<T>({
                   type="button"
                   data-slot="tree-drill-back"
                   onClick={() => popLevel()}
-                  className="absolute top-1/2 left-0 inline-flex h-8 -translate-y-1/2 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 active:opacity-60"
+                  className="absolute top-1/2 start-0 inline-flex h-8 -translate-y-1/2 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60"
                 >
-                  <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25]" />
+                  <ChevronLeftIcon className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] rtl:rotate-180" />
                   <span>{t.back}</span>
                 </button>
                 <span className="truncate text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground">
@@ -916,7 +940,7 @@ function TreeRoot<T>({
                           (showRadios
                             ? "font-medium"
                             : // Navigation tree: accent label, like an active Sidebar item
-                              "font-semibold text-(--apple-blue)")
+                              "font-semibold text-(--liquid-blue)")
                       )}
                       onClick={() =>
                         hasChildren ? pushLevel(id) : activateRow(id, node)
@@ -929,7 +953,7 @@ function TreeRoot<T>({
                     >
                       {checkable ? (
                         <span
-                          className="-my-2 -ml-1 flex shrink-0 items-center self-stretch py-2 pr-1 pl-1"
+                          className="-my-2 -ms-1 flex shrink-0 items-center self-stretch py-2 pe-1 ps-1"
                           onClick={(event) => event.stopPropagation()}
                         >
                           <Checkbox
@@ -945,7 +969,7 @@ function TreeRoot<T>({
                       {radioColumn ? (
                         <span
                           data-slot="tree-radio"
-                          className="-my-2 -ml-1 flex shrink-0 items-center self-stretch py-2 pr-1 pl-1"
+                          className="-my-2 -ms-1 flex shrink-0 items-center self-stretch py-2 pe-1 ps-1"
                           onClick={(event) => event.stopPropagation()}
                         >
                           {isNodeSelectable(node) ? (
@@ -976,7 +1000,7 @@ function TreeRoot<T>({
                         {renderLabel(node)}
                       </span>
                       {hasChildren ? (
-                        <ChevronRightIcon className="size-[18px] text-foreground/40" />
+                        <ChevronRightIcon className="size-[18px] text-foreground/40 rtl:rotate-180" />
                       ) : null}
                     </div>
                   )
@@ -1298,7 +1322,7 @@ function TreeSelectRoot<T>({
         ) : null}
         <span
           data-slot="tree-select-value"
-          className="flex min-w-0 flex-1 items-center gap-2 truncate text-left"
+          className="flex min-w-0 flex-1 items-center gap-2 truncate text-start"
         >
           {firstNode ? (
             <>
@@ -1308,6 +1332,7 @@ function TreeSelectRoot<T>({
                 // Multiple mode: "+N" for the other picks, like Mail's recipient field
                 <span
                   data-slot="tree-select-count"
+                  dir="ltr"
                   className="shrink-0 rounded-full bg-black/[0.07] px-1.5 text-[12px] leading-[18px] font-semibold text-muted-foreground tabular-nums md:text-[11px] md:leading-4 dark:bg-white/[0.12]"
                 >
                   +{displayNodes.length - 1}
@@ -1324,7 +1349,7 @@ function TreeSelectRoot<T>({
             tabIndex={-1}
             aria-label={t.clear}
             data-slot="tree-select-clear"
-            className="relative -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] md:size-4"
+            className="relative -me-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] md:size-4"
             onPointerDown={(event) => {
               event.stopPropagation()
               event.preventDefault()

@@ -81,7 +81,7 @@ function SearchCustomTag({ tagName, children, ...rest }: CustomTagProps) {
   return (
     <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-md border border-black/[0.08] bg-black/[0.03] px-1.5 py-0.5 text-xs text-foreground dark:border-white/[0.1] dark:bg-white/[0.06]">
       {tagName && (
-        <code className="rounded bg-(--apple-blue)/15 px-1 py-0.25 font-mono text-[11px] font-medium text-(--apple-blue)">
+        <code className="rounded bg-(--liquid-blue)/15 px-1 py-0.25 font-mono text-[11px] font-medium text-(--liquid-blue)">
           {tagName}
         </code>
       )}
@@ -101,7 +101,7 @@ const searchMdComponents = {
     return (
       <span
         {...props}
-        className="rounded-xs bg-(--apple-blue)/15 text-(--apple-blue) underline"
+        className="rounded-xs bg-(--liquid-blue)/15 text-(--liquid-blue) underline"
       />
     );
   },
@@ -243,7 +243,7 @@ function SearchResultRow({
       selectionTone="subtle"
       onSelect={() => onSelect(item.url)}
       className={cn(
-        'relative min-h-0 w-full flex-col items-stretch gap-0.5 rounded-[11px] px-3 py-2 text-left text-[13.5px] md:px-2.5 md:py-2',
+        'relative min-h-0 w-full flex-col items-stretch gap-0.5 rounded-[11px] px-3 py-2 text-start text-[13.5px] md:px-2.5 md:py-2',
         isPage && 'pt-2 pb-1.5'
       )}
     >
@@ -259,7 +259,7 @@ function SearchResultRow({
           {item.breadcrumbs.map((crumb, index) => (
             <React.Fragment key={`${crumb}-${index}`}>
               {index > 0 && (
-                <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground/65" />
+                <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground/65 rtl:rotate-180" />
               )}
               <span>{crumb}</span>
             </React.Fragment>

@@ -188,7 +188,7 @@ export function ChartEditDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-1">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pe-1">
           {/* Chart type selector */}
           <div className="flex flex-col gap-1.5">
             <Label>{m.chartTypeLabel}</Label>
@@ -278,13 +278,13 @@ export function ChartEditDialog({
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-black/[0.06] bg-black/[0.025] dark:border-white/[0.08] dark:bg-white/[0.04]">
-                    <th className="min-w-28 px-2 py-1.5 text-left text-xs font-medium text-muted-foreground">
+                    <th className="min-w-28 px-2 py-1.5 text-start text-xs font-medium text-muted-foreground">
                       {m.chartCategory}
                     </th>
                     {visibleSeries.map((s, seriesIndex) => (
                       <th
                         key={s.key}
-                        className="min-w-28 px-1.5 py-1.5 text-left"
+                        className="min-w-28 px-1.5 py-1.5 text-start"
                       >
                         <div className="flex items-center gap-1">
                           <span
@@ -386,7 +386,7 @@ export function ChartEditDialog({
                     showLegend: event.target.checked,
                   }))
                 }
-                className="size-4 accent-(--apple-blue)"
+                className="size-4 accent-(--liquid-blue)"
               />
               {m.chartShowLegend}
             </label>

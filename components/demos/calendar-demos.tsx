@@ -115,7 +115,7 @@ export function CalendarDatePickerDemo({ glass = true }: { glass?: boolean }) {
         <PopoverTrigger
           render={
             <Button variant="secondary" glass={glass} className="min-w-56 justify-start">
-              <CalendarIcon className="size-4 text-(--apple-blue)" />
+              <CalendarIcon className="size-4 text-(--liquid-blue)" />
               <span>{label}</span>
             </Button>
           }

@@ -68,7 +68,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         >
           <SidebarHeader>
             <div className="flex items-center gap-2 px-1.5 pt-1 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-(--apple-blue) text-white shadow-xs group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:rounded-[10px]">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-(--liquid-blue) text-white shadow-xs group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:rounded-[10px]">
                 <FolderIcon className="size-4" />
               </div>
               <div className="min-w-0 group-data-[collapsible=icon]:hidden">
@@ -131,7 +131,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                       <span>Projects</span>
                       <ChevronRightIcon
                         className={`ml-auto size-3.5 transition-transform duration-150 ${
-                          tagsOpen ? 'rotate-90' : ''
+                          tagsOpen ? 'rotate-90' : 'rtl:rotate-180'
                         }`}
                       />
                     </SidebarMenuButton>
@@ -143,7 +143,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                           <span>Apple UI Kit 27</span>
                           <ChevronRightIcon
                             className={`ml-auto size-3.5 transition-transform duration-150 ${
-                              kitOpen ? 'rotate-90' : ''
+                              kitOpen ? 'rotate-90' : 'rtl:rotate-180'
                             }`}
                           />
                         </SidebarMenuSubButton>
@@ -167,7 +167,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                               <span>iOS 27 Spec</span>
                               <ChevronRightIcon
                                 className={`ml-auto size-3.5 transition-transform duration-150 ${
-                                  iosOpen ? 'rotate-90' : ''
+                                  iosOpen ? 'rotate-90' : 'rtl:rotate-180'
                                 }`}
                               />
                             </SidebarMenuSubButton>
@@ -257,7 +257,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           </SidebarFooter>
         </Sidebar>
 
-        <SidebarInset glass={glass} className="m-2.5 ml-0 rounded-[22px] max-md:ml-2.5">
+        <SidebarInset glass={glass} className="m-2.5 ms-0 rounded-[22px] max-md:ms-2.5">
           <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-3.5 dark:border-white/[0.08]">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
@@ -265,7 +265,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                 Active: {activeItem}
               </span>
             </div>
-            <Badge glass={glass} variant="secondary">⌘B</Badge>
+            <Badge glass={glass} variant="secondary" dir="ltr">⌘B</Badge>
           </header>
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
             <p className="text-[14px] font-semibold text-foreground">
@@ -372,7 +372,7 @@ export function SidebarRightDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/25">
       <SidebarProvider className="h-full min-h-0">
-        <SidebarInset glass={glass} className="m-2.5 mr-0 rounded-[22px] max-md:mr-2.5">
+        <SidebarInset glass={glass} className="m-2.5 me-0 rounded-[22px] max-md:me-2.5">
           <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-4 dark:border-white/[0.08]">
             <span className="text-[13px] font-semibold">Canvas</span>
             <SidebarTrigger />

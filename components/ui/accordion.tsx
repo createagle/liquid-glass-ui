@@ -100,13 +100,13 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group/accordion-trigger relative flex min-h-11 flex-1 cursor-pointer items-center justify-between gap-3 rounded-[10px] py-2.5 text-left outline-none select-none md:min-h-8 md:rounded-[6px] md:py-1.5",
+          "group/accordion-trigger relative flex min-h-11 flex-1 cursor-pointer items-center justify-between gap-3 rounded-[10px] py-2.5 text-start outline-none select-none md:min-h-8 md:rounded-[6px] md:py-1.5",
           // iOS 27 Body (17px) -> macOS 27 13px medium
           "text-[17px] font-normal tracking-[-0.02em] text-foreground md:text-[13px] md:font-medium md:tracking-normal",
           "transition-colors duration-150 active:text-foreground/70",
-          "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+          "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
           "aria-disabled:pointer-events-none aria-disabled:opacity-45",
-          "**:data-[slot=accordion-trigger-icon]:ml-auto",
+          "**:data-[slot=accordion-trigger-icon]:ms-auto",
           className
         )}
         {...props}
@@ -115,7 +115,7 @@ function AccordionTrigger({
         <ChevronRightIcon
           data-slot="accordion-trigger-icon"
           aria-hidden="true"
-          className="pointer-events-none size-[18px] shrink-0 text-muted-foreground/80 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-aria-expanded/accordion-trigger:rotate-90 motion-reduce:transition-none md:size-3.5"
+          className="pointer-events-none size-[18px] shrink-0 text-muted-foreground/80 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-aria-expanded/accordion-trigger:rotate-90 rtl:rotate-180 rtl:group-aria-expanded/accordion-trigger:rotate-90 motion-reduce:transition-none md:size-3.5"
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
@@ -140,7 +140,7 @@ function AccordionContent({
       <div
         className={cn(
           "pb-3 text-[15px] leading-relaxed text-muted-foreground md:pb-2.5 md:text-[13px] md:leading-normal",
-          "[&_a]:text-(--apple-blue) [&_a]:underline-offset-3 [&_a]:hover:underline [&_p:not(:last-child)]:mb-3",
+          "[&_a]:text-(--liquid-blue) [&_a]:underline-offset-3 [&_a]:hover:underline [&_p:not(:last-child)]:mb-3",
           className
         )}
       >

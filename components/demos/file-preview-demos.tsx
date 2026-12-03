@@ -81,7 +81,7 @@ const SAMPLES: SampleFile[] = [
     group: 'Documents & Office',
     size: '37 KB',
     icon: FileTextIcon,
-    tile: 'bg-(--apple-blue)',
+    tile: 'bg-(--liquid-blue)',
   },
   {
     name: 'release-brief.rtf',
@@ -759,7 +759,7 @@ export function PreviewDialogDemo({ glass = true }: { glass?: boolean }) {
                 }}
               />
             }
-            className="w-full cursor-pointer text-left"
+            className="w-full cursor-pointer text-start"
           >
             <ItemMedia>
               <span className={`flex size-8 items-center justify-center rounded-[8px] text-white ${sample.tile}`}>
@@ -772,7 +772,7 @@ export function PreviewDialogDemo({ glass = true }: { glass?: boolean }) {
                 {sample.kind} · {sample.size}
               </ItemDescription>
             </ItemContent>
-            <ItemActions className="text-[13px] text-(--apple-blue)">Preview</ItemActions>
+            <ItemActions className="text-[13px] text-(--liquid-blue)">Preview</ItemActions>
           </Item>
         ))}
       </ItemGroup>

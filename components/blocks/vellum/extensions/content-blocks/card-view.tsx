@@ -18,7 +18,7 @@ import {
 } from "./icon"
 
 const CARD_BASE_CLASS =
-  "group/card relative flex flex-col rounded-[16px] border bg-(--vellum-well) p-4 transition-colors duration-200 ease-apple"
+  "group/card relative flex flex-col rounded-[16px] border bg-(--vellum-well) p-4 transition-colors duration-200"
 
 function CardViewBase({ node }: ReactNodeViewProps) {
   const variant = normalizeCardVariant(node.attrs.variant)
@@ -33,7 +33,7 @@ function CardViewBase({ node }: ReactNodeViewProps) {
       style={
         customColor
           ? {
-              borderLeftColor: customColor,
+              borderInlineStartColor: customColor,
               backgroundColor: `color-mix(in oklch, ${customColor} 4%, transparent)`,
             }
           : undefined

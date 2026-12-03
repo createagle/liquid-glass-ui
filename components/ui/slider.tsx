@@ -103,7 +103,7 @@ function SliderLensThumb({
   dispersion,
   curvature,
 }: SliderLensThumbProps) {
-  const filterId = `apple-slider-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
+  const filterId = `liquid-slider-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
   const thumbRef = React.useRef<HTMLDivElement | null>(null)
   const lensRef = React.useRef<HTMLSpanElement | null>(null)
   const scaleRef = React.useRef<LensScale | null>(null)
@@ -232,7 +232,7 @@ function SliderLensThumb({
       className={cn(
         "relative z-10 block shrink-0 cursor-grab rounded-full outline-none select-none active:cursor-grabbing",
         "after:absolute after:-inset-2.5",
-        "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:pointer-events-none disabled:opacity-50"
       )}
     >
@@ -410,7 +410,7 @@ function Slider({
             data-slot="slider-range"
             className={cn(
               "rounded-full select-none data-horizontal:h-full data-vertical:w-full",
-              "bg-(--apple-blue)"
+              "bg-(--liquid-blue)"
             )}
           />
         </SliderPrimitive.Track>
@@ -423,7 +423,7 @@ function Slider({
             className={cn(
               "pointer-events-none absolute flex justify-between",
               isVertical
-                ? "inset-y-2 left-full ml-1.5 flex-col"
+                ? "inset-y-2 start-full ms-1.5 flex-col"
                 : "inset-x-2 top-full -mt-1.5 flex-row"
             )}
           >

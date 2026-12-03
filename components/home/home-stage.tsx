@@ -41,13 +41,13 @@ export function HomeWallpaper({ className }: { className?: string }) {
         className
       )}
     >
-      <div className="absolute -top-24 -left-20 size-[26rem] rounded-full bg-[radial-gradient(circle_at_35%_35%,#3b9bff_0%,#0066ff_45%,transparent_70%)] opacity-90 blur-2xl dark:opacity-80" />
-      <div className="absolute top-[10%] right-[-6rem] size-[30rem] rounded-full bg-[radial-gradient(circle_at_50%_50%,#ff5fa2_0%,#c13cff_45%,transparent_72%)] opacity-85 blur-2xl dark:opacity-70" />
-      <div className="absolute bottom-[-10rem] left-[22%] size-[32rem] rounded-full bg-[radial-gradient(circle_at_50%_50%,#ffb340_0%,#ff6a2b_40%,transparent_70%)] opacity-85 blur-2xl dark:opacity-60" />
-      <div className="absolute top-[34%] left-[38%] h-40 w-[28rem] -rotate-12 rounded-full bg-gradient-to-r from-[#22d3ee] via-[#34d399] to-[#a3e635] opacity-70 blur-xl dark:opacity-55" />
+      <div className="absolute -top-24 -start-20 size-[26rem] rounded-full bg-[radial-gradient(circle_at_35%_35%,#3b9bff_0%,#0066ff_45%,transparent_70%)] opacity-90 blur-2xl dark:opacity-80" />
+      <div className="absolute top-[10%] end-[-6rem] size-[30rem] rounded-full bg-[radial-gradient(circle_at_50%_50%,#ff5fa2_0%,#c13cff_45%,transparent_72%)] opacity-85 blur-2xl dark:opacity-70" />
+      <div className="absolute bottom-[-10rem] start-[22%] size-[32rem] rounded-full bg-[radial-gradient(circle_at_50%_50%,#ffb340_0%,#ff6a2b_40%,transparent_70%)] opacity-85 blur-2xl dark:opacity-60" />
+      <div className="absolute top-[34%] start-[38%] h-40 w-[28rem] -rotate-12 rounded-full bg-gradient-to-r from-[#22d3ee] via-[#34d399] to-[#a3e635] opacity-70 blur-xl dark:opacity-55" />
       {/* Crisp shapes so refraction at the glass edges is visible */}
-      <div className="absolute top-[14%] left-[30%] h-6 w-64 rotate-[18deg] rounded-full bg-gradient-to-r from-white/0 via-white/80 to-white/0 dark:via-white/30" />
-      <div className="absolute right-[24%] bottom-[18%] h-5 w-72 -rotate-[24deg] rounded-full bg-gradient-to-r from-white/0 via-white/70 to-white/0 dark:via-white/25" />
+      <div className="absolute top-[14%] start-[30%] h-6 w-64 rotate-[18deg] rounded-full bg-gradient-to-r from-white/0 via-white/80 to-white/0 dark:via-white/30" />
+      <div className="absolute end-[24%] bottom-[18%] h-5 w-72 -rotate-[24deg] rounded-full bg-gradient-to-r from-white/0 via-white/70 to-white/0 dark:via-white/25" />
       <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,rgba(255,255,255,0.22)_0px,rgba(255,255,255,0.22)_1.5px,transparent_1.5px,transparent_30px)] dark:bg-[repeating-linear-gradient(115deg,rgba(255,255,255,0.07)_0px,rgba(255,255,255,0.07)_1.5px,transparent_1.5px,transparent_30px)]" />
     </div>
   );
@@ -85,7 +85,7 @@ function NowPlayingCard({ t }: { t: HomeMessages['stage'] }) {
           />
           <div className="flex justify-between text-[11px] font-medium text-muted-foreground tabular-nums">
             <span>{fmt(elapsed)}</span>
-            <span>-{fmt(214 - elapsed)}</span>
+            <span dir="ltr">-{fmt(214 - elapsed)}</span>
           </div>
         </div>
         <div className="flex items-center justify-center gap-2">
@@ -237,11 +237,11 @@ export function HomeStage({ t }: { t: HomeMessages['stage'] }) {
         <div className="flex flex-col gap-4 md:gap-5">
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-(--lq-text-dim) md:left-3 md:size-3.5" />
+              <SearchIcon className="pointer-events-none absolute top-1/2 start-3.5 z-10 size-4 -translate-y-1/2 text-(--lq-text-dim) md:start-3 md:size-3.5" />
               <Input
                 placeholder={t.searchPlaceholder}
                 aria-label={t.searchPlaceholder}
-                className="pl-10 md:pl-8.5"
+                className="ps-10 md:ps-8.5"
               />
             </div>
             <Button variant="secondary" size="icon" aria-label={t.more}>

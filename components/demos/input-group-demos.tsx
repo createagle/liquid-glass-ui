@@ -75,7 +75,7 @@ export function InputGroupAddonsDemo({ glass = true }: { glass?: boolean }) {
     <div className="flex w-full max-w-sm flex-col gap-4">
       <InputGroup glass={glass}>
         <InputGroupAddon>
-          <InputGroupText>https://</InputGroupText>
+          <InputGroupText dir="ltr">https://</InputGroupText>
         </InputGroupAddon>
         <InputGroupInput placeholder="example.com" />
         <InputGroupAddon align="inline-end">
@@ -114,7 +114,7 @@ export function InputGroupTextareaDemo({ glass = true }: { glass?: boolean }) {
           variant="default"
           size="icon-xs"
           aria-label="Send"
-          className="ml-auto"
+          className="ms-auto"
         >
           <ArrowUpIcon />
         </InputGroupButton>

@@ -57,7 +57,7 @@ export async function DocsPageView({
   const page = source.getPage(slug, lang);
   if (!page) notFound();
 
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
   const markdownUrl = withBasePath(`/llms.mdx${page.url}.md`);
   const githubUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(page.path)}`;
   const { previous, next } = findNeighbourLinks(
@@ -67,7 +67,7 @@ export async function DocsPageView({
 
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={toc}
       full={page.data.full}
       footer={false}
       // Page width (not viewport) at which the TOC column appears: TOC ≈ 300px

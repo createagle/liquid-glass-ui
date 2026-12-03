@@ -167,11 +167,11 @@ function CommandRoot({
           data-surface={onGlass ? "over-glass" : "default"}
           style={glassTrigger ? refraction.style : undefined}
           className={cn(
-            "flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full px-4 text-left text-[15px] text-muted-foreground/85 outline-none transition-colors",
+            "flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full px-4 text-start text-[15px] text-muted-foreground/85 outline-none transition-colors",
             glassTrigger
               ? liquidFieldGlassClassName
               : onGlass
-                ? "bg-(--apple-fill-over-glass) active:bg-(--apple-fill-over-glass-pressed)"
+                ? "bg-(--liquid-fill-over-glass) active:bg-(--liquid-fill-over-glass-pressed)"
                 : "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
             className
           )}
@@ -436,7 +436,7 @@ function CommandInput({
           <CommandPrimitive.Input
             data-slot="command-input"
             className={cn(
-              "h-full w-full bg-transparent text-[16px] text-foreground caret-(--apple-blue) outline-hidden placeholder:text-muted-foreground/80 disabled:cursor-not-allowed disabled:opacity-50",
+              "h-full w-full bg-transparent text-[16px] text-foreground caret-(--liquid-blue) outline-hidden placeholder:text-muted-foreground/80 disabled:cursor-not-allowed disabled:opacity-50",
               className
             )}
             {...props}
@@ -456,7 +456,7 @@ function CommandInput({
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
-          "flex h-12 w-full bg-transparent text-[16px] text-foreground caret-(--apple-blue) outline-hidden placeholder:text-muted-foreground/75 disabled:cursor-not-allowed disabled:opacity-50 md:h-11 md:text-[14px]",
+          "flex h-12 w-full bg-transparent text-[16px] text-foreground caret-(--liquid-blue) outline-hidden placeholder:text-muted-foreground/75 disabled:cursor-not-allowed disabled:opacity-50 md:h-11 md:text-[14px]",
           className
         )}
         {...props}
@@ -599,7 +599,7 @@ function CommandItem({
                     "data-selected:**:data-[slot=command-shortcut]:text-foreground/75 dark:data-selected:**:data-[slot=command-shortcut]:text-white/75",
                   ]
                 : [
-                    "data-selected:bg-(--apple-blue) data-selected:text-white",
+                    "data-selected:bg-(--liquid-blue) data-selected:text-white",
                     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-muted-foreground data-selected:[&_svg]:text-white",
                     "data-selected:**:data-[slot=command-shortcut]:text-white/85",
                   ],
@@ -609,7 +609,7 @@ function CommandItem({
       {...props}
     >
       {children}
-      <CheckIcon className="ml-auto hidden size-4 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:block" />
+      <CheckIcon className="ms-auto hidden size-4 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:block" />
     </CommandPrimitive.Item>
   )
 }
@@ -625,8 +625,8 @@ function CommandShortcut({
       data-slot="command-shortcut"
       className={cn(
         isMobileSheet
-          ? "ml-auto font-mono text-[12px] tracking-wider text-muted-foreground/75"
-          : "ml-auto font-mono text-[11px] tracking-wider text-muted-foreground/80",
+          ? "ms-auto font-mono text-[12px] tracking-wider [unicode-bidi:plaintext] text-muted-foreground/75"
+          : "ms-auto font-mono text-[11px] tracking-wider [unicode-bidi:plaintext] text-muted-foreground/80",
         className
       )}
       {...props}

@@ -4,7 +4,6 @@ import * as React from 'react';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { normalizeLocale } from '@/lib/i18n';
 import { SITE_MESSAGES } from '@/lib/locales';
-import { LiquiBackdrop } from '@liqui-design/glass';
 import { cn } from '@/lib/utils';
 import {
   DEMO_REGISTRY,
@@ -50,13 +49,13 @@ export function PreviewFrameStage({ name }: { name: DemoName }) {
   }, [forceDark]);
 
   return (
-    <LiquiBackdrop
-      backdrop={<PreviewScene preset={backdrop} />}
+    <div
       className={cn(
         'relative h-dvh w-full overflow-hidden',
         backdrop === 'aurora' && 'dark text-white'
       )}
     >
+      <PreviewScene preset={backdrop} />
       <div
         data-preview-stage=""
         className="no-scrollbar relative z-10 size-full overflow-y-auto overscroll-contain"
@@ -76,7 +75,7 @@ export function PreviewFrameStage({ name }: { name: DemoName }) {
           </div>
         )}
       </div>
-    </LiquiBackdrop>
+    </div>
   );
 }
 

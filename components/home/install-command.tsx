@@ -22,11 +22,11 @@ export function InstallCommand({
       dir="ltr"
       messages={{ copy: copyLabel, copied: copiedLabel }}
       className={cn(
-        'h-11 flex-row items-center gap-2 rounded-full pr-1.5 pl-4 md:rounded-full md:text-[13px]',
+        'h-11 flex-row items-center gap-2 rounded-full pe-1.5 ps-4 md:rounded-full md:text-[13px]',
         className
       )}
     >
-      <span aria-hidden="true" className="shrink-0 font-mono text-(--apple-blue) select-none">
+      <span aria-hidden="true" className="shrink-0 font-mono text-(--liquid-blue) select-none">
         $
       </span>
       <CodeBlockContent className="flex-1 px-0 py-0 [scrollbar-width:none] md:px-0 md:py-0">

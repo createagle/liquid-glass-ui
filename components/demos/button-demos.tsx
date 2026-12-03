@@ -26,7 +26,7 @@ export function ButtonLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         </Button>
         <Button glass={glass} variant="secondary">
           Learn More
-          <ArrowRightIcon />
+          <ArrowRightIcon className="rtl:rotate-180" />
         </Button>
         <Button glass={glass} variant="destructive">
           <Trash2Icon />

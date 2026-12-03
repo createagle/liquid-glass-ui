@@ -45,3 +45,10 @@ resources:
   features and API.
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 - [Fumadocs](https://fumadocs.dev) - learn about Fumadocs
+
+## Acknowledgements
+
+The refraction filter in `components/ui/liquid-lens.tsx` started from
+[`@liqui-design/glass`](https://github.com/leefanv/liqui-design) and still contains
+portions derived from it. It is used under the MIT License, Copyright (c) 2026 Fan Li;
+the full license text is in the header of that file.

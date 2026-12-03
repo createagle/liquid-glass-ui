@@ -6,8 +6,8 @@
    ============================================================ */
 
 /* Fixed Apple system colors for user-chosen content colors (card / toggle
-   accents, syntax highlighting). Interactive accents use `--apple-blue`, which
-   the Liquid Glass tokens alias to the theme accent (`--apple-accent`) and
+   accents, syntax highlighting). Interactive accents use `--liquid-blue`, which
+   the Liquid Glass tokens alias to the theme accent (`--liquid-accent`) and
    re-resolve on every `[data-liquid-glass-scope]`, so they follow accent
    switching like the library components. */
 :root {
@@ -45,14 +45,14 @@
   padding: 1.25rem 1.75rem;
   font-size: 0.9375rem;
   line-height: 1.7;
-  caret-color: var(--apple-blue);
+  caret-color: var(--liquid-blue);
   word-break: break-word;
   white-space: pre-wrap;
 }
 
 /* macOS text selection: a translucent accent wash, text keeps its color. */
 [data-slot="vellum"] .vellum-content ::selection {
-  background: color-mix(in srgb, var(--apple-blue) 28%, transparent);
+  background: color-mix(in srgb, var(--liquid-blue) 28%, transparent);
 }
 
 /* ---------- Blocks ---------- */
@@ -262,7 +262,7 @@
 
 [data-slot="vellum"] .vellum-content ul,
 [data-slot="vellum"] .vellum-content ol {
-  padding-left: 1.5rem;
+  padding-inline-start: 1.5rem;
 }
 
 [data-slot="vellum"] .vellum-content ul {
@@ -284,7 +284,7 @@
 /* Task list */
 [data-slot="vellum"] .vellum-content ul[data-type="taskList"] {
   list-style: none;
-  padding-left: 0.25rem;
+  padding-inline-start: 0.25rem;
 }
 
 [data-slot="vellum"] .vellum-content ul[data-type="taskList"] li {
@@ -336,10 +336,10 @@
   .vellum-content
   ul[data-type="taskList"]
   input[type="checkbox"]:checked {
-  background-color: var(--apple-blue);
+  background-color: var(--liquid-blue);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    0 1px 3px color-mix(in srgb, var(--apple-blue) 36%, transparent);
+    0 1px 3px color-mix(in srgb, var(--liquid-blue) 36%, transparent);
   background-size: 11px;
   background-position: center;
   background-repeat: no-repeat;
@@ -357,7 +357,7 @@
   .vellum-content
   ul[data-type="taskList"]
   input[type="checkbox"]:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--apple-blue) 45%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--liquid-blue) 45%, transparent);
   outline-offset: 2px;
 }
 
@@ -378,17 +378,33 @@
 /* ---------- Quote / code / divider ---------- */
 
 [data-slot="vellum"] .vellum-content blockquote {
-  border-left: 3px solid var(--border);
-  padding-left: 1rem;
+  border-inline-start: 3px solid var(--border);
+  padding-inline-start: 1rem;
   color: var(--muted-foreground);
 }
 
 [data-slot="vellum"] .vellum-content code {
+  direction: ltr;
+  unicode-bidi: isolate;
   font-family: var(--font-mono, monospace);
   font-size: 0.85em;
   background: var(--vellum-well);
   border-radius: 0.3rem;
   padding: 0.15em 0.35em;
+}
+
+/* Code and diagrams are left-to-right in every language. */
+[data-slot="vellum"] .vellum-content pre,
+[data-slot="vellum"]
+  :is(
+    [data-content-type="mermaid"],
+    [data-content-type="excalidraw"],
+    [data-content-type="mindMap"],
+    [data-content-type="drawio"]
+  )
+  svg {
+  direction: ltr;
+  text-align: left;
 }
 
 /* Only bare <pre> blocks (e.g. read-only render); the code-block node view
@@ -418,13 +434,13 @@
 }
 
 [data-slot="vellum"] .vellum-content hr.ProseMirror-selectednode {
-  border-top-color: var(--apple-blue);
+  border-top-color: var(--liquid-blue);
 }
 
 /* ---------- Inline ---------- */
 
 [data-slot="vellum"] .vellum-content a {
-  color: var(--apple-blue);
+  color: var(--liquid-blue);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -452,7 +468,7 @@
 }
 
 [data-slot="vellum"] .vellum-content img.ProseMirror-selectednode {
-  outline: 2px solid var(--apple-blue);
+  outline: 2px solid var(--liquid-blue);
   outline-offset: 2px;
 }
 
@@ -481,7 +497,7 @@
 
 [data-slot="vellum"] .vellum-content .is-empty::before {
   content: attr(data-placeholder);
-  float: left;
+  float: inline-start;
   height: 0;
   pointer-events: none;
   color: var(--muted-foreground);
@@ -496,13 +512,13 @@
 
 [data-slot="vellum"] .ProseMirror-selectednode {
   border-radius: 0.3rem;
-  background: color-mix(in oklab, var(--apple-blue) 10%, transparent);
+  background: color-mix(in oklab, var(--liquid-blue) 10%, transparent);
 }
 
 [data-slot="vellum"] .node-chart.ProseMirror-selectednode {
   border-radius: 0.75rem;
   background: transparent;
-  outline: 2px solid var(--apple-blue);
+  outline: 2px solid var(--liquid-blue);
   outline-offset: 2px;
 }
 
@@ -608,7 +624,8 @@
 [data-slot="vellum"] .vellum-toggle-summary {
   position: relative;
   min-height: 3.75rem;
-  padding: 1rem 1rem 1rem 2.25rem;
+  padding: 1rem;
+  padding-inline-start: 2.25rem;
   cursor: pointer;
   font-weight: 650;
   list-style: none;
@@ -623,11 +640,18 @@
   width: 0.5rem;
   height: 0.5rem;
   position: absolute;
-  left: 1rem;
+  inset-inline-start: 1rem;
   top: 1.625rem;
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   transform: rotate(-45deg);
+}
+
+[dir="rtl"]
+  [data-slot="vellum"]
+  details:not([open])
+  > .vellum-toggle-summary::before {
+  transform: rotate(135deg);
 }
 
 [data-slot="vellum"] details[open] > .vellum-toggle-summary::before {
@@ -636,7 +660,7 @@
 
 [data-slot="vellum"] .vellum-toggle-summary:focus-visible {
   border-radius: 1rem;
-  outline: 3px solid color-mix(in srgb, var(--apple-blue) 45%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--liquid-blue) 45%, transparent);
   outline-offset: -2px;
 }
 
@@ -646,7 +670,7 @@
   > [data-node-view-content]
   > [data-node-view-content-react]
   > .vellum-toggle-summary {
-  padding-left: 3.75rem;
+  padding-inline-start: 3.75rem;
   cursor: text;
 }
 
@@ -751,7 +775,7 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: color-mix(in oklab, var(--apple-blue) 12%, transparent);
+  background: color-mix(in oklab, var(--liquid-blue) 12%, transparent);
 }
 
 [data-slot="vellum"] .vellum-content .column-resize-handle {
@@ -762,7 +786,7 @@
   width: 4px;
   z-index: 5;
   pointer-events: none;
-  background: var(--apple-blue);
+  background: var(--liquid-blue);
 }
 
 [data-slot="vellum"] .vellum-content.resize-cursor {
@@ -1113,7 +1137,7 @@
   height: 1.5rem;
   max-height: 100%;
   border-radius: 9999px;
-  background-color: var(--apple-blue);
+  background-color: var(--liquid-blue);
   opacity: 0;
   transition: opacity 0.12s ease;
 }
@@ -1154,8 +1178,8 @@
 }
 .vellum-table-grip:hover,
 .vellum-table-grip.vellum-table-grip-active {
-  background: var(--apple-blue);
-  border-color: var(--apple-blue);
+  background: var(--liquid-blue);
+  border-color: var(--liquid-blue);
   color: #fff;
 }
 
@@ -1176,7 +1200,7 @@
   inset: 0 auto 0 50%;
   width: 4px;
   transform: translateX(-50%);
-  background: var(--apple-blue);
+  background: var(--liquid-blue);
   opacity: 0;
   transition: opacity 0.12s ease;
 }
@@ -1230,24 +1254,24 @@
    the Liquid Glass theme accent like the rest of the editor. The doubled class
    outranks Excalidraw's `.excalidraw.theme--dark` palette. */
 [data-vellum-excalidraw] .excalidraw.excalidraw {
-  --color-primary: var(--apple-blue);
-  --color-primary-hover: var(--apple-blue-pressed, var(--apple-blue));
-  --color-primary-darker: var(--apple-blue-pressed, var(--apple-blue));
-  --color-primary-darkest: color-mix(in srgb, var(--apple-blue) 78%, black);
-  --color-primary-light: color-mix(in srgb, var(--apple-blue) 16%, white);
-  --color-primary-light-darker: color-mix(in srgb, var(--apple-blue) 26%, white);
-  --color-surface-primary-container: color-mix(in srgb, var(--apple-blue) 16%, white);
-  --color-on-primary-container: color-mix(in srgb, var(--apple-blue) 70%, black);
-  --color-selection: var(--apple-blue);
-  --color-brand-hover: var(--apple-blue-pressed, var(--apple-blue));
-  --color-brand-active: color-mix(in srgb, var(--apple-blue) 78%, black);
+  --color-primary: var(--liquid-blue);
+  --color-primary-hover: var(--liquid-blue-pressed, var(--liquid-blue));
+  --color-primary-darker: var(--liquid-blue-pressed, var(--liquid-blue));
+  --color-primary-darkest: color-mix(in srgb, var(--liquid-blue) 78%, black);
+  --color-primary-light: color-mix(in srgb, var(--liquid-blue) 16%, white);
+  --color-primary-light-darker: color-mix(in srgb, var(--liquid-blue) 26%, white);
+  --color-surface-primary-container: color-mix(in srgb, var(--liquid-blue) 16%, white);
+  --color-on-primary-container: color-mix(in srgb, var(--liquid-blue) 70%, black);
+  --color-selection: var(--liquid-blue);
+  --color-brand-hover: var(--liquid-blue-pressed, var(--liquid-blue));
+  --color-brand-active: color-mix(in srgb, var(--liquid-blue) 78%, black);
 }
 
 [data-vellum-excalidraw] .excalidraw.excalidraw.theme--dark {
-  --color-primary-darkest: color-mix(in srgb, var(--apple-blue) 78%, white);
-  --color-primary-light: color-mix(in srgb, var(--apple-blue) 32%, #232329);
-  --color-primary-light-darker: color-mix(in srgb, var(--apple-blue) 42%, #232329);
-  --color-surface-primary-container: color-mix(in srgb, var(--apple-blue) 32%, #232329);
-  --color-on-primary-container: color-mix(in srgb, var(--apple-blue) 35%, white);
-  --color-brand-active: color-mix(in srgb, var(--apple-blue) 78%, white);
+  --color-primary-darkest: color-mix(in srgb, var(--liquid-blue) 78%, white);
+  --color-primary-light: color-mix(in srgb, var(--liquid-blue) 32%, #232329);
+  --color-primary-light-darker: color-mix(in srgb, var(--liquid-blue) 42%, #232329);
+  --color-surface-primary-container: color-mix(in srgb, var(--liquid-blue) 32%, #232329);
+  --color-on-primary-container: color-mix(in srgb, var(--liquid-blue) 35%, white);
+  --color-brand-active: color-mix(in srgb, var(--liquid-blue) 78%, white);
 }

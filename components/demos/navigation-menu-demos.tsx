@@ -61,9 +61,9 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
                       e.preventDefault();
                       setSelectedDoc('Selected: Apple Liquid Glass Overview');
                     }}
-                    className="flex h-full w-full flex-col justify-end rounded-[16px]! bg-linear-to-br from-(--apple-blue)/18 via-(--apple-blue)/8 to-transparent p-4! shadow-[inset_0_0_0_0.5px_rgba(0,136,255,0.2)]"
+                    className="flex h-full w-full flex-col justify-end rounded-[16px]! bg-linear-to-br from-(--liquid-blue)/18 via-(--liquid-blue)/8 to-transparent p-4! shadow-[inset_0_0_0_0.5px_rgba(0,136,255,0.2)]"
                   >
-                    <CompassIcon className="size-5 text-(--apple-blue)" />
+                    <CompassIcon className="size-5 text-(--liquid-blue)" />
                     <div className="mt-2 text-[14px] font-semibold text-foreground">
                       Apple 27 Spec
                     </div>
@@ -134,7 +134,7 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
                         }}
                       >
                         <div className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
-                          <Icon className="size-3.5 text-(--apple-blue)" />
+                          <Icon className="size-3.5 text-(--liquid-blue)" />
                           <span>{item.title}</span>
                         </div>
                         <p className="text-[12px] leading-snug text-muted-foreground">
@@ -157,7 +157,7 @@ export function NavigationMenuLiquidHeroDemo({ glass = true }: { glass?: boolean
                 setSelectedDoc('Opened: Registry');
               }}
             >
-              <ShieldCheckIcon className="mr-1 size-3.5 text-(--apple-blue)" />
+              <ShieldCheckIcon className="me-1 size-3.5 text-(--liquid-blue)" />
               Registry
             </NavigationMenuLink>
           </NavigationMenuItem>

@@ -57,7 +57,7 @@ const FILES: FileNode[] = [
 
 function FileIcon({ node, expanded }: { node: FileNode; expanded: boolean }) {
   if (node.children) return expanded ? <FolderOpenIcon /> : <FolderIcon />;
-  if (node.kind === 'image') return <ImageIcon className="text-(--apple-green)" />;
+  if (node.kind === 'image') return <ImageIcon className="text-(--liquid-green)" />;
   if (node.kind === 'doc') return <FileTextIcon className="text-muted-foreground" />;
   return <FileCodeIcon className="text-muted-foreground" />;
 }

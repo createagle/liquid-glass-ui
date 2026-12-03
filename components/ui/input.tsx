@@ -14,16 +14,16 @@ import {
 
 const inputVariants = cva(
   [
-    "flex w-full min-w-0 border border-transparent text-foreground caret-(--apple-blue) outline-none",
+    "flex w-full min-w-0 border border-transparent text-foreground caret-(--liquid-blue) outline-none",
     "transition-[background-color,border-color,box-shadow] duration-180 ease-out motion-reduce:transition-none",
     "placeholder:text-muted-foreground/80",
-    "selection:bg-(--apple-blue)/22 selection:text-foreground",
+    "selection:bg-(--liquid-blue)/22 selection:text-foreground",
     // File input styling
-    "file:mr-2.5 file:inline-flex file:h-6 file:cursor-pointer file:items-center file:rounded-full file:border-0 file:bg-black/[0.06] file:px-2.5 file:text-xs file:font-medium file:text-foreground file:transition-colors hover:file:bg-black/[0.1] dark:file:bg-white/[0.12] dark:hover:file:bg-white/[0.18]",
+    "file:me-2.5 file:inline-flex file:h-6 file:cursor-pointer file:items-center file:rounded-full file:border-0 file:bg-black/[0.06] file:px-2.5 file:text-xs file:font-medium file:text-foreground file:transition-colors hover:file:bg-black/[0.1] dark:file:bg-white/[0.12] dark:hover:file:bg-white/[0.18]",
     // Apple macOS 27 / iOS 27 focus ring (3.5px crisp Apple Blue glow)
-    "focus-visible:border-(--apple-blue)/85 focus-visible:ring-[3.5px] focus-visible:ring-(--apple-blue)/30",
+    "focus-visible:border-(--liquid-blue)/85 focus-visible:ring-[3.5px] focus-visible:ring-(--liquid-blue)/30",
     // Validation error state
-    "aria-invalid:border-(--apple-red)/80 aria-invalid:ring-[3px] aria-invalid:ring-(--apple-red)/22",
+    "aria-invalid:border-(--liquid-red)/80 aria-invalid:ring-[3px] aria-invalid:ring-(--liquid-red)/22",
     // Disabled state
     "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
   ].join(" "),

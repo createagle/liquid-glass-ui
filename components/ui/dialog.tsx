@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 import { Maximize2Icon, Minimize2Icon, XIcon } from "lucide-react"
 
+import { DrawerPagesContext } from "@/hooks/use-drawer-page"
 import { Button } from "@/components/ui/button"
 import {
   LiquidGlassConfig,
@@ -79,7 +80,12 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
 
 function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
   const portalProps = useLiquidGlassPortalProps()
-  return <DialogPrimitive.Portal {...portalProps} data-slot="dialog-portal" {...props} />
+  return (
+    // Menus in here open on top, not in a drawer behind
+    <DrawerPagesContext.Provider value={null}>
+      <DialogPrimitive.Portal {...portalProps} data-slot="dialog-portal" {...props} />
+    </DrawerPagesContext.Provider>
+  )
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
@@ -107,7 +113,7 @@ function DialogOverlay({
 const dialogControlButtonClassName = cn(
   "inline-flex size-7 cursor-pointer items-center justify-center rounded-full outline-none",
   "bg-black/[0.06] text-foreground/70 transition-colors hover:bg-black/[0.11] hover:text-foreground active:bg-black/[0.16]",
-  "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+  "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
   "dark:bg-white/[0.12] dark:text-white/75 dark:hover:bg-white/[0.18] dark:hover:text-white dark:active:bg-white/[0.24]"
 )
 
@@ -280,9 +286,9 @@ function DialogContentImpl({
               <div
                 data-slot="dialog-controls"
                 className={cn(
-                  "absolute top-4 right-4 z-10 flex items-center gap-1.5",
+                  "absolute top-4 end-4 z-10 flex items-center gap-1.5",
                   isMaximized &&
-                    "top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))]"
+                    "top-[max(1rem,env(safe-area-inset-top))] end-[max(1rem,env(safe-area-inset-right))]"
                 )}
               >
                 {showMaximizeButton && (
@@ -329,13 +335,13 @@ function DialogHeader({
 }: React.ComponentProps<"div">) {
   const { controlCount } = useDialogContentContext()
   const rightPaddingClass =
-    controlCount >= 2 ? "pr-16" : controlCount === 1 ? "pr-8" : undefined
+    controlCount >= 2 ? "pe-16" : controlCount === 1 ? "pe-8" : undefined
 
   return (
     <div
       data-slot="dialog-header"
       className={cn(
-        "flex shrink-0 flex-col gap-1.5 text-left",
+        "flex shrink-0 flex-col gap-1.5 text-start",
         rightPaddingClass,
         className
       )}

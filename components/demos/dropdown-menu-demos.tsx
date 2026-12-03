@@ -182,7 +182,7 @@ export function DropdownMenuCheckboxesDemo({ glass = true }: { glass?: boolean }
         {activeLabels.length > 0 ? (
           activeLabels.map((label) => (
             <Badge glass={glass} key={String(label)} variant="secondary" size="sm">
-              <CheckCircle2Icon data-icon="inline-start" className="text-(--apple-blue)" />
+              <CheckCircle2Icon data-icon="inline-start" className="text-(--liquid-blue)" />
               {label}
             </Badge>
           ))

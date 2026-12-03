@@ -15,7 +15,7 @@ function Trace({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(
         "flex w-full min-w-0 flex-col gap-2.5 md:gap-2",
         // Interactive line hosts (a / button wrapping a TraceLine)
-        "*:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:rounded-[6px] *:has-[>[data-slot=trace-line]]:text-left *:has-[>[data-slot=trace-line]]:outline-none *:has-[>[data-slot=trace-line]]:focus-visible:ring-3 *:has-[>[data-slot=trace-line]]:focus-visible:ring-(--apple-blue)/40",
+        "*:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:rounded-[6px] *:has-[>[data-slot=trace-line]]:text-start *:has-[>[data-slot=trace-line]]:outline-none *:has-[>[data-slot=trace-line]]:focus-visible:ring-3 *:has-[>[data-slot=trace-line]]:focus-visible:ring-(--liquid-blue)/40",
         className
       )}
       {...props}
@@ -38,7 +38,7 @@ function TraceLine({
         // Secondary label (iOS 15px -> macOS 13px), primary on hover
         "flex w-fit max-w-full min-w-0 items-center gap-2 text-[15px] leading-5 text-muted-foreground transition-colors duration-150 md:gap-1.5 md:text-[13px] md:leading-[18px]",
         "in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground",
-        "data-[status=error]:text-(--apple-red) data-[status=error]:in-[a:hover,button:hover]:text-(--apple-red)",
+        "data-[status=error]:text-(--liquid-red) data-[status=error]:in-[a:hover,button:hover]:text-(--liquid-red)",
         "data-[status=pending]:opacity-50",
         "data-[status=running]:*:data-[slot=trace-title]:shimmer",
         className
@@ -54,7 +54,7 @@ function TraceIcon({ className, ...props }: React.ComponentProps<"span">) {
       data-slot="trace-icon"
       aria-hidden="true"
       className={cn(
-        "flex size-[18px] shrink-0 items-center justify-center md:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-[18px] md:[&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ml-1",
+        "flex size-[18px] shrink-0 items-center justify-center md:size-4 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-[18px] md:[&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ms-1",
         className
       )}
       {...props}
@@ -119,13 +119,13 @@ function TraceCollapsibleTrigger({
     <CollapsibleTrigger
       data-slot="trace-collapsible-trigger"
       className={cn(
-        "group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[6px] text-left text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 has-[[data-status=error]]:text-(--apple-red)",
+        "group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-[6px] text-start text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 has-[[data-status=error]]:text-(--liquid-red)",
         className
       )}
       {...props}
     >
       {children}
-      <TraceIcon className="text-muted-foreground/70 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-aria-expanded/trace-collapsible-trigger:rotate-90 motion-reduce:transition-none">
+      <TraceIcon className="text-muted-foreground/70 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-aria-expanded/trace-collapsible-trigger:rotate-90 rtl:rotate-180 rtl:group-aria-expanded/trace-collapsible-trigger:rotate-90 motion-reduce:transition-none">
         <ChevronRightIcon />
       </TraceIcon>
     </CollapsibleTrigger>
@@ -147,7 +147,7 @@ function TraceCollapsibleContent({
         data-slot="trace-collapsible-content-inner"
         className={cn(
           // Hairline guide aligned under the trace icon
-          "mt-2 mb-1 ml-[8px] min-w-0 border-l border-black/[0.1] pr-1 pl-4 text-[15px] leading-relaxed wrap-break-word text-muted-foreground md:ml-[7px] md:pl-3.5 md:text-[13px] dark:border-white/[0.12]",
+          "mt-2 mb-1 ms-[8px] min-w-0 border-s border-black/[0.1] pe-1 ps-4 text-[15px] leading-relaxed wrap-break-word text-muted-foreground md:ms-[7px] md:ps-3.5 md:text-[13px] dark:border-white/[0.12]",
           className
         )}
       >

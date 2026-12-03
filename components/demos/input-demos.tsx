@@ -12,13 +12,13 @@ export function InputLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
       <div className="relative">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-(--lq-text-dim) md:left-3 md:size-3.5" />
+        <SearchIcon className="pointer-events-none absolute top-1/2 start-3.5 z-10 size-4 -translate-y-1/2 text-(--lq-text-dim) md:start-3 md:size-3.5" />
         <Input
           glass={glass}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search apps, docs, or settings…"
-          className="pl-10 md:pl-8.5"
+          className="ps-10 md:ps-8.5"
         />
       </div>
 
@@ -74,7 +74,7 @@ export function InputStatesDemo({ glass = true }: { glass?: boolean }) {
           placeholder="Enter a valid email"
         />
         {isInvalid ? (
-          <span className="text-xs text-(--apple-red)">
+          <span className="text-xs text-(--liquid-red)">
             Please enter a valid email address containing @
           </span>
         ) : (

@@ -21,8 +21,8 @@ export function SwitchLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       <Card glass={glass} className="w-full flex-row items-center justify-between gap-4 px-5 py-4">
-        <div className="flex items-center gap-3 text-left">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-(--apple-green)/15 text-(--apple-green)">
+        <div className="flex items-center gap-3 text-start">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl bg-(--liquid-green)/15 text-(--liquid-green)">
             <SparklesIcon className="size-5" />
           </span>
           <div>
@@ -55,7 +55,7 @@ export function SwitchVariantsDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-md gap-3 p-5">
       <div className="flex items-center justify-between gap-4">
-        <div className="text-left">
+        <div className="text-start">
           <Label htmlFor={`${uid}-switch-variant-default`} className="text-sm font-medium">
             Default (Adaptive)
           </Label>
@@ -67,7 +67,7 @@ export function SwitchVariantsDemo({ glass = true }: { glass?: boolean }) {
       <div className="h-px bg-black/[0.06] dark:bg-white/[0.08]" />
 
       <div className="flex items-center justify-between gap-4">
-        <div className="text-left">
+        <div className="text-start">
           <Label htmlFor={`${uid}-switch-variant-green`} className="text-sm font-medium">
             Green (Apple Green)
           </Label>
@@ -79,7 +79,7 @@ export function SwitchVariantsDemo({ glass = true }: { glass?: boolean }) {
       <div className="h-px bg-black/[0.06] dark:bg-white/[0.08]" />
 
       <div className="flex items-center justify-between gap-4">
-        <div className="text-left">
+        <div className="text-start">
           <Label htmlFor={`${uid}-switch-variant-blue`} className="text-sm font-medium">
             Blue (Apple Blue)
           </Label>
@@ -91,7 +91,7 @@ export function SwitchVariantsDemo({ glass = true }: { glass?: boolean }) {
       <div className="h-px bg-black/[0.06] dark:bg-white/[0.08]" />
 
       <div className="flex items-center justify-between gap-4">
-        <div className="text-left">
+        <div className="text-start">
           <Label htmlFor={`${uid}-switch-variant-labels`} className="text-sm font-medium">
             On/Off Labels (I / O)
           </Label>
@@ -176,7 +176,7 @@ export function SwitchSettingsPanelDemo({ glass = true }: { glass?: boolean }) {
       label: 'Wi-Fi',
       desc: settings.wifi ? 'Apple Studio 6E' : 'Not Connected',
       icon: <WifiIcon className="size-4 text-white" />,
-      iconBg: 'bg-(--apple-blue)',
+      iconBg: 'bg-(--liquid-blue)',
     },
     {
       key: 'bluetooth',
@@ -218,7 +218,7 @@ export function SwitchSettingsPanelDemo({ glass = true }: { glass?: boolean }) {
             key={row.key}
             className="flex items-center justify-between gap-3 px-5 py-3"
           >
-            <div className="flex items-center gap-3 text-left">
+            <div className="flex items-center gap-3 text-start">
               <span
                 className={`inline-flex size-8 shrink-0 items-center justify-center rounded-xl shadow-xs ${row.iconBg}`}
               >

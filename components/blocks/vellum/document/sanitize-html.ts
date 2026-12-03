@@ -22,6 +22,7 @@ const SAFE_STYLE_PROPERTIES = new Set([
   "margin-left",
   "border-radius",
   "border-left-color",
+  "border-inline-start-color",
   "word-wrap",
   "aspect-ratio",
   "background-color",

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useDirection } from "@base-ui/react/direction-provider"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -109,6 +110,11 @@ type SidebarContextProps = {
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
+
+/** `side` follows the layout: "left" is the leading edge, so it sits on the right in RTL. */
+function isSidebarOnLeft(element: Element, side: "left" | "right") {
+  return (side === "left") !== (getComputedStyle(element).direction === "rtl")
+}
 
 const SidebarInstanceContext = React.createContext<{
   side: "left" | "right"
@@ -587,11 +593,12 @@ function SidebarResizeHandle({
     document.body.style.cursor = "col-resize"
     document.body.style.userSelect = "none"
 
+    const onLeft = isSidebarOnLeft(event.currentTarget, side)
+
     const onPointerMove = (moveEvent: PointerEvent) => {
-      const delta =
-        side === "left"
-          ? moveEvent.clientX - startX
-          : startX - moveEvent.clientX
+      const delta = onLeft
+        ? moveEvent.clientX - startX
+        : startX - moveEvent.clientX
 
       if (!hasExpanded) {
         if (delta >= SIDEBAR_EXPAND_THRESHOLD) {
@@ -633,11 +640,9 @@ function SidebarResizeHandle({
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const onLeft = isSidebarOnLeft(event.currentTarget, side)
     if (isCollapsed) {
-      if (
-        (side === "left" && event.key === "ArrowRight") ||
-        (side === "right" && event.key === "ArrowLeft")
-      ) {
+      if (event.key === (onLeft ? "ArrowRight" : "ArrowLeft")) {
         event.preventDefault()
         setOpen(true)
       }
@@ -653,11 +658,11 @@ function SidebarResizeHandle({
 
     if (event.key === "ArrowRight") {
       event.preventDefault()
-      const delta = side === "left" ? step : -step
+      const delta = onLeft ? step : -step
       setSidebarWidth(clampWidth(currentWidth + delta))
     } else if (event.key === "ArrowLeft") {
       event.preventDefault()
-      const delta = side === "left" ? -step : step
+      const delta = onLeft ? -step : step
       setSidebarWidth(clampWidth(currentWidth + delta))
     } else if (event.key === "Home") {
       event.preventDefault()
@@ -694,8 +699,8 @@ function SidebarResizeHandle({
         "group/resize absolute z-20 hidden cursor-col-resize touch-none items-center justify-center outline-hidden select-none md:flex",
         !inline &&
           (side === "left"
-            ? "group-data-[state=collapsed]:cursor-e-resize group-data-[collapsible=offcanvas]:-end-3 group-data-[collapsible=offcanvas]:w-3"
-            : "group-data-[state=collapsed]:cursor-w-resize group-data-[collapsible=offcanvas]:-start-3 group-data-[collapsible=offcanvas]:w-3"),
+            ? "group-data-[state=collapsed]:cursor-e-resize rtl:group-data-[state=collapsed]:cursor-w-resize group-data-[collapsible=offcanvas]:-end-3 group-data-[collapsible=offcanvas]:w-3"
+            : "group-data-[state=collapsed]:cursor-w-resize rtl:group-data-[state=collapsed]:cursor-e-resize group-data-[collapsible=offcanvas]:-start-3 group-data-[collapsible=offcanvas]:w-3"),
         inline
           ? side === "left"
             ? "inset-y-0 end-0 w-2.5"
@@ -708,16 +713,16 @@ function SidebarResizeHandle({
               ? "inset-y-0 -end-1.5 w-3"
               : "inset-y-0 -start-1.5 w-3",
         "after:pointer-events-none after:absolute after:inset-y-2 after:left-1/2 after:w-[1.5px] after:-translate-x-1/2 after:rounded-full after:bg-transparent after:transition-colors after:duration-150",
-        "hover:after:bg-(--apple-blue)/35 focus-visible:after:bg-(--apple-blue)/55 data-[resizing=true]:after:bg-(--apple-blue)/55"
+        "hover:after:bg-(--liquid-blue)/35 focus-visible:after:bg-(--liquid-blue)/55 data-[resizing=true]:after:bg-(--liquid-blue)/55"
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none relative z-10 h-9 w-1 rounded-full bg-(--apple-blue)/85 opacity-0 transition-all duration-150",
+          "pointer-events-none relative z-10 h-9 w-1 rounded-full bg-(--liquid-blue)/85 opacity-0 transition-all duration-150",
           "group-hover/resize:h-12 group-hover/resize:w-[4.5px] group-hover/resize:opacity-100",
-          "group-focus-visible/resize:h-12 group-focus-visible/resize:w-[4.5px] group-focus-visible/resize:bg-(--apple-blue) group-focus-visible/resize:opacity-100",
-          "group-data-[resizing=true]/resize:h-14 group-data-[resizing=true]/resize:w-[4.5px] group-data-[resizing=true]/resize:bg-(--apple-blue) group-data-[resizing=true]/resize:opacity-100"
+          "group-focus-visible/resize:h-12 group-focus-visible/resize:w-[4.5px] group-focus-visible/resize:bg-(--liquid-blue) group-focus-visible/resize:opacity-100",
+          "group-data-[resizing=true]/resize:h-14 group-data-[resizing=true]/resize:w-[4.5px] group-data-[resizing=true]/resize:bg-(--liquid-blue) group-data-[resizing=true]/resize:opacity-100"
         )}
       />
     </div>
@@ -750,6 +755,7 @@ function SidebarImpl({
   const glass = useInheritedGlass(glassProp)
   const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const isRtl = useDirection() === "rtl"
   const instanceCtx = React.useMemo(
     () => ({ side, collapsible }),
     [side, collapsible]
@@ -780,7 +786,10 @@ function SidebarImpl({
   }
 
   if (isMobile) {
-    const resolvedMobileSide = mobileSide ?? side
+    // Sheet sides are physical, the sidebar's own `side` follows the layout
+    const resolvedMobileSide =
+      mobileSide ??
+      (isRtl ? (side === "left" ? "right" : "left") : side)
     const isHorizontalMobileSide =
       resolvedMobileSide === "left" || resolvedMobileSide === "right"
     const isRoundedMobile = variant === "floating" || variant === "inset"
@@ -902,7 +911,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <PanelLeftIcon />
+      <PanelLeftIcon className="rtl:rotate-180" />
       <span className="sr-only">{t.toggle}</span>
     </Button>
   )
@@ -951,6 +960,7 @@ function SidebarRail({
           defaultWidth ??
           SIDEBAR_WIDTH_DEFAULT_PX)
     const startX = event.clientX
+    const onLeft = isSidebarOnLeft(event.currentTarget, side)
     didDragRef.current = false
 
     let dragging = false
@@ -969,7 +979,7 @@ function SidebarRail({
         document.body.style.cursor = "col-resize"
         document.body.style.userSelect = "none"
       }
-      const delta = side === "left" ? rawDelta : -rawDelta
+      const delta = onLeft ? rawDelta : -rawDelta
       if (!hasExpanded) {
         if (delta >= SIDEBAR_EXPAND_THRESHOLD) {
           hasExpanded = true
@@ -1034,9 +1044,9 @@ function SidebarRail({
       }}
       title={t.railTitle}
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear group-data-[side=left]:-end-4 group-data-[side=right]:start-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] after:rounded-full hover:after:bg-(--apple-blue)/45 data-[resizing=true]:after:bg-(--apple-blue) sm:flex ltr:-translate-x-1/2 rtl:translate-x-1/2",
+        "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear group-data-[side=left]:-end-4 group-data-[side=right]:start-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] after:rounded-full hover:after:bg-(--liquid-blue)/45 data-[resizing=true]:after:bg-(--liquid-blue) sm:flex ltr:-translate-x-1/2 rtl:translate-x-1/2",
         "cursor-col-resize",
-        "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
+        "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize rtl:[[data-side=left][data-state=collapsed]_&]:cursor-w-resize rtl:[[data-side=right][data-state=collapsed]_&]:cursor-e-resize",
         "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:start-full hover:group-data-[collapsible=offcanvas]:bg-black/[0.04] dark:hover:group-data-[collapsible=offcanvas]:bg-white/[0.06]",
         "[[data-side=left][data-collapsible=offcanvas]_&]:-end-2",
         "[[data-side=right][data-collapsible=offcanvas]_&]:-start-2",
@@ -1192,7 +1202,7 @@ function SidebarGroupLabel({
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex h-7 shrink-0 items-center rounded-md px-2.5 text-[11.5px] font-semibold tracking-wide text-foreground/48 outline-hidden transition-[margin,opacity] duration-200 ease-linear motion-reduce:transition-none group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:-mt-7 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45 [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "flex h-7 shrink-0 items-center rounded-md px-2.5 text-[11.5px] font-semibold tracking-wide text-foreground/48 outline-hidden transition-[margin,opacity] duration-200 ease-linear motion-reduce:transition-none group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:-mt-7 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-2 focus-visible:ring-(--liquid-blue)/45 [&>svg]:size-3.5 [&>svg]:shrink-0",
           className
         ),
       },
@@ -1216,7 +1226,7 @@ function SidebarGroupAction({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute top-3 end-3 flex aspect-square w-5 cursor-pointer items-center justify-center rounded-full p-0 text-foreground/60 outline-hidden transition-colors group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-black/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45 md:after:hidden dark:hover:bg-white/[0.1] [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "absolute top-3 end-3 flex aspect-square w-5 cursor-pointer items-center justify-center rounded-full p-0 text-foreground/60 outline-hidden transition-colors group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-black/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--liquid-blue)/45 md:after:hidden dark:hover:bg-white/[0.1] [&>svg]:size-3.5 [&>svg]:shrink-0",
           className
         ),
       },
@@ -1319,12 +1329,12 @@ const sidebarMenuButtonVariants = cva(
     "group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:text-[0px]! group-data-[collapsible=icon]:[&>*:not(:first-child)]:hidden",
     "text-foreground/85 hover:bg-black/[0.05] hover:text-foreground active:bg-black/[0.08] dark:hover:bg-white/[0.09] dark:active:bg-white/[0.13]",
     "data-popup-open:bg-black/[0.08] data-popup-open:text-foreground dark:data-popup-open:bg-white/[0.13]",
-    "focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45",
+    "focus-visible:ring-2 focus-visible:ring-(--liquid-blue)/45",
     "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45",
     "data-open:bg-black/[0.05] data-open:text-foreground dark:data-open:bg-white/[0.09]",
-    "data-[active-ancestor]:font-semibold data-[active-ancestor]:text-(--apple-blue)! data-[active-ancestor]:[&_svg]:text-(--apple-blue)",
-    "data-active:bg-(--apple-blue)/14! data-active:font-semibold data-active:text-(--apple-blue)! dark:data-active:bg-(--apple-blue)/22!",
-    "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 data-active:[&_svg]:text-(--apple-blue) [&>span:last-child]:truncate",
+    "data-[active-ancestor]:font-semibold data-[active-ancestor]:text-(--liquid-blue)! data-[active-ancestor]:[&_svg]:text-(--liquid-blue)",
+    "data-active:bg-(--liquid-blue)/14! data-active:font-semibold data-active:text-(--liquid-blue)! dark:data-active:bg-(--liquid-blue)/22!",
+    "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 data-active:[&_svg]:text-(--liquid-blue) [&>span:last-child]:truncate",
   ].join(" "),
   {
     variants: {
@@ -1361,7 +1371,7 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar()
-  const { collapsible } = React.useContext(SidebarInstanceContext)
+  const { collapsible, side } = React.useContext(SidebarInstanceContext)
   const itemCtx = React.useContext(SidebarMenuItemContext)
   const isIconCollapsed =
     !isMobile && state === "collapsed" && collapsible === "icon"
@@ -1413,7 +1423,7 @@ function SidebarMenuButton({
     <Tooltip>
       {comp}
       <TooltipContent
-        side="right"
+        side={side === "right" ? "inline-start" : "inline-end"}
         align="center"
         hidden={
           state !== "collapsed" || isMobile || Boolean(itemCtx?.dropdownOpen)
@@ -1439,9 +1449,9 @@ function SidebarMenuAction({
     props: mergeProps<"button">(
       {
         className: cn(
-          "absolute top-2 end-1.5 flex aspect-square w-5 cursor-pointer items-center justify-center rounded-full p-0 text-foreground/55 outline-hidden transition-colors group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-2.5 md:peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-3.5 md:peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-1.5 md:peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 hover:bg-black/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45 md:after:hidden dark:hover:bg-white/[0.12] [&>svg]:size-3.5 [&>svg]:shrink-0",
+          "absolute top-2 end-1.5 flex aspect-square w-5 cursor-pointer items-center justify-center rounded-full p-0 text-foreground/55 outline-hidden transition-colors group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-2.5 md:peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-3.5 md:peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-1.5 md:peer-data-[size=sm]/menu-button:top-1 after:absolute after:-inset-2 hover:bg-black/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-(--liquid-blue)/45 md:after:hidden dark:hover:bg-white/[0.12] [&>svg]:size-3.5 [&>svg]:shrink-0",
           showOnHover &&
-            "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-active/menu-button:text-(--apple-blue) aria-expanded:opacity-100 md:opacity-0",
+            "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-active/menu-button:text-(--liquid-blue) aria-expanded:opacity-100 md:opacity-0",
           className
         ),
       },
@@ -1464,7 +1474,7 @@ function SidebarMenuBadge({
       data-slot="sidebar-menu-badge"
       data-sidebar="menu-badge"
       className={cn(
-        "pointer-events-none absolute end-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-black/[0.06] px-1.5 text-[11px] font-medium text-foreground/70 tabular-nums select-none group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-2.5 md:peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-3.5 md:peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-1.5 md:peer-data-[size=sm]/menu-button:top-1 peer-data-active/menu-button:bg-(--apple-blue)/18 peer-data-active/menu-button:text-(--apple-blue) dark:bg-white/[0.1]",
+        "pointer-events-none absolute end-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-black/[0.06] px-1.5 text-[11px] font-medium text-foreground/70 tabular-nums select-none group-data-[collapsible=icon]:hidden peer-data-[size=default]/menu-button:top-2.5 md:peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-3.5 md:peer-data-[size=lg]/menu-button:top-3 peer-data-[size=sm]/menu-button:top-1.5 md:peer-data-[size=sm]/menu-button:top-1 peer-data-active/menu-button:bg-(--liquid-blue)/18 peer-data-active/menu-button:text-(--liquid-blue) dark:bg-white/[0.1]",
         className
       )}
       {...props}
@@ -1530,7 +1540,7 @@ function SidebarMenuSub({
     !isMobile && state === "collapsed" && collapsible === "icon"
 
   if (isIconCollapsed && itemCtx?.hasSub) {
-    const popupSide = side === "right" ? "left" : "right"
+    const popupSide: "inline-start" | "inline-end" = side === "right" ? "inline-start" : "inline-end"
 
     if (subDepth === 0) {
       return (
@@ -1660,12 +1670,12 @@ function ExpandedSidebarMenuSubButton({
         className: cn(
           "flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 overflow-hidden rounded-[9px] px-2.5 text-foreground/80 outline-hidden select-none group-data-[collapsible=icon]:hidden md:h-7",
           "hover:bg-black/[0.05] hover:text-foreground active:bg-black/[0.08] dark:hover:bg-white/[0.09]",
-          "focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45",
+          "focus-visible:ring-2 focus-visible:ring-(--liquid-blue)/45",
           "disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45",
           "data-[size=md]:text-[13.5px] md:data-[size=md]:text-[12.5px] data-[size=sm]:text-[12px]",
-          "data-[active-ancestor]:font-semibold data-[active-ancestor]:text-(--apple-blue)! data-[active-ancestor]:[&>svg]:text-(--apple-blue)",
-          "data-active:bg-(--apple-blue)/14! data-active:font-semibold data-active:text-(--apple-blue)! dark:data-active:bg-(--apple-blue)/22!",
-          "[&>span:last-child]:truncate [&>svg]:size-3.5 [&>svg]:shrink-0 data-active:[&>svg]:text-(--apple-blue)",
+          "data-[active-ancestor]:font-semibold data-[active-ancestor]:text-(--liquid-blue)! data-[active-ancestor]:[&>svg]:text-(--liquid-blue)",
+          "data-active:bg-(--liquid-blue)/14! data-active:font-semibold data-active:text-(--liquid-blue)! dark:data-active:bg-(--liquid-blue)/22!",
+          "[&>span:last-child]:truncate [&>svg]:size-3.5 [&>svg]:shrink-0 data-active:[&>svg]:text-(--liquid-blue)",
           className
         ),
         "data-active-ancestor": isActiveAncestor ? "" : undefined,
@@ -1710,7 +1720,7 @@ function SidebarMenuSubButton({
           data-active={resolvedActive || undefined}
           className={cn(
             resolvedActive &&
-              "font-semibold text-(--apple-blue) data-highlighted:text-white data-popup-open:text-white dark:data-highlighted:text-white dark:data-popup-open:text-white",
+              "font-semibold text-(--liquid-blue) data-highlighted:text-white data-popup-open:text-white dark:data-highlighted:text-white dark:data-popup-open:text-white",
             className
           )}
         >
@@ -1732,7 +1742,7 @@ function SidebarMenuSubButton({
         }
         className={cn(
           resolvedActive &&
-            "font-semibold text-(--apple-blue) data-highlighted:text-white dark:data-highlighted:text-white",
+            "font-semibold text-(--liquid-blue) data-highlighted:text-white dark:data-highlighted:text-white",
           className
         )}
       >

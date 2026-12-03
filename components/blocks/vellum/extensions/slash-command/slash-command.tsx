@@ -640,10 +640,10 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
                     aria-selected={selected}
                     data-selected={selected}
                     className={cn(
-                      "group/slash-item flex w-full cursor-default items-center gap-2.5 text-left text-foreground outline-none select-none",
+                      "group/slash-item flex w-full cursor-default items-center gap-2.5 text-start text-foreground outline-none select-none",
                       isMobile
                         ? "min-h-14 px-3 py-2 active:bg-black/[0.06] dark:active:bg-white/[0.1] [&:not(:last-child)]:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.1)] dark:[&:not(:last-child)]:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.12)]"
-                        : "rounded-[8px] px-2 py-1.5 data-[selected=true]:bg-(--apple-blue) data-[selected=true]:text-white",
+                        : "rounded-[8px] px-2 py-1.5 data-[selected=true]:bg-(--liquid-blue) data-[selected=true]:text-white",
                     )}
                     onPointerEnter={() => setSelectedIndex(index)}
                     onClick={() => selectItem(item)}

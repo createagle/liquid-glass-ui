@@ -32,7 +32,7 @@ export interface SettingsNavItem {
   title: string
   subtitle?: React.ReactNode
   icon: React.ComponentType<{ className?: string }>
-  /** Background of the iOS Settings-style icon tile, e.g. `bg-(--apple-blue)` or `bg-linear-to-br from-sky-400 to-blue-600`. */
+  /** Background of the iOS Settings-style icon tile, e.g. `bg-(--liquid-blue)` or `bg-linear-to-br from-sky-400 to-blue-600`. */
   tile: string
   active: boolean
   href?: string
@@ -112,6 +112,10 @@ export interface SettingsSplitProps {
   messages?: Partial<SettingsSplitMessages>
   className?: string
   children: React.ReactNode
+}
+
+function isRtl(element: Element) {
+  return getComputedStyle(element).direction === "rtl"
 }
 
 function useControllable<V>(
@@ -202,6 +206,8 @@ function SettingsSplitRoot({
   const dragRef = React.useRef<{
     /** Measured from this point and width; reset after every collapse / expand. */
     x: number
+    /** `-1` in right-to-left layouts, where dragging left widens the navigation. */
+    sign: 1 | -1
     width: number
     expanded: boolean
     moved: boolean
@@ -214,6 +220,7 @@ function SettingsSplitRoot({
     event.currentTarget.setPointerCapture(event.pointerId)
     dragRef.current = {
       x: event.clientX,
+      sign: isRtl(event.currentTarget) ? -1 : 1,
       width: collapsed ? SETTINGS_NAV_ICON_WIDTH : widthRef.current,
       expanded: !collapsed,
       moved: false,
@@ -223,7 +230,7 @@ function SettingsSplitRoot({
   const handlePointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
     const drag = dragRef.current
     if (!drag) return
-    const offset = event.clientX - drag.x
+    const offset = (event.clientX - drag.x) * drag.sign
     if (!drag.moved) {
       if (Math.abs(offset) < 3) return
       drag.moved = true
@@ -264,11 +271,13 @@ function SettingsSplitRoot({
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
     event.preventDefault()
     const step = event.shiftKey ? 32 : 16
+    const widens =
+      event.key === (isRtl(event.currentTarget) ? "ArrowLeft" : "ArrowRight")
     if (collapsed) {
-      if (event.key === "ArrowRight") setCollapsed(false)
+      if (widens) setCollapsed(false)
       return
     }
-    const next = width + (event.key === "ArrowRight" ? step : -step)
+    const next = width + (widens ? step : -step)
     if (next < minWidth) setCollapsed(true)
     else setWidthValue(clamp(next))
   }
@@ -327,9 +336,9 @@ function SettingsSplitRoot({
           aria-hidden
           className={cn(
             "h-7 w-1 rounded-full bg-black/[0.14] transition-all duration-150 dark:bg-white/[0.18]",
-            "group-hover/handle:h-12 group-hover/handle:w-[4.5px] group-hover/handle:bg-(--apple-blue)/85",
-            "group-focus-visible/handle:h-12 group-focus-visible/handle:w-[4.5px] group-focus-visible/handle:bg-(--apple-blue)",
-            "group-data-resizing/handle:h-14 group-data-resizing/handle:w-[4.5px] group-data-resizing/handle:bg-(--apple-blue)"
+            "group-hover/handle:h-12 group-hover/handle:w-[4.5px] group-hover/handle:bg-(--liquid-blue)/85",
+            "group-focus-visible/handle:h-12 group-focus-visible/handle:w-[4.5px] group-focus-visible/handle:bg-(--liquid-blue)",
+            "group-data-resizing/handle:h-14 group-data-resizing/handle:w-[4.5px] group-data-resizing/handle:bg-(--liquid-blue)"
           )}
         />
       </button>
@@ -394,10 +403,10 @@ function SettingsNav({
             const className = cn(
               "group/settings-item flex items-center gap-3 rounded-[12px] px-2.5 py-2 text-start outline-none",
               "transition-colors duration-150 hover:bg-black/[0.045] active:bg-black/[0.07] dark:hover:bg-white/[0.07] dark:active:bg-white/[0.11]",
-              "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+              "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
               // Active: same tint as an active Sidebar item
               item.active &&
-                "bg-(--apple-blue)/14 hover:bg-(--apple-blue)/18 dark:bg-(--apple-blue)/22 dark:hover:bg-(--apple-blue)/26"
+                "bg-(--liquid-blue)/14 hover:bg-(--liquid-blue)/18 dark:bg-(--liquid-blue)/22 dark:hover:bg-(--liquid-blue)/26"
             )
             const body = (
               <>
@@ -409,7 +418,7 @@ function SettingsNav({
                 >
                   <Icon className="size-[17px]" />
                   {collapsed && item.badge ? (
-                    <BadgeDot className="absolute -top-0.5 -right-0.5 ring-2 ring-background" />
+                    <BadgeDot className="absolute -top-0.5 -end-0.5 ring-2 ring-background" />
                   ) : null}
                 </span>
                 <span
@@ -422,7 +431,7 @@ function SettingsNav({
                     <span
                       className={cn(
                         "min-w-0 flex-1 truncate text-[14px] leading-5 font-medium text-foreground",
-                        item.active && "font-semibold text-(--apple-blue)"
+                        item.active && "font-semibold text-(--liquid-blue)"
                       )}
                     >
                       {item.title}
@@ -456,7 +465,7 @@ function SettingsNav({
             return collapsed ? (
               <Tooltip key={item.key}>
                 <TooltipTrigger render={control} />
-                <TooltipContent side="right">{item.title}</TooltipContent>
+                <TooltipContent side="inline-end">{item.title}</TooltipContent>
               </Tooltip>
             ) : (
               <React.Fragment key={item.key}>{control}</React.Fragment>
@@ -538,7 +547,7 @@ function SettingsTabsImpl({
           const tabClassName = cn(
             "flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 text-[15px] font-medium whitespace-nowrap text-foreground/70 outline-none",
             "transition-[background-color,color] duration-200 active:bg-black/[0.05] dark:active:bg-white/[0.08]",
-            "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 focus-visible:ring-inset",
+            "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 focus-visible:ring-inset",
             // Same resting thumb as the segmented Tabs: constant, never fades with the glass tint
             item.active &&
               "bg-[rgba(120,120,128,0.16)] font-semibold text-foreground dark:bg-[rgba(120,120,128,0.32)]"

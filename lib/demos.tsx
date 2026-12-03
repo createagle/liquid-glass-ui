@@ -116,6 +116,7 @@ import {
 import {
   DrawerDirectionsDemo,
   DrawerLiquidHeroDemo,
+  DrawerPagesDemo,
   DrawerSnapPointsDemo,
 } from '@/components/demos/drawer-demos';
 import {
@@ -891,6 +892,15 @@ export const DEMO_REGISTRY = {
     installCommand: 'npx shadcn@latest add @liquid-glass/drawer',
     mobileHeight: 540,
     tabletHeight: 460,
+  },
+  'drawer-pages': {
+    title: '抽屉内分页（Pages）',
+    component: DrawerPagesDemo,
+    filePath: 'components/demos/drawer-demos.tsx',
+    exportName: 'DrawerPagesDemo',
+    glassCompare: true,
+    mobileHeight: 560,
+    tabletHeight: 480,
   },
   'drawer-directions': {
     title: '四向滑出抽屉',

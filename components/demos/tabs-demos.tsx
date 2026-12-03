@@ -40,7 +40,7 @@ export function TabsLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         </TabsList>
 
         <TabsContent value="glass" className="w-full">
-          <Card glass={glass} className="p-5 text-left gap-0">
+          <Card glass={glass} className="p-5 text-start gap-0">
             <p className="text-sm font-semibold text-foreground">
               Clean at Rest · Prismatic Droplet in Motion
             </p>
@@ -51,7 +51,7 @@ export function TabsLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         </TabsContent>
 
         <TabsContent value="optics" className="w-full">
-          <Card glass={glass} className="p-5 text-left gap-0">
+          <Card glass={glass} className="p-5 text-start gap-0">
             <p className="text-sm font-semibold text-foreground">
               Inward SDF Refraction Map
             </p>
@@ -62,7 +62,7 @@ export function TabsLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         </TabsContent>
 
         <TabsContent value="motion" className="w-full">
-          <Card glass={glass} className="p-5 text-left gap-0">
+          <Card glass={glass} className="p-5 text-start gap-0">
             <p className="text-sm font-semibold text-foreground">
               Velocity-Driven Squash &amp; Stretch
             </p>
@@ -84,7 +84,7 @@ export function TabsFloatingTabBarDemo({ glass = true }: { glass?: boolean }) {
           aria-hidden="true"
           className="mb-1 flex items-end justify-between gap-4 select-none"
         >
-          <div className="space-y-1.5 text-left">
+          <div className="space-y-1.5 text-start">
             <p className="text-xl font-bold tracking-tight text-neutral-950 dark:text-white">
               Origin: A Visual Journey in Motion
             </p>

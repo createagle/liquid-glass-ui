@@ -111,12 +111,14 @@ export function createColumnsNodeView(): NodeViewRenderer {
       }
 
       const gap = parseFloat(cs.columnGap) || 0
-      const padLeft = parseFloat(cs.paddingLeft) || 0
       const boundaries: Boundary[] = []
-      let acc = padLeft
+      const rtl = cs.direction === "rtl"
+      // Tracks run from the inline start edge: the right one in RTL
+      let acc = parseFloat(cs.paddingInlineStart) || 0
       for (let i = 0; i < count - 1; i++) {
         acc += tracks[i]
-        boundaries.push({ index: i, x: acc + i * gap + gap / 2 })
+        const offset = acc + i * gap + gap / 2
+        boundaries.push({ index: i, x: rtl ? grid.offsetWidth - offset : offset })
       }
       return { tracks, boundaries }
     }
@@ -148,6 +150,7 @@ export function createColumnsNodeView(): NodeViewRenderer {
         widths = Array.from({ length: tracks.length }, () => 1)
 
       const startX = event.clientX
+      const sign = getComputedStyle(grid).direction === "rtl" ? -1 : 1
       const pairPx = tracks[index] + tracks[index + 1]
       const pairFr = widths[index] + widths[index + 1]
       if (pairPx <= 0 || pairFr <= 0) return
@@ -158,7 +161,7 @@ export function createColumnsNodeView(): NodeViewRenderer {
       handles[index]?.setAttribute("data-dragging", "true")
 
       const onMove = (ev: PointerEvent) => {
-        const dx = ev.clientX - startX
+        const dx = (ev.clientX - startX) * sign
         let wi = widths[index] + dx * frPerPx
         wi = Math.min(pairFr - MIN_COL_FR, Math.max(MIN_COL_FR, wi))
         working[index] = round2(wi)

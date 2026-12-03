@@ -36,7 +36,7 @@ export function CardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           <div className="divide-y divide-black/[0.06] dark:divide-white/[0.08]">
             <div className="flex items-center justify-between px-3.5 py-2.5">
               <div className="flex items-center gap-2.5">
-                <CloudIcon className="size-4 text-(--apple-blue)" />
+                <CloudIcon className="size-4 text-(--liquid-blue)" />
                 <span className="text-[13.5px] font-medium text-foreground">
                   Photos &amp; Documents Sync
                 </span>
@@ -45,7 +45,7 @@ export function CardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
             </div>
             <div className="flex items-center justify-between px-3.5 py-2.5">
               <div className="flex items-center gap-2.5">
-                <SparklesIcon className="size-4 text-(--apple-blue)" />
+                <SparklesIcon className="size-4 text-(--liquid-blue)" />
                 <span className="text-[13.5px] font-medium text-foreground">
                   Handoff &amp; Universal Clipboard
                 </span>
@@ -73,7 +73,7 @@ export function CardCompactDemo({ glass = true }: { glass?: boolean }) {
     <Card glass={glass} size="sm" className="w-full max-w-sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <BellIcon className="size-4 text-(--apple-blue)" />
+          <BellIcon className="size-4 text-(--liquid-blue)" />
           <span>Notification Summary · 2:30 PM</span>
         </CardTitle>
         <CardDescription>

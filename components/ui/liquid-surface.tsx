@@ -55,8 +55,8 @@ const GLASS_SPECS: Record<LiquidGlassSize, { blur: number; distortion: number }>
  * razor-sharp windowpane, while scaling smoothly with surface thickness from
  * `small` (Sketch radius 6) up to `large` (Sketch radius 30).
  */
-// Mirrored as CSS tokens `--liquid-blur-{small,menu,medium,large}` (app/global.css,
-// scripts/sync-registry.mjs) for frost-only surfaces; keep both in sync.
+// Mirrored as CSS tokens `--liquid-blur-{small,menu,medium,large}` (app/liquid-glass.css)
+// for frost-only surfaces; keep both in sync.
 const GLASS_BLUR: Record<LiquidGlassSize, { clear: number; tinted: number }> = {
   small: { clear: 1.1, tinted: 2.7 },
   menu: { clear: 1.6, tinted: 4 },
@@ -374,7 +374,7 @@ export function useLiquidRefraction(
   // Quantized so a tint drag switches filters at most every 0.02
   const tint = Math.round(clamp01(rawTint) * TINT_STEPS) / TINT_STEPS
   const material = getLiquidGlassMaterial(size, tint)
-  const baseId = `apple-surface-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
+  const baseId = `liquid-surface-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
   const [box, setBox] = React.useState<{
     w: number
     h: number

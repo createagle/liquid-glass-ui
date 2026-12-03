@@ -249,7 +249,7 @@ export function TableDemo({ glass = true }: { glass?: boolean }) {
           <TableRow>
             <TableHead>Name</TableHead>
             <TableHead>Kind</TableHead>
-            <TableHead className="text-right">Size</TableHead>
+            <TableHead className="text-end">Size</TableHead>
             <TableHead className="hidden sm:table-cell">Date Modified</TableHead>
           </TableRow>
         </TableHeader>
@@ -265,7 +265,7 @@ export function TableDemo({ glass = true }: { glass?: boolean }) {
               <TableCell className="text-muted-foreground">
                 {file.kind}
               </TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className="text-end tabular-nums">
                 {file.size}
               </TableCell>
               <TableCell className="hidden text-muted-foreground sm:table-cell">
@@ -344,7 +344,7 @@ export function ItemDemo({ glass = true }: { glass?: boolean }) {
           <ItemDescription>Banners, Sounds, Badges</ItemDescription>
         </ItemContent>
         <ItemActions>
-          <ChevronRightIcon className="size-4 text-muted-foreground" />
+          <ChevronRightIcon className="size-4 text-muted-foreground rtl:rotate-180" />
         </ItemActions>
       </Item>
     </ItemGroup>
@@ -429,7 +429,7 @@ export function ButtonGroupGlassDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="flex w-full max-w-md items-center gap-2.5 md:gap-2">
       <Button glass={glass} size="icon" variant="ghost" aria-label="Back">
-        <ChevronLeftIcon />
+        <ChevronLeftIcon className="rtl:rotate-180" />
       </Button>
       <div className="flex-1" />
       <ButtonGroup glass={glass} aria-label="Document actions">

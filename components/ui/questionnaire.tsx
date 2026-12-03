@@ -201,15 +201,15 @@ function QuestionnaireChoiceImpl({
         isGlass
           ? liquidCompactPanelGlassClassName
           : surface === "over-glass"
-            ? "bg-(--apple-fill-over-glass)"
-            : "bg-(--apple-fill-bordered-ios) md:bg-(--apple-fill-bordered-mac)",
+            ? "bg-(--liquid-fill-over-glass)"
+            : "bg-(--liquid-fill-bordered-ios) md:bg-(--liquid-fill-bordered-mac)",
         // State overlay between the glass layer and the content
         "after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-[background-color,box-shadow] after:duration-150 motion-reduce:after:transition-none",
         "hover:after:bg-black/[0.04] dark:hover:after:bg-white/[0.06]",
         // Selected: accent wash + 1.5px accent ring (constant, never fades with the glass tint)
-        "data-checked:after:bg-[color-mix(in_srgb,var(--apple-accent)_13%,transparent)] data-checked:after:shadow-[inset_0_0_0_1.5px_var(--apple-accent)] data-checked:hover:after:bg-[color-mix(in_srgb,var(--apple-accent)_17%,transparent)] dark:data-checked:after:bg-[color-mix(in_srgb,var(--apple-accent)_22%,transparent)] dark:data-checked:hover:after:bg-[color-mix(in_srgb,var(--apple-accent)_26%,transparent)]",
-        "data-invalid:after:shadow-[inset_0_0_0_1px_var(--apple-red)]",
-        "has-[>input:focus-visible]:ring-3 has-[>input:focus-visible]:ring-(--apple-blue)/40",
+        "data-checked:after:bg-[color-mix(in_srgb,var(--liquid-accent)_13%,transparent)] data-checked:after:shadow-[inset_0_0_0_1.5px_var(--liquid-accent)] data-checked:hover:after:bg-[color-mix(in_srgb,var(--liquid-accent)_17%,transparent)] dark:data-checked:after:bg-[color-mix(in_srgb,var(--liquid-accent)_22%,transparent)] dark:data-checked:hover:after:bg-[color-mix(in_srgb,var(--liquid-accent)_26%,transparent)]",
+        "data-invalid:after:shadow-[inset_0_0_0_1px_var(--liquid-red)]",
+        "has-[>input:focus-visible]:ring-3 has-[>input:focus-visible]:ring-(--liquid-blue)/40",
         "data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-45",
         className
       )}
@@ -228,9 +228,9 @@ function QuestionnaireChoiceImpl({
           "group-data-[type=radio]/questionnaire-choice:rounded-full",
           "bg-black/[0.08] shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.14)] dark:bg-white/[0.11] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.32),0_0_0_0.5px_rgba(255,255,255,0.18)]",
           "transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none",
-          "group-data-checked/questionnaire-choice:bg-(--apple-blue) group-data-checked/questionnaire-choice:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--apple-blue)_36%,transparent)]",
+          "group-data-checked/questionnaire-choice:bg-(--liquid-blue) group-data-checked/questionnaire-choice:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--liquid-blue)_36%,transparent)]",
           // `dark:` repeats so the checked fill outranks the dark unchecked well
-          "dark:group-data-checked/questionnaire-choice:bg-(--apple-blue) dark:group-data-checked/questionnaire-choice:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)]"
+          "dark:group-data-checked/questionnaire-choice:bg-(--liquid-blue) dark:group-data-checked/questionnaire-choice:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)]"
         )}
       >
         <span
@@ -305,7 +305,7 @@ function QuestionnaireError({
     <QuestionnairePrimitive.Error
       data-slot="questionnaire-error"
       className={cn(
-        "-mt-1 text-[13px] text-(--apple-red) md:text-[11px]",
+        "-mt-1 text-[13px] text-(--liquid-red) md:text-[11px]",
         className
       )}
       {...props}

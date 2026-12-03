@@ -264,7 +264,7 @@ const KIND_ICONS: Record<string, { icon: string; color: string }> = {
     icon: svgMask(
       `${FILE_PATH}<path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>`
     ),
-    color: "var(--apple-blue, #0088ff)",
+    color: "var(--liquid-blue, #0088ff)",
   },
   // lucide: image
   media: {
@@ -313,8 +313,8 @@ const ARCHIVE_ICON_CSS = Object.entries(KIND_ICONS)
 
 const VIEWER_THEME_CSS = `
 [data-slot="file-preview"] .ofv-root {
-  --ofv-accent: var(--apple-blue, #0088ff);
-  --ofv-accent-soft: color-mix(in srgb, var(--apple-blue, #0088ff) 14%, transparent);
+  --ofv-accent: var(--liquid-blue, #0088ff);
+  --ofv-accent-soft: color-mix(in srgb, var(--liquid-blue, #0088ff) 14%, transparent);
   --ofv-text: #1d1d1f;
   --ofv-text-muted: #6e6e73;
   --ofv-border: rgba(0, 0, 0, 0.1);
@@ -347,6 +347,12 @@ const VIEWER_THEME_CSS = `
 }
 [data-slot="file-preview"] :is(.ofv-status-chip, .ofv-image-controls, .ofv-image-info, .ofv-media-info) {
   background: var(--fp-chip);
+}
+/* Canvas text (PDF) and source code are left-to-right in every language. */
+[data-slot="file-preview"] .ofv-root canvas,
+[data-slot="file-preview"] .ofv-code-body {
+  direction: ltr;
+  text-align: left;
 }
 /* Line numbers stay put while code scrolls sideways. The library means the
    gutter to be sticky, but its own \`.ofv-code-container pre\` rule (the gutter
@@ -962,7 +968,7 @@ function FilePreviewToolbar({
           <ButtonGroup glass={glass}>
             {iconButton(
               text.previous,
-              <ChevronLeftIcon />,
+              <ChevronLeftIcon className="rtl:rotate-180" />,
               () => void ctx.previous(),
               !ctx.canPrevious
             )}
@@ -971,7 +977,7 @@ function FilePreviewToolbar({
             </span>
             {iconButton(
               text.next,
-              <ChevronRightIcon />,
+              <ChevronRightIcon className="rtl:rotate-180" />,
               () => void ctx.next(),
               !ctx.canNext
             )}

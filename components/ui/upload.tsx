@@ -947,7 +947,7 @@ const uploadDropzoneInnerVariants = cva(
     "relative z-10 flex w-full min-w-0 items-center transition-[border-color,background-color] duration-200",
     "rounded-[18px] border-[1.5px] border-dashed md:rounded-[14px]",
     "border-black/[0.11] group-hover/upload-trigger:border-black/[0.2] dark:border-white/[0.15] dark:group-hover/upload-trigger:border-white/[0.26]",
-    "group-data-[dragging=true]/upload-trigger:border-(--apple-blue)/75 group-data-[dragging=true]/upload-trigger:bg-(--apple-blue)/[0.07] dark:group-data-[dragging=true]/upload-trigger:bg-(--apple-blue)/[0.13]",
+    "group-data-[dragging=true]/upload-trigger:border-(--liquid-blue)/75 group-data-[dragging=true]/upload-trigger:bg-(--liquid-blue)/[0.07] dark:group-data-[dragging=true]/upload-trigger:bg-(--liquid-blue)/[0.13]",
   ].join(" "),
   {
     variants: {
@@ -1148,7 +1148,7 @@ function UploadTriggerImpl({
         data-dragging={ctx.isDragging ? "true" : undefined}
         data-disabled={ctx.disabled ? "" : undefined}
         className={cn(
-          "cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45",
+          "cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
           ctx.disabled && "pointer-events-none cursor-not-allowed opacity-50",
           className
         )}
@@ -1221,8 +1221,8 @@ function UploadTriggerImpl({
       className={cn(
         "group/upload-trigger relative isolate w-full min-w-0 cursor-pointer overflow-hidden outline-none select-none",
         "rounded-[24px] p-2.5 transition-[box-shadow,transform,opacity] duration-200 md:rounded-[20px] md:p-2",
-        "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45",
-        "data-[dragging=true]:ring-3 data-[dragging=true]:ring-(--apple-blue)/35",
+        "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
+        "data-[dragging=true]:ring-3 data-[dragging=true]:ring-(--liquid-blue)/35",
         isGlass
           ? [
               "bg-transparent",
@@ -1275,13 +1275,13 @@ function UploadTriggerImpl({
                       ? "size-11 rounded-[14px] md:size-10 md:rounded-[12px] [&_svg]:size-5"
                       : "size-13 rounded-[16px] md:size-12 md:rounded-[14px] [&_svg]:size-6 md:[&_svg]:size-[22px]",
                   ctx.isDragging
-                    ? "bg-(--apple-blue) text-white shadow-[0_10px_24px_-6px_color-mix(in_srgb,var(--apple-blue)_65%,transparent),inset_0_1px_0_rgba(255,255,255,0.4)]"
+                    ? "bg-(--liquid-blue) text-white shadow-[0_10px_24px_-6px_color-mix(in_srgb,var(--liquid-blue)_65%,transparent),inset_0_1px_0_rgba(255,255,255,0.4)]"
                     : [
-                        "bg-(--apple-blue)/[0.11] text-(--apple-blue)",
+                        "bg-(--liquid-blue)/[0.11] text-(--liquid-blue)",
                         "shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_1px_2px_rgba(0,0,0,0.05)]",
-                        "group-hover/upload-trigger:bg-(--apple-blue)/[0.16]",
-                        "dark:bg-(--apple-blue)/[0.2] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_3px_rgba(0,0,0,0.3)]",
-                        "dark:group-hover/upload-trigger:bg-(--apple-blue)/[0.26]",
+                        "group-hover/upload-trigger:bg-(--liquid-blue)/[0.16]",
+                        "dark:bg-(--liquid-blue)/[0.2] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_3px_rgba(0,0,0,0.3)]",
+                        "dark:group-hover/upload-trigger:bg-(--liquid-blue)/[0.26]",
                       ]
                 )}
               >
@@ -1302,7 +1302,7 @@ function UploadTriggerImpl({
                     size === "compact"
                       ? "truncate text-[14.5px] leading-snug md:text-[13.5px]"
                       : "text-[16px] leading-snug md:text-[14.5px]",
-                    ctx.isDragging && "text-(--apple-blue)"
+                    ctx.isDragging && "text-(--liquid-blue)"
                   )}
                 >
                   {resolvedTitle}
@@ -1332,11 +1332,11 @@ function UploadTriggerImpl({
                       ? "h-8 px-3.5 text-[13px] md:h-7 md:px-3 md:text-[12px]"
                       : "mt-0.5 h-9 px-4 text-[14px] md:h-7.5 md:px-3.5 md:text-[12.5px]",
                     ctx.isDragging
-                      ? "bg-(--apple-blue) text-white shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--apple-blue)_50%,transparent)]"
+                      ? "bg-(--liquid-blue) text-white shadow-[0_4px_12px_-2px_color-mix(in_srgb,var(--liquid-blue)_50%,transparent)]"
                       : [
-                          "bg-(--apple-fill-over-glass) text-foreground",
+                          "bg-(--liquid-fill-over-glass) text-foreground",
                           "shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.06)]",
-                          "group-hover/upload-trigger:bg-(--apple-fill-over-glass-pressed)",
+                          "group-hover/upload-trigger:bg-(--liquid-fill-over-glass-pressed)",
                           "dark:shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.12)]",
                         ]
                   )}
@@ -1550,7 +1550,7 @@ function UploadError({ className, ...props }: React.ComponentProps<"div">) {
       role="alert"
       data-slot="upload-error"
       className={cn(
-        "flex items-start gap-2 rounded-[14px] border border-(--apple-red)/25 bg-(--apple-red)/[0.08] px-3 py-2 text-[13px] text-(--apple-red) md:rounded-[11px] md:text-[12px]",
+        "flex items-start gap-2 rounded-[14px] border border-(--liquid-red)/25 bg-(--liquid-red)/[0.08] px-3 py-2 text-[13px] text-(--liquid-red) md:rounded-[11px] md:text-[12px]",
         className
       )}
       {...props}
@@ -1569,7 +1569,7 @@ function UploadError({ className, ...props }: React.ComponentProps<"div">) {
         size="icon-xs"
         glass={false}
         aria-label={ctx.messages.remove}
-        className="shrink-0 rounded-full text-(--apple-red) hover:bg-(--apple-red)/12 hover:text-(--apple-red)"
+        className="shrink-0 rounded-full text-(--liquid-red) hover:bg-(--liquid-red)/12 hover:text-(--liquid-red)"
         onClick={ctx.clearRejections}
       >
         <XIcon />
@@ -1712,7 +1712,7 @@ function UploadClear({
       size="sm"
       data-slot="upload-clear"
       disabled={ctx.disabled}
-      className={cn("self-end text-muted-foreground hover:text-(--apple-red)", className)}
+      className={cn("self-end text-muted-foreground hover:text-(--liquid-red)", className)}
       onClick={handleClick}
       {...props}
     >

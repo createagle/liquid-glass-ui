@@ -5,6 +5,7 @@ import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 import { XIcon } from "lucide-react"
 
+import { DrawerPagesContext } from "@/hooks/use-drawer-page"
 import {
   LiquidGlassConfig,
   useLiquidGlassTranslation,
@@ -66,7 +67,12 @@ function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
 
 function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
   const portalProps = useLiquidGlassPortalProps()
-  return <SheetPrimitive.Portal {...portalProps} data-slot="sheet-portal" {...props} />
+  return (
+    // Menus in here open on top, not in a drawer behind
+    <DrawerPagesContext.Provider value={null}>
+      <SheetPrimitive.Portal {...portalProps} data-slot="sheet-portal" {...props} />
+    </DrawerPagesContext.Provider>
+  )
 }
 
 function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
@@ -190,9 +196,9 @@ function SheetContentImpl({
             data-slot="sheet-close"
             aria-label={closeLabel}
             className={cn(
-              "absolute top-4 right-4 z-10 inline-flex size-8 cursor-pointer items-center justify-center rounded-full outline-none md:size-7",
+              "absolute top-4 end-4 z-10 inline-flex size-8 cursor-pointer items-center justify-center rounded-full outline-none md:size-7",
               "bg-black/[0.06] text-foreground/70 transition-colors hover:bg-black/[0.11] hover:text-foreground active:bg-black/[0.16]",
-              "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+              "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
               "dark:bg-white/[0.12] dark:text-white/75 dark:hover:bg-white/[0.18] dark:hover:text-white dark:active:bg-white/[0.24]"
             )}
           >
@@ -209,7 +215,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex shrink-0 flex-col gap-1 px-5 pt-5 pr-12 pb-0", className)}
+      className={cn("flex shrink-0 flex-col gap-1 px-5 pt-5 pe-12 pb-0", className)}
       {...props}
     />
   )

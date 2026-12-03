@@ -4,6 +4,7 @@ import * as React from "react"
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog"
 import { cn } from "cn"
 
+import { DrawerPagesContext } from "@/hooks/use-drawer-page"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import {
@@ -31,7 +32,10 @@ function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
 function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
   const portalProps = useLiquidGlassPortalProps()
   return (
-    <AlertDialogPrimitive.Portal {...portalProps} data-slot="alert-dialog-portal" {...props} />
+    // Menus in here open on top, not in a drawer behind
+    <DrawerPagesContext.Provider value={null}>
+      <AlertDialogPrimitive.Portal {...portalProps} data-slot="alert-dialog-portal" {...props} />
+    </DrawerPagesContext.Provider>
   )
 }
 
@@ -124,7 +128,7 @@ function AlertDialogHeader({
       data-slot="alert-dialog-header"
       className={cn(
         // iOS 27 Alert: centered text block with 8px inner inset -> macOS 27 Alert: left-aligned crisp hierarchy
-        "flex flex-col items-center gap-2 px-2 pt-2 text-center md:items-start md:gap-1.5 md:px-1.5 md:pt-1 md:text-left",
+        "flex flex-col items-center gap-2 px-2 pt-2 text-center md:items-start md:gap-1.5 md:px-1.5 md:pt-1 md:text-start",
         className
       )}
       {...props}

@@ -11,7 +11,7 @@ import { Switch } from '@/components/ui/switch';
 
 const SECTIONS = [
   { key: 'general', title: 'General', subtitle: 'Language, date, and time', icon: SettingsIcon, tile: 'bg-[#8e8e93]' },
-  { key: 'account', title: 'Account', subtitle: 'Name, email, and password', icon: UserRoundIcon, tile: 'bg-(--apple-blue)' },
+  { key: 'account', title: 'Account', subtitle: 'Name, email, and password', icon: UserRoundIcon, tile: 'bg-(--liquid-blue)' },
   { key: 'appearance', title: 'Appearance', subtitle: 'Light, dark, and accent color', icon: PaletteIcon, tile: 'bg-[#6155f5]' },
   { key: 'notifications', title: 'Notifications', subtitle: 'Banners, sounds, and badges', icon: BellIcon, tile: 'bg-[#ff383c]' },
   { key: 'privacy', title: 'Privacy & Security', subtitle: 'Location, camera, and microphone', icon: HandIcon, tile: 'bg-[#0088ff]' },

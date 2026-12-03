@@ -52,7 +52,7 @@ export function SpinnerDemo() {
         <Spinner className="size-3.5" />
         <Spinner />
         <Spinner className="size-8 md:size-8" />
-        <Spinner className="text-(--apple-blue)" />
+        <Spinner className="text-(--liquid-blue)" />
       </div>
       <Button
         disabled={loading}

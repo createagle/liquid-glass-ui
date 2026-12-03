@@ -159,7 +159,7 @@ function RemoteFilesContent({ editor, files, adapter, messages: m, onClose }: Re
             }
           />
           {m.remoteFilesSelectAll}
-          <span className="ml-auto tabular-nums">
+          <span className="ms-auto tabular-nums">
             {selected.length}/{files.length}
           </span>
         </label>

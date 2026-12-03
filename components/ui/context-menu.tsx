@@ -6,9 +6,11 @@ import { ContextMenu as ContextMenuPrimitive } from "@base-ui/react/context-menu
 import { useRender } from "@base-ui/react/use-render"
 import { cn } from "cn"
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { useDirection } from "@base-ui/react/direction-provider"
 import { animate, motion, useMotionValue } from "motion/react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useSubmenuFocus } from "@/hooks/use-submenu-focus"
 import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
   LiquidGlassConfig,
@@ -485,7 +487,7 @@ function ContextMenuContentImpl({
   className,
   align = "start",
   alignOffset = 4,
-  side = "right",
+  side = "inline-end",
   sideOffset = 2,
   title,
   children,
@@ -497,7 +499,11 @@ function ContextMenuContentImpl({
   const { isMobile, subStack, navDirection, navStep, popSub, setSubSlotEl } =
     useContextMenuContext()
   const activeSub = subStack[subStack.length - 1] ?? null
+  const menuRef = React.useRef<HTMLDivElement>(null)
+  useSubmenuFocus(menuRef, subStack)
   const reduceMotion = useLiquidReducedMotion()
+  // Pages push in from the trailing edge: the left one in right-to-left layouts
+  const inlineSign = useDirection() === "rtl" ? -1 : 1
   const rootX = useMotionValue(0)
   const rootOpacity = useMotionValue(1)
 
@@ -508,7 +514,7 @@ function ContextMenuContentImpl({
       return
     }
     if (!activeSub && navDirection === "pop" && navStep > 0) {
-      rootX.set(-18)
+      rootX.set(-18 * inlineSign)
       rootOpacity.set(0)
       const xCtrl = animate(rootX, 0, LIQUID_SPRINGS.iosPress)
       const opCtrl = animate(rootOpacity, 1, LIQUID_SPRINGS.iosPress)
@@ -519,7 +525,7 @@ function ContextMenuContentImpl({
     }
     rootX.set(0)
     rootOpacity.set(1)
-  }, [activeSub, isMobile, navDirection, navStep, reduceMotion, rootOpacity, rootX])
+  }, [activeSub, inlineSign, isMobile, navDirection, navStep, reduceMotion, rootOpacity, rootX])
 
   const t = useLiquidGlassTranslation("contextMenu", CONTEXT_MENU_MESSAGES)
 
@@ -547,7 +553,7 @@ function ContextMenuContentImpl({
             initial={
               reduceMotion
                 ? false
-                : { opacity: 0, x: navDirection === "pop" ? -10 : 10 }
+                : { opacity: 0, x: (navDirection === "pop" ? -10 : 10) * inlineSign }
             }
             animate={{ opacity: 1, x: 0 }}
             transition={LIQUID_SPRINGS.iosPress}
@@ -557,10 +563,11 @@ function ContextMenuContentImpl({
               leading={
                 <button
                   type="button"
+                  data-slot="drawer-back"
                   onClick={popSub}
-                  className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none active:opacity-60"
+                  className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60"
                 >
-                  <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25]" />
+                  <ChevronLeftIcon className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] rtl:rotate-180" />
                   <span>{t.back}</span>
                 </button>
               }
@@ -576,7 +583,7 @@ function ContextMenuContentImpl({
             initial={
               reduceMotion || navStep === 0
                 ? false
-                : { opacity: 0, x: -10 }
+                : { opacity: 0, x: -10 * inlineSign }
             }
             animate={{ opacity: 1, x: 0 }}
             transition={LIQUID_SPRINGS.iosPress}
@@ -592,6 +599,7 @@ function ContextMenuContentImpl({
         )}
 
         <div
+          ref={menuRef}
           role="menu"
           className={cn(
             "flex flex-col gap-3 overflow-x-hidden overflow-y-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
@@ -718,7 +726,7 @@ function ContextMenuLabel({
         data-slot="context-menu-label"
         data-inset={inset}
         className={cn(
-          "px-2 pt-1 text-[13px] font-semibold tracking-[-0.01em] text-foreground/85 data-inset:pl-10",
+          "px-2 pt-1 text-[13px] font-semibold tracking-[-0.01em] text-foreground/85 data-inset:ps-10",
           className
         )}
         {...(props as React.ComponentProps<"div">)}
@@ -731,7 +739,7 @@ function ContextMenuLabel({
       data-slot="context-menu-label"
       data-inset={inset}
       className={cn(
-        "px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-foreground/50 data-inset:pl-8",
+        "px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-foreground/50 data-inset:ps-8",
         className
       )}
       {...props}
@@ -774,10 +782,10 @@ function ContextMenuItem({
           }
         }}
         className={cn(
-          "flex min-h-[50px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-[16px] font-normal text-foreground transition-colors outline-none select-none",
+          "flex min-h-[50px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-start text-[16px] font-normal text-foreground transition-colors outline-none select-none",
           "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
-          "data-inset:pl-11",
-          "data-[variant=destructive]:text-(--apple-red) data-[variant=destructive]:active:bg-(--apple-red)/12 data-[variant=destructive]:[&_svg]:text-(--apple-red)",
+          "data-inset:ps-11",
+          "data-[variant=destructive]:text-(--liquid-red) data-[variant=destructive]:active:bg-(--liquid-red)/12 data-[variant=destructive]:[&_svg]:text-(--liquid-red)",
           "disabled:pointer-events-none disabled:opacity-40",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
           className
@@ -799,10 +807,10 @@ function ContextMenuItem({
       className={cn(
         "group/context-menu-item relative flex min-h-[28px] w-full cursor-default items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 outline-hidden select-none",
         "transition-colors duration-75",
-        "data-inset:pl-8",
-        "not-data-[variant=destructive]:data-highlighted:bg-(--apple-blue) not-data-[variant=destructive]:data-highlighted:text-white dark:not-data-[variant=destructive]:data-highlighted:bg-(--apple-blue) dark:not-data-[variant=destructive]:data-highlighted:text-white",
-        "data-[variant=destructive]:text-(--apple-red) data-[variant=destructive]:[&_svg]:text-(--apple-red)",
-        "data-[variant=destructive]:data-highlighted:bg-(--apple-red) data-[variant=destructive]:data-highlighted:text-white data-[variant=destructive]:data-highlighted:[&_svg]:text-white dark:data-[variant=destructive]:data-highlighted:bg-(--apple-red)",
+        "data-inset:ps-8",
+        "not-data-[variant=destructive]:data-highlighted:bg-(--liquid-blue) not-data-[variant=destructive]:data-highlighted:text-white dark:not-data-[variant=destructive]:data-highlighted:bg-(--liquid-blue) dark:not-data-[variant=destructive]:data-highlighted:text-white",
+        "data-[variant=destructive]:text-(--liquid-red) data-[variant=destructive]:[&_svg]:text-(--liquid-red)",
+        "data-[variant=destructive]:data-highlighted:bg-(--liquid-red) data-[variant=destructive]:data-highlighted:text-white data-[variant=destructive]:data-highlighted:[&_svg]:text-white dark:data-[variant=destructive]:data-highlighted:bg-(--liquid-red)",
         "data-disabled:pointer-events-none data-disabled:opacity-40",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className
@@ -856,6 +864,7 @@ function ContextMenuSubTrigger({
         role="menuitem"
         aria-haspopup="menu"
         data-slot="context-menu-sub-trigger"
+        data-submenu={subCtx?.subId}
         data-inset={inset}
         data-disabled={disabled ? "" : undefined}
         disabled={disabled}
@@ -865,16 +874,16 @@ function ContextMenuSubTrigger({
           }
         }}
         className={cn(
-          "flex min-h-[50px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-[16px] font-normal text-foreground transition-colors outline-none select-none",
+          "flex min-h-[50px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-start text-[16px] font-normal text-foreground transition-colors outline-none select-none",
           "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
-          "data-inset:pl-11",
+          "data-inset:ps-11",
           "disabled:pointer-events-none disabled:opacity-40",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
           className
         )}
       >
         {children}
-        <ChevronRightIcon className="ml-auto size-[18px] text-foreground/40" />
+        <ChevronRightIcon className="ms-auto size-[18px] text-foreground/40 rtl:rotate-180" />
       </button>
     )
   }
@@ -887,9 +896,9 @@ function ContextMenuSubTrigger({
       className={cn(
         "group/context-menu-sub-trigger relative flex min-h-[28px] w-full cursor-default items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 outline-hidden select-none",
         "transition-colors duration-75",
-        "data-inset:pl-8",
-        "data-popup-open:bg-(--apple-blue) data-popup-open:text-white dark:data-popup-open:bg-(--apple-blue) dark:data-popup-open:text-white",
-        "data-highlighted:bg-(--apple-blue) data-highlighted:text-white dark:data-highlighted:bg-(--apple-blue) dark:data-highlighted:text-white",
+        "data-inset:ps-8",
+        "data-popup-open:bg-(--liquid-blue) data-popup-open:text-white dark:data-popup-open:bg-(--liquid-blue) dark:data-popup-open:text-white",
+        "data-highlighted:bg-(--liquid-blue) data-highlighted:text-white dark:data-highlighted:bg-(--liquid-blue) dark:data-highlighted:text-white",
         "data-disabled:pointer-events-none data-disabled:opacity-40",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className
@@ -897,7 +906,7 @@ function ContextMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto size-3.5 text-foreground/45 group-data-highlighted/context-menu-sub-trigger:text-white/90 group-data-popup-open/context-menu-sub-trigger:text-white/90" />
+      <ChevronRightIcon className="ms-auto size-3.5 rtl:rotate-180 text-foreground/45 group-data-highlighted/context-menu-sub-trigger:text-white/90 group-data-popup-open/context-menu-sub-trigger:text-white/90" />
     </ContextMenuPrimitive.SubmenuTrigger>
   )
 }
@@ -905,7 +914,7 @@ function ContextMenuSubTrigger({
 function ContextMenuSubContent({
   align = "start",
   alignOffset = -6,
-  side = "right",
+  side = "inline-end",
   sideOffset = 4,
   className,
   children,
@@ -914,6 +923,7 @@ function ContextMenuSubContent({
   const { isMobile, subStack, navDirection, navStep, subSlotEl } =
     useContextMenuContext()
   const subCtx = React.useContext(MobileSubContext)
+  const inlineSign = useDirection() === "rtl" ? -1 : 1
   const reduceMotion = useLiquidReducedMotion()
 
   if (isMobile) {
@@ -931,7 +941,7 @@ function ContextMenuSubContent({
           initial={
             reduceMotion
               ? false
-              : { opacity: 0, x: navDirection === "pop" ? -18 : 18 }
+              : { opacity: 0, x: (navDirection === "pop" ? -18 : 18) * inlineSign }
           }
           animate={{ opacity: 1, x: 0 }}
           transition={LIQUID_SPRINGS.iosPress}
@@ -1014,9 +1024,9 @@ function ContextMenuCheckboxItem({
           }
         }}
         className={cn(
-          "flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-[16px] font-normal text-foreground transition-colors outline-none select-none",
+          "flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[16px] font-normal text-foreground transition-colors outline-none select-none",
           "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
-          "data-inset:pl-11",
+          "data-inset:ps-11",
           "disabled:pointer-events-none disabled:opacity-40",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
           className
@@ -1026,7 +1036,7 @@ function ContextMenuCheckboxItem({
           {children}
         </span>
         {isChecked ? (
-          <CheckIcon className="size-[18px] shrink-0 stroke-[2.25] text-(--apple-blue)" />
+          <CheckIcon className="size-[18px] shrink-0 stroke-[2.25] text-(--liquid-blue)" />
         ) : null}
       </button>
     )
@@ -1037,10 +1047,10 @@ function ContextMenuCheckboxItem({
       data-slot="context-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "group/context-menu-item relative flex min-h-[28px] w-full cursor-default items-center gap-2 rounded-[8px] py-1.5 pr-8 pl-2.5 text-[13px] font-medium text-foreground/90 outline-hidden select-none",
+        "group/context-menu-item relative flex min-h-[28px] w-full cursor-default items-center gap-2 rounded-[8px] py-1.5 pe-8 ps-2.5 text-[13px] font-medium text-foreground/90 outline-hidden select-none",
         "transition-colors duration-75",
-        "data-inset:pl-8",
-        "data-highlighted:bg-(--apple-blue) data-highlighted:text-white dark:data-highlighted:bg-(--apple-blue) dark:data-highlighted:text-white",
+        "data-inset:ps-8",
+        "data-highlighted:bg-(--liquid-blue) data-highlighted:text-white dark:data-highlighted:bg-(--liquid-blue) dark:data-highlighted:text-white",
         "data-disabled:pointer-events-none data-disabled:opacity-40",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className
@@ -1054,7 +1064,7 @@ function ContextMenuCheckboxItem({
     >
       {children}
       <span
-        className="pointer-events-none absolute right-2.5 flex items-center justify-center"
+        className="pointer-events-none absolute end-2.5 flex items-center justify-center"
         data-slot="context-menu-checkbox-item-indicator"
       >
         <ContextMenuPrimitive.CheckboxItemIndicator>
@@ -1170,10 +1180,10 @@ function ContextMenuRadioItem({
           }
         }}
         className={cn(
-          "flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-[16px] font-normal text-foreground transition-colors outline-none select-none",
+          "flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[16px] font-normal text-foreground transition-colors outline-none select-none",
           "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
-          isChecked && "font-medium text-(--apple-blue)",
-          "data-inset:pl-11",
+          isChecked && "font-medium text-(--liquid-blue)",
+          "data-inset:ps-11",
           "disabled:pointer-events-none disabled:opacity-40",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[18px]",
           className
@@ -1183,7 +1193,7 @@ function ContextMenuRadioItem({
           {children}
         </span>
         {isChecked ? (
-          <CheckIcon className="size-[18px] shrink-0 stroke-[2.25] text-(--apple-blue)" />
+          <CheckIcon className="size-[18px] shrink-0 stroke-[2.25] text-(--liquid-blue)" />
         ) : null}
       </button>
     )
@@ -1198,10 +1208,10 @@ function ContextMenuRadioItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "group/context-menu-item relative flex min-h-[28px] w-full cursor-default items-center gap-2 rounded-[8px] py-1.5 pr-8 pl-2.5 text-[13px] font-medium text-foreground/90 outline-hidden select-none",
+        "group/context-menu-item relative flex min-h-[28px] w-full cursor-default items-center gap-2 rounded-[8px] py-1.5 pe-8 ps-2.5 text-[13px] font-medium text-foreground/90 outline-hidden select-none",
         "transition-colors duration-75",
-        "data-inset:pl-8",
-        "data-highlighted:bg-(--apple-blue) data-highlighted:text-white dark:data-highlighted:bg-(--apple-blue) dark:data-highlighted:text-white",
+        "data-inset:ps-8",
+        "data-highlighted:bg-(--liquid-blue) data-highlighted:text-white dark:data-highlighted:bg-(--liquid-blue) dark:data-highlighted:text-white",
         "data-disabled:pointer-events-none data-disabled:opacity-40",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className
@@ -1210,7 +1220,7 @@ function ContextMenuRadioItem({
     >
       {children}
       <span
-        className="pointer-events-none absolute right-2.5 flex items-center justify-center"
+        className="pointer-events-none absolute end-2.5 flex items-center justify-center"
         data-slot="context-menu-radio-item-indicator"
       >
         <ContextMenuPrimitive.RadioItemIndicator>
@@ -1258,7 +1268,8 @@ function ContextMenuShortcut({
     <span
       data-slot="context-menu-shortcut"
       className={cn(
-        "ml-auto hidden pl-4 text-[12px] tracking-[0.04em] text-foreground/45 md:inline-block md:group-data-highlighted/context-menu-item:text-white/85",
+        // `plaintext`: key symbols stay in front of their letter in RTL menus
+        "ms-auto hidden ps-4 text-[12px] [unicode-bidi:plaintext] tracking-[0.04em] text-foreground/45 md:inline-block md:group-data-highlighted/context-menu-item:text-white/85",
         className
       )}
       {...props}

@@ -515,6 +515,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 540,
     tabletHeight: 460,
   },
+  'drawer-pages': {
+    title: 'Pages',
+    filePath: 'components/demos/drawer-demos.tsx',
+    exportName: 'DrawerPagesDemo',
+    mobileHeight: 560,
+    tabletHeight: 480,
+  },
   'drawer-directions': {
     title: 'Swipe Directions',
     filePath: 'components/demos/drawer-demos.tsx',

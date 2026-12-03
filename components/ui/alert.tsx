@@ -18,8 +18,8 @@ const alertVariants = cva(
   [
     // Apple 27 inline notice: soft grouped surface with a hairline, 18px
     // (iOS) -> 12px (macOS) corners
-    "group/alert relative grid w-full gap-0.5 rounded-[18px] px-4 py-3 text-left text-[15px] md:rounded-[12px] md:px-3.5 md:py-2.5 md:text-[13px]",
-    "has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-24 md:has-data-[slot=alert-action]:pr-20",
+    "group/alert relative grid w-full gap-0.5 rounded-[18px] px-4 py-3 text-start text-[15px] md:rounded-[12px] md:px-3.5 md:py-2.5 md:text-[13px]",
+    "has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-24 md:has-data-[slot=alert-action]:pe-20",
     "has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-3 md:has-[>svg]:gap-x-2.5",
     "*:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg:not([class*='size-'])]:size-5 md:*:[svg:not([class*='size-'])]:size-4",
   ].join(" "),
@@ -27,9 +27,9 @@ const alertVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-white/80 text-foreground shadow-[0_0_0_0.5px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.04)] *:[svg]:text-(--apple-blue) dark:bg-white/[0.07] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]",
+          "bg-white/80 text-foreground shadow-[0_0_0_0.5px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.04)] *:[svg]:text-(--liquid-blue) dark:bg-white/[0.07] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]",
         destructive:
-          "bg-(--apple-red)/[0.08] text-(--apple-red) shadow-[0_0_0_0.5px_color-mix(in_srgb,var(--apple-red)_22%,transparent)] *:data-[slot=alert-description]:text-(--apple-red)/85 *:[svg]:text-current dark:bg-(--apple-red)/[0.14]",
+          "bg-(--liquid-red)/[0.08] text-(--liquid-red) shadow-[0_0_0_0.5px_color-mix(in_srgb,var(--liquid-red)_22%,transparent)] *:data-[slot=alert-description]:text-(--liquid-red)/85 *:[svg]:text-current dark:bg-(--liquid-red)/[0.14]",
       },
     },
     defaultVariants: {
@@ -85,7 +85,7 @@ function AlertImpl({
         // Glass `destructive`: a red wash over the glass instead of a fill
         isGlass &&
           variant === "destructive" &&
-          "bg-(--apple-red)/[0.1] dark:bg-(--apple-red)/[0.16]",
+          "bg-(--liquid-red)/[0.1] dark:bg-(--liquid-red)/[0.16]",
         !isGlass &&
           surface === "over-glass" &&
           variant !== "destructive" &&
@@ -124,7 +124,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        "text-[15px] text-balance text-muted-foreground md:text-pretty md:text-[13px] [&_a]:text-(--apple-blue) [&_a]:underline-offset-3 [&_a]:hover:underline [&_p:not(:last-child)]:mb-3",
+        "text-[15px] text-balance text-muted-foreground md:text-pretty md:text-[13px] [&_a]:text-(--liquid-blue) [&_a]:underline-offset-3 [&_a]:hover:underline [&_p:not(:last-child)]:mb-3",
         className
       )}
       {...props}
@@ -136,7 +136,7 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-action"
-      className={cn("absolute top-1/2 right-3 -translate-y-1/2 md:right-2.5", className)}
+      className={cn("absolute top-1/2 end-3 -translate-y-1/2 md:end-2.5", className)}
       {...props}
     />
   )

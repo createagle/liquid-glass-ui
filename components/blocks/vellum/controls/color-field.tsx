@@ -113,8 +113,8 @@ export function ColorPickerField({
       aria-label={label}
       className={cn(
         swatchOnly
-          ? "flex size-6 items-center justify-center rounded-full border border-input bg-transparent p-0 outline-none transition-colors hover:bg-(--vellum-well) focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45"
-          : "flex h-8 min-w-24 items-center gap-1.5 rounded-md border border-input bg-transparent px-2 text-xs outline-none transition-colors hover:bg-(--vellum-well) focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45",
+          ? "flex size-6 items-center justify-center rounded-full border border-input bg-transparent p-0 outline-none transition-colors hover:bg-(--vellum-well) focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45"
+          : "flex h-8 min-w-24 items-center gap-1.5 rounded-md border border-input bg-transparent px-2 text-xs outline-none transition-colors hover:bg-(--vellum-well) focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
         open && "bg-(--vellum-well)",
       )}
     >

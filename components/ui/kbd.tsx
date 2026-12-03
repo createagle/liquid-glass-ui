@@ -42,6 +42,7 @@ function Kbd({
   return (
     <kbd
       data-slot="kbd"
+      dir="ltr"
       data-glass={isGlass ? "true" : undefined}
       data-surface={isGlass ? "glass" : surface}
       className={cn(
@@ -88,6 +89,7 @@ function KbdGroup({
     <LiquidMaterial glass={glass}>
       <kbd
         data-slot="kbd-group"
+        dir="ltr"
         data-glass={glass ? "true" : undefined}
         className={cn("inline-flex items-center gap-1", className)}
         {...props}

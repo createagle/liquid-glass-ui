@@ -83,7 +83,7 @@ function InlineIconViewBase({
       aria-label={m.inlineIcon}
       title={m.inlineIcon}
       className={cn(
-        "inline-flex cursor-pointer rounded outline-none transition-colors hover:bg-(--vellum-well) focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45",
+        "inline-flex cursor-pointer rounded outline-none transition-colors hover:bg-(--vellum-well) focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
         open && "bg-(--vellum-well)",
       )}
       style={chipStyle}

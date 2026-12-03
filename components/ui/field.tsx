@@ -52,7 +52,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-(--apple-red) md:gap-1.5",
+  "group/field flex w-full gap-2 data-[invalid=true]:text-(--liquid-red) md:gap-1.5",
   {
     variants: {
       orientation: {
@@ -110,8 +110,8 @@ function FieldLabel({
         // Choice card (a Field inside the label): Apple 27 grouped row
         "has-[>[data-slot=field]]:rounded-[18px] has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-black/8 has-[>[data-slot=field]]:bg-white/70 has-[>[data-slot=field]]:transition-colors md:has-[>[data-slot=field]]:rounded-[12px] dark:has-[>[data-slot=field]]:border-white/10 dark:has-[>[data-slot=field]]:bg-white/[0.06]",
         "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-white/90 dark:has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-white/[0.09]",
-        "has-data-checked:border-(--apple-blue)/45 has-data-checked:bg-(--apple-blue)/8! dark:has-data-checked:border-(--apple-blue)/40 dark:has-data-checked:bg-(--apple-blue)/14!",
-        "has-[>[data-slot=field]]:has-[:focus-visible]:ring-[3.5px] has-[>[data-slot=field]]:has-[:focus-visible]:ring-(--apple-blue)/30",
+        "has-data-checked:border-(--liquid-blue)/45 has-data-checked:bg-(--liquid-blue)/8! dark:has-data-checked:border-(--liquid-blue)/40 dark:has-data-checked:bg-(--liquid-blue)/14!",
+        "has-[>[data-slot=field]]:has-[:focus-visible]:ring-[3.5px] has-[>[data-slot=field]]:has-[:focus-visible]:ring-(--liquid-blue)/30",
         "*:data-[slot=field]:p-3.5 md:*:data-[slot=field]:p-3",
         "has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col",
         className
@@ -139,9 +139,9 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "text-left text-[13px] leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance md:text-[11.5px] [[data-variant=legend]+&]:-mt-1.5",
+        "text-start text-[13px] leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance md:text-[11.5px] [[data-variant=legend]+&]:-mt-1.5",
         "last:mt-0 nth-last-2:-mt-1",
-        "[&>a]:text-(--apple-blue) [&>a]:underline-offset-4 [&>a:hover]:underline",
+        "[&>a]:text-(--liquid-blue) [&>a]:underline-offset-4 [&>a:hover]:underline",
         className
       )}
       {...props}
@@ -207,7 +207,7 @@ function FieldError({
     }
 
     return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
+      <ul className="ms-4 flex list-disc flex-col gap-1">
         {uniqueErrors.map(
           (error, index) =>
             error?.message && <li key={index}>{error.message}</li>
@@ -224,7 +224,7 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-[13px] font-normal text-(--apple-red) md:text-[11.5px]", className)}
+      className={cn("text-[13px] font-normal text-(--liquid-red) md:text-[11.5px]", className)}
       {...props}
     >
       {content}

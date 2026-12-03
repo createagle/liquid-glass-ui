@@ -44,8 +44,10 @@ function InputOTP({
     <InputOTPSurfaceContext.Provider value={value}>
       <OTPInput
         data-slot="input-otp"
+        dir="ltr"
         containerClassName={cn(
-          "cn-input-otp flex items-center gap-2 has-disabled:opacity-45 md:gap-1.5",
+          // Codes read left to right in every language
+          "cn-input-otp flex items-center gap-2 [direction:ltr] has-disabled:opacity-45 md:gap-1.5",
           containerClassName,
         )}
         spellCheck={false}
@@ -98,8 +100,8 @@ function InputOTPSlot({
               : surface === "over-glass"
                 ? "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)]"
                 : "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
-            "data-[active=true]:z-10 data-[active=true]:border-(--apple-blue)/85 data-[active=true]:ring-[3.5px] data-[active=true]:ring-(--apple-blue)/30",
-            "aria-invalid:border-(--apple-red)/80 data-[active=true]:aria-invalid:border-(--apple-red)/80 data-[active=true]:aria-invalid:ring-(--apple-red)/22",
+            "data-[active=true]:z-10 data-[active=true]:border-(--liquid-blue)/85 data-[active=true]:ring-[3.5px] data-[active=true]:ring-(--liquid-blue)/30",
+            "aria-invalid:border-(--liquid-red)/80 data-[active=true]:aria-invalid:border-(--liquid-red)/80 data-[active=true]:aria-invalid:ring-(--liquid-red)/22",
           ].join(" "),
           className,
         )}
@@ -108,7 +110,7 @@ function InputOTPSlot({
         {char}
         {hasFakeCaret && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="h-6 w-0.5 animate-caret-blink rounded-full bg-(--apple-blue) duration-1000 md:h-5" />
+            <div className="h-6 w-0.5 animate-caret-blink rounded-full bg-(--liquid-blue) duration-1000 md:h-5" />
           </div>
         )}
       </div>

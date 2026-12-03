@@ -116,7 +116,7 @@ function Toast({
       data-anchor={isTop ? "top" : "bottom"}
       className={cn(
         "group/toast pointer-events-auto absolute right-0 isolate z-[calc(1000-var(--toast-index))] w-full rounded-[24px] will-change-transform outline-none select-none md:rounded-[20px]",
-        "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+        "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
         [
               "bg-transparent text-neutral-900 dark:text-white",
               "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.22),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
@@ -258,7 +258,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
   } else if (type === "info") {
     icon = <InfoIcon aria-hidden="true" />
     badgeClass =
-      "bg-(--apple-blue)/15 text-(--apple-blue) dark:bg-(--apple-blue)/22"
+      "bg-(--liquid-blue)/15 text-(--liquid-blue) dark:bg-(--liquid-blue)/22"
   } else if (type === "warning") {
     icon = <TriangleAlertIcon aria-hidden="true" />
     badgeClass =

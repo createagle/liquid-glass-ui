@@ -100,7 +100,7 @@ export function EmbedAspectRatioItems({
               onClick={() => setAspectRatio(editor, pos, preset.value)}
               className={cn(
                 "h-8 rounded-md border border-border px-1 text-xs text-foreground transition-colors hover:bg-(--vellum-well)",
-                active && "border-(--apple-blue) bg-(--vellum-well)",
+                active && "border-(--liquid-blue) bg-(--vellum-well)",
               )}
             >
               {preset.label}

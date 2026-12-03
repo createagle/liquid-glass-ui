@@ -17,7 +17,7 @@ function ScrollArea({
     >
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40"
+        className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
@@ -48,7 +48,7 @@ function ScrollBar({
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-black/40 transition-[transform,background-color] duration-150 dark:bg-white/45 group-data-vertical/scrollbar:origin-right group-data-vertical/scrollbar:scale-x-[0.6] group-data-horizontal/scrollbar:origin-bottom group-data-horizontal/scrollbar:scale-y-[0.6] group-hover/scrollbar:scale-100! group-hover/scrollbar:bg-black/55 dark:group-hover/scrollbar:bg-white/60"
+        className="relative flex-1 rounded-full bg-black/40 transition-[transform,background-color] duration-150 dark:bg-white/45 group-data-vertical/scrollbar:origin-right rtl:group-data-vertical/scrollbar:origin-left group-data-vertical/scrollbar:scale-x-[0.6] group-data-horizontal/scrollbar:origin-bottom group-data-horizontal/scrollbar:scale-y-[0.6] group-hover/scrollbar:scale-100! group-hover/scrollbar:bg-black/55 dark:group-hover/scrollbar:bg-white/60"
       />
     </ScrollAreaPrimitive.Scrollbar>
   )

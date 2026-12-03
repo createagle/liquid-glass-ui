@@ -157,26 +157,26 @@ const bubbleContentBase = [
   "relative w-fit max-w-full min-w-0 overflow-hidden rounded-[18px] border border-transparent px-3 py-[7px] text-[17px] leading-[22px] tracking-[-0.43px] wrap-break-word",
   "md:rounded-[14px] md:px-2.5 md:py-[5px] md:text-[13px] md:leading-[18px] md:tracking-normal",
   "group-data-[align=end]/bubble:self-end",
-  "[button]:text-left [button,a]:cursor-pointer [button,a]:transition-[background-color,filter] [button,a]:duration-150 [button,a]:outline-none [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-(--apple-blue)/40",
+  "[button]:text-start [button,a]:cursor-pointer [button,a]:transition-[background-color,filter] [button,a]:duration-150 [button,a]:outline-none [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-(--liquid-blue)/40",
 ].join(" ")
 
 const bubbleContentVariants: Record<BubbleVariant, string> = {
   // Sent message: solid accent (iMessage blue follows the accent color)
   default:
-    "bg-(--apple-accent) text-white [button,a]:hover:bg-(--apple-accent-pressed) [button,a]:active:brightness-95",
+    "bg-(--liquid-accent) text-white [button,a]:hover:bg-(--liquid-accent-pressed) [button,a]:active:brightness-95",
   // Received message: iOS 27 / macOS 27 Messages gray
   secondary:
     "bg-[#e9e9eb] text-foreground [button,a]:hover:bg-[#dedee0] dark:bg-[#262629] dark:[button,a]:hover:bg-[#303033]",
   muted:
-    "bg-(--apple-fill-bordered-ios) text-foreground [button,a]:hover:bg-(--apple-fill-bordered-ios-pressed) md:bg-(--apple-fill-bordered-mac) md:[button,a]:hover:bg-(--apple-fill-bordered-mac-hover)",
+    "bg-(--liquid-fill-bordered-ios) text-foreground [button,a]:hover:bg-(--liquid-fill-bordered-ios-pressed) md:bg-(--liquid-fill-bordered-mac) md:[button,a]:hover:bg-(--liquid-fill-bordered-mac-hover)",
   tinted:
-    "bg-[color-mix(in_srgb,var(--apple-accent)_14%,var(--background))] text-foreground [button,a]:hover:bg-[color-mix(in_srgb,var(--apple-accent)_20%,var(--background))] dark:bg-[color-mix(in_srgb,var(--apple-accent)_26%,var(--background))] dark:[button,a]:hover:bg-[color-mix(in_srgb,var(--apple-accent)_32%,var(--background))]",
+    "bg-[color-mix(in_srgb,var(--liquid-accent)_14%,var(--background))] text-foreground [button,a]:hover:bg-[color-mix(in_srgb,var(--liquid-accent)_20%,var(--background))] dark:bg-[color-mix(in_srgb,var(--liquid-accent)_26%,var(--background))] dark:[button,a]:hover:bg-[color-mix(in_srgb,var(--liquid-accent)_32%,var(--background))]",
   outline:
     "border-black/[0.1] bg-background text-foreground [button,a]:hover:bg-[color-mix(in_srgb,black_4%,var(--background))] dark:border-white/[0.14] dark:[button,a]:hover:bg-[color-mix(in_srgb,white_6%,var(--background))]",
   ghost:
     "rounded-none bg-transparent p-0 text-foreground md:rounded-none md:p-0 [button,a]:hover:bg-black/[0.04] dark:[button,a]:hover:bg-white/[0.06]",
   destructive:
-    "bg-(--apple-fill-destructive-ios) text-(--apple-red) [button,a]:hover:bg-(--apple-fill-destructive-ios-pressed) md:bg-(--apple-fill-destructive-mac) md:text-(--apple-label-destructive-mac) md:[button,a]:hover:bg-(--apple-fill-destructive-mac-pressed)",
+    "bg-(--liquid-fill-destructive-ios) text-(--liquid-red) [button,a]:hover:bg-(--liquid-fill-destructive-ios-pressed) md:bg-(--liquid-fill-destructive-mac) md:text-(--liquid-label-destructive-mac) md:[button,a]:hover:bg-(--liquid-fill-destructive-mac-pressed)",
 }
 
 const bubbleContentGlass = [
@@ -187,7 +187,7 @@ const bubbleContentGlass = [
 ].join(" ")
 
 const bubbleContentOverGlass =
-  "border-transparent bg-(--apple-fill-over-glass) text-foreground [button,a]:hover:bg-(--apple-fill-over-glass-pressed)"
+  "border-transparent bg-(--liquid-fill-over-glass) text-foreground [button,a]:hover:bg-(--liquid-fill-over-glass-pressed)"
 
 function BubbleContent({
   className,
@@ -256,8 +256,8 @@ const bubbleReactionsVariants = cva(
         bottom: "bottom-0 translate-y-3/4",
       },
       align: {
-        start: "left-3 md:left-2.5",
-        end: "right-3 md:right-2.5",
+        start: "start-3 md:start-2.5",
+        end: "end-3 md:end-2.5",
       },
     },
     defaultVariants: {

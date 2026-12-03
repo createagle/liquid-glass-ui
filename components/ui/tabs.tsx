@@ -146,7 +146,7 @@ const tabsListVariants = cva(
         line: [
           "gap-1 rounded-none border-b border-border/70 bg-transparent p-0 text-muted-foreground",
           "group-data-horizontal/tabs:h-10 md:group-data-horizontal/tabs:h-9",
-          "group-data-vertical/tabs:border-r group-data-vertical/tabs:border-b-0",
+          "group-data-vertical/tabs:border-e group-data-vertical/tabs:border-b-0",
         ].join(" "),
       },
     },
@@ -327,7 +327,7 @@ function TabsTrigger({
         [
           "relative z-10 inline-flex flex-1 cursor-pointer items-center justify-center font-medium whitespace-nowrap outline-none select-none",
           "transition-colors duration-200 ease-out",
-          "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+          "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
           "disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0",
 
@@ -352,7 +352,7 @@ function TabsTrigger({
 
           // Variant: line (Minimal underline)
           "group-data-[variant=line]/tabs-list:h-full group-data-[variant=line]/tabs-list:gap-1.5 group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:px-3 group-data-[variant=line]/tabs-list:text-[15px] md:group-data-[variant=line]/tabs-list:text-[13.5px]",
-          "group-data-[variant=line]/tabs-list:text-muted-foreground group-data-[variant=line]/tabs-list:hover:text-foreground group-data-[variant=line]/tabs-list:data-active:font-semibold group-data-[variant=line]/tabs-list:data-active:text-(--apple-blue)",
+          "group-data-[variant=line]/tabs-list:text-muted-foreground group-data-[variant=line]/tabs-list:hover:text-foreground group-data-[variant=line]/tabs-list:data-active:font-semibold group-data-[variant=line]/tabs-list:data-active:text-(--liquid-blue)",
           "group-data-[variant=line]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
         ].join(" "),
         className

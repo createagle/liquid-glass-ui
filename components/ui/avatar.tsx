@@ -63,7 +63,7 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="avatar-badge"
       className={cn(
-        "absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-(--apple-green) text-white ring-2 ring-background select-none",
+        "absolute end-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-(--liquid-green) text-white ring-2 ring-background select-none",
         "group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden",
         "group-data-[size=default]/avatar:size-3 group-data-[size=default]/avatar:[&>svg]:size-2 md:group-data-[size=default]/avatar:size-2.5",
         "group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2",
@@ -94,6 +94,7 @@ function AvatarGroupCount({
   return (
     <div
       data-slot="avatar-group-count"
+      dir="ltr"
       className={cn(
         "relative flex size-10 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,black_7%,var(--background))] text-[13px] font-semibold text-foreground/70 ring-2 ring-background group-has-data-[size=lg]/avatar-group:size-14 group-has-data-[size=sm]/avatar-group:size-7 md:size-8 md:text-[11.5px] md:group-has-data-[size=lg]/avatar-group:size-10 md:group-has-data-[size=sm]/avatar-group:size-6 dark:bg-[color-mix(in_srgb,white_12%,var(--background))] [&>svg]:size-4",
         className

@@ -152,7 +152,7 @@ function xcodeTheme(
   }
 }
 
-const XCODE_LIGHT = xcodeTheme("apple-xcode-light", "light", XCODE_LIGHT_FG, {
+const XCODE_LIGHT = xcodeTheme("liquid-xcode-light", "light", XCODE_LIGHT_FG, {
   comment: "#5D6C79",
   keyword: "#9B2393",
   string: "#C41A16",
@@ -165,7 +165,7 @@ const XCODE_LIGHT = xcodeTheme("apple-xcode-light", "light", XCODE_LIGHT_FG, {
   attribute: "#815F03",
 })
 
-const XCODE_DARK = xcodeTheme("apple-xcode-dark", "dark", XCODE_DARK_FG, {
+const XCODE_DARK = xcodeTheme("liquid-xcode-dark", "dark", XCODE_DARK_FG, {
   comment: "#7F8C98",
   keyword: "#FF7AB2",
   string: "#FF8170",
@@ -273,14 +273,14 @@ const codeBlockVariants = cva(
     // Apple 27 code view: 14px (iOS) -> 10px (macOS) corners, SF Mono
     "group/code-block relative isolate flex w-full min-w-0 flex-col overflow-hidden rounded-[14px] border text-[13px] md:rounded-[10px] md:text-[12px]",
     "data-[size=sm]:text-[12px] md:data-[size=sm]:text-[11px]",
-    "has-[>[data-slot=code-block-content]:focus-visible]:ring-3 has-[>[data-slot=code-block-content]:focus-visible]:ring-(--apple-blue)/40",
+    "has-[>[data-slot=code-block-content]:focus-visible]:ring-3 has-[>[data-slot=code-block-content]:focus-visible]:ring-(--liquid-blue)/40",
   ].join(" "),
   {
     variants: {
       variant: {
         default: "text-foreground",
         destructive:
-          "text-(--apple-red) border-(--apple-red)/30! dark:border-(--apple-red)/40!",
+          "text-(--liquid-red) border-(--liquid-red)/30! dark:border-(--liquid-red)/40!",
       },
     },
     defaultVariants: {
@@ -398,7 +398,7 @@ function CodeBlockRoot({
           // Solid wells take a faint red wash (glass keeps its frost, red rim only)
           variant === "destructive" &&
             !isGlass &&
-            "bg-[color-mix(in_srgb,var(--apple-red)_6%,transparent)]",
+            "bg-[color-mix(in_srgb,var(--liquid-red)_6%,transparent)]",
           className
         )}
         {...liquidOpaqueSurfaceProps(opaque)}
@@ -424,7 +424,7 @@ function CodeBlockHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="code-block-header"
       className={cn(
-        "flex min-w-0 shrink-0 items-center gap-2 px-3.5 pt-3 text-muted-foreground md:px-3 md:pt-2.5 group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:pt-2 group-data-[variant=destructive]/code-block:text-(--apple-red) *:has-[>[data-slot=code-block-title]]:min-w-0",
+        "flex min-w-0 shrink-0 items-center gap-2 px-3.5 pt-3 text-muted-foreground md:px-3 md:pt-2.5 group-data-[size=sm]/code-block:px-2.5 group-data-[size=sm]/code-block:pt-2 group-data-[variant=destructive]/code-block:text-(--liquid-red) *:has-[>[data-slot=code-block-title]]:min-w-0",
         className
       )}
       {...props}
@@ -437,7 +437,7 @@ function CodeBlockTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="code-block-title"
       className={cn(
-        "min-w-0 truncate font-sans text-[13px] font-semibold text-foreground md:text-[12px] group-data-[size=sm]/code-block:text-[12px] md:group-data-[size=sm]/code-block:text-[11px] group-data-[variant=destructive]/code-block:text-(--apple-red)",
+        "min-w-0 truncate font-sans text-[13px] font-semibold text-foreground md:text-[12px] group-data-[size=sm]/code-block:text-[12px] md:group-data-[size=sm]/code-block:text-[11px] group-data-[variant=destructive]/code-block:text-(--liquid-red)",
         "[&_svg]:pointer-events-none [&_svg]:inline-block [&_svg]:align-middle [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5 *:[svg]:me-1.5",
         className
       )}
@@ -490,7 +490,7 @@ function CodeBlockWrapButton({
       aria-label={wrapLabel}
       title={wrapLabel}
       className={cn(
-        "rounded-full text-muted-foreground data-wrapped:bg-(--apple-blue)/14 data-wrapped:text-(--apple-blue)! data-wrapped:ring-1 data-wrapped:ring-(--apple-blue)/30 dark:data-wrapped:bg-(--apple-blue)/22",
+        "rounded-full text-muted-foreground data-wrapped:bg-(--liquid-blue)/14 data-wrapped:text-(--liquid-blue)! data-wrapped:ring-1 data-wrapped:ring-(--liquid-blue)/30 dark:data-wrapped:bg-(--liquid-blue)/22",
         className
       )}
       onClick={(event) => {
@@ -539,7 +539,7 @@ function CodeBlockCopyButton({
         aria-label={copyLabel}
         title={copyLabel}
         className={cn(
-          "rounded-full text-muted-foreground data-copied:text-(--apple-green)",
+          "rounded-full text-muted-foreground data-copied:text-(--liquid-green)",
           className
         )}
         onClick={(event) => {
@@ -653,11 +653,11 @@ function CodeBlockContent({
                   "relative flex min-h-lh items-start justify-end ps-3.5 pe-3 text-muted-foreground/60 md:ps-3 md:pe-2.5 group-data-[size=sm]/code-block:ps-2.5 group-data-[size=sm]/code-block:pe-2",
                   "after:absolute after:start-1 after:top-0 after:select-none",
                   row.variant === "added" &&
-                    "bg-[color-mix(in_srgb,var(--apple-green)_14%,transparent)] after:text-(--apple-green) after:content-['+']",
+                    "bg-[color-mix(in_srgb,var(--liquid-green)_14%,transparent)] after:text-(--liquid-green) after:content-['+']",
                   row.variant === "removed" &&
-                    "bg-[color-mix(in_srgb,var(--apple-red)_12%,transparent)] after:text-(--apple-red) after:content-['−']",
+                    "bg-[color-mix(in_srgb,var(--liquid-red)_12%,transparent)] after:text-(--liquid-red) after:content-['−']",
                   row.variant === "highlighted" &&
-                    "bg-[color-mix(in_srgb,var(--apple-accent)_12%,transparent)] shadow-[inset_2px_0_0_var(--apple-accent)]"
+                    "bg-[color-mix(in_srgb,var(--liquid-accent)_12%,transparent)] shadow-[inset_2px_0_0_var(--liquid-accent)]"
                 )}
               >
                 <span className="min-w-6 text-end tabular-nums">{row.num}</span>
@@ -722,11 +722,11 @@ const codeBlockLineVariants = cva(
       variant: {
         default: "",
         added:
-          "bg-[color-mix(in_srgb,var(--apple-green)_14%,transparent)] after:text-(--apple-green) after:content-['+']",
+          "bg-[color-mix(in_srgb,var(--liquid-green)_14%,transparent)] after:text-(--liquid-green) after:content-['+']",
         removed:
-          "bg-[color-mix(in_srgb,var(--apple-red)_12%,transparent)] after:text-(--apple-red) after:content-['−']",
+          "bg-[color-mix(in_srgb,var(--liquid-red)_12%,transparent)] after:text-(--liquid-red) after:content-['−']",
         highlighted:
-          "bg-[color-mix(in_srgb,var(--apple-accent)_12%,transparent)] shadow-[inset_2px_0_0_var(--apple-accent)]",
+          "bg-[color-mix(in_srgb,var(--liquid-accent)_12%,transparent)] shadow-[inset_2px_0_0_var(--liquid-accent)]",
       },
     },
     defaultVariants: {
@@ -741,10 +741,10 @@ const codeBlockFixedLineVariants = cva(
     variants: {
       variant: {
         default: "",
-        added: "bg-[color-mix(in_srgb,var(--apple-green)_14%,transparent)]",
-        removed: "bg-[color-mix(in_srgb,var(--apple-red)_12%,transparent)]",
+        added: "bg-[color-mix(in_srgb,var(--liquid-green)_14%,transparent)]",
+        removed: "bg-[color-mix(in_srgb,var(--liquid-red)_12%,transparent)]",
         highlighted:
-          "bg-[color-mix(in_srgb,var(--apple-accent)_12%,transparent)]",
+          "bg-[color-mix(in_srgb,var(--liquid-accent)_12%,transparent)]",
       },
     },
     defaultVariants: {

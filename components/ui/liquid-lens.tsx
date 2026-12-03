@@ -1,5 +1,32 @@
 "use client"
 
+/*!
+ * Portions of this file (SVG filter structure, channel dispersion, tone curve)
+ * are derived from `@liqui-design/glass` (https://github.com/leefanv/liqui-design):
+ *
+ * MIT License
+ *
+ * Copyright (c) 2026 Fan Li
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 import * as React from "react"
 import { cn } from "cn"
 
@@ -152,8 +179,104 @@ function lensProfile(surface: LensSurface): Float32Array {
 /* -------------------------------------------------------------------------- */
 
 export interface LensMaps {
+  /** Displacement: x in R, y in B, encoded for the screen's `gamut`. */
   displacement: string
+  /** Bezel focus weight in the alpha channel. */
+  focus: string
   specular: string
+  gamut: LensGamut
+  /** Options the maps were built from, to rebuild them for another screen. */
+  options: LensMapOptions
+}
+
+/* ------------------------------ Screen gamut ------------------------------ */
+
+/**
+ * `feDisplacementMap` reads its map converted from sRGB to the color space of
+ * the screen. On wide-gamut (P3) screens that mixes the channels, so a purely
+ * vertical bend also drags the backdrop sideways. Nothing inside the filter can
+ * avoid it, so the map is encoded to come out right after the conversion.
+ */
+export type LensGamut = "srgb" | "p3"
+
+const P3_QUERY = "(color-gamut: p3)"
+
+const getLensGamut = (): LensGamut =>
+  typeof window !== "undefined" && window.matchMedia?.(P3_QUERY).matches
+    ? "p3"
+    : "srgb"
+
+function subscribeLensGamut(onChange: () => void) {
+  const query = window.matchMedia?.(P3_QUERY)
+  query?.addEventListener?.("change", onChange)
+  return () => query?.removeEventListener?.("change", onChange)
+}
+
+/**
+ * Peak map excursion around the neutral `0.5`. The last few percent are not
+ * reachable on P3 screens from an sRGB image; `LensFilter` scales it back up.
+ */
+const MAP_RANGE = 0.445
+/** Filter scale that makes a full excursion displace by half of `scale`. */
+const MAP_GAIN = 0.5 / MAP_RANGE
+
+const toLinear = (v: number) =>
+  v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+
+const toGamma = (v: number) =>
+  v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055
+
+const unit = (v: number) => Math.max(0, Math.min(1, v))
+
+const toByte = (v: number) => Math.round(toGamma(unit(v)) * 255)
+
+/** Packed `0xBBGGRR` per `(y << 8) | x`, filled on demand (`0` = not yet). */
+let p3Table: Uint32Array | null = null
+
+/**
+ * sRGB image color that the filter reads as `R = x`, `B = y` (bytes) on a P3
+ * screen (linear sRGB -> P3: `R' = .8225 R + .1775 G`,
+ * `B' = .0171 R + .0724 G + .9105 B`). G is free: equal to `x` it keeps greys
+ * exact, and it fades out toward low `y`, where B would turn negative. The fade
+ * is gradual because the browser interpolates the map between pixels.
+ */
+function encodeP3(x: number, y: number): number {
+  p3Table ??= new Uint32Array(1 << 16)
+  const key = (y << 8) | x
+  const known = p3Table[key]
+  if (known) return known
+
+  const X = toLinear(x / 255)
+  const Y = toLinear(y / 255)
+  const ideal = toByte(
+    Math.max(
+      X * unit((Y / Math.max(X, 1e-6) - 0.0208) / (1 - 0.0208)),
+      // Keeps R within 1
+      (X - 0.8225) / 0.1775
+    )
+  )
+
+  // Rounding R and G separately would jitter x from row to row: take the G
+  // next to the ideal one whose rounded R lands closest to x
+  let best = Infinity
+  let color = 0
+  for (let g = Math.max(0, ideal - 4); g <= Math.min(255, ideal + 4); g++) {
+    const G = toLinear(g / 255)
+    const r = toByte((X - 0.1775 * G) / 0.8225)
+    const R = toLinear(r / 255)
+    const b = toByte((Y - 0.0171 * R - 0.0724 * G) / 0.9105)
+    const B = toLinear(b / 255)
+    const error =
+      4 * Math.abs(toGamma(0.8225 * R + 0.1775 * G) * 255 - x) +
+      Math.abs(toGamma(0.0171 * R + 0.0724 * G + 0.9105 * B) * 255 - y) +
+      0.02 * Math.abs(g - ideal)
+    if (error < best) {
+      best = error
+      color = (b << 16) | (g << 8) | r
+    }
+  }
+  p3Table[key] = color
+  return color
 }
 
 export const LENS_LIGHT_ANGLE = 30
@@ -177,6 +300,8 @@ export interface LensMapOptions {
   lightAngle?: number
   /** Keep the bottom edge flat/open without bottom corner curves (e.g. bottom-docked Drawer). */
   openBottom?: boolean
+  /** Gamut of the screen the maps are read on. Detected by default. */
+  gamut?: LensGamut
 }
 
 export interface LensOptics {
@@ -227,7 +352,7 @@ function prewarmDataUrl(href: string) {
   } else if (img.complete && img.naturalWidth > 0) {
     decodedUrls.add(href)
   }
-  if (pinnedImages.size >= MAX_CACHE * 2) {
+  if (pinnedImages.size >= MAX_CACHE * 3) {
     const oldest = pinnedImages.keys().next().value
     if (oldest) {
       pinnedImages.delete(oldest)
@@ -248,8 +373,14 @@ function isDataUrlReady(href: string): boolean {
   return false
 }
 
+const lensMapUrls = (maps: LensMaps) => [
+  maps.displacement,
+  maps.focus,
+  maps.specular,
+]
+
 export function isLensMapsReady(maps: LensMaps): boolean {
-  return isDataUrlReady(maps.displacement) && isDataUrlReady(maps.specular)
+  return lensMapUrls(maps).every(isDataUrlReady)
 }
 
 function decodeDataUrl(href: string): Promise<void> {
@@ -287,10 +418,7 @@ function decodeDataUrl(href: string): Promise<void> {
 }
 
 export function decodeLensMaps(maps: LensMaps): Promise<void> {
-  return Promise.all([
-    decodeDataUrl(maps.displacement),
-    decodeDataUrl(maps.specular),
-  ]).then(() => undefined)
+  return Promise.all(lensMapUrls(maps).map(decodeDataUrl)).then(() => undefined)
 }
 
 function toPng(image: ImageData): string {
@@ -304,8 +432,8 @@ function toPng(image: ImageData): string {
 }
 
 /**
- * Generates high-DPR displacement (`R=x, G=y`) and directional hairline specular
- * rim PNG maps for rounded-rect / capsule lenses.
+ * Generates high-DPR displacement (`R=x, B=y`), bezel focus and directional
+ * hairline specular rim PNG maps for rounded-rect / capsule lenses.
  * Small-control indicator lenses are intentionally constant and independent of
  * the global `--liquid-glass-tint` transparency setting.
  */
@@ -320,6 +448,7 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
     curvature = 0,
     lightAngle = LENS_LIGHT_ANGLE,
     openBottom = false,
+    gamut = getLensGamut(),
   } = options
 
   const safeDpr = Math.max(1, Math.min(3, dpr || 1))
@@ -333,7 +462,7 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
 
   const key =
     `${surface.id}|${safeW.toFixed(1)}x${safeH.toFixed(1)}r${clampedR.toFixed(1)}` +
-    `b${clampedB.toFixed(2)}c${curvature.toFixed(3)}l${Math.round(lightAngle)}@${safeDpr.toFixed(2)}${openBottom ? "|ob" : ""}`
+    `b${clampedB.toFixed(2)}c${curvature.toFixed(3)}l${Math.round(lightAngle)}@${safeDpr.toFixed(2)}${openBottom ? "|ob" : ""}|${gamut}`
 
   const hit = mapCache.get(key)
   if (hit) {
@@ -354,9 +483,10 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
   const shift = lensProfile(surface)
 
   const disp = new ImageData(W, H)
+  const focus = new ImageData(W, H)
   const spec = new ImageData(W, H)
-  // Neutral RGBA (128, 128, 0, 255) across the buffer
-  new Uint32Array(disp.data.buffer).fill(0xff008080)
+  // Neutral grey (128, 128, 128, 255) across the buffer
+  new Uint32Array(disp.data.buffer).fill(0xff808080)
 
   const rSq = R * R
   const outerSq = (R + 1) * (R + 1)
@@ -397,8 +527,8 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
         const mag = shift[idx] ?? 0
         sx = nx * mag
         sy = ny * mag
-        // Smooth bezel focus mask packed into the unused B channel so LensFilter
-        // can keep the curved glass rim crisper than the frosted interior
+        // Smooth bezel focus mask so LensFilter can keep the curved glass rim
+        // crisper than the frosted interior
         bezelWeight = (1 - smootherstep(u)) * aa
       }
       if (dome !== 0) {
@@ -409,10 +539,14 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
       sy = Math.max(-1, Math.min(1, sy))
 
       const i = (y * W + x) * 4
-      disp.data[i] = Math.round(128 - sx * 127 * aa)
-      disp.data[i + 1] = Math.round(128 - sy * 127 * aa)
-      disp.data[i + 2] = Math.round(bezelWeight * 255)
-      disp.data[i + 3] = 255
+      const mx = Math.round(128 - sx * MAP_RANGE * 255 * aa)
+      const my = Math.round(128 - sy * MAP_RANGE * 255 * aa)
+      const color =
+        gamut === "p3" ? encodeP3(mx, my) : (my << 16) | (mx << 8) | mx
+      disp.data[i] = color & 255
+      disp.data[i + 1] = (color >> 8) & 255
+      disp.data[i + 2] = color >> 16
+      focus.data[i + 3] = Math.round(bezelWeight * 255)
 
       if (!inBand) continue
 
@@ -432,11 +566,13 @@ export function buildLensMaps(options: LensMapOptions): LensMaps {
 
   const maps: LensMaps = {
     displacement: toPng(disp),
+    focus: toPng(focus),
     specular: toPng(spec),
+    gamut,
+    options,
   }
 
-  prewarmDataUrl(maps.displacement)
-  prewarmDataUrl(maps.specular)
+  lensMapUrls(maps).forEach(prewarmDataUrl)
 
   if (mapCache.size >= MAX_CACHE) {
     const oldest = mapCache.keys().next().value
@@ -464,7 +600,7 @@ export interface LensFilterProps {
   blur: number
   /**
    * Optional lighter blur (`stdDeviation`, px) applied along the curved bezel
-   * rim (masked by the displacement map's B channel) so edge refraction stays
+   * rim (masked by the `focus` map) so edge refraction stays
    * vividly defined while the flat interior remains softly frosted.
    */
   rimBlur?: number
@@ -526,10 +662,10 @@ const MIN_RIM_SHARPENING = 0.3
  */
 export function LensFilter({
   id,
-  maps,
+  maps: builtMaps,
   width,
   height,
-  scale,
+  scale: peak,
   blur,
   rimBlur,
   rimFocus = 0,
@@ -543,6 +679,20 @@ export function LensFilter({
   toneRoll = 0,
   scaleRef,
 }: LensFilterProps) {
+  // Re-encoded when the window moves to a screen with another gamut
+  const gamut = React.useSyncExternalStore(
+    subscribeLensGamut,
+    getLensGamut,
+    () => builtMaps.gamut
+  )
+  const maps = React.useMemo(
+    () =>
+      builtMaps.gamut === gamut
+        ? builtMaps
+        : buildLensMaps({ ...builtMaps.options, gamut }),
+    [builtMaps, gamut]
+  )
+  const scale = peak * MAP_GAIN
   const passes = React.useRef<(SVGFEDisplacementMapElement | null)[]>([])
   const spread =
     dispersion > 0 ? [1 - dispersion, 1, 1 + dispersion] : [1]
@@ -558,7 +708,7 @@ export function LensFilter({
         const multipliers =
           dispersion > 0 ? [1 - dispersion, 1, 1 + dispersion] : [1]
         multipliers.forEach((k, i) => {
-          passes.current[i]?.setAttribute("scale", `${next * k}`)
+          passes.current[i]?.setAttribute("scale", `${next * MAP_GAIN * k}`)
         })
       },
     }),
@@ -590,7 +740,7 @@ export function LensFilter({
       in2="map"
       scale={scale * k}
       xChannelSelector="R"
-      yChannelSelector="G"
+      yChannelSelector="B"
       result={result}
     />
   )
@@ -704,12 +854,18 @@ export function LensFilter({
           {dualRim ? (
             <>
               {renderPass(1, 0, "rimBent", rimSource)}
-              <feColorMatrix
-                in="map"
-                type="matrix"
-                values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 ${rimFocus} 0 0`}
-                result="bezelMask"
+              <feImage
+                href={maps.focus}
+                x={0}
+                y={0}
+                width={width}
+                height={height}
+                preserveAspectRatio="none"
+                result="focus"
               />
+              <feComponentTransfer in="focus" result="bezelMask">
+                <feFuncA type="linear" slope={rimFocus} />
+              </feComponentTransfer>
               <feComposite
                 in="rimBent"
                 in2="bezelMask"
@@ -933,7 +1089,7 @@ export function LiquidLens({
   ...props
 }: LiquidLensProps) {
   const ref = React.useRef<HTMLDivElement | null>(null)
-  const filterId = `apple-lens-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
+  const filterId = `liquid-lens-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
   const [size, setSize] = React.useState<{ w: number; h: number } | null>(null)
   const [canRefract, setCanRefract] = React.useState(false)
 

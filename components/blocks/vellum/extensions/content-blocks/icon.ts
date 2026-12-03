@@ -57,29 +57,29 @@ export function cardCustomColor(attrs: Record<string, unknown>): string {
 export function cardAccentClass(attrs: Record<string, unknown>): string {
   const color = cardCustomColor(attrs)
   return color
-    ? "border-border/40 border-l-[3px]"
+    ? "border-border/40 border-s-[3px]"
     : CARD_VARIANT_ACCENT_CLASS[normalizeCardVariant(attrs.variant)]
 }
 
 export function cardAccentStyle(attrs: Record<string, unknown>): string {
   const color = cardCustomColor(attrs)
   if (!color) return ""
-  return `border-left-color:${color};background-color:color-mix(in oklch, ${color} 4%, transparent)`
+  return `border-inline-start-color:${color};background-color:color-mix(in oklch, ${color} 4%, transparent)`
 }
 
 /** Card accent per variant: a colored left border + faint tint. `neutral` is
  *  a plain card. Written as full literals so Tailwind keeps every class. */
 export const CARD_VARIANT_ACCENT_CLASS: Record<CardVariantKey, string> = {
   neutral: "border-border/40",
-  blue: "border-border/40 border-l-[3px] border-l-(--vellum-blue) bg-(--vellum-blue)/[0.04]",
+  blue: "border-border/40 border-s-[3px] border-s-(--vellum-blue) bg-(--vellum-blue)/[0.04]",
   green:
-    "border-border/40 border-l-[3px] border-l-(--vellum-green) bg-(--vellum-green)/[0.04]",
+    "border-border/40 border-s-[3px] border-s-(--vellum-green) bg-(--vellum-green)/[0.04]",
   purple:
-    "border-border/40 border-l-[3px] border-l-(--vellum-purple) bg-(--vellum-purple)/[0.04]",
+    "border-border/40 border-s-[3px] border-s-(--vellum-purple) bg-(--vellum-purple)/[0.04]",
   orange:
-    "border-border/40 border-l-[3px] border-l-(--vellum-orange) bg-(--vellum-orange)/[0.04]",
-  pink: "border-border/40 border-l-[3px] border-l-(--vellum-pink) bg-(--vellum-pink)/[0.04]",
-  teal: "border-border/40 border-l-[3px] border-l-(--vellum-teal) bg-(--vellum-teal)/[0.04]",
+    "border-border/40 border-s-[3px] border-s-(--vellum-orange) bg-(--vellum-orange)/[0.04]",
+  pink: "border-border/40 border-s-[3px] border-s-(--vellum-pink) bg-(--vellum-pink)/[0.04]",
+  teal: "border-border/40 border-s-[3px] border-s-(--vellum-teal) bg-(--vellum-teal)/[0.04]",
 }
 
 /** Icon-chip classes per variant (tinted background + icon color). Written as

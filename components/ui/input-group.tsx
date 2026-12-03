@@ -34,9 +34,9 @@ const inputGroupVariants = cva(
     "group/input-group relative flex w-full min-w-0 items-center rounded-full border border-transparent text-foreground outline-none",
     "transition-[background-color,border-color,box-shadow] duration-180 ease-out motion-reduce:transition-none",
     // Apple 27 focus ring (3.5px accent glow), driven by the inner control
-    "has-[[data-slot=input-group-control]:focus-visible]:border-(--apple-blue)/85 has-[[data-slot=input-group-control]:focus-visible]:ring-[3.5px] has-[[data-slot=input-group-control]:focus-visible]:ring-(--apple-blue)/30",
+    "has-[[data-slot=input-group-control]:focus-visible]:border-(--liquid-blue)/85 has-[[data-slot=input-group-control]:focus-visible]:ring-[3.5px] has-[[data-slot=input-group-control]:focus-visible]:ring-(--liquid-blue)/30",
     // Validation error
-    "has-[[data-slot][aria-invalid=true]]:border-(--apple-red)/80 has-[[data-slot][aria-invalid=true]]:ring-[3px] has-[[data-slot][aria-invalid=true]]:ring-(--apple-red)/22",
+    "has-[[data-slot][aria-invalid=true]]:border-(--liquid-red)/80 has-[[data-slot][aria-invalid=true]]:ring-[3px] has-[[data-slot][aria-invalid=true]]:ring-(--liquid-red)/22",
     // Only a disabled field disables the group (a disabled send button must not)
     "has-[[data-slot=input-group-control]:disabled]:pointer-events-none has-[[data-slot=input-group-control]:disabled]:opacity-45",
     // Multi-line layouts (textarea, block addons) become a rounded well
@@ -44,7 +44,7 @@ const inputGroupVariants = cva(
     "has-[>[data-align=block-end]]:rounded-[18px] has-[>[data-align=block-start]]:rounded-[18px] has-[>textarea]:rounded-[18px]",
     "md:has-[>[data-align=block-end]]:rounded-[12px] md:has-[>[data-align=block-start]]:rounded-[12px] md:has-[>textarea]:rounded-[12px]",
     "has-[>[data-align=block-end]]:[&>input]:pt-2.5 has-[>[data-align=block-start]]:[&>input]:pb-2.5",
-    "has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
+    "has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
   ].join(" "),
   {
     variants: {
@@ -159,9 +159,9 @@ const inputGroupAddonVariants = cva(
     variants: {
       align: {
         "inline-start":
-          "order-first pl-3.5 has-[>button]:pl-1.5 has-[>kbd]:pl-2 md:pl-3 md:has-[>button]:pl-1",
+          "order-first ps-3.5 has-[>button]:ps-1.5 has-[>kbd]:ps-2 md:ps-3 md:has-[>button]:ps-1",
         "inline-end":
-          "order-last pr-3.5 has-[>button]:pr-1.5 has-[>kbd]:pr-2 md:pr-3 md:has-[>button]:pr-1",
+          "order-last pe-3.5 has-[>button]:pe-1.5 has-[>kbd]:pe-2 md:pe-3 md:has-[>button]:pe-1",
         "block-start":
           "order-first w-full justify-start px-4 pt-3 md:px-3 md:pt-2.5 [.border-b]:pb-2.5",
         "block-end":

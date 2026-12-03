@@ -13,6 +13,8 @@ const UI_DIR = path.resolve(ROOT_DIR, 'components', 'ui');
 const BLOCKS_DIR = path.resolve(ROOT_DIR, 'components', 'blocks');
 const BLOCK_META_FILE = 'registry-item.json';
 const BLOCK_SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.css']);
+/** Tokens shared by the site and the `liquid-glass` registry item. */
+const TOKENS_PATH = path.resolve(ROOT_DIR, 'app', 'liquid-glass.css');
 const OUTPUT_PATH = path.resolve(ROOT_DIR, 'registry.json');
 
 const REGISTRY_NAME = 'liquid-glass-ui';
@@ -91,10 +93,9 @@ function formatRegistryDep(name) {
 }
 
 /**
- * `LiquidGlassProvider` applies accent presets by setting `data-apple-accent`
- * on the root, so consumers need the matching CSS rules. They are generated
- * from `LIQUID_GLASS_ACCENTS` (single source of truth) and shipped unlayered with
- * `:root` / `:root.dark` specificity so they override the default `cssVars`.
+ * Accent presets: `LiquidGlassProvider` sets `data-liquid-accent`, which needs matching
+ * CSS rules. They are generated from `LIQUID_GLASS_ACCENTS` with `:root` / `:root.dark`
+ * specificity so they override the default tokens.
  */
 function buildAccentPresetCss() {
   const providerPath = assertWithinRoot(
@@ -113,24 +114,93 @@ function buildAccentPresetCss() {
     `(\\w+): \\{[^}]*?light: ${HEX},[^}]*?dark: ${HEX},[^}]*?pressedLight: ${HEX},[^}]*?pressedDark: ${HEX}`,
     'g'
   );
+  const rule = (selectors, accent, pressed) =>
+    `${selectors.join(',\n')} {\n  --liquid-accent: ${accent};\n  --liquid-accent-pressed: ${pressed};\n}`;
 
-  const css = {};
+  const rules = [];
   for (const [, name, light, dark, pressedLight, pressedDark] of block[1].matchAll(entry)) {
-    const attr = `[data-apple-accent="${name}"]`;
-    css[`:root${attr}, ${attr}`] = {
-      '--apple-accent': light,
-      '--apple-accent-pressed': pressedLight,
-    };
-    css[`:root.dark${attr}, .dark${attr}, .dark ${attr}`] = {
-      '--apple-accent': dark,
-      '--apple-accent-pressed': pressedDark,
-    };
+    const attr = `[data-liquid-accent="${name}"]`;
+    rules.push(
+      rule([`:root${attr}`, attr], light, pressedLight),
+      rule([`:root.dark${attr}`, `.dark${attr}`, `.dark ${attr}`], dark, pressedDark)
+    );
   }
 
-  if (Object.keys(css).length === 0) {
+  if (rules.length === 0) {
     throw new Error('No accent presets parsed from LIQUID_GLASS_ACCENTS');
   }
-  return css;
+  return rules.join('\n');
+}
+
+/** Rewrites the generated accent section of `app/liquid-glass.css` and returns the file. */
+function syncTokensCss() {
+  const source = fs.readFileSync(TOKENS_PATH, 'utf8');
+  const section = /(\/\* accents:start[^\n]*\*\/\n)[\s\S]*?(\/\* accents:end \*\/)/;
+  if (!section.test(source)) {
+    throw new Error('accents:start / accents:end markers not found in app/liquid-glass.css');
+  }
+  const next = source.replace(
+    section,
+    (_, start, end) => `${start}${buildAccentPresetCss()}\n${end}`
+  );
+  if (next !== source) fs.writeFileSync(TOKENS_PATH, next, 'utf8');
+  return next;
+}
+
+/**
+ * Splits `app/liquid-glass.css` into registry `cssVars` (`:root` -> light, `.dark` ->
+ * dark) and `css` (all other selectors). Only flat rules of custom properties are allowed.
+ */
+function parseTokensCss(source) {
+  const cssVars = { light: {}, dark: {} };
+  const css = {};
+  const fixed = [];
+  const derived = new Set();
+
+  const rest = source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/([^{}]+)\{([^{}]*)\}/g, (_, selectorText, body) => {
+      const selectors = selectorText.split(',').map((item) => item.trim());
+      const declarations = body
+        .split(';')
+        .map((item) => item.trim().replace(/\s+/g, ' '))
+        .filter(Boolean)
+        .map((item) => {
+          const match = item.match(/^(--[\w-]+): ?(.+)$/);
+          if (!match) {
+            throw new Error(`app/liquid-glass.css: only custom properties are supported, got "${item}"`);
+          }
+          return [match[1], match[2]];
+        });
+
+      const scoped = selectors.filter((item) => item !== ':root' && item !== '.dark');
+      for (const [selector, theme] of [[':root', 'light'], ['.dark', 'dark']]) {
+        if (!selectors.includes(selector)) continue;
+        for (const [name, value] of declarations) {
+          cssVars[theme][name.slice(2)] = value;
+          if (scoped.length > 0) derived.add(name);
+          else fixed.push([selector, name, value]);
+        }
+      }
+      if (scoped.length > 0) {
+        css[scoped.join(', ')] = Object.fromEntries(declarations);
+      }
+      return '';
+    });
+  if (rest.trim()) {
+    throw new Error(`app/liquid-glass.css: unsupported content "${rest.trim().slice(0, 80)}"`);
+  }
+
+  const inputs = new Set([...derived, '--liquid-glass-tint', '--liquid-accent', '--liquid-accent-pressed']);
+  for (const [selector, name, value] of fixed) {
+    const input = [...value.matchAll(/var\((--[\w-]+)/g)].find(([, used]) => inputs.has(used));
+    if (input) {
+      throw new Error(
+        `app/liquid-glass.css: ${name} depends on ${input[1]}, so move it from "${selector}" to the block shared with [data-liquid-glass-scope]`
+      );
+    }
+  }
+  return { cssVars, css };
 }
 
 function buildLiquidFoundationItem() {
@@ -147,159 +217,10 @@ function buildLiquidFoundationItem() {
     type: 'registry:style',
     title: 'Liquid Glass Foundation',
     description:
-      'Apple macOS 27 & iOS 27 system color tokens, @liqui-design/glass refraction tokens, and Motion spring physics.',
-    dependencies: ['@liqui-design/glass', 'motion'],
+      'Apple macOS 27 & iOS 27 system color tokens, Liquid Glass material tokens, and Motion spring physics.',
+    dependencies: ['motion'],
     files,
-    css: {
-      ...buildAccentPresetCss(),
-      ...buildTintScopeCss(LIQUID_CSS_VARS),
-    },
-    cssVars: LIQUID_CSS_VARS,
-  };
-}
-
-const LIQUID_CSS_VARS = {
-      light: {
-        'apple-accent': '#0088ff',
-        'apple-accent-pressed': '#0078f0',
-        'apple-blue': 'var(--apple-accent)',
-        'apple-blue-pressed': 'var(--apple-accent-pressed)',
-        'apple-green': '#34c759',
-        'apple-red': '#ff383c',
-        'apple-red-pressed': '#e5292d',
-        'apple-fill-bordered-mac': 'color-mix(in srgb, rgb(0 0 0) 8%, var(--background))',
-        'apple-fill-bordered-mac-hover': 'color-mix(in srgb, rgb(0 0 0) 12%, var(--background))',
-        'apple-fill-bordered-mac-pressed': 'color-mix(in srgb, rgb(0 0 0) 16%, var(--background))',
-        'apple-fill-bordered-ios': 'color-mix(in srgb, rgb(118 118 128) 12%, var(--background))',
-        'apple-fill-bordered-ios-pressed': 'color-mix(in srgb, rgb(118 118 128) 22%, var(--background))',
-        'apple-fill-over-glass': 'rgba(0, 0, 0, 0.12)',
-        'apple-fill-over-glass-pressed': 'rgba(0, 0, 0, 0.2)',
-        'apple-fill-destructive-ios': 'color-mix(in srgb, rgb(255 56 60) 14%, var(--background))',
-        'apple-fill-destructive-ios-pressed': 'color-mix(in srgb, rgb(255 56 60) 22%, var(--background))',
-        'apple-fill-destructive-mac': 'color-mix(in srgb, rgb(245 47 50) 23%, var(--background))',
-        'apple-fill-destructive-mac-pressed': 'color-mix(in srgb, rgb(245 47 50) 31%, var(--background))',
-        'apple-label-destructive-mac': '#f52f32',
-        'chart-1': '#0088ff',
-        'chart-2': '#34c759',
-        'chart-3': '#ff8d28',
-        'chart-4': '#cb30e0',
-        'chart-5': '#00c0e8',
-        'liquid-glass-tint': '0.75',
-        'liquid-glass-ease': 'calc(0.1 * var(--liquid-glass-tint, 0.75) + 0.9 * var(--liquid-glass-tint, 0.75) * var(--liquid-glass-tint, 0.75))',
-        'liquid-surface-alpha': 'calc(0.14 + var(--liquid-glass-ease) * 0.8)',
-        'liquid-surface-menu-alpha': 'calc(0.18 + var(--liquid-glass-ease) * 0.76)',
-        'liquid-surface-sheet-alpha': 'calc(0.16 + var(--liquid-glass-ease) * 0.78)',
-        'liquid-surface': 'rgb(240 242 246 / var(--liquid-surface-alpha))',
-        'liquid-surface-hover': 'rgb(246 247 250 / min(0.98, calc(var(--liquid-surface-alpha) + 0.1)))',
-        'liquid-surface-menu': 'rgb(255 255 255 / var(--liquid-surface-menu-alpha))',
-        'liquid-surface-sheet': 'rgb(255 255 255 / var(--liquid-surface-sheet-alpha))',
-        'liquid-blur': 'calc(2px + var(--liquid-glass-tint, 0.75) * 10px)',
-        'liquid-blur-small': 'calc(1.1px + var(--liquid-glass-tint, 0.75) * 1.6px)',
-        'liquid-blur-menu': 'calc(1.6px + var(--liquid-glass-tint, 0.75) * 2.4px)',
-        'liquid-blur-medium': 'calc(1.8px + var(--liquid-glass-tint, 0.75) * 2.8px)',
-        'liquid-blur-large': 'calc(2.2px + var(--liquid-glass-tint, 0.75) * 3.2px)',
-        'liquid-saturate': 'calc(0.74 + var(--liquid-glass-tint, 0.75) * 0.4)',
-        'lq-text': 'rgba(0, 0, 0, 0.85)',
-        'lq-text-dim': 'rgba(0, 0, 0, 0.5)',
-        'lq-tint': 'rgb(255 255 255 / calc(0.12 + var(--liquid-glass-ease) * 0.88))',
-        'lq-tint-deep': 'rgb(248 249 252 / calc(0.05 + var(--liquid-glass-ease) * 0.87))',
-        'lq-rim-hi': 'rgba(255, 255, 255, 0.85)',
-        'lq-rim-lo': 'rgba(255, 255, 255, 0.28)',
-        'lq-shadow':
-          '0 24px 60px rgba(10, 15, 40, 0.35), 0 4px 14px rgba(10, 15, 40, 0.18)',
-        'lq-highlight': 'rgba(255, 255, 255, 0.5)',
-        'lq-control': 'rgba(255, 255, 255, 0.72)',
-        'lq-control-rim': 'rgba(28, 28, 40, 0.16)',
-        'lq-accent': 'var(--apple-accent)',
-        'lq-danger': '#ff383c',
-        'lq-danger-text': '#e0262b',
-        'lq-scrim': 'rgba(12, 14, 28, 0.32)',
-      },
-      dark: {
-        'apple-accent': '#0091ff',
-        'apple-accent-pressed': '#0a99ff',
-        'apple-blue': 'var(--apple-accent)',
-        'apple-blue-pressed': 'var(--apple-accent-pressed)',
-        'apple-green': '#30d158',
-        'apple-red': '#ff4245',
-        'apple-red-pressed': '#ff5a5d',
-        'apple-fill-bordered-mac': 'color-mix(in srgb, rgb(255 255 255) 8%, var(--background))',
-        'apple-fill-bordered-mac-hover': 'color-mix(in srgb, rgb(255 255 255) 13%, var(--background))',
-        'apple-fill-bordered-mac-pressed': 'color-mix(in srgb, rgb(255 255 255) 18%, var(--background))',
-        'apple-fill-bordered-ios': 'color-mix(in srgb, rgb(120 120 128) 28%, var(--background))',
-        'apple-fill-bordered-ios-pressed': 'color-mix(in srgb, rgb(120 120 128) 38%, var(--background))',
-        'apple-fill-over-glass': 'rgba(255, 255, 255, 0.15)',
-        'apple-fill-over-glass-pressed': 'rgba(255, 255, 255, 0.24)',
-        'apple-fill-destructive-ios': 'color-mix(in srgb, rgb(255 66 69) 14%, var(--background))',
-        'apple-fill-destructive-ios-pressed': 'color-mix(in srgb, rgb(255 66 69) 22%, var(--background))',
-        'apple-fill-destructive-mac': 'color-mix(in srgb, rgb(255 71 71) 25%, var(--background))',
-        'apple-fill-destructive-mac-pressed': 'color-mix(in srgb, rgb(255 71 71) 33%, var(--background))',
-        'apple-label-destructive-mac': '#ff4747',
-        'chart-1': '#0091ff',
-        'chart-2': '#30d158',
-        'chart-3': '#ff9230',
-        'chart-4': '#db34f2',
-        'chart-5': '#3cd3fe',
-        'liquid-glass-ease': 'calc(0.1 * var(--liquid-glass-tint, 0.75) + 0.9 * var(--liquid-glass-tint, 0.75) * var(--liquid-glass-tint, 0.75))',
-        'liquid-surface-alpha': 'calc(0.14 + var(--liquid-glass-ease) * 0.8)',
-        'liquid-surface-menu-alpha': 'calc(0.18 + var(--liquid-glass-ease) * 0.76)',
-        'liquid-surface-sheet-alpha': 'calc(0.16 + var(--liquid-glass-ease) * 0.78)',
-        'liquid-surface': 'rgb(26 26 30 / var(--liquid-surface-alpha))',
-        'liquid-surface-hover': 'rgb(38 38 44 / min(0.96, calc(var(--liquid-surface-alpha) + 0.1)))',
-        'liquid-surface-menu': 'rgb(26 26 30 / var(--liquid-surface-menu-alpha))',
-        'liquid-surface-sheet': 'rgb(22 22 26 / var(--liquid-surface-sheet-alpha))',
-        'liquid-blur': 'calc(2px + var(--liquid-glass-tint, 0.75) * 10px)',
-        'liquid-blur-small': 'calc(1.1px + var(--liquid-glass-tint, 0.75) * 1.6px)',
-        'liquid-blur-menu': 'calc(1.6px + var(--liquid-glass-tint, 0.75) * 2.4px)',
-        'liquid-blur-medium': 'calc(1.8px + var(--liquid-glass-tint, 0.75) * 2.8px)',
-        'liquid-blur-large': 'calc(2.2px + var(--liquid-glass-tint, 0.75) * 3.2px)',
-        'liquid-saturate': 'calc(0.74 + var(--liquid-glass-tint, 0.75) * 0.4)',
-        'lq-text': 'rgba(255, 255, 255, 0.85)',
-        'lq-text-dim': 'rgba(255, 255, 255, 0.55)',
-        'lq-tint': 'color-mix(in srgb, rgb(255 255 255 / 0.08), rgb(64 64 70 / 0.96) calc(var(--liquid-glass-ease) * 100%))',
-        'lq-tint-deep': 'color-mix(in srgb, rgb(160 160 175 / 0.05), rgb(44 44 50 / 0.96) calc(var(--liquid-glass-ease) * 100%))',
-        'lq-rim-hi': 'rgba(255, 255, 255, 0.5)',
-        'lq-rim-lo': 'rgba(255, 255, 255, 0.12)',
-        'lq-shadow':
-          '0 24px 60px rgba(0, 0, 5, 0.55), 0 4px 14px rgba(0, 0, 5, 0.35)',
-        'lq-highlight': 'rgba(255, 255, 255, 0.18)',
-        'lq-control': 'rgba(126, 128, 146, 0.3)',
-        'lq-control-rim': 'rgba(255, 255, 255, 0.22)',
-        'lq-accent': 'var(--apple-accent)',
-        'lq-danger': '#ff4245',
-        'lq-danger-text': '#ff6467',
-        'lq-scrim': 'rgba(0, 0, 6, 0.48)',
-      },
-};
-
-/**
- * `LiquidGlassProvider syncToRoot={false}` and opaque surfaces (`glass={false}`,
- * `data-liquid-glass-opaque`) change the tint tokens on an inner element.
- * Custom properties derived from it are computed where they are declared, so
- * the scope re-declares every tint-derived token (the same rules as
- * `[data-liquid-glass-scope]` in `app/global.css`).
- */
-function buildTintScopeCss(cssVars) {
-  const isDerived = ([key, value]) =>
-    key !== 'liquid-glass-tint' &&
-    typeof value === 'string' &&
-    /var\(--(liquid-glass-tint|liquid-glass-ease|liquid-surface-[a-z-]*alpha|apple-accent)/.test(value);
-  const pick = (vars) =>
-    Object.fromEntries(
-      Object.entries(vars)
-        .filter(isDerived)
-        .map(([key, value]) => [`--${key}`, value])
-    );
-  return {
-    '[data-liquid-glass-scope]': pick(cssVars.light),
-    '.dark [data-liquid-glass-scope], [data-liquid-glass-scope].dark': pick(cssVars.dark),
-    // `glass={false}` surfaces: Tinted-end colors at 100% opacity (after the scope rules)
-    '[data-liquid-glass-scope][data-liquid-glass-opaque]': {
-      '--liquid-glass-tint': '1',
-      '--liquid-surface-alpha': '1',
-      '--liquid-surface-menu-alpha': '1',
-      '--liquid-surface-sheet-alpha': '1',
-    },
+    ...parseTokensCss(syncTokensCss()),
   };
 }
 
@@ -325,9 +246,8 @@ function createImportWalker({ selfName, onRelativeImport }) {
 
     const code = fs.readFileSync(normalized, 'utf8');
     if (
-      code.includes('@liqui-design/glass') ||
+      code.includes('--lq-') ||
       code.includes('@/lib/liquid-motion') ||
-      code.includes('--apple-') ||
       code.includes('--liquid-')
     ) {
       usesLiquidFoundation = true;

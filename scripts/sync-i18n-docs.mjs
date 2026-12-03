@@ -21,6 +21,7 @@ const items = [
   ["context-menu", "contextMenu", "CONTEXT_MENU_MESSAGES", "ContextMenuMessages", ["ContextMenu"]],
   ["dialog", "dialog", "DIALOG_MESSAGES", "DialogMessages", ["Dialog"]],
   ["docs-page", "docsPage", "DOCS_PAGE_MESSAGES", "DocsPageMessages", ["DocsPage"]],
+  ["drawer", "drawer", "DRAWER_MESSAGES", "DrawerMessages", ["Drawer"]],
   ["dropdown-menu", "dropdownMenu", "DROPDOWN_MENU_MESSAGES", "DropdownMenuMessages", ["DropdownMenu"]],
   ["icon-picker", "iconPicker", "ICON_PICKER_MESSAGES", "IconPickerMessages", ["IconPicker", "IconPickerPanel"]],
   ["message-scroller", "messageScroller", "MESSAGE_SCROLLER_MESSAGES", "MessageScrollerMessages", ["MessageScroller"]],

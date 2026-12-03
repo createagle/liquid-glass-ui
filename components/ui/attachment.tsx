@@ -20,7 +20,7 @@ import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 const attachmentVariants = cva(
   [
     "group/attachment relative isolate flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-[14px] border text-foreground transition-[background-color,border-color,box-shadow] duration-150 md:rounded-[10px]",
-    "focus-within:ring-3 focus-within:ring-(--apple-blue)/40",
+    "focus-within:ring-3 focus-within:ring-(--liquid-blue)/40",
     // Hover / press wash for clickable chips, between the glass layer and the content
     "after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-150",
     "has-[>a,>button]:hover:after:bg-black/[0.04] has-[>a,>button]:active:after:bg-black/[0.07] dark:has-[>a,>button]:hover:after:bg-white/[0.06] dark:has-[>a,>button]:active:after:bg-white/[0.09]",
@@ -94,9 +94,9 @@ function AttachmentImpl({
               "border-black/[0.06] dark:border-white/[0.1]",
             ]
           : surface === "over-glass"
-            ? "border-transparent bg-(--apple-fill-over-glass)"
+            ? "border-transparent bg-(--liquid-fill-over-glass)"
             : "border-black/[0.08] bg-white dark:border-white/[0.1] dark:bg-[#1c1c1e]",
-        "data-[state=error]:border-(--apple-red)/35 data-[state=idle]:border-dashed data-[state=idle]:border-black/[0.2] dark:data-[state=idle]:border-white/[0.24]",
+        "data-[state=error]:border-(--liquid-red)/35 data-[state=idle]:border-dashed data-[state=idle]:border-black/[0.2] dark:data-[state=idle]:border-white/[0.24]",
         className
       )}
       {...liquidOpaqueSurfaceProps(opaque)}
@@ -112,9 +112,9 @@ function AttachmentImpl({
 
 const attachmentMediaVariants = cva(
   [
-    "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-(--apple-fill-bordered-ios) text-foreground/70 md:w-9 md:rounded-[7px] md:bg-(--apple-fill-bordered-mac)",
+    "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-(--liquid-fill-bordered-ios) text-foreground/70 md:w-9 md:rounded-[7px] md:bg-(--liquid-fill-bordered-mac)",
     "group-data-[orientation=vertical]/attachment:w-full group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 group-data-[size=xs]/attachment:rounded-[7px] md:group-data-[size=xs]/attachment:rounded-[5px]",
-    "group-data-[state=error]/attachment:bg-(--apple-fill-destructive-ios) group-data-[state=error]/attachment:text-(--apple-red)",
+    "group-data-[state=error]/attachment:bg-(--liquid-fill-destructive-ios) group-data-[state=error]/attachment:text-(--liquid-red)",
     "group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6!",
     "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4 group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5",
   ].join(" "),
@@ -170,8 +170,10 @@ function AttachmentTitle({
   return (
     <span
       data-slot="attachment-title"
+      // File names keep their own direction, so truncation never hides their start
+      dir="auto"
       className={cn(
-        "block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
+        "block max-w-full rtl:text-right min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
         className
       )}
       {...props}
@@ -187,7 +189,7 @@ function AttachmentDescription({
     <span
       data-slot="attachment-description"
       className={cn(
-        "mt-0.5 block max-w-full min-w-0 truncate text-[13px] text-muted-foreground group-data-[state=error]/attachment:text-(--apple-red) md:text-[11px]",
+        "mt-0.5 block max-w-full min-w-0 truncate text-[13px] text-muted-foreground group-data-[state=error]/attachment:text-(--liquid-red) md:text-[11px]",
         className
       )}
       {...props}
@@ -203,7 +205,7 @@ function AttachmentActions({
     <div
       data-slot="attachment-actions"
       className={cn(
-        "relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:right-3 group-data-[orientation=vertical]/attachment:gap-1",
+        "relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:end-3 group-data-[orientation=vertical]/attachment:gap-1",
         className
       )}
       {...props}

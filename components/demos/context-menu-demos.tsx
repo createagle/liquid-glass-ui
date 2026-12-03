@@ -43,11 +43,11 @@ export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean })
       <ContextMenu>
         <ContextMenuTrigger
           render={<Card glass={glass} />}
-          className="w-full cursor-context-menu gap-0 p-5 text-left transition-transform duration-150 active:scale-[0.99]"
+          className="w-full cursor-context-menu gap-0 p-5 text-start transition-transform duration-150 active:scale-[0.99]"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--apple-blue)/14 text-(--apple-blue)">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-(--liquid-blue)/14 text-(--liquid-blue)">
                 <LayersIcon className="size-5" />
               </div>
               <div className="min-w-0">
@@ -181,7 +181,7 @@ export function ContextMenuViewOptionsDemo({ glass = true }: { glass?: boolean }
                 <span>200</span>
                 <span>300</span>
               </div>
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex w-4 flex-col items-center justify-around border-r border-foreground/10 bg-background/40 text-[9px] text-muted-foreground">
+              <div className="pointer-events-none absolute inset-y-0 start-0 flex w-4 flex-col items-center justify-around border-e border-foreground/10 bg-background/40 text-[9px] text-muted-foreground">
                 <span>0</span>
                 <span>80</span>
                 <span>160</span>
@@ -191,7 +191,7 @@ export function ContextMenuViewOptionsDemo({ glass = true }: { glass?: boolean }
 
           <Badge glass={glass} variant="secondary">
             {locked ? (
-              <LockIcon data-icon="inline-start" className="text-(--apple-blue)" />
+              <LockIcon data-icon="inline-start" className="text-(--liquid-blue)" />
             ) : null}
             Canvas · {zoom}%
           </Badge>

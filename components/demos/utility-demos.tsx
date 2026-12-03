@@ -15,7 +15,7 @@ export function AspectRatioDemo() {
         ratio={16 / 9}
         className="overflow-hidden rounded-[18px] bg-gradient-to-br from-sky-400 via-indigo-400 to-fuchsia-400 md:rounded-[12px]"
       >
-        <span className="absolute bottom-2.5 left-3 text-[13px] font-semibold text-white/90 md:text-[11px]">
+        <span dir="ltr" className="absolute bottom-2.5 start-3 text-[13px] font-semibold text-white/90 md:text-[11px]">
           16 : 9
         </span>
       </AspectRatio>
@@ -23,7 +23,7 @@ export function AspectRatioDemo() {
         ratio={1}
         className="overflow-hidden rounded-[18px] bg-gradient-to-br from-amber-300 via-orange-400 to-rose-400 md:rounded-[12px]"
       >
-        <span className="absolute bottom-2.5 left-3 text-[13px] font-semibold text-white/90 md:text-[11px]">
+        <span dir="ltr" className="absolute bottom-2.5 start-3 text-[13px] font-semibold text-white/90 md:text-[11px]">
           1 : 1
         </span>
       </AspectRatio>

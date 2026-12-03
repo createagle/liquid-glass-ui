@@ -1,9 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "cn"
 
+import { useDrawerPage, type DrawerPageHandle } from "@/hooks/use-drawer-page"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   LiquidOpaqueSurface,
@@ -18,8 +21,12 @@ import {
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
+  DrawerPage,
+  DrawerPageHeader,
+  DrawerPageTrigger,
   DrawerTitle,
   DrawerTrigger,
+  useDrawerPageContext,
 } from "@/components/ui/drawer"
 import {
   LiquidGlassConfig,
@@ -28,10 +35,13 @@ import {
 
 interface PopoverContextValue {
   isMobile: boolean
+  /** Set when the popover is a page of the bottom drawer it sits in. */
+  page: DrawerPageHandle | null
 }
 
 const PopoverContext = React.createContext<PopoverContextValue>({
   isMobile: false,
+  page: null,
 })
 
 function usePopoverContext() {
@@ -39,7 +49,8 @@ function usePopoverContext() {
 }
 
 /**
- * Whether the enclosing `<Popover>` renders as the mobile bottom Drawer.
+ * Whether the enclosing `<Popover>` renders as the mobile bottom Drawer (or as a
+ * page of the drawer it sits in).
  * Read this instead of a separate `useIsMobile()` when building custom popover
  * content, so the content never disagrees with the root it is rendered in.
  */
@@ -73,7 +84,20 @@ function Popover({
     [isControlled, onOpenChange]
   )
 
-  const ctxValue = React.useMemo(() => ({ isMobile }), [isMobile])
+  const page = useDrawerPage({
+    enabled: isMobile,
+    open: currentOpen,
+    onOpenChange: handleOpenChange,
+  })
+  const ctxValue = React.useMemo(() => ({ isMobile, page }), [isMobile, page])
+
+  if (page) {
+    return (
+      <PopoverContext.Provider value={ctxValue}>
+        {children as React.ReactNode}
+      </PopoverContext.Provider>
+    )
+  }
 
   if (isMobile) {
     return (
@@ -105,7 +129,17 @@ function Popover({
 }
 
 function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
-  const { isMobile } = usePopoverContext()
+  const { isMobile, page } = usePopoverContext()
+  if (page) {
+    const { handle, payload, openOnHover, delay, closeDelay, ...triggerProps } = props
+    return (
+      <DrawerPageTrigger
+        data-slot="popover-trigger"
+        page={page}
+        {...(triggerProps as Omit<React.ComponentProps<typeof DrawerPageTrigger>, "page">)}
+      />
+    )
+  }
   if (isMobile) {
     return (
       <DrawerTrigger
@@ -118,7 +152,20 @@ function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
 }
 
 function PopoverClose({ ...props }: PopoverPrimitive.Close.Props) {
-  const { isMobile } = usePopoverContext()
+  const { isMobile, page } = usePopoverContext()
+  if (page) {
+    const { onClick, ...closeProps } = props as ButtonPrimitive.Props
+    return (
+      <ButtonPrimitive
+        data-slot="popover-close"
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) page.close()
+        }}
+        {...closeProps}
+      />
+    )
+  }
   if (isMobile) {
     return (
       <DrawerClose
@@ -172,7 +219,24 @@ function PopoverContentImpl({
 }: PopoverContentProps) {
   const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
-  const { isMobile } = usePopoverContext()
+  const { isMobile, page } = usePopoverContext()
+
+  if (page) {
+    // The page has no surface of its own: `className` styles the floating one
+    const { render, style, initialFocus, finalFocus, ...pageProps } = props
+    return (
+      <DrawerPage
+        data-slot="popover-content"
+        page={page}
+        title={mobileTitle}
+        {...(pageProps as React.ComponentProps<"div">)}
+      >
+        <div className="relative flex min-h-0 flex-1 flex-col gap-3.5 overflow-x-hidden overflow-y-auto px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          {children}
+        </div>
+      </DrawerPage>
+    )
+  }
 
   if (isMobile) {
     return (
@@ -264,7 +328,26 @@ function PopoverHeader({
   leading?: React.ReactNode
   trailing?: React.ReactNode
 }) {
-  const { isMobile } = usePopoverContext()
+  const { isMobile, page } = usePopoverContext()
+  const drawerPage = useDrawerPageContext()
+
+  if (page) {
+    // Takes the place of the page's navigation bar, above the scrolling content
+    return drawerPage?.barSlot
+      ? createPortal(
+          <DrawerPageHeader
+            data-slot="popover-header"
+            leading={leading}
+            trailing={trailing}
+            className={className}
+            {...props}
+          >
+            {children}
+          </DrawerPageHeader>,
+          drawerPage.barSlot
+        )
+      : null
+  }
 
   if (isMobile) {
     return (
@@ -293,7 +376,7 @@ function PopoverHeader({
     return (
       <div
         data-slot="popover-header"
-        className={cn("flex w-full flex-col gap-1 text-left", className)}
+        className={cn("flex w-full flex-col gap-1 text-start", className)}
         {...props}
       >
         <div className="flex min-h-6 w-full items-center justify-between gap-2">
@@ -313,7 +396,7 @@ function PopoverHeader({
   return (
     <div
       data-slot="popover-header"
-      className={cn("flex flex-col gap-0.5 text-left", className)}
+      className={cn("flex flex-col gap-0.5 text-start", className)}
       {...props}
     >
       {children}

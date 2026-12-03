@@ -318,7 +318,7 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
                   onClick={() => row.toggleExpanded()}
                 >
                   <ChevronRightIcon
-                    className={cn('size-3.5 transition-transform duration-200', row.getIsExpanded() && 'rotate-90')}
+                    className={cn('size-3.5 transition-transform duration-200', row.getIsExpanded() ? 'rotate-90' : 'rtl:rotate-180')}
                   />
                 </Button>
               ) : (
@@ -327,7 +327,7 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
               <Icon
                 className={cn(
                   'size-4 shrink-0',
-                  row.original.kind === 'folder' ? 'text-(--apple-blue)' : 'text-muted-foreground'
+                  row.original.kind === 'folder' ? 'text-(--liquid-blue)' : 'text-muted-foreground'
                 )}
               />
               <span className="truncate">{row.original.name}</span>

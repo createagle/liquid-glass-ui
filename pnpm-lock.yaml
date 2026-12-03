@@ -17,9 +17,6 @@ importers:
       '@iconify/react':
         specifier: ^6.0.4
         version: 6.0.4(react@19.3.1)
-      '@liqui-design/glass':
-        specifier: ^0.8.0
-        version: 0.8.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mlightcad/cad-simple-viewer':
         specifier: 1.5.9
         version: 1.5.9(@mlightcad/data-model@1.12.3)(lodash-es@4.17.21)(three@0.184.0)
@@ -857,12 +854,6 @@ packages:
   '@kenjiuno/msgreader@1.29.0':
     resolution: {integrity: sha512-03kBR44FIO965Z2s/KpY7y6daBu+GOpK10/AmVEZ4e/iZqSdOfSTI8cfk+DJnO/iTVncUF2Y8j2l1pwJ7ZvEFA==}
     engines: {node: '>= 10'}
-
-  '@liqui-design/glass@0.8.0':
-    resolution: {integrity: sha512-GJxQ3jmZovvhI9iXLJfmPo2eefx5GQvHgMAGVuZnWgDwOdlYcBUPeaSMjzIdufNkwImql1BPwEOa2eOcyttbNg==}
-    peerDependencies:
-      react: ^18 || ^19
-      react-dom: ^18 || ^19
 
   '@lukeed/csprng@1.1.0':
     resolution: {integrity: sha512-Z7C/xXCiGWsg0KuKsHTKJxbWhpI3Vs5GwLfOean7MGyVFGqdRgBbAjOCh6u4bbjPc/8MJ2pZmK/0DLdCbivLDA==}
@@ -5947,11 +5938,6 @@ snapshots:
     dependencies:
       '@kenjiuno/decompressrtf': 0.1.4
       iconv-lite: 0.6.3
-
-  '@liqui-design/glass@0.8.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   '@lukeed/csprng@1.1.0': {}
 

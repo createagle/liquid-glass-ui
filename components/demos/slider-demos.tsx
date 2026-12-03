@@ -90,7 +90,7 @@ export function SliderRangeDemo({ glass = true }: { glass?: boolean }) {
     <Card glass={glass} className="w-full max-w-md p-5 gap-0">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">Color Temperature Range</span>
-        <span className="tabular-nums text-xs font-medium text-(--apple-blue)">
+        <span className="tabular-nums text-xs font-medium text-(--liquid-blue)">
           {range[0]}% – {range[1]}%
         </span>
       </div>

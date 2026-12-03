@@ -24,14 +24,14 @@ export function HoverCardLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         <HoverCardTrigger
           render={
             <Button glass={glass} variant="secondary">
-              <SparklesIcon className="size-4 text-(--apple-blue)" />
+              <SparklesIcon className="size-4 text-(--liquid-blue)" />
               @liquid-glass/ui
             </Button>
           }
         />
         <HoverCardContent glass={glass} className="w-80">
           <div className="flex items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-(--apple-blue)/15 text-(--apple-blue) dark:bg-(--apple-blue)/22">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-(--liquid-blue)/15 text-(--liquid-blue) dark:bg-(--liquid-blue)/22">
               <SparklesIcon className="size-5" />
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -123,7 +123,7 @@ export function HoverCardLinkPreviewDemo({ glass = true }: { glass?: boolean }) 
         <HoverCardContent glass={glass} side="right" className="w-76">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="font-heading text-xs font-semibold uppercase tracking-wide text-(--apple-blue)">
+              <span className="font-heading text-xs font-semibold uppercase tracking-wide text-(--liquid-blue)">
                 Liquid Glass Optics
               </span>
               <Badge glass={glass} variant="secondary" size="sm">

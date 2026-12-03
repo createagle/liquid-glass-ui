@@ -374,7 +374,7 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
       nested={NESTED_DRAG_CONFIG}
     >
       <DropdownMenu open={menuOpen} onOpenChange={handleOpenChange}>
-        <div className="mr-1 flex items-center">
+        <div className="me-1 flex items-center">
           {/* 透明「左侧延伸命中区」：把手紧贴块左缘，越过 grip 左缘一点就会落回
               左侧的父块/单元格内容 —— 插件在 mousemove 里重新命中、把把手跳到
               外层块（看起来像「消失」）。这块和 grip 同属被 portal 到编辑器 DOM
@@ -534,7 +534,7 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                   editor.chain().focus().convertCardToToggle(target.pos).run()
                 }
               >
-                <ChevronRight />
+                <ChevronRight className="rtl:rotate-180" />
                 {m.cardToToggle}
               </DropdownMenuItem>
             ) : target.name === "toggle" ? (

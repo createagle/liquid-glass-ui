@@ -119,7 +119,7 @@ function useDemoStorage(): FileStorageAdapter {
         return withBasePath(`/${value.replace(/^\/+/, '')}`);
       },
       validate(file) {
-        return file.size > 10 * 1024 * 1024 ? '演示环境仅支持 10 MB 以内的文件' : undefined;
+        return file.size > 10 * 1024 * 1024 ? 'This demo only accepts files up to 10 MB' : undefined;
       },
     }),
     [],

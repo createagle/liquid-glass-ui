@@ -4,7 +4,6 @@ import * as React from 'react';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { normalizeLocale } from '@/lib/i18n';
 import { SITE_MESSAGES } from '@/lib/locales';
-import { LiquiBackdrop } from '@liqui-design/glass';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -255,14 +254,14 @@ export function ComponentPreviewClient({
   );
 
   const inlineStage = (
-    <LiquiBackdrop
-      backdrop={<PreviewScene preset={backdrop} />}
+    <div
       className={cn(
         'relative size-full overflow-hidden',
         backdrop === 'aurora' && 'dark text-white',
         className
       )}
     >
+      <PreviewScene preset={backdrop} />
       <div className="relative z-10 size-full overflow-y-auto overscroll-contain">
         <div
           key={refreshKey}
@@ -276,7 +275,7 @@ export function ComponentPreviewClient({
           {DemoComponent ? <DemoComponent /> : children}
         </div>
       </div>
-    </LiquiBackdrop>
+    </div>
   );
 
   return (
@@ -385,8 +384,8 @@ export function ComponentPreviewClient({
                     className="flex items-center gap-0.5 text-muted-foreground/70"
                     aria-hidden="true"
                   >
-                    <ChevronLeftIcon className="size-4" />
-                    <ChevronRightIcon className="size-4 opacity-45" />
+                    <ChevronLeftIcon className="size-4 rtl:rotate-180" />
+                    <ChevronRightIcon className="size-4 opacity-45 rtl:rotate-180" />
                   </div>
                 </div>
 
@@ -436,8 +435,8 @@ export function ComponentPreviewClient({
                           className="flex items-center gap-0.5 text-muted-foreground/70"
                           aria-hidden="true"
                         >
-                          <ChevronLeftIcon className="size-4" />
-                          <ChevronRightIcon className="size-4 opacity-45" />
+                          <ChevronLeftIcon className="size-4 rtl:rotate-180" />
+                          <ChevronRightIcon className="size-4 opacity-45 rtl:rotate-180" />
                         </div>
                       </div>
 
@@ -484,7 +483,7 @@ export function ComponentPreviewClient({
                         {/* Dynamic Island */}
                         <div
                           aria-hidden="true"
-                          className="absolute top-2.5 left-1/2 flex h-[26px] w-[104px] -translate-x-1/2 items-center justify-end rounded-full bg-black pr-2.5 shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.1)]"
+                          className="absolute top-2.5 left-1/2 flex h-[26px] w-[104px] -translate-x-1/2 items-center justify-end rounded-full bg-black pe-2.5 shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.1)]"
                         >
                           <span className="size-2.5 rounded-full bg-neutral-800 ring-1 ring-neutral-700/80" />
                         </div>
@@ -504,7 +503,7 @@ export function ComponentPreviewClient({
                             <div className="flex h-[11px] w-[22px] items-center rounded-[3.5px] border border-current/45 p-[1.5px]">
                               <div className="h-full w-full rounded-[1.5px] bg-current" />
                             </div>
-                            <span className="h-1 w-[1.5px] rounded-r-full bg-current/45" />
+                            <span className="h-1 w-[1.5px] rounded-e-full bg-current/45" />
                           </div>
                         </div>
                       </div>
@@ -539,7 +538,7 @@ export function ComponentPreviewClient({
                       {/* iOS 27 Safari Bottom Floating URL Bar + Home Indicator (68px) */}
                       <div className="flex h-[68px] shrink-0 flex-col items-center justify-between rounded-b-[44px] border-t border-border/60 bg-muted/45 px-5 pt-2.5 pb-2">
                         <div className="flex h-8 w-full items-center justify-between gap-1 rounded-full border border-border/60 bg-background/85 ps-3 pe-1 text-[11px] font-medium text-muted-foreground shadow-2xs">
-                          <ChevronLeftIcon className="size-3.5 shrink-0 opacity-55" />
+                          <ChevronLeftIcon className="size-3.5 shrink-0 opacity-55 rtl:rotate-180" />
                           <span className="flex min-w-0 items-center gap-1 truncate">
                             <LockIcon className="size-2.5 shrink-0 opacity-65" />
                             <span className="truncate">liquid-glass-ui</span>

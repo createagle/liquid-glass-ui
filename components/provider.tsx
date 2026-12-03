@@ -65,7 +65,9 @@ export function Provider({ children }: { children: React.ReactNode }) {
   return (
     <DirectionProvider direction={dir}>
       <LiquidGlassProvider locale={locale}>
+        {/* RootProvider mounts its own Base UI DirectionProvider, which would reset it to `ltr` */}
         <RootProvider
+          dir={dir}
           i18n={i18nUI.provider(locale)}
           search={isPreviewRoute ? { enabled: false } : { SearchDialog }}
         >

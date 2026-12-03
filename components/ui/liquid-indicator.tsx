@@ -105,7 +105,7 @@ export function useLiquidIndicator({
   refraction = 1,
   curvature = 0.18,
 }: LiquidIndicatorOptions) {
-  const filterId = `apple-${slot}-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
+  const filterId = `liquid-${slot}-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
 
   const listRef = React.useRef<HTMLDivElement | null>(null)
   const indicatorRef = React.useRef<HTMLSpanElement | null>(null)
@@ -450,9 +450,17 @@ export function useLiquidIndicator({
       attributeFilter: ["data-active"],
     })
 
+    // Switching between ltr and rtl moves the items without resizing the list
+    const dirObserver = new MutationObserver(() => measureActive(true))
+    const dirOptions = { attributes: true, attributeFilter: ["dir"] }
+    dirObserver.observe(document.documentElement, dirOptions)
+    const dirRoot = container.closest("[dir]")
+    if (dirRoot) dirObserver.observe(dirRoot, dirOptions)
+
     return () => {
       ro.disconnect()
       mo.disconnect()
+      dirObserver.disconnect()
       cancelAnimationFrame(remeasureRafRef.current)
       loop.stop()
       if (glideTimerRef.current) clearTimeout(glideTimerRef.current)
@@ -645,8 +653,8 @@ export function useLiquidIndicator({
         aria-hidden="true"
         data-slot={`${slot}-line-indicator`}
         className={cn(
-          "pointer-events-none absolute z-10 rounded-full bg-(--apple-blue) will-change-transform",
-          horizontal ? "bottom-0 left-0 h-[2px]" : "top-0 right-0 w-[2px]"
+          "pointer-events-none absolute z-10 rounded-full bg-(--liquid-blue) will-change-transform",
+          horizontal ? "bottom-0 left-0 h-[2px]" : "top-0 end-0 w-[2px]"
         )}
       />
     ) : (

@@ -243,7 +243,7 @@ function FilterPanelRoot({
           {appliedCount > 0 ? (
             <span
               aria-hidden
-              className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-(--apple-red) px-1 text-[11px] leading-none font-semibold text-white tabular-nums"
+              className="absolute -end-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-(--liquid-red) px-1 text-[11px] leading-none font-semibold text-white tabular-nums"
             >
               {appliedCount}
             </span>
@@ -407,7 +407,7 @@ function FilterPanelRoot({
               type="button"
               variant="ghost"
               size="sm"
-              className="text-muted-foreground hover:text-(--apple-red)"
+              className="text-muted-foreground hover:text-(--liquid-red)"
               onClick={reset}
             >
               {appliedCount ? text.resetCount(appliedCount) : text.reset}
@@ -559,16 +559,16 @@ function FilterDrawerBody({
               onClick={() => jump(row.key)}
               className={cn(
                 "relative flex min-h-[52px] w-full cursor-pointer items-center gap-1.5 px-3.5 py-2.5 text-start text-[15px] leading-tight font-medium text-muted-foreground outline-none select-none",
-                "transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45 focus-visible:ring-inset",
-                "before:absolute before:inset-y-3 before:start-0 before:w-[3px] before:rounded-e-full before:bg-(--apple-blue) before:opacity-0 before:transition-opacity before:duration-200",
-                "aria-[current]:bg-white/60 aria-[current]:font-semibold aria-[current]:text-(--apple-blue) aria-[current]:before:opacity-100 dark:aria-[current]:bg-white/[0.08]"
+                "transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45 focus-visible:ring-inset",
+                "before:absolute before:inset-y-3 before:start-0 before:w-[3px] before:rounded-e-full before:bg-(--liquid-blue) before:opacity-0 before:transition-opacity before:duration-200",
+                "aria-[current]:bg-white/60 aria-[current]:font-semibold aria-[current]:text-(--liquid-blue) aria-[current]:before:opacity-100 dark:aria-[current]:bg-white/[0.08]"
               )}
             >
               <span className="min-w-0 break-words">{row.label}</span>
               {!isEmpty(draft[row.key]) ? (
                 <span
                   aria-hidden
-                  className="size-1.5 shrink-0 rounded-full bg-(--apple-red)"
+                  className="size-1.5 shrink-0 rounded-full bg-(--liquid-red)"
                 />
               ) : null}
             </button>
@@ -608,7 +608,7 @@ function FilterDrawerBody({
           type="button"
           size="lg"
           variant="secondary"
-          className="min-w-28 text-(--apple-red)"
+          className="min-w-28 text-(--liquid-red)"
           disabled={count === 0}
           onClick={onReset}
         >

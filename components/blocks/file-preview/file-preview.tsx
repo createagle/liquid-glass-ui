@@ -383,7 +383,7 @@ function PreviewDialogRoot({
                   size="icon-sm"
                   aria-label={text.close}
                   title={text.close}
-                  className="absolute top-3 right-3 z-10"
+                  className="absolute top-3 end-3 z-10"
                 />
               }
             >

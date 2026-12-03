@@ -118,7 +118,7 @@ export function DialogShareSheetDemo({ glass = true }: { glass?: boolean }) {
         </DialogHeader>
 
         <div className="flex flex-col gap-3 py-1">
-          <div className="flex items-center gap-2 rounded-2xl bg-black/[0.045] p-2 pl-3.5 dark:bg-white/[0.07]">
+          <div className="flex items-center gap-2 rounded-2xl bg-black/[0.045] p-2 ps-3.5 dark:bg-white/[0.07]">
             <span className="flex-1 truncate text-[13px] text-foreground/80">
               https://liquid.ui/design/macos-27-kit
             </span>

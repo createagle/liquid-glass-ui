@@ -8,6 +8,7 @@ import { z } from 'zod';
 const docs = defineDocs({
   dir: 'content/docs',
   docs: {
+    async: true,
     schema: pageSchema.extend({
       keywords: z.array(z.string()).optional(),
     }),

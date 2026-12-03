@@ -9,7 +9,7 @@ import { cn } from "cn"
  * Indeterminate sweep, hoisted and de-duplicated by React 19 so the component
  * works without any global CSS.
  */
-const PROGRESS_KEYFRAMES = `@keyframes apple-progress-sweep{0%{translate:-100% 0}100%{translate:300% 0}}`
+const PROGRESS_KEYFRAMES = `@keyframes liquid-progress-sweep{0%{translate:-100% 0}100%{translate:300% 0}}`
 
 /**
  * Apple 27 linear progress indicator (`Progress Indicators / Linear /
@@ -91,10 +91,10 @@ function ProgressIndicator({
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
         className={cn(
-          "h-full min-w-(--progress-h) rounded-full bg-(--apple-blue)",
+          "h-full min-w-(--progress-h) rounded-full bg-(--liquid-blue)",
           "transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           // Indeterminate: a capsule sweeping across the track
-          "data-indeterminate:w-1/3 data-indeterminate:animate-[apple-progress-sweep_1.4s_cubic-bezier(0.45,0,0.55,1)_infinite] motion-reduce:data-indeterminate:animate-[apple-progress-sweep_2.8s_linear_infinite]",
+          "data-indeterminate:w-1/3 data-indeterminate:animate-[liquid-progress-sweep_1.4s_cubic-bezier(0.45,0,0.55,1)_infinite] motion-reduce:data-indeterminate:animate-[liquid-progress-sweep_2.8s_linear_infinite]",
           className
         )}
         {...props}
@@ -120,7 +120,7 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
   return (
     <ProgressPrimitive.Value
       className={cn(
-        "ml-auto text-[13px] text-muted-foreground tabular-nums md:text-[11.5px]",
+        "ms-auto text-[13px] text-muted-foreground tabular-nums md:text-[11.5px]",
         className
       )}
       data-slot="progress-value"

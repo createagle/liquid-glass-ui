@@ -428,15 +428,15 @@ function liquidGlassScopeAttributes(
   const isPreset = isLiquidGlassAccentPreset(accent)
   return {
     "data-liquid-glass-scope": "",
-    "data-apple-accent": isPreset ? accent : "custom",
+    "data-liquid-accent": isPreset ? accent : "custom",
     style: {
       ...style,
       "--liquid-glass-tint": String(tint),
       ...(isPreset
         ? null
         : {
-            "--apple-accent": accent,
-            "--apple-accent-pressed": `color-mix(in srgb, ${accent} 86%, black)`,
+            "--liquid-accent": accent,
+            "--liquid-accent-pressed": `color-mix(in srgb, ${accent} 86%, black)`,
           }),
     } as React.CSSProperties,
   }
@@ -1257,14 +1257,14 @@ export function LiquidGlassProvider({
     if (!syncToRoot) return
     const root = document.documentElement
     if (isLiquidGlassAccentPreset(currentAccent)) {
-      root.setAttribute("data-apple-accent", currentAccent)
-      root.style.removeProperty("--apple-accent")
-      root.style.removeProperty("--apple-accent-pressed")
+      root.setAttribute("data-liquid-accent", currentAccent)
+      root.style.removeProperty("--liquid-accent")
+      root.style.removeProperty("--liquid-accent-pressed")
     } else {
-      root.setAttribute("data-apple-accent", "custom")
-      root.style.setProperty("--apple-accent", currentAccent)
+      root.setAttribute("data-liquid-accent", "custom")
+      root.style.setProperty("--liquid-accent", currentAccent)
       root.style.setProperty(
-        "--apple-accent-pressed",
+        "--liquid-accent-pressed",
         `color-mix(in srgb, ${currentAccent} 86%, black)`
       )
     }
@@ -1658,7 +1658,7 @@ export function LiquidGlassTintSlider({
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors",
             tint <= 0.15
-              ? "text-(--apple-blue)"
+              ? "text-(--liquid-blue)"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
@@ -1687,7 +1687,7 @@ export function LiquidGlassTintSlider({
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors",
             tint >= 0.85
-              ? "text-(--apple-blue)"
+              ? "text-(--liquid-blue)"
               : "text-muted-foreground hover:text-foreground"
           )}
         >
@@ -1806,7 +1806,7 @@ export function LiquidGlassAccentPicker({
               title={swatchLabel}
               onClick={() => setAccent(name)}
               className={cn(
-                "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 outline-none hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:ring-(--apple-blue) focus-visible:ring-offset-1",
+                "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 outline-none hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:ring-(--liquid-blue) focus-visible:ring-offset-1",
                 compact ? "size-4" : "size-5.5"
               )}
               style={{

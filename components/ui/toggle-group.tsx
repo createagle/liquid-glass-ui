@@ -93,7 +93,7 @@ function ToggleGroup({
         "data-vertical:flex-col data-vertical:items-stretch data-vertical:rounded-[22px] md:data-vertical:rounded-[14px]",
         joined && "p-1 md:p-0.5",
         isCapsuleSurface && "text-(--lq-text) dark:text-white",
-        joined && onGlass && "bg-(--apple-fill-over-glass)",
+        joined && onGlass && "bg-(--liquid-fill-over-glass)",
         className,
       )}
       {...liquidOpaqueSurfaceProps(opaque)}
@@ -142,7 +142,7 @@ function ToggleGroupItem({
           "group-data-vertical/toggle-group:w-full group-data-vertical/toggle-group:justify-start",
           // Hairline separators (kit `Separator`), hidden next to a pressed segment
           "not-first:before:pointer-events-none not-first:before:absolute not-first:before:bg-black/12 not-first:before:transition-opacity dark:not-first:before:bg-white/14",
-          "group-data-horizontal/toggle-group:not-first:before:top-1/2 group-data-horizontal/toggle-group:not-first:before:left-0 group-data-horizontal/toggle-group:not-first:before:h-[55%] group-data-horizontal/toggle-group:not-first:before:w-px group-data-horizontal/toggle-group:not-first:before:-translate-y-1/2",
+          "group-data-horizontal/toggle-group:not-first:before:top-1/2 group-data-horizontal/toggle-group:not-first:before:start-0 group-data-horizontal/toggle-group:not-first:before:h-[55%] group-data-horizontal/toggle-group:not-first:before:w-px group-data-horizontal/toggle-group:not-first:before:-translate-y-1/2",
           "group-data-vertical/toggle-group:not-first:before:top-0 group-data-vertical/toggle-group:not-first:before:left-1/2 group-data-vertical/toggle-group:not-first:before:h-px group-data-vertical/toggle-group:not-first:before:w-[70%] group-data-vertical/toggle-group:not-first:before:-translate-x-1/2",
           "hover:before:opacity-0 data-pressed:before:opacity-0 [:hover+&]:before:opacity-0 [[data-pressed]+&]:before:opacity-0",
           capsuleItemSizes[resolvedSize ?? "default"],

@@ -91,7 +91,7 @@ function BreadcrumbLink({
     defaultTagName: "a",
     props: mergeProps<"a">(
       {
-        className: cn("rounded-[6px] px-1 py-0.5 transition-colors outline-none hover:bg-black/[0.05] hover:text-foreground focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 dark:hover:bg-white/[0.08]", className),
+        className: cn("rounded-[6px] px-1 py-0.5 transition-colors outline-none hover:bg-black/[0.05] hover:text-foreground focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 dark:hover:bg-white/[0.08]", className),
       },
       props
     ),
@@ -129,7 +129,7 @@ function BreadcrumbSeparator({
       {...props}
     >
       {children ?? (
-        <ChevronRightIcon />
+        <ChevronRightIcon className="rtl:rotate-180" />
       )}
     </li>
   )

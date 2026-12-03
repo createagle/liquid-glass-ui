@@ -783,7 +783,7 @@ function DocsPageTocThumbTrack({
         )}
       >
         <path
-          className="stroke-(--apple-blue)"
+          className="stroke-(--liquid-blue)"
           strokeWidth="1.5"
           strokeLinecap="round"
           fill="none"
@@ -791,7 +791,7 @@ function DocsPageTocThumbTrack({
         {items.map((item) =>
           item.step !== undefined ? (
             <g key={item.url}>
-              <circle r="8" className="fill-(--apple-blue)" />
+              <circle r="8" className="fill-(--liquid-blue)" />
               <text
                 textAnchor="middle"
                 alignmentBaseline="central"
@@ -808,7 +808,7 @@ function DocsPageTocThumbTrack({
         <div
           data-slot="docs-page-toc-thumb"
           className={cn(
-            "absolute left-0 size-1.5 rounded-full bg-(--apple-blue) opacity-0",
+            "absolute left-0 size-1.5 rounded-full bg-(--liquid-blue) opacity-0",
             !reduceMotion &&
               "transition-[opacity,offset-distance] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
           )}
@@ -955,8 +955,8 @@ function DocsPageTocAnchorItem({
       onClick={handleClick}
       className={cn(
         "relative block scroll-m-4 rounded-[6px] py-1.5 pe-1.5 text-[14px] leading-[1.45] wrap-anywhere text-muted-foreground outline-none transition-colors duration-150 md:text-[13px]",
-        "hover:text-foreground focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
-        "data-[active=true]:font-medium data-[active=true]:text-(--apple-blue)",
+        "hover:text-foreground focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
+        "data-[active=true]:font-medium data-[active=true]:text-(--liquid-blue)",
         isFirst && "pt-0",
         isLast && "pb-0",
         className
@@ -1207,14 +1207,14 @@ function DocsPageTocPopover({
           aria-label={t.tocLabel}
           className={cn(
             "flex h-10 w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-start text-[14px] text-muted-foreground outline-none",
-            "transition-colors duration-150 hover:text-foreground focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 focus-visible:ring-inset"
+            "transition-colors duration-150 hover:text-foreground focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 focus-visible:ring-inset"
           )}
         >
           <ProgressCircle
             value={progress}
             className={cn(
               "transition-colors",
-              (open || progress > 0) && "text-(--apple-blue)"
+              (open || progress > 0) && "text-(--liquid-blue)"
             )}
           />
           <span className="grid min-w-0 flex-1 overflow-hidden *:col-start-1 *:row-start-1 *:my-auto">
@@ -1337,7 +1337,7 @@ function DocsPageFooter({
 
   const cardClass = cn(
     "group flex flex-col gap-1 rounded-[14px] border border-border/70 p-4 text-start outline-none transition-colors duration-150",
-    "hover:bg-black/[0.03] focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 dark:hover:bg-white/[0.04]"
+    "hover:bg-black/[0.03] focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 dark:hover:bg-white/[0.04]"
   )
 
   return (
@@ -1355,7 +1355,7 @@ function DocsPageFooter({
             <ChevronLeftIcon className="size-3.5 rtl:rotate-180" />
             {t.previousPage}
           </span>
-          <span className="font-medium text-foreground transition-colors group-hover:text-(--apple-blue)">
+          <span className="font-medium text-foreground transition-colors group-hover:text-(--liquid-blue)">
             {previous.title}
           </span>
           {previous.description ? (
@@ -1374,7 +1374,7 @@ function DocsPageFooter({
             {t.nextPage}
             <ChevronRightIcon className="size-3.5 rtl:rotate-180" />
           </span>
-          <span className="font-medium text-foreground transition-colors group-hover:text-(--apple-blue)">
+          <span className="font-medium text-foreground transition-colors group-hover:text-(--liquid-blue)">
             {next.title}
           </span>
           {next.description ? (

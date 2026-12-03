@@ -32,7 +32,7 @@ export function AlertDialogLiquidHeroDemo({ glass = true }: { glass?: boolean })
         />
         <AlertDialogContent glass={glass}>
           <AlertDialogHeader>
-            <AlertDialogMedia className="bg-(--apple-blue)/12 text-(--apple-blue)">
+            <AlertDialogMedia className="bg-(--liquid-blue)/12 text-(--liquid-blue)">
               <MailIcon />
             </AlertDialogMedia>
             <AlertDialogTitle>Save this message as a draft?</AlertDialogTitle>
@@ -72,7 +72,7 @@ export function AlertDialogDestructiveDemo({ glass = true }: { glass?: boolean }
         />
         <AlertDialogContent glass={glass} size="sm">
           <AlertDialogHeader>
-            <AlertDialogMedia className="bg-(--apple-red)/14 text-(--apple-red)">
+            <AlertDialogMedia className="bg-(--liquid-red)/14 text-(--liquid-red)">
               <CloudOffIcon />
             </AlertDialogMedia>
             <AlertDialogTitle>Permanently delete this backup?</AlertDialogTitle>
@@ -93,7 +93,7 @@ export function AlertDialogDestructiveDemo({ glass = true }: { glass?: boolean }
       </AlertDialog>
 
       {deleted ? (
-        <p className="text-xs text-(--apple-red)">Backup removed from iCloud</p>
+        <p className="text-xs text-(--liquid-red)">Backup removed from iCloud</p>
       ) : null}
     </div>
   );

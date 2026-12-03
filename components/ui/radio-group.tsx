@@ -39,12 +39,12 @@ const radioItemVariants = cva(
     // Expanded touch hit target without affecting layout
     "after:absolute after:-inset-2.5 md:after:-inset-1.5",
     // Focus & validation
-    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    "aria-invalid:ring-3 aria-invalid:ring-(--apple-red)/35",
+    "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "aria-invalid:ring-3 aria-invalid:ring-(--liquid-red)/35",
     "group-has-disabled/field:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
     // Checked (constant high-contrast Apple accent fill, never fades at tint=0)
-    "data-checked:bg-(--apple-blue) data-checked:text-white",
-    "dark:data-checked:bg-(--apple-blue)",
+    "data-checked:bg-(--liquid-blue) data-checked:text-white",
+    "dark:data-checked:bg-(--liquid-blue)",
   ].join(" "),
   {
     variants: {
@@ -58,7 +58,7 @@ const radioItemVariants = cva(
         false:
           "not-data-checked:bg-[color-mix(in_srgb,black_8%,var(--background))] not-data-checked:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.14)] not-data-checked:hover:bg-[color-mix(in_srgb,black_12%,var(--background))] dark:not-data-checked:bg-[color-mix(in_srgb,white_11%,var(--background))] dark:not-data-checked:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.32),0_0_0_0.5px_rgba(255,255,255,0.18)] dark:not-data-checked:hover:bg-[color-mix(in_srgb,white_16%,var(--background))]",
         true:
-          "data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--apple-blue)_36%,transparent)] dark:data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] not-data-checked:before:pointer-events-none not-data-checked:before:absolute not-data-checked:before:inset-0 not-data-checked:before:-z-5 not-data-checked:before:rounded-[inherit] not-data-checked:before:transition-colors not-data-checked:hover:before:bg-white/12 dark:not-data-checked:hover:before:bg-white/8",
+          "data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--liquid-blue)_36%,transparent)] dark:data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)] not-data-checked:before:pointer-events-none not-data-checked:before:absolute not-data-checked:before:inset-0 not-data-checked:before:-z-5 not-data-checked:before:rounded-[inherit] not-data-checked:before:transition-colors not-data-checked:hover:before:bg-white/12 dark:not-data-checked:hover:before:bg-white/8",
       },
     },
     defaultVariants: {

@@ -112,7 +112,7 @@ function CodeBlockViewBase({
                   <button
                     key={item}
                     type="button"
-                    className="flex w-full cursor-default items-center gap-2 rounded-[7px] px-2 py-1 text-left font-mono text-xs hover:bg-(--apple-blue) hover:text-white active:bg-(--apple-blue-pressed)"
+                    className="flex w-full cursor-default items-center gap-2 rounded-[7px] px-2 py-1 text-start font-mono text-xs hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)"
                     onClick={() => {
                       editor
                         .chain()
@@ -149,7 +149,10 @@ function CodeBlockViewBase({
         </CodeBlockHeader>
 
         {/* Editable code body with fixed line-number gutter matching ui/code-block */}
-        <div className="flex min-h-0 min-w-0 items-stretch overflow-x-hidden text-start font-mono leading-[1.6]">
+        <div
+          dir="ltr"
+          className="flex min-h-0 min-w-0 items-stretch overflow-x-hidden text-left font-mono leading-[1.6]"
+        >
           <span
             contentEditable={false}
             aria-hidden="true"

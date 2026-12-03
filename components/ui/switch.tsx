@@ -101,7 +101,7 @@ const switchVariants = cva(
   [
     // `isolate` contains the z-10 lens thumb within the switch
     "peer group/switch relative isolate inline-flex shrink-0 cursor-pointer items-center rounded-full outline-none select-none",
-    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "aria-invalid:ring-3 aria-invalid:ring-destructive/30",
     "data-disabled:cursor-not-allowed data-disabled:opacity-45",
   ].join(" "),
@@ -181,7 +181,7 @@ function Switch({
   const resolvedSize: SwitchSize = size ?? "default"
   const resolvedVariant: SwitchVariant = variant ?? "default"
   const geo = SWITCH_GEOMETRY[isMobile ? "mobile" : "desktop"][resolvedSize]
-  const filterId = `apple-switch-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
+  const filterId = `liquid-switch-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
 
   const intensity =
     refraction > 4 ? refraction / 24 : Math.max(0.1, refraction)
@@ -228,10 +228,13 @@ function Switch({
     moved: 0,
     startX: 0,
     startPos: 0,
+    /** `-1` in right-to-left layouts, where the thumb travels leftwards. */
+    dir: 1,
   }).current
 
   const metricsRef = React.useRef({
     travel: geo.travel,
+    thumbLeft: geo.thumbLeft,
     peak,
     restShadow,
     draggingShadow,
@@ -240,6 +243,7 @@ function Switch({
   })
   metricsRef.current = {
     travel: geo.travel,
+    thumbLeft: geo.thumbLeft,
     peak,
     restShadow,
     draggingShadow,
@@ -254,7 +258,8 @@ function Switch({
     const p = m.isMotionEnabled ? press.value : 0
 
     if (thumb) {
-      thumb.style.translate = `${pos.value * m.travel}px -50%`
+      // Logical inset, not a translate: it mirrors itself in right-to-left layouts
+      thumb.style.insetInlineStart = `${m.thumbLeft + pos.value * m.travel}px`
       if (m.glass) {
         thumb.style.scale = `${lerp(REST_SCALE, PRESS_SCALE, p)}`
         const floor = hasLens.current ? PRESS_FILL : PRESS_FILL_NO_LENS
@@ -323,7 +328,7 @@ function Switch({
   const onPointerMove = React.useCallback(
     (event: PointerEvent) => {
       const m = metricsRef.current
-      const dx = event.clientX - engine.startX
+      const dx = (event.clientX - engine.startX) * engine.dir
       engine.moved = Math.max(engine.moved, Math.abs(dx))
       if (engine.moved < DRAG_SLOP || !m.isMotionEnabled) return
 
@@ -392,17 +397,17 @@ function Switch({
   const activeTrackColorClass = glass
     ? cn(
         resolvedVariant === "blue"
-          ? "bg-(--apple-blue)/86"
+          ? "bg-(--liquid-blue)/86"
           : resolvedVariant === "green"
-            ? "bg-(--apple-green)/84"
-            : "bg-(--apple-green)/84 md:bg-(--apple-blue)/86",
+            ? "bg-(--liquid-green)/84"
+            : "bg-(--liquid-green)/84 md:bg-(--liquid-blue)/86",
         "shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)]"
       )
     : resolvedVariant === "blue"
-      ? "bg-(--apple-blue)"
+      ? "bg-(--liquid-blue)"
       : resolvedVariant === "green"
-        ? "bg-(--apple-green)"
-        : "bg-(--apple-green) md:bg-(--apple-blue)"
+        ? "bg-(--liquid-green)"
+        : "bg-(--liquid-green) md:bg-(--liquid-blue)"
 
   return (
     <SwitchPrimitive.Root
@@ -421,6 +426,8 @@ function Switch({
         event.currentTarget.setPointerCapture?.(event.pointerId)
         engine.moved = 0
         engine.startX = event.clientX
+        engine.dir =
+          getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1
         engine.startPos = engine.pos.value
         if (isMotionEnabled) {
           loop.settle(engine.press, 1)
@@ -499,7 +506,7 @@ function Switch({
           width: geo.lensW,
           height: geo.lensH,
           borderRadius: geo.lensR,
-          left: geo.thumbLeft,
+          insetInlineStart: geo.thumbLeft,
           top: geo.trackH / 2,
           translate: "0px -50%",
           scale: REST_SCALE,

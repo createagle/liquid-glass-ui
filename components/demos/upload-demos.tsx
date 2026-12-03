@@ -136,7 +136,7 @@ export function UploadCustomTriggerDemo({ glass = true }: { glass?: boolean }) {
               <button
                 type="button"
                 aria-label="Change avatar"
-                className="group relative rounded-full outline-none focus-visible:ring-3 focus-visible:ring-(--apple-blue)/45 data-[dragging=true]:ring-3 data-[dragging=true]:ring-(--apple-blue)"
+                className="group relative rounded-full outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45 data-[dragging=true]:ring-3 data-[dragging=true]:ring-(--liquid-blue)"
               >
                 <Avatar className="size-16 ring-1 ring-black/[0.08] dark:ring-white/[0.14]">
                   {avatarUrl ? (
@@ -168,9 +168,9 @@ export function UploadCustomTriggerDemo({ glass = true }: { glass?: boolean }) {
       <Upload glass={glass} accept="image/*">
         <UploadTrigger className="rounded-[20px]">
           {({ isDragging, fileCount }) => (
-            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-dashed border-(--apple-blue)/35 bg-(--apple-blue)/[0.05] px-4 py-3.5 transition-colors group-data-[dragging=true]/upload-trigger:border-(--apple-blue) group-data-[dragging=true]/upload-trigger:bg-(--apple-blue)/[0.12]">
+            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-dashed border-(--liquid-blue)/35 bg-(--liquid-blue)/[0.05] px-4 py-3.5 transition-colors group-data-[dragging=true]/upload-trigger:border-(--liquid-blue) group-data-[dragging=true]/upload-trigger:bg-(--liquid-blue)/[0.12]">
               <div className="flex items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--apple-blue)/15 text-(--apple-blue)">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--liquid-blue)/15 text-(--liquid-blue)">
                   <SparklesIcon className="size-4" />
                 </span>
                 <div className="flex flex-col text-start">

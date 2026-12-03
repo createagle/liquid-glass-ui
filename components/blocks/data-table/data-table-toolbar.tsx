@@ -182,9 +182,9 @@ function DataTableFilterPanel<TData extends RowData>({
                   type="button"
                   aria-label={backLabel}
                   onClick={() => setEditing(null)}
-                  className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pr-2 pl-0.5 text-[15px] leading-none font-medium text-(--apple-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 active:opacity-60 md:-ml-1 md:size-6 md:justify-center md:p-0 md:hover:bg-black/[0.06] dark:md:hover:bg-white/[0.1]"
+                  className="inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60 md:-ms-1 md:size-6 md:justify-center md:p-0 md:hover:bg-black/[0.06] dark:md:hover:bg-white/[0.1]"
                 >
-                  <ChevronLeftIcon className="-ml-0.5 size-[18px] shrink-0 stroke-[2.25] md:ml-0 md:size-4" />
+                  <ChevronLeftIcon className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] md:ms-0 md:size-4 rtl:rotate-180" />
                   <span className="md:sr-only">{backLabel}</span>
                 </button>
               }
@@ -238,12 +238,12 @@ function DataTableFilterPanel<TData extends RowData>({
                       <ItemContent className="shrink-0">
                         <ItemTitle>{option.title}</ItemTitle>
                       </ItemContent>
-                      <ItemActions className="ml-auto min-w-0 gap-1">
+                      <ItemActions className="ms-auto min-w-0 gap-1">
                         <span
                           className={cn(
                             "min-w-0 truncate text-[15px] md:text-[12px]",
                             set
-                              ? "font-medium text-(--apple-blue)"
+                              ? "font-medium text-(--liquid-blue)"
                               : "text-muted-foreground"
                           )}
                         >
@@ -251,7 +251,7 @@ function DataTableFilterPanel<TData extends RowData>({
                             ? filterLabel(option, values.get(id))
                             : t.notSet}
                         </span>
-                        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/70" />
+                        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/70 rtl:rotate-180" />
                       </ItemActions>
                     </Item>
                     {set && (
@@ -345,7 +345,7 @@ export function DataTableToolbar<TData extends RowData>({
         </div>
       )}
 
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ms-auto flex shrink-0 items-center gap-2">
         {extraBars}
         {refresh && (
           <Button

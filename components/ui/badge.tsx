@@ -15,9 +15,9 @@ import {
 const badgeVariants = cva(
   [
     "group/badge relative isolate inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent font-medium whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-150 outline-none select-none",
-    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
-    "has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5",
-    "aria-invalid:border-(--apple-red) aria-invalid:ring-(--apple-red)/25",
+    "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
+    "has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5",
+    "aria-invalid:border-(--liquid-red) aria-invalid:ring-(--liquid-red)/25",
     "[&>svg]:pointer-events-none [&>svg]:shrink-0",
   ].join(" "),
   {
@@ -34,7 +34,7 @@ const badgeVariants = cva(
         outline: "",
         ghost:
           "bg-transparent text-foreground/80 hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1]",
-        link: "bg-transparent px-1 text-(--apple-blue) underline-offset-4 hover:underline",
+        link: "bg-transparent px-1 text-(--liquid-blue) underline-offset-4 hover:underline",
       },
       glass: {
         true: "",
@@ -52,7 +52,7 @@ const badgeVariants = cva(
         variant: "default",
         glass: false,
         className:
-          "bg-(--apple-blue) text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32)] [a]:hover:brightness-105",
+          "bg-(--liquid-blue) text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32)] [a]:hover:brightness-105",
       },
       {
         variant: "secondary",
@@ -70,13 +70,13 @@ const badgeVariants = cva(
         variant: "destructive",
         glass: true,
         className:
-          "overflow-visible border-0 text-(--apple-red) after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-200 dark:text-[#ff6961] [a]:hover:after:bg-(--apple-red)/8",
+          "overflow-visible border-0 text-(--liquid-red) after:pointer-events-none after:absolute after:inset-0 after:-z-5 after:rounded-[inherit] after:transition-colors after:duration-200 dark:text-[#ff6961] [a]:hover:after:bg-(--liquid-red)/8",
       },
       {
         variant: "destructive",
         glass: false,
         className:
-          "bg-[color-mix(in_srgb,var(--apple-red)_14%,var(--background))] text-(--apple-red) [a]:hover:bg-[color-mix(in_srgb,var(--apple-red)_20%,var(--background))] dark:bg-[color-mix(in_srgb,var(--apple-red)_22%,var(--background))] dark:text-[#ff6961]",
+          "bg-[color-mix(in_srgb,var(--liquid-red)_14%,var(--background))] text-(--liquid-red) [a]:hover:bg-[color-mix(in_srgb,var(--liquid-red)_20%,var(--background))] dark:bg-[color-mix(in_srgb,var(--liquid-red)_22%,var(--background))] dark:text-[#ff6961]",
       },
       {
         variant: "outline",
@@ -101,7 +101,7 @@ const badgeVariants = cva(
 
 function getProminentBadgeGlassStyle(tint: number): React.CSSProperties {
   const t = Math.max(0, Math.min(1, tint))
-  const colorVar = "var(--apple-blue)"
+  const colorVar = "var(--liquid-blue)"
   return {
     ["--lq-control-from" as string]: `color-mix(in srgb, ${colorVar} ${Math.round(90 + t * 10)}%, transparent)`,
     ["--lq-control-to" as string]: `color-mix(in srgb, ${colorVar} ${Math.round(82 + t * 16)}%, transparent)`,
@@ -132,9 +132,9 @@ function Badge({
 
   const backdropClassName =
     resolvedVariant === "default"
-      ? "shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_2px_8px_-2px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_2px_8px_-2px_color-mix(in_srgb,var(--apple-blue)_42%,transparent)]"
+      ? "shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_2px_8px_-2px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_2px_8px_-2px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)]"
       : resolvedVariant === "destructive"
-        ? "[--lq-control-from:color-mix(in_srgb,var(--apple-red)_26%,rgb(255_255_255))] [--lq-control-to:color-mix(in_srgb,var(--apple-red)_20%,rgb(248_249_252))] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_8px_-3px_color-mix(in_srgb,var(--apple-red)_24%,transparent),0_0_0_0.5px_color-mix(in_srgb,var(--apple-red)_28%,transparent)] dark:[--lq-control-from:color-mix(in_srgb,var(--apple-red)_32%,rgb(36_36_42))] dark:[--lq-control-to:color-mix(in_srgb,var(--apple-red)_26%,rgb(28_28_32))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_-3px_rgba(0,0,0,0.4),0_0_0_0.5px_color-mix(in_srgb,var(--apple-red)_35%,transparent)]"
+        ? "[--lq-control-from:color-mix(in_srgb,var(--liquid-red)_26%,rgb(255_255_255))] [--lq-control-to:color-mix(in_srgb,var(--liquid-red)_20%,rgb(248_249_252))] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_8px_-3px_color-mix(in_srgb,var(--liquid-red)_24%,transparent),0_0_0_0.5px_color-mix(in_srgb,var(--liquid-red)_28%,transparent)] dark:[--lq-control-from:color-mix(in_srgb,var(--liquid-red)_32%,rgb(36_36_42))] dark:[--lq-control-to:color-mix(in_srgb,var(--liquid-red)_26%,rgb(28_28_32))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_-3px_rgba(0,0,0,0.4),0_0_0_0.5px_color-mix(in_srgb,var(--liquid-red)_35%,transparent)]"
         : undefined
 
   return useRender({

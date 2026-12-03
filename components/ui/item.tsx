@@ -49,7 +49,7 @@ const itemVariants = cva(
   [
     // Apple 27 list cell: 18px (iOS inset grouped) -> 12px (macOS) corners
     "group/item flex w-full flex-wrap items-center rounded-[18px] border text-[15px] transition-colors duration-150 outline-none md:rounded-[12px] md:text-[13px]",
-    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+    "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
     "[a]:cursor-pointer [a]:hover:bg-black/[0.04] [a]:active:bg-black/[0.07] dark:[a]:hover:bg-white/[0.06] dark:[a]:active:bg-white/[0.09]",
   ].join(" "),
   {
@@ -154,7 +154,7 @@ const itemMediaVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        icon: "text-(--apple-blue) [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4",
+        icon: "text-(--liquid-blue) [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4",
         image:
           "size-11 overflow-hidden rounded-[10px] group-data-[size=sm]/item:size-9 group-data-[size=xs]/item:size-7 md:size-10 md:rounded-[8px] md:group-data-[size=sm]/item:size-8 md:group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
       },
@@ -211,7 +211,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="item-description"
       className={cn(
-        "line-clamp-2 text-left text-[15px] leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-[13px] md:text-[12px] md:group-data-[size=xs]/item:text-[11px] [&>a]:text-(--apple-blue) [&>a]:underline-offset-4 [&>a:hover]:underline",
+        "line-clamp-2 text-start text-[15px] leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-[13px] md:text-[12px] md:group-data-[size=xs]/item:text-[11px] [&>a]:text-(--liquid-blue) [&>a]:underline-offset-4 [&>a:hover]:underline",
         className
       )}
       {...props}

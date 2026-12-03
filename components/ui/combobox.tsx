@@ -5,6 +5,7 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { cn } from "cn"
 import { CheckIcon, ChevronDownIcon, SearchIcon, XIcon } from "lucide-react"
 
+import { useDrawerPage, type DrawerPageHandle } from "@/hooks/use-drawer-page"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import {
@@ -49,6 +50,8 @@ import {
   DrawerContent,
   DrawerFooter,
   DrawerHeader,
+  DrawerPage,
+  DrawerPageTrigger,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
@@ -71,6 +74,8 @@ import {
 
 interface ComboboxMobileContextValue {
   isMobile: boolean
+  /** Set when the list is a page of the bottom drawer the field sits in. */
+  page: DrawerPageHandle | null
   open: boolean
   setOpen: (next: boolean) => void
   multiple: boolean
@@ -92,6 +97,19 @@ const ComboboxMobileContext =
 
 function useComboboxMobile() {
   return React.useContext(ComboboxMobileContext)
+}
+
+/** Opens the list in its own drawer, or as a page of the drawer around the field. */
+function ComboboxMobileTrigger(props: React.ComponentProps<typeof DrawerTrigger>) {
+  const page = useComboboxMobile()?.page
+  return page ? (
+    <DrawerPageTrigger
+      page={page}
+      {...(props as Omit<React.ComponentProps<typeof DrawerPageTrigger>, "page">)}
+    />
+  ) : (
+    <DrawerTrigger {...props} />
+  )
 }
 
 function getItemSearchText(item: unknown): string {
@@ -259,9 +277,16 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
     [items, search]
   )
 
+  const page = useDrawerPage({
+    enabled: isMobile,
+    open: currentOpen,
+    onOpenChange: setOpen,
+  })
+
   const ctxValue = React.useMemo<ComboboxMobileContextValue>(
     () => ({
       isMobile,
+      page,
       open: currentOpen,
       setOpen,
       multiple: isMultiple,
@@ -286,6 +311,7 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
       isMobile,
       isMultiple,
       items,
+      page,
       placeholder,
       removeItem,
       search,
@@ -297,14 +323,18 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   if (isMobile) {
     return (
       <ComboboxMobileContext.Provider value={ctxValue}>
-        <Drawer
-          open={currentOpen}
-          onOpenChange={setOpen}
-          swipeDirection="down"
-          showSwipeHandle
-        >
-          {children}
-        </Drawer>
+        {page ? (
+          children
+        ) : (
+          <Drawer
+            open={currentOpen}
+            onOpenChange={setOpen}
+            swipeDirection="down"
+            showSwipeHandle
+          >
+            {children}
+          </Drawer>
+        )}
       </ComboboxMobileContext.Provider>
     )
   }
@@ -355,14 +385,14 @@ function ComboboxTrigger({
 
   if (ctx?.isMobile) {
     return (
-      <DrawerTrigger
+      <ComboboxMobileTrigger
         data-slot="combobox-trigger"
         className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
         {...(props as React.ComponentProps<typeof DrawerTrigger>)}
       >
         {children}
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
-      </DrawerTrigger>
+      </ComboboxMobileTrigger>
     )
   }
 
@@ -486,7 +516,7 @@ function ComboboxInputImpl({
           data-glass={isGlass ? "true" : undefined}
           style={isGlass ? refraction.style : undefined}
           className={cn(
-            "relative flex h-11 w-full items-center rounded-full pr-2 pl-4 transition-[background-color,border-color,box-shadow] duration-180 ease-out",
+            "relative flex h-11 w-full items-center rounded-full pe-2 ps-4 transition-[background-color,border-color,box-shadow] duration-180 ease-out",
             isGlass
               ? liquidFieldGlassClassName
               : surface === "over-glass"
@@ -496,19 +526,19 @@ function ComboboxInputImpl({
             className
           )}
         >
-          <DrawerTrigger
+          <ComboboxMobileTrigger
             type="button"
             disabled={disabled || ctx.disabled}
             className={cn(
-              "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-left text-[16px] outline-none",
+              "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-start text-[16px] outline-none",
               hasValue ? "text-foreground" : "text-muted-foreground/80"
             )}
           >
             <span className="truncate">{displayLabel}</span>
             {showTrigger && (!showClear || !hasValue) && (
-              <ChevronDownIcon className="mr-1.5 size-4 shrink-0 text-muted-foreground" />
+              <ChevronDownIcon className="me-1.5 size-4 shrink-0 text-muted-foreground" />
             )}
-          </DrawerTrigger>
+          </ComboboxMobileTrigger>
           {showClear && hasValue && <ComboboxClear />}
         </div>
         {isGlass ? refraction.portal : null}
@@ -525,7 +555,7 @@ function ComboboxInputImpl({
         style={isGlass ? refraction.style : undefined}
         className={cn(
           "relative w-full rounded-full transition-[background-color,border-color,box-shadow] duration-180 ease-out",
-          "has-[[data-slot=input-group-control]:focus-visible]:ring-[3.5px] has-[[data-slot=input-group-control]:focus-visible]:ring-(--apple-blue)/30",
+          "has-[[data-slot=input-group-control]:focus-visible]:ring-[3.5px] has-[[data-slot=input-group-control]:focus-visible]:ring-(--liquid-blue)/30",
           isGlass
             ? liquidFieldGlassClassName
             : surface === "over-glass"
@@ -549,7 +579,7 @@ function ComboboxInputImpl({
             }
             {...props}
           />
-          <InputGroupAddon align="inline-end" className="pr-2">
+          <InputGroupAddon align="inline-end" className="pe-2">
             {showTrigger && (
               <InputGroupButton
                 size="icon-xs"
@@ -613,7 +643,78 @@ function ComboboxContentImpl({
   const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   const ctx = useComboboxMobile()
+  const page = ctx?.page
   const t = useLiquidGlassTranslation("combobox", COMBOBOX_MESSAGES)
+
+  const mobileList = ctx?.isMobile ? (
+    <>
+      {/* iOS 27 Integrated Search Field inside Bottom Sheet */}
+      <div className="px-4 pb-2.5">
+        <div className="flex h-10 items-center gap-2 rounded-full bg-black/[0.06] px-3.5 dark:bg-white/[0.1]">
+          <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+          <input
+            type="text"
+            data-page-search=""
+            value={ctx.search}
+            onChange={(e) => ctx.setSearch(e.target.value)}
+            placeholder={ctx.placeholder || t.searchPlaceholder}
+            className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-foreground caret-(--liquid-blue) outline-none placeholder:text-muted-foreground/80"
+          />
+          {ctx.search && (
+            <button
+              type="button"
+              aria-label={t.clearSearch}
+              onClick={() => ctx.setSearch("")}
+              className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-black/[0.12] text-foreground/75 dark:bg-white/[0.18] dark:text-white/80"
+            >
+              <XIcon className="size-3" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div
+        role="listbox"
+        className={cn(
+          "flex max-h-[58dvh] flex-col gap-3 overflow-y-auto px-4 pt-0.5",
+          ctx.multiple
+            ? "pb-3"
+            : "pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        )}
+      >
+        {children}
+      </div>
+
+      {ctx.multiple && (
+        <DrawerFooter className="px-4 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          {page ? (
+            <Button variant="default" onClick={page.close}>
+              {t.done}
+            </Button>
+          ) : (
+            <DrawerClose
+              render={<Button variant="default">{t.done}</Button>}
+            />
+          )}
+        </DrawerFooter>
+      )}
+    </>
+  ) : null
+
+  if (ctx && page) {
+    return (
+      <DrawerPage
+        data-slot="combobox-content"
+        page={page}
+        title={
+          mobileTitle ??
+          (ctx.multiple ? t.mobileTitleMultiple : t.mobileTitleSingle)
+        }
+      >
+        {mobileList}
+      </DrawerPage>
+    )
+  }
 
   if (ctx?.isMobile) {
     return (
@@ -637,49 +738,7 @@ function ComboboxContentImpl({
           </DrawerTitle>
         </DrawerHeader>
 
-        {/* iOS 27 Integrated Search Field inside Bottom Sheet */}
-        <div className="px-4 pb-2.5">
-          <div className="flex h-10 items-center gap-2 rounded-full bg-black/[0.06] px-3.5 dark:bg-white/[0.1]">
-            <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
-            <input
-              type="text"
-              value={ctx.search}
-              onChange={(e) => ctx.setSearch(e.target.value)}
-              placeholder={ctx.placeholder || t.searchPlaceholder}
-              className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-foreground caret-(--apple-blue) outline-none placeholder:text-muted-foreground/80"
-            />
-            {ctx.search && (
-              <button
-                type="button"
-                aria-label={t.clearSearch}
-                onClick={() => ctx.setSearch("")}
-                className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-black/[0.12] text-foreground/75 dark:bg-white/[0.18] dark:text-white/80"
-              >
-                <XIcon className="size-3" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div
-          role="listbox"
-          className={cn(
-            "flex max-h-[58dvh] flex-col gap-3 overflow-y-auto px-4 pt-0.5",
-            ctx.multiple
-              ? "pb-3"
-              : "pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-          )}
-        >
-          {children}
-        </div>
-
-        {ctx.multiple && (
-          <DrawerFooter className="px-4 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-            <DrawerClose
-              render={<Button variant="default">{t.done}</Button>}
-            />
-          </DrawerFooter>
-        )}
+        {mobileList}
       </DrawerContent>
     )
   }
@@ -813,9 +872,9 @@ function ComboboxItem({
         data-selected={isSelected ? "" : undefined}
         onClick={() => ctx.selectItem(value)}
         className={cn(
-          "flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-[16px] font-normal text-foreground transition-colors outline-none select-none",
+          "flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[16px] font-normal text-foreground transition-colors outline-none select-none",
           "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
-          isSelected && "font-medium text-(--apple-blue)",
+          isSelected && "font-medium text-(--liquid-blue)",
           "disabled:pointer-events-none disabled:opacity-40",
           className
         )}
@@ -824,7 +883,7 @@ function ComboboxItem({
           {children}
         </span>
         {isSelected ? (
-          <CheckIcon className="size-[18px] shrink-0 text-(--apple-blue) stroke-[2.25]" />
+          <CheckIcon className="size-[18px] shrink-0 text-(--liquid-blue) stroke-[2.25]" />
         ) : null}
       </button>
     )
@@ -836,8 +895,8 @@ function ComboboxItem({
       value={value}
       disabled={disabled}
       className={cn(
-        "relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-[12px] py-2 pr-9 pl-3 text-[15px] outline-hidden select-none transition-colors duration-120 md:min-h-7.5 md:rounded-[9px] md:py-1.5 md:pr-8 md:pl-2.5 md:text-[13px]",
-        "data-highlighted:bg-(--apple-blue) data-highlighted:text-white",
+        "relative flex min-h-10 w-full cursor-default items-center gap-2 rounded-[12px] py-2 pe-9 ps-3 text-[15px] outline-hidden select-none transition-colors duration-120 md:min-h-7.5 md:rounded-[9px] md:py-1.5 md:pe-8 md:ps-2.5 md:text-[13px]",
+        "data-highlighted:bg-(--liquid-blue) data-highlighted:text-white",
         "data-disabled:pointer-events-none data-disabled:opacity-45",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
@@ -847,7 +906,7 @@ function ComboboxItem({
       {children}
       <ComboboxPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute right-2.5 flex size-4 items-center justify-center" />
+          <span className="pointer-events-none absolute end-2.5 flex size-4 items-center justify-center" />
         }
       >
         <CheckIcon className="pointer-events-none size-4 stroke-[2.2]" />
@@ -1081,6 +1140,11 @@ function ComboboxChipsImpl({
   const glassStyle = glass ? { ...refraction.style, ...style } : style
 
   if (ctx?.isMobile) {
+    const openList = (trigger: HTMLElement) => {
+      if (ctx.disabled) return
+      if (ctx.page) ctx.page.show(trigger)
+      else ctx.setOpen(true)
+    }
     return (
       <>
         <div
@@ -1091,11 +1155,11 @@ function ComboboxChipsImpl({
           data-slot="combobox-chips"
           data-glass={glass ? "true" : "false"}
           data-surface={surface}
-          onClick={() => ctx.setOpen(true)}
+          onClick={(e) => openList(e.currentTarget)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault()
-              ctx.setOpen(true)
+              openList(e.currentTarget)
             }
           }}
           className={cn(
@@ -1125,8 +1189,8 @@ function ComboboxChipsImpl({
         data-surface={surface}
         className={cn(
           "flex min-h-11 flex-wrap items-center gap-1.5 rounded-[22px] px-3 py-1.5 text-[15px] transition-[background-color,border-color,box-shadow] duration-180 md:min-h-9 md:rounded-[18px] md:px-2.5 md:text-[13px]",
-          "focus-within:ring-[3.5px] focus-within:ring-(--apple-blue)/30",
-          "has-aria-invalid:ring-[3px] has-aria-invalid:ring-(--apple-red)/25",
+          "focus-within:ring-[3.5px] focus-within:ring-(--liquid-blue)/30",
+          "has-aria-invalid:ring-[3px] has-aria-invalid:ring-(--liquid-red)/25",
           glass
             ? liquidFieldGlassClassName
             : surface === "over-glass"
@@ -1161,7 +1225,7 @@ function ComboboxChip({
         data-slot="combobox-chip"
         className={cn(
           "inline-flex h-7 w-fit items-center justify-center gap-1 rounded-full bg-black/[0.07] px-2.5 text-[13px] font-medium whitespace-nowrap text-foreground dark:bg-white/[0.14]",
-          showRemove && "pr-1",
+          showRemove && "pe-1",
           className
         )}
       >
@@ -1190,7 +1254,7 @@ function ComboboxChip({
       className={cn(
         "inline-flex h-6.5 w-fit items-center justify-center gap-1 rounded-full bg-black/[0.07] px-2.5 text-[12px] font-medium whitespace-nowrap text-foreground dark:bg-white/[0.14]",
         "has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50",
-        "has-data-[slot=combobox-chip-remove]:pr-1",
+        "has-data-[slot=combobox-chip-remove]:pe-1",
         className
       )}
       {...props}
@@ -1244,7 +1308,7 @@ function ComboboxChipsInput({
       data-slot="combobox-chip-input"
       placeholder={placeholder}
       className={cn(
-        "min-w-20 flex-1 bg-transparent caret-(--apple-blue) outline-none placeholder:text-muted-foreground/75",
+        "min-w-20 flex-1 bg-transparent caret-(--liquid-blue) outline-none placeholder:text-muted-foreground/75",
         className
       )}
       {...props}

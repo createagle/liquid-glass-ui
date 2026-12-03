@@ -331,9 +331,9 @@ function VirtualizedIconGrid({
                   className={cn(
                     "flex h-11 items-center justify-center rounded-[10px] text-foreground/75 outline-none md:h-8 md:rounded-[8px]",
                     "transition-colors hover:bg-black/[0.05] hover:text-foreground active:bg-black/[0.08] dark:hover:bg-white/[0.08] dark:active:bg-white/[0.12]",
-                    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+                    "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
                     value === icon &&
-                      "bg-(--apple-blue)/14 text-(--apple-blue) hover:bg-(--apple-blue)/18 hover:text-(--apple-blue) dark:bg-(--apple-blue)/22"
+                      "bg-(--liquid-blue)/14 text-(--liquid-blue) hover:bg-(--liquid-blue)/18 hover:text-(--liquid-blue) dark:bg-(--liquid-blue)/22"
                   )}
                 >
                   <DynamicIcon name={icon} className="size-6 md:size-5" />
@@ -653,7 +653,7 @@ function IconPickerRoot({
         {variant === "glass" ? (
           <LiquidSurfaceBackdrop size="small" />
         ) : null}
-        <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
+        <span className="flex min-w-0 flex-1 items-center gap-2 text-start">
           {value ? (
             <DynamicIcon name={value} className="size-[18px] shrink-0 md:size-4" />
           ) : null}
@@ -667,7 +667,7 @@ function IconPickerRoot({
             tabIndex={-1}
             aria-label={t.clear}
             data-slot="icon-picker-clear"
-            className="relative -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground md:size-4 dark:hover:bg-white/[0.1]"
+            className="relative -me-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground md:size-4 dark:hover:bg-white/[0.1]"
             onPointerDown={(event) => {
               event.stopPropagation()
               event.preventDefault()

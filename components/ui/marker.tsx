@@ -8,16 +8,16 @@ import { cn } from "cn"
 // macOS 11px), hairline separators and accent-colored links
 const markerVariants = cva(
   [
-    "group/marker relative flex min-h-4 w-full items-center gap-2 text-left text-[13px] leading-[18px] text-muted-foreground md:gap-1.5 md:text-[11px] md:leading-[14px]",
+    "group/marker relative flex min-h-4 w-full items-center gap-2 text-start text-[13px] leading-[18px] text-muted-foreground md:gap-1.5 md:text-[11px] md:leading-[14px]",
     "[&_svg:not([class*='size-'])]:size-4 md:[&_svg:not([class*='size-'])]:size-3.5",
-    "[a]:text-(--apple-blue) [a]:underline-offset-3 [a]:hover:underline",
+    "[a]:text-(--liquid-blue) [a]:underline-offset-3 [a]:hover:underline",
   ].join(" "),
   {
     variants: {
       variant: {
         default: "",
         separator:
-          "before:mr-1 before:h-px before:min-w-0 before:flex-1 before:bg-black/[0.12] after:ml-1 after:h-px after:min-w-0 after:flex-1 after:bg-black/[0.12] dark:before:bg-white/[0.18] dark:after:bg-white/[0.18]",
+          "before:me-1 before:h-px before:min-w-0 before:flex-1 before:bg-black/[0.12] after:ms-1 after:h-px after:min-w-0 after:flex-1 after:bg-black/[0.12] dark:before:bg-white/[0.18] dark:after:bg-white/[0.18]",
         border:
           "border-b border-black/[0.12] pb-2 dark:border-white/[0.18] md:pb-1.5",
       },
@@ -66,7 +66,7 @@ function MarkerContent({ className, ...props }: React.ComponentProps<"span">) {
     <span
       data-slot="marker-content"
       className={cn(
-        "min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:text-(--apple-blue) *:[a]:underline-offset-3 *:[a]:hover:underline [&_strong]:font-semibold [&_strong]:text-foreground/80",
+        "min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:text-(--liquid-blue) *:[a]:underline-offset-3 *:[a]:hover:underline [&_strong]:font-semibold [&_strong]:text-foreground/80",
         className
       )}
       {...props}

@@ -169,7 +169,7 @@ export function TraceDemo() {
     <Trace className="max-w-md">
       <TraceLine>
         <TraceIcon>
-          <CheckCircle2Icon className="text-(--apple-green)" />
+          <CheckCircle2Icon className="text-(--liquid-green)" />
         </TraceIcon>
         <TraceTitle>Read components/ui/button.tsx</TraceTitle>
         <TraceDescription>0.4s</TraceDescription>

@@ -91,7 +91,7 @@ function SectionHeading({
 }) {
   return (
     <div className="mx-auto mb-10 max-w-2xl text-center md:mb-14">
-      <p className="mb-3 text-[13px] font-semibold tracking-wide text-(--apple-blue)">
+      <p className="mb-3 text-[13px] font-semibold tracking-wide text-(--liquid-blue)">
         {eyebrow}
       </p>
       <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{title}</h2>
@@ -142,9 +142,9 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
           className="group mx-auto inline-flex"
         >
           <Badge variant="secondary" size="lg" className="gap-1.5">
-            <SparklesIcon className="text-(--apple-blue)" />
+            <SparklesIcon className="text-(--liquid-blue)" />
             {t.badge}
-            <ChevronRightIcon className="transition-transform group-hover:translate-x-0.5" />
+            <ChevronRightIcon className="transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
           </Badge>
         </Link>
         <h1 className="mx-auto mt-7 max-w-4xl text-[2.6rem] leading-[1.05] font-bold tracking-[-0.035em] text-balance sm:text-6xl md:text-7xl">
@@ -223,7 +223,7 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
             const Icon = EDITOR_FEATURE_ICONS[i] ?? PenLineIcon;
             return (
               <div key={item.title} className="flex items-start gap-3">
-                <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-(--apple-blue)/12 text-(--apple-blue)">
+                <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-(--liquid-blue)/12 text-(--liquid-blue)">
                   <Icon className="size-4" />
                 </span>
                 <div>
@@ -326,8 +326,8 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
                       <span className="size-1.5 rounded-full bg-[#28c840]" />
                     </div>
                     <div className="mx-3 h-3.5 w-16 rounded-full bg-black/[0.07] dark:bg-white/[0.12]" />
-                    <div className="absolute top-[42px] left-3 w-20 space-y-1 rounded-[7px] border border-black/[0.06] bg-background p-1 shadow-md dark:border-white/10">
-                      <div className="h-2 rounded-sm bg-(--apple-blue)" />
+                    <div className="absolute top-[42px] start-3 w-20 space-y-1 rounded-[7px] border border-black/[0.06] bg-background p-1 shadow-md dark:border-white/10">
+                      <div className="h-2 rounded-sm bg-(--liquid-blue)" />
                       <div className="h-2 rounded-sm bg-black/[0.06] dark:bg-white/[0.1]" />
                       <div className="h-2 rounded-sm bg-black/[0.06] dark:bg-white/[0.1]" />
                     </div>
@@ -343,7 +343,7 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
                     <div className="absolute inset-x-0 bottom-0 h-14 rounded-t-[10px] bg-black/[0.06] p-1 dark:bg-white/[0.1]">
                       <div className="mx-auto mb-1 h-0.5 w-4 rounded-full bg-foreground/30" />
                       <div className="space-y-0.5 rounded-[5px] bg-background p-0.5">
-                        <div className="h-1.5 rounded-[2px] bg-(--apple-blue)" />
+                        <div className="h-1.5 rounded-[2px] bg-(--liquid-blue)" />
                         <div className="h-1.5 rounded-[2px] bg-black/[0.06] dark:bg-white/[0.1]" />
                         <div className="h-1.5 rounded-[2px] bg-black/[0.06] dark:bg-white/[0.1]" />
                       </div>
@@ -458,7 +458,7 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
                         size="lg"
                         glass={false}
                         render={<Link href={href(`/docs/${cat.base}/${item.slug}`)} />}
-                        className="[a]:hover:bg-(--apple-blue) [a]:hover:text-white dark:[a]:hover:bg-(--apple-blue)"
+                        className="[a]:hover:bg-(--liquid-blue) [a]:hover:text-white dark:[a]:hover:bg-(--liquid-blue)"
                       >
                         {item.name}
                       </Badge>
@@ -475,10 +475,10 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
             glass={false}
             nativeButton={false}
             render={<Link href={href('/docs/components')} />}
-            className="text-(--apple-blue)"
+            className="text-(--liquid-blue)"
           >
             {t.gallery.viewAll}
-            <ArrowRightIcon />
+            <ArrowRightIcon className="rtl:rotate-180" />
           </Button>
         </div>
       </section>
@@ -504,7 +504,7 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
                     render={<Link href={href('/docs')} />}
                   >
                     {t.cta.primary}
-                    <ArrowRightIcon />
+                    <ArrowRightIcon className="rtl:rotate-180" />
                   </Button>
                   <Button
                     variant="secondary"

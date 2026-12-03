@@ -91,11 +91,11 @@ function MdxCard({
             {icon}
           </div>
         ) : null}
-        <CardTitle className="flex items-center gap-2 transition-colors group-hover/mdx-card:text-(--apple-blue)">
+        <CardTitle className="flex items-center gap-2 transition-colors group-hover/mdx-card:text-(--liquid-blue)">
           {LinkIcon ? (
             <LinkIcon
               aria-hidden="true"
-              className="size-4 shrink-0 text-muted-foreground transition-colors group-hover/mdx-card:text-(--apple-blue)"
+              className="size-4 shrink-0 text-muted-foreground transition-colors group-hover/mdx-card:text-(--liquid-blue)"
             />
           ) : null}
           <span className="min-w-0">{title}</span>

@@ -87,7 +87,7 @@ function SurveyQuestions() {
 function SurveyDone({ onRestart }: { onRestart: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 py-6 text-center">
-      <CheckCircle2Icon className="size-10 text-(--apple-green) md:size-8" />
+      <CheckCircle2Icon className="size-10 text-(--liquid-green) md:size-8" />
       <p className="text-[17px] font-semibold md:text-[15px]">Thanks for your feedback</p>
       <Button variant="secondary" size="sm" onClick={onRestart}>
         Start Over

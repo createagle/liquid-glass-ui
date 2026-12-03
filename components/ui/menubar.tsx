@@ -109,9 +109,9 @@ function MenubarTrigger({ className, ...props }: MenubarTriggerProps) {
         "relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-[14px] font-medium whitespace-nowrap text-foreground/90 outline-none select-none md:h-6.5 md:px-2.5 md:text-[13px]",
         "transition-[background-color,color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
         "hover:bg-black/[0.06] dark:hover:bg-white/[0.11]",
-        "focus-visible:ring-2 focus-visible:ring-(--apple-blue)/45",
+        "focus-visible:ring-2 focus-visible:ring-(--liquid-blue)/45",
         // Open state stays solid accent under hover (`!important`)
-        "data-popup-open:bg-(--apple-blue)! data-popup-open:text-white! aria-expanded:bg-(--apple-blue)! aria-expanded:text-white!",
+        "data-popup-open:bg-(--liquid-blue)! data-popup-open:text-white! aria-expanded:bg-(--liquid-blue)! aria-expanded:text-white!",
         "data-disabled:pointer-events-none data-disabled:opacity-45",
         className
       )}

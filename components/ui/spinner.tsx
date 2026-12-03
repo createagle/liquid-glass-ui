@@ -31,7 +31,7 @@ const SPINNER_MESSAGES: Record<LiquidGlassLocale, SpinnerMessages> = {
 const SPOKES = 8
 
 /** Stepped rotation, hoisted and de-duplicated by React 19. */
-const SPINNER_KEYFRAMES = `@keyframes apple-spinner-step{to{rotate:360deg}}`
+const SPINNER_KEYFRAMES = `@keyframes liquid-spinner-step{to{rotate:360deg}}`
 
 /**
  * Apple 27 indeterminate activity indicator (`Progress Indicators /
@@ -67,7 +67,7 @@ function Spinner({
         strokeLinecap="round"
         className={cn(
           "size-5 shrink-0 text-foreground/70 md:size-4",
-          "animate-[apple-spinner-step_0.8s_steps(8)_infinite] motion-reduce:animate-[apple-spinner-step_1.6s_steps(8)_infinite]",
+          "animate-[liquid-spinner-step_0.8s_steps(8)_infinite] motion-reduce:animate-[liquid-spinner-step_1.6s_steps(8)_infinite]",
           className
         )}
         {...props}

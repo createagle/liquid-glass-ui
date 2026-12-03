@@ -54,9 +54,9 @@ const buttonVariants = cva(
   [
     "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden border border-transparent bg-clip-padding font-medium whitespace-nowrap outline-none select-none",
     "transition-[background-color,color,border-color,box-shadow,filter,opacity] duration-200 ease-out",
-    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+    "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-45",
-    "aria-invalid:border-(--apple-red) aria-invalid:ring-3 aria-invalid:ring-(--apple-red)/25",
+    "aria-invalid:border-(--liquid-red) aria-invalid:ring-3 aria-invalid:ring-(--liquid-red)/25",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     "rounded-full tracking-[-0.015em] md:tracking-[-0.005em]",
   ].join(" "),
@@ -66,17 +66,17 @@ const buttonVariants = cva(
         // Primary action: Solid Apple Blue (combines with `glass` for blue Liquid Glass)
         // Over-Glass: kit `Over-Glass / Prominent (Default)` is a flat accent fill (no bevel shadow)
         default: [
-          "bg-(--apple-blue) text-white",
+          "bg-(--liquid-blue) text-white",
           "shadow-[0_1px_2px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.28)]",
-          "hover:brightness-[1.05] active:bg-(--apple-blue-pressed) active:brightness-95",
+          "hover:brightness-[1.05] active:bg-(--liquid-blue-pressed) active:brightness-95",
           "data-[surface=over-glass]:shadow-none",
         ].join(" "),
 
         // Secondary action: iOS 27 Tertiary Fill -> macOS 27 Neutral Fill (combines with `glass` for clear Liquid Glass)
         secondary: [
-          "bg-(--apple-fill-bordered-ios) text-(--apple-blue) active:bg-(--apple-fill-bordered-ios-pressed)",
-          "md:bg-(--apple-fill-bordered-mac) md:text-neutral-800 md:hover:bg-(--apple-fill-bordered-mac-hover) md:active:bg-(--apple-fill-bordered-mac-pressed) md:dark:text-white/95",
-          "data-[surface=over-glass]:bg-(--apple-fill-over-glass) data-[surface=over-glass]:active:bg-(--apple-fill-over-glass-pressed)",
+          "bg-(--liquid-fill-bordered-ios) text-(--liquid-blue) active:bg-(--liquid-fill-bordered-ios-pressed)",
+          "md:bg-(--liquid-fill-bordered-mac) md:text-neutral-800 md:hover:bg-(--liquid-fill-bordered-mac-hover) md:active:bg-(--liquid-fill-bordered-mac-pressed) md:dark:text-white/95",
+          "data-[surface=over-glass]:bg-(--liquid-fill-over-glass) data-[surface=over-glass]:active:bg-(--liquid-fill-over-glass-pressed)",
         ].join(" "),
 
         // Hairline outline on a solid fill (pass `glass` for the Liquid Glass material)
@@ -89,20 +89,20 @@ const buttonVariants = cva(
 
         // Borderless action (subtle bezel on hover/press)
         ghost: [
-          "bg-transparent text-(--apple-blue) active:bg-(--apple-fill-bordered-ios)",
-          "md:text-foreground md:hover:bg-(--apple-fill-bordered-mac) md:active:bg-(--apple-fill-bordered-mac-pressed)",
+          "bg-transparent text-(--liquid-blue) active:bg-(--liquid-fill-bordered-ios)",
+          "md:text-foreground md:hover:bg-(--liquid-fill-bordered-mac) md:active:bg-(--liquid-fill-bordered-mac-pressed)",
         ].join(" "),
 
         // Destructive action: tinted red fill + red label
         // iOS 27 Bordered Destructive (14%) -> macOS 27 Alert Destructive (23% / 25%)
         // (combines with `glass` for clear Liquid Glass with a red label)
         destructive: [
-          "bg-(--apple-fill-destructive-ios) text-(--apple-red) active:bg-(--apple-fill-destructive-ios-pressed)",
-          "md:bg-(--apple-fill-destructive-mac) md:text-(--apple-label-destructive-mac) md:active:bg-(--apple-fill-destructive-mac-pressed)",
-          "focus-visible:ring-(--apple-red)/40",
+          "bg-(--liquid-fill-destructive-ios) text-(--liquid-red) active:bg-(--liquid-fill-destructive-ios-pressed)",
+          "md:bg-(--liquid-fill-destructive-mac) md:text-(--liquid-label-destructive-mac) md:active:bg-(--liquid-fill-destructive-mac-pressed)",
+          "focus-visible:ring-(--liquid-red)/40",
         ].join(" "),
 
-        link: "text-(--apple-blue) underline-offset-4 hover:underline",
+        link: "text-(--liquid-blue) underline-offset-4 hover:underline",
       },
       size: sizeClasses,
     },
@@ -242,7 +242,7 @@ function Button({
             ? "text-(--lq-text) hover:after:bg-white/10 active:after:bg-black/6 dark:text-white dark:hover:after:bg-white/6 dark:active:after:bg-white/16"
             : "text-white hover:after:bg-white/10 active:after:bg-black/12",
           resolvedVariant === "destructive" &&
-            "text-(--apple-red) focus-visible:ring-(--apple-red)/40 dark:text-(--apple-red)",
+            "text-(--liquid-red) focus-visible:ring-(--liquid-red)/40 dark:text-(--liquid-red)",
           // Opacity on the host would make it a Backdrop Root and blank the
           // glass, so disabled dims the layer and the label instead
           "disabled:opacity-100 disabled:*:opacity-45",

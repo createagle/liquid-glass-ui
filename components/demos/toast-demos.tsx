@@ -85,7 +85,7 @@ export function ToastTypesDemo({ glass = true }: { glass?: boolean }) {
             })
           }
         >
-          <InfoIcon className="size-3.5 text-(--apple-blue)" />
+          <InfoIcon className="size-3.5 text-(--liquid-blue)" />
           Info
         </Button>
         <Button

@@ -98,7 +98,7 @@ export function DataTablePagination<TData extends RowData>({
               disabled={!table.getCanPreviousPage()}
               onClick={() => table.setPageIndex(0)}
             >
-              <ChevronsLeftIcon />
+              <ChevronsLeftIcon className="rtl:rotate-180" />
             </Button>
             <Button
               variant="ghost"
@@ -107,7 +107,7 @@ export function DataTablePagination<TData extends RowData>({
               disabled={!table.getCanPreviousPage()}
               onClick={() => table.previousPage()}
             >
-              <ChevronLeftIcon />
+              <ChevronLeftIcon className="rtl:rotate-180" />
             </Button>
             <Button
               variant="ghost"
@@ -116,7 +116,7 @@ export function DataTablePagination<TData extends RowData>({
               disabled={!table.getCanNextPage()}
               onClick={() => table.nextPage()}
             >
-              <ChevronRightIcon />
+              <ChevronRightIcon className="rtl:rotate-180" />
             </Button>
             <Button
               variant="ghost"
@@ -126,7 +126,7 @@ export function DataTablePagination<TData extends RowData>({
               disabled={!table.getCanNextPage()}
               onClick={() => table.setPageIndex(pageCount - 1)}
             >
-              <ChevronsRightIcon />
+              <ChevronsRightIcon className="rtl:rotate-180" />
             </Button>
           </ButtonGroup>
         </div>

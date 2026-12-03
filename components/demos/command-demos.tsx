@@ -111,7 +111,7 @@ export function CommandDialogDemo({ glass = true }: { glass?: boolean }) {
       <Button glass={glass} variant="secondary" onClick={() => setOpen(true)}>
         <SearchIcon className="size-4" />
         <span>Quick Open File</span>
-        <Kbd className="ml-1 hidden md:inline-flex">⇧⌘K</Kbd>
+        <Kbd className="ms-1 hidden md:inline-flex">⇧⌘K</Kbd>
       </Button>
       {selected && (
         <span className="text-xs text-muted-foreground">

@@ -19,7 +19,7 @@
   ],
   "materials": [
     {
-      "name": "AppleBlueGlass",
+      "name": "LiquidBlueGlass",
       "pbrMetallicRoughness": {
         "baseColorFactor": [
           0.0,

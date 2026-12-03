@@ -65,7 +65,7 @@ export function FilePreviewDialog({
           // 右侧给叠在上面的全屏、关闭按钮留位置。
           <p
             role={failed === file.src ? "alert" : "status"}
-            className="p-6 pr-24 text-sm text-muted-foreground"
+            className="p-6 pe-24 text-sm text-muted-foreground"
           >
             {failed === file.src ? m.fileFailed : m.fileLoading}
           </p>

@@ -1,9 +1,18 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { cn } from "cn"
+import { ChevronLeftIcon } from "lucide-react"
 
+import {
+  DrawerPagesContext,
+  type DrawerPageEntry,
+  type DrawerPageHandle,
+  type DrawerPagesContextValue,
+} from "@/hooks/use-drawer-page"
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -12,13 +21,40 @@ import {
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import {
+  LiquidGlassComponentConfig,
   LiquidGlassConfig,
+  type LiquidGlassLocale,
+  type LiquidGlassTextProps,
   useLiquidGlassPortalProps,
+  useLiquidGlassTranslation,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
+
+export interface DrawerMessages {
+  /** Leads from a menu or popover opened inside the drawer to the page before it. */
+  back: string
+}
+
+const DRAWER_MESSAGES: Record<LiquidGlassLocale, DrawerMessages> = {
+  en: { back: "Back" },
+  "zh-CN": { back: "返回" },
+  "zh-TW": { back: "返回" },
+  ja: { back: "戻る" },
+  ko: { back: "뒤로" },
+  es: { back: "Atrás" },
+  fr: { back: "Retour" },
+  de: { back: "Zurück" },
+  pt: { back: "Voltar" },
+  ru: { back: "Назад" },
+  it: { back: "Indietro" },
+  ar: { back: "رجوع" },
+}
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
   modal: DrawerPrimitive.Root.Props["modal"]
+  /** Open pages (menus and popovers shown inside the drawer), first to last. */
+  pagesRef: React.RefObject<Map<string, DrawerPageEntry>>
   showSwipeHandle: boolean
   swipeDirection: NonNullable<DrawerPrimitive.Root.Props["swipeDirection"]>
 }
@@ -35,20 +71,62 @@ function useDrawer() {
   return context
 }
 
+type DrawerRootProps = DrawerPrimitive.Root.Props & {
+  showSwipeHandle?: boolean
+}
+
 function Drawer({
+  locale,
+  messages,
+  ...props
+}: DrawerRootProps & LiquidGlassTextProps<DrawerMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="drawer"
+      locale={locale}
+      messages={messages}
+    >
+      <DrawerRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+function DrawerRoot({
   modal = true,
   showSwipeHandle = true,
   snapPoints,
   swipeDirection = "down",
+  onOpenChange,
+  onOpenChangeComplete,
   ...props
-}: DrawerPrimitive.Root.Props & {
-  showSwipeHandle?: boolean
-}) {
+}: DrawerRootProps) {
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0
+  const pagesRef = React.useRef(new Map<string, DrawerPageEntry>())
   const contextValue = React.useMemo(
-    () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
+    () => ({ hasSnapPoints, modal, pagesRef, showSwipeHandle, swipeDirection }),
     [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
   )
+
+  const handleOpenChange: NonNullable<DrawerRootProps["onOpenChange"]> = (
+    open,
+    eventDetails
+  ) => {
+    const page = Array.from(pagesRef.current.values()).at(-1)
+    if (
+      !open &&
+      page &&
+      (eventDetails.reason === "escape-key" ||
+        eventDetails.reason === "close-watcher")
+    ) {
+      // Escape and the Android back gesture leave the current page first
+      eventDetails.cancel()
+      if (eventDetails.isCanceled) {
+        page.back()
+        return
+      }
+    }
+    onOpenChange?.(open, eventDetails)
+  }
 
   return (
     <DrawerContext.Provider value={contextValue}>
@@ -57,6 +135,16 @@ function Drawer({
         modal={modal}
         snapPoints={snapPoints}
         swipeDirection={swipeDirection}
+        onOpenChange={handleOpenChange}
+        onOpenChangeComplete={(open) => {
+          // Once off screen, so the drawer does not change pages while it leaves
+          if (!open) {
+            for (const page of Array.from(pagesRef.current.values()).reverse()) {
+              page.close()
+            }
+          }
+          onOpenChangeComplete?.(open)
+        }}
         {...props}
       />
     </DrawerContext.Provider>
@@ -223,18 +311,281 @@ function DrawerContentImpl({
           <LiquidOpaqueSurface enabled={!glass}>
           {resolvedBackdrop}
           {showSwipeHandle && <DrawerSwipeHandle />}
-          <DrawerPrimitive.Content
-            data-slot="drawer-content"
-            className={cn(
-              "flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none"
-            )}
-          >
+          <DrawerPages enabled={swipeDirection === "down"}>
             <OverGlass enabled={Boolean(resolvedBackdrop)} opaque={!glass}>{children}</OverGlass>
-          </DrawerPrimitive.Content>
+          </DrawerPages>
           </LiquidOpaqueSurface>
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
     </DrawerPortal>
+  )
+}
+/* -------------------------------------------------------------------------- */
+/* Pages                                                                      */
+/* -------------------------------------------------------------------------- */
+
+const PAGE_TIMING: KeyframeAnimationOptions = {
+  duration: 380,
+  easing: "cubic-bezier(0.32,0.72,0,1)",
+}
+
+/**
+ * Moves the drawer from its previous height to the current one with `translate`
+ * only. Animating `height` would rebuild the glass refraction on every frame.
+ */
+function animateDrawerHeight(popup: HTMLElement, from: number) {
+  const delta = popup.offsetHeight - from
+  if (!from || Math.abs(delta) < 1) return
+  if (delta > 0) {
+    popup.animate({ translate: [`0 ${delta}px`, "0 0"] }, PAGE_TIMING)
+    return
+  }
+  // Shorter page: keep the height while it slides down, then drop the rest off screen
+  // (without the popup's own `height` transition)
+  popup.style.transitionProperty = "transform, opacity, filter"
+  popup.style.height = `${from}px`
+  const animation = popup.animate(
+    { translate: ["0 0", `0 ${-delta}px`] },
+    { ...PAGE_TIMING, fill: "forwards" }
+  )
+  const settle = () => {
+    popup.style.height = ""
+    void popup.offsetHeight
+    popup.style.transitionProperty = ""
+    animation.cancel()
+  }
+  animation.onfinish = settle
+  return settle
+}
+
+/**
+ * Content of the drawer plus the pages opened in it (see `useDrawerPage`). The
+ * content stays mounted behind a page, so it keeps its state and scroll position.
+ */
+function DrawerPages({
+  enabled,
+  children,
+}: {
+  enabled: boolean
+  children?: React.ReactNode
+}) {
+  const { pagesRef } = useDrawer()
+  const reduceMotion = useLiquidReducedMotion()
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const [slot, setSlot] = React.useState<HTMLElement | null>(null)
+  const [stack, setStack] = React.useState<readonly string[]>([])
+  const shown = React.useRef({ depth: 0, height: 0 })
+  const returnFocus = React.useRef<HTMLElement | null>(null)
+  const settleHeight = React.useRef<(() => void) | undefined>(undefined)
+  const cancelFocus = React.useRef<(() => void) | undefined>(undefined)
+
+  const value = React.useMemo<Omit<DrawerPagesContextValue, "slot" | "stack">>(() => {
+    const popup = () =>
+      contentRef.current?.closest<HTMLElement>("[data-swipe-axis]") ?? null
+    return {
+      add(id, entry) {
+        shown.current.height = popup()?.offsetHeight ?? 0
+        pagesRef.current.set(id, entry)
+        setStack((prev) => (prev.includes(id) ? prev : [...prev, id]))
+      },
+      remove(id) {
+        const entry = pagesRef.current.get(id)
+        if (!entry) return
+        shown.current.height = popup()?.offsetHeight ?? 0
+        returnFocus.current = entry.trigger
+        pagesRef.current.delete(id)
+        setStack((prev) => prev.filter((item) => item !== id))
+      },
+    }
+  }, [pagesRef])
+
+  React.useLayoutEffect(() => {
+    const content = contentRef.current
+    const { depth, height } = shown.current
+    if (!content || depth === stack.length) return
+    shown.current.depth = stack.length
+
+    const forward = stack.length > depth
+    const visible = Array.from(
+      (stack.length > 0 ? slot : content)?.children ?? []
+    ).filter(
+      (child): child is HTMLElement =>
+        child instanceof HTMLElement && child.getClientRects().length > 0
+    )
+
+    // A search field only where that does not bring up an on-screen keyboard
+    const search = window.matchMedia("(pointer: fine)").matches
+      ? visible[0]?.querySelector<HTMLElement>("[data-page-search]")
+      : null
+    const moveFocus = () => {
+      const targets = forward
+        ? [
+            search,
+            ...Array.from(
+              visible[0]?.querySelectorAll<HTMLElement>("[data-slot=drawer-back]") ?? []
+            ),
+          ]
+        : [returnFocus.current]
+      const target = targets.find((element) => element?.getClientRects().length)
+      if (target !== document.activeElement) target?.focus({ preventScroll: true })
+    }
+    moveFocus()
+    // Again: a `PopoverHeader` replaces the navigation bar right after mounting
+    cancelFocus.current?.()
+    const focusFrame = requestAnimationFrame(moveFocus)
+    cancelFocus.current = () => cancelAnimationFrame(focusFrame)
+
+    if (reduceMotion) return
+    const rtl = getComputedStyle(content).direction === "rtl"
+    const offset = (forward ? 24 : -24) * (rtl ? -1 : 1)
+    for (const element of visible) {
+      element.animate(
+        { opacity: [0, 1], translate: [`${offset}px 0`, "0 0"] },
+        PAGE_TIMING
+      )
+    }
+    const popup = content.closest<HTMLElement>("[data-swipe-axis]")
+    settleHeight.current?.()
+    settleHeight.current = popup ? animateDrawerHeight(popup, height) : undefined
+  }, [reduceMotion, slot, stack])
+
+  const contextValue = React.useMemo(
+    () => (enabled ? { ...value, slot, stack } : null),
+    [enabled, slot, stack, value]
+  )
+
+  return (
+    <DrawerPagesContext.Provider value={contextValue}>
+      <DrawerPageContext.Provider value={null}>
+        <DrawerPrimitive.Content
+          ref={contentRef}
+          data-slot="drawer-content"
+          data-page-open={stack.length > 0 ? "" : undefined}
+          className={cn(
+            "flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100 group-data-swiping/drawer-popup:select-none",
+            "data-page-open:[&>:not([data-slot=drawer-pages])]:hidden!"
+          )}
+        >
+          {children}
+          {enabled ? (
+            <div
+              ref={setSlot}
+              data-slot="drawer-pages"
+              className={stack.length > 0 ? "flex min-h-0 flex-1 flex-col" : "hidden"}
+            />
+          ) : null}
+        </DrawerPrimitive.Content>
+      </DrawerPageContext.Provider>
+    </DrawerPagesContext.Provider>
+  )
+}
+
+interface DrawerPageContextValue {
+  titleId: string
+  /** Replaces the page's own navigation bar (`PopoverHeader`). */
+  barSlot: HTMLElement | null
+  back: () => void
+}
+
+const DrawerPageContext = React.createContext<DrawerPageContextValue | null>(null)
+
+/** The drawer page this component is rendered in, if any. */
+function useDrawerPageContext() {
+  return React.useContext(DrawerPageContext)
+}
+
+export interface DrawerPageProps
+  extends Omit<React.ComponentProps<"div">, "title"> {
+  /** From `useDrawerPage()`. */
+  page: DrawerPageHandle
+  title?: React.ReactNode
+}
+
+/** One page of a bottom drawer: navigation bar ("Back" and title) and content. */
+function DrawerPage({ page, title, className, children, ...props }: DrawerPageProps) {
+  const portalProps = useLiquidGlassPortalProps()
+  const titleId = React.useId()
+  const [barSlot, setBarSlot] = React.useState<HTMLElement | null>(null)
+  const { back } = page
+  const contextValue = React.useMemo(
+    () => ({ titleId, barSlot, back }),
+    [back, barSlot, titleId]
+  )
+
+  if (!page.active || !page.slot) return null
+
+  return createPortal(
+    <DrawerPageContext.Provider value={contextValue}>
+      <div
+        role="group"
+        aria-labelledby={titleId}
+        data-slot="drawer-page"
+        className={cn(
+          "flex min-h-0 flex-1 flex-col",
+          className,
+          !page.current && "hidden"
+        )}
+        {...portalProps}
+        {...props}
+      >
+        <div ref={setBarSlot} className="peer/bar shrink-0 empty:hidden" />
+        <DrawerPageHeader className="peer-[:not(:empty)]/bar:hidden">
+          {title ? <DrawerTitle className="truncate">{title}</DrawerTitle> : null}
+        </DrawerPageHeader>
+        {children}
+      </div>
+    </DrawerPageContext.Provider>,
+    page.slot
+  )
+}
+
+/** Navigation bar of a page: "Back" unless `leading` replaces it. */
+function DrawerPageHeader({ leading, className, ...props }: DrawerHeaderProps) {
+  return (
+    <DrawerHeader
+      leading={leading ?? <DrawerBackButton />}
+      className={cn("px-4 pt-2.5 pb-2", className)}
+      {...props}
+    />
+  )
+}
+
+function DrawerBackButton() {
+  const page = useDrawerPageContext()
+  const t = useLiquidGlassTranslation("drawer", DRAWER_MESSAGES)
+  return (
+    <button
+      type="button"
+      data-slot="drawer-back"
+      onClick={page?.back}
+      className="relative inline-flex h-8 w-fit shrink-0 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none after:absolute after:-inset-2 focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60"
+    >
+      <ChevronLeftIcon
+        aria-hidden="true"
+        className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] rtl:rotate-180"
+      />
+      <span>{t.back}</span>
+    </button>
+  )
+}
+
+/** Trigger of a component that opens as a drawer page. */
+function DrawerPageTrigger({
+  page,
+  onClick,
+  ...props
+}: ButtonPrimitive.Props & { page: DrawerPageHandle }) {
+  return (
+    <ButtonPrimitive
+      aria-haspopup="dialog"
+      aria-expanded={page.open}
+      data-popup-open={page.open ? "" : undefined}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) page.show(event.currentTarget)
+      }}
+      {...props}
+    />
   )
 }
 
@@ -340,13 +691,28 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+  const page = useDrawerPageContext()
+  const titleClassName = cn(
+    "m-0 font-heading text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground md:text-[16px]",
+    className
+  )
+
+  // Titles the page; the drawer itself keeps the name from its own title
+  if (page) {
+    return (
+      <h2
+        id={page.titleId}
+        data-slot="drawer-title"
+        {...(props as React.ComponentProps<"h2">)}
+        className={titleClassName}
+      />
+    )
+  }
+
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn(
-        "m-0 font-heading text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground md:text-[16px]",
-        className
-      )}
+      className={titleClassName}
       {...props}
     />
   )
@@ -357,13 +723,26 @@ function DrawerDescription({
   className,
   ...props
 }: DrawerPrimitive.Description.Props) {
+  const page = useDrawerPageContext()
+  const descriptionClassName = cn(
+    "text-[14px] leading-relaxed text-balance text-muted-foreground md:text-[13px]",
+    className
+  )
+
+  if (page) {
+    return (
+      <p
+        data-slot="drawer-description"
+        {...(props as React.ComponentProps<"p">)}
+        className={descriptionClassName}
+      />
+    )
+  }
+
   return (
     <DrawerPrimitive.Description
       data-slot="drawer-description"
-      className={cn(
-        "text-[14px] leading-relaxed text-balance text-muted-foreground md:text-[13px]",
-        className
-      )}
+      className={descriptionClassName}
       {...props}
     />
   )
@@ -381,4 +760,8 @@ export {
   DrawerFooter,
   DrawerTitle,
   DrawerDescription,
+  DrawerPage,
+  DrawerPageHeader,
+  DrawerPageTrigger,
+  useDrawerPageContext,
 }

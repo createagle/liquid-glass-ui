@@ -25,7 +25,7 @@ import { useDataTableMessages } from "./messages"
 const headerActionClassName =
   "shrink-0 text-muted-foreground/70 hover:text-foreground"
 const headerActionActiveClassName =
-  "text-(--apple-blue) hover:text-(--apple-blue)"
+  "text-(--liquid-blue) hover:text-(--liquid-blue)"
 
 /** 列头：标题，外加这一列能用的筛选和排序按钮。生效时按钮染成强调色。 */
 export function DataTableColumnHeader<TData extends RowData>({

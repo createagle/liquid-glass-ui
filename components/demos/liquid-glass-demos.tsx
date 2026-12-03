@@ -40,8 +40,8 @@ export function LiquidGlassSettingsDemo() {
     <div className="flex w-full max-w-md flex-col gap-4">
       <div className="relative overflow-hidden rounded-[26px] border border-black/[0.08] bg-neutral-900 shadow-lg dark:border-white/12">
         <div className="relative h-44 overflow-hidden bg-[linear-gradient(180deg,#60a5fa_0%,#93c5fd_42%,#365314_44%,#1a2e05_100%)] p-4">
-          <div className="absolute -top-6 right-[-10%] h-36 w-56 rounded-full bg-[linear-gradient(135deg,#f8fafc_0%,#cbd5e1_50%,#0284c7_100%)] opacity-90 shadow-inner" />
-          <div className="absolute right-0 bottom-0 left-0 h-16 bg-[radial-gradient(ellipse_at_bottom,#14532d_0%,#052e16_75%,transparent_100%)] opacity-95" />
+          <div className="absolute -top-6 end-[-10%] h-36 w-56 rounded-full bg-[linear-gradient(135deg,#f8fafc_0%,#cbd5e1_50%,#0284c7_100%)] opacity-90 shadow-inner" />
+          <div className="absolute end-0 bottom-0 start-0 h-16 bg-[radial-gradient(ellipse_at_bottom,#14532d_0%,#052e16_75%,transparent_100%)] opacity-95" />
 
           <div className="relative z-10 flex items-center gap-2">
             <Button
@@ -69,17 +69,17 @@ export function LiquidGlassSettingsDemo() {
               <CopyIcon />
             </Button>
             <div className="relative min-w-0 flex-1">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-(--lq-text-dim) md:left-3 md:size-3.5" />
+              <SearchIcon className="pointer-events-none absolute top-1/2 start-3.5 z-10 size-4 -translate-y-1/2 text-(--lq-text-dim) md:start-3 md:size-3.5" />
               <Input
                 placeholder="Search"
                 aria-label="Search"
-                className="pl-10 md:pl-8.5"
+                className="ps-10 md:ps-8.5"
               />
             </div>
           </div>
         </div>
 
-        <div className="dark relative bg-neutral-900 px-5 pt-4 pb-5 text-left text-white">
+        <div className="dark relative bg-neutral-900 px-5 pt-4 pb-5 text-start text-white">
           <p className="text-lg font-semibold tracking-tight">
             Welcome to Apple Park
           </p>
@@ -98,11 +98,11 @@ export function LiquidGlassSettingsDemo() {
               <MenuIcon />
             </Button>
             <div className="relative min-w-0 flex-1">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-white/65 md:left-3 md:size-3.5" />
+              <SearchIcon className="pointer-events-none absolute top-1/2 start-3.5 z-10 size-4 -translate-y-1/2 text-white/65 md:start-3 md:size-3.5" />
               <Input
                 placeholder="Search content & controls"
                 aria-label="Search content and controls"
-                className="pl-10 text-white placeholder:text-white/65 md:pl-8.5"
+                className="ps-10 text-white placeholder:text-white/65 md:ps-8.5"
               />
             </div>
           </div>

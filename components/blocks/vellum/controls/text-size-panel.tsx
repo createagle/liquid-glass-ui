@@ -174,7 +174,7 @@ export function TextSizeField({ editor, messages: m }: TextSizeFieldProps) {
               className={cn(
                 "h-7 px-0 font-normal",
                 state.fontSize === px &&
-                  "border-(--apple-blue) bg-(--vellum-well) text-foreground",
+                  "border-(--liquid-blue) bg-(--vellum-well) text-foreground",
               )}
             >
               {px}
@@ -228,7 +228,7 @@ export function TextSizeField({ editor, messages: m }: TextSizeFieldProps) {
               className={cn(
                 "h-7 px-0 font-normal",
                 state.lineHeight === value &&
-                  "border-(--apple-blue) bg-(--vellum-well) text-foreground",
+                  "border-(--liquid-blue) bg-(--vellum-well) text-foreground",
               )}
             >
               {value}

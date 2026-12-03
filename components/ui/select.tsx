@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import { motion } from "motion/react"
 
+import { useDrawerPage, type DrawerPageHandle } from "@/hooks/use-drawer-page"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
@@ -54,15 +55,20 @@ import {
   Drawer,
   DrawerContent,
   DrawerHeader,
+  DrawerPage,
+  DrawerPageTrigger,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
 
 const MotionSelectTriggerPrimitive = motion.create(SelectPrimitive.Trigger)
 const MotionDrawerTrigger = motion.create(DrawerTrigger)
+const MotionDrawerPageTrigger = motion.create(DrawerPageTrigger)
 
 interface SelectContextValue {
   isMobile: boolean
+  /** Set when the list is a page of the bottom drawer the field sits in. */
+  page: DrawerPageHandle | null
   value: string | null
   selectValue: (next: string) => void
   open: boolean
@@ -224,9 +230,16 @@ function SelectRoot({
     [disabled, isValueControlled, onValueChange, readOnly, setOpen]
   )
 
+  const page = useDrawerPage({
+    enabled: isMobile,
+    open: currentOpen,
+    onOpenChange: setOpen,
+  })
+
   const ctxValue = React.useMemo<SelectContextValue>(
     () => ({
       isMobile,
+      page,
       value: currentValue,
       selectValue,
       open: currentOpen,
@@ -234,29 +247,38 @@ function SelectRoot({
       disabled,
       labels,
     }),
-    [currentOpen, currentValue, disabled, isMobile, labels, selectValue, setOpen]
+    [currentOpen, currentValue, disabled, isMobile, labels, page, selectValue, setOpen]
   )
 
   if (isMobile) {
+    const field = (
+      <>
+        {name ? (
+          <input
+            type="hidden"
+            name={name}
+            value={currentValue ?? ""}
+            required={required}
+            readOnly
+          />
+        ) : null}
+        {children}
+      </>
+    )
     return (
       <SelectContext.Provider value={ctxValue}>
-        <Drawer
-          open={currentOpen}
-          onOpenChange={setOpen}
-          swipeDirection="down"
-          showSwipeHandle
-        >
-          {name ? (
-            <input
-              type="hidden"
-              name={name}
-              value={currentValue ?? ""}
-              required={required}
-              readOnly
-            />
-          ) : null}
-          {children}
-        </Drawer>
+        {page ? (
+          field
+        ) : (
+          <Drawer
+            open={currentOpen}
+            onOpenChange={setOpen}
+            swipeDirection="down"
+            showSwipeHandle
+          >
+            {field}
+          </Drawer>
+        )}
       </SelectContext.Provider>
     )
   }
@@ -356,7 +378,7 @@ function SelectValue({
         data-slot="select-value"
         data-placeholder={isPlaceholder ? "" : undefined}
         className={cn(
-          "flex min-w-0 flex-1 items-center gap-2 truncate text-left",
+          "flex min-w-0 flex-1 items-center gap-2 truncate text-start",
           isPlaceholder && "text-muted-foreground",
           className
         )}
@@ -371,7 +393,7 @@ function SelectValue({
       data-slot="select-value"
       placeholder={placeholder}
       className={cn(
-        "flex min-w-0 flex-1 items-center gap-2 truncate text-left",
+        "flex min-w-0 flex-1 items-center gap-2 truncate text-start",
         className
       )}
       {...props}
@@ -385,9 +407,9 @@ const selectTriggerVariants = cva(
   [
     "group/select-trigger relative inline-flex w-fit cursor-pointer items-center justify-between gap-2 rounded-full font-medium whitespace-nowrap outline-none select-none",
     "transition-[background-color,color,border-color,box-shadow,filter,opacity] duration-200 ease-out",
-    "focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+    "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-45",
-    "aria-invalid:border-(--apple-red) aria-invalid:ring-3 aria-invalid:ring-(--apple-red)/25",
+    "aria-invalid:border-(--liquid-red) aria-invalid:ring-3 aria-invalid:ring-(--liquid-red)/25",
     "data-placeholder:text-muted-foreground",
     "*:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 md:[&_svg:not([class*='size-'])]:size-3.5",
@@ -397,10 +419,10 @@ const selectTriggerVariants = cva(
       variant: {
         // Apple 27 opaque Bordered pill fill (`glass={false}`)
         default: [
-          "bg-(--apple-fill-bordered-ios) text-foreground",
+          "bg-(--liquid-fill-bordered-ios) text-foreground",
           "shadow-[inset_0_0.5px_0_rgba(255,255,255,0.5)]",
-          "active:bg-(--apple-fill-bordered-ios-pressed)",
-          "md:bg-(--apple-fill-bordered-mac) md:hover:bg-(--apple-fill-bordered-mac-hover) md:active:bg-(--apple-fill-bordered-mac-pressed)",
+          "active:bg-(--liquid-fill-bordered-ios-pressed)",
+          "md:bg-(--liquid-fill-bordered-mac) md:hover:bg-(--liquid-fill-bordered-mac-hover) md:active:bg-(--liquid-fill-bordered-mac-pressed)",
           "dark:shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]",
         ].join(" "),
 
@@ -417,15 +439,15 @@ const selectTriggerVariants = cva(
 
         // Apple 27 UI Kit `Over-Glass / Bordered`: flat fill on a Liquid Glass surface
         "over-glass": [
-          "bg-(--apple-fill-over-glass) text-foreground active:bg-(--apple-fill-over-glass-pressed)",
+          "bg-(--liquid-fill-over-glass) text-foreground active:bg-(--liquid-fill-over-glass-pressed)",
         ].join(" "),
       },
       size: {
         // Mobile iOS 27 (46px pill, 16px) -> Desktop macOS 27 (32px pill, 13.5px)
         default:
-          "h-[46px] pr-3.5 pl-4 text-[16px] md:h-8 md:pr-2.5 md:pl-3 md:text-[13.5px]",
+          "h-[46px] pe-3.5 ps-4 text-[16px] md:h-8 md:pe-2.5 md:ps-3 md:text-[13.5px]",
         // Mobile iOS 27 (38px pill, 15px) -> Desktop macOS 27 (28px pill, 12.5px)
-        sm: "h-[38px] pr-3 pl-3.5 text-[15px] md:h-7 md:pr-2 md:pl-2.5 md:text-[12.5px]",
+        sm: "h-[38px] pe-3 ps-3.5 text-[15px] md:h-7 md:pe-2 md:ps-2.5 md:text-[12.5px]",
       },
     },
     defaultVariants: {
@@ -484,7 +506,7 @@ function SelectTriggerImpl({
   ...props
 }: SelectTriggerProps) {
   const glass = useInheritedGlass(glassProp)
-  const { isMobile, disabled: rootDisabled, value } = useSelectContext()
+  const { isMobile, page, disabled: rootDisabled, value } = useSelectContext()
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
   const variant =
@@ -509,23 +531,29 @@ function SelectTriggerImpl({
   )
 
   if (isMobile) {
-    return (
-      <MotionDrawerTrigger
-        data-slot="select-trigger"
-        data-variant={variant ?? "default"}
-        data-size={size ?? "default"}
-        data-surface={surface}
-        data-placeholder={value === null || value === "" ? "" : undefined}
-        disabled={disabled}
-        whileTap={shouldAnimate ? { scale: tapScale } : undefined}
-        transition={pressTransition}
-        className={cn(selectTriggerVariants({ variant, size }), className)}
-        {...(props as Record<string, unknown>)}
-      >
-        {glassLayer}
-        {children}
-        {chevron}
-      </MotionDrawerTrigger>
+    const triggerProps = {
+      "data-slot": "select-trigger",
+      "data-variant": variant ?? "default",
+      "data-size": size ?? "default",
+      "data-surface": surface,
+      "data-placeholder": value === null || value === "" ? "" : undefined,
+      disabled,
+      whileTap: shouldAnimate ? { scale: tapScale } : undefined,
+      transition: pressTransition,
+      className: cn(selectTriggerVariants({ variant, size }), className),
+      ...(props as Record<string, unknown>),
+      children: (
+        <>
+          {glassLayer}
+          {children}
+          {chevron}
+        </>
+      ),
+    }
+    return page ? (
+      <MotionDrawerPageTrigger page={page} {...triggerProps} />
+    ) : (
+      <MotionDrawerTrigger {...triggerProps} />
     )
   }
 
@@ -591,8 +619,25 @@ function SelectContentImpl({
 }: SelectContentProps) {
   const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
-  const { isMobile } = useSelectContext()
+  const { isMobile, page } = useSelectContext()
   const t = useLiquidGlassTranslation("select", SELECT_MESSAGES)
+
+  const mobileList = isMobile ? (
+    <div
+      role="listbox"
+      className="flex flex-col gap-3 overflow-y-auto px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+    >
+      {children}
+    </div>
+  ) : null
+
+  if (page) {
+    return (
+      <DrawerPage data-slot="select-content" page={page} title={title ?? t.title}>
+        {mobileList}
+      </DrawerPage>
+    )
+  }
 
   if (isMobile) {
     return (
@@ -617,12 +662,7 @@ function SelectContentImpl({
           </DrawerTitle>
         </DrawerHeader>
 
-        <div
-          role="listbox"
-          className="flex flex-col gap-3 overflow-y-auto px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-        >
-          {children}
-        </div>
+        {mobileList}
       </DrawerContent>
     )
   }
@@ -724,9 +764,9 @@ function SelectItem({
         onClick={() => selectValue(itemValue)}
         className={cn(
           // Apple iOS 27 List Row (52px touch target, 16px SF Pro, trailing Apple Blue checkmark)
-          "flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-[16px] font-normal text-foreground transition-colors outline-none select-none",
+          "flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-[16px] font-normal text-foreground transition-colors outline-none select-none",
           "active:bg-black/[0.06] dark:active:bg-white/[0.1]",
-          isSelected && "font-medium text-(--apple-blue)",
+          isSelected && "font-medium text-(--liquid-blue)",
           "disabled:pointer-events-none disabled:opacity-40",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
           className
@@ -736,7 +776,7 @@ function SelectItem({
           {children}
         </span>
         {isSelected ? (
-          <CheckIcon className="size-[18px] shrink-0 text-(--apple-blue)" />
+          <CheckIcon className="size-[18px] shrink-0 text-(--liquid-blue)" />
         ) : null}
       </button>
     )
@@ -749,9 +789,9 @@ function SelectItem({
       disabled={disabled}
       className={cn(
         // Apple macOS 27 Menu Item (r=8px, 13px Medium, #0069F9 active/hover highlight, trailing checkmark)
-        "relative flex w-full cursor-default items-center gap-2 rounded-[8px] py-1.5 pr-8 pl-2.5 text-[13px] font-medium text-foreground/90 outline-hidden select-none",
+        "relative flex w-full cursor-default items-center gap-2 rounded-[8px] py-1.5 pe-8 ps-2.5 text-[13px] font-medium text-foreground/90 outline-hidden select-none",
         "transition-colors duration-75",
-        "data-highlighted:bg-(--apple-blue) data-highlighted:text-white dark:data-highlighted:bg-(--apple-blue) dark:data-highlighted:text-white",
+        "data-highlighted:bg-(--liquid-blue) data-highlighted:text-white dark:data-highlighted:bg-(--liquid-blue) dark:data-highlighted:text-white",
         "data-disabled:pointer-events-none data-disabled:opacity-40",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className
@@ -763,7 +803,7 @@ function SelectItem({
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute right-2.5 flex size-3.5 items-center justify-center" />
+          <span className="pointer-events-none absolute end-2.5 flex size-3.5 items-center justify-center" />
         }
       >
         <CheckIcon className="pointer-events-none size-3.5 stroke-[2.25]" />

@@ -35,7 +35,7 @@ const buttonGroupVariants = cva(
       },
       surface: {
         capsule: "",
-        "over-glass": "bg-(--apple-fill-over-glass)",
+        "over-glass": "bg-(--liquid-fill-over-glass)",
       },
     },
     defaultVariants: {
@@ -119,7 +119,7 @@ function ButtonGroupText({
     props: mergeProps<"div">(
       {
         className: cn(
-          "flex items-center gap-2 rounded-full bg-(--apple-fill-bordered-ios) px-4 text-[15px] font-medium text-muted-foreground md:bg-(--apple-fill-bordered-mac) md:px-3 md:text-[13px] [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+          "flex items-center gap-2 rounded-full bg-(--liquid-fill-bordered-ios) px-4 text-[15px] font-medium text-muted-foreground md:bg-(--liquid-fill-bordered-mac) md:px-3 md:text-[13px] [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
           className
         ),
       },

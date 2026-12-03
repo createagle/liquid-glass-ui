@@ -66,7 +66,7 @@ export function createVellumExtensions({
       heading: { levels: [1, 2, 3, 4, 5, 6] },
       link: { openOnClick: false },
       codeBlock: false,
-      dropcursor: { color: "var(--apple-blue)", width: 2 },
+      dropcursor: { color: "var(--liquid-blue)", width: 2 },
     }),
     ...(interactive
       ? [

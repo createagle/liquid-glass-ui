@@ -80,6 +80,9 @@ function StorageImageView({
     e.preventDefault()
     e.stopPropagation()
     const startX = e.clientX
+    // The handle sits on the trailing edge: dragging left enlarges in RTL
+    const sign =
+      getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1
     const startWidth = wrapperRef.current?.offsetWidth ?? displayWidth ?? 0
     // Never let the image outgrow the editor's content column.
     const maxWidth = editor.view.dom.clientWidth || startWidth
@@ -87,7 +90,7 @@ function StorageImageView({
       Math.max(48, Math.min(Math.round(maxWidth), Math.round(w)))
     let latest = clamp(startWidth)
     const onMove = (ev: PointerEvent) => {
-      latest = clamp(startWidth + (ev.clientX - startX))
+      latest = clamp(startWidth + (ev.clientX - startX) * sign)
       setDraftWidth(latest)
     }
     const onUp = () => {
@@ -136,7 +139,7 @@ function StorageImageView({
           size="icon-sm"
           aria-label={options.getMessages().edit}
           title={options.getMessages().edit}
-          className="absolute top-2 right-2 z-10"
+          className="absolute top-2 end-2 z-10"
           onClick={() => setEditOpen(true)}
         >
           <Pencil />
@@ -168,7 +171,7 @@ function StorageImageView({
           aria-label={options.getMessages().imageResize}
           title={options.getMessages().imageResize}
           onPointerDown={startResize}
-          className="absolute right-1 bottom-1 size-3.5 cursor-nwse-resize touch-none rounded-sm border-2 border-background bg-(--apple-blue) opacity-0 shadow-sm transition-opacity group-hover/storage-image:opacity-100 focus-visible:opacity-100 [@media(any-hover:none)]:opacity-100"
+          className="absolute end-1 bottom-1 size-3.5 cursor-nwse-resize touch-none rtl:cursor-nesw-resize rounded-sm border-2 border-background bg-(--liquid-blue) opacity-0 shadow-sm transition-opacity group-hover/storage-image:opacity-100 focus-visible:opacity-100 [@media(any-hover:none)]:opacity-100"
         />
       )}
       {editOpen && (

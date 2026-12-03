@@ -100,7 +100,7 @@ function BubbleButton({
       className={cn(
         "flex h-7 min-w-7 cursor-pointer items-center justify-center gap-1 rounded-full px-1.5 text-[13px] text-foreground/80 transition-colors hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] [&_svg]:size-4 [&_svg]:shrink-0",
         active &&
-          "bg-(--apple-blue) text-white hover:bg-(--apple-blue) hover:text-white active:bg-(--apple-blue-pressed)",
+          "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
         className,
       )}
       {...props}

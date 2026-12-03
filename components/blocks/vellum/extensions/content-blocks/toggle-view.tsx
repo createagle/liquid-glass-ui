@@ -49,13 +49,13 @@ function ToggleView({
       style={
         color
           ? {
-              borderLeftColor: color,
+              borderInlineStartColor: color,
               backgroundColor: `color-mix(in oklch, ${color} 4%, transparent)`,
             }
           : undefined
       }
     >
-      <div className="absolute left-3 top-3 z-10" contentEditable={false}>
+      <div className="absolute start-3 top-3 z-10" contentEditable={false}>
         <button
           type="button"
           aria-label={expanded ? m.toggleCollapse : m.toggleExpand}
@@ -73,7 +73,7 @@ function ToggleView({
           <ChevronRight
             className={cn(
               "size-4 transition-transform motion-reduce:transition-none",
-              expanded && "rotate-90",
+              expanded ? "rotate-90" : "rtl:rotate-180",
             )}
           />
         </button>

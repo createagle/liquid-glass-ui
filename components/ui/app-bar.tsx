@@ -143,7 +143,7 @@ const ITEM_TEXT =
 
 const TAB_CELL = cn(
   "relative z-10 flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[10px] leading-tight font-medium outline-none select-none [-webkit-touch-callout:none]",
-  "transition-colors duration-200 ease-out focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+  "transition-colors duration-200 ease-out focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   ITEM_TEXT
 )
@@ -421,7 +421,7 @@ function TopNavigation(props: NavigationProps) {
     renderItem: (item) => item.label,
     itemClassName: cn(
       "relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center justify-center rounded-full px-3.5 text-[14px] font-medium whitespace-nowrap outline-none select-none",
-      "transition-colors duration-200 ease-out focus-visible:ring-3 focus-visible:ring-(--apple-blue)/40",
+      "transition-colors duration-200 ease-out focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
       ITEM_TEXT
     ),
   })
@@ -464,6 +464,26 @@ function TopNavigation(props: NavigationProps) {
   )
 }
 
+/**
+ * Counts how often the window has grown out of the phone layout. CSS hides the
+ * tab bar then, but not a drawer or menu opened from it: those are portaled to
+ * `<body>` and would stay open without their trigger.
+ */
+function useDesktopEntries() {
+  const [entries, setEntries] = React.useState(0)
+
+  React.useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)")
+    const onChange = () => {
+      if (desktop.matches) setEntries((count) => count + 1)
+    }
+    desktop.addEventListener("change", onChange)
+    return () => desktop.removeEventListener("change", onChange)
+  }, [])
+
+  return entries
+}
+
 function TabBar({
   end,
   reserveSpace,
@@ -475,6 +495,7 @@ function TabBar({
   className?: string
 }) {
   const { glass } = props
+  const desktopEntries = useDesktopEntries()
   const { listRef, listProps, children } = useNavigationIndicator(props, {
     swell: { padX: 12, padY: 12 },
     renderItem: (item) => (
@@ -512,7 +533,10 @@ function TabBar({
               {children}
             </div>
             {end ? (
-              <div className="flex h-full min-w-0 flex-1 basis-0">{end}</div>
+              // Remounted on the way to desktop, which closes whatever it opened
+              <div key={desktopEntries} className="flex h-full min-w-0 flex-1 basis-0">
+                {end}
+              </div>
             ) : null}
           </OverGlass>
         </LiquidOpaqueSurface>
@@ -530,7 +554,7 @@ function TabContent({
     <>
       {featured ? (
         // Rises out of the bar by as much as the tile is taller than a plain icon
-        <span className="-mt-5 grid h-10 w-[52px] shrink-0 place-items-center rounded-[16px] bg-(--apple-blue) bg-linear-to-b from-white/22 to-transparent text-white shadow-[0_8px_18px_-6px_color-mix(in_srgb,var(--apple-blue)_60%,transparent),inset_0_1px_0_rgba(255,255,255,0.35)] [&_svg:not([class*='size-'])]:size-6">
+        <span className="-mt-5 grid h-10 w-[52px] shrink-0 place-items-center rounded-[16px] bg-(--liquid-blue) bg-linear-to-b from-white/22 to-transparent text-white shadow-[0_8px_18px_-6px_color-mix(in_srgb,var(--liquid-blue)_60%,transparent),inset_0_1px_0_rgba(255,255,255,0.35)] [&_svg:not([class*='size-'])]:size-6">
           {icon}
         </span>
       ) : (

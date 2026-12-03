@@ -3,7 +3,7 @@ version: 1.0.0
 theme:
   glass: true
   tint: 0.5
-  accent: apple-blue
+  accent: liquid-blue
 locales:
   - en
   - zh-CN

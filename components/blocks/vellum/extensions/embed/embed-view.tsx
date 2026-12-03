@@ -121,7 +121,7 @@ function EmbedViewBase({
           size="icon-sm"
           aria-label={m.edit}
           title={m.edit}
-          className="absolute top-2 right-2 z-10"
+          className="absolute top-2 end-2 z-10"
           onClick={() => setDialogOpen(true)}
         >
           <Pencil />

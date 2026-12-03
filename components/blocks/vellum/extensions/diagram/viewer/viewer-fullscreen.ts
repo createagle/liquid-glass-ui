@@ -44,7 +44,7 @@ export function attachFullscreenButton(
   const button = document.createElement("button")
   button.type = "button"
   button.className =
-    "absolute top-2 right-2 z-10 inline-flex size-6 cursor-pointer items-center justify-center rounded-md border border-border bg-background/80 text-muted-foreground opacity-0 shadow-xs backdrop-blur-sm transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/diagramview:opacity-100"
+    "absolute top-2 end-2 z-10 inline-flex size-6 cursor-pointer items-center justify-center rounded-md border border-border bg-background/80 text-muted-foreground opacity-0 shadow-xs backdrop-blur-sm transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover/diagramview:opacity-100"
 
   const sync = () => {
     const active = document.fullscreenElement === root

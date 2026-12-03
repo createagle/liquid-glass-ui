@@ -78,7 +78,7 @@ const StaticCard = Node.create({
         "data-content-type": "card",
         "data-variant": normalizeCardVariant(attrs.variant),
         ...(color ? { "data-color": color } : {}),
-        class: `flex flex-col rounded-[16px] border bg-(--vellum-well) p-4 transition-colors duration-200 ease-apple ${cardAccentClass(attrs)}`,
+        class: `flex flex-col rounded-[16px] border bg-(--vellum-well) p-4 transition-colors duration-200 ${cardAccentClass(attrs)}`,
         ...(cardAccentStyle(attrs) ? { style: cardAccentStyle(attrs) } : {}),
       }),
       ["div", { "data-card-body": "", class: CARD_BODY_CLASS }, 0],

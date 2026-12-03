@@ -158,7 +158,7 @@ function ToolbarButton({
         className={cn(
           "text-muted-foreground hover:text-foreground",
           active &&
-            "bg-(--apple-blue) text-white hover:bg-(--apple-blue) hover:text-white active:bg-(--apple-blue-pressed)",
+            "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
           className,
         )}
         {...props}
@@ -203,7 +203,7 @@ function ColorToolbarButton({
         "text-muted-foreground hover:text-foreground",
         "relative",
         indicator &&
-          "bg-(--apple-blue) text-white hover:bg-(--apple-blue) hover:text-white active:bg-(--apple-blue-pressed)",
+          "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
       )}
     >
       <Icon />
@@ -957,7 +957,7 @@ function EditorToolbarRoot({
                     className={cn(
                       "text-muted-foreground hover:text-foreground",
                       state?.hasTextSize &&
-                        "bg-(--apple-blue) text-white hover:bg-(--apple-blue) hover:text-white active:bg-(--apple-blue-pressed)",
+                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
                     )}
                   >
                     <ALargeSmall />
@@ -985,7 +985,7 @@ function EditorToolbarRoot({
                     className={cn(
                       "text-muted-foreground hover:text-foreground",
                       state?.hasTextSize &&
-                        "bg-(--apple-blue) text-white hover:bg-(--apple-blue) hover:text-white active:bg-(--apple-blue-pressed)",
+                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
                     )}
                   >
                     <ALargeSmall />
@@ -1021,7 +1021,7 @@ function EditorToolbarRoot({
                     className={cn(
                       "text-muted-foreground hover:text-foreground",
                       state?.isLink &&
-                        "bg-(--apple-blue) text-white hover:bg-(--apple-blue) hover:text-white active:bg-(--apple-blue-pressed)",
+                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
                     )}
                   >
                     <Link2 />
@@ -1056,7 +1056,7 @@ function EditorToolbarRoot({
                     className={cn(
                       "text-muted-foreground hover:text-foreground",
                       state?.isLink &&
-                        "bg-(--apple-blue) text-white hover:bg-(--apple-blue) hover:text-white active:bg-(--apple-blue-pressed)",
+                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
                     )}
                   >
                     <Link2 />
@@ -1134,7 +1134,7 @@ function EditorToolbarRoot({
                     className={cn(
                       "text-muted-foreground hover:text-foreground",
                       state?.isInTable &&
-                        "bg-(--apple-blue) text-white hover:bg-(--apple-blue) hover:text-white active:bg-(--apple-blue-pressed)",
+                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
                     )}
                   >
                     <TableIcon />
