@@ -12,16 +12,13 @@ import {
   ListTodo,
   TextQuote,
   Type,
-  type LucideIcon,
 } from "lucide-react"
 
 import type { VellumMessages } from "../i18n"
+import type { BlockOptionItem } from "./block-options"
 
 /** 「转换为」目标块类型——块手柄菜单与选区气泡菜单共用一份清单。 */
-export interface TurnIntoItem {
-  key: string
-  label: string
-  icon: LucideIcon
+export interface TurnIntoItem extends BlockOptionItem {
   /** 当前选区是否已是该类型（气泡菜单的高亮态用）。 */
   isActive: (editor: Editor) => boolean
   /** 在调用方准备好的链（已定位好选区）上追加转换命令。 */
@@ -33,6 +30,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "paragraph",
       label: m.paragraph,
+      description: m.paragraphDesc,
+      category: "text",
       icon: Type,
       isActive: (editor) => editor.isActive("paragraph"),
       apply: (chain) => chain.setParagraph(),
@@ -40,6 +39,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "heading1",
       label: m.heading1,
+      description: m.heading1Desc,
+      category: "text",
       icon: Heading1,
       isActive: (editor) => editor.isActive("heading", { level: 1 }),
       apply: (chain) => chain.toggleHeading({ level: 1 }),
@@ -47,6 +48,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "heading2",
       label: m.heading2,
+      description: m.heading2Desc,
+      category: "text",
       icon: Heading2,
       isActive: (editor) => editor.isActive("heading", { level: 2 }),
       apply: (chain) => chain.toggleHeading({ level: 2 }),
@@ -54,6 +57,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "heading3",
       label: m.heading3,
+      description: m.heading3Desc,
+      category: "text",
       icon: Heading3,
       isActive: (editor) => editor.isActive("heading", { level: 3 }),
       apply: (chain) => chain.toggleHeading({ level: 3 }),
@@ -61,6 +66,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "heading4",
       label: m.heading4,
+      description: m.heading4Desc,
+      category: "text",
       icon: Heading4,
       isActive: (editor) => editor.isActive("heading", { level: 4 }),
       apply: (chain) => chain.toggleHeading({ level: 4 }),
@@ -68,6 +75,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "heading5",
       label: m.heading5,
+      description: m.heading5Desc,
+      category: "text",
       icon: Heading5,
       isActive: (editor) => editor.isActive("heading", { level: 5 }),
       apply: (chain) => chain.toggleHeading({ level: 5 }),
@@ -75,6 +84,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "heading6",
       label: m.heading6,
+      description: m.heading6Desc,
+      category: "text",
       icon: Heading6,
       isActive: (editor) => editor.isActive("heading", { level: 6 }),
       apply: (chain) => chain.toggleHeading({ level: 6 }),
@@ -82,6 +93,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "bulletList",
       label: m.bulletList,
+      description: m.bulletListDesc,
+      category: "list",
       icon: List,
       isActive: (editor) => editor.isActive("bulletList"),
       apply: (chain) => chain.toggleBulletList(),
@@ -89,6 +102,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "orderedList",
       label: m.orderedList,
+      description: m.orderedListDesc,
+      category: "list",
       icon: ListOrdered,
       isActive: (editor) => editor.isActive("orderedList"),
       apply: (chain) => chain.toggleOrderedList(),
@@ -96,6 +111,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "taskList",
       label: m.taskList,
+      description: m.taskListDesc,
+      category: "list",
       icon: ListTodo,
       isActive: (editor) => editor.isActive("taskList"),
       apply: (chain) => chain.toggleTaskList(),
@@ -103,6 +120,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "blockquote",
       label: m.blockquote,
+      description: m.blockquoteDesc,
+      category: "text",
       icon: TextQuote,
       isActive: (editor) => editor.isActive("blockquote"),
       apply: (chain) => chain.toggleBlockquote(),
@@ -110,6 +129,8 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
     {
       key: "codeBlock",
       label: m.codeBlock,
+      description: m.codeBlockDesc,
+      category: "text",
       icon: Code,
       isActive: (editor) => editor.isActive("codeBlock"),
       apply: (chain) => chain.toggleCodeBlock(),

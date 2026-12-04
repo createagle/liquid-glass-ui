@@ -53,6 +53,12 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "cn"
 
+import {
+  BlockOption,
+  getBlockCategoryLabel,
+  groupBlocksByCategory,
+  type BlockCategoryKey,
+} from "../../blocks/block-options"
 import type { VellumMessages } from "../../i18n"
 const ChartEditDialog = React.lazy(() =>
   import("../chart/chart-edit-dialog").then((module) => ({
@@ -73,41 +79,6 @@ export interface SlashMenuItem {
   keywords: string[]
   category?: BlockCategoryKey
   command: (props: { editor: Editor; range: Range }) => void
-}
-
-type BlockCategoryKey = "text" | "list" | "structure" | "media" | "diagram"
-
-const BLOCK_CATEGORY_ORDER: BlockCategoryKey[] = [
-  "text",
-  "list",
-  "structure",
-  "media",
-  "diagram",
-]
-
-function getBlockCategoryLabel(
-  m: VellumMessages,
-  category: BlockCategoryKey,
-): string {
-  switch (category) {
-    case "text":
-      return m.blockCategoryText
-    case "list":
-      return m.blockCategoryList
-    case "structure":
-      return m.blockCategoryStructure
-    case "media":
-      return m.blockCategoryMedia
-    case "diagram":
-      return m.blockCategoryDiagram
-  }
-}
-
-function groupSlashMenuItems(items: SlashMenuItem[]) {
-  return BLOCK_CATEGORY_ORDER.map((category) => ({
-    category,
-    items: items.filter((item) => item.category === category),
-  })).filter((group) => group.items.length > 0)
 }
 
 function buildSlashMenuItems(m: VellumMessages): SlashMenuItem[] {
@@ -531,7 +502,7 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
     const [embedDialogOpen, setEmbedDialogOpen] = React.useState(false)
     const containerRef = React.useRef<HTMLDivElement>(null)
     const groupedItems = React.useMemo(
-      () => groupSlashMenuItems(items),
+      () => groupBlocksByCategory(items),
       [items],
     )
 
@@ -639,8 +610,9 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
                     role="option"
                     aria-selected={selected}
                     data-selected={selected}
+                    data-highlighted={selected && !isMobile ? "" : undefined}
                     className={cn(
-                      "group/slash-item flex w-full cursor-default items-center gap-2.5 text-start text-foreground outline-none select-none",
+                      "flex w-full cursor-default items-center gap-2.5 text-start text-foreground outline-none select-none",
                       isMobile
                         ? "min-h-14 px-3 py-2 active:bg-black/[0.06] dark:active:bg-white/[0.1] [&:not(:last-child)]:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.1)] dark:[&:not(:last-child)]:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.12)]"
                         : "rounded-[8px] px-2 py-1.5 data-[selected=true]:bg-(--liquid-blue) data-[selected=true]:text-white",
@@ -648,38 +620,11 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
                     onPointerEnter={() => setSelectedIndex(index)}
                     onClick={() => selectItem(item)}
                   >
-                    <span
-                      className={cn(
-                        "flex shrink-0 items-center justify-center",
-                        isMobile
-                          ? "size-9 rounded-[10px] bg-black/[0.05] dark:bg-white/[0.1]"
-                          : "size-8 rounded-[7px] bg-black/[0.05] group-data-[selected=true]/slash-item:bg-white/20 dark:bg-white/[0.08]",
-                      )}
-                    >
-                      <item.icon className="size-4" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          "block truncate",
-                          isMobile
-                            ? "text-[16px]/[21px]"
-                            : "text-[13px]/[18px] font-medium",
-                        )}
-                      >
-                        {item.title}
-                      </span>
-                      <span
-                        className={cn(
-                          "block truncate text-muted-foreground",
-                          isMobile
-                            ? "mt-0.5 text-[13px]/[18px]"
-                            : "text-[11.5px]/[15px] group-data-[selected=true]/slash-item:text-white/80",
-                        )}
-                      >
-                        {item.description}
-                      </span>
-                    </span>
+                    <BlockOption
+                      icon={item.icon}
+                      title={item.title}
+                      description={item.description}
+                    />
                   </button>
                 )
               })}

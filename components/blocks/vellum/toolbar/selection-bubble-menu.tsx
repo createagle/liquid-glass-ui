@@ -54,6 +54,10 @@ import {
   TextColorField,
 } from "../controls/text-color-panel"
 import { TextSizeField } from "../controls/text-size-panel"
+import {
+  blockOptionsMenuClassName,
+  renderBlockOptions,
+} from "../blocks/block-options"
 import { getTurnIntoItems } from "../blocks/turn-into"
 
 interface SelectionBubbleMenuProps {
@@ -329,25 +333,18 @@ export function SelectionBubbleMenu({
             title={m.turnInto}
             side="top"
             align="start"
+            className={blockOptionsMenuClassName}
             finalFocus={restoreFocus}
           >
-            <DropdownMenuRadioGroup
-              value={turnIntoItems.find((item) => item.isActive(editor))?.key ?? ""}
-            >
-              {turnIntoItems.map((item) => (
-                <DropdownMenuRadioItem
-                  key={item.key}
-                  value={item.key}
-                  onClick={() => {
-                    item.apply(editor.chain()).run()
-                    setPanel(null)
-                  }}
-                >
-                  <item.icon />
-                  {item.label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
+            {renderBlockOptions({
+              items: turnIntoItems,
+              messages: m,
+              value: turnIntoItems.find((item) => item.isActive(editor))?.key ?? "",
+              onSelect: (item) => {
+                item.apply(editor.chain()).run()
+                setPanel(null)
+              },
+            })}
           </DropdownMenuContent>
         </DropdownMenu>
         <div className="mx-0.5 h-4 w-px shrink-0 bg-black/[0.1] dark:bg-white/[0.14]" />

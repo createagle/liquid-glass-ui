@@ -2131,6 +2131,11 @@
           "target": "@components/blocks/vellum/blocks/block-node-events.ts"
         },
         {
+          "path": "components/blocks/vellum/blocks/block-options.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/blocks/block-options.tsx"
+        },
+        {
           "path": "components/blocks/vellum/blocks/drag-handle.tsx",
           "type": "registry:component",
           "target": "@components/blocks/vellum/blocks/drag-handle.tsx"

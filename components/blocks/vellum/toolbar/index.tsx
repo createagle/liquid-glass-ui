@@ -68,10 +68,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuGroup,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -118,6 +116,11 @@ import {
   TextColorField,
 } from "../controls/text-color-panel"
 import { TextSizeField } from "../controls/text-size-panel"
+import {
+  blockOptionsMenuClassName,
+  renderBlockOptions,
+  type BlockOptionItem,
+} from "../blocks/block-options"
 import { useVellumMessages, type VellumMessages } from "../i18n"
 
 /** 桌面悬浮提示；移动端 Tooltip 不拦截点击，按钮照常立即执行。 */
@@ -274,34 +277,6 @@ type BlockTypeKey =
   | "image"
   | "embed"
 
-type BlockCategoryKey = "text" | "list" | "structure" | "media" | "diagram"
-
-const BLOCK_CATEGORY_ORDER: BlockCategoryKey[] = [
-  "text",
-  "list",
-  "structure",
-  "media",
-  "diagram",
-]
-
-function getBlockCategoryLabel(
-  m: VellumMessages,
-  category: BlockCategoryKey,
-): string {
-  switch (category) {
-    case "text":
-      return m.blockCategoryText
-    case "list":
-      return m.blockCategoryList
-    case "structure":
-      return m.blockCategoryStructure
-    case "media":
-      return m.blockCategoryMedia
-    case "diagram":
-      return m.blockCategoryDiagram
-  }
-}
-
 export interface EditorToolbarProps {
   editor: Editor
   /** UI language of the editor; overrides the global `<LiquidGlassProvider locale>`. */
@@ -448,17 +423,17 @@ function EditorToolbarRoot({
     },
   })
 
-  const blockTypes: Array<{
-    key: BlockTypeKey
-    label: string
-    icon: LucideIcon
-    active: boolean
-    command: () => void
-    category: BlockCategoryKey
-  }> = [
+  const blockTypes: Array<
+    BlockOptionItem & {
+      key: BlockTypeKey
+      active: boolean
+      command: () => void
+    }
+  > = [
     {
       key: "paragraph",
       label: m.paragraph,
+      description: m.paragraphDesc,
       icon: Type,
       active: state?.isParagraph ?? false,
       category: "text",
@@ -467,6 +442,7 @@ function EditorToolbarRoot({
     {
       key: "heading1",
       label: m.heading1,
+      description: m.heading1Desc,
       icon: Heading1,
       active: state?.isHeading1 ?? false,
       category: "text",
@@ -475,6 +451,7 @@ function EditorToolbarRoot({
     {
       key: "heading2",
       label: m.heading2,
+      description: m.heading2Desc,
       icon: Heading2,
       active: state?.isHeading2 ?? false,
       category: "text",
@@ -483,6 +460,7 @@ function EditorToolbarRoot({
     {
       key: "heading3",
       label: m.heading3,
+      description: m.heading3Desc,
       icon: Heading3,
       active: state?.isHeading3 ?? false,
       category: "text",
@@ -491,6 +469,7 @@ function EditorToolbarRoot({
     {
       key: "heading4",
       label: m.heading4,
+      description: m.heading4Desc,
       icon: Heading4,
       active: state?.isHeading4 ?? false,
       category: "text",
@@ -499,6 +478,7 @@ function EditorToolbarRoot({
     {
       key: "heading5",
       label: m.heading5,
+      description: m.heading5Desc,
       icon: Heading5,
       active: state?.isHeading5 ?? false,
       category: "text",
@@ -507,6 +487,7 @@ function EditorToolbarRoot({
     {
       key: "heading6",
       label: m.heading6,
+      description: m.heading6Desc,
       icon: Heading6,
       active: state?.isHeading6 ?? false,
       category: "text",
@@ -515,6 +496,7 @@ function EditorToolbarRoot({
     {
       key: "bulletList",
       label: m.bulletList,
+      description: m.bulletListDesc,
       icon: List,
       active: state?.isBulletList ?? false,
       category: "list",
@@ -523,6 +505,7 @@ function EditorToolbarRoot({
     {
       key: "orderedList",
       label: m.orderedList,
+      description: m.orderedListDesc,
       icon: ListOrdered,
       active: state?.isOrderedList ?? false,
       category: "list",
@@ -531,6 +514,7 @@ function EditorToolbarRoot({
     {
       key: "taskList",
       label: m.taskList,
+      description: m.taskListDesc,
       icon: ListTodo,
       active: state?.isTaskList ?? false,
       category: "list",
@@ -539,6 +523,7 @@ function EditorToolbarRoot({
     {
       key: "blockquote",
       label: m.blockquote,
+      description: m.blockquoteDesc,
       icon: TextQuote,
       active: state?.isBlockquote ?? false,
       category: "text",
@@ -547,6 +532,7 @@ function EditorToolbarRoot({
     {
       key: "codeBlock",
       label: m.codeBlock,
+      description: m.codeBlockDesc,
       icon: Code,
       active: state?.isCodeBlock ?? false,
       category: "text",
@@ -555,6 +541,7 @@ function EditorToolbarRoot({
     {
       key: "table",
       label: m.table,
+      description: m.tableDesc,
       icon: TableIcon,
       active: state?.isInTable ?? false,
       category: "structure",
@@ -568,6 +555,7 @@ function EditorToolbarRoot({
     {
       key: "columns",
       label: m.columns,
+      description: m.columnsDesc,
       icon: Columns3,
       active: state?.isColumns ?? false,
       category: "structure",
@@ -576,6 +564,7 @@ function EditorToolbarRoot({
     {
       key: "card",
       label: m.card,
+      description: m.cardDesc,
       icon: SquareStack,
       active: state?.isCard ?? false,
       category: "structure",
@@ -584,6 +573,7 @@ function EditorToolbarRoot({
     {
       key: "toggle",
       label: m.toggle,
+      description: m.toggleDesc,
       icon: ChevronRight,
       active: state?.isToggle ?? false,
       category: "structure",
@@ -592,6 +582,7 @@ function EditorToolbarRoot({
     {
       key: "math",
       label: m.mathFormula,
+      description: m.mathDesc,
       icon: Sigma,
       active: state?.isMath ?? false,
       category: "structure",
@@ -600,6 +591,7 @@ function EditorToolbarRoot({
     {
       key: "chart",
       label: m.chart,
+      description: m.chartDesc,
       icon: BarChart3,
       active: state?.isChart ?? false,
       category: "diagram",
@@ -608,6 +600,7 @@ function EditorToolbarRoot({
     {
       key: "mermaid",
       label: m.mermaid,
+      description: m.mermaidDesc,
       icon: Shapes,
       active: state?.isMermaid ?? false,
       category: "diagram",
@@ -617,6 +610,7 @@ function EditorToolbarRoot({
     {
       key: "excalidraw",
       label: m.excalidraw,
+      description: m.excalidrawDesc,
       icon: PenTool,
       active: state?.isExcalidraw ?? false,
       category: "diagram",
@@ -630,6 +624,7 @@ function EditorToolbarRoot({
     {
       key: "mindMap",
       label: m.mindMap,
+      description: m.mindMapDesc,
       icon: Network,
       active: state?.isMindMap ?? false,
       category: "diagram",
@@ -643,6 +638,7 @@ function EditorToolbarRoot({
     {
       key: "drawio",
       label: m.drawio,
+      description: m.drawioDesc,
       icon: Workflow,
       active: state?.isDrawio ?? false,
       category: "diagram",
@@ -656,6 +652,7 @@ function EditorToolbarRoot({
     {
       key: "divider",
       label: m.divider,
+      description: m.dividerDesc,
       icon: Minus,
       active: state?.isDivider ?? false,
       category: "structure",
@@ -664,6 +661,7 @@ function EditorToolbarRoot({
     {
       key: "file",
       label: m.file,
+      description: m.fileDesc,
       icon: FileText,
       active: state?.isFile ?? false,
       category: "media",
@@ -672,6 +670,7 @@ function EditorToolbarRoot({
     {
       key: "image",
       label: m.image,
+      description: m.imageDesc,
       icon: ImagePlus,
       active: state?.isImage ?? false,
       category: "media",
@@ -680,6 +679,7 @@ function EditorToolbarRoot({
     {
       key: "embed",
       label: m.embed,
+      description: m.embedDesc,
       icon: Frame,
       active: state?.isEmbed ?? false,
       category: "media",
@@ -688,6 +688,7 @@ function EditorToolbarRoot({
     {
       key: "inlineIcon",
       label: m.inlineIcon,
+      description: m.inlineIconDesc,
       icon: Star,
       active: state?.isInlineIcon ?? false,
       category: "media",
@@ -695,14 +696,9 @@ function EditorToolbarRoot({
     },
   ]
 
-  const blockTypeGroups = BLOCK_CATEGORY_ORDER.map((category) => ({
-    category,
-    items: blockTypes.filter(
-      (block) =>
-        block.category === category &&
-        (!state?.isToggleTitle || ["inlineIcon", "math"].includes(block.key)),
-    ),
-  })).filter((group) => group.items.length > 0)
+  const availableBlockTypes = state?.isToggleTitle
+    ? blockTypes.filter((block) => ["inlineIcon", "math"].includes(block.key))
+    : blockTypes
 
   const currentBlock = blockTypes.find((block) => block.active) ?? blockTypes[0]
 
@@ -730,6 +726,7 @@ function EditorToolbarRoot({
   const currentAlignment =
     alignments.slice(1).find((alignment) => alignment.active) ?? alignments[0]
 
+  const blockPickedRef = React.useRef(false)
   const [linkOpen, setLinkOpen] = React.useState(false)
   const [linkUrl, setLinkUrl] = React.useState("")
   const [fileOpen, setFileOpen] = React.useState(false)
@@ -837,7 +834,11 @@ function EditorToolbarRoot({
         <ToolbarSeparator />
 
         {/* Block type */}
-        <DropdownMenu>
+        <DropdownMenu
+          onOpenChange={(open) => {
+            if (open) blockPickedRef.current = false
+          }}
+        >
           <ToolbarTooltip label={m.turnInto}>
             <DropdownMenuTrigger
               render={
@@ -860,29 +861,21 @@ function EditorToolbarRoot({
             />
           </ToolbarTooltip>
           <DropdownMenuContent
+            title={m.turnInto}
             align="start"
-            className="max-h-80 w-52 overflow-y-auto"
+            className={blockOptionsMenuClassName}
+            // 选中后焦点由命令或随后打开的对话框接管；直接关闭则回到按钮
+            finalFocus={() => !blockPickedRef.current}
           >
-            {blockTypeGroups.map((group, groupIndex) => (
-              <DropdownMenuGroup key={group.category}>
-                {groupIndex > 0 && <DropdownMenuSeparator />}
-                <DropdownMenuLabel>
-                  {getBlockCategoryLabel(m, group.category)}
-                </DropdownMenuLabel>
-                <DropdownMenuRadioGroup value={currentBlock.key}>
-                  {group.items.map((block) => (
-                    <DropdownMenuRadioItem
-                      key={block.key}
-                      value={block.key}
-                      onClick={block.command}
-                    >
-                      <block.icon />
-                      {block.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuGroup>
-            ))}
+            {renderBlockOptions({
+              items: availableBlockTypes,
+              messages: m,
+              value: currentBlock.key,
+              onSelect: (block) => {
+                blockPickedRef.current = true
+                block.command()
+              },
+            })}
           </DropdownMenuContent>
         </DropdownMenu>
 

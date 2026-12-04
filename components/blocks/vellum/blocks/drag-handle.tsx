@@ -59,6 +59,7 @@ import {
   normalizeBlockColor,
 } from "../extensions/content-blocks/icon"
 import type { VellumMessages } from "../i18n"
+import { blockOptionsMenuClassName, renderBlockOptions } from "./block-options"
 import { toast } from "@/components/ui/toast"
 import {
   convertNodeResource,
@@ -566,16 +567,12 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                 <RefreshCw />
                 {m.turnInto}
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                {turnIntoItems.map((item) => (
-                  <DropdownMenuItem
-                    key={item.key}
-                    onClick={() => applyToTarget(item.apply)}
-                  >
-                    <item.icon />
-                    {item.label}
-                  </DropdownMenuItem>
-                ))}
+              <DropdownMenuSubContent className={blockOptionsMenuClassName}>
+                {renderBlockOptions({
+                  items: turnIntoItems,
+                  messages: m,
+                  onSelect: (item) => applyToTarget(item.apply),
+                })}
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           )}
