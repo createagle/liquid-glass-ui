@@ -3,6 +3,7 @@ import { Geist } from 'next/font/google';
 import { Provider } from '@/components/provider';
 import { DEFAULT_LANGUAGE, HTML_LANG_MAP } from '@/lib/i18n';
 import { SITE_MESSAGES } from '@/lib/locales';
+import { siteUrl } from '@/lib/shared';
 import { cn } from '@/lib/utils';
 import './global.css';
 
@@ -12,6 +13,7 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'Liquid Glass UI',
     template: '%s | Liquid Glass UI',

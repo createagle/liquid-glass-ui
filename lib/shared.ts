@@ -3,6 +3,7 @@ import { createGetUrl } from 'fumadocs-core/source';
 export const appName = 'Liquid Glass UI';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
+export const homeImageRoute = '/og/home.png';
 
 /** Public site origin, used for absolute links handed to external services. */
 export const siteUrl = (
@@ -24,8 +25,9 @@ export const gitConfig = {
 
 const getImageUrl = createGetUrl(docsImageRoute);
 
-export function getPageImageUrl(page: { slugs: string[]; locale?: string }) {
+/** Share image of a docs page, without `basePath`. */
+export function getPageImagePath(page: { slugs: string[] }) {
   const segments = [...page.slugs, 'image.png'];
 
-  return { segments, url: withBasePath(getImageUrl(segments)) };
+  return { segments, path: getImageUrl(segments) };
 }

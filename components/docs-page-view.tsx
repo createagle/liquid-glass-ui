@@ -16,8 +16,9 @@ import {
   DocsTitle,
   type DocsPageNavLink,
 } from '@/components/ui/docs-page';
-import { getPageImageUrl, gitConfig, withBasePath } from '@/lib/shared';
+import { docsRoute, getPageImagePath, gitConfig, withBasePath } from '@/lib/shared';
 import { DEFAULT_LANGUAGE, type AppLocale } from '@/lib/i18n';
+import { pageMetadata } from '@/lib/metadata';
 
 function flattenTreePages(nodes: PageTree.Node[]): PageTree.Item[] {
   const pages: PageTree.Item[] = [];
@@ -117,8 +118,10 @@ export function getDocsPageMetadata({
   return {
     title: page.data.title,
     description: page.data.description,
-    openGraph: {
-      images: getPageImageUrl(page).url,
-    },
+    ...pageMetadata({
+      lang,
+      path: [docsRoute, ...page.slugs].join('/'),
+      image: getPageImagePath(page).path,
+    }),
   };
 }

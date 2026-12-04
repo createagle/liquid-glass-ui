@@ -4,7 +4,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "build": "pnpm registry:build && next build",
+    "build": "pnpm registry:build && next build && node scripts/localize-html.mjs",
     "dev": "next dev",
     "registry:sync": "node scripts/sync-registry.mjs",
     "registry:build": "pnpm registry:sync && shadcn build registry.json -o public/r",

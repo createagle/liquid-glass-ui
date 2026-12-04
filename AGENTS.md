@@ -81,6 +81,7 @@
 
 ### 2.5 纯静态导出与 Registry 兼容性
 - `next.config.mjs` 启用了 `output: 'export'`。所有动态路由（如 `/preview/[name]`、`/docs/[[...slug]]`）必须实现 `generateStaticParams()`，切勿引入服务端 runtime API、动态 cookies/headers 或数据库依赖。
+- **页面元数据（SEO）**：新增可被搜索的页面必须用 `lib/metadata.ts` 的 `pageMetadata({ lang, path, image })` 生成 `canonical` / `hreflang` / Open Graph（Next 对 `alternates` 与 `openGraph` 是整体覆盖而非合并，不要在页面里另写），并加入 `app/sitemap.ts`；分享图统一用 `lib/og-image.tsx` 的 `brandOgImage()`。所有语言共用一个根布局，导出的 HTML 一律是 `lang="en"`，由 `pnpm build` 末尾的 `scripts/localize-html.mjs` 按页面的 `hreflang` 改写 `<html lang dir>`（缺少 `canonical` 的页面会使构建失败）；不要为此拆成多个根布局，否则切换语言会整页刷新。
 - 区块（`components/blocks/*`）同样只能依赖 npm 包、`hooks/*`、`lib/*`、`components/ui/*` 与其他区块，文档放在 `content/docs/blocks/`。
 - 不要随意在 `components/ui/` 中引用文档站专用组件（`components/ui/*` 只应依赖 npm 包、`hooks/*`、`lib/utils`、`lib/liquid-motion` 或其他 `components/ui/*`），确保 `scripts/sync-registry.mjs` 能干净打包为独立可用的 shadcn Registry 项。
 
@@ -118,7 +119,7 @@ pnpm dev             # 启动本地文档站开发服务器 (http://localhost:30
 pnpm types:check     # Next typegen + TypeScript 全量类型检查
 pnpm registry:sync   # 仅同步生成根目录 registry.json
 pnpm registry:build  # 同步 registry.json 并编译生成 public/r/*.json
-pnpm build           # 完整构建（自动执行 registry:build + next build 纯静态导出到 out/）
+pnpm build           # 完整构建（registry:build + next build 纯静态导出到 out/ + localize-html 改写 <html lang dir>）
 pnpm start           # 启动静态产物预览服务 (serve out)
 ```
 
