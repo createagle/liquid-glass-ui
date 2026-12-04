@@ -39,7 +39,7 @@ npx shadcn@latest add @liquid-glass/drawer
 Auf Smartphones wird ein `DropdownMenu`, `ContextMenu`, `Popover`, `Select`, `Combobox` oder `Command`, das innerhalb eines unteren Drawers geöffnet wird, zur nächsten Seite dieses Drawers – wie in den iOS-Einstellungen – statt einen zweiten Drawer darüberzulegen. Dies geschieht automatisch und funktioniert auch, wenn das Menü in einer eigenen Komponente verpackt ist:
 
 - **Zurück** kehrt zur vorherigen Seite zurück, ebenso wie das Auswählen eines Eintrags, der sein Menü schließt, <kbd>Esc</kbd> und die Android-Zurück-Geste. Herunterwischen oder Tippen außerhalb schließt den gesamten Drawer.
-- Der Seitentitel stammt aus `title` auf `DropdownMenuContent` / `ContextMenuContent` und `SelectContent`, aus `mobileTitle` auf `ComboboxContent` / `Command` oder aus `PopoverTitle` innerhalb von `PopoverHeader`.
+- Der Seitentitel stammt aus `title` auf `DropdownMenuContent` / `ContextMenuContent` und `SelectContent` / `CommandDialog`, aus `mobileTitle` auf `ComboboxContent` / `Command` oder aus `PopoverTitle` innerhalb von `PopoverHeader`.
 - Integrierte Trigger zeigen dort „›“ statt ihres üblichen Pfeils. In eigenen Triggern den Pfeil in `<DrawerPageChevron>` einschließen.
 - Die vorherige Seite bleibt gemountet und behält ihren Zustand.
 - `Dialog`, `AlertDialog`, `Sheet` und ein verschachtelter `Drawer` öffnen weiterhin darüber.

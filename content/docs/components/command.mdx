@@ -44,7 +44,7 @@ npx shadcn@latest add @liquid-glass/command
 
 ## In a Drawer [#in-drawer]
 
-On phones, `Command` inside a bottom drawer opens as the [next page of that drawer](/docs/components/drawer#pages) instead of a second drawer on top. On desktop it stays floating. The outer panel here is a `Popover`, which becomes a bottom drawer on phones:
+On phones, `CommandDialog` inside a bottom drawer opens as the [next page of that drawer](/docs/components/drawer#pages) instead of a second drawer on top. On desktop it stays floating. A `Command` placed directly in the panel is shown inline on desktop, so use `CommandDialog` when it should float. The outer panel here is a `Popover`, which becomes a bottom drawer on phones:
 
 <ComponentPreview name="command-in-drawer" />
 

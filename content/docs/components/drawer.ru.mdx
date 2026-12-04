@@ -39,7 +39,7 @@ npx shadcn@latest add @liquid-glass/drawer
 На телефонах `DropdownMenu`, `ContextMenu`, `Popover`, `Select`, `Combobox` или `Command`, открытый внутри нижнего Drawer, становится следующей страницей этого Drawer, как в Настройках iOS, вместо наложения второго Drawer поверх. Это происходит автоматически и работает даже тогда, когда меню обёрнуто в ваш собственный компонент:
 
 - **Назад** возвращает на предыдущую страницу, как и выбор пункта, закрывающего меню, клавиша <kbd>Esc</kbd> и жест «назад» в Android. Свайп вниз или нажатие снаружи закрывает весь Drawer.
-- Заголовок страницы берётся из `title` у `DropdownMenuContent` / `ContextMenuContent` и `SelectContent`, из `mobileTitle` у `ComboboxContent` / `Command` либо из `PopoverTitle` внутри `PopoverHeader`.
+- Заголовок страницы берётся из `title` у `DropdownMenuContent` / `ContextMenuContent` и `SelectContent` / `CommandDialog`, из `mobileTitle` у `ComboboxContent` / `Command` либо из `PopoverTitle` внутри `PopoverHeader`.
 - Встроенные триггеры показывают там «›» вместо обычной стрелки. В собственном триггере оберните стрелку в `<DrawerPageChevron>`.
 - Предыдущая страница остаётся смонтированной и сохраняет своё состояние.
 - `Dialog`, `AlertDialog`, `Sheet` и вложенный `Drawer` по-прежнему открываются поверх.

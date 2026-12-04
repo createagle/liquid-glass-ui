@@ -26,6 +26,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from '@/components/ui/command';
+import { DrawerPageChevron } from '@/components/ui/drawer';
 import { Kbd } from '@/components/ui/kbd';
 import {
   Popover,
@@ -189,7 +190,13 @@ export function CommandDialogDemo({ glass = true }: { glass?: boolean }) {
 
 /** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
 export function CommandInDrawerDemo({ glass = true }: { glass?: boolean }) {
+  const [open, setOpen] = React.useState(false);
   const [action, setAction] = React.useState('Calculator');
+
+  const choose = (app: string) => {
+    setAction(app);
+    setOpen(false);
+  };
 
   return (
     <Popover>
@@ -200,37 +207,52 @@ export function CommandInDrawerDemo({ glass = true }: { glass?: boolean }) {
           </Button>
         }
       />
-      <PopoverContent glass={glass} className="w-80">
+      <PopoverContent glass={glass} className="w-72">
         <PopoverHeader>
           <PopoverTitle>Action Button</PopoverTitle>
         </PopoverHeader>
         <p className="text-[15px] text-muted-foreground md:text-[13px]">
           Opens <span className="font-medium text-foreground">{action}</span>
         </p>
-        <Command mobileTriggerPlaceholder="Choose an app" mobileTitle="Choose an App">
-          <CommandInput placeholder="Search apps" />
-          <CommandList>
-            <CommandEmpty>No apps found</CommandEmpty>
-            <CommandGroup heading="Apps">
-              <CommandItem onSelect={() => setAction('Calculator')}>
-                <CalculatorIcon />
-                Calculator
-              </CommandItem>
-              <CommandItem onSelect={() => setAction('Calendar')}>
-                <CalendarIcon />
-                Calendar
-              </CommandItem>
-              <CommandItem onSelect={() => setAction('Files')}>
-                <FolderOpenIcon />
-                Files
-              </CommandItem>
-              <CommandItem onSelect={() => setAction('Settings')}>
-                <SettingsIcon />
-                Settings
-              </CommandItem>
-            </CommandGroup>
-          </CommandList>
-        </Command>
+        <Button
+          variant="secondary"
+          className="w-full justify-between"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+        >
+          <span className="inline-flex items-center gap-2">
+            <SearchIcon />
+            Choose an App
+          </span>
+          <DrawerPageChevron>{null}</DrawerPageChevron>
+        </Button>
+        <CommandDialog open={open} onOpenChange={setOpen} title="Choose an App">
+          <Command>
+            <CommandInput placeholder="Search apps" />
+            <CommandList>
+              <CommandEmpty>No apps found</CommandEmpty>
+              <CommandGroup heading="Apps">
+                <CommandItem onSelect={() => choose('Calculator')}>
+                  <CalculatorIcon />
+                  Calculator
+                </CommandItem>
+                <CommandItem onSelect={() => choose('Calendar')}>
+                  <CalendarIcon />
+                  Calendar
+                </CommandItem>
+                <CommandItem onSelect={() => choose('Files')}>
+                  <FolderOpenIcon />
+                  Files
+                </CommandItem>
+                <CommandItem onSelect={() => choose('Settings')}>
+                  <SettingsIcon />
+                  Settings
+                </CommandItem>
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </CommandDialog>
       </PopoverContent>
     </Popover>
   );

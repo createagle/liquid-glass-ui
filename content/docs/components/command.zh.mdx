@@ -45,7 +45,7 @@ npx shadcn@latest add @liquid-glass/command
 
 ## 在抽屉中使用 [#in-drawer]
 
-手机端在底部抽屉里打开 `Command` 时，它会成为[当前抽屉的下一页](/zh/docs/components/drawer#pages)，不再叠加第二个抽屉；桌面端仍是悬浮浮层。示例外层使用 `Popover`，它在手机端自动变为底部抽屉：
+手机端在底部抽屉里打开 `CommandDialog` 时，它会成为[当前抽屉的下一页](/zh/docs/components/drawer#pages)，不再叠加第二个抽屉；桌面端仍是悬浮浮层。直接放在面板里的 `Command` 在桌面端是内嵌显示，需要悬浮时请用 `CommandDialog`。示例外层使用 `Popover`，它在手机端自动变为底部抽屉：
 
 <ComponentPreview name="command-in-drawer" />
 

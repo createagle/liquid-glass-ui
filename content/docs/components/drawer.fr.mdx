@@ -39,7 +39,7 @@ npx shadcn@latest add @liquid-glass/drawer
 Sur téléphone, un `DropdownMenu`, un `ContextMenu`, un `Popover`, un `Select`, un `Combobox` ou un `Command` ouvert dans un tiroir inférieur devient la page suivante de ce tiroir, comme dans Réglages iOS, au lieu d'empiler un second tiroir par-dessus. C'est automatique et fonctionne aussi lorsque le menu est encapsulé dans votre propre composant :
 
 - **Retour** revient à la page précédente, tout comme choisir un élément qui ferme son menu, appuyer sur <kbd>Esc</kbd> ou le geste retour d'Android. Glisser vers le bas ou appuyer à l'extérieur ferme tout le tiroir.
-- Le titre de la page provient de `title` sur `DropdownMenuContent` / `ContextMenuContent` et `SelectContent`, de `mobileTitle` sur `ComboboxContent` / `Command`, ou de `PopoverTitle` dans `PopoverHeader`.
+- Le titre de la page provient de `title` sur `DropdownMenuContent` / `ContextMenuContent` et `SelectContent` / `CommandDialog`, de `mobileTitle` sur `ComboboxContent` / `Command`, ou de `PopoverTitle` dans `PopoverHeader`.
 - Les déclencheurs intégrés y affichent « › » au lieu de leur flèche habituelle. Dans votre propre déclencheur, placez la flèche dans `<DrawerPageChevron>`.
 - La page précédente reste montée et conserve son état.
 - `Dialog`, `AlertDialog`, `Sheet` et un `Drawer` imbriqué continuent de s'ouvrir par-dessus.

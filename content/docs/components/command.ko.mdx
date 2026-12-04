@@ -44,7 +44,7 @@ npx shadcn@latest add @liquid-glass/command
 
 ## 드로어에서 사용 [#in-drawer]
 
-모바일에서 하단 드로어 안의 `Command` 컴포넌트는 두 번째 드로어를 겹치지 않고 [같은 드로어의 다음 페이지](/ko/docs/components/drawer#pages)로 열립니다. 데스크톱에서는 그대로 플로팅으로 표시됩니다. 예제의 바깥 패널은 `Popover`이며 모바일에서 자동으로 하단 드로어가 됩니다:
+모바일에서 하단 드로어 안의 `CommandDialog`는 두 번째 드로어를 겹치지 않고 [같은 드로어의 다음 페이지](/ko/docs/components/drawer#pages)로 열립니다. 데스크톱에서는 그대로 플로팅으로 표시됩니다. 패널에 직접 넣은 `Command` 컴포넌트는 데스크톱에서 인라인으로 표시되므로, 플로팅이 필요하면 `CommandDialog`를 사용하세요. 예제의 바깥 패널은 `Popover`이며 모바일에서 자동으로 하단 드로어가 됩니다:
 
 <ComponentPreview name="command-in-drawer" />
 

@@ -395,6 +395,27 @@ function CommandDialogRoot({
     [handleOpenChange, isMobile]
   )
 
+  // Inside a bottom drawer the palette is its next page
+  const page = useDrawerPage({
+    enabled: isMobile,
+    open: currentOpen,
+    onOpenChange: handleOpenChange,
+  })
+
+  if (page) {
+    return (
+      <CommandContext.Provider value={ctxValue}>
+        <DrawerPage
+          data-slot="command-dialog-content"
+          page={page}
+          title={resolvedTitle}
+        >
+          {children}
+        </DrawerPage>
+      </CommandContext.Provider>
+    )
+  }
+
   if (isMobile) {
     return (
       <CommandContext.Provider value={ctxValue}>

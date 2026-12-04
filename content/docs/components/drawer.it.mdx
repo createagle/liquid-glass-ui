@@ -39,7 +39,7 @@ npx shadcn@latest add @liquid-glass/drawer
 Su smartphone, un `DropdownMenu`, un `ContextMenu`, un `Popover`, un `Select`, un `Combobox` o un `Command` aperto dentro un drawer inferiore diventa la pagina successiva di quel drawer, come nelle Impostazioni iOS, invece di sovrapporre un secondo drawer. È automatico e funziona anche quando il menu è avvolto nel tuo componente:
 
 - **Indietro** riporta alla pagina precedente, così come scegliere una voce che chiude il menu, premere <kbd>Esc</kbd> e il gesto indietro di Android. Scorrere verso il basso o toccare fuori chiude l'intero drawer.
-- Il titolo della pagina proviene da `title` su `DropdownMenuContent` / `ContextMenuContent` e `SelectContent`, da `mobileTitle` su `ComboboxContent` / `Command`, oppure da `PopoverTitle` dentro `PopoverHeader`.
+- Il titolo della pagina proviene da `title` su `DropdownMenuContent` / `ContextMenuContent` e `SelectContent` / `CommandDialog`, da `mobileTitle` su `ComboboxContent` / `Command`, oppure da `PopoverTitle` dentro `PopoverHeader`.
 - I trigger integrati lì mostrano «›» al posto della freccia abituale. In un trigger personalizzato, racchiudi la freccia in `<DrawerPageChevron>`.
 - La pagina precedente rimane montata e conserva il proprio stato.
 - `Dialog`, `AlertDialog`, `Sheet` e un `Drawer` annidato continuano ad aprirsi sopra.
