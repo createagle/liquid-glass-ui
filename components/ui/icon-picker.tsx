@@ -120,6 +120,7 @@ function toIconifyId(name: string) {
  * render without bundling whole icon sets.
  */
 function DynamicIcon({ name, ...props }: DynamicIconProps) {
+  const reduceMotion = useLiquidReducedMotion()
   return (
     <Icon
       icon={toIconifyId(name)}
@@ -134,6 +135,7 @@ function DynamicIcon({ name, ...props }: DynamicIconProps) {
             height={props.height ?? props.width ?? "1em"}
             className={cn(
               "shrink-0 animate-pulse rounded-[4px] bg-black/[0.08] motion-reduce:animate-none dark:bg-white/[0.12]",
+              reduceMotion && "animate-none",
               props.className
             )}
             style={{

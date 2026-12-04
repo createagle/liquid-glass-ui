@@ -611,6 +611,9 @@
       "dependencies": [
         "@base-ui/react",
         "cn"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json"
       ]
     },
     {
@@ -1114,8 +1117,7 @@
         }
       ],
       "dependencies": [
-        "cn",
-        "motion"
+        "cn"
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
@@ -1351,6 +1353,7 @@
         "cn"
       ],
       "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
       ]
     },
@@ -1564,6 +1567,7 @@
         "cn"
       ],
       "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
       ]
     },
@@ -1820,6 +1824,7 @@
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/collapsible.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
       ]
     },

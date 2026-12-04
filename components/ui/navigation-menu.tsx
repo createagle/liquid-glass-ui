@@ -16,6 +16,7 @@ import {
   LiquidGlassComponentConfig,
   type LiquidGlassTextProps,
   useLiquidGlassPortalProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 export interface NavigationMenuMessages {
@@ -415,6 +416,7 @@ function NavigationMenuTrigger({
   children,
   ...props
 }: NavigationMenuTriggerProps) {
+  const reduceMotion = useLiquidReducedMotion()
   const { isMobile, activeValue, openItem } = useNavigationMenuContext()
   const itemCtx = React.useContext(NavigationMenuItemContext)
 
@@ -450,7 +452,10 @@ function NavigationMenuTrigger({
       >
         {children}{" "}
         <ChevronDownIcon
-          className="relative top-px ms-1 size-3.5 opacity-70 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-popup-open/navigation-menu-trigger:rotate-180"
+          className={cn(
+            "relative top-px ms-1 size-3.5 opacity-70 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-popup-open/navigation-menu-trigger:rotate-180",
+            reduceMotion && "transition-none"
+          )}
           aria-hidden="true"
         />
       </NavigationMenuMobileTrigger>
@@ -471,7 +476,10 @@ function NavigationMenuTrigger({
     >
       {children}{" "}
       <ChevronDownIcon
-        className="relative top-px ms-1 size-3.5 opacity-70 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-popup-open/navigation-menu-trigger:rotate-180"
+        className={cn(
+          "relative top-px ms-1 size-3.5 opacity-70 transition-transform duration-240 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-data-popup-open/navigation-menu-trigger:rotate-180",
+          reduceMotion && "transition-none"
+        )}
         aria-hidden="true"
       />
     </NavigationMenuPrimitive.Trigger>
@@ -483,6 +491,7 @@ function NavigationMenuContent({
   children,
   ...props
 }: NavigationMenuPrimitive.Content.Props) {
+  const reduceMotion = useLiquidReducedMotion()
   const { isMobile, renderedValue, drawerSlotEl } = useNavigationMenuContext()
   const itemCtx = React.useContext(NavigationMenuItemContext)
 
@@ -516,10 +525,14 @@ function NavigationMenuContent({
       data-slot="navigation-menu-content"
       className={cn(
         "max-h-[calc(100dvh-7rem)] w-auto overflow-x-hidden overflow-y-auto p-2.5 data-starting-style:overflow-hidden data-ending-style:overflow-hidden",
-        "transition-[opacity,transform,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-        "data-starting-style:opacity-0 data-ending-style:opacity-0",
-        "data-starting-style:data-[activation-direction=left]:-translate-x-10 data-starting-style:data-[activation-direction=right]:translate-x-10",
-        "data-ending-style:data-[activation-direction=left]:translate-x-10 data-ending-style:data-[activation-direction=right]:-translate-x-10",
+        "duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:opacity-0 data-ending-style:opacity-0",
+        reduceMotion
+          ? "transition-opacity"
+          : [
+              "transition-[opacity,transform,translate]",
+              "data-starting-style:data-[activation-direction=left]:-translate-x-10 data-starting-style:data-[activation-direction=right]:translate-x-10",
+              "data-ending-style:data-[activation-direction=left]:translate-x-10 data-ending-style:data-[activation-direction=right]:-translate-x-10",
+            ],
         "**:data-[slot=navigation-menu-link]:focus:outline-none",
         className
       )}
@@ -539,6 +552,7 @@ function NavigationMenuPositioner({
   collisionPadding = 12,
   ...props
 }: NavigationMenuPrimitive.Positioner.Props) {
+  const reduceMotion = useLiquidReducedMotion()
   const portalProps = useLiquidGlassPortalProps()
   const { glass, isMobile } = useNavigationMenuContext()
 
@@ -556,7 +570,9 @@ function NavigationMenuPositioner({
         collisionPadding={collisionPadding}
         className={cn(
           "isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-[calc(100vw-1.5rem)] outline-none",
-          "transition-[top,left,right,bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none data-instant:transition-none",
+          reduceMotion
+            ? "transition-none"
+            : "transition-[top,left,right,bottom] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-instant:transition-none",
           "data-[side=bottom]:before:absolute data-[side=bottom]:before:inset-x-0 data-[side=bottom]:before:-top-3 data-[side=bottom]:before:h-3",
           className
         )}
@@ -566,9 +582,10 @@ function NavigationMenuPositioner({
           data-slot="navigation-menu-popup"
           className={cn(
             "relative isolate h-(--popup-height) max-h-[calc(100dvh-7rem)] w-(--popup-width) max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) overflow-hidden rounded-[22px] outline-none",
-            "transition-[opacity,transform,width,height,scale,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            "data-starting-style:scale-[0.94] data-starting-style:opacity-0",
-            "data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-160",
+            "duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-160",
+            reduceMotion
+              ? "transition-opacity"
+              : "transition-[opacity,transform,width,height,scale,translate] data-starting-style:scale-[0.94] data-ending-style:scale-[0.96]",
             "bg-transparent text-neutral-900 dark:text-white",
             "shadow-[0_20px_52px_-10px_rgba(0,0,0,0.22),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
             "dark:shadow-[0_24px_58px_-10px_rgba(0,0,0,0.66),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]"

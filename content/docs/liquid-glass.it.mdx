@@ -123,7 +123,7 @@ I valori di `LiquidGlassConfig` sono fissi (li controlli tu). Per una tinta loca
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
 | `messages` | `messages={{ select: { title: '…' } }}`, organizzato per componente | `<Select messages={{ title: '…' }}>` |
 | `glass` | `<LiquidGlassProvider glass={false}>` rende opachi tutti i componenti | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` disattiva le animazioni a molla di Motion | `<Switch disableMotion={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` disattiva i movimenti; i livelli si limitano a dissolversi | `<Switch disableMotion={false}>` |
 | `tint` / `accent` | `<LiquidGlassProvider>` più esterno (`defaultTint` / `accent`, scritti su `:root`) | `<LiquidGlassConfig tint accent>` per una regione, oppure un provider annidato |
 
 <ComponentPreview name="liquid-glass-config" />
@@ -176,7 +176,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Callback al cambio lingua (`tag` conserva le lingue personalizzate come `'vi'`) |
 | `messages` | `LiquidGlassMessages` | — | Sovrascritture globali dei testi per componente (`{ select: { … }, dataTable: { … } }`); prevale il `messages` del singolo componente |
 | `glass` | `boolean` | `true` | Materiale predefinito di tutti i componenti senza `glass` impostato; `false` li rende tutti opachi. Prevale il `glass` del singolo componente |
-| `disableMotion` | `boolean` | `false` | Disattiva le animazioni a molla di Motion (scala alla pressione, indicatori liquidi, transizioni dei menu) di tutti i componenti senza `disableMotion` impostato. Prevale il `disableMotion` del singolo componente; la preferenza di sistema «Riduci movimento» vale sempre |
+| `disableMotion` | `boolean` | `false` | Disattiva i movimenti (molle, scorrimenti, ridimensionamenti, espansioni) di tutti i componenti senza `disableMotion` impostato: i livelli in sovrimpressione si limitano a dissolversi e il resto passa subito allo stato finale. Prevale il `disableMotion` del singolo componente; la preferenza di sistema «Riduci movimento» vale sempre |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | Chiave `localStorage`; `false` per disabilitare |
 | `syncToRoot` | `boolean` | `true` esterno, `false` annidato | Se tinta e accento vanno su `:root` (globale) o sul sottoalbero del provider e sui suoi overlay (locale). Rilevato automaticamente; serve di rado |
 

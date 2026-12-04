@@ -1037,6 +1037,7 @@ function ProgressCircle({
   min?: number
   max?: number
 }) {
+  const reduceMotion = useLiquidReducedMotion()
   const normalized = Math.min(max, Math.max(min, value))
   const radius = size / 2 - strokeWidth
   const circumference = 2 * Math.PI * radius
@@ -1072,7 +1073,10 @@ function ProgressCircle({
         strokeDashoffset={circumference - progress}
         strokeLinecap="round"
         transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        className="transition-[stroke-dashoffset] duration-200 ease-out motion-reduce:transition-none"
+        className={cn(
+          "transition-[stroke-dashoffset] duration-200 ease-out motion-reduce:transition-none",
+          reduceMotion && "transition-none"
+        )}
       />
     </svg>
   )

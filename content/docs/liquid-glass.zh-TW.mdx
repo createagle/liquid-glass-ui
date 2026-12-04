@@ -127,7 +127,7 @@ export function AppearanceSettings() {
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
 | `messages` | `messages={{ select: { title: '…' } }}`，按元件分鍵 | `<Select messages={{ title: '…' }}>` |
 | `glass` | `<LiquidGlassProvider glass={false}>` 全部元件不透明 | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` 關閉 Motion 彈簧動效 | `<Switch disableMotion={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` 關閉位移類動效，浮層只淡入淡出 | `<Switch disableMotion={false}>` |
 | `tint` / `accent` | 最外層 `<LiquidGlassProvider>`（`defaultTint` / `accent`，寫入 `:root`） | `<LiquidGlassConfig tint accent>` 作用於一個區域，或嵌套一層 Provider |
 
 <ComponentPreview name="liquid-glass-config" />
@@ -180,7 +180,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | 語言變更回調（`tag` 保留 `'vi'` 等自訂語言） |
 | `messages` | `LiquidGlassMessages` | — | 按元件分鍵的全局文案覆蓋（`{ select: { … }, dataTable: { … } }`），元件自身的 `messages` 優先 |
 | `glass` | `boolean` | `true` | 所有未傳 `glass` 的元件的預設材質，`false` 時全部不透明；元件自身的 `glass` 優先 |
-| `disableMotion` | `boolean` | `false` | 關閉所有未傳 `disableMotion` 的元件的 Motion 彈簧動效（按壓縮放、液態指示器、選單切換）；元件自身的 `disableMotion` 優先，系統「減少動態效果」始終生效 |
+| `disableMotion` | `boolean` | `false` | 關閉所有未傳 `disableMotion` 的元件的動效（彈簧、滑動、縮放、展開）：浮層只淡入淡出，其餘直接到達最終狀態；元件自身的 `disableMotion` 優先，系統「減少動態效果」始終生效 |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage` 持久化鍵名，傳 `false` 關閉持久化 |
 | `syncToRoot` | `boolean` | 最外層為 `true`，嵌套時為 `false` | 通透度與強調色寫入 `:root`（全局），還是只作用於該 Provider 子樹及其浮層（局部）；自動判斷，一般無需傳入 |
 

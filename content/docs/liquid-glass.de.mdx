@@ -123,7 +123,7 @@ Die Werte von `LiquidGlassConfig` sind fest (du steuerst sie). Soll der Nutzer e
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
 | `messages` | `messages={{ select: { title: '…' } }}`, nach Komponente gegliedert | `<Select messages={{ title: '…' }}>` |
 | `glass` | `<LiquidGlassProvider glass={false}>` rendert alle Komponenten deckend | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` schaltet die Motion-Federanimationen ab | `<Switch disableMotion={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` schaltet Bewegungen ab; Overlays blenden nur noch | `<Switch disableMotion={false}>` |
 | `tint` / `accent` | Äußerster `<LiquidGlassProvider>` (`defaultTint` / `accent`, auf `:root` geschrieben) | `<LiquidGlassConfig tint accent>` für einen Bereich oder ein verschachtelter Provider |
 
 <ComponentPreview name="liquid-glass-config" />
@@ -176,7 +176,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Callback bei Sprachwechsel (`tag` behält eigene Sprachen wie `'vi'` bei) |
 | `messages` | `LiquidGlassMessages` | — | Globale Textüberschreibungen pro Komponente (`{ select: { … }, dataTable: { … } }`); `messages` der Komponente hat Vorrang |
 | `glass` | `boolean` | `true` | Standardmaterial für alle Komponenten ohne eigenes `glass`; `false` rendert sie alle deckend. `glass` der Komponente hat Vorrang |
-| `disableMotion` | `boolean` | `false` | Schaltet die Motion-Federanimationen (Druckskalierung, flüssige Indikatoren, Menüübergänge) aller Komponenten ohne eigenes `disableMotion` ab. `disableMotion` der Komponente hat Vorrang; die Systemoption „Bewegung reduzieren“ gilt immer |
+| `disableMotion` | `boolean` | `false` | Schaltet Bewegungen (Federn, Gleiten, Skalieren, Aufklappen) aller Komponenten ohne eigenes `disableMotion` ab: Overlays blenden nur ein und aus, alles andere springt direkt in den Endzustand. `disableMotion` der Komponente hat Vorrang; die Systemoption „Bewegung reduzieren“ gilt immer |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage`-Schlüssel; `false` zum Deaktivieren |
 | `syncToRoot` | `boolean` | `true` außen, `false` verschachtelt | Ob Tönung und Akzentfarbe auf `:root` (global) oder nur auf den Teilbaum des Providers und seine Overlays (lokal) wirken. Wird automatisch erkannt und selten benötigt |
 

@@ -37,6 +37,7 @@ export interface SiteMessages {
     tintTinted: string;
     backdropLabel: string;
     backdropGroupAriaLabel: string;
+    reduceMotionLabel: string;
     githubAriaLabel: string;
     languageAriaLabel: string;
     languageTitle: string;
@@ -99,6 +100,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: 'Tinted',
       backdropLabel: 'Preview Backdrop',
       backdropGroupAriaLabel: 'Global preview backdrop',
+      reduceMotionLabel: 'Reduce Motion',
       githubAriaLabel: 'GitHub repository',
       languageAriaLabel: 'Switch language',
       languageTitle: 'Language',
@@ -158,6 +160,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: '色调',
       backdropLabel: '预览背景',
       backdropGroupAriaLabel: '全局预览背景',
+      reduceMotionLabel: '减少动态效果',
       githubAriaLabel: 'GitHub 仓库',
       languageAriaLabel: '切换语言',
       languageTitle: '语言',
@@ -217,6 +220,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: '色調',
       backdropLabel: '預覽背景',
       backdropGroupAriaLabel: '全域預覽背景',
+      reduceMotionLabel: '減少動態效果',
       githubAriaLabel: 'GitHub 儲存庫',
       languageAriaLabel: '切換語言',
       languageTitle: '語言',
@@ -277,6 +281,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: 'ティント',
       backdropLabel: 'プレビュー背景',
       backdropGroupAriaLabel: 'グローバルプレビュー背景',
+      reduceMotionLabel: '視差効果を減らす',
       githubAriaLabel: 'GitHub リポジトリ',
       languageAriaLabel: '言語を切り替え',
       languageTitle: '言語',
@@ -337,6 +342,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: '틴트',
       backdropLabel: '미리보기 배경',
       backdropGroupAriaLabel: '전역 미리보기 배경',
+      reduceMotionLabel: '동작 줄이기',
       githubAriaLabel: 'GitHub 저장소',
       languageAriaLabel: '언어 전환',
       languageTitle: '언어',
@@ -397,6 +403,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: 'Tintado',
       backdropLabel: 'Fondo de vista previa',
       backdropGroupAriaLabel: 'Fondo global de vista previa',
+      reduceMotionLabel: 'Reducir movimiento',
       githubAriaLabel: 'Repositorio en GitHub',
       languageAriaLabel: 'Cambiar idioma',
       languageTitle: 'Idioma',
@@ -457,6 +464,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: 'Teinté',
       backdropLabel: 'Fond d’aperçu',
       backdropGroupAriaLabel: 'Fond global d’aperçu',
+      reduceMotionLabel: 'Réduire les animations',
       githubAriaLabel: 'Dépôt GitHub',
       languageAriaLabel: 'Changer de langue',
       languageTitle: 'Langue',
@@ -517,6 +525,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: 'Getönt',
       backdropLabel: 'Vorschau-Hintergrund',
       backdropGroupAriaLabel: 'Globaler Vorschau-Hintergrund',
+      reduceMotionLabel: 'Bewegung reduzieren',
       githubAriaLabel: 'GitHub-Repository',
       languageAriaLabel: 'Sprache wechseln',
       languageTitle: 'Sprache',
@@ -577,6 +586,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: 'Colorido',
       backdropLabel: 'Fundo da pré-visualização',
       backdropGroupAriaLabel: 'Fundo global da pré-visualização',
+      reduceMotionLabel: 'Reduzir movimento',
       githubAriaLabel: 'Repositório GitHub',
       languageAriaLabel: 'Alternar idioma',
       languageTitle: 'Idioma',
@@ -637,6 +647,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: 'Тонированный',
       backdropLabel: 'Фон предпросмотра',
       backdropGroupAriaLabel: 'Глобальный фон предпросмотра',
+      reduceMotionLabel: 'Уменьшение движения',
       githubAriaLabel: 'Репозиторий GitHub',
       languageAriaLabel: 'Сменить язык',
       languageTitle: 'Язык',
@@ -697,6 +708,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: 'Colorato',
       backdropLabel: 'Sfondo anteprima',
       backdropGroupAriaLabel: 'Sfondo globale anteprima',
+      reduceMotionLabel: 'Riduci movimento',
       githubAriaLabel: 'Repository GitHub',
       languageAriaLabel: 'Cambia lingua',
       languageTitle: 'Lingua',
@@ -757,6 +769,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       tintTinted: 'ملوّن',
       backdropLabel: 'خلفية المعاينة',
       backdropGroupAriaLabel: 'خلفية المعاينة العامة',
+      reduceMotionLabel: 'تقليل الحركة',
       githubAriaLabel: 'مستودع GitHub',
       languageAriaLabel: 'تبديل اللغة',
       languageTitle: 'اللغة',

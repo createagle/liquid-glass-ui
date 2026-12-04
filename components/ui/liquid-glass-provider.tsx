@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { useReducedMotion } from "motion/react"
 
 import { Slider } from "@/components/ui/slider"
 
@@ -226,9 +225,10 @@ export interface LiquidGlassConfigProps {
    */
   glass?: boolean
   /**
-   * Turns off the Motion spring animations of every component that leaves
-   * `disableMotion` unset. A component's own `disableMotion` prop wins; the OS
-   * "reduce motion" preference always applies.
+   * Turns off movement (springs, sliding, scaling, expanding) in every
+   * component that leaves `disableMotion` unset; overlays only fade. A
+   * component's own `disableMotion` prop wins; the OS "reduce motion"
+   * preference always applies.
    */
   disableMotion?: boolean
   /**
@@ -268,16 +268,29 @@ export const LiquidGlassMaterialContext = React.createContext(true)
 /** Default `disableMotion` for components that leave it unset (`false`). Read it through `useLiquidReducedMotion()`. */
 export const LiquidGlassMotionContext = React.createContext(false)
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)"
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION_QUERY)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
 /**
- * `true` when a component should skip its Motion animations: its own
- * `disableMotion` prop, else the global `<LiquidGlassProvider disableMotion>`
- * / `<LiquidGlassConfig disableMotion>`; the OS "reduce motion" preference
- * always wins.
+ * `true` when a component should not move: its own `disableMotion` prop, else
+ * the global `<LiquidGlassProvider disableMotion>` / `<LiquidGlassConfig
+ * disableMotion>`; the OS "reduce motion" preference always wins. Covers CSS
+ * transitions as well as Motion springs: overlays only fade, everything else
+ * goes straight to its end state.
  */
 export function useLiquidReducedMotion(disableMotion?: boolean | null): boolean {
   const inherited = React.useContext(LiquidGlassMotionContext)
-  const prefersReducedMotion = useReducedMotion()
-  return (disableMotion ?? inherited) || !!prefersReducedMotion
+  const prefersReducedMotion = React.useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => false
+  )
+  return (disableMotion ?? inherited) || prefersReducedMotion
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -989,8 +1002,9 @@ export interface LiquidGlassProviderProps {
    */
   glass?: boolean
   /**
-   * Turns off the Motion spring animations of every component that leaves
-   * `disableMotion` unset. A component's own `disableMotion` wins; the OS
+   * Turns off movement (springs, sliding, scaling, expanding) in every
+   * component that leaves `disableMotion` unset; overlays only fade. A
+   * component's own `disableMotion` wins; the OS
    * "reduce motion" preference always applies.
    * @default false
    */
@@ -1738,6 +1752,7 @@ export function LiquidGlassAccentPicker({
   className,
 }: LiquidGlassAccentPickerProps) {
   const { accent, setAccent } = useLiquidGlass()
+  const reduceMotion = useLiquidReducedMotion()
   const t = useLiquidGlassTranslation("liquidGlass", PROVIDER_MESSAGES, {
     locale,
     messages,
@@ -1806,7 +1821,9 @@ export function LiquidGlassAccentPicker({
               title={swatchLabel}
               onClick={() => setAccent(name)}
               className={cn(
-                "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 outline-none hover:scale-110 active:scale-95 focus-visible:ring-2 focus-visible:ring-(--liquid-blue) focus-visible:ring-offset-1",
+                "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-(--liquid-blue) focus-visible:ring-offset-1",
+                !reduceMotion &&
+                  "transition-transform duration-150 hover:scale-110 active:scale-95",
                 compact ? "size-4" : "size-5.5"
               )}
               style={{

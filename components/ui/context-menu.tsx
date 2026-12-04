@@ -695,6 +695,7 @@ function ContextMenuContentImpl({
   glass: glassProp,
   ...props
 }: ContextMenuContentProps) {
+  const reduceMotion = useLiquidReducedMotion()
   const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   const { isMobile, page, subStack, popSub, setSubSlotEl } =
@@ -806,8 +807,10 @@ function ContextMenuContentImpl({
             "relative isolate z-50 min-w-[11.5rem] max-w-[calc(100vw-2rem)] origin-(--transform-origin) overflow-hidden rounded-[14px] text-neutral-900 outline-none",
             "shadow-[0_18px_44px_-10px_rgba(0,0,0,0.18),0_4px_12px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
             "dark:text-white dark:shadow-[0_20px_48px_-10px_rgba(0,0,0,0.58),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.2)]",
-            "transition-[transform,opacity] duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            "data-starting-style:scale-[0.95] data-starting-style:opacity-0 data-ending-style:scale-[0.97] data-ending-style:opacity-0",
+            "duration-180 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:opacity-0 data-ending-style:opacity-0",
+            reduceMotion
+              ? "transition-opacity"
+              : "transition-[transform,opacity] data-starting-style:scale-[0.95] data-ending-style:scale-[0.97]",
             "bg-transparent",
             className
           )}

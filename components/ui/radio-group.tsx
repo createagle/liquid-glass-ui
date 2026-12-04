@@ -156,6 +156,7 @@ function RadioGroupItem({
       data-glass={resolvedGlass ? "true" : undefined}
       className={cn(
         radioItemVariants({ size: resolvedSize, glass: Boolean(resolvedGlass) }),
+        reduceMotion && "transition-none active:scale-100",
         className
       )}
       {...props}

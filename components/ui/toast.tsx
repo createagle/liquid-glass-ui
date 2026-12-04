@@ -19,6 +19,7 @@ import {
   LiquidGlassComponentConfig,
   type LiquidGlassTextProps,
   useLiquidGlassPortalProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 export interface ToastMessages {
@@ -105,6 +106,7 @@ function Toast({
   glass?: boolean
 }) {
   const glass = useInheritedGlass(glassProp)
+  const reduceMotion = useLiquidReducedMotion()
   const position = React.useContext(ToastPositionContext)
   const isTop = position !== "bottom-right"
 
@@ -124,7 +126,11 @@ function Toast({
             ],
         // Shared stacking variables
         "[--gap:0.625rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--peek:0.625rem] [--scale:calc(max(0,1-(var(--toast-index)*0.06)))] [--shrink:calc(1-var(--scale))]",
-        "h-(--height) [transition:transform_460ms_cubic-bezier(0.22,1,0.36,1),opacity_400ms,height_160ms] motion-reduce:transition-none",
+        "h-(--height)",
+        reduceMotion
+          ? // Fades in place; only a toast that was swiped away keeps following the finger
+            "transition-opacity duration-300 data-ending-style:data-swipe-direction:transition-[transform,opacity]"
+          : "[transition:transform_460ms_cubic-bezier(0.22,1,0.36,1),opacity_400ms,height_160ms]",
         // Top-anchored stacking (Apple macOS 27 / iOS 27 Notification Banner)
         isTop
           ? [
@@ -133,8 +139,8 @@ function Toast({
               "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height))))_scale(var(--scale))]",
               "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+2px)] after:w-full after:content-['']",
               "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
-              "data-limited:opacity-0 data-starting-style:opacity-0 data-starting-style:[transform:translateY(-130%)_scale(0.96)]",
-              "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:opacity-0 [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(-130%)_scale(0.96)]",
+              !reduceMotion &&
+                "data-starting-style:[transform:translateY(-130%)_scale(0.96)] [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(-130%)_scale(0.96)]",
             ]
           : [
               "bottom-0 origin-bottom",
@@ -142,9 +148,10 @@ function Toast({
               "[transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]",
               "after:absolute after:bottom-full after:left-0 after:h-[calc(var(--gap)+2px)] after:w-full after:content-['']",
               "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
-              "data-limited:opacity-0 data-starting-style:opacity-0 data-starting-style:[transform:translateY(140%)_scale(0.96)]",
-              "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:opacity-0 [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(140%)_scale(0.96)]",
+              !reduceMotion &&
+                "data-starting-style:[transform:translateY(140%)_scale(0.96)] [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(140%)_scale(0.96)]",
             ],
+        "data-limited:opacity-0 data-starting-style:opacity-0 [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:opacity-0",
         // Swipe dismissal
         "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
         "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",

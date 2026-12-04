@@ -12,6 +12,7 @@ import {
   type LiquidGlassLocale,
   LiquidGlassComponentConfig,
   type LiquidGlassTextProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 export interface QuestionnaireMessages {
@@ -189,6 +190,7 @@ function QuestionnaireChoiceImpl({
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
 }) {
+  const reduceMotion = useLiquidReducedMotion()
   const { surface, isGlass } = useGlassSurface(glass, surfaceProp)
 
   return (
@@ -198,6 +200,7 @@ function QuestionnaireChoiceImpl({
       className={cn(
         "group/questionnaire-choice relative isolate flex min-h-[52px] cursor-pointer items-start gap-3 rounded-[14px] px-4 py-[15px] text-start text-[17px] leading-[22px] outline-none select-none md:min-h-0 md:gap-2.5 md:rounded-[10px] md:px-3 md:py-2.5 md:text-[13px] md:leading-[18px]",
         "transition-[scale] duration-150 ease-out active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100",
+        reduceMotion && "transition-none active:scale-100",
         isGlass
           ? liquidCompactPanelGlassClassName
           : surface === "over-glass"

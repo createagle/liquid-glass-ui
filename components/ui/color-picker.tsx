@@ -12,6 +12,7 @@ import {
   type LiquidGlassLocale,
   LiquidGlassComponentConfig,
   type LiquidGlassTextProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 export interface ColorPickerMessages {
@@ -134,6 +135,7 @@ function ColorPickerPanelRoot({
   className,
   ...props
 }: ColorPickerPanelProps) {
+  const reduceMotion = useLiquidReducedMotion()
   const t = useLiquidGlassTranslation("colorPicker", COLOR_PICKER_MESSAGES)
   const [value, setValue] = useControllableColor(
     valueProp,
@@ -190,6 +192,7 @@ function ColorPickerPanelRoot({
                 data-slot="color-picker-swatch"
                 className={cn(
                   "size-9 cursor-pointer rounded-full shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.14)] outline-offset-2 transition-transform duration-150 ease-out active:scale-90 motion-reduce:transition-none md:size-6.5",
+                  reduceMotion && "transition-none active:scale-100",
                   "aria-pressed:outline-[2.5px] aria-pressed:outline-current aria-pressed:outline-solid",
                   "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                 )}

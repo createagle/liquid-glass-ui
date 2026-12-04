@@ -25,6 +25,7 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   BACKDROP_MESSAGE_TYPE,
+  REDUCE_MOTION_MESSAGE_TYPE,
   PreviewScene,
   usePreviewSettings,
 } from '@/components/preview-settings';
@@ -106,7 +107,7 @@ export function ComponentPreviewClient({
   children,
 }: ComponentPreviewClientProps) {
   const isMobileViewport = useIsMobile();
-  const { backdrop } = usePreviewSettings();
+  const { backdrop, reduceMotion } = usePreviewSettings();
   const { tint, accent } = useLiquidGlass();
   const { locale } = useI18n();
   const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
@@ -167,6 +168,10 @@ export function ComponentPreviewClient({
         window.location.origin
       );
       win.postMessage(
+        { type: REDUCE_MOTION_MESSAGE_TYPE, reduceMotion },
+        window.location.origin
+      );
+      win.postMessage(
         { type: LIQUID_GLASS_MESSAGE_TYPE, tint },
         window.location.origin
       );
@@ -181,7 +186,7 @@ export function ComponentPreviewClient({
     } catch {
       // Ignore cross-frame messaging errors during unmount
     }
-  }, [accent, backdrop, locale, tint]);
+  }, [accent, backdrop, locale, reduceMotion, tint]);
 
   React.useEffect(() => {
     if (isIframeMode) {

@@ -20,6 +20,7 @@ import {
 import {
   LiquidGlassConfig,
   useLiquidGlassPortalProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 type HoverCardHandle = ReturnType<typeof PreviewCardPrimitive.createHandle>
@@ -113,6 +114,7 @@ function HoverCardContentImpl({
   children,
   ...props
 }: HoverCardContentProps) {
+  const reduceMotion = useLiquidReducedMotion()
   const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   return (
@@ -135,9 +137,10 @@ function HoverCardContentImpl({
                   "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.22),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
                   "dark:shadow-[0_20px_52px_-8px_rgba(0,0,0,0.62),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
                 ],
-            "transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            "data-starting-style:scale-[0.95] data-starting-style:opacity-0",
-            "data-ending-style:scale-[0.97] data-ending-style:opacity-0",
+            "duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:opacity-0 data-ending-style:opacity-0",
+            reduceMotion
+              ? "transition-opacity"
+              : "transition-[transform,opacity] data-starting-style:scale-[0.95] data-ending-style:scale-[0.97]",
             className
           )}
           {...props}

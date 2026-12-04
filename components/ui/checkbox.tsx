@@ -89,6 +89,7 @@ function Checkbox({
       indeterminate={indeterminate}
       className={cn(
         checkboxVariants({ size: resolvedSize, glass: Boolean(glass) }),
+        reduceMotion && "transition-none active:scale-100",
         className
       )}
       {...props}

@@ -123,7 +123,7 @@ Los valores de `LiquidGlassConfig` son fijos (los controlas tú). Si quieres un 
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
 | `messages` | `messages={{ select: { title: '…' } }}`, organizado por componente | `<Select messages={{ title: '…' }}>` |
 | `glass` | `<LiquidGlassProvider glass={false}>` renderiza opacos todos los componentes | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` desactiva las animaciones de resorte de Motion | `<Switch disableMotion={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` desactiva el movimiento; las capas solo se funden | `<Switch disableMotion={false}>` |
 | `tint` / `accent` | `<LiquidGlassProvider>` más externo (`defaultTint` / `accent`, escritos en `:root`) | `<LiquidGlassConfig tint accent>` para una región, o un provider anidado |
 
 <ComponentPreview name="liquid-glass-config" />
@@ -176,7 +176,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Callback al cambiar el idioma (`tag` conserva idiomas personalizados como `'vi'`) |
 | `messages` | `LiquidGlassMessages` | — | Sobrescrituras globales de texto por componente (`{ select: { … }, dataTable: { … } }`); prevalece el `messages` del propio componente |
 | `glass` | `boolean` | `true` | Material predeterminado de todos los componentes sin `glass` explícito; `false` los renderiza todos opacos. Prevalece el `glass` del propio componente |
-| `disableMotion` | `boolean` | `false` | Desactiva las animaciones de resorte de Motion (escala al pulsar, indicadores líquidos, transiciones de menú) de todos los componentes sin `disableMotion` explícito. Prevalece el `disableMotion` del propio componente; la preferencia «Reducir movimiento» del sistema se aplica siempre |
+| `disableMotion` | `boolean` | `false` | Desactiva el movimiento (resortes, deslizamientos, escalas, despliegues) de todos los componentes sin `disableMotion` explícito: las capas flotantes solo se funden y lo demás pasa directamente a su estado final. Prevalece el `disableMotion` del propio componente; la preferencia «Reducir movimiento» del sistema se aplica siempre |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | Clave de persistencia en `localStorage`; `false` para desactivar |
 | `syncToRoot` | `boolean` | `true` externo, `false` anidado | Si el tinte y el acento se aplican a `:root` (global) o al subárbol del provider y sus overlays (local). Se detecta automáticamente; rara vez hace falta |
 

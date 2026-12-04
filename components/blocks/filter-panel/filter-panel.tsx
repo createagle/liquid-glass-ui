@@ -176,6 +176,7 @@ function FilterPanelRoot({
   messages: messagesProp,
   className,
 }: FilterPanelProps) {
+  const reduceMotion = useLiquidReducedMotion()
   const text = useLiquidGlassTranslation("filterPanel", FILTER_PANEL_MESSAGES, {
     messages: messagesProp,
   })
@@ -342,6 +343,7 @@ function FilterPanelRoot({
             id={`${id}-more`}
             className={cn(
               "col-span-full mt-0! grid grid-cols-subgrid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none max-md:hidden",
+              reduceMotion && "transition-none",
               expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
             )}
           >
@@ -394,6 +396,7 @@ function FilterPanelRoot({
             <ChevronDownIcon
               className={cn(
                 "transition-transform duration-300 motion-reduce:transition-none",
+                reduceMotion && "transition-none",
                 expanded && "rotate-180"
               )}
             />

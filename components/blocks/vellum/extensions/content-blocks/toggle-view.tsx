@@ -11,6 +11,8 @@ import {
 import { ChevronRight } from "lucide-react"
 import { cn } from "cn"
 
+import { useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
+
 import type { VellumMessages } from "../../i18n"
 import { cardAccentClass, cardCustomColor, normalizeCardVariant } from "./icon"
 import { ToggleNode, TOGGLE_OPEN_EVENT } from "./toggle"
@@ -21,6 +23,7 @@ function ToggleView({
   getPos,
   messages: m,
 }: ReactNodeViewProps & { messages: VellumMessages }) {
+  const reduceMotion = useLiquidReducedMotion()
   // Authoring visibility is local; readers use the separately stored default.
   const [expanded, setExpanded] = useState(true)
   const bodyId = useId()
@@ -73,6 +76,7 @@ function ToggleView({
           <ChevronRight
             className={cn(
               "size-4 transition-transform motion-reduce:transition-none",
+              reduceMotion && "transition-none",
               expanded ? "rotate-90" : "rtl:rotate-180",
             )}
           />

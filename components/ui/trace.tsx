@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { cn } from "cn"
 import { ChevronRightIcon } from "lucide-react"
@@ -7,6 +9,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
+import { useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
 
 function Trace({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -30,6 +33,7 @@ function TraceLine({
 }: React.ComponentProps<"span"> & {
   status?: "running" | "error" | "pending"
 }) {
+  const reduceMotion = useLiquidReducedMotion()
   return (
     <span
       data-slot="trace-line"
@@ -40,7 +44,7 @@ function TraceLine({
         "in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground",
         "data-[status=error]:text-(--liquid-red) data-[status=error]:in-[a:hover,button:hover]:text-(--liquid-red)",
         "data-[status=pending]:opacity-50",
-        "data-[status=running]:*:data-[slot=trace-title]:shimmer",
+        !reduceMotion && "data-[status=running]:*:data-[slot=trace-title]:shimmer",
         className
       )}
       {...props}
@@ -115,6 +119,7 @@ function TraceCollapsibleTrigger({
   children,
   ...props
 }: React.ComponentProps<typeof CollapsibleTrigger>) {
+  const reduceMotion = useLiquidReducedMotion()
   return (
     <CollapsibleTrigger
       data-slot="trace-collapsible-trigger"
@@ -125,7 +130,12 @@ function TraceCollapsibleTrigger({
       {...props}
     >
       {children}
-      <TraceIcon className="text-muted-foreground/70 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-aria-expanded/trace-collapsible-trigger:rotate-90 rtl:rotate-180 rtl:group-aria-expanded/trace-collapsible-trigger:rotate-90 motion-reduce:transition-none">
+      <TraceIcon
+        className={cn(
+          "text-muted-foreground/70 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-aria-expanded/trace-collapsible-trigger:rotate-90 rtl:rotate-180 rtl:group-aria-expanded/trace-collapsible-trigger:rotate-90 motion-reduce:transition-none",
+          reduceMotion && "transition-none"
+        )}
+      >
         <ChevronRightIcon />
       </TraceIcon>
     </CollapsibleTrigger>

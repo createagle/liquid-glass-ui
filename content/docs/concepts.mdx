@@ -76,7 +76,7 @@ Glass refraction comes from SVG backdrop filters, which only Chromium supports t
 
 ## Motion and Accessibility
 
-Animations use Motion spring settings tuned separately for macOS and iOS. Every animated component accepts `disableMotion`, and animations turn off automatically when the user enables Reduce Motion in the system. Components are built on Base UI, which handles keyboard interaction, focus management and screen reader semantics.
+Animations use Motion spring settings tuned separately for macOS and iOS. Every animated component accepts `disableMotion`, and animations turn off automatically when the user enables Reduce Motion in the system: overlays then only fade in and out, and everything else goes straight to its end state. Components are built on Base UI, which handles keyboard interaction, focus management and screen reader semantics.
 
 ## Settings Priority
 

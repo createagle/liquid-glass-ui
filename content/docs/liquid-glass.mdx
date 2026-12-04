@@ -126,7 +126,7 @@ Tint and accent follow the same global / local model as the other settings. The 
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
 | `messages` | `messages={{ select: { title: '…' } }}`, keyed by component | `<Select messages={{ title: '…' }}>` |
 | `glass` | `<LiquidGlassProvider glass={false}>` renders every component opaque | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` turns off the Motion spring animations | `<Switch disableMotion={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` turns off movement; overlays only fade in and out | `<Switch disableMotion={false}>` |
 | `tint` / `accent` | Outermost `<LiquidGlassProvider>` (`defaultTint` / `accent`, written to `:root`) | `<LiquidGlassConfig tint accent>` for a region, or a nested provider |
 
 <ComponentPreview name="liquid-glass-config" />
@@ -179,7 +179,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Callback fired when the locale changes (`tag` keeps custom languages such as `'vi'`) |
 | `messages` | `LiquidGlassMessages` | — | Global text overrides keyed by component (`{ select: { … }, dataTable: { … } }`); a component's own `messages` wins |
 | `glass` | `boolean` | `true` | Default material for every component that leaves `glass` unset; `false` renders them all opaque. A component's own `glass` wins |
-| `disableMotion` | `boolean` | `false` | Turns off the Motion spring animations (press scale, liquid indicators, menu transitions) of every component that leaves `disableMotion` unset. A component's own `disableMotion` wins; the OS "reduce motion" preference always applies |
+| `disableMotion` | `boolean` | `false` | Turns off movement (springs, sliding, scaling, expanding) in every component that leaves `disableMotion` unset: overlays only fade in and out, everything else goes straight to its end state. A component's own `disableMotion` wins; the OS "reduce motion" preference always applies |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage` persistence key; pass `false` to disable |
 | `syncToRoot` | `boolean` | `true` outermost, `false` nested | Whether tint & accent go to `:root` (global) or to the provider's subtree and its overlays (local). Detected automatically; rarely needed |
 

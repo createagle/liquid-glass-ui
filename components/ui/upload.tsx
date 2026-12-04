@@ -1268,7 +1268,7 @@ function UploadTriggerImpl({
                 transition={LIQUID_SPRINGS.morph}
                 className={cn(
                   "flex shrink-0 items-center justify-center transition-[background-color,color,box-shadow,transform] duration-200",
-                  "group-hover/upload-trigger:scale-[1.04]",
+                  !ctx.disableMotion && "group-hover/upload-trigger:scale-[1.04]",
                   size === "compact"
                     ? "size-10 rounded-[12px] md:size-9 md:rounded-[10px] [&_svg]:size-5 md:[&_svg]:size-[18px]"
                     : size === "sm"

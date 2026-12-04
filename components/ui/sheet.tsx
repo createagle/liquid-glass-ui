@@ -13,6 +13,7 @@ import {
   LiquidGlassComponentConfig,
   type LiquidGlassTextProps,
   useLiquidGlassPortalProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 export interface SheetMessages {
@@ -81,7 +82,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
       data-slot="sheet-overlay"
       className={cn(
         "fixed inset-0 isolate z-50 bg-black/[0.03] dark:bg-black/12",
-        "transition-opacity duration-240 ease-out motion-reduce:transition-none",
+        "transition-opacity duration-240 ease-out",
         "data-starting-style:opacity-0 data-ending-style:opacity-0",
         className
       )}
@@ -134,6 +135,7 @@ function SheetContentImpl({
   ...props
 }: SheetContentProps) {
   const glass = useInheritedGlass(glassProp)
+  const reduceMotion = useLiquidReducedMotion()
   const t = useLiquidGlassTranslation("sheet", SHEET_MESSAGES)
   const closeLabel = t.close
   const isBottom = side === "bottom"
@@ -149,7 +151,8 @@ function SheetContentImpl({
         {...liquidOpaqueSurfaceProps(!glass)}
         className={cn(
           "fixed isolate z-50 flex flex-col gap-4 text-[14px] outline-none md:text-[13.5px]",
-          "transition-[transform,opacity] duration-280 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          "duration-280 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          reduceMotion ? "transition-opacity" : "transition-[transform,opacity]",
           "data-starting-style:opacity-0 data-ending-style:opacity-0",
           // Surface: Apple 27 Liquid Glass vs Solid
           [
@@ -160,19 +163,23 @@ function SheetContentImpl({
           // Right side: mobile edge-docked <-> desktop macOS 27 floating glass panel
           "data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-[86vw] data-[side=right]:max-w-sm",
           "md:data-[side=right]:inset-y-3 md:data-[side=right]:right-3 md:data-[side=right]:h-[calc(100dvh-1.5rem)] md:data-[side=right]:w-96 md:data-[side=right]:max-w-[calc(100vw-1.5rem)]",
-          "data-[side=right]:data-starting-style:translate-x-10 data-[side=right]:data-ending-style:translate-x-10",
+          !reduceMotion &&
+            "data-[side=right]:data-starting-style:translate-x-10 data-[side=right]:data-ending-style:translate-x-10",
           // Left side
           "data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-[86vw] data-[side=left]:max-w-sm",
           "md:data-[side=left]:inset-y-3 md:data-[side=left]:left-3 md:data-[side=left]:h-[calc(100dvh-1.5rem)] md:data-[side=left]:w-96 md:data-[side=left]:max-w-[calc(100vw-1.5rem)]",
-          "data-[side=left]:data-starting-style:-translate-x-10 data-[side=left]:data-ending-style:-translate-x-10",
+          !reduceMotion &&
+            "data-[side=left]:data-starting-style:-translate-x-10 data-[side=left]:data-ending-style:-translate-x-10",
           // Bottom side: iOS 27 edge-to-edge bottom sheet <-> desktop floating bottom panel
           "data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:max-h-[85dvh] data-[side=bottom]:pb-[env(safe-area-inset-bottom)]",
           "md:data-[side=bottom]:inset-x-4 md:data-[side=bottom]:bottom-4 md:data-[side=bottom]:mx-auto md:data-[side=bottom]:max-w-2xl",
-          "data-[side=bottom]:data-starting-style:translate-y-10 data-[side=bottom]:data-ending-style:translate-y-10",
+          !reduceMotion &&
+            "data-[side=bottom]:data-starting-style:translate-y-10 data-[side=bottom]:data-ending-style:translate-y-10",
           // Top side
           "data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:max-h-[85dvh]",
           "md:data-[side=top]:inset-x-4 md:data-[side=top]:top-4 md:data-[side=top]:mx-auto md:data-[side=top]:max-w-2xl",
-          "data-[side=top]:data-starting-style:-translate-y-10 data-[side=top]:data-ending-style:-translate-y-10",
+          !reduceMotion &&
+            "data-[side=top]:data-starting-style:-translate-y-10 data-[side=top]:data-ending-style:-translate-y-10",
           rounded
             ? [
                 "data-[side=right]:rounded-l-[28px] md:data-[side=right]:rounded-[26px]",

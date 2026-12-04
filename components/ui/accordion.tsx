@@ -12,7 +12,7 @@ import {
   LiquidOpaqueSurface,
   useGlassPanel,
 } from "@/components/ui/liquid-surface"
-import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
+import { LiquidGlassConfig, useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
 
 export interface AccordionProps extends AccordionPrimitive.Root.Props {
   /**
@@ -95,6 +95,7 @@ function AccordionTrigger({
   children,
   ...props
 }: AccordionPrimitive.Trigger.Props) {
+  const reduceMotion = useLiquidReducedMotion()
   return (
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
@@ -115,7 +116,10 @@ function AccordionTrigger({
         <ChevronRightIcon
           data-slot="accordion-trigger-icon"
           aria-hidden="true"
-          className="pointer-events-none size-[18px] shrink-0 text-muted-foreground/80 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-aria-expanded/accordion-trigger:rotate-90 rtl:rotate-180 rtl:group-aria-expanded/accordion-trigger:rotate-90 motion-reduce:transition-none md:size-3.5"
+          className={cn(
+            "pointer-events-none size-[18px] shrink-0 text-muted-foreground/80 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-aria-expanded/accordion-trigger:rotate-90 rtl:rotate-180 rtl:group-aria-expanded/accordion-trigger:rotate-90 motion-reduce:transition-none md:size-3.5",
+            reduceMotion && "transition-none"
+          )}
         />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
@@ -127,12 +131,14 @@ function AccordionContent({
   children,
   ...props
 }: AccordionPrimitive.Panel.Props) {
+  const reduceMotion = useLiquidReducedMotion()
   return (
     <AccordionPrimitive.Panel
       data-slot="accordion-content"
       className={cn(
         "h-(--accordion-panel-height) overflow-hidden",
         "transition-[height,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+        reduceMotion && "transition-none",
         "data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0"
       )}
       {...props}

@@ -29,6 +29,7 @@ import {
   LIQUID_GLASS_ACCENTS,
   LIQUID_GLASS_DEFAULT_TINT,
   LiquidGlassAccentPicker,
+  LiquidGlassConfig,
   LiquidGlassTintSlider,
   useLiquidGlass,
 } from '@/components/ui/liquid-glass-provider';
@@ -40,12 +41,16 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 export type BackdropPreset = 'wallpaper' | 'editorial' | 'aurora' | 'clean';
 
 export const BACKDROP_STORAGE_KEY = 'liquid-glass-ui:preview-backdrop';
 export const BACKDROP_MESSAGE_TYPE = 'liquid-glass:set-backdrop';
+
+export const REDUCE_MOTION_STORAGE_KEY = 'liquid-glass-ui:preview-reduce-motion';
+export const REDUCE_MOTION_MESSAGE_TYPE = 'liquid-glass:set-reduce-motion';
 
 export const BACKDROP_OPTIONS: ReadonlyArray<{
   value: BackdropPreset;
@@ -91,6 +96,8 @@ export function isValidBackdropPreset(value: unknown): value is BackdropPreset {
 interface PreviewSettingsContextValue {
   backdrop: BackdropPreset;
   setBackdrop: (preset: BackdropPreset) => void;
+  reduceMotion: boolean;
+  setReduceMotion: (reduce: boolean) => void;
 }
 
 const PreviewSettingsContext =
@@ -103,6 +110,7 @@ export function PreviewSettingsProvider({
 }) {
   const [backdrop, setBackdropState] =
     React.useState<BackdropPreset>('wallpaper');
+  const [reduceMotion, setReduceMotionState] = React.useState(false);
 
   React.useEffect(() => {
     try {
@@ -110,6 +118,9 @@ export function PreviewSettingsProvider({
       if (isValidBackdropPreset(saved)) {
         setBackdropState(saved);
       }
+      setReduceMotionState(
+        window.localStorage.getItem(REDUCE_MOTION_STORAGE_KEY) === 'true'
+      );
     } catch {
       // Ignore storage access restrictions
     }
@@ -121,12 +132,15 @@ export function PreviewSettingsProvider({
       ) {
         setBackdropState(event.newValue);
       }
+      if (event.key === REDUCE_MOTION_STORAGE_KEY) {
+        setReduceMotionState(event.newValue === 'true');
+      }
     };
 
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       const data = event.data as
-        | { type?: unknown; preset?: unknown }
+        | { type?: unknown; preset?: unknown; reduceMotion?: unknown }
         | null
         | undefined;
       if (
@@ -135,6 +149,9 @@ export function PreviewSettingsProvider({
         isValidBackdropPreset(data.preset)
       ) {
         setBackdropState(data.preset);
+      }
+      if (data?.type === REDUCE_MOTION_MESSAGE_TYPE) {
+        setReduceMotionState(data.reduceMotion === true);
       }
     };
 
@@ -155,14 +172,23 @@ export function PreviewSettingsProvider({
     }
   }, []);
 
+  const setReduceMotion = React.useCallback((reduce: boolean) => {
+    setReduceMotionState(reduce);
+    try {
+      window.localStorage.setItem(REDUCE_MOTION_STORAGE_KEY, String(reduce));
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }, []);
+
   const value = React.useMemo(
-    () => ({ backdrop, setBackdrop }),
-    [backdrop, setBackdrop]
+    () => ({ backdrop, setBackdrop, reduceMotion, setReduceMotion }),
+    [backdrop, setBackdrop, reduceMotion, setReduceMotion]
   );
 
   return (
     <PreviewSettingsContext.Provider value={value}>
-      {children}
+      <LiquidGlassConfig disableMotion={reduceMotion}>{children}</LiquidGlassConfig>
     </PreviewSettingsContext.Provider>
   );
 }
@@ -173,6 +199,8 @@ export function usePreviewSettings() {
     return {
       backdrop: 'wallpaper' as BackdropPreset,
       setBackdrop: () => {},
+      reduceMotion: false,
+      setReduceMotion: () => {},
     };
   }
   return ctx;
@@ -279,7 +307,9 @@ export function GlobalBackdropPicker({
 }: ToolbarMenuProps = {}) {
   const { locale } = useI18n();
   const t = SITE_MESSAGES[normalizeLocale(locale)].preview;
-  const { backdrop, setBackdrop } = usePreviewSettings();
+  const { backdrop, setBackdrop, reduceMotion, setReduceMotion } =
+    usePreviewSettings();
+  const reduceMotionId = React.useId();
   const { tint, accent, resetTint, resetAccent } = useLiquidGlass();
 
   const activeBackdrop =
@@ -291,11 +321,13 @@ export function GlobalBackdropPicker({
 
   const isDefault =
     backdrop === 'wallpaper' &&
+    !reduceMotion &&
     Math.abs(tint - LIQUID_GLASS_DEFAULT_TINT) <= 0.01 &&
     accent === 'blue';
 
   const handleReset = () => {
     setBackdrop('wallpaper');
+    setReduceMotion(false);
     resetTint();
     resetAccent();
   };
@@ -410,6 +442,20 @@ export function GlobalBackdropPicker({
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <label
+            htmlFor={reduceMotionId}
+            className="text-sm font-medium text-foreground"
+          >
+            {t.reduceMotionLabel}
+          </label>
+          <Switch
+            id={reduceMotionId}
+            checked={reduceMotion}
+            onCheckedChange={setReduceMotion}
+          />
         </div>
       </PopoverContent>
     </Popover>

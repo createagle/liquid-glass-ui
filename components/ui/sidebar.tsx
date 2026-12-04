@@ -16,6 +16,7 @@ import {
   type LiquidGlassLocale,
   LiquidGlassComponentConfig,
   type LiquidGlassTextProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 export interface SidebarMessages {
@@ -554,6 +555,7 @@ function SidebarResizeHandle({
   variant: "sidebar" | "floating" | "inset"
   inline?: boolean
 }) {
+  const reduceMotion = useLiquidReducedMotion()
   const {
     state,
     setOpen,
@@ -720,6 +722,7 @@ function SidebarResizeHandle({
         aria-hidden="true"
         className={cn(
           "pointer-events-none relative z-10 h-9 w-1 rounded-full bg-(--liquid-blue)/85 opacity-0 transition-all duration-150",
+          reduceMotion && "transition-none",
           "group-hover/resize:h-12 group-hover/resize:w-[4.5px] group-hover/resize:opacity-100",
           "group-focus-visible/resize:h-12 group-focus-visible/resize:w-[4.5px] group-focus-visible/resize:bg-(--liquid-blue) group-focus-visible/resize:opacity-100",
           "group-data-[resizing=true]/resize:h-14 group-data-[resizing=true]/resize:w-[4.5px] group-data-[resizing=true]/resize:bg-(--liquid-blue) group-data-[resizing=true]/resize:opacity-100"
@@ -753,6 +756,7 @@ function SidebarImpl({
   ...props
 }: SidebarProps) {
   const glass = useInheritedGlass(glassProp)
+  const reduceMotion = useLiquidReducedMotion()
   const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
   const isRtl = useDirection() === "rtl"
@@ -846,6 +850,7 @@ function SidebarImpl({
           data-slot="sidebar-gap"
           className={cn(
             "relative w-(--sidebar-width) bg-transparent transition-[width] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[resizing=true]/sidebar-wrapper:transition-none motion-reduce:transition-none",
+            reduceMotion && "transition-none",
             "group-data-[collapsible=offcanvas]:w-0",
             "group-data-[side=right]:rotate-180",
             variant === "floating" || variant === "inset"
@@ -858,6 +863,7 @@ function SidebarImpl({
           data-side={side}
           className={cn(
             "fixed inset-y-0 z-10 hidden w-(--sidebar-width) transition-[inset-inline-start,inset-inline-end,width] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[resizing=true]/sidebar-wrapper:transition-none motion-reduce:transition-none",
+            reduceMotion && "transition-none",
             "data-[side=left]:start-0 data-[side=left]:group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]",
             "data-[side=right]:end-0 data-[side=right]:group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)] md:flex",
             variant === "floating" || variant === "inset"
@@ -1197,12 +1203,14 @@ function SidebarGroupLabel({
   render,
   ...props
 }: useRender.ComponentProps<"div"> & React.ComponentProps<"div">) {
+  const reduceMotion = useLiquidReducedMotion()
   return useRender({
     defaultTagName: "div",
     props: mergeProps<"div">(
       {
         className: cn(
           "flex h-7 shrink-0 items-center rounded-md px-2.5 text-[11.5px] font-semibold tracking-wide text-foreground/48 outline-hidden transition-[margin,opacity] duration-200 ease-linear motion-reduce:transition-none group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:-mt-7 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-2 focus-visible:ring-(--liquid-blue)/45 [&>svg]:size-3.5 [&>svg]:shrink-0",
+          reduceMotion && "transition-none",
           className
         ),
       },
@@ -1370,6 +1378,7 @@ function SidebarMenuButton({
     isActive?: boolean
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
+  const reduceMotion = useLiquidReducedMotion()
   const { isMobile, state } = useSidebar()
   const { collapsible, side } = React.useContext(SidebarInstanceContext)
   const itemCtx = React.useContext(SidebarMenuItemContext)
@@ -1395,7 +1404,11 @@ function SidebarMenuButton({
     defaultTagName: "button",
     props: mergeProps<"button">(
       {
-        className: cn(sidebarMenuButtonVariants({ variant, size }), className),
+        className: cn(
+          sidebarMenuButtonVariants({ variant, size }),
+          reduceMotion && "transition-none",
+          className
+        ),
         "data-active-ancestor": resolvedAncestorActive ? "" : undefined,
       } as React.ComponentProps<"button">,
       isCollapsedSubTrigger ? props : { ...props, onClick }

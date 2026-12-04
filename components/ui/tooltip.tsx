@@ -19,6 +19,7 @@ import {
 import {
   LiquidGlassConfig,
   useLiquidGlassPortalProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 function TooltipProvider({
@@ -146,6 +147,7 @@ function TooltipContentImpl({
   children,
   ...props
 }: TooltipContentProps) {
+  const reduceMotion = useLiquidReducedMotion()
   const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   return (
@@ -170,9 +172,10 @@ function TooltipContentImpl({
                   "shadow-[0_10px_28px_-6px_rgba(0,0,0,0.2),0_2px_8px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9),inset_0_-0.5px_0_rgba(255,255,255,0.3)]",
                   "dark:shadow-[0_12px_32px_-6px_rgba(0,0,0,0.62),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
                 ],
-            "transition-[transform,opacity] duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-            "data-starting-style:scale-[0.94] data-starting-style:opacity-0",
-            "data-ending-style:scale-[0.96] data-ending-style:opacity-0",
+            "duration-160 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:opacity-0 data-ending-style:opacity-0",
+            reduceMotion
+              ? "transition-opacity"
+              : "transition-[transform,opacity] data-starting-style:scale-[0.94] data-ending-style:scale-[0.96]",
             className
           )}
           {...props}

@@ -123,7 +123,7 @@ export function AppearanceSettings() {
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
 | `messages` | `messages={{ select: { title: '…' } }}`, ключи по компонентам | `<Select messages={{ title: '…' }}>` |
 | `glass` | `<LiquidGlassProvider glass={false}>` делает все компоненты непрозрачными | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` отключает пружинные анимации Motion | `<Switch disableMotion={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` отключает движение: слои только плавно проявляются | `<Switch disableMotion={false}>` |
 | `tint` / `accent` | Самый внешний `<LiquidGlassProvider>` (`defaultTint` / `accent`, записываются в `:root`) | `<LiquidGlassConfig tint accent>` для области или вложенный провайдер |
 
 <ComponentPreview name="liquid-glass-config" />
@@ -176,7 +176,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | Коллбэк при смене языка (`tag` сохраняет собственные языки, например `'vi'`) |
 | `messages` | `LiquidGlassMessages` | — | Глобальные переопределения текстов по компонентам (`{ select: { … }, dataTable: { … } }`); `messages` самого компонента важнее |
 | `glass` | `boolean` | `true` | Материал по умолчанию для всех компонентов, где `glass` не задан; `false` делает их все непрозрачными. `glass` самого компонента важнее |
-| `disableMotion` | `boolean` | `false` | Отключает пружинные анимации Motion (масштаб при нажатии, жидкие индикаторы, переходы меню) у всех компонентов, где `disableMotion` не задан. `disableMotion` самого компонента важнее; системная настройка «Уменьшение движения» действует всегда |
+| `disableMotion` | `boolean` | `false` | Отключает движение (пружины, сдвиги, масштаб, раскрытие) у всех компонентов, где `disableMotion` не задан: всплывающие слои только плавно проявляются и исчезают, остальное сразу переходит в конечное состояние. `disableMotion` самого компонента важнее; системная настройка «Уменьшение движения» действует всегда |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | Ключ `localStorage`; `false` отключает сохранение |
 | `syncToRoot` | `boolean` | `true` внешний, `false` вложенный | Применять прозрачность и акцентный цвет к `:root` (глобально) или к поддереву провайдера и его оверлеям (локально). Определяется автоматически, задавать нужно редко |
 

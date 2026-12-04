@@ -124,7 +124,7 @@ export function AppearanceSettings() {
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
 | `messages` | `messages={{ select: { title: '…' } }}` (컴포넌트별 키) | `<Select messages={{ title: '…' }}>` |
 | `glass` | `<LiquidGlassProvider glass={false}>`로 모든 컴포넌트 불투명 | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>`로 Motion 스프링 애니메이션 끄기 | `<Switch disableMotion={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>`로 움직임 끄기(오버레이는 페이드만) | `<Switch disableMotion={false}>` |
 | `tint` / `accent` | 가장 바깥 `<LiquidGlassProvider>` (`defaultTint` / `accent`, `:root`에 기록) | 영역에는 `<LiquidGlassConfig tint accent>`, 또는 중첩 Provider |
 
 <ComponentPreview name="liquid-glass-config" />
@@ -177,7 +177,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | 언어 변경 콜백 (`tag`는 `'vi'` 같은 사용자 정의 언어를 유지) |
 | `messages` | `LiquidGlassMessages` | — | 컴포넌트별 키로 지정하는 전역 텍스트 재정의(`{ select: { … }, dataTable: { … } }`), 컴포넌트 자체 `messages`가 우선 |
 | `glass` | `boolean` | `true` | `glass`를 지정하지 않은 모든 컴포넌트의 기본 재질, `false`면 모두 불투명. 컴포넌트 자체 `glass`가 우선 |
-| `disableMotion` | `boolean` | `false` | `disableMotion`을 지정하지 않은 모든 컴포넌트의 Motion 스프링 애니메이션(누름 스케일, 리퀴드 인디케이터, 메뉴 전환)을 끔. 컴포넌트 자체 `disableMotion`이 우선, OS "동작 줄이기"는 항상 적용 |
+| `disableMotion` | `boolean` | `false` | `disableMotion`을 지정하지 않은 모든 컴포넌트의 움직임(스프링, 슬라이드, 크기 변화, 펼침)을 끔. 오버레이는 페이드만 하고 나머지는 바로 최종 상태가 됨. 컴포넌트 자체 `disableMotion`이 우선, OS "동작 줄이기"는 항상 적용 |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage` 저장 키(`false`로 비활성화) |
 | `syncToRoot` | `boolean` | 가장 바깥은 `true`, 중첩 시 `false` | 틴트와 강조색을 `:root`(전역)에 기록할지, Provider 하위 트리와 그 오버레이(로컬)에만 적용할지. 자동 판단하므로 보통 불필요 |
 

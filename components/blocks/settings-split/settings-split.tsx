@@ -10,6 +10,7 @@ import {
   LiquidGlassComponentConfig,
   type LiquidGlassLocaleInput,
   type LiquidGlassTextProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidOpaqueSurface,
@@ -178,6 +179,7 @@ function SettingsSplitRoot({
   className,
   children,
 }: SettingsSplitProps) {
+  const reduceMotion = useLiquidReducedMotion()
   const text = useLiquidGlassTranslation(
     "settingsSplit",
     SETTINGS_SPLIT_MESSAGES,
@@ -298,6 +300,7 @@ function SettingsSplitRoot({
           "hidden shrink-0 md:block",
           // No width transition while dragging, or it lags behind the pointer.
           !resizing &&
+            !reduceMotion &&
             "transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         )}
       >
@@ -336,6 +339,7 @@ function SettingsSplitRoot({
           aria-hidden
           className={cn(
             "h-7 w-1 rounded-full bg-black/[0.14] transition-all duration-150 dark:bg-white/[0.18]",
+            reduceMotion && "transition-none",
             "group-hover/handle:h-12 group-hover/handle:w-[4.5px] group-hover/handle:bg-(--liquid-blue)/85",
             "group-focus-visible/handle:h-12 group-focus-visible/handle:w-[4.5px] group-focus-visible/handle:bg-(--liquid-blue)",
             "group-data-resizing/handle:h-14 group-data-resizing/handle:w-[4.5px] group-data-resizing/handle:bg-(--liquid-blue)"

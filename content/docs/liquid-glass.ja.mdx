@@ -124,7 +124,7 @@ export function AppearanceSettings() {
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
 | `messages` | `messages={{ select: { title: '…' } }}`（コンポーネントごとのキー） | `<Select messages={{ title: '…' }}>` |
 | `glass` | `<LiquidGlassProvider glass={false}>` ですべて不透明 | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` で Motion のスプリングアニメーションをオフ | `<Switch disableMotion={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` で動きをオフ（オーバーレイはフェードのみ） | `<Switch disableMotion={false}>` |
 | `tint` / `accent` | 最も外側の `<LiquidGlassProvider>`（`defaultTint` / `accent`、`:root` に書き込み） | 領域には `<LiquidGlassConfig tint accent>`、または入れ子の Provider |
 
 <ComponentPreview name="liquid-glass-config" />
@@ -177,7 +177,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | 言語変更時のコールバック（`tag` は `'vi'` などのカスタム言語を保持） |
 | `messages` | `LiquidGlassMessages` | — | コンポーネントごとのキーで指定するグローバルな文言の上書き（`{ select: { … }, dataTable: { … } }`）。コンポーネント自身の `messages` が優先 |
 | `glass` | `boolean` | `true` | `glass` 未指定のすべてのコンポーネントの既定素材。`false` ですべて不透明。コンポーネント自身の `glass` が優先 |
-| `disableMotion` | `boolean` | `false` | `disableMotion` 未指定のすべてのコンポーネントの Motion スプリングアニメーション（押下スケール、リキッドインジケーター、メニュー遷移）をオフ。コンポーネント自身の `disableMotion` が優先、OS の「視差効果を減らす」は常に適用 |
+| `disableMotion` | `boolean` | `false` | `disableMotion` 未指定のすべてのコンポーネントの動き（スプリング、スライド、拡大縮小、展開）をオフ。オーバーレイはフェードのみ、それ以外は即座に最終状態になります。コンポーネント自身の `disableMotion` が優先、OS の「視差効果を減らす」は常に適用 |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | `localStorage` 保存キー。`false` で永続化を無効化 |
 | `syncToRoot` | `boolean` | 最も外側は `true`、入れ子は `false` | ティントとアクセントを `:root`（グローバル）に書くか、Provider のサブツリーとそのオーバーレイ（ローカル）に限定するか。自動判定のため通常は不要 |
 

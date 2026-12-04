@@ -123,7 +123,7 @@ export function AppearanceSettings() {
 | `locale` | `<LiquidGlassProvider locale="ja">` | `<Select locale="ja">` |
 | `messages` | `messages={{ select: { title: '…' } }}`، مرتبة حسب المكوّن | `<Select messages={{ title: '…' }}>` |
 | `glass` | `<LiquidGlassProvider glass={false}>` يجعل كل المكونات معتمة | `<Button glass>` / `<Card glass={false}>` |
-| `disableMotion` | `<LiquidGlassProvider disableMotion>` يوقف حركات النوابض في Motion | `<Switch disableMotion={false}>` |
+| `disableMotion` | `<LiquidGlassProvider disableMotion>` يوقف الحركة، وتكتفي الطبقات العائمة بالتلاشي | `<Switch disableMotion={false}>` |
 | `tint` / `accent` | `<LiquidGlassProvider>` الخارجي (`defaultTint` / `accent`، وتُكتب على `:root`) | `<LiquidGlassConfig tint accent>` لمنطقة محددة، أو مزوّد متداخل |
 
 <ComponentPreview name="liquid-glass-config" />
@@ -176,7 +176,7 @@ import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 | `onLocaleChange` | `(locale: LiquidGlassLocale, tag: string) => void` | — | تُستدعى عند تغيّر اللغة (يحتفظ `tag` باللغات المخصصة مثل `'vi'`) |
 | `messages` | `LiquidGlassMessages` | — | تجاوزات نصوص عامة لكل مكوّن (`{ select: { … }, dataTable: { … } }`)؛ والأولوية لـ `messages` الخاصة بالمكوّن |
 | `glass` | `boolean` | `true` | المادة الافتراضية لكل المكونات التي لم تُحدَّد فيها `glass`؛ و`false` يجعلها كلها معتمة. والأولوية لـ `glass` الخاصة بالمكوّن |
-| `disableMotion` | `boolean` | `false` | يوقف حركات النوابض في Motion (التصغير عند الضغط والمؤشرات السائلة وانتقالات القوائم) لكل المكونات التي لم تُحدَّد فيها `disableMotion`. والأولوية لـ `disableMotion` الخاصة بالمكوّن، ويسري خيار النظام «تقليل الحركة» دائمًا |
+| `disableMotion` | `boolean` | `false` | يوقف الحركة (النوابض والانزلاق وتغيير الحجم والتوسيع) في كل المكونات التي لم تُحدَّد فيها `disableMotion`: تظهر الطبقات العائمة وتختفي بالتلاشي فقط، وينتقل ما عداها مباشرة إلى حالته النهائية. والأولوية لـ `disableMotion` الخاصة بالمكوّن، ويسري خيار النظام «تقليل الحركة» دائمًا |
 | `storageKey` | `string \| false` | `'liquid-glass-ui:glass-tint'` | مفتاح الحفظ في `localStorage`؛ `false` للتعطيل |
 | `syncToRoot` | `boolean` | `true` خارجي، `false` متداخل | هل تُطبَّق الشفافية ولون التمييز على `:root` (عام) أم على الشجرة الفرعية للمزوّد وطبقاتها (موضعي). يُكتشف تلقائيًا ونادرًا ما تحتاج إليه |
 

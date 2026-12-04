@@ -15,6 +15,7 @@ import {
   type LiquidGlassLocale,
   LiquidGlassComponentConfig,
   type LiquidGlassTextProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 import { ArrowDownIcon } from "lucide-react"
 
@@ -139,6 +140,7 @@ function MessageScrollerButton({
   ...props
 }: React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size" | "glass">) {
+  const reduceMotion = useLiquidReducedMotion()
   const t = useLiquidGlassTranslation("messageScroller", MESSAGE_SCROLLER_MESSAGES)
   return (
     <MessageScrollerPrimitive.Button
@@ -149,6 +151,7 @@ function MessageScrollerButton({
       direction={direction}
       className={cn(
         "absolute! inset-s-1/2 z-20 -translate-x-1/2 rounded-full transition-[translate,scale,opacity] duration-200 motion-reduce:transition-none rtl:translate-x-1/2",
+        reduceMotion && "transition-none",
         "data-[active=false]:pointer-events-none data-[active=false]:scale-90 data-[active=false]:opacity-0 data-[active=false]:duration-300 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)]",
         "data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)]",
         "data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full data-[direction=start]:[&_svg]:rotate-180",

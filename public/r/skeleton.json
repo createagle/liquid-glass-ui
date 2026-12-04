@@ -7,12 +7,13 @@
     "cn"
   ],
   "registryDependencies": [
+    "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
     "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
   ],
   "files": [
     {
       "path": "components/ui/skeleton.tsx",
-      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { cn } from \"cn\"\n\nimport { useOverGlass } from \"@/components/ui/liquid-surface\"\n\n/**\n * Apple 27 redacted placeholder (SwiftUI `.redacted(reason: .placeholder)`):\n * a system-fill block with the platform's gentle breathing pulse. Uses a\n * higher-contrast fill standalone so it remains legible over rich or plain\n * canvases, and softens slightly on Over-Glass surfaces (`Card`, `Dialog`, ...).\n */\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  const onGlass = useOverGlass()\n\n  return (\n    <div\n      data-slot=\"skeleton\"\n      data-surface={onGlass ? \"over-glass\" : \"default\"}\n      aria-hidden=\"true\"\n      className={cn(\n        \"animate-pulse rounded-[7px] motion-reduce:animate-none\",\n        onGlass\n          ? \"bg-black/[0.1] dark:bg-white/[0.14]\"\n          : \"bg-black/[0.14] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.2] dark:shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.09)]\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { cn } from \"cn\"\n\nimport { useLiquidReducedMotion } from \"@/components/ui/liquid-glass-provider\"\nimport { useOverGlass } from \"@/components/ui/liquid-surface\"\n\n/**\n * Apple 27 redacted placeholder (SwiftUI `.redacted(reason: .placeholder)`):\n * a system-fill block with the platform's gentle breathing pulse. Uses a\n * higher-contrast fill standalone so it remains legible over rich or plain\n * canvases, and softens slightly on Over-Glass surfaces (`Card`, `Dialog`, ...).\n */\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  const reduceMotion = useLiquidReducedMotion()\n  const onGlass = useOverGlass()\n\n  return (\n    <div\n      data-slot=\"skeleton\"\n      data-surface={onGlass ? \"over-glass\" : \"default\"}\n      aria-hidden=\"true\"\n      className={cn(\n        \"animate-pulse rounded-[7px] motion-reduce:animate-none\",\n        reduceMotion && \"animate-none\",\n        onGlass\n          ? \"bg-black/[0.1] dark:bg-white/[0.14]\"\n          : \"bg-black/[0.14] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.2] dark:shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.09)]\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n",
       "type": "registry:ui"
     }
   ],

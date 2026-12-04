@@ -7,6 +7,7 @@ import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
   type LiquidGlassTextProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 export interface SpinnerMessages {
@@ -47,6 +48,7 @@ function Spinner({
   messages,
   ...props
 }: React.ComponentProps<"svg"> & LiquidGlassTextProps<SpinnerMessages>) {
+  const reduceMotion = useLiquidReducedMotion()
   const t = useLiquidGlassTranslation("spinner", SPINNER_MESSAGES, {
     locale,
     messages,
@@ -68,6 +70,7 @@ function Spinner({
         className={cn(
           "size-5 shrink-0 text-foreground/70 md:size-4",
           "animate-[liquid-spinner-step_0.8s_steps(8)_infinite] motion-reduce:animate-[liquid-spinner-step_1.6s_steps(8)_infinite]",
+          reduceMotion && "animate-[liquid-spinner-step_1.6s_steps(8)_infinite]",
           className
         )}
         {...props}

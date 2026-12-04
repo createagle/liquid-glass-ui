@@ -204,6 +204,7 @@ function AppBarRoot({
   className,
   tabBarClassName,
 }: AppBarProps) {
+  const reduceMotion = useLiquidReducedMotion()
   const t = useLiquidGlassTranslation("appBar", APP_BAR_MESSAGES)
   const glass = useInheritedGlass(glassProp)
   const current = pathname ? findCurrent(items, pathname) : undefined
@@ -258,13 +259,14 @@ function AppBarRoot({
               className={cn(
                 "pointer-events-none absolute inset-0 -z-10 rounded-[inherit]",
                 BAR_SHADOW,
-                BAR_FADE
+                BAR_FADE,
+                reduceMotion && "transition-none"
               )}
             />
-            <LiquidSurfaceBackdrop size="menu" radius={28} className={BAR_FADE} />
+            <LiquidSurfaceBackdrop size="menu" radius={28} className={cn(BAR_FADE, reduceMotion && "transition-none")} />
             <OverGlass enabled opaque={!glass}>
               {brand ? (
-                <div className={cn("flex shrink-0", BAR_INSET_START)}>{brand}</div>
+                <div className={cn("flex shrink-0", BAR_INSET_START, reduceMotion && "transition-none")}>{brand}</div>
               ) : null}
               <TopNavigation
                 {...navigation}
@@ -272,7 +274,7 @@ function AppBarRoot({
               />
               {actions ? (
                 <div
-                  className={cn("flex shrink-0 items-center gap-2", BAR_INSET_END)}
+                  className={cn("flex shrink-0 items-center gap-2", BAR_INSET_END, reduceMotion && "transition-none")}
                 >
                   {actions}
                 </div>
@@ -412,6 +414,7 @@ function useNavigationIndicator(
 }
 
 function TopNavigation(props: NavigationProps) {
+  const reduceMotion = useLiquidReducedMotion()
   const navRef = React.useRef<HTMLElement>(null)
   // Too many links for the width: the row scrolls, and dragging means scrolling.
   const [overflowing, setOverflowing] = React.useState(false)
@@ -446,6 +449,7 @@ function TopNavigation(props: NavigationProps) {
         // The end margin is the room both insets take up once scrolled
         "me-[30px] min-w-0 flex-1",
         BAR_INSET_START,
+        reduceMotion && "transition-none",
         overflowing && "overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
       )}
     >
@@ -494,6 +498,7 @@ function TabBar({
   reserveSpace: boolean
   className?: string
 }) {
+  const reduceMotion = useLiquidReducedMotion()
   const { glass } = props
   const desktopEntries = useDesktopEntries()
   const { listRef, listProps, children } = useNavigationIndicator(props, {
@@ -509,7 +514,10 @@ function TabBar({
       data-slot="app-bar-tab-bar"
       data-reserve-space={reserveSpace ? "" : undefined}
       aria-label={props.label}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-(--app-bar-inset) transition-[translate] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden"
+      className={cn(
+        "pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-(--app-bar-inset) transition-[translate] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:hidden",
+        reduceMotion && "transition-none"
+      )}
     >
       <div
         className={cn(

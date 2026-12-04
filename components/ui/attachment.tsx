@@ -15,7 +15,7 @@ import {
   LiquidOpaqueSurface,
   useGlassPanel,
 } from "@/components/ui/liquid-surface"
-import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
+import { LiquidGlassConfig, useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
 
 const attachmentVariants = cva(
   [
@@ -167,13 +167,16 @@ function AttachmentTitle({
   className,
   ...props
 }: React.ComponentProps<"span">) {
+  const reduceMotion = useLiquidReducedMotion()
   return (
     <span
       data-slot="attachment-title"
       // File names keep their own direction, so truncation never hides their start
       dir="auto"
       className={cn(
-        "block max-w-full rtl:text-right min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
+        "block max-w-full rtl:text-right min-w-0 truncate font-medium",
+        !reduceMotion &&
+          "group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer",
         className
       )}
       {...props}

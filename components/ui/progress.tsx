@@ -5,6 +5,8 @@ import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
+import { useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
+
 /**
  * Indeterminate sweep, hoisted and de-duplicated by React 19 so the component
  * works without any global CSS.
@@ -83,6 +85,7 @@ function ProgressIndicator({
   className,
   ...props
 }: ProgressPrimitive.Indicator.Props) {
+  const reduceMotion = useLiquidReducedMotion()
   return (
     <>
       <style href="liquid-glass-progress" precedence="default">
@@ -93,8 +96,10 @@ function ProgressIndicator({
         className={cn(
           "h-full min-w-(--progress-h) rounded-full bg-(--liquid-blue)",
           "transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          reduceMotion && "transition-none",
           // Indeterminate: a capsule sweeping across the track
           "data-indeterminate:w-1/3 data-indeterminate:animate-[liquid-progress-sweep_1.4s_cubic-bezier(0.45,0,0.55,1)_infinite] motion-reduce:data-indeterminate:animate-[liquid-progress-sweep_2.8s_linear_infinite]",
+          reduceMotion && "data-indeterminate:animate-[liquid-progress-sweep_2.8s_linear_infinite]",
           className
         )}
         {...props}

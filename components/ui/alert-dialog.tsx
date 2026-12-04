@@ -17,6 +17,7 @@ import {
 import {
   LiquidGlassConfig,
   useLiquidGlassPortalProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
@@ -48,7 +49,7 @@ function AlertDialogOverlay({
       data-slot="alert-dialog-overlay"
       className={cn(
         "fixed inset-0 isolate z-50 bg-black/[0.03] dark:bg-black/12",
-        "transition-opacity duration-200 ease-out motion-reduce:transition-none",
+        "transition-opacity duration-200 ease-out",
         "data-starting-style:opacity-0 data-ending-style:opacity-0",
         className
       )}
@@ -84,6 +85,7 @@ function AlertDialogContentImpl({
   glass?: boolean
 }) {
   const glass = useInheritedGlass(glassProp)
+  const reduceMotion = useLiquidReducedMotion()
   const isMobile = useIsMobile()
 
   return (
@@ -100,9 +102,10 @@ function AlertDialogContentImpl({
           "data-[size=sm]:md:w-[300px] data-[size=default]:md:w-[340px]",
           "shadow-[0_24px_60px_-12px_rgba(0,0,0,0.24),0_4px_16px_-4px_rgba(0,0,0,0.09),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.94),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
           "dark:text-white dark:shadow-[0_28px_68px_-12px_rgba(0,0,0,0.72),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
-          "transition-[transform,opacity] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          "data-starting-style:scale-[0.92] data-starting-style:opacity-0",
-          "data-ending-style:scale-[0.95] data-ending-style:opacity-0",
+          "duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] data-starting-style:opacity-0 data-ending-style:opacity-0",
+          reduceMotion
+            ? "transition-opacity"
+            : "transition-[transform,opacity] data-starting-style:scale-[0.92] data-ending-style:scale-[0.95]",
           "bg-transparent",
           className
         )}
