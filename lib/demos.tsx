@@ -1,263 +1,7 @@
 'use client';
 
 import type * as React from 'react';
-import {
-  ButtonAllVariantsDemo,
-  ButtonLiquidHeroDemo,
-  ButtonOverGlassDemo,
-  ButtonSizesDemo,
-} from '@/components/demos/button-demos';
-import {
-  DataTableDemo,
-  DataTableTreeDemo,
-} from '@/components/demos/data-table-demos';
-import {
-  TabsFloatingTabBarDemo,
-  TabsLineDemo,
-  TabsLiquidHeroDemo,
-  TabsSegmentedDemo,
-  TabsVerticalDemo,
-} from '@/components/demos/tabs-demos';
-import {
-  SelectControlledDemo,
-  SelectGroupedDemo,
-  SelectInDrawerDemo,
-  SelectLiquidHeroDemo,
-  SelectVariantsDemo,
-} from '@/components/demos/select-demos';
-import {
-  TreeCheckableDemo,
-  TreeLiquidHeroDemo,
-  TreeSelectDemo,
-  TreeSelectInDrawerDemo,
-} from '@/components/demos/tree-demos';
-import {
-  ColorPickerInDrawerDemo,
-  ColorPickerLiquidHeroDemo,
-  ColorPickerPanelDemo,
-  ColorPickerStatesDemo,
-} from '@/components/demos/color-picker-demos';
-import { AppBarLiquidHeroDemo } from '@/components/demos/app-bar-demos';
-import { FilterPanelDemo } from '@/components/demos/filter-panel-demos';
-import { SettingsSplitDemo } from '@/components/demos/settings-split-demos';
-import {
-  DocsPageClerkStyleDemo,
-  DocsPageLiquidHeroDemo,
-} from '@/components/demos/docs-page-demos';
-import { FilePreviewDemo, PreviewDialogDemo } from '@/components/demos/file-preview-demos';
-import { VellumEditorDemo, VellumRendererDemo } from '@/components/demos/vellum-demos';
-import {
-  DynamicIconDemo,
-  IconPickerInDrawerDemo,
-  IconPickerLiquidHeroDemo,
-} from '@/components/demos/icon-picker-demos';
-import {
-  LiquidGlassConfigDemo,
-  LiquidGlassScopedCompareDemo,
-  LiquidGlassSettingsDemo,
-} from '@/components/demos/liquid-glass-demos';
-import {
-  SwitchLiquidHeroDemo,
-  SwitchSettingsPanelDemo,
-  SwitchSizesDemo,
-  SwitchVariantsDemo,
-} from '@/components/demos/switch-demos';
-import {
-  SliderControlCenterDemo,
-  SliderLiquidHeroDemo,
-  SliderRangeDemo,
-  SliderTicksDemo,
-} from '@/components/demos/slider-demos';
-import {
-  DialogLiquidHeroDemo,
-  DialogScrollableDemo,
-  DialogShareSheetDemo,
-} from '@/components/demos/dialog-demos';
-import {
-  AlertDialogDestructiveDemo,
-  AlertDialogLiquidHeroDemo,
-  AlertDialogStackedDemo,
-} from '@/components/demos/alert-dialog-demos';
-import {
-  DropdownMenuCheckboxesDemo,
-  DropdownMenuInDrawerDemo,
-  DropdownMenuLiquidHeroDemo,
-  DropdownMenuRadioGroupDemo,
-} from '@/components/demos/dropdown-menu-demos';
-import {
-  ContextMenuInDrawerDemo,
-  ContextMenuLiquidHeroDemo,
-  ContextMenuViewOptionsDemo,
-} from '@/components/demos/context-menu-demos';
-import {
-  PopoverAlignmentDemo,
-  PopoverInDrawerDemo,
-  PopoverLiquidHeroDemo,
-  PopoverQuickFormDemo,
-} from '@/components/demos/popover-demos';
-import {
-  CheckboxLiquidHeroDemo,
-  CheckboxSizesDemo,
-} from '@/components/demos/checkbox-demos';
-import {
-  RadioGroupLiquidHeroDemo,
-  RadioGroupSizesDemo,
-} from '@/components/demos/radio-group-demos';
-import {
-  InputLiquidHeroDemo,
-  InputSizesDemo,
-  InputStatesDemo,
-} from '@/components/demos/input-demos';
-import {
-  TextareaLiquidHeroDemo,
-  TextareaStatesDemo,
-} from '@/components/demos/textarea-demos';
-import {
-  CardCompactDemo,
-  CardLiquidHeroDemo,
-} from '@/components/demos/card-demos';
-import {
-  BadgeLiquidHeroDemo,
-  BadgeSizesDemo,
-} from '@/components/demos/badge-demos';
-import {
-  DrawerDirectionsDemo,
-  DrawerLiquidHeroDemo,
-  DrawerPagesDemo,
-  DrawerSnapPointsDemo,
-} from '@/components/demos/drawer-demos';
-import {
-  SheetInspectorDemo,
-  SheetLiquidHeroDemo,
-  SheetSidesDemo,
-} from '@/components/demos/sheet-demos';
-import {
-  ToastActionDemo,
-  ToastLiquidHeroDemo,
-  ToastTypesDemo,
-} from '@/components/demos/toast-demos';
-import {
-  TooltipLiquidHeroDemo,
-  TooltipPlacementsDemo,
-  TooltipShortcutDemo,
-} from '@/components/demos/tooltip-demos';
-import {
-  HoverCardLinkPreviewDemo,
-  HoverCardLiquidHeroDemo,
-  HoverCardProfileDemo,
-} from '@/components/demos/hover-card-demos';
-import {
-  CommandDialogDemo,
-  CommandInDrawerDemo,
-  CommandLiquidHeroDemo,
-} from '@/components/demos/command-demos';
-import {
-  ComboboxGroupedDemo,
-  ComboboxInDrawerDemo,
-  ComboboxLiquidHeroDemo,
-  ComboboxMultipleDemo,
-} from '@/components/demos/combobox-demos';
-import {
-  MenubarCompactDemo,
-  MenubarLiquidHeroDemo,
-} from '@/components/demos/menubar-demos';
-import {
-  NavigationMenuCompactDemo,
-  NavigationMenuLiquidHeroDemo,
-} from '@/components/demos/navigation-menu-demos';
-import {
-  CalendarDatePickerDemo,
-  CalendarInDrawerDemo,
-  CalendarDropdownDemo,
-  CalendarLiquidHeroDemo,
-  CalendarRangeDemo,
-} from '@/components/demos/calendar-demos';
-import {
-  SidebarInsetDemo,
-  SidebarLiquidHeroDemo,
-  SidebarRightDemo,
-} from '@/components/demos/sidebar-demos';
-import {
-  ToggleGroupSegmentedDemo,
-  ToggleGroupSpacingDemo,
-  ToggleLiquidHeroDemo,
-  ToggleOverGlassDemo,
-  ToggleVariantsDemo,
-} from '@/components/demos/toggle-demos';
-import {
-  InputGroupAddonsDemo,
-  InputGroupLiquidHeroDemo,
-  InputGroupOverGlassDemo,
-  InputGroupTextareaDemo,
-} from '@/components/demos/input-group-demos';
-import {
-  FieldChoiceCardDemo,
-  FieldLiquidHeroDemo,
-  LabelDemo,
-} from '@/components/demos/field-demos';
-import {
-  ProgressLiquidHeroDemo,
-  SkeletonDemo,
-  SpinnerDemo,
-} from '@/components/demos/feedback-demos';
-import {
-  AccordionLiquidHeroDemo,
-  AccordionMultipleDemo,
-  AccordionPlainDemo,
-  CollapsibleDemo,
-} from '@/components/demos/disclosure-demos';
-import {
-  AlertDemo,
-  AvatarDemo,
-  BreadcrumbDemo,
-  ButtonGroupDemo,
-  ButtonGroupGlassDemo,
-  CarouselDemo,
-  EmptyDemo,
-  InputOTPDemo,
-  ItemDemo,
-  KbdDemo,
-  PaginationDemo,
-  ResizableDemo,
-  ScrollAreaDemo,
-  SeparatorDemo,
-  TableDemo,
-} from '@/components/demos/display-demos';
-import {
-  AttachmentComposerDemo,
-  AttachmentDemo,
-  AttachmentGalleryDemo,
-  BubbleDemo,
-  BubbleGlassDemo,
-  BubbleVariantsDemo,
-  MessageDemo,
-  MessageScrollerDemo,
-} from '@/components/demos/chat-demos';
-import {
-  CodeBlockDemo,
-  CodeBlockDiffDemo,
-  MarkerDemo,
-  TraceDemo,
-} from '@/components/demos/developer-demos';
-import {
-  QuestionnaireCardDemo,
-  QuestionnaireDemo,
-} from '@/components/demos/questionnaire-demos';
-import {
-  ChartAreaDemo,
-  ChartBarDemo,
-  ChartDonutDemo,
-} from '@/components/demos/chart-demos';
-import {
-  AspectRatioDemo,
-  DirectionDemo,
-} from '@/components/demos/utility-demos';
-import {
-  UploadCompactDemo,
-  UploadCustomTriggerDemo,
-  UploadGalleryDemo,
-  UploadLiquidHeroDemo,
-} from '@/components/demos/upload-demos';
+import dynamic from 'next/dynamic';
 
 export interface DemoRegistryEntry {
   title: string;
@@ -281,10 +25,14 @@ export interface DemoRegistryEntry {
   glassCompareLayout?: 'grid' | 'stack';
 }
 
+// Loaded one by one: every preview frame is a document of its own and would
+// otherwise run the code of all demos, editors and file viewers included
 export const DEMO_REGISTRY = {
   'button-liquid-hero': {
     title: '液态玻璃折射按钮',
-    component: ButtonLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/button-demos').then((m) => m.ButtonLiquidHeroDemo)
+    ),
     filePath: 'components/demos/button-demos.tsx',
     exportName: 'ButtonLiquidHeroDemo',
     glassCompare: true,
@@ -294,7 +42,9 @@ export const DEMO_REGISTRY = {
   },
   'button-all-variants': {
     title: '全部视觉变体',
-    component: ButtonAllVariantsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/button-demos').then((m) => m.ButtonAllVariantsDemo)
+    ),
     filePath: 'components/demos/button-demos.tsx',
     exportName: 'ButtonAllVariantsDemo',
     glassCompare: true,
@@ -303,7 +53,9 @@ export const DEMO_REGISTRY = {
   },
   'button-sizes': {
     title: '尺寸阶梯',
-    component: ButtonSizesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/button-demos').then((m) => m.ButtonSizesDemo)
+    ),
     filePath: 'components/demos/button-demos.tsx',
     exportName: 'ButtonSizesDemo',
     glassCompare: true,
@@ -312,7 +64,9 @@ export const DEMO_REGISTRY = {
   },
   'button-over-glass': {
     title: 'Over-glass 表面适配',
-    component: ButtonOverGlassDemo,
+    component: dynamic(() =>
+      import('@/components/demos/button-demos').then((m) => m.ButtonOverGlassDemo)
+    ),
     filePath: 'components/demos/button-demos.tsx',
     exportName: 'ButtonOverGlassDemo',
     mobileHeight: 380,
@@ -320,7 +74,9 @@ export const DEMO_REGISTRY = {
   },
   'tabs-liquid-hero': {
     title: '悬浮液态玻璃（Glass）',
-    component: TabsLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tabs-demos').then((m) => m.TabsLiquidHeroDemo)
+    ),
     filePath: 'components/demos/tabs-demos.tsx',
     exportName: 'TabsLiquidHeroDemo',
     glassCompare: true,
@@ -330,7 +86,9 @@ export const DEMO_REGISTRY = {
   },
   'tabs-floating-tab-bar': {
     title: '悬浮导航栏（Tab Bar）',
-    component: TabsFloatingTabBarDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tabs-demos').then((m) => m.TabsFloatingTabBarDemo)
+    ),
     filePath: 'components/demos/tabs-demos.tsx',
     exportName: 'TabsFloatingTabBarDemo',
     glassCompare: true,
@@ -339,7 +97,9 @@ export const DEMO_REGISTRY = {
   },
   'tabs-segmented': {
     title: '分段控制器（Segmented Control）',
-    component: TabsSegmentedDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tabs-demos').then((m) => m.TabsSegmentedDemo)
+    ),
     filePath: 'components/demos/tabs-demos.tsx',
     exportName: 'TabsSegmentedDemo',
     glassCompare: true,
@@ -348,7 +108,9 @@ export const DEMO_REGISTRY = {
   },
   'tabs-line': {
     title: '极简下划线（Line）',
-    component: TabsLineDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tabs-demos').then((m) => m.TabsLineDemo)
+    ),
     filePath: 'components/demos/tabs-demos.tsx',
     exportName: 'TabsLineDemo',
     glassCompare: true,
@@ -357,7 +119,9 @@ export const DEMO_REGISTRY = {
   },
   'tabs-vertical': {
     title: '纵向玻璃选项卡（Vertical）',
-    component: TabsVerticalDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tabs-demos').then((m) => m.TabsVerticalDemo)
+    ),
     filePath: 'components/demos/tabs-demos.tsx',
     exportName: 'TabsVerticalDemo',
     glassCompare: true,
@@ -366,7 +130,9 @@ export const DEMO_REGISTRY = {
   },
   'select-liquid-hero': {
     title: '响应式选择器（桌面下拉 ↔ 移动抽屉）',
-    component: SelectLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/select-demos').then((m) => m.SelectLiquidHeroDemo)
+    ),
     filePath: 'components/demos/select-demos.tsx',
     exportName: 'SelectLiquidHeroDemo',
     glassCompare: true,
@@ -376,7 +142,9 @@ export const DEMO_REGISTRY = {
   },
   'select-variants': {
     title: '触发器样式与尺寸',
-    component: SelectVariantsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/select-demos').then((m) => m.SelectVariantsDemo)
+    ),
     filePath: 'components/demos/select-demos.tsx',
     exportName: 'SelectVariantsDemo',
     glassCompare: true,
@@ -385,7 +153,9 @@ export const DEMO_REGISTRY = {
   },
   'select-grouped': {
     title: '分组与分隔线',
-    component: SelectGroupedDemo,
+    component: dynamic(() =>
+      import('@/components/demos/select-demos').then((m) => m.SelectGroupedDemo)
+    ),
     filePath: 'components/demos/select-demos.tsx',
     exportName: 'SelectGroupedDemo',
     glassCompare: true,
@@ -394,7 +164,9 @@ export const DEMO_REGISTRY = {
   },
   'select-controlled': {
     title: '受控状态',
-    component: SelectControlledDemo,
+    component: dynamic(() =>
+      import('@/components/demos/select-demos').then((m) => m.SelectControlledDemo)
+    ),
     filePath: 'components/demos/select-demos.tsx',
     exportName: 'SelectControlledDemo',
     glassCompare: true,
@@ -403,7 +175,9 @@ export const DEMO_REGISTRY = {
   },
   'select-in-drawer': {
     title: '抽屉中的 Select',
-    component: SelectInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/select-demos').then((m) => m.SelectInDrawerDemo)
+    ),
     filePath: 'components/demos/select-demos.tsx',
     exportName: 'SelectInDrawerDemo',
     glassCompare: true,
@@ -412,7 +186,9 @@ export const DEMO_REGISTRY = {
   },
   'tree-liquid-hero': {
     title: '文件树（导航选中）',
-    component: TreeLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tree-demos').then((m) => m.TreeLiquidHeroDemo)
+    ),
     filePath: 'components/demos/tree-demos.tsx',
     exportName: 'TreeLiquidHeroDemo',
     glassCompare: true,
@@ -422,7 +198,9 @@ export const DEMO_REGISTRY = {
   },
   'tree-checkable': {
     title: '勾选（父子联动与半选）',
-    component: TreeCheckableDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tree-demos').then((m) => m.TreeCheckableDemo)
+    ),
     filePath: 'components/demos/tree-demos.tsx',
     exportName: 'TreeCheckableDemo',
     glassCompare: true,
@@ -431,7 +209,9 @@ export const DEMO_REGISTRY = {
   },
   'tree-select': {
     title: '树形选择器（TreeSelect）',
-    component: TreeSelectDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tree-demos').then((m) => m.TreeSelectDemo)
+    ),
     filePath: 'components/demos/tree-demos.tsx',
     exportName: 'TreeSelectDemo',
     glassCompare: true,
@@ -440,7 +220,9 @@ export const DEMO_REGISTRY = {
   },
   'tree-select-in-drawer': {
     title: '抽屉中的 Tree Select',
-    component: TreeSelectInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tree-demos').then((m) => m.TreeSelectInDrawerDemo)
+    ),
     filePath: 'components/demos/tree-demos.tsx',
     exportName: 'TreeSelectInDrawerDemo',
     glassCompare: true,
@@ -449,7 +231,9 @@ export const DEMO_REGISTRY = {
   },
   'color-picker-liquid-hero': {
     title: '颜色输入（色块 + 十六进制）',
-    component: ColorPickerLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/color-picker-demos').then((m) => m.ColorPickerLiquidHeroDemo)
+    ),
     filePath: 'components/demos/color-picker-demos.tsx',
     exportName: 'ColorPickerLiquidHeroDemo',
     glassCompare: true,
@@ -459,7 +243,9 @@ export const DEMO_REGISTRY = {
   },
   'color-picker-panel': {
     title: '内嵌取色面板',
-    component: ColorPickerPanelDemo,
+    component: dynamic(() =>
+      import('@/components/demos/color-picker-demos').then((m) => m.ColorPickerPanelDemo)
+    ),
     filePath: 'components/demos/color-picker-demos.tsx',
     exportName: 'ColorPickerPanelDemo',
     glassCompare: true,
@@ -468,7 +254,9 @@ export const DEMO_REGISTRY = {
   },
   'color-picker-states': {
     title: '尺寸、预设与状态',
-    component: ColorPickerStatesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/color-picker-demos').then((m) => m.ColorPickerStatesDemo)
+    ),
     filePath: 'components/demos/color-picker-demos.tsx',
     exportName: 'ColorPickerStatesDemo',
     glassCompare: true,
@@ -477,7 +265,9 @@ export const DEMO_REGISTRY = {
   },
   'color-picker-in-drawer': {
     title: '抽屉中的 Color Picker',
-    component: ColorPickerInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/color-picker-demos').then((m) => m.ColorPickerInDrawerDemo)
+    ),
     filePath: 'components/demos/color-picker-demos.tsx',
     exportName: 'ColorPickerInDrawerDemo',
     glassCompare: true,
@@ -486,7 +276,9 @@ export const DEMO_REGISTRY = {
   },
   'filter-panel-demo': {
     title: '订单筛选面板',
-    component: FilterPanelDemo,
+    component: dynamic(() =>
+      import('@/components/demos/filter-panel-demos').then((m) => m.FilterPanelDemo)
+    ),
     filePath: 'components/demos/filter-panel-demos.tsx',
     exportName: 'FilterPanelDemo',
     glassCompare: true,
@@ -497,7 +289,9 @@ export const DEMO_REGISTRY = {
   },
   'settings-split-demo': {
     title: '系统设置式分栏',
-    component: SettingsSplitDemo,
+    component: dynamic(() =>
+      import('@/components/demos/settings-split-demos').then((m) => m.SettingsSplitDemo)
+    ),
     filePath: 'components/demos/settings-split-demos.tsx',
     exportName: 'SettingsSplitDemo',
     glassCompare: true,
@@ -508,7 +302,9 @@ export const DEMO_REGISTRY = {
   },
   'vellum-editor-demo': {
     title: '富文本编辑器',
-    component: VellumEditorDemo,
+    component: dynamic(() =>
+      import('@/components/demos/vellum-demos').then((m) => m.VellumEditorDemo)
+    ),
     filePath: 'components/demos/vellum-demos.tsx',
     exportName: 'VellumEditorDemo',
     glassCompare: true,
@@ -519,7 +315,9 @@ export const DEMO_REGISTRY = {
   },
   'vellum-renderer-demo': {
     title: '阅读态渲染',
-    component: VellumRendererDemo,
+    component: dynamic(() =>
+      import('@/components/demos/vellum-demos').then((m) => m.VellumRendererDemo)
+    ),
     filePath: 'components/demos/vellum-demos.tsx',
     exportName: 'VellumRendererDemo',
     glassCompare: true,
@@ -530,7 +328,9 @@ export const DEMO_REGISTRY = {
   },
   'file-preview-demo': {
     title: '在页面中预览文件',
-    component: FilePreviewDemo,
+    component: dynamic(() =>
+      import('@/components/demos/file-preview-demos').then((m) => m.FilePreviewDemo)
+    ),
     filePath: 'components/demos/file-preview-demos.tsx',
     exportName: 'FilePreviewDemo',
     glassCompare: true,
@@ -541,7 +341,9 @@ export const DEMO_REGISTRY = {
   },
   'preview-dialog-demo': {
     title: '在弹窗中预览文件',
-    component: PreviewDialogDemo,
+    component: dynamic(() =>
+      import('@/components/demos/file-preview-demos').then((m) => m.PreviewDialogDemo)
+    ),
     filePath: 'components/demos/file-preview-demos.tsx',
     exportName: 'PreviewDialogDemo',
     glassCompare: true,
@@ -551,7 +353,9 @@ export const DEMO_REGISTRY = {
   },
   'icon-picker-liquid-hero': {
     title: '图标选择器',
-    component: IconPickerLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/icon-picker-demos').then((m) => m.IconPickerLiquidHeroDemo)
+    ),
     filePath: 'components/demos/icon-picker-demos.tsx',
     exportName: 'IconPickerLiquidHeroDemo',
     glassCompare: true,
@@ -561,7 +365,9 @@ export const DEMO_REGISTRY = {
   },
   'dynamic-icon': {
     title: '按名字渲染任意图标',
-    component: DynamicIconDemo,
+    component: dynamic(() =>
+      import('@/components/demos/icon-picker-demos').then((m) => m.DynamicIconDemo)
+    ),
     filePath: 'components/demos/icon-picker-demos.tsx',
     exportName: 'DynamicIconDemo',
     mobileHeight: 420,
@@ -569,7 +375,9 @@ export const DEMO_REGISTRY = {
   },
   'icon-picker-in-drawer': {
     title: '抽屉中的 Icon Picker',
-    component: IconPickerInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/icon-picker-demos').then((m) => m.IconPickerInDrawerDemo)
+    ),
     filePath: 'components/demos/icon-picker-demos.tsx',
     exportName: 'IconPickerInDrawerDemo',
     glassCompare: true,
@@ -578,7 +386,9 @@ export const DEMO_REGISTRY = {
   },
   'liquid-glass-settings': {
     title: 'Apple 系统同款通透度调节（透明 ↔ 色调）',
-    component: LiquidGlassSettingsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/liquid-glass-demos').then((m) => m.LiquidGlassSettingsDemo)
+    ),
     filePath: 'components/demos/liquid-glass-demos.tsx',
     exportName: 'LiquidGlassSettingsDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/liquid-glass-provider',
@@ -587,7 +397,9 @@ export const DEMO_REGISTRY = {
   },
   'liquid-glass-config': {
     title: '全局设置与组件覆盖',
-    component: LiquidGlassConfigDemo,
+    component: dynamic(() =>
+      import('@/components/demos/liquid-glass-demos').then((m) => m.LiquidGlassConfigDemo)
+    ),
     filePath: 'components/demos/liquid-glass-demos.tsx',
     exportName: 'LiquidGlassConfigDemo',
     mobileHeight: 560,
@@ -595,7 +407,9 @@ export const DEMO_REGISTRY = {
   },
   'liquid-glass-scoped-compare': {
     title: '局部作用域对比（Clear vs Tinted）',
-    component: LiquidGlassScopedCompareDemo,
+    component: dynamic(() =>
+      import('@/components/demos/liquid-glass-demos').then((m) => m.LiquidGlassScopedCompareDemo)
+    ),
     filePath: 'components/demos/liquid-glass-demos.tsx',
     exportName: 'LiquidGlassScopedCompareDemo',
     mobileHeight: 520,
@@ -603,7 +417,9 @@ export const DEMO_REGISTRY = {
   },
   'switch-liquid-hero': {
     title: '液态玻璃折射开关',
-    component: SwitchLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/switch-demos').then((m) => m.SwitchLiquidHeroDemo)
+    ),
     filePath: 'components/demos/switch-demos.tsx',
     exportName: 'SwitchLiquidHeroDemo',
     glassCompare: true,
@@ -613,7 +429,9 @@ export const DEMO_REGISTRY = {
   },
   'switch-variants': {
     title: '色彩变体与无障碍标识',
-    component: SwitchVariantsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/switch-demos').then((m) => m.SwitchVariantsDemo)
+    ),
     filePath: 'components/demos/switch-demos.tsx',
     exportName: 'SwitchVariantsDemo',
     glassCompare: true,
@@ -622,7 +440,9 @@ export const DEMO_REGISTRY = {
   },
   'switch-sizes': {
     title: '尺寸阶梯与禁用态',
-    component: SwitchSizesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/switch-demos').then((m) => m.SwitchSizesDemo)
+    ),
     filePath: 'components/demos/switch-demos.tsx',
     exportName: 'SwitchSizesDemo',
     glassCompare: true,
@@ -631,7 +451,9 @@ export const DEMO_REGISTRY = {
   },
   'switch-settings-panel': {
     title: '系统设置联动面板',
-    component: SwitchSettingsPanelDemo,
+    component: dynamic(() =>
+      import('@/components/demos/switch-demos').then((m) => m.SwitchSettingsPanelDemo)
+    ),
     filePath: 'components/demos/switch-demos.tsx',
     exportName: 'SwitchSettingsPanelDemo',
     glassCompare: true,
@@ -640,7 +462,9 @@ export const DEMO_REGISTRY = {
   },
   'slider-liquid-hero': {
     title: '液态玻璃折射滑块',
-    component: SliderLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/slider-demos').then((m) => m.SliderLiquidHeroDemo)
+    ),
     filePath: 'components/demos/slider-demos.tsx',
     exportName: 'SliderLiquidHeroDemo',
     glassCompare: true,
@@ -650,7 +474,9 @@ export const DEMO_REGISTRY = {
   },
   'slider-ticks': {
     title: 'macOS 刻度吸附（Ticks）',
-    component: SliderTicksDemo,
+    component: dynamic(() =>
+      import('@/components/demos/slider-demos').then((m) => m.SliderTicksDemo)
+    ),
     filePath: 'components/demos/slider-demos.tsx',
     exportName: 'SliderTicksDemo',
     glassCompare: true,
@@ -659,7 +485,9 @@ export const DEMO_REGISTRY = {
   },
   'slider-range': {
     title: '双滑块区间（Range）',
-    component: SliderRangeDemo,
+    component: dynamic(() =>
+      import('@/components/demos/slider-demos').then((m) => m.SliderRangeDemo)
+    ),
     filePath: 'components/demos/slider-demos.tsx',
     exportName: 'SliderRangeDemo',
     glassCompare: true,
@@ -668,7 +496,9 @@ export const DEMO_REGISTRY = {
   },
   'slider-control-center': {
     title: '控制中心玻璃轨道（Glass）',
-    component: SliderControlCenterDemo,
+    component: dynamic(() =>
+      import('@/components/demos/slider-demos').then((m) => m.SliderControlCenterDemo)
+    ),
     filePath: 'components/demos/slider-demos.tsx',
     exportName: 'SliderControlCenterDemo',
     glassCompare: true,
@@ -677,7 +507,9 @@ export const DEMO_REGISTRY = {
   },
   'dialog-liquid-hero': {
     title: '响应式液态弹窗（桌面 Dialog ↔ 移动 Sheet）',
-    component: DialogLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/dialog-demos').then((m) => m.DialogLiquidHeroDemo)
+    ),
     filePath: 'components/demos/dialog-demos.tsx',
     exportName: 'DialogLiquidHeroDemo',
     glassCompare: true,
@@ -687,7 +519,9 @@ export const DEMO_REGISTRY = {
   },
   'dialog-share-sheet': {
     title: '共享设置弹窗',
-    component: DialogShareSheetDemo,
+    component: dynamic(() =>
+      import('@/components/demos/dialog-demos').then((m) => m.DialogShareSheetDemo)
+    ),
     filePath: 'components/demos/dialog-demos.tsx',
     exportName: 'DialogShareSheetDemo',
     glassCompare: true,
@@ -696,7 +530,9 @@ export const DEMO_REGISTRY = {
   },
   'dialog-scrollable': {
     title: '长内容滚动弹窗',
-    component: DialogScrollableDemo,
+    component: dynamic(() =>
+      import('@/components/demos/dialog-demos').then((m) => m.DialogScrollableDemo)
+    ),
     filePath: 'components/demos/dialog-demos.tsx',
     exportName: 'DialogScrollableDemo',
     glassCompare: true,
@@ -705,7 +541,9 @@ export const DEMO_REGISTRY = {
   },
   'alert-dialog-liquid-hero': {
     title: '响应式液态警示框（macOS 27 ↔ iOS 27）',
-    component: AlertDialogLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/alert-dialog-demos').then((m) => m.AlertDialogLiquidHeroDemo)
+    ),
     filePath: 'components/demos/alert-dialog-demos.tsx',
     exportName: 'AlertDialogLiquidHeroDemo',
     glassCompare: true,
@@ -715,7 +553,9 @@ export const DEMO_REGISTRY = {
   },
   'alert-dialog-destructive': {
     title: '危险操作确认（Destructive）',
-    component: AlertDialogDestructiveDemo,
+    component: dynamic(() =>
+      import('@/components/demos/alert-dialog-demos').then((m) => m.AlertDialogDestructiveDemo)
+    ),
     filePath: 'components/demos/alert-dialog-demos.tsx',
     exportName: 'AlertDialogDestructiveDemo',
     glassCompare: true,
@@ -724,7 +564,9 @@ export const DEMO_REGISTRY = {
   },
   'alert-dialog-stacked': {
     title: '多按钮堆叠警示框（Stacked）',
-    component: AlertDialogStackedDemo,
+    component: dynamic(() =>
+      import('@/components/demos/alert-dialog-demos').then((m) => m.AlertDialogStackedDemo)
+    ),
     filePath: 'components/demos/alert-dialog-demos.tsx',
     exportName: 'AlertDialogStackedDemo',
     glassCompare: true,
@@ -733,7 +575,9 @@ export const DEMO_REGISTRY = {
   },
   'dropdown-menu-liquid-hero': {
     title: '液态玻璃下拉菜单（macOS 27 ↔ iOS 27）',
-    component: DropdownMenuLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/dropdown-menu-demos').then((m) => m.DropdownMenuLiquidHeroDemo)
+    ),
     filePath: 'components/demos/dropdown-menu-demos.tsx',
     exportName: 'DropdownMenuLiquidHeroDemo',
     glassCompare: true,
@@ -743,7 +587,9 @@ export const DEMO_REGISTRY = {
   },
   'dropdown-menu-checkboxes': {
     title: '多选切换项（Checkbox Items）',
-    component: DropdownMenuCheckboxesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/dropdown-menu-demos').then((m) => m.DropdownMenuCheckboxesDemo)
+    ),
     filePath: 'components/demos/dropdown-menu-demos.tsx',
     exportName: 'DropdownMenuCheckboxesDemo',
     glassCompare: true,
@@ -752,7 +598,9 @@ export const DEMO_REGISTRY = {
   },
   'dropdown-menu-radio-group': {
     title: '单选分组（Radio Group）',
-    component: DropdownMenuRadioGroupDemo,
+    component: dynamic(() =>
+      import('@/components/demos/dropdown-menu-demos').then((m) => m.DropdownMenuRadioGroupDemo)
+    ),
     filePath: 'components/demos/dropdown-menu-demos.tsx',
     exportName: 'DropdownMenuRadioGroupDemo',
     glassCompare: true,
@@ -761,7 +609,9 @@ export const DEMO_REGISTRY = {
   },
   'dropdown-menu-in-drawer': {
     title: '抽屉中的 Dropdown Menu',
-    component: DropdownMenuInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/dropdown-menu-demos').then((m) => m.DropdownMenuInDrawerDemo)
+    ),
     filePath: 'components/demos/dropdown-menu-demos.tsx',
     exportName: 'DropdownMenuInDrawerDemo',
     glassCompare: true,
@@ -770,7 +620,9 @@ export const DEMO_REGISTRY = {
   },
   'context-menu-liquid-hero': {
     title: '液态玻璃上下文菜单（右键 / 长按）',
-    component: ContextMenuLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/context-menu-demos').then((m) => m.ContextMenuLiquidHeroDemo)
+    ),
     filePath: 'components/demos/context-menu-demos.tsx',
     exportName: 'ContextMenuLiquidHeroDemo',
     glassCompare: true,
@@ -780,7 +632,9 @@ export const DEMO_REGISTRY = {
   },
   'context-menu-view-options': {
     title: '画布选项联动（复选与单选）',
-    component: ContextMenuViewOptionsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/context-menu-demos').then((m) => m.ContextMenuViewOptionsDemo)
+    ),
     filePath: 'components/demos/context-menu-demos.tsx',
     exportName: 'ContextMenuViewOptionsDemo',
     glassCompare: true,
@@ -789,7 +643,9 @@ export const DEMO_REGISTRY = {
   },
   'context-menu-in-drawer': {
     title: '抽屉中的 Context Menu',
-    component: ContextMenuInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/context-menu-demos').then((m) => m.ContextMenuInDrawerDemo)
+    ),
     filePath: 'components/demos/context-menu-demos.tsx',
     exportName: 'ContextMenuInDrawerDemo',
     glassCompare: true,
@@ -798,7 +654,9 @@ export const DEMO_REGISTRY = {
   },
   'popover-liquid-hero': {
     title: '液态玻璃气泡卡片（macOS 27 ↔ iOS 27）',
-    component: PopoverLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/popover-demos').then((m) => m.PopoverLiquidHeroDemo)
+    ),
     filePath: 'components/demos/popover-demos.tsx',
     exportName: 'PopoverLiquidHeroDemo',
     glassCompare: true,
@@ -808,7 +666,9 @@ export const DEMO_REGISTRY = {
   },
   'popover-alignment': {
     title: '多方向锚定（Placement）',
-    component: PopoverAlignmentDemo,
+    component: dynamic(() =>
+      import('@/components/demos/popover-demos').then((m) => m.PopoverAlignmentDemo)
+    ),
     filePath: 'components/demos/popover-demos.tsx',
     exportName: 'PopoverAlignmentDemo',
     glassCompare: true,
@@ -817,7 +677,9 @@ export const DEMO_REGISTRY = {
   },
   'popover-quick-form': {
     title: '紧凑参数表单',
-    component: PopoverQuickFormDemo,
+    component: dynamic(() =>
+      import('@/components/demos/popover-demos').then((m) => m.PopoverQuickFormDemo)
+    ),
     filePath: 'components/demos/popover-demos.tsx',
     exportName: 'PopoverQuickFormDemo',
     glassCompare: true,
@@ -826,7 +688,9 @@ export const DEMO_REGISTRY = {
   },
   'popover-in-drawer': {
     title: '抽屉中的 Popover',
-    component: PopoverInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/popover-demos').then((m) => m.PopoverInDrawerDemo)
+    ),
     filePath: 'components/demos/popover-demos.tsx',
     exportName: 'PopoverInDrawerDemo',
     glassCompare: true,
@@ -835,7 +699,9 @@ export const DEMO_REGISTRY = {
   },
   'checkbox-liquid-hero': {
     title: '响应式复选框（含全选与半选联动）',
-    component: CheckboxLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/checkbox-demos').then((m) => m.CheckboxLiquidHeroDemo)
+    ),
     filePath: 'components/demos/checkbox-demos.tsx',
     exportName: 'CheckboxLiquidHeroDemo',
     glassCompare: true,
@@ -845,7 +711,9 @@ export const DEMO_REGISTRY = {
   },
   'checkbox-sizes': {
     title: '尺寸阶梯与禁用态',
-    component: CheckboxSizesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/checkbox-demos').then((m) => m.CheckboxSizesDemo)
+    ),
     filePath: 'components/demos/checkbox-demos.tsx',
     exportName: 'CheckboxSizesDemo',
     glassCompare: true,
@@ -854,7 +722,9 @@ export const DEMO_REGISTRY = {
   },
   'radio-group-liquid-hero': {
     title: '响应式单选框组（macOS 27 ↔ iOS 27）',
-    component: RadioGroupLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/radio-group-demos').then((m) => m.RadioGroupLiquidHeroDemo)
+    ),
     filePath: 'components/demos/radio-group-demos.tsx',
     exportName: 'RadioGroupLiquidHeroDemo',
     glassCompare: true,
@@ -864,7 +734,9 @@ export const DEMO_REGISTRY = {
   },
   'radio-group-sizes': {
     title: '尺寸阶梯与禁用态',
-    component: RadioGroupSizesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/radio-group-demos').then((m) => m.RadioGroupSizesDemo)
+    ),
     filePath: 'components/demos/radio-group-demos.tsx',
     exportName: 'RadioGroupSizesDemo',
     glassCompare: true,
@@ -873,7 +745,9 @@ export const DEMO_REGISTRY = {
   },
   'input-liquid-hero': {
     title: '液态玻璃与 Over-glass 输入框',
-    component: InputLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/input-demos').then((m) => m.InputLiquidHeroDemo)
+    ),
     filePath: 'components/demos/input-demos.tsx',
     exportName: 'InputLiquidHeroDemo',
     glassCompare: true,
@@ -883,7 +757,9 @@ export const DEMO_REGISTRY = {
   },
   'input-sizes': {
     title: '尺寸阶梯',
-    component: InputSizesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/input-demos').then((m) => m.InputSizesDemo)
+    ),
     filePath: 'components/demos/input-demos.tsx',
     exportName: 'InputSizesDemo',
     glassCompare: true,
@@ -892,7 +768,9 @@ export const DEMO_REGISTRY = {
   },
   'input-states': {
     title: '校验、禁用与密码态',
-    component: InputStatesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/input-demos').then((m) => m.InputStatesDemo)
+    ),
     filePath: 'components/demos/input-demos.tsx',
     exportName: 'InputStatesDemo',
     glassCompare: true,
@@ -901,7 +779,9 @@ export const DEMO_REGISTRY = {
   },
   'textarea-liquid-hero': {
     title: '液态玻璃备忘录多行输入',
-    component: TextareaLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/textarea-demos').then((m) => m.TextareaLiquidHeroDemo)
+    ),
     filePath: 'components/demos/textarea-demos.tsx',
     exportName: 'TextareaLiquidHeroDemo',
     glassCompare: true,
@@ -911,7 +791,9 @@ export const DEMO_REGISTRY = {
   },
   'textarea-states': {
     title: '尺寸、校验与禁用态',
-    component: TextareaStatesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/textarea-demos').then((m) => m.TextareaStatesDemo)
+    ),
     filePath: 'components/demos/textarea-demos.tsx',
     exportName: 'TextareaStatesDemo',
     glassCompare: true,
@@ -920,7 +802,9 @@ export const DEMO_REGISTRY = {
   },
   'card-liquid-hero': {
     title: '液态玻璃卡片（含光学折射与内嵌 Switch）',
-    component: CardLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/card-demos').then((m) => m.CardLiquidHeroDemo)
+    ),
     filePath: 'components/demos/card-demos.tsx',
     exportName: 'CardLiquidHeroDemo',
     glassCompare: true,
@@ -930,7 +814,9 @@ export const DEMO_REGISTRY = {
   },
   'card-compact': {
     title: '紧凑通知卡片（Small）',
-    component: CardCompactDemo,
+    component: dynamic(() =>
+      import('@/components/demos/card-demos').then((m) => m.CardCompactDemo)
+    ),
     filePath: 'components/demos/card-demos.tsx',
     exportName: 'CardCompactDemo',
     glassCompare: true,
@@ -939,7 +825,9 @@ export const DEMO_REGISTRY = {
   },
   'badge-liquid-hero': {
     title: '全部语义变体',
-    component: BadgeLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/badge-demos').then((m) => m.BadgeLiquidHeroDemo)
+    ),
     filePath: 'components/demos/badge-demos.tsx',
     exportName: 'BadgeLiquidHeroDemo',
     glassCompare: true,
@@ -949,7 +837,9 @@ export const DEMO_REGISTRY = {
   },
   'badge-sizes': {
     title: '尺寸阶梯',
-    component: BadgeSizesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/badge-demos').then((m) => m.BadgeSizesDemo)
+    ),
     filePath: 'components/demos/badge-demos.tsx',
     exportName: 'BadgeSizesDemo',
     glassCompare: true,
@@ -958,7 +848,9 @@ export const DEMO_REGISTRY = {
   },
   'drawer-liquid-hero': {
     title: '液态玻璃手势抽屉',
-    component: DrawerLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/drawer-demos').then((m) => m.DrawerLiquidHeroDemo)
+    ),
     filePath: 'components/demos/drawer-demos.tsx',
     exportName: 'DrawerLiquidHeroDemo',
     glassCompare: true,
@@ -968,7 +860,9 @@ export const DEMO_REGISTRY = {
   },
   'drawer-pages': {
     title: '抽屉内分页（Pages）',
-    component: DrawerPagesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/drawer-demos').then((m) => m.DrawerPagesDemo)
+    ),
     filePath: 'components/demos/drawer-demos.tsx',
     exportName: 'DrawerPagesDemo',
     glassCompare: true,
@@ -977,7 +871,9 @@ export const DEMO_REGISTRY = {
   },
   'drawer-directions': {
     title: '四向滑出抽屉',
-    component: DrawerDirectionsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/drawer-demos').then((m) => m.DrawerDirectionsDemo)
+    ),
     filePath: 'components/demos/drawer-demos.tsx',
     exportName: 'DrawerDirectionsDemo',
     glassCompare: true,
@@ -986,7 +882,9 @@ export const DEMO_REGISTRY = {
   },
   'drawer-snap-points': {
     title: '多段吸附点（Snap Points）',
-    component: DrawerSnapPointsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/drawer-demos').then((m) => m.DrawerSnapPointsDemo)
+    ),
     filePath: 'components/demos/drawer-demos.tsx',
     exportName: 'DrawerSnapPointsDemo',
     glassCompare: true,
@@ -995,7 +893,9 @@ export const DEMO_REGISTRY = {
   },
   'sheet-liquid-hero': {
     title: '响应式液态检查器面板',
-    component: SheetLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/sheet-demos').then((m) => m.SheetLiquidHeroDemo)
+    ),
     filePath: 'components/demos/sheet-demos.tsx',
     exportName: 'SheetLiquidHeroDemo',
     glassCompare: true,
@@ -1005,7 +905,9 @@ export const DEMO_REGISTRY = {
   },
   'sheet-sides': {
     title: '四向弹出抽屉面板',
-    component: SheetSidesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/sheet-demos').then((m) => m.SheetSidesDemo)
+    ),
     filePath: 'components/demos/sheet-demos.tsx',
     exportName: 'SheetSidesDemo',
     glassCompare: true,
@@ -1014,7 +916,9 @@ export const DEMO_REGISTRY = {
   },
   'sheet-inspector': {
     title: '文件详情检查器',
-    component: SheetInspectorDemo,
+    component: dynamic(() =>
+      import('@/components/demos/sheet-demos').then((m) => m.SheetInspectorDemo)
+    ),
     filePath: 'components/demos/sheet-demos.tsx',
     exportName: 'SheetInspectorDemo',
     glassCompare: true,
@@ -1023,7 +927,9 @@ export const DEMO_REGISTRY = {
   },
   'toast-liquid-hero': {
     title: '液态玻璃通知横幅',
-    component: ToastLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/toast-demos').then((m) => m.ToastLiquidHeroDemo)
+    ),
     filePath: 'components/demos/toast-demos.tsx',
     exportName: 'ToastLiquidHeroDemo',
     glassCompare: true,
@@ -1033,7 +939,9 @@ export const DEMO_REGISTRY = {
   },
   'toast-types': {
     title: '语义状态类型',
-    component: ToastTypesDemo,
+    component: dynamic(() =>
+      import('@/components/demos/toast-demos').then((m) => m.ToastTypesDemo)
+    ),
     filePath: 'components/demos/toast-demos.tsx',
     exportName: 'ToastTypesDemo',
     glassCompare: true,
@@ -1042,7 +950,9 @@ export const DEMO_REGISTRY = {
   },
   'toast-action': {
     title: '带操作按钮的通知',
-    component: ToastActionDemo,
+    component: dynamic(() =>
+      import('@/components/demos/toast-demos').then((m) => m.ToastActionDemo)
+    ),
     filePath: 'components/demos/toast-demos.tsx',
     exportName: 'ToastActionDemo',
     glassCompare: true,
@@ -1051,7 +961,9 @@ export const DEMO_REGISTRY = {
   },
   'tooltip-liquid-hero': {
     title: '工具栏快捷键提示',
-    component: TooltipLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tooltip-demos').then((m) => m.TooltipLiquidHeroDemo)
+    ),
     filePath: 'components/demos/tooltip-demos.tsx',
     exportName: 'TooltipLiquidHeroDemo',
     glassCompare: true,
@@ -1061,7 +973,9 @@ export const DEMO_REGISTRY = {
   },
   'tooltip-placements': {
     title: '多方向锚定',
-    component: TooltipPlacementsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tooltip-demos').then((m) => m.TooltipPlacementsDemo)
+    ),
     filePath: 'components/demos/tooltip-demos.tsx',
     exportName: 'TooltipPlacementsDemo',
     glassCompare: true,
@@ -1070,7 +984,9 @@ export const DEMO_REGISTRY = {
   },
   'tooltip-shortcut': {
     title: '方向箭头',
-    component: TooltipShortcutDemo,
+    component: dynamic(() =>
+      import('@/components/demos/tooltip-demos').then((m) => m.TooltipShortcutDemo)
+    ),
     filePath: 'components/demos/tooltip-demos.tsx',
     exportName: 'TooltipShortcutDemo',
     glassCompare: true,
@@ -1079,7 +995,9 @@ export const DEMO_REGISTRY = {
   },
   'hover-card-liquid-hero': {
     title: '液态玻璃悬浮预览卡片',
-    component: HoverCardLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/hover-card-demos').then((m) => m.HoverCardLiquidHeroDemo)
+    ),
     filePath: 'components/demos/hover-card-demos.tsx',
     exportName: 'HoverCardLiquidHeroDemo',
     glassCompare: true,
@@ -1089,7 +1007,9 @@ export const DEMO_REGISTRY = {
   },
   'hover-card-profile': {
     title: '行内协作者资料卡',
-    component: HoverCardProfileDemo,
+    component: dynamic(() =>
+      import('@/components/demos/hover-card-demos').then((m) => m.HoverCardProfileDemo)
+    ),
     filePath: 'components/demos/hover-card-demos.tsx',
     exportName: 'HoverCardProfileDemo',
     glassCompare: true,
@@ -1098,7 +1018,9 @@ export const DEMO_REGISTRY = {
   },
   'hover-card-link-preview': {
     title: '侧向预览（Placement）',
-    component: HoverCardLinkPreviewDemo,
+    component: dynamic(() =>
+      import('@/components/demos/hover-card-demos').then((m) => m.HoverCardLinkPreviewDemo)
+    ),
     filePath: 'components/demos/hover-card-demos.tsx',
     exportName: 'HoverCardLinkPreviewDemo',
     glassCompare: true,
@@ -1107,7 +1029,9 @@ export const DEMO_REGISTRY = {
   },
   'command-liquid-hero': {
     title: 'Spotlight 命令面板（⌘J）',
-    component: CommandLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/command-demos').then((m) => m.CommandLiquidHeroDemo)
+    ),
     filePath: 'components/demos/command-demos.tsx',
     exportName: 'CommandLiquidHeroDemo',
     glassCompare: true,
@@ -1117,7 +1041,9 @@ export const DEMO_REGISTRY = {
   },
   'command-dialog': {
     title: '组合键快捷跳转（⇧⌘K）',
-    component: CommandDialogDemo,
+    component: dynamic(() =>
+      import('@/components/demos/command-demos').then((m) => m.CommandDialogDemo)
+    ),
     filePath: 'components/demos/command-demos.tsx',
     exportName: 'CommandDialogDemo',
     glassCompare: true,
@@ -1126,7 +1052,9 @@ export const DEMO_REGISTRY = {
   },
   'command-in-drawer': {
     title: '抽屉中的 Command',
-    component: CommandInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/command-demos').then((m) => m.CommandInDrawerDemo)
+    ),
     filePath: 'components/demos/command-demos.tsx',
     exportName: 'CommandInDrawerDemo',
     glassCompare: true,
@@ -1135,7 +1063,9 @@ export const DEMO_REGISTRY = {
   },
   'combobox-liquid-hero': {
     title: '单选可搜索下拉框',
-    component: ComboboxLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/combobox-demos').then((m) => m.ComboboxLiquidHeroDemo)
+    ),
     filePath: 'components/demos/combobox-demos.tsx',
     exportName: 'ComboboxLiquidHeroDemo',
     glassCompare: true,
@@ -1145,7 +1075,9 @@ export const DEMO_REGISTRY = {
   },
   'combobox-multiple': {
     title: '多选胶囊标签（Multiple Chips）',
-    component: ComboboxMultipleDemo,
+    component: dynamic(() =>
+      import('@/components/demos/combobox-demos').then((m) => m.ComboboxMultipleDemo)
+    ),
     filePath: 'components/demos/combobox-demos.tsx',
     exportName: 'ComboboxMultipleDemo',
     glassCompare: true,
@@ -1154,7 +1086,9 @@ export const DEMO_REGISTRY = {
   },
   'combobox-grouped': {
     title: '分组搜索（Grouped）',
-    component: ComboboxGroupedDemo,
+    component: dynamic(() =>
+      import('@/components/demos/combobox-demos').then((m) => m.ComboboxGroupedDemo)
+    ),
     filePath: 'components/demos/combobox-demos.tsx',
     exportName: 'ComboboxGroupedDemo',
     glassCompare: true,
@@ -1163,7 +1097,9 @@ export const DEMO_REGISTRY = {
   },
   'combobox-in-drawer': {
     title: '抽屉中的 Combobox',
-    component: ComboboxInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/combobox-demos').then((m) => m.ComboboxInDrawerDemo)
+    ),
     filePath: 'components/demos/combobox-demos.tsx',
     exportName: 'ComboboxInDrawerDemo',
     glassCompare: true,
@@ -1172,7 +1108,9 @@ export const DEMO_REGISTRY = {
   },
   'menubar-liquid-hero': {
     title: '液态玻璃菜单栏（macOS 27 ↔ iOS 27）',
-    component: MenubarLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/menubar-demos').then((m) => m.MenubarLiquidHeroDemo)
+    ),
     filePath: 'components/demos/menubar-demos.tsx',
     exportName: 'MenubarLiquidHeroDemo',
     glassCompare: true,
@@ -1182,7 +1120,9 @@ export const DEMO_REGISTRY = {
   },
   'menubar-compact': {
     title: '文本格式菜单栏',
-    component: MenubarCompactDemo,
+    component: dynamic(() =>
+      import('@/components/demos/menubar-demos').then((m) => m.MenubarCompactDemo)
+    ),
     filePath: 'components/demos/menubar-demos.tsx',
     exportName: 'MenubarCompactDemo',
     glassCompare: true,
@@ -1191,7 +1131,9 @@ export const DEMO_REGISTRY = {
   },
   'navigation-menu-liquid-hero': {
     title: '悬浮液态玻璃导航栏',
-    component: NavigationMenuLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/navigation-menu-demos').then((m) => m.NavigationMenuLiquidHeroDemo)
+    ),
     filePath: 'components/demos/navigation-menu-demos.tsx',
     exportName: 'NavigationMenuLiquidHeroDemo',
     glassCompare: true,
@@ -1201,7 +1143,9 @@ export const DEMO_REGISTRY = {
   },
   'navigation-menu-compact': {
     title: '激活态高亮',
-    component: NavigationMenuCompactDemo,
+    component: dynamic(() =>
+      import('@/components/demos/navigation-menu-demos').then((m) => m.NavigationMenuCompactDemo)
+    ),
     filePath: 'components/demos/navigation-menu-demos.tsx',
     exportName: 'NavigationMenuCompactDemo',
     glassCompare: true,
@@ -1210,7 +1154,9 @@ export const DEMO_REGISTRY = {
   },
   'calendar-liquid-hero': {
     title: '液态玻璃单选日历',
-    component: CalendarLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/calendar-demos').then((m) => m.CalendarLiquidHeroDemo)
+    ),
     filePath: 'components/demos/calendar-demos.tsx',
     exportName: 'CalendarLiquidHeroDemo',
     glassCompare: true,
@@ -1220,7 +1166,9 @@ export const DEMO_REGISTRY = {
   },
   'calendar-range': {
     title: '双月行程区间选择（Range）',
-    component: CalendarRangeDemo,
+    component: dynamic(() =>
+      import('@/components/demos/calendar-demos').then((m) => m.CalendarRangeDemo)
+    ),
     filePath: 'components/demos/calendar-demos.tsx',
     exportName: 'CalendarRangeDemo',
     glassCompare: true,
@@ -1229,7 +1177,9 @@ export const DEMO_REGISTRY = {
   },
   'calendar-dropdown': {
     title: '年月下拉快速跳转（Dropdown）',
-    component: CalendarDropdownDemo,
+    component: dynamic(() =>
+      import('@/components/demos/calendar-demos').then((m) => m.CalendarDropdownDemo)
+    ),
     filePath: 'components/demos/calendar-demos.tsx',
     exportName: 'CalendarDropdownDemo',
     glassCompare: true,
@@ -1238,7 +1188,9 @@ export const DEMO_REGISTRY = {
   },
   'calendar-date-picker': {
     title: '响应式 Date Picker（Popover ↔ Drawer）',
-    component: CalendarDatePickerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/calendar-demos').then((m) => m.CalendarDatePickerDemo)
+    ),
     filePath: 'components/demos/calendar-demos.tsx',
     exportName: 'CalendarDatePickerDemo',
     glassCompare: true,
@@ -1247,7 +1199,9 @@ export const DEMO_REGISTRY = {
   },
   'calendar-in-drawer': {
     title: '抽屉中的日历与长列表',
-    component: CalendarInDrawerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/calendar-demos').then((m) => m.CalendarInDrawerDemo)
+    ),
     filePath: 'components/demos/calendar-demos.tsx',
     exportName: 'CalendarInDrawerDemo',
     glassCompare: true,
@@ -1256,7 +1210,9 @@ export const DEMO_REGISTRY = {
   },
   'app-bar-liquid-hero': {
     title: '双端站点导航（桌面顶栏 / 手机标签栏）',
-    component: AppBarLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/app-bar-demos').then((m) => m.AppBarLiquidHeroDemo)
+    ),
     filePath: 'components/demos/app-bar-demos.tsx',
     exportName: 'AppBarLiquidHeroDemo',
     glassCompare: true,
@@ -1267,7 +1223,9 @@ export const DEMO_REGISTRY = {
   },
   'sidebar-liquid-hero': {
     title: 'macOS 27 悬浮液态玻璃侧边栏（Floating）',
-    component: SidebarLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/sidebar-demos').then((m) => m.SidebarLiquidHeroDemo)
+    ),
     filePath: 'components/demos/sidebar-demos.tsx',
     exportName: 'SidebarLiquidHeroDemo',
     glassCompare: true,
@@ -1278,7 +1236,9 @@ export const DEMO_REGISTRY = {
   },
   'sidebar-inset': {
     title: '内嵌分栏工作台（Inset）',
-    component: SidebarInsetDemo,
+    component: dynamic(() =>
+      import('@/components/demos/sidebar-demos').then((m) => m.SidebarInsetDemo)
+    ),
     filePath: 'components/demos/sidebar-demos.tsx',
     exportName: 'SidebarInsetDemo',
     glassCompare: true,
@@ -1288,7 +1248,9 @@ export const DEMO_REGISTRY = {
   },
   'sidebar-right': {
     title: '右侧属性检查器边栏（Side Right）',
-    component: SidebarRightDemo,
+    component: dynamic(() =>
+      import('@/components/demos/sidebar-demos').then((m) => m.SidebarRightDemo)
+    ),
     filePath: 'components/demos/sidebar-demos.tsx',
     exportName: 'SidebarRightDemo',
     glassCompare: true,
@@ -1298,7 +1260,9 @@ export const DEMO_REGISTRY = {
   },
   'docs-page-liquid-hero': {
     title: '文档页目录导航（PC 侧边栏 ↔ 移动折叠栏）',
-    component: DocsPageLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/docs-page-demos').then((m) => m.DocsPageLiquidHeroDemo)
+    ),
     filePath: 'components/demos/docs-page-demos.tsx',
     exportName: 'DocsPageLiquidHeroDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/docs-page',
@@ -1307,7 +1271,9 @@ export const DEMO_REGISTRY = {
   },
   'docs-page-clerk-style': {
     title: 'Clerk 折线导轨与步骤标记',
-    component: DocsPageClerkStyleDemo,
+    component: dynamic(() =>
+      import('@/components/demos/docs-page-demos').then((m) => m.DocsPageClerkStyleDemo)
+    ),
     filePath: 'components/demos/docs-page-demos.tsx',
     exportName: 'DocsPageClerkStyleDemo',
     mobileHeight: 420,
@@ -1315,7 +1281,9 @@ export const DEMO_REGISTRY = {
   },
   'toggle-liquid-hero': {
     title: '液态玻璃工具栏切换按钮',
-    component: ToggleLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/toggle-demos').then((m) => m.ToggleLiquidHeroDemo)
+    ),
     filePath: 'components/demos/toggle-demos.tsx',
     exportName: 'ToggleLiquidHeroDemo',
     glassCompare: true,
@@ -1325,7 +1293,9 @@ export const DEMO_REGISTRY = {
   },
   'toggle-variants': {
     title: '变体与尺寸',
-    component: ToggleVariantsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/toggle-demos').then((m) => m.ToggleVariantsDemo)
+    ),
     filePath: 'components/demos/toggle-demos.tsx',
     exportName: 'ToggleVariantsDemo',
     glassCompare: true,
@@ -1334,7 +1304,9 @@ export const DEMO_REGISTRY = {
   },
   'toggle-group-segmented': {
     title: '分段控制器（Segmented Control）',
-    component: ToggleGroupSegmentedDemo,
+    component: dynamic(() =>
+      import('@/components/demos/toggle-demos').then((m) => m.ToggleGroupSegmentedDemo)
+    ),
     filePath: 'components/demos/toggle-demos.tsx',
     exportName: 'ToggleGroupSegmentedDemo',
     glassCompare: true,
@@ -1343,7 +1315,9 @@ export const DEMO_REGISTRY = {
   },
   'toggle-group-spacing': {
     title: '独立间距与纵向排列',
-    component: ToggleGroupSpacingDemo,
+    component: dynamic(() =>
+      import('@/components/demos/toggle-demos').then((m) => m.ToggleGroupSpacingDemo)
+    ),
     filePath: 'components/demos/toggle-demos.tsx',
     exportName: 'ToggleGroupSpacingDemo',
     glassCompare: true,
@@ -1352,7 +1326,9 @@ export const DEMO_REGISTRY = {
   },
   'toggle-over-glass': {
     title: 'Over-Glass 表面适配',
-    component: ToggleOverGlassDemo,
+    component: dynamic(() =>
+      import('@/components/demos/toggle-demos').then((m) => m.ToggleOverGlassDemo)
+    ),
     filePath: 'components/demos/toggle-demos.tsx',
     exportName: 'ToggleOverGlassDemo',
     glassCompare: true,
@@ -1361,7 +1337,9 @@ export const DEMO_REGISTRY = {
   },
   'input-group-liquid-hero': {
     title: '液态玻璃搜索框与地址栏',
-    component: InputGroupLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/input-group-demos').then((m) => m.InputGroupLiquidHeroDemo)
+    ),
     filePath: 'components/demos/input-group-demos.tsx',
     exportName: 'InputGroupLiquidHeroDemo',
     glassCompare: true,
@@ -1371,7 +1349,9 @@ export const DEMO_REGISTRY = {
   },
   'input-group-addons': {
     title: '前后缀附件',
-    component: InputGroupAddonsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/input-group-demos').then((m) => m.InputGroupAddonsDemo)
+    ),
     filePath: 'components/demos/input-group-demos.tsx',
     exportName: 'InputGroupAddonsDemo',
     glassCompare: true,
@@ -1380,7 +1360,9 @@ export const DEMO_REGISTRY = {
   },
   'input-group-textarea': {
     title: '多行输入与底部操作栏',
-    component: InputGroupTextareaDemo,
+    component: dynamic(() =>
+      import('@/components/demos/input-group-demos').then((m) => m.InputGroupTextareaDemo)
+    ),
     filePath: 'components/demos/input-group-demos.tsx',
     exportName: 'InputGroupTextareaDemo',
     glassCompare: true,
@@ -1389,7 +1371,9 @@ export const DEMO_REGISTRY = {
   },
   'input-group-over-glass': {
     title: 'Over-Glass 表面适配',
-    component: InputGroupOverGlassDemo,
+    component: dynamic(() =>
+      import('@/components/demos/input-group-demos').then((m) => m.InputGroupOverGlassDemo)
+    ),
     filePath: 'components/demos/input-group-demos.tsx',
     exportName: 'InputGroupOverGlassDemo',
     glassCompare: true,
@@ -1398,7 +1382,9 @@ export const DEMO_REGISTRY = {
   },
   'field-liquid-hero': {
     title: '表单字段组合',
-    component: FieldLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/field-demos').then((m) => m.FieldLiquidHeroDemo)
+    ),
     filePath: 'components/demos/field-demos.tsx',
     exportName: 'FieldLiquidHeroDemo',
     glassCompare: true,
@@ -1408,7 +1394,9 @@ export const DEMO_REGISTRY = {
   },
   'field-choice-card': {
     title: '选项卡片（Choice Card）',
-    component: FieldChoiceCardDemo,
+    component: dynamic(() =>
+      import('@/components/demos/field-demos').then((m) => m.FieldChoiceCardDemo)
+    ),
     filePath: 'components/demos/field-demos.tsx',
     exportName: 'FieldChoiceCardDemo',
     glassCompare: true,
@@ -1417,7 +1405,9 @@ export const DEMO_REGISTRY = {
   },
   'label-demo': {
     title: '表单标签',
-    component: LabelDemo,
+    component: dynamic(() =>
+      import('@/components/demos/field-demos').then((m) => m.LabelDemo)
+    ),
     filePath: 'components/demos/field-demos.tsx',
     exportName: 'LabelDemo',
     mobileHeight: 260,
@@ -1425,7 +1415,9 @@ export const DEMO_REGISTRY = {
   },
   'progress-liquid-hero': {
     title: '线性进度条',
-    component: ProgressLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/feedback-demos').then((m) => m.ProgressLiquidHeroDemo)
+    ),
     filePath: 'components/demos/feedback-demos.tsx',
     exportName: 'ProgressLiquidHeroDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/progress',
@@ -1434,7 +1426,9 @@ export const DEMO_REGISTRY = {
   },
   'spinner-demo': {
     title: '活动指示器',
-    component: SpinnerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/feedback-demos').then((m) => m.SpinnerDemo)
+    ),
     filePath: 'components/demos/feedback-demos.tsx',
     exportName: 'SpinnerDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/spinner',
@@ -1443,7 +1437,9 @@ export const DEMO_REGISTRY = {
   },
   'skeleton-demo': {
     title: '占位骨架',
-    component: SkeletonDemo,
+    component: dynamic(() =>
+      import('@/components/demos/feedback-demos').then((m) => m.SkeletonDemo)
+    ),
     filePath: 'components/demos/feedback-demos.tsx',
     exportName: 'SkeletonDemo',
     glassCompare: true,
@@ -1453,7 +1449,9 @@ export const DEMO_REGISTRY = {
   },
   'accordion-liquid-hero': {
     title: '液态玻璃折叠列表',
-    component: AccordionLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/disclosure-demos').then((m) => m.AccordionLiquidHeroDemo)
+    ),
     filePath: 'components/demos/disclosure-demos.tsx',
     exportName: 'AccordionLiquidHeroDemo',
     glassCompare: true,
@@ -1463,7 +1461,9 @@ export const DEMO_REGISTRY = {
   },
   'accordion-multiple': {
     title: '多项同时展开',
-    component: AccordionMultipleDemo,
+    component: dynamic(() =>
+      import('@/components/demos/disclosure-demos').then((m) => m.AccordionMultipleDemo)
+    ),
     filePath: 'components/demos/disclosure-demos.tsx',
     exportName: 'AccordionMultipleDemo',
     glassCompare: true,
@@ -1472,7 +1472,9 @@ export const DEMO_REGISTRY = {
   },
   'collapsible-demo': {
     title: '文件夹展开（Collapsible）',
-    component: CollapsibleDemo,
+    component: dynamic(() =>
+      import('@/components/demos/disclosure-demos').then((m) => m.CollapsibleDemo)
+    ),
     filePath: 'components/demos/disclosure-demos.tsx',
     exportName: 'CollapsibleDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/collapsible',
@@ -1481,7 +1483,9 @@ export const DEMO_REGISTRY = {
   },
   'avatar-demo': {
     title: '头像与头像组',
-    component: AvatarDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.AvatarDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'AvatarDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/avatar',
@@ -1490,7 +1494,9 @@ export const DEMO_REGISTRY = {
   },
   'alert-demo': {
     title: '行内提示',
-    component: AlertDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.AlertDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'AlertDemo',
     glassCompare: true,
@@ -1500,7 +1506,9 @@ export const DEMO_REGISTRY = {
   },
   'breadcrumb-demo': {
     title: '路径导航',
-    component: BreadcrumbDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.BreadcrumbDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'BreadcrumbDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/breadcrumb',
@@ -1509,7 +1517,9 @@ export const DEMO_REGISTRY = {
   },
   'pagination-demo': {
     title: '分页',
-    component: PaginationDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.PaginationDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'PaginationDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/pagination',
@@ -1518,7 +1528,9 @@ export const DEMO_REGISTRY = {
   },
   'data-table-demo': {
     title: '订单管理数据表',
-    component: DataTableDemo,
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableDemo)
+    ),
     filePath: 'components/demos/data-table-demos.tsx',
     exportName: 'DataTableDemo',
     glassCompare: true,
@@ -1529,7 +1541,9 @@ export const DEMO_REGISTRY = {
   },
   'data-table-tree': {
     title: '树形文件表',
-    component: DataTableTreeDemo,
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableTreeDemo)
+    ),
     filePath: 'components/demos/data-table-demos.tsx',
     exportName: 'DataTableTreeDemo',
     glassCompare: true,
@@ -1539,7 +1553,9 @@ export const DEMO_REGISTRY = {
   },
   'table-demo': {
     title: '文件列表表格',
-    component: TableDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.TableDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'TableDemo',
     glassCompare: true,
@@ -1549,7 +1565,9 @@ export const DEMO_REGISTRY = {
   },
   'scroll-area-demo': {
     title: '悬浮滚动条',
-    component: ScrollAreaDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.ScrollAreaDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'ScrollAreaDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/scroll-area',
@@ -1558,7 +1576,9 @@ export const DEMO_REGISTRY = {
   },
   'separator-demo': {
     title: '分隔线',
-    component: SeparatorDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.SeparatorDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'SeparatorDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/separator',
@@ -1567,7 +1587,9 @@ export const DEMO_REGISTRY = {
   },
   'item-demo': {
     title: '列表单元格',
-    component: ItemDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.ItemDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'ItemDemo',
     glassCompare: true,
@@ -1577,7 +1599,9 @@ export const DEMO_REGISTRY = {
   },
   'empty-demo': {
     title: '空状态',
-    component: EmptyDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.EmptyDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'EmptyDemo',
     glassCompare: true,
@@ -1587,7 +1611,9 @@ export const DEMO_REGISTRY = {
   },
   'input-otp-demo': {
     title: '验证码输入',
-    component: InputOTPDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.InputOTPDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'InputOTPDemo',
     glassCompare: true,
@@ -1597,7 +1623,9 @@ export const DEMO_REGISTRY = {
   },
   'button-group-demo': {
     title: '按钮组',
-    component: ButtonGroupDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.ButtonGroupDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'ButtonGroupDemo',
     glassCompare: true,
@@ -1607,7 +1635,9 @@ export const DEMO_REGISTRY = {
   },
   'button-group-glass': {
     title: '共享玻璃胶囊（工具栏按钮组）',
-    component: ButtonGroupGlassDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.ButtonGroupGlassDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'ButtonGroupGlassDemo',
     glassCompare: true,
@@ -1616,7 +1646,9 @@ export const DEMO_REGISTRY = {
   },
   'kbd-demo': {
     title: '快捷键',
-    component: KbdDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.KbdDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'KbdDemo',
     glassCompare: true,
@@ -1626,7 +1658,9 @@ export const DEMO_REGISTRY = {
   },
   'carousel-demo': {
     title: '轮播',
-    component: CarouselDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.CarouselDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'CarouselDemo',
     glassCompare: true,
@@ -1636,7 +1670,9 @@ export const DEMO_REGISTRY = {
   },
   'resizable-demo': {
     title: '可调整分栏',
-    component: ResizableDemo,
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.ResizableDemo)
+    ),
     filePath: 'components/demos/display-demos.tsx',
     exportName: 'ResizableDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/resizable',
@@ -1645,7 +1681,9 @@ export const DEMO_REGISTRY = {
   },
   'accordion-plain': {
     title: '嵌套在玻璃卡片中',
-    component: AccordionPlainDemo,
+    component: dynamic(() =>
+      import('@/components/demos/disclosure-demos').then((m) => m.AccordionPlainDemo)
+    ),
     filePath: 'components/demos/disclosure-demos.tsx',
     exportName: 'AccordionPlainDemo',
     glassCompare: true,
@@ -1654,7 +1692,9 @@ export const DEMO_REGISTRY = {
   },
   'bubble-demo': {
     title: '消息气泡',
-    component: BubbleDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chat-demos').then((m) => m.BubbleDemo)
+    ),
     filePath: 'components/demos/chat-demos.tsx',
     exportName: 'BubbleDemo',
     glassCompare: true,
@@ -1664,7 +1704,9 @@ export const DEMO_REGISTRY = {
   },
   'bubble-variants': {
     title: '全部气泡变体',
-    component: BubbleVariantsDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chat-demos').then((m) => m.BubbleVariantsDemo)
+    ),
     filePath: 'components/demos/chat-demos.tsx',
     exportName: 'BubbleVariantsDemo',
     glassCompare: true,
@@ -1673,7 +1715,9 @@ export const DEMO_REGISTRY = {
   },
   'bubble-glass': {
     title: '液态玻璃气泡',
-    component: BubbleGlassDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chat-demos').then((m) => m.BubbleGlassDemo)
+    ),
     filePath: 'components/demos/chat-demos.tsx',
     exportName: 'BubbleGlassDemo',
     glassCompare: true,
@@ -1682,7 +1726,9 @@ export const DEMO_REGISTRY = {
   },
   'message-demo': {
     title: '群聊消息',
-    component: MessageDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chat-demos').then((m) => m.MessageDemo)
+    ),
     filePath: 'components/demos/chat-demos.tsx',
     exportName: 'MessageDemo',
     glassCompare: true,
@@ -1692,7 +1738,9 @@ export const DEMO_REGISTRY = {
   },
   'attachment-demo': {
     title: '附件状态',
-    component: AttachmentDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chat-demos').then((m) => m.AttachmentDemo)
+    ),
     filePath: 'components/demos/chat-demos.tsx',
     exportName: 'AttachmentDemo',
     glassCompare: true,
@@ -1702,7 +1750,9 @@ export const DEMO_REGISTRY = {
   },
   'attachment-gallery': {
     title: '图片附件、尺寸与实体样式',
-    component: AttachmentGalleryDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chat-demos').then((m) => m.AttachmentGalleryDemo)
+    ),
     filePath: 'components/demos/chat-demos.tsx',
     exportName: 'AttachmentGalleryDemo',
     glassCompare: true,
@@ -1711,7 +1761,9 @@ export const DEMO_REGISTRY = {
   },
   'attachment-composer': {
     title: '消息输入框中的附件',
-    component: AttachmentComposerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chat-demos').then((m) => m.AttachmentComposerDemo)
+    ),
     filePath: 'components/demos/chat-demos.tsx',
     exportName: 'AttachmentComposerDemo',
     glassCompare: true,
@@ -1720,7 +1772,9 @@ export const DEMO_REGISTRY = {
   },
   'message-scroller-demo': {
     title: '可滚动对话与回到底部',
-    component: MessageScrollerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chat-demos').then((m) => m.MessageScrollerDemo)
+    ),
     filePath: 'components/demos/chat-demos.tsx',
     exportName: 'MessageScrollerDemo',
     glassCompare: true,
@@ -1730,7 +1784,9 @@ export const DEMO_REGISTRY = {
   },
   'code-block-demo': {
     title: '代码块',
-    component: CodeBlockDemo,
+    component: dynamic(() =>
+      import('@/components/demos/developer-demos').then((m) => m.CodeBlockDemo)
+    ),
     filePath: 'components/demos/developer-demos.tsx',
     exportName: 'CodeBlockDemo',
     glassCompare: true,
@@ -1740,7 +1796,9 @@ export const DEMO_REGISTRY = {
   },
   'code-block-diff': {
     title: '差异行、终端与错误',
-    component: CodeBlockDiffDemo,
+    component: dynamic(() =>
+      import('@/components/demos/developer-demos').then((m) => m.CodeBlockDiffDemo)
+    ),
     filePath: 'components/demos/developer-demos.tsx',
     exportName: 'CodeBlockDiffDemo',
     glassCompare: true,
@@ -1749,7 +1807,9 @@ export const DEMO_REGISTRY = {
   },
   'marker-demo': {
     title: '时间与事件标记',
-    component: MarkerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/developer-demos').then((m) => m.MarkerDemo)
+    ),
     filePath: 'components/demos/developer-demos.tsx',
     exportName: 'MarkerDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/marker',
@@ -1758,7 +1818,9 @@ export const DEMO_REGISTRY = {
   },
   'trace-demo': {
     title: '执行步骤追踪',
-    component: TraceDemo,
+    component: dynamic(() =>
+      import('@/components/demos/developer-demos').then((m) => m.TraceDemo)
+    ),
     filePath: 'components/demos/developer-demos.tsx',
     exportName: 'TraceDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/trace',
@@ -1767,7 +1829,9 @@ export const DEMO_REGISTRY = {
   },
   'questionnaire-demo': {
     title: '分步问卷',
-    component: QuestionnaireDemo,
+    component: dynamic(() =>
+      import('@/components/demos/questionnaire-demos').then((m) => m.QuestionnaireDemo)
+    ),
     filePath: 'components/demos/questionnaire-demos.tsx',
     exportName: 'QuestionnaireDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/questionnaire',
@@ -1776,7 +1840,9 @@ export const DEMO_REGISTRY = {
   },
   'questionnaire-card': {
     title: '玻璃卡片中的问卷',
-    component: QuestionnaireCardDemo,
+    component: dynamic(() =>
+      import('@/components/demos/questionnaire-demos').then((m) => m.QuestionnaireCardDemo)
+    ),
     filePath: 'components/demos/questionnaire-demos.tsx',
     exportName: 'QuestionnaireCardDemo',
     glassCompare: true,
@@ -1785,7 +1851,9 @@ export const DEMO_REGISTRY = {
   },
   'chart-bar-demo': {
     title: '柱状图',
-    component: ChartBarDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chart-demos').then((m) => m.ChartBarDemo)
+    ),
     filePath: 'components/demos/chart-demos.tsx',
     exportName: 'ChartBarDemo',
     glassCompare: true,
@@ -1795,7 +1863,9 @@ export const DEMO_REGISTRY = {
   },
   'chart-area-demo': {
     title: '面积图',
-    component: ChartAreaDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chart-demos').then((m) => m.ChartAreaDemo)
+    ),
     filePath: 'components/demos/chart-demos.tsx',
     exportName: 'ChartAreaDemo',
     glassCompare: true,
@@ -1804,7 +1874,9 @@ export const DEMO_REGISTRY = {
   },
   'chart-donut-demo': {
     title: '环形图',
-    component: ChartDonutDemo,
+    component: dynamic(() =>
+      import('@/components/demos/chart-demos').then((m) => m.ChartDonutDemo)
+    ),
     filePath: 'components/demos/chart-demos.tsx',
     exportName: 'ChartDonutDemo',
     glassCompare: true,
@@ -1813,7 +1885,9 @@ export const DEMO_REGISTRY = {
   },
   'aspect-ratio-demo': {
     title: '固定宽高比',
-    component: AspectRatioDemo,
+    component: dynamic(() =>
+      import('@/components/demos/utility-demos').then((m) => m.AspectRatioDemo)
+    ),
     filePath: 'components/demos/utility-demos.tsx',
     exportName: 'AspectRatioDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/aspect-ratio',
@@ -1822,7 +1896,9 @@ export const DEMO_REGISTRY = {
   },
   'direction-demo': {
     title: '从左到右 / 从右到左',
-    component: DirectionDemo,
+    component: dynamic(() =>
+      import('@/components/demos/utility-demos').then((m) => m.DirectionDemo)
+    ),
     filePath: 'components/demos/utility-demos.tsx',
     exportName: 'DirectionDemo',
     installCommand: 'npx shadcn@latest add @liquid-glass/direction',
@@ -1831,7 +1907,9 @@ export const DEMO_REGISTRY = {
   },
   'upload-liquid-hero': {
     title: '液态玻璃拖拽上传',
-    component: UploadLiquidHeroDemo,
+    component: dynamic(() =>
+      import('@/components/demos/upload-demos').then((m) => m.UploadLiquidHeroDemo)
+    ),
     filePath: 'components/demos/upload-demos.tsx',
     exportName: 'UploadLiquidHeroDemo',
     glassCompare: true,
@@ -1841,7 +1919,9 @@ export const DEMO_REGISTRY = {
   },
   'upload-custom-trigger': {
     title: '自定义触发器样式',
-    component: UploadCustomTriggerDemo,
+    component: dynamic(() =>
+      import('@/components/demos/upload-demos').then((m) => m.UploadCustomTriggerDemo)
+    ),
     filePath: 'components/demos/upload-demos.tsx',
     exportName: 'UploadCustomTriggerDemo',
     glassCompare: true,
@@ -1850,7 +1930,9 @@ export const DEMO_REGISTRY = {
   },
   'upload-compact': {
     title: '紧凑模式与卡片内嵌（Over-Glass）',
-    component: UploadCompactDemo,
+    component: dynamic(() =>
+      import('@/components/demos/upload-demos').then((m) => m.UploadCompactDemo)
+    ),
     filePath: 'components/demos/upload-demos.tsx',
     exportName: 'UploadCompactDemo',
     glassCompare: true,
@@ -1859,7 +1941,9 @@ export const DEMO_REGISTRY = {
   },
   'upload-gallery': {
     title: '图片画廊预览',
-    component: UploadGalleryDemo,
+    component: dynamic(() =>
+      import('@/components/demos/upload-demos').then((m) => m.UploadGalleryDemo)
+    ),
     filePath: 'components/demos/upload-demos.tsx',
     exportName: 'UploadGalleryDemo',
     glassCompare: true,

@@ -99,7 +99,7 @@
 | `lib/liquid-motion.ts` | Apple macOS 27 / iOS 27 Motion 弹簧阻尼预设（`macosPress` / `iosPress` / `morph` / `specular`） |
 | `hooks/use-mobile.ts` | 基于 `768px` 断点的设备宽度检测 Hook（`useIsMobile()`） |
 | `components/demos/*-demos.tsx` | 文档站交互 Demo 组件 |
-| `lib/demos.tsx` & `lib/demo-source.ts` | **Demo 注册表与源码自动提取器**（新增 Demo 必须在两处同步注册，以供 `/preview/[name]` 静态路由与 `Code` Tab 使用） |
+| `lib/demos.tsx` & `lib/demo-source.ts` | **Demo 注册表与源码自动提取器**（新增 Demo 必须在两处同步注册，以供 `/preview/[name]` 静态路由与 `Code` Tab 使用；`lib/demos.tsx` 中的 `component` 一律写成 `dynamic(() => import(…).then((m) => m.XDemo))`，勿改回顶部静态导入，否则每个预览框都会加载全部示例） |
 | `components/component-preview.tsx` & `component-preview-client.tsx` | shadcn 风格 `Preview / Code` + 桌面/平板(`768px`)/手机(`390px`)真实视口 `iframe` 切换预览器 |
 | `components/preview-settings.tsx` | 左侧边栏全局预览背景（`彩色波浪 / 文字折射线 / 深色极光 / 纯色`）+ 紧凑版「玻璃通透度」滑块 |
 | `app/preview/[name]/page.tsx` | 供设备切换器嵌入的纯静态独立视口预览路由（自动接收全局背景与通透度同步） |
