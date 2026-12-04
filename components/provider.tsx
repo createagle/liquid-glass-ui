@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { DynamicFavicon } from '@/components/dynamic-favicon';
 import SearchDialog from '@/components/search';
 import { PreviewSettingsProvider } from '@/components/preview-settings';
 import { DirectionProvider } from '@/components/ui/direction';
@@ -71,6 +72,7 @@ export function Provider({ children }: { children: React.ReactNode }) {
           i18n={i18nUI.provider(locale)}
           search={isPreviewRoute ? { enabled: false } : { SearchDialog }}
         >
+          {!isPreviewRoute && <DynamicFavicon />}
           <PreviewSettingsProvider>
             <TooltipProvider>{children}</TooltipProvider>
           </PreviewSettingsProvider>

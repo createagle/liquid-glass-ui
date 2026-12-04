@@ -72,6 +72,7 @@ function MdxCard({
 }) {
   // Component / block links get the same icon as in the sidebar.
   const LinkIcon = !icon && href ? getDocsLinkIcon(href) : null;
+  const iconNode = icon ?? (LinkIcon ? <LinkIcon aria-hidden="true" /> : null);
 
   const card = (
     <UICard
@@ -85,25 +86,24 @@ function MdxCard({
         className
       )}
     >
-      <CardHeader className="gap-1.5">
-        {icon ? (
-          <div className="mb-1 text-muted-foreground [&_svg]:size-4">
-            {icon}
-          </div>
+      {/* Same layout as the feature list on the home page */}
+      <CardHeader className="flex items-start gap-3">
+        {iconNode ? (
+          <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-(--liquid-blue)/12 text-(--liquid-blue) [&_svg]:size-4">
+            {iconNode}
+          </span>
         ) : null}
-        <CardTitle className="flex items-center gap-2 transition-colors group-hover/mdx-card:text-(--liquid-blue)">
-          {LinkIcon ? (
-            <LinkIcon
-              aria-hidden="true"
-              className="size-4 shrink-0 text-muted-foreground transition-colors group-hover/mdx-card:text-(--liquid-blue)"
-            />
+        <div className="min-w-0 flex-1">
+          <CardTitle className="transition-colors group-hover/mdx-card:text-(--liquid-blue) group-data-[size=sm]/card:text-[15px]">
+            {title}
+          </CardTitle>
+          {description ? (
+            <CardDescription className="mt-0.5 text-sm text-pretty md:text-sm">
+              {description}
+            </CardDescription>
           ) : null}
-          <span className="min-w-0">{title}</span>
-        </CardTitle>
-        {description ? (
-          <CardDescription>{description}</CardDescription>
-        ) : null}
-        {children}
+          {children}
+        </div>
       </CardHeader>
     </UICard>
   );

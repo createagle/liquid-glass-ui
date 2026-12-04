@@ -1,12 +1,43 @@
-import { useId } from 'react';
+'use client';
+
+import { useId, useSyncExternalStore } from 'react';
+import { useTheme } from 'fumadocs-ui/provider/base';
+import {
+  useLiquidGlass,
+  type LiquidGlassAccent,
+} from '@/components/ui/liquid-glass-provider';
+import { resolveBrandLogoPalette } from '@/lib/brand-logo';
 import { cn } from '@/lib/utils';
 
-export function BrandLogo({ className }: { className?: string }) {
+const noopSubscribe = () => () => {};
+
+export function BrandLogo({
+  className,
+  accent: accentProp,
+}: {
+  className?: string;
+  accent?: LiquidGlassAccent;
+}) {
   const id = useId();
   const bgId = `${id}-bg`;
   const rimId = `${id}-rim`;
   const sheenId = `${id}-sheen`;
   const dropId = `${id}-drop`;
+
+  const { accent: contextAccent } = useLiquidGlass();
+  const { resolvedTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+
+  const activeAccent = accentProp ?? contextAccent;
+  const palette = resolveBrandLogoPalette(
+    activeAccent,
+    mounted && resolvedTheme === 'dark',
+    { allowDomColorParse: mounted }
+  );
 
   return (
     <svg
@@ -25,9 +56,9 @@ export function BrandLogo({ className }: { className?: string }) {
           y2="30"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#5AC8FA" />
-          <stop offset="50%" stopColor="#0A84FF" />
-          <stop offset="100%" stopColor="#0055D4" />
+          <stop offset="0%" stopColor={palette.from} />
+          <stop offset="50%" stopColor={palette.via} />
+          <stop offset="100%" stopColor={palette.to} />
         </linearGradient>
         <linearGradient
           id={rimId}
@@ -61,7 +92,7 @@ export function BrandLogo({ className }: { className?: string }) {
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#E0F2FE" />
+          <stop offset="100%" stopColor={palette.drop} />
         </linearGradient>
       </defs>
       <rect x="1" y="1" width="30" height="30" rx="8" fill={`url(#${bgId})`} />
@@ -81,7 +112,7 @@ export function BrandLogo({ className }: { className?: string }) {
       />
       <path
         d="M12.6 18.5C12.6 20.38 14.12 21.9 16 21.9"
-        stroke="#0A84FF"
+        stroke={palette.arc}
         strokeOpacity="0.32"
         strokeWidth="1.35"
         strokeLinecap="round"
