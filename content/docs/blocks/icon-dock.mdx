@@ -1,0 +1,123 @@
+---
+title: "IconDock"
+description: "A row of separate glass icons. Hover one — or tap it on phones — and it opens in place to show its title and description, while the others make room. Lays out horizontally or vertically."
+keywords:
+  - "IconDock"
+  - "Dock"
+  - "Icon bar"
+  - "Expandable icons"
+  - "Hover reveal"
+  - "Icon row"
+  - "Toolbar"
+  - "Liquid Glass"
+---
+
+Each item is a glass icon until you point at it. The open item grows into a capsule with its title and description; moving to the next icon folds one and opens the other with the same spring, so the row moves as one.
+
+- **Desktop (`>= 768px`)**: hovering opens an item and leaving the row folds it back. Only a real mouse move picks an item, so icons sliding under a still cursor never take over.
+- **Touch**: the first tap opens an item, the second runs its action or follows its link; a tap anywhere else folds it back. Decided by the pointer type, not the viewport width.
+- **Keyboard**: the item with keyboard focus opens.
+- **Horizontal or vertical**: in a row an item opens sideways, its title above its description; in a column it opens downward, its title and description in vertical text as two columns, and pushes the icons under it down. The item keeps the icon's width.
+- **Material**: every item is its own Liquid Glass control; `glass={false}` is 100% opaque, and on a glass surface the items turn into flat Over-Glass fills.
+
+## Live Preview
+
+Hover the icons, or switch to the **phone** view and tap them:
+
+<ComponentPreview name="icon-dock-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-dock.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-dock
+```
+
+## Usage
+
+```tsx
+import { CalendarDaysIcon, HouseIcon, ImageIcon, MusicIcon } from "lucide-react"
+
+import { IconDock, IconDockItem } from "@/components/blocks/icon-dock"
+
+export function AppDock() {
+  return (
+    <IconDock>
+      <IconDockItem icon={<HouseIcon />} title="Home" description="Your day at a glance" />
+      <IconDockItem icon={<ImageIcon />} title="Photos" />
+      <IconDockItem icon={<MusicIcon />} description="Now playing: Night Drive" />
+      <IconDockItem icon={<CalendarDaysIcon />} title="Calendar" description="Design review at 3:00 PM" />
+    </IconDock>
+  )
+}
+```
+
+`title` and `description` are both optional: an item can show one of them or both. An item with neither stays an icon; give it an `aria-label`.
+
+## Vertical
+
+`orientation="vertical"` stacks the icons. An item opens downward: its title and description run in vertical text as two columns under the icon, the title first, and the icons under it move down. Pin the column's top edge (do not center it vertically), so the icons only move down.
+
+<ComponentPreview name="icon-dock-vertical" />
+
+## Links and Actions
+
+Items are buttons and `onClick` runs on click — on touch, on the second tap. Use `render` for links:
+
+```tsx
+<IconDockItem
+  icon={<BookOpenIcon />}
+  title="Docs"
+  description="Guides and API reference"
+  render={<Link href="/docs" />}
+/>
+```
+
+## Controlled
+
+`value` / `onValueChange` tell which item is open (`null` for none); give the items a `value`. `defaultValue` opens one on first render.
+
+```tsx
+const [open, setOpen] = React.useState<string | null>(null)
+
+<IconDock value={open} onValueChange={setOpen}>
+  <IconDockItem value="home" icon={<HouseIcon />} title="Home" />
+  <IconDockItem value="photos" icon={<ImageIcon />} title="Photos" />
+</IconDock>
+```
+
+## Width of the Details
+
+The title and description stay on one line each and end in an ellipsis: up to `15rem` wide in a row, where the open item narrows first when the row runs out of room, and up to `12rem` tall in a column. Change it with the `--icon-dock-label-width` variable, such as `className="[--icon-dock-label-width:20rem]"`.
+
+## Props API
+
+### `IconDock`
+
+Also accepts every `<div>` prop.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | A row that opens sideways, or a column that opens downward |
+| `value` | `string \| null` | — | The open item (controlled) |
+| `defaultValue` | `string \| null` | `null` | The item open on first render |
+| `onValueChange` | `(value: string \| null) => void` | — | Called when an item opens, or with `null` when all of them fold back |
+| `glass` | `boolean` | `true` | Liquid Glass items; `glass={false}` is 100% opaque |
+| `disableMotion` | `boolean` | `false` | Opens and folds the items without springs or blur, fading only |
+
+### `IconDockItem`
+
+Also accepts every `<button>` prop.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | Shown at all times |
+| `title` | `ReactNode` | — | First line (first column in a vertical dock) of the open item; also the item's accessible name |
+| `description` | `ReactNode` | — | After the title in a lighter tone, read as the item's description; without a title it is shown alone and names the item |
+| `value` | `string` | generated | Identifies the item for `value` / `onValueChange` |
+| `render` | `ReactElement` | `<button>` | Renders the item as another element, such as a link |
+| `disabled` | `boolean` | `false` | Never opens and cannot be clicked |

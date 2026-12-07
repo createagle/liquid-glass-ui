@@ -1,0 +1,9 @@
+{
+  "title": "App Bar",
+  "description": "Site navigation that changes place with the viewport: a sticky top bar on desktop that shrinks into a floating Liquid Glass capsule on scroll, and a floating iOS 27 tab bar at the bottom on phones.",
+  "categories": [
+    "navigation",
+    "layout"
+  ],
+  "docs": "Import from \"@/components/blocks/app-bar\". Pass `pathname={usePathname()}` and `linkComponent={Link}`, and set `viewport-fit=cover` so the phone tab bar clears the safe area."
+}

@@ -2,9 +2,11 @@
   "title": "القوالب",
   "pages": [
     "index",
+    "app-bar",
     "data-table",
     "file-preview",
     "filter-panel",
+    "icon-dock",
     "settings-split",
     "vellum"
   ]

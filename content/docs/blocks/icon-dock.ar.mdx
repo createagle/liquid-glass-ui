@@ -1,0 +1,123 @@
+---
+title: "IconDock"
+description: "صف من أيقونات زجاجية مستقلة. مرِّر المؤشر فوق إحداها — أو المسها على الهاتف — فتنفتح في مكانها لتعرض عنوانها ووصفها بينما تفسح لها الأيقونات الأخرى المجال. أفقيًا أو عموديًا."
+keywords:
+  - "IconDock"
+  - "Dock"
+  - "شريط أيقونات"
+  - "أيقونات قابلة للتوسيع"
+  - "تفاصيل عند التمرير"
+  - "أزرار أيقونات"
+  - "شريط أدوات"
+  - "Liquid Glass"
+---
+
+كل عنصر أيقونة زجاجية حتى تشير إليه، فيتسع إلى كبسولة تحمل عنوانه ووصفه. عند الانتقال إلى الأيقونة التالية ينطوي عنصر وينفتح الآخر بالنابض نفسه، فيتحرك الصف كله كتلةً واحدة.
+
+- **سطح المكتب (`>= 768px`)**: التمرير فوق عنصر يفتحه، والخروج من الصف يطويه. لا يُختار عنصر إلا بحركة فعلية للفأرة، فلا تستولي الأيقونات التي تنزلق تحت مؤشر ثابت على الفتح.
+- **اللمس**: اللمسة الأولى تفتح العنصر، والثانية تنفّذ إجراءه أو تتبع رابطه، واللمس في أي مكان آخر يطويه. يُحدَّد ذلك بنوع المؤشر لا بعرض الشاشة.
+- **لوحة المفاتيح**: ينفتح العنصر الذي يحمل تركيز لوحة المفاتيح.
+- **أفقي أو عمودي**: في الصف ينفتح العنصر جانبيًا والعنوان فوق الوصف، وفي العمود ينفتح لأسفل ويظهر العنوان والوصف بكتابة عمودية في عمودين ويدفع الأيقونات التالية لأسفل، مع بقاء عرض العنصر بعرض الأيقونة.
+- **الخامة**: كل عنصر عنصرُ تحكم مستقل من Liquid Glass؛ و`glass={false}` معتم بنسبة 100%، وفوق سطح زجاجي تتحول العناصر إلى تعبئة مسطحة Over-Glass.
+
+## معاينة مباشرة
+
+مرِّر المؤشر فوق الأيقونات، أو انتقل إلى عرض **الهاتف** والمسها:
+
+<ComponentPreview name="icon-dock-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-dock.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-dock
+```
+
+## الاستخدام
+
+```tsx
+import { CalendarDaysIcon, HouseIcon, ImageIcon, MusicIcon } from "lucide-react"
+
+import { IconDock, IconDockItem } from "@/components/blocks/icon-dock"
+
+export function AppDock() {
+  return (
+    <IconDock>
+      <IconDockItem icon={<HouseIcon />} title="Home" description="Your day at a glance" />
+      <IconDockItem icon={<ImageIcon />} title="Photos" />
+      <IconDockItem icon={<MusicIcon />} description="Now playing: Night Drive" />
+      <IconDockItem icon={<CalendarDaysIcon />} title="Calendar" description="Design review at 3:00 PM" />
+    </IconDock>
+  )
+}
+```
+
+كل من `title` و`description` اختياري: يمكن أن يعرض العنصر أحدهما أو كليهما. العنصر الذي لا يحمل أيًّا منهما يبقى أيقونة؛ فأعطه `aria-label`.
+
+## عمودي
+
+`orientation="vertical"` يرصّ الأيقونات في عمود. ينفتح العنصر لأسفل: يظهر عنوانه ووصفه تحت الأيقونة بكتابة عمودية في عمودين، العنوان أولًا، وتنزل الأيقونات التي تحته. ثبّت الحافة العلوية للعمود (لا توسّطه عموديًا) كي تتحرك الأيقونات لأسفل فقط.
+
+<ComponentPreview name="icon-dock-vertical" />
+
+## الروابط والإجراءات
+
+العناصر أزرار، ويُنفَّذ `onClick` عند النقر (وعند اللمس في اللمسة الثانية). للروابط استخدم `render`:
+
+```tsx
+<IconDockItem
+  icon={<BookOpenIcon />}
+  title="Docs"
+  description="Guides and API reference"
+  render={<Link href="/docs" />}
+/>
+```
+
+## الوضع المتحكَّم به
+
+تحدد `value` / `onValueChange` العنصر المفتوح (`null` إن لم يكن هناك عنصر)، وعندها أعطِ كل عنصر `value`. تفتح `defaultValue` عنصرًا عند العرض الأول.
+
+```tsx
+const [open, setOpen] = React.useState<string | null>(null)
+
+<IconDock value={open} onValueChange={setOpen}>
+  <IconDockItem value="home" icon={<HouseIcon />} title="Home" />
+  <IconDockItem value="photos" icon={<ImageIcon />} title="Photos" />
+</IconDock>
+```
+
+## عرض التفاصيل
+
+يشغل كل من العنوان والوصف سطرًا واحدًا وينتهي بعلامة حذف: بعرض أقصاه `15rem` في الصف، حيث يضيق العنصر المفتوح أولًا عند ضيق المساحة، وبطول أقصاه `12rem` في العمود. غيّره بالمتغير `--icon-dock-label-width`، مثل `className="[--icon-dock-label-width:20rem]"`.
+
+## Props API
+
+### `IconDock`
+
+يقبل أيضاً جميع خصائص `<div>`.
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | صف ينفتح جانبيًا، أو عمود ينفتح لأسفل |
+| `value` | `string \| null` | — | العنصر المفتوح (متحكَّم به) |
+| `defaultValue` | `string \| null` | `null` | العنصر المفتوح عند العرض الأول |
+| `onValueChange` | `(value: string \| null) => void` | — | تُستدعى عند فتح عنصر، أو بالقيمة `null` عند طي جميع العناصر |
+| `glass` | `boolean` | `true` | أيقونات Liquid Glass؛ و`glass={false}` معتم بنسبة 100% |
+| `disableMotion` | `boolean` | `false` | يفتح ويطوي دون نوابض أو تمويه، بالتلاشي فقط |
+
+### `IconDockItem`
+
+يقبل أيضاً جميع خصائص `<button>`.
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | ظاهرة دائمًا |
+| `title` | `ReactNode` | — | السطر الأول (العمود الأول في الوضع العمودي) من العنصر المفتوح، وهو أيضًا اسمه المتاح لقارئات الشاشة |
+| `description` | `ReactNode` | — | بعد العنوان بلون أفتح وتُقرأ وصفًا للعنصر؛ وبلا عنوان تظهر وحدها وتكون اسم العنصر |
+| `value` | `string` | مُولَّدة | تعرّف العنصر في `value` / `onValueChange` |
+| `render` | `ReactElement` | `<button>` | يعرض العنصر بعنصر آخر، مثل رابط |
+| `disabled` | `boolean` | `false` | لا ينفتح ولا يمكن النقر عليه |

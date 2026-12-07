@@ -271,27 +271,6 @@
       ]
     },
     {
-      "name": "app-bar",
-      "type": "registry:ui",
-      "title": "App Bar",
-      "description": "App Bar component from liquid-glass-ui.",
-      "files": [
-        {
-          "path": "components/ui/app-bar.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "cn"
-      ],
-      "registryDependencies": [
-        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-indicator.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
-      ]
-    },
-    {
       "name": "aspect-ratio",
       "type": "registry:ui",
       "title": "Aspect Ratio",
@@ -1928,6 +1907,43 @@
       ]
     },
     {
+      "name": "app-bar",
+      "type": "registry:block",
+      "title": "App Bar",
+      "description": "Site navigation that changes place with the viewport: a sticky top bar on desktop that shrinks into a floating Liquid Glass capsule on scroll, and a floating iOS 27 tab bar at the bottom on phones.",
+      "files": [
+        {
+          "path": "components/blocks/app-bar/app-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/app-bar/app-bar.tsx"
+        },
+        {
+          "path": "components/blocks/app-bar/index.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/app-bar/index.ts"
+        },
+        {
+          "path": "components/blocks/app-bar/messages.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/app-bar/messages.ts"
+        }
+      ],
+      "categories": [
+        "navigation",
+        "layout"
+      ],
+      "docs": "Import from \"@/components/blocks/app-bar\". Pass `pathname={usePathname()}` and `linkComponent={Link}`, and set `viewport-fit=cover` so the phone tab bar clears the safe area.",
+      "dependencies": [
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-indicator.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+      ]
+    },
+    {
       "name": "data-table",
       "type": "registry:block",
       "title": "Data Table",
@@ -2117,6 +2133,38 @@
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/skeleton.json",
         "https://liquid-glass-ui.createagle.top/r/toggle-group.json"
+      ]
+    },
+    {
+      "name": "icon-dock",
+      "type": "registry:block",
+      "title": "Icon Dock",
+      "description": "A row or column of separate Liquid Glass icons; the hovered (or tapped) one opens in place to show its title and description, sideways in a row and downward, in vertical text, in a column.",
+      "files": [
+        {
+          "path": "components/blocks/icon-dock/icon-dock.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/icon-dock/icon-dock.tsx"
+        },
+        {
+          "path": "components/blocks/icon-dock/index.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/icon-dock/index.ts"
+        }
+      ],
+      "categories": [
+        "navigation"
+      ],
+      "docs": "Import from \"@/components/blocks/icon-dock\". `title` and `description` are optional; give items with neither an `aria-label`.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
       ]
     },
     {

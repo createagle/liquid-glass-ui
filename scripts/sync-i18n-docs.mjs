@@ -1,6 +1,6 @@
 /**
  * Regenerates the "Language & Text" section at the end of each component doc
- * (`content/docs/components/<name>{,.zh,.zh-TW,.ja,.ko,.es,.fr,.de,.pt,.ru,.it,.ar}.mdx`,
+ * (`content/docs/components/<name>` or a block's `content/docs/blocks/<name>{,.zh,.zh-TW,.ja,.ko,.es,.fr,.de,.pt,.ru,.it,.ar}.mdx`,
  * after the `i18n:auto` marker comment) from the component's built-in messages table.
  * Run after changing a component's text: `node scripts/sync-i18n-docs.mjs`.
  */
@@ -9,9 +9,9 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-// file, key, table const, Messages type, roots
+// file, key, table const, Messages type, roots[, { src, docs }] (blocks keep their text and docs elsewhere)
 const items = [
-  ["app-bar", "appBar", "APP_BAR_MESSAGES", "AppBarMessages", ["AppBar"]],
+  ["app-bar", "appBar", "APP_BAR_MESSAGES", "AppBarMessages", ["AppBar"], { src: "components/blocks/app-bar/messages.ts", docs: "content/docs/blocks" }],
   ["breadcrumb", "breadcrumb", "BREADCRUMB_MESSAGES", "BreadcrumbMessages", ["Breadcrumb"]],
   ["calendar", "calendar", "CALENDAR_MESSAGES", "CalendarMessages", ["Calendar"]],
   ["carousel", "carousel", "CAROUSEL_MESSAGES", "CarouselMessages", ["Carousel"]],
@@ -37,8 +37,8 @@ const items = [
   ["tree", "tree", "TREE_MESSAGES", "TreeMessages", ["Tree", "TreeSelect"]],
   ["upload", "upload", "UPLOAD_MESSAGES", "UploadMessages", ["Upload"]],
 ]
-function readTable(file, name) {
-  const src = fs.readFileSync(path.join(ROOT, "components/ui", file + ".tsx"), "utf8")
+function readTable(file, name, source = "components/ui/" + file + ".tsx") {
+  const src = fs.readFileSync(path.join(ROOT, source), "utf8")
   const at = src.indexOf("const " + name)
   if (at < 0) throw new Error(file + " " + name)
   const eq = src.indexOf("= {", at)
@@ -104,10 +104,10 @@ function escapeMdx(text) {
 }
 
 const MARK = "{/* i18n:auto */}"
-for (const [file, key, table, M, roots] of items) {
-  const data = readTable(file, table)
+for (const [file, key, table, M, roots, where = {}] of items) {
+  const data = readTable(file, table, where.src)
   for (const [suffix, L] of Object.entries(LANGS)) {
-    const p = path.join(ROOT, "content/docs/components", file + suffix + ".mdx")
+    const p = path.join(ROOT, where.docs ?? "content/docs/components", file + suffix + ".mdx")
     if (!fs.existsSync(p)) continue
     let doc = fs.readFileSync(p, "utf8")
     const i = doc.indexOf(MARK)

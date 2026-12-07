@@ -1,0 +1,8 @@
+{
+  "title": "Icon Dock",
+  "description": "A row or column of separate Liquid Glass icons; the hovered (or tapped) one opens in place to show its title and description, sideways in a row and downward, in vertical text, in a column.",
+  "categories": [
+    "navigation"
+  ],
+  "docs": "Import from \"@/components/blocks/icon-dock\". `title` and `description` are optional; give items with neither an `aria-label`."
+}

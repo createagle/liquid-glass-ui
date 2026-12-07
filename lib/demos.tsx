@@ -1644,6 +1644,30 @@ export const DEMO_REGISTRY = {
     mobileHeight: 200,
     tabletHeight: 180,
   },
+  'icon-dock-demo': {
+    title: '图标坞（悬停展开详情）',
+    component: dynamic(() =>
+      import('@/components/demos/icon-dock-demos').then((m) => m.IconDockDemo)
+    ),
+    filePath: 'components/demos/icon-dock-demos.tsx',
+    exportName: 'IconDockDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/icon-dock',
+    mobileHeight: 380,
+    tabletHeight: 380,
+  },
+  'icon-dock-vertical': {
+    title: '纵向排列',
+    component: dynamic(() =>
+      import('@/components/demos/icon-dock-demos').then((m) => m.IconDockVerticalDemo)
+    ),
+    filePath: 'components/demos/icon-dock-demos.tsx',
+    exportName: 'IconDockVerticalDemo',
+    glassCompare: true,
+    mobileHeight: 640,
+    tabletHeight: 620,
+  },
   'kbd-demo': {
     title: '快捷键',
     component: dynamic(() =>

@@ -1,0 +1,123 @@
+---
+title: "IconDock"
+description: "Uma fileira de ícones de vidro independentes. Passe o ponteiro sobre um — ou toque nele no celular — e ele se abre no lugar para mostrar título e descrição, enquanto os outros abrem espaço. Na horizontal ou na vertical."
+keywords:
+  - "IconDock"
+  - "Dock"
+  - "Barra de ícones"
+  - "Ícones expansíveis"
+  - "Detalhes ao passar o ponteiro"
+  - "Botões de ícone"
+  - "Barra de ferramentas"
+  - "Liquid Glass"
+---
+
+Cada item é um ícone de vidro até você apontar para ele: então ele cresce até uma cápsula com título e descrição. Ao passar para o próximo ícone, um se recolhe e o outro se abre com a mesma mola, e a fileira se move como um todo.
+
+- **Desktop (`>= 768px`)**: passar o ponteiro abre um item e sair da fileira o recolhe. Só um movimento real do mouse escolhe um item, então ícones que deslizam sob um cursor parado nunca tomam o lugar.
+- **Toque**: o primeiro toque abre um item, o segundo executa sua ação ou segue seu link; um toque em qualquer outro lugar o recolhe. Decidido pelo tipo de ponteiro, não pela largura do viewport.
+- **Teclado**: o item com o foco do teclado se abre.
+- **Horizontal ou vertical**: em fileira, um item se abre para o lado com o título acima da descrição; em coluna, abre-se para baixo, com título e descrição em texto vertical em duas colunas, e empurra os ícones seguintes para baixo. O item mantém a largura do ícone.
+- **Material**: cada item é um controle Liquid Glass próprio; `glass={false}` é 100% opaco e, sobre uma superfície de vidro, os itens viram preenchimentos planos Over-Glass.
+
+## Pré-visualização
+
+Passe o ponteiro sobre os ícones, ou mude para a visualização de **celular** e toque neles:
+
+<ComponentPreview name="icon-dock-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-dock.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-dock
+```
+
+## Uso
+
+```tsx
+import { CalendarDaysIcon, HouseIcon, ImageIcon, MusicIcon } from "lucide-react"
+
+import { IconDock, IconDockItem } from "@/components/blocks/icon-dock"
+
+export function AppDock() {
+  return (
+    <IconDock>
+      <IconDockItem icon={<HouseIcon />} title="Home" description="Your day at a glance" />
+      <IconDockItem icon={<ImageIcon />} title="Photos" />
+      <IconDockItem icon={<MusicIcon />} description="Now playing: Night Drive" />
+      <IconDockItem icon={<CalendarDaysIcon />} title="Calendar" description="Design review at 3:00 PM" />
+    </IconDock>
+  )
+}
+```
+
+`title` e `description` são opcionais: um item pode mostrar um deles ou ambos. Um item sem nenhum continua sendo um ícone; dê a ele um `aria-label`.
+
+## Vertical
+
+`orientation="vertical"` empilha os ícones. Um item se abre para baixo: título e descrição aparecem sob o ícone em texto vertical, em duas colunas e com o título primeiro, e os ícones abaixo descem. Fixe a borda superior da coluna (não a centralize na vertical) para que os ícones só se movam para baixo.
+
+<ComponentPreview name="icon-dock-vertical" />
+
+## Links e ações
+
+Os itens são botões e `onClick` é executado no clique (no toque, no segundo toque). Para links, use `render`:
+
+```tsx
+<IconDockItem
+  icon={<BookOpenIcon />}
+  title="Docs"
+  description="Guides and API reference"
+  render={<Link href="/docs" />}
+/>
+```
+
+## Modo controlado
+
+`value` / `onValueChange` indicam qual item está aberto (`null` se nenhum); dê um `value` a cada item. `defaultValue` abre um na primeira renderização.
+
+```tsx
+const [open, setOpen] = React.useState<string | null>(null)
+
+<IconDock value={open} onValueChange={setOpen}>
+  <IconDockItem value="home" icon={<HouseIcon />} title="Home" />
+  <IconDockItem value="photos" icon={<ImageIcon />} title="Photos" />
+</IconDock>
+```
+
+## Largura dos detalhes
+
+Título e descrição ficam em uma linha cada e terminam em reticências: até `15rem` de largura em fileira, onde o item aberto estreita primeiro quando falta espaço, e até `12rem` de altura em coluna. Altere com a variável `--icon-dock-label-width`, por exemplo `className="[--icon-dock-label-width:20rem]"`.
+
+## Props API
+
+### `IconDock`
+
+Também aceita todas as props de `<div>`.
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Fileira que se abre para o lado, ou coluna que se abre para baixo |
+| `value` | `string \| null` | — | O item aberto (controlado) |
+| `defaultValue` | `string \| null` | `null` | O item aberto na primeira renderização |
+| `onValueChange` | `(value: string \| null) => void` | — | Chamada quando um item se abre, ou com `null` quando todos se recolhem |
+| `glass` | `boolean` | `true` | Ícones Liquid Glass; `glass={false}` é 100% opaco |
+| `disableMotion` | `boolean` | `false` | Abre e recolhe sem molas nem desfoque, apenas com esmaecimento |
+
+### `IconDockItem`
+
+Também aceita todas as props de `<button>`.
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | Sempre visível |
+| `title` | `ReactNode` | — | Primeira linha (primeira coluna na vertical) do item aberto; também seu nome acessível |
+| `description` | `ReactNode` | — | Após o título, em tom mais claro, lida como descrição do item; sem título, aparece sozinha e dá nome ao item |
+| `value` | `string` | gerado | Identifica o item para `value` / `onValueChange` |
+| `render` | `ReactElement` | `<button>` | Renderiza o item como outro elemento, como um link |
+| `disabled` | `boolean` | `false` | Não se abre e não pode ser clicado |

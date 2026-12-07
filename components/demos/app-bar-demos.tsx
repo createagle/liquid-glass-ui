@@ -14,7 +14,7 @@ import {
   UserIcon,
 } from 'lucide-react';
 
-import { AppBar, AppBarTab, type AppBarItem } from '@/components/ui/app-bar';
+import { AppBar, AppBarTab, type AppBarItem } from '@/components/blocks/app-bar';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {

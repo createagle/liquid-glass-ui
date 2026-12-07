@@ -1064,6 +1064,21 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 200,
     tabletHeight: 180,
   },
+  'icon-dock-demo': {
+    title: 'Icon Dock',
+    filePath: 'components/demos/icon-dock-demos.tsx',
+    exportName: 'IconDockDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/icon-dock',
+    mobileHeight: 380,
+    tabletHeight: 380,
+  },
+  'icon-dock-vertical': {
+    title: 'Vertical',
+    filePath: 'components/demos/icon-dock-demos.tsx',
+    exportName: 'IconDockVerticalDemo',
+    mobileHeight: 640,
+    tabletHeight: 620,
+  },
   'kbd-demo': {
     title: 'Keyboard Shortcuts',
     filePath: 'components/demos/display-demos.tsx',

@@ -1,0 +1,125 @@
+---
+title: "IconDock 图标坞"
+description: "一排独立的玻璃图标。鼠标悬停（手机上点按）某个图标，它就原地展开显示标题和描述，其他图标随之让位；支持横向和纵向排列。"
+keywords:
+  - "IconDock"
+  - "图标坞"
+  - "图标栏"
+  - "展开图标"
+  - "悬停展开"
+  - "悬浮显示详情"
+  - "图标按钮"
+  - "工具栏"
+  - "Dock"
+  - "Liquid Glass"
+---
+
+每一项平时是一枚玻璃图标，指向它时展开成带标题和描述的胶囊。移到下一个图标时，前一项收起、后一项展开，两者使用同一条弹簧曲线，整行连贯移动、不会跳动。
+
+- **桌面端（`>= 768px`）**：鼠标悬停展开，移出整行后收起。只有鼠标真正移动才会切换，图标在静止的光标下滑过时不会抢走展开状态。
+- **触屏**：第一次点按展开，第二次点按才执行操作或打开链接；点按其他地方收起。按指针类型判断，与视口宽度无关。
+- **键盘**：获得键盘焦点的一项自动展开。
+- **横向或纵向**：横向时向旁边展开，标题在上、描述在下；纵向时向下展开，标题和描述改为竖排文字、排成两列，并把下面的图标往下推，展开项保持图标的宽度。
+- **材质**：每一项都是独立的液态玻璃控件；`glass={false}` 为 100% 不透明，放在玻璃表面上时自动改为 Over-Glass 平涂。
+
+## 实时预览
+
+悬停图标，或切到 **手机** 视图点按：
+
+<ComponentPreview name="icon-dock-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-dock.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-dock
+```
+
+## 用法
+
+```tsx
+import { CalendarDaysIcon, HouseIcon, ImageIcon, MusicIcon } from "lucide-react"
+
+import { IconDock, IconDockItem } from "@/components/blocks/icon-dock"
+
+export function AppDock() {
+  return (
+    <IconDock>
+      <IconDockItem icon={<HouseIcon />} title="Home" description="Your day at a glance" />
+      <IconDockItem icon={<ImageIcon />} title="Photos" />
+      <IconDockItem icon={<MusicIcon />} description="Now playing: Night Drive" />
+      <IconDockItem icon={<CalendarDaysIcon />} title="Calendar" description="Design review at 3:00 PM" />
+    </IconDock>
+  )
+}
+```
+
+`title` 和 `description` 都是可选的：一项可以只有其中之一，也可以两者都有。两者都没有的项不会展开，请给它加上 `aria-label`。
+
+## 纵向排列
+
+`orientation="vertical"` 把图标竖着排。展开时向下展开：标题和描述以竖排文字排成两列显示在图标下方（标题在前），下面的图标随之下移。请固定这一列的顶边（不要垂直居中），这样图标只会往下移动。
+
+<ComponentPreview name="icon-dock-vertical" />
+
+## 链接与操作
+
+每一项默认是按钮，点击时执行 `onClick`（触屏上是第二次点按）。链接用 `render`：
+
+```tsx
+<IconDockItem
+  icon={<BookOpenIcon />}
+  title="Docs"
+  description="Guides and API reference"
+  render={<Link href="/docs" />}
+/>
+```
+
+## 受控用法
+
+`value` / `onValueChange` 表示当前展开的项（`null` 表示都没展开），此时请给每项传 `value`。`defaultValue` 指定首次渲染时展开的项。
+
+```tsx
+const [open, setOpen] = React.useState<string | null>(null)
+
+<IconDock value={open} onValueChange={setOpen}>
+  <IconDockItem value="home" icon={<HouseIcon />} title="Home" />
+  <IconDockItem value="photos" icon={<ImageIcon />} title="Photos" />
+</IconDock>
+```
+
+## 详情宽度
+
+标题和描述各占一行，超出显示省略号：横向时最宽 `15rem`，整行空间不够时展开项先变窄；纵向时最长 `12rem`。用 `--icon-dock-label-width` 变量修改，例如 `className="[--icon-dock-label-width:20rem]"`。
+
+## Props API
+
+### `IconDock`
+
+同时支持 `<div>` 的全部属性。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 横向（向旁边展开）或纵向（向下展开） |
+| `value` | `string \| null` | — | 当前展开的项（受控） |
+| `defaultValue` | `string \| null` | `null` | 首次渲染时展开的项 |
+| `onValueChange` | `(value: string \| null) => void` | — | 有项展开时调用；全部收起时传 `null` |
+| `glass` | `boolean` | `true` | 液态玻璃图标；`glass={false}` 为 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | 展开与收起不使用弹簧和模糊，只淡入淡出 |
+
+### `IconDockItem`
+
+同时支持 `<button>` 的全部属性。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | 始终显示的图标 |
+| `title` | `ReactNode` | — | 展开后的第一行（纵向时为第一列），同时是这一项的无障碍名称 |
+| `description` | `ReactNode` | — | 标题之后的浅色文字，读屏软件作为这一项的描述读出；没有标题时单独显示，并作为这一项的名称 |
+| `value` | `string` | 自动生成 | 供 `value` / `onValueChange` 识别这一项 |
+| `render` | `ReactElement` | `<button>` | 渲染为其他元素，例如链接 |
+| `disabled` | `boolean` | `false` | 不会展开，也不能点击 |

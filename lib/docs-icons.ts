@@ -34,6 +34,7 @@ import {
   FolderIcon,
   FolderTreeIcon,
   FunnelIcon,
+  GalleryHorizontalEndIcon,
   GalleryHorizontalIcon,
   GripVerticalIcon,
   GroupIcon,
@@ -167,7 +168,6 @@ const COMPONENT_ICONS: Record<string, DocsIcon> = {
   command: CommandIcon,
   // Navigation
   sidebar: PanelLeftIcon,
-  'app-bar': DockIcon,
   tabs: PanelTopIcon,
   menubar: MenuIcon,
   'navigation-menu': CompassIcon,
@@ -210,9 +210,11 @@ const COMPONENT_ICONS: Record<string, DocsIcon> = {
 };
 
 const BLOCK_ICONS: Record<string, DocsIcon> = {
+  'app-bar': DockIcon,
   'data-table': SheetIcon,
   'file-preview': FileSearchIcon,
   'filter-panel': FunnelIcon,
+  'icon-dock': GalleryHorizontalEndIcon,
   'settings-split': SettingsIcon,
   vellum: PenToolIcon,
 };

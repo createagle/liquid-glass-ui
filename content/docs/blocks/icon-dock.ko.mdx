@@ -1,0 +1,124 @@
+---
+title: "IconDock 아이콘 독"
+description: "독립된 유리 아이콘이 한 줄로 놓입니다. 아이콘에 마우스를 올리면(모바일에서는 탭하면) 제자리에서 펼쳐져 제목과 설명을 보여 주고, 다른 아이콘은 자리를 비켜 줍니다. 가로·세로 배치를 지원합니다."
+keywords:
+  - "IconDock"
+  - "아이콘 독"
+  - "아이콘 바"
+  - "펼치기"
+  - "호버 상세"
+  - "아이콘 버튼"
+  - "툴바"
+  - "Dock"
+  - "Liquid Glass"
+---
+
+각 항목은 평소에는 유리 아이콘이고, 가리키면 제목과 설명이 담긴 캡슐로 펼쳐집니다. 다음 아이콘으로 옮기면 하나가 접히고 다른 하나가 펼쳐지는 움직임이 같은 스프링으로 진행되어 줄 전체가 한 번에 움직입니다.
+
+- **데스크톱(`>= 768px`)**: 마우스를 올리면 펼쳐지고 줄을 벗어나면 접힙니다. 마우스를 실제로 움직였을 때만 바뀌므로, 멈춘 커서 아래로 아이콘이 미끄러져도 펼침 상태를 빼앗지 않습니다.
+- **터치**: 첫 번째 탭으로 펼치고 두 번째 탭으로 동작을 실행하거나 링크를 엽니다. 다른 곳을 탭하면 접힙니다. 뷰포트 너비가 아니라 포인터 종류로 판단합니다.
+- **키보드**: 키보드 포커스를 받은 항목이 펼쳐집니다.
+- **가로 또는 세로**: 가로 배치에서는 옆으로 펼쳐지며 제목 아래에 설명이 나옵니다. 세로 배치에서는 아래로 펼쳐지며 제목과 설명이 세로쓰기 두 열로 나오고 아래 아이콘을 밀어 내립니다. 항목의 너비는 아이콘 그대로입니다.
+- **재질**: 각 항목은 독립된 Liquid Glass 컨트롤입니다. `glass={false}`는 100% 불투명이며, 유리 표면 위에서는 Over-Glass 채우기로 바뀝니다.
+
+## 실시간 미리보기
+
+아이콘에 마우스를 올리거나 **모바일** 보기로 바꿔 탭해 보세요:
+
+<ComponentPreview name="icon-dock-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash title="1. 전체 URL로 직접 설치"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-dock.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-dock
+```
+
+## 사용법
+
+```tsx
+import { CalendarDaysIcon, HouseIcon, ImageIcon, MusicIcon } from "lucide-react"
+
+import { IconDock, IconDockItem } from "@/components/blocks/icon-dock"
+
+export function AppDock() {
+  return (
+    <IconDock>
+      <IconDockItem icon={<HouseIcon />} title="Home" description="Your day at a glance" />
+      <IconDockItem icon={<ImageIcon />} title="Photos" />
+      <IconDockItem icon={<MusicIcon />} description="Now playing: Night Drive" />
+      <IconDockItem icon={<CalendarDaysIcon />} title="Calendar" description="Design review at 3:00 PM" />
+    </IconDock>
+  )
+}
+```
+
+`title`과 `description`은 모두 선택 사항입니다. 하나만 있어도, 둘 다 있어도 됩니다. 둘 다 없는 항목은 펼쳐지지 않으니 `aria-label`을 지정하세요.
+
+## 세로 배치
+
+`orientation="vertical"`은 아이콘을 세로로 쌓습니다. 항목은 아래로 펼쳐지며 제목과 설명이 아이콘 아래에 세로쓰기 두 열(제목이 먼저)로 나타나고, 그 아래 아이콘은 아래로 이동합니다. 열의 위쪽 가장자리를 고정하면(세로 가운데 정렬하지 않으면) 아이콘은 아래로만 움직입니다.
+
+<ComponentPreview name="icon-dock-vertical" />
+
+## 링크와 동작
+
+항목은 기본적으로 버튼이며 클릭하면 `onClick`이 실행됩니다(터치에서는 두 번째 탭). 링크에는 `render`를 사용합니다:
+
+```tsx
+<IconDockItem
+  icon={<BookOpenIcon />}
+  title="Docs"
+  description="Guides and API reference"
+  render={<Link href="/docs" />}
+/>
+```
+
+## 제어 모드
+
+`value` / `onValueChange`는 펼쳐진 항목을 나타냅니다(없으면 `null`). 이때 각 항목에 `value`를 전달하세요. `defaultValue`로 처음 렌더링할 때 펼칠 항목을 지정합니다.
+
+```tsx
+const [open, setOpen] = React.useState<string | null>(null)
+
+<IconDock value={open} onValueChange={setOpen}>
+  <IconDockItem value="home" icon={<HouseIcon />} title="Home" />
+  <IconDockItem value="photos" icon={<ImageIcon />} title="Photos" />
+</IconDock>
+```
+
+## 상세 너비
+
+제목과 설명은 각각 한 줄이며 넘치면 말줄임표로 끝납니다. 가로 배치에서는 최대 너비 `15rem`이고 줄의 공간이 부족하면 펼쳐진 항목부터 좁아집니다. 세로 배치에서는 최대 길이 `12rem`입니다. `--icon-dock-label-width` 변수로 바꿉니다. 예: `className="[--icon-dock-label-width:20rem]"`.
+
+## Props API
+
+### `IconDock`
+
+`<div>`의 모든 속성도 받습니다.
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 옆으로 펼쳐지는 가로 배치 또는 아래로 펼쳐지는 세로 배치 |
+| `value` | `string \| null` | — | 펼쳐진 항목(제어) |
+| `defaultValue` | `string \| null` | `null` | 처음 렌더링할 때 펼칠 항목 |
+| `onValueChange` | `(value: string \| null) => void` | — | 항목이 펼쳐지거나 모두 접힐 때(`null`) 호출됩니다 |
+| `glass` | `boolean` | `true` | Liquid Glass 아이콘. `glass={false}`는 100% 불투명 |
+| `disableMotion` | `boolean` | `false` | 스프링과 블러 없이 페이드만으로 펼치고 접습니다 |
+
+### `IconDockItem`
+
+`<button>`의 모든 속성도 받습니다.
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | 항상 표시되는 아이콘 |
+| `title` | `ReactNode` | — | 펼쳤을 때 첫 줄(세로 배치에서는 첫 열)이며 항목의 접근 가능한 이름이기도 합니다 |
+| `description` | `ReactNode` | — | 제목 뒤의 옅은 글자로, 스크린 리더는 항목의 설명으로 읽습니다. 제목이 없으면 단독으로 표시되며 항목의 이름이 됩니다 |
+| `value` | `string` | 자동 생성 | `value` / `onValueChange`에서 항목을 식별합니다 |
+| `render` | `ReactElement` | `<button>` | 링크 등 다른 요소로 렌더링합니다 |
+| `disabled` | `boolean` | `false` | 펼쳐지지 않고 클릭할 수도 없습니다 |

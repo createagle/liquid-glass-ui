@@ -1,0 +1,124 @@
+---
+title: "IconDock アイコンドック"
+description: "独立したガラスアイコンの列。アイコンにポインタを合わせる（モバイルではタップする）と、その場で展開してタイトルと説明を表示し、ほかのアイコンが場所を空けます。横並びと縦並びに対応。"
+keywords:
+  - "IconDock"
+  - "アイコンドック"
+  - "アイコンバー"
+  - "展開"
+  - "ホバーで詳細"
+  - "アイコンボタン"
+  - "ツールバー"
+  - "Dock"
+  - "Liquid Glass"
+---
+
+各項目は普段はガラスのアイコンで、ポインタを合わせるとタイトルと説明を含むカプセルに広がります。隣のアイコンへ移ると、一方が閉じてもう一方が開く動きが同じスプリングで進むため、列全体がひとつながりに動きます。
+
+- **デスクトップ（`>= 768px`）**：ホバーで開き、列から離れると閉じます。実際にマウスを動かしたときだけ切り替わるので、止まったカーソルの下をアイコンが滑っても展開が奪われません。
+- **タッチ**：1 回目のタップで開き、2 回目で操作を実行またはリンクを開きます。ほかの場所をタップすると閉じます。ビューポート幅ではなくポインタの種類で判定します。
+- **キーボード**：キーボードフォーカスを受けた項目が開きます。
+- **横並びまたは縦並び**：横並びでは横に開き、タイトルの下に説明を表示します。縦並びでは下に開き、タイトルと説明を縦書きの 2 列で表示して下のアイコンを押し下げます。項目の幅はアイコンのままです。
+- **マテリアル**：各項目はそれぞれ独立した Liquid Glass コントロールです。`glass={false}` で 100% 不透明になり、ガラス面の上では Over-Glass の塗りに切り替わります。
+
+## ライブプレビュー
+
+アイコンにホバーするか、**モバイル** 表示に切り替えてタップしてください：
+
+<ComponentPreview name="icon-dock-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-dock.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-dock
+```
+
+## 使い方
+
+```tsx
+import { CalendarDaysIcon, HouseIcon, ImageIcon, MusicIcon } from "lucide-react"
+
+import { IconDock, IconDockItem } from "@/components/blocks/icon-dock"
+
+export function AppDock() {
+  return (
+    <IconDock>
+      <IconDockItem icon={<HouseIcon />} title="Home" description="Your day at a glance" />
+      <IconDockItem icon={<ImageIcon />} title="Photos" />
+      <IconDockItem icon={<MusicIcon />} description="Now playing: Night Drive" />
+      <IconDockItem icon={<CalendarDaysIcon />} title="Calendar" description="Design review at 3:00 PM" />
+    </IconDock>
+  )
+}
+```
+
+`title` と `description` はどちらも省略できます。片方だけでも両方でも表示できます。どちらもない項目は開かないので、`aria-label` を付けてください。
+
+## 縦並び
+
+`orientation="vertical"` でアイコンを縦に並べます。項目は下に開き、タイトルと説明がアイコンの下に縦書きの 2 列（タイトルが先）で表示され、下のアイコンが下へ移動します。列の上端を固定（縦方向に中央寄せしない）すると、アイコンは下にだけ動きます。
+
+<ComponentPreview name="icon-dock-vertical" />
+
+## リンクとアクション
+
+項目は既定でボタンで、クリックで `onClick` が実行されます（タッチでは 2 回目のタップ）。リンクには `render` を使います：
+
+```tsx
+<IconDockItem
+  icon={<BookOpenIcon />}
+  title="Docs"
+  description="Guides and API reference"
+  render={<Link href="/docs" />}
+/>
+```
+
+## 制御モード
+
+`value` / `onValueChange` で開いている項目を表します（なしは `null`）。この場合は各項目に `value` を渡してください。`defaultValue` で初回表示時に開く項目を指定できます。
+
+```tsx
+const [open, setOpen] = React.useState<string | null>(null)
+
+<IconDock value={open} onValueChange={setOpen}>
+  <IconDockItem value="home" icon={<HouseIcon />} title="Home" />
+  <IconDockItem value="photos" icon={<ImageIcon />} title="Photos" />
+</IconDock>
+```
+
+## 詳細の幅
+
+タイトルと説明はそれぞれ 1 行で、はみ出すと省略記号になります。横並びでは最大幅 `15rem` で、列の幅が足りないときは開いた項目から狭まります。縦並びでは最大長 `12rem` です。`--icon-dock-label-width` 変数で変更できます（例：`className="[--icon-dock-label-width:20rem]"`）。
+
+## Props API
+
+### `IconDock`
+
+`<div>` のすべての属性も使えます。
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 横に開く横並び、または下に開く縦並び |
+| `value` | `string \| null` | — | 開いている項目（制御） |
+| `defaultValue` | `string \| null` | `null` | 初回表示時に開く項目 |
+| `onValueChange` | `(value: string \| null) => void` | — | 項目が開いたとき、またはすべて閉じたとき（`null`）に呼ばれます |
+| `glass` | `boolean` | `true` | Liquid Glass のアイコン。`glass={false}` で 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | スプリングとぼかしを使わず、フェードだけで開閉します |
+
+### `IconDockItem`
+
+`<button>` のすべての属性も使えます。
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | 常に表示されるアイコン |
+| `title` | `ReactNode` | — | 開いたときの 1 行目（縦並びでは 1 列目）。項目のアクセシブルネームにもなります |
+| `description` | `ReactNode` | — | タイトルに続く淡い文字。スクリーンリーダーは項目の説明として読み上げます。タイトルがない場合は単独で表示され、項目の名前になります |
+| `value` | `string` | 自動生成 | `value` / `onValueChange` で項目を識別します |
+| `render` | `ReactElement` | `<button>` | リンクなど別の要素として描画します |
+| `disabled` | `boolean` | `false` | 開かず、クリックもできません |

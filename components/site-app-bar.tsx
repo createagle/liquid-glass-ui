@@ -28,7 +28,7 @@ import {
   SiteToolbarControls,
 } from '@/components/preview-settings';
 import { MobileSearchTrigger } from '@/components/search';
-import { AppBar, AppBarTab, type AppBarItem } from '@/components/ui/app-bar';
+import { AppBar, AppBarTab, type AppBarItem } from '@/components/blocks/app-bar';
 import { Card } from '@/components/ui/card';
 import {
   Drawer,

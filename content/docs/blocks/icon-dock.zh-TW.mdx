@@ -1,0 +1,125 @@
+---
+title: "IconDock 圖示塢"
+description: "一排獨立的玻璃圖示。滑鼠懸停（手機上點按）某個圖示，它就原地展開顯示標題和描述，其他圖示隨之讓位；支援橫向和縱向排列。"
+keywords:
+  - "IconDock"
+  - "圖示塢"
+  - "圖示列"
+  - "展開圖示"
+  - "懸停展開"
+  - "懸浮顯示詳情"
+  - "圖示按鈕"
+  - "工具列"
+  - "Dock"
+  - "Liquid Glass"
+---
+
+每一項平時是一枚玻璃圖示，指向它時展開成帶標題和描述的膠囊。移到下一個圖示時，前一項收起、後一項展開，兩者使用同一條彈簧曲線，整列連貫移動、不會跳動。
+
+- **桌面端（`>= 768px`）**：滑鼠懸停展開，移出整列後收起。只有滑鼠真正移動才會切換，圖示在靜止的游標下滑過時不會搶走展開狀態。
+- **觸控**：第一次點按展開，第二次點按才執行操作或開啟連結；點按其他地方收起。依指標類型判斷，與視窗寬度無關。
+- **鍵盤**：取得鍵盤焦點的一項自動展開。
+- **橫向或縱向**：橫向時向旁邊展開，標題在上、描述在下；縱向時向下展開，標題和描述改為直排文字、排成兩欄，並把下面的圖示往下推，展開項保持圖示的寬度。
+- **材質**：每一項都是獨立的液態玻璃控制項；`glass={false}` 為 100% 不透明，放在玻璃表面上時自動改為 Over-Glass 平塗。
+
+## 即時預覽
+
+懸停圖示，或切到 **手機** 視圖點按：
+
+<ComponentPreview name="icon-dock-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/icon-dock.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/icon-dock
+```
+
+## 用法
+
+```tsx
+import { CalendarDaysIcon, HouseIcon, ImageIcon, MusicIcon } from "lucide-react"
+
+import { IconDock, IconDockItem } from "@/components/blocks/icon-dock"
+
+export function AppDock() {
+  return (
+    <IconDock>
+      <IconDockItem icon={<HouseIcon />} title="Home" description="Your day at a glance" />
+      <IconDockItem icon={<ImageIcon />} title="Photos" />
+      <IconDockItem icon={<MusicIcon />} description="Now playing: Night Drive" />
+      <IconDockItem icon={<CalendarDaysIcon />} title="Calendar" description="Design review at 3:00 PM" />
+    </IconDock>
+  )
+}
+```
+
+`title` 和 `description` 都是選填的：一項可以只有其中之一，也可以兩者都有。兩者都沒有的項不會展開，請替它加上 `aria-label`。
+
+## 縱向排列
+
+`orientation="vertical"` 把圖示直向排列。展開時向下展開：標題和描述以直排文字排成兩欄顯示在圖示下方（標題在前），下面的圖示隨之下移。請固定這一欄的頂邊（不要垂直置中），這樣圖示只會往下移動。
+
+<ComponentPreview name="icon-dock-vertical" />
+
+## 連結與操作
+
+每一項預設是按鈕，點擊時執行 `onClick`（觸控上是第二次點按）。連結用 `render`：
+
+```tsx
+<IconDockItem
+  icon={<BookOpenIcon />}
+  title="Docs"
+  description="Guides and API reference"
+  render={<Link href="/docs" />}
+/>
+```
+
+## 受控用法
+
+`value` / `onValueChange` 表示目前展開的項（`null` 表示都沒展開），此時請給每項傳 `value`。`defaultValue` 指定首次渲染時展開的項。
+
+```tsx
+const [open, setOpen] = React.useState<string | null>(null)
+
+<IconDock value={open} onValueChange={setOpen}>
+  <IconDockItem value="home" icon={<HouseIcon />} title="Home" />
+  <IconDockItem value="photos" icon={<ImageIcon />} title="Photos" />
+</IconDock>
+```
+
+## 詳情寬度
+
+標題和描述各佔一行，超出顯示省略號：橫向時最寬 `15rem`，整列空間不夠時展開項先變窄；縱向時最長 `12rem`。用 `--icon-dock-label-width` 變數修改，例如 `className="[--icon-dock-label-width:20rem]"`。
+
+## Props API
+
+### `IconDock`
+
+同時支援 `<div>` 的全部屬性。
+
+| 屬性 | 型別 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 橫向（向旁邊展開）或縱向（向下展開） |
+| `value` | `string \| null` | — | 目前展開的項（受控） |
+| `defaultValue` | `string \| null` | `null` | 首次渲染時展開的項 |
+| `onValueChange` | `(value: string \| null) => void` | — | 有項展開時呼叫；全部收起時傳 `null` |
+| `glass` | `boolean` | `true` | 液態玻璃圖示；`glass={false}` 為 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | 展開與收起不使用彈簧和模糊，只淡入淡出 |
+
+### `IconDockItem`
+
+同時支援 `<button>` 的全部屬性。
+
+| 屬性 | 型別 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `icon` | `ReactNode` | — | 始終顯示的圖示 |
+| `title` | `ReactNode` | — | 展開後的第一行（縱向時為第一欄），同時是這一項的無障礙名稱 |
+| `description` | `ReactNode` | — | 標題之後的淺色文字，讀屏軟體作為這一項的描述讀出；沒有標題時單獨顯示，並作為這一項的名稱 |
+| `value` | `string` | 自動產生 | 供 `value` / `onValueChange` 識別這一項 |
+| `render` | `ReactElement` | `<button>` | 渲染為其他元素，例如連結 |
+| `disabled` | `boolean` | `false` | 不會展開，也不能點擊 |
