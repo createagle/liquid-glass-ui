@@ -12,7 +12,9 @@ import {
   resolveLocaleFromPathname,
   type AppLocale,
 } from '@/lib/i18n';
+import { SITE_MESSAGES } from '@/lib/locales';
 import { NOT_FOUND_MESSAGES } from '@/lib/not-found-messages';
+import { appName } from '@/lib/shared';
 
 const subscribe = () => () => {};
 
@@ -35,10 +37,35 @@ export function NotFoundView() {
   const { setOpenSearch } = useSearchContext();
   const href = (path: string) => localizeHref(path, locale);
 
+  // The static page was built in English; title and description follow the address too
+  React.useEffect(() => {
+    if (!browserLocale) return;
+    const title = `${t.title} | ${appName}`;
+    const description = SITE_MESSAGES[browserLocale].metaDescription;
+    const apply = () => {
+      if (document.title !== title) document.title = title;
+      const meta = document.querySelector('meta[name="description"]');
+      if (meta && meta.getAttribute('content') !== description) meta.setAttribute('content', description);
+    };
+    apply();
+    // Next commits the built (English) metadata after this effect has run
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+    return () => observer.disconnect();
+  }, [browserLocale, t.title]);
+
   return (
-    <HomeLayoutShell lang={locale}>
+    // Remounted once the language is known: hydration keeps the English
+    // attributes (aria-label, title) the page was built with, even where the
+    // client renders another language, so they must be created afresh
+    <HomeLayoutShell key={browserLocale ?? 'pending'} lang={locale}>
+      {/* Without JavaScript the English page shows as built */}
+      <noscript>
+        <style>{'[data-not-found]{visibility:visible!important}'}</style>
+      </noscript>
       {/* Hidden for the one render before the language is known, so English never flashes */}
       <main
+        data-not-found=""
         className={
           'flex flex-1 flex-col items-center justify-center px-4 pt-16 pb-[calc(6rem+var(--app-bar-bottom,0px))] text-center md:pt-24 md:pb-24' +
           (browserLocale ? '' : ' invisible')
