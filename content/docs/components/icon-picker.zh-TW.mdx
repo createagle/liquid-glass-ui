@@ -1,6 +1,6 @@
 ---
 title: IconPicker 圖標選擇器
-description: 從 Iconify 20 萬+ 開源圖標里按關鍵詞搜索或按圖標集瀏覽挑選圖標；觸發器與 Select 一致，桌面端彈出液態玻璃氣泡、行動端為 iOS 27 底部 Drawer。DynamicIcon 可按名字渲染任意圖標。
+description: 從 Iconify 20 萬+ 開源圖標裡按關鍵詞搜索或按圖標集瀏覽挑選圖標；觸發器與 Select 一致，桌面端彈出液態玻璃氣泡、行動端為 iOS 27 底部 Drawer。DynamicIcon 可按名字渲染任意圖標。
 keywords:
   - IconPicker
   - DynamicIcon
@@ -15,7 +15,7 @@ keywords:
 
 一個檔案匯出兩個元件：
 
-- **`DynamicIcon`**：按名字渲染任意 Iconify 圖標（`"mdi:home"`，或不帶前綴的 Lucide 名稱如 `"BookOpen"` / `"book-open"`）。圖標資料在首次使用時從 Iconify API 獲取並緩存，資料庫里存的圖標名直接就能顯示，不必把整套圖標打進包里；加載期間顯示同尺寸的脈衝佔位，佈局不跳動。
+- **`DynamicIcon`**：按名字渲染任意 Iconify 圖標（`"mdi:home"`，或不帶前綴的 Lucide 名稱如 `"BookOpen"` / `"book-open"`）。圖標資料在首次使用時從 Iconify API 獲取並緩存，資料庫裡存的圖標名直接就能顯示，不必把整套圖標打進包裡；加載期間顯示同尺寸的脈衝佔位，佈局不跳動。
 - **`IconPicker`**：表單控件。觸發器與 `SelectTrigger` 完全一致（玻璃膠囊、Bordered 或 Over-Glass），帶清除按鈕。面板包含搜索框（300ms 防抖）、圖標集 `Select`（200+ 套，按分類分組）與虛擬捲動網格——只渲染可見的幾行，7000 個圖標的圖標集也能順滑捲動。
   - **桌面端（`>= 768px` · macOS 27）**：液態玻璃氣泡，8 列 32px 單元格。
   - **行動端（`< 768px` · iOS 27）**：統一規範的底部 Drawer，7 列 44pt 單元格；搜索框不自動聚焦，避免鍵盤擋住面板。

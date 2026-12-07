@@ -18,7 +18,7 @@ keywords:
 
 `DataTable` 是一個多檔案區塊（`registry:block`），把後台列表頁最常用的「工具欄 + 表格 + 分頁」打包在一起：
 
-- **服務端模式**：分頁、排序、篩選都由頁面掌管（一般存在地址欄里），表格只負責展示，用戶的操作通過 `onChange` 交還給頁面去請求數據。
+- **服務端模式**：分頁、排序、篩選都由頁面掌管（一般存在地址欄裡），表格只負責展示，用戶的操作通過 `onChange` 交還給頁面去請求數據。
 - **篩選草稿**：列頭漏斗和「篩選」面板只修改草稿，點「查詢」才生效；條件沒變時點「查詢」等同於刷新。
 - **液態玻璃**：表格放在 `medium` 檔玻璃面板中，翻頁按鈕合成一枚共享玻璃膠囊（`ButtonGroup`）；`glass={false}` 時整塊（表格、工具欄按鈕、彈出層）一起變為 100% 不透明。
 - **固定高度滾動**：父級給定高度時撐滿父級，表體自己滾動、表頭吸頂；不給高度時隨內容撐開。
@@ -42,7 +42,7 @@ npx shadcn@latest add @liquid-glass/data-table
 
 ## 與地址欄同步
 
-`DataTable` 不綁定具體的路由庫或參數格式，只通過 `pagination` / `sorting` / `columnFilters` 與 `onChange(query)` 與外部通信。在真實業務頁里，你可以按自己的後端接口約定（例如 `useSearchParams`、`nuqs` 或路由 loader）自行讀寫 URL 參數並轉成 `DataTableQuery`。
+`DataTable` 不綁定具體的路由庫或參數格式，只通過 `pagination` / `sorting` / `columnFilters` 與 `onChange(query)` 與外部通信。在真實業務頁裡，你可以按自己的後端接口約定（例如 `useSearchParams`、`nuqs` 或路由 loader）自行讀寫 URL 參數並轉成 `DataTableQuery`。
 
 ## 樹形表
 
@@ -63,7 +63,7 @@ npx shadcn@latest add @liquid-glass/data-table
 
 | 屬性 | 類型 | 默認值 | 說明 |
 | :--- | :--- | :--- | :--- |
-| `columns` | `DataTableColumnDef<TData>[]` | — | 列定義；`meta.title` 用於「顯示列」菜單里的列名，`size` 決定列寬比例 |
+| `columns` | `DataTableColumnDef<TData>[]` | — | 列定義；`meta.title` 用於「顯示列」菜單裡的列名，`size` 決定列寬比例 |
 | `data` | `TData[]` | — | 當前頁數據 |
 | `total` | `number` | — | 所有頁的總條數，分頁器據此計算頁數 |
 | `getRowId` | `(row) => string` | — | 行 id，勾選狀態按它保留 |

@@ -21,11 +21,13 @@ keywords:
 
 | URL | 内容 |
 | :--- | :--- |
-| [`/llms.txt`](https://liquid-glass-ui.createagle.top/llms.txt) | 全ページの索引。タイトル、一行の概要、Markdown へのリンクをコンポーネントのカテゴリ別に並べたもの |
-| [`/llms-full.txt`](https://liquid-glass-ui.createagle.top/llms-full.txt) | サイト全体のドキュメントを 1 つのテキストにまとめたもの。AI にまとめて渡すのに便利 |
+| [`/ja/llms.txt`](https://liquid-glass-ui.createagle.top/ja/llms.txt) | 全ページの索引。タイトル、一行の概要、Markdown へのリンクをコンポーネントのカテゴリ別に並べたもの |
+| [`/ja/llms-full.txt`](https://liquid-glass-ui.createagle.top/ja/llms-full.txt) | サイト全体のドキュメントを 1 つのテキストにまとめたもの。AI にまとめて渡すのに便利 |
 | `/llms.mdx/<ページのパス>.md` | 1 ページ分の Markdown。例：[`/llms.mdx/ja/docs/components/button.md`](https://liquid-glass-ui.createagle.top/llms.mdx/ja/docs/components/button.md) |
 
 いくつかのコンポーネントだけが必要なら、ページ単位の Markdown のほうがコンテキストを節約できます。全体を把握させたいときは `llms-full.txt` を使います。
+
+言語ごとに別のファイルがあります。`/llms.txt` と `/llms-full.txt` は英語で、他の言語は `/<言語>/` 以下（このページでは `/ja/llms.txt`）にあるため、AI が同じドキュメントを 12 言語分読み込むことはありません。各 `llms.txt` の末尾に他の言語へのリンクがあります。
 
 ## ページ上のボタン
 
@@ -37,7 +39,7 @@ keywords:
 ## AI コーディングツールで使う
 
 - **リンクを貼る**：チャットに `llms-full.txt` やページの `.md` の URL を添えて、コードを書く前に読むよう指示します。
-- **Cursor**：`@Docs` に `https://liquid-glass-ui.createagle.top/llms-full.txt` を追加し、チャットで `@Docs` から参照します。
+- **Cursor**：`@Docs` に `https://liquid-glass-ui.createagle.top/ja/llms-full.txt` を追加し、チャットで `@Docs` から参照します。
 - **プロジェクトルール**：`AGENTS.md`、`CLAUDE.md`、`.cursor/rules` に短い説明を書いておけば、AI は毎回それに従います：
 
 ```md title="AGENTS.md"
@@ -45,8 +47,8 @@ keywords:
 
 - UI には Liquid Glass UI（shadcn Registry 名前空間 `@liquid-glass`）を使い、
   `npx shadcn@latest add @liquid-glass/<name>` で導入する。
-- ドキュメント索引：https://liquid-glass-ui.createagle.top/llms.txt
-  コンポーネント単位：https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/<name>.md
+- ドキュメント索引：https://liquid-glass-ui.createagle.top/ja/llms.txt
+  コンポーネント単位：https://liquid-glass-ui.createagle.top/llms.mdx/ja/docs/components/<name>.md
 - マテリアルは `glass` プロパティだけで制御する。既定はガラス、`glass={false}` で不透明。
   `variant="glass"` は書かない。
 - `platform` プロパティは追加しない。デスクトップ / モバイルは 768px で自動的に切り替わる。

@@ -14,7 +14,7 @@ keywords:
   - 響應式元件
 ---
 
-基於元件庫內建的 **Liquid Glass 內核**（`liquid-surface` / `liquid-lens`：Chromium 瀏覽器中為圓角 SDF 位移折射，Safari / Firefox 中自動退回同色毛玻璃）、`@base-ui/react/button` 與 `motion/react` 建構，嚴格對照 **Apple macOS 27 UI Kit** 與 **Apple iOS 27 UI Kit** 規範設計。
+基於元件庫內建的 **Liquid Glass 內核**（`liquid-surface` / `liquid-lens`：所有現代瀏覽器皆由 WebGL2 繪製圓角 SDF 邊緣折射，不支援時退回 SVG 濾鏡或同色毛玻璃）、`@base-ui/react/button` 與 `motion/react` 建構，嚴格對照 **Apple macOS 27 UI Kit** 與 **Apple iOS 27 UI Kit** 規範設計。
 
 無需額外 Provider 或平台參數，元件直接按設備視口寬度（Tailwind `md:` 斷點 `768px` 與 `useIsMobile()`）自動切換桌面端與行動端形態。
 

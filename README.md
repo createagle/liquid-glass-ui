@@ -9,7 +9,7 @@ Apple's **Liquid Glass** material for the web: a React component library built t
 ## Features
 
 - **The full shadcn/ui catalog and more**: nearly 70 components plus complete blocks — data table, rich-text editor, file preview, filter panel and settings layout.
-- **Real optical refraction** at the edges of every glass surface. Browsers without SVG backdrop filters (Safari, Firefox) fall back to frosted glass with the same color and blur.
+- **Real optical refraction** at the edges of every glass surface, drawn with WebGL2 so Chrome, Safari and Firefox look the same. Without WebGL2, Chromium falls back to SVG backdrop filters and other browsers to frosted glass with the same color and blur.
 - **Two native forms**: below `768px`, components switch to iOS sizes and interactions, so a Select becomes a bottom drawer you swipe to dismiss.
 - **Adjustable material**: tune transparency and accent color for the whole site or one region, or pass `glass={false}` for a fully opaque component.
 - **12 languages built in**, right-to-left layout included, with no i18n framework required.

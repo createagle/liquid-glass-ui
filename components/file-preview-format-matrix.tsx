@@ -353,6 +353,18 @@ const FORMAT_CATEGORIES: readonly FormatCategory[] = [
   },
 ];
 
+/** The matrix as Markdown, for the docs served to AI tools (`lib/llms.ts`). */
+export function filePreviewFormatsMarkdown(locale: AppLocale): string {
+  return FORMAT_CATEGORIES.map((category) =>
+    [
+      `- **${category.title[locale]}** (${category.subtitle[locale]}): ${category.formats.map((ext) => `\`${ext}\``).join(', ')}`,
+      category.note ? `  - ${category.note[locale]}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n')
+  ).join('\n');
+}
+
 export function FilePreviewFormatMatrix({ locale = 'en' }: { locale?: string }) {
   const resolvedLocale = normalizeLocale(locale);
   return (

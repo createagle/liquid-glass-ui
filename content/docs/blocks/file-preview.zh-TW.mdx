@@ -1,6 +1,6 @@
 ---
 title: FilePreview 檔案預覽
-description: 在瀏覽器里預覽幾乎所有檔案——圖片、視頻、PDF、Office、壓縮包、郵件、CAD、3D 模型、地圖與代碼，配 Liquid Glass 工具欄與整屏預覽彈窗；每種格式的解析庫都按需動態加載。
+description: 在瀏覽器裡預覽幾乎所有檔案——圖片、視頻、PDF、Office、壓縮包、郵件、CAD、3D 模型、地圖與代碼，配 Liquid Glass 工具欄與整屏預覽彈窗；每種格式的解析庫都按需動態加載。
 keywords:
   - FilePreview
   - PreviewDialog
@@ -17,7 +17,7 @@ keywords:
 
 - **支援格式**：圖片（含 HEIC、PSD、TIFF）、視頻（含 HLS）、音頻、PDF、Word / Excel / PowerPoint、OFD、EPUB、XPS、壓縮包（ZIP 等）、郵件（`.eml` / `.msg`）、繪圖（draw.io、Visio、EMF）、XMind、CAD（DWG / DXF）、3D 模型、GIS 數據（GeoJSON、KML、GPX）、Markdown 與源代碼。其餘格式或加載失敗時顯示下載卡片。
 - **全程動態導入**：預覽器本身是 `React.lazy` 分包，首次算繪預覽時才下載；每種格式的解析庫（pdf.js、mammoth、PPTX 算繪器、CAD 引擎……）又是各自的 `import()`，打開該格式的檔案時才加載。只預覽 PDF 的頁面永遠不會下載 Office 或 CAD 的代碼。`output: 'export'` 純靜態導出下同樣可用——動態導入會在構建時拆成靜態分包。
-- **液態玻璃表面**：內嵌時預覽器是與 `Card` 相同的玻璃面板（`medium` 檔），文檔頁面保持紙白，四周透出玻璃；`glass={false}` 為 100% 不透明。
+- **液態玻璃表面**：內嵌時預覽器是與 `Card` 相同的玻璃面板（`medium` 檔），文件頁面保持紙白，四周透出玻璃；`glass={false}` 為 100% 不透明。
 - **Liquid Glass 工具欄**：上一個 / 下一個、縮放、旋轉、帶匹配數的文字搜索、下載與打印，由預覽器狀態驅動，當前格式不支援的操作自動隱藏。
 - **`PreviewDialog`**：整個彈窗就是預覽器。最大化與關閉是工具欄最後兩個按鈕；最大化鋪滿視口，在不支援全屏 API 的 iPhone 上同樣可用。
 
@@ -95,7 +95,7 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 
 外掛名：`image`、`video`、`audio`、`pdf`、`office`、`ofd`、`epub`、`xps`、`archive`、`email`、`drawing`、`xmind`、`cad`、`model3d`、`gis`、`asset`、`text`、`fallback`。
 
-被去掉的外掛不會加載其解析庫，但外掛本身的代碼仍在預覽器分包里。需要完全自定義時，用 open-file-viewer 的外掛工廠自行組裝列表並傳給 `plugins`——**在模塊頂層只創建一次**，每次傳新數組都會重建預覽器。
+被去掉的外掛不會加載其解析庫，但外掛本身的代碼仍在預覽器分包裡。需要完全自定義時，用 open-file-viewer 的外掛工廠自行組裝列表並傳給 `plugins`——**在模塊頂層只創建一次**，每次傳新數組都會重建預覽器。
 
 ## 外部托管的資源
 
@@ -119,7 +119,7 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `plugins` | `PreviewPlugin[]` | 全部 | 替換整個外掛列表（高級） |
 | `viewerLocale` | `'zh-CN' \| 'en-US'` | 取自 `<html lang>` | 預覽器內置面板的語言 |
 | `bare` | `boolean` | `false` | 無邊框並填滿父元素（用於 `PreviewDialog` 內） |
-| `glass` | `boolean` | `true` | 液態玻璃表面（與 `Card` 同為 `medium` 檔）與工具欄；`glass={false}` 為 100% 不透明，文檔頁面本身保持白色 |
+| `glass` | `boolean` | `true` | 液態玻璃表面（與 `Card` 同為 `medium` 檔）與工具欄；`glass={false}` 為 100% 不透明，文件頁面本身保持白色 |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<FilePreviewMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.filePreview` 之上 |
 

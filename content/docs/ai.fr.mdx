@@ -21,11 +21,13 @@ Le site de documentation fournit des versions texte brut pour les outils de dév
 
 | URL | Contenu |
 | :--- | :--- |
-| [`/llms.txt`](https://liquid-glass-ui.createagle.top/llms.txt) | Index de toutes les pages : titre, résumé d’une ligne et lien Markdown groupés par catégorie |
-| [`/llms-full.txt`](https://liquid-glass-ui.createagle.top/llms-full.txt) | Toute la documentation en un seul fichier texte brut, prêt à être transmis en une fois |
-| `/llms.mdx/<page path>.md` | Une page unique en Markdown, ex. [`/llms.mdx/docs/components/button.md`](https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/button.md) |
+| [`/fr/llms.txt`](https://liquid-glass-ui.createagle.top/fr/llms.txt) | Index de toutes les pages : titre, résumé d’une ligne et lien Markdown groupés par catégorie |
+| [`/fr/llms-full.txt`](https://liquid-glass-ui.createagle.top/fr/llms-full.txt) | Toute la documentation en un seul fichier texte brut, prêt à être transmis en une fois |
+| `/llms.mdx/<page path>.md` | Une page unique en Markdown, ex. [`/llms.mdx/docs/components/button.md`](https://liquid-glass-ui.createagle.top/llms.mdx/fr/docs/components/button.md) |
 
 Privilégiez le Markdown par page pour quelques composants afin d’économiser le contexte, et `llms-full.txt` pour la vue d’ensemble.
+
+Chaque langue a ses propres fichiers : `/llms.txt` et `/llms-full.txt` sont en anglais, les autres langues se trouvent sous `/<langue>/` (cette page utilise `/fr/llms.txt`), si bien qu’une IA ne charge jamais la même documentation en douze langues. Chaque `llms.txt` se termine par les liens vers les autres langues.
 
 ## Boutons de page
 
@@ -37,7 +39,7 @@ Sous le titre de chaque page figurent deux boutons :
 ## Utilisation dans les outils de codage IA
 
 - **Coller un lien** : joignez `llms-full.txt` ou l’URL `.md` d’une page dans la discussion et demandez à l’IA de la lire avant de coder.
-- **Cursor** : ajoutez `https://liquid-glass-ui.createagle.top/llms-full.txt` dans `@Docs`, puis référencez-le avec `@Docs`.
+- **Cursor** : ajoutez `https://liquid-glass-ui.createagle.top/fr/llms-full.txt` dans `@Docs`, puis référencez-le avec `@Docs`.
 - **Règles de projet** : ajoutez un court bloc dans `AGENTS.md`, `CLAUDE.md` ou `.cursor/rules` :
 
 ```md title="AGENTS.md"
@@ -45,8 +47,8 @@ Sous le titre de chaque page figurent deux boutons :
 
 - The UI uses Liquid Glass UI (shadcn Registry namespace `@liquid-glass`);
   install with `npx shadcn@latest add @liquid-glass/<name>`.
-- Docs index: https://liquid-glass-ui.createagle.top/llms.txt
-  One component: https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/<name>.md
+- Docs index: https://liquid-glass-ui.createagle.top/fr/llms.txt
+  One component: https://liquid-glass-ui.createagle.top/llms.mdx/fr/docs/components/<name>.md
 - Material is controlled only by the `glass` prop: glass by default, opaque with
   `glass={false}`. Never write `variant="glass"`.
 - Never add a `platform` prop: desktop / mobile forms switch at the 768px breakpoint.

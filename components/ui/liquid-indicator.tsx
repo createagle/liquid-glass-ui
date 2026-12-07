@@ -136,7 +136,7 @@ export function useLiquidIndicator({
   const [maps, setMaps] = React.useState<LensMaps | null>(null)
   const [isDragging, setIsDragging] = React.useState(false)
 
-  // WebGL2 droplet in every engine; lists not ported yet keep the SVG lens
+  // WebGL2 droplet in every engine; the SVG lens / frost without WebGL2
   const renderer = useLiquidRenderer(webgl)
   const useGl = lens && renderer === "webgl"
   const [dropletNode, setDropletNode] = React.useState<HTMLSpanElement | null>(

@@ -148,7 +148,7 @@ export function AppearanceSettings() {
 </LiquidGlassProvider>
 ```
 
-設定在哪個元件上，就作用於這個元件渲染的一切：它的子部件、子元素、內部用到的其他元件以及它打開的浮層。例如 `<Card glass={false}>` 里打開的 Popover 同樣不透明，`<DataTable locale="ja">` 內部的 Select 與按鈕也會一起顯示日文。
+設定在哪個元件上，就作用於這個元件渲染的一切：它的子部件、子元素、內部用到的其他元件以及它打開的浮層。例如 `<Card glass={false}>` 裡打開的 Popover 同樣不透明，`<DataTable locale="ja">` 內部的 Select 與按鈕也會一起顯示日文。
 
 文案按「該語言內置文案 → 全局 `messages.<键>` → 元件 `messages`」逐層深合併，只需寫出要改的那幾條。
 

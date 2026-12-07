@@ -16,7 +16,7 @@ Fully compatible with the standard shadcn/ui JSX API (`<Input>`), adapting respo
 
 - **Desktop (`>= 768px` · macOS 27)**: Full-pill silhouette (`rounded-full`) by default with compact heights (`sm: 28px`, `default: 34px`, `lg: 40px`), `13px` typography, and a `3.5px` Apple Blue focus ring and caret (override radius via `className` if needed).
 - **Mobile (`< 768px` · iOS 27)**: Preserves the capsule silhouette while expanding to generous touch heights (`36/44/48px`) and `16px` font size to prevent iOS Safari auto-zoom on focus.
-- **Default Liquid Glass**: Reacts live to `--liquid-glass-tint`, sharing `Regular - Small` material and SDF edge refraction with glass `Button` (automatically falling back to frosted glass on Safari/Firefox). Pass `glass={false}` for a high-contrast opaque input; inside `Dialog`, `Popover`, `Sheet`, or glass `Card`, it automatically switches to an Over-Glass recessed fill.
+- **Default Liquid Glass**: Reacts live to `--liquid-glass-tint`, sharing `Regular - Small` material and SDF edge refraction with glass `Button` (drawn with WebGL2 in every modern browser). Pass `glass={false}` for a high-contrast opaque input; inside `Dialog`, `Popover`, `Sheet`, or glass `Card`, it automatically switches to an Over-Glass recessed fill.
 
 ## Responsive Live Preview
 

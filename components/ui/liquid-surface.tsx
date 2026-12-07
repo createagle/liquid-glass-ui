@@ -275,9 +275,9 @@ export interface LiquidRefractionOptions {
   /** @default true */
   enabled?: boolean
   /**
-   * Draw with the WebGL2 renderer (every engine). Glass not ported yet keeps
-   * the SVG lens (Chromium) / frost.
-   * @default false
+   * Draw with the WebGL2 renderer (every engine), falling back to the SVG lens
+   * (Chromium) / frost without WebGL2. `false` skips WebGL2.
+   * @default true
    */
   webgl?: boolean
 }
@@ -363,7 +363,7 @@ export interface LiquidRefraction {
   material: LiquidGlassMaterial
   /** `backdrop-filter` value: SDF refraction, or frosted blur where unsupported. */
   backdropFilter: string
-  /** How this glass refracts (`webgl` only when the `webgl` option is on). */
+  /** How this glass refracts (never `webgl` when the `webgl` option is off). */
   renderer: LiquidRenderer
   /** Optics for the WebGL2 renderer (`renderer === "webgl"`). */
   glOptics: LiquidGlOptics | null
@@ -390,7 +390,7 @@ export function useLiquidRefraction(
     quantize = 4,
     dpr = 1,
     enabled = true,
-    webgl = false,
+    webgl = true,
   }: LiquidRefractionOptions = {}
 ): LiquidRefraction {
   const { tint: rawTint } = useLiquidGlass()
@@ -747,7 +747,7 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
   const [node, setNode] = React.useState<T | null>(null)
   const { filter, material, backdropFilter, glOptics } = useLiquidRefraction(
     node,
-    { ...CONTROL_REFRACTION, enabled, webgl: true }
+    { ...CONTROL_REFRACTION, enabled }
   )
 
   // WebGL2: a form element cannot hold a canvas, so the lens is drawn into a

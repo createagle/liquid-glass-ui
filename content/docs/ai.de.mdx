@@ -21,11 +21,13 @@ Die Dokumentationsseite liefert Klartext-Versionen für KI-Coding-Tools, und mit
 
 | URL | Inhalt |
 | :--- | :--- |
-| [`/llms.txt`](https://liquid-glass-ui.createagle.top/llms.txt) | Index aller Seiten: Titel, Kurzbeschreibung und Markdown-Link, nach Kategorien gruppiert |
-| [`/llms-full.txt`](https://liquid-glass-ui.createagle.top/llms-full.txt) | Die gesamte Dokumentation als eine Klartextdatei für den einmaligen Import |
-| `/llms.mdx/<page path>.md` | Eine einzelne Seite als Markdown, z. B. [`/llms.mdx/docs/components/button.md`](https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/button.md) |
+| [`/de/llms.txt`](https://liquid-glass-ui.createagle.top/de/llms.txt) | Index aller Seiten: Titel, Kurzbeschreibung und Markdown-Link, nach Kategorien gruppiert |
+| [`/de/llms-full.txt`](https://liquid-glass-ui.createagle.top/de/llms-full.txt) | Die gesamte Dokumentation als eine Klartextdatei für den einmaligen Import |
+| `/llms.mdx/<page path>.md` | Eine einzelne Seite als Markdown, z. B. [`/llms.mdx/docs/components/button.md`](https://liquid-glass-ui.createagle.top/llms.mdx/de/docs/components/button.md) |
 
 Nutze seitenweises Markdown, wenn du nur wenige Komponenten brauchst (spart Kontext), und `llms-full.txt` für den Gesamtüberblick.
+
+Jede Sprache hat eigene Dateien: `/llms.txt` und `/llms-full.txt` sind Englisch, die anderen Sprachen liegen unter `/<Sprache>/` (diese Seite nutzt `/de/llms.txt`), damit eine KI nie dieselbe Dokumentation in zwölf Sprachen lädt. Jede `llms.txt` endet mit Links zu den anderen Sprachen.
 
 ## Seiten-Aktionen
 
@@ -37,7 +39,7 @@ Unter jedem Seitentitel findest du zwei Buttons:
 ## Einsatz in KI-Coding-Tools
 
 - **Link einfügen**: Hänge `llms-full.txt` oder eine `.md`-URL im Chat an und bitte die KI, sie vor dem Schreiben von Code zu lesen.
-- **Cursor**: Füge `https://liquid-glass-ui.createagle.top/llms-full.txt` unter `@Docs` hinzu und referenziere sie im Chat mit `@Docs`.
+- **Cursor**: Füge `https://liquid-glass-ui.createagle.top/de/llms-full.txt` unter `@Docs` hinzu und referenziere sie im Chat mit `@Docs`.
 - **Projektregeln**: Ergänze einen kurzen Abschnitt in `AGENTS.md`, `CLAUDE.md` oder `.cursor/rules`:
 
 ```md title="AGENTS.md"
@@ -45,8 +47,8 @@ Unter jedem Seitentitel findest du zwei Buttons:
 
 - The UI uses Liquid Glass UI (shadcn Registry namespace `@liquid-glass`);
   install with `npx shadcn@latest add @liquid-glass/<name>`.
-- Docs index: https://liquid-glass-ui.createagle.top/llms.txt
-  One component: https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/<name>.md
+- Docs index: https://liquid-glass-ui.createagle.top/de/llms.txt
+  One component: https://liquid-glass-ui.createagle.top/llms.mdx/de/docs/components/<name>.md
 - Material is controlled only by the `glass` prop: glass by default, opaque with
   `glass={false}`. Never write `variant="glass"`.
 - Never add a `platform` prop: desktop / mobile forms switch at the 768px breakpoint.

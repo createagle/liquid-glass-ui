@@ -85,7 +85,7 @@
 - `next.config.mjs` 启用了 `output: 'export'`。所有动态路由（如 `/preview/[name]`、`/docs/[[...slug]]`）必须实现 `generateStaticParams()`，切勿引入服务端 runtime API、动态 cookies/headers 或数据库依赖。
 - **页面元数据（SEO）**：新增可被搜索的页面必须用 `lib/metadata.ts` 的 `pageMetadata({ lang, path, image })` 生成 `canonical` / `hreflang` / Open Graph（Next 对 `alternates` 与 `openGraph` 是整体覆盖而非合并，不要在页面里另写），并加入 `app/sitemap.ts`；分享图统一用 `lib/og-image.tsx` 的 `brandOgImage()`。所有语言共用一个根布局，导出的 HTML 一律是 `lang="en"`，由 `pnpm build` 末尾的 `scripts/localize-html.mjs` 按页面的 `hreflang` 改写 `<html lang dir>`（缺少 `canonical` 的页面会使构建失败）；不要为此拆成多个根布局，否则切换语言会整页刷新。
 - 区块（`components/blocks/*`）同样只能依赖 npm 包、`hooks/*`、`lib/*`、`components/ui/*` 与其他区块，文档放在 `content/docs/blocks/`。
-- 不要随意在 `components/ui/` 中引用文档站专用组件（`components/ui/*` 只应依赖 npm 包、`hooks/*`、`lib/utils`、`lib/liquid-motion` 或其他 `components/ui/*`），确保 `scripts/sync-registry.mjs` 能干净打包为独立可用的 shadcn Registry 项。
+- 不要随意在 `components/ui/` 中引用文档站专用组件（`components/ui/*` 只应依赖 npm 包、`hooks/*`、`lib/liquid-motion` 或其他 `components/ui/*`；类名合并统一 `import { cn } from "cn"`（shadcn 的 `cn` 包，`lib/utils` 仅为文档站转导出），勿改回 `@/lib/utils`），确保 `scripts/sync-registry.mjs` 能干净打包为独立可用的 shadcn Registry 项。
 
 ---
 
@@ -93,7 +93,7 @@
 
 | 路径 | 说明 |
 | :--- | :--- |
-| `components/ui/` | 组件库核心源码（全量 70 个组件及基础文件，`scripts/sync-registry.mjs` 自动扫描源） |
+| `components/ui/` | 组件库核心源码（68 个组件 + `liquid-*` 玻璃内核与 `form-value` 等基础文件，`scripts/sync-registry.mjs` 自动扫描源） |
 | `components/blocks/<name>/` | 多文件区块（如 `data-table`）：整个目录由 `scripts/sync-registry.mjs` 打成一个 `registry:block`，文件安装到用户项目的 `@components/blocks/<name>/…`；目录内只用相对路径互相引用（脚本会拒绝 `@/components/blocks/<自身>` 与越出目录的相对导入），可选 `registry-item.json` 覆盖标题 / 描述 / 分类 / 安装提示并锁定依赖版本（如 `@tanstack/react-table@^9.3.1`）；文案按 §2.2「组件内置 i18n」约定放在区块自己的 `messages.ts`（参考 `file-preview/messages.ts`） |
 | `components/ui/liquid-glass-provider.tsx` | 全局/局部 Liquid Glass 通透度 `LiquidGlassProvider`、`useLiquidGlass` 与 `LiquidGlassTintSlider` |
 | `components/ui/liquid-lens.tsx` | 零脏边/零灰化圆角 SDF 光学凸透镜折射水滴组件（含安全单通道 Alpha SVG 滤镜） |
@@ -111,6 +111,7 @@
 | `app/liquid-glass.css` | Liquid Glass 颜色、材质与通透度 CSS Token（文档站与 Registry 共用的唯一来源） |
 | `app/global.css` | 仅文档站使用：Tailwind v4 主题、shadcn 基础色、Fumadocs 样式 |
 | `scripts/sync-registry.mjs` | 自动扫描 `components/ui/*.tsx` 生成 `registry.json`（含 `liquid-glass` 样式基础包） |
+| `lib/llms.ts` | 给 AI 的文档：`/llms.txt`、`/llms-full.txt` 为英文，其他语言在 `/<lang>/llms*.txt`（勿改回把 12 种语言拼成一份），单页为 `/llms.mdx/<页面>.md`；输出时 `<ComponentPreview>` 换成示例源码、`<Cards>` 换成链接列表、站内链接指向 `.md`。新增只在网页上渲染的 MDX 组件须在 `rewriteProse()` 中补一个 Markdown 替换 |
 | `content/docs/` | Fumadocs 文档站 MDX 内容与侧边栏 `meta.json`（frontmatter 支持中文 `keywords` 写入静态全文搜索） |
 | `sketch/` | 本地 Apple 官方设计稿目录（已 `.gitignore`，缺失时从 [Apple Design Resources](https://developer.apple.com/design/resources/) 下载 `Apple macOS 27 UI Kit.sketch` 与 `Apple iOS 27 UI Kit.sketch` 放入） |
 
@@ -159,11 +160,12 @@ pnpm start           # 启动静态产物预览服务 (serve out)
   - `liquid-glass`（基础样式 & Token 包） + `lib/liquid-motion.ts`
   - `components/ui/liquid-glass-provider.tsx`（`LiquidGlassProvider` + `useLiquidGlass` + `LiquidGlassTintSlider`）
   - `components/ui/liquid-lens.tsx`（清洁无脏边 SDF 光学水滴透镜）
-- **已完成改造并文档化的组件（67 个，P1 / P2 全部完成，Registry 100% 覆盖）**：
+- **已完成改造并文档化的组件（68 个，P1 / P2 全部完成，Registry 100% 覆盖）**：
   - **基础与表单**：`button`、`button-group`、`toggle`、`toggle-group`、`input`、`input-group`、`input-otp`、`textarea`、`checkbox`、`radio-group`、`switch`、`slider`、`select`、`combobox`、`calendar`、`field`、`label`、`color-picker`（`react-colorful` 色谱，色块按钮 + 十六进制 `Input`，面板走 `Popover`；react-colorful 样式未分层，覆盖需加 `!` 且用结构选择器——Tailwind 任意变体里的 `_` 会被当成空格）
   - **浮层与弹窗**：`dialog`、`alert-dialog`、`drawer`、`sheet`、`popover`、`dropdown-menu`、`context-menu`、`command`
   - **导航与布局**：`tabs`、`menubar`、`navigation-menu`、`app-bar`（`AppBar` 站点导航：桌面吸顶顶栏滚动后收成玻璃胶囊，手机为底部悬浮标签栏 `z-40`，底部 Drawer / Sheet 打开时用纯 CSS `:has()` 滑出；`AppBarTab` 为菜单触发格；窗口拉宽到桌面布局时 `tabBarEnd` 会重新挂载，以关闭从中打开的浮层——凡是只在手机端用 CSS 显示的触发器，都要像这样在切到桌面时关闭其浮层）、`sidebar`、`breadcrumb`、`pagination`、`accordion`、`collapsible`、`scroll-area`、`resizable`、`separator`、`carousel`
-  - **反馈与展示**：`card`、`badge`、`toast`、`tooltip`、`hover-card`、`alert`、`avatar`、`progress`、`spinner`、`skeleton`、`table`、`item`、`empty`、`kbd`
+  - **反馈与展示**：`card`、`badge`、`toast`、`tooltip`、`hover-card`、`alert`、`avatar`、`progress`、`spinner`、`skeleton`、`table`、`item`、`empty`、`kbd`、`upload`（拖拽上传区 + 文件校验 + 上传进度，触发器可完全自定义）
+  - **文档页**：`docs-page`（与 fumadocs-ui 交互一致的文档页与页内目录：桌面端为固定纯文本目录侧栏，移动端为带阅读进度环的展开 / 收起目录栏）
   - **聊天与消息**：`bubble`、`message`、`attachment`、`message-scroller`（`Bubble`、`Attachment` 默认玻璃，`glass={false}` 为不透明；紧凑玻璃统一用 `liquidCompactPanelGlassClassName` + `<LiquidSurfaceBackdrop size="menu" />`）
   - **开发者与数据展示**：`code-block`（默认玻璃）、`marker`、`trace`、`tree`（`Tree` 大纲列表 + `TreeSelect`，触发器复用 `selectTriggerVariants`，桌面菜单与 `SelectContent` 同一表面；移动端两者都是 iOS 逐级进入导航，每页一层 + 返回，单选时行首为单选圆点（父节点就地可选，点行进入下一层），`TreeSelect multiple` 复用 Tree 的父子联动勾选，TreeSelect 弹层用 `usePopoverIsMobile()` 跟随 Popover 根的形态，勿再单独调 `useIsMobile()`）、`questionnaire`（选项走 `Bordered` / Over-Glass 填充，文字题复用 `Input`、导航复用 `Button`）、`chart`（`--chart-1~5` 为 Apple 系统色，Tooltip 用 `menu` 档玻璃）
   - **图标**：`icon-picker`（`DynamicIcon` 按名字渲染任意 Iconify 图标 + `IconPicker` 搜索 / 按图标集浏览，虚拟滚动网格；触发器复用 `selectTriggerVariants`，面板内用 `usePopoverIsMobile()` 判断双端；请求在模块级缓存，不依赖 react-query）

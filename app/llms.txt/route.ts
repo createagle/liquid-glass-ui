@@ -1,7 +1,8 @@
-import { docsLlms } from '@/lib/source';
+import { serveLlmsFile } from '@/lib/llms';
 
 export const revalidate = false;
 
+// English; the other languages are under `/<lang>/llms.txt`
 export async function GET() {
-  return (await docsLlms.serve('/llms.txt'))!;
+  return serveLlmsFile('/llms.txt', 'en');
 }

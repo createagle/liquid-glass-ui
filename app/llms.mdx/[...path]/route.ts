@@ -1,4 +1,4 @@
-import { docsLlms } from '@/lib/source';
+import { docsLlms } from '@/lib/llms';
 
 export const revalidate = false;
 // other paths are 404s, never cached responses

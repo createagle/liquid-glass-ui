@@ -21,11 +21,13 @@ keywords:
 
 | 주소 | 내용 |
 | :--- | :--- |
-| [`/llms.txt`](https://liquid-glass-ui.createagle.top/llms.txt) | 모든 문서 페이지의 색인. 제목, 한 줄 요약, Markdown 링크를 컴포넌트 분류별로 정리 |
-| [`/llms-full.txt`](https://liquid-glass-ui.createagle.top/llms-full.txt) | 사이트 전체 문서를 하나로 합친 텍스트 파일. AI에게 한 번에 전달하기 좋음 |
+| [`/ko/llms.txt`](https://liquid-glass-ui.createagle.top/ko/llms.txt) | 모든 문서 페이지의 색인. 제목, 한 줄 요약, Markdown 링크를 컴포넌트 분류별로 정리 |
+| [`/ko/llms-full.txt`](https://liquid-glass-ui.createagle.top/ko/llms-full.txt) | 사이트 전체 문서를 하나로 합친 텍스트 파일. AI에게 한 번에 전달하기 좋음 |
 | `/llms.mdx/<페이지 경로>.md` | 한 페이지의 Markdown. 예: [`/llms.mdx/ko/docs/components/button.md`](https://liquid-glass-ui.createagle.top/llms.mdx/ko/docs/components/button.md) |
 
 몇 개의 컴포넌트만 필요하다면 페이지별 Markdown이 컨텍스트를 아낄 수 있고, 전체를 파악하게 하려면 `llms-full.txt`를 사용하세요.
+
+언어마다 별도의 파일이 있습니다. `/llms.txt`와 `/llms-full.txt`는 영어이고, 다른 언어는 `/<언어>/` 아래(이 페이지는 `/ko/llms.txt`)에 있으므로 AI가 같은 문서를 12개 언어로 읽어 들이지 않습니다. 각 `llms.txt` 끝에 다른 언어의 링크가 있습니다.
 
 ## 페이지의 버튼
 
@@ -37,7 +39,7 @@ keywords:
 ## AI 코딩 도구에서 사용하기
 
 - **링크 붙여 넣기**: 대화에 `llms-full.txt`나 페이지의 `.md` 주소를 첨부하고, 코드를 쓰기 전에 읽도록 요청합니다.
-- **Cursor**: `@Docs`에 `https://liquid-glass-ui.createagle.top/llms-full.txt`를 추가하고, 대화에서 `@Docs`로 참조합니다.
+- **Cursor**: `@Docs`에 `https://liquid-glass-ui.createagle.top/ko/llms-full.txt`를 추가하고, 대화에서 `@Docs`로 참조합니다.
 - **프로젝트 규칙**: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules`에 짧은 설명을 적어 두면 AI가 매번 따릅니다:
 
 ```md title="AGENTS.md"
@@ -45,8 +47,8 @@ keywords:
 
 - UI는 Liquid Glass UI(shadcn Registry 네임스페이스 `@liquid-glass`)를 사용하고,
   `npx shadcn@latest add @liquid-glass/<name>`으로 설치한다.
-- 문서 색인: https://liquid-glass-ui.createagle.top/llms.txt
-  컴포넌트별: https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/<name>.md
+- 문서 색인: https://liquid-glass-ui.createagle.top/ko/llms.txt
+  컴포넌트별: https://liquid-glass-ui.createagle.top/llms.mdx/ko/docs/components/<name>.md
 - 재질은 `glass` 속성으로만 제어한다. 기본은 유리, `glass={false}`는 불투명.
   `variant="glass"`는 쓰지 않는다.
 - `platform` 속성은 추가하지 않는다. 데스크톱 / 모바일은 768px에서 자동 전환된다.

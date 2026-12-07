@@ -17,7 +17,7 @@ Liquid Glass UI 透過 shadcn Registry 分發：CLI 會把元件源碼、樣式�
 ## 準備
 
 - 一個 **React 19** 專案，已接入 **Tailwind CSS v4**（Next.js、Vite 等均可）。
-- 已執行過 `npx shadcn@latest init`，專案里有 `components.json`，並啓用了 CSS 變量。
+- 已執行過 `npx shadcn@latest init`，專案裡有 `components.json`，並啓用了 CSS 變量。
 
 ## 1. 註冊 Registry
 
@@ -100,7 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 - **玻璃背後的某些內容沒有出現在折射裡？** 玻璃折射的是繪製出來的頁面畫面，不包含陰影、遮罩（mask）、`::before` / `::after` 內容以及未開啟 CORS 的跨網域圖片。請參閱[核心概念](/zh-TW/docs/concepts#瀏覽器相容)。
 - **深色模式怎麼開？** 與 shadcn/ui 相同，在 `html` 上加 `dark` 類即可，例如使用 `next-themes`。
-- **能在 Vite 等非 Next.js 專案里用嗎？** 可以，元件不依賴 Next.js。
+- **能在 Vite 等非 Next.js 專案裡用嗎？** 可以，元件不依賴 Next.js。
 - **怎麼讓 AI 編程工具瞭解這套元件？** 見 [AI 與 LLM](/zh-TW/docs/ai)。
 
 ## 參與本專案開發
@@ -108,7 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 克隆本倉庫後：
 
 ```bash
-pnpm dev             # 啓動檔案站
+pnpm dev             # 啓動文件站
 pnpm registry:build  # 重新生成 public/r/*.json
 pnpm build           # 完整建構並靜態匯出到 out/
 ```

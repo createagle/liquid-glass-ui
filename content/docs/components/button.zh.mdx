@@ -14,7 +14,7 @@ keywords:
   - 响应式组件
 ---
 
-基于组件库内置的 **Liquid Glass 内核**（`liquid-surface` / `liquid-lens`：Chromium 浏览器中为圆角 SDF 位移折射，Safari / Firefox 中自动退回同色毛玻璃）、`@base-ui/react/button` 与 `motion/react` 构建，严格对照 **Apple macOS 27 UI Kit** 与 **Apple iOS 27 UI Kit** 规范设计。
+基于组件库内置的 **Liquid Glass 内核**（`liquid-surface` / `liquid-lens`：所有现代浏览器均由 WebGL2 绘制圆角 SDF 边缘折射，不支持时退回 SVG 滤镜或同色毛玻璃）、`@base-ui/react/button` 与 `motion/react` 构建，严格对照 **Apple macOS 27 UI Kit** 与 **Apple iOS 27 UI Kit** 规范设计。
 
 无需额外 Provider 或平台参数，组件直接按设备视口宽度（Tailwind `md:` 断点 `768px` 与 `useIsMobile()`）自动切换桌面端与移动端形态。
 

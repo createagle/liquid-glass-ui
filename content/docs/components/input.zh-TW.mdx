@@ -18,7 +18,7 @@ keywords:
 
 - **桌面端（`>= 768px` · macOS 27）**：預設採用全圓角膠囊造型（`rounded-full`），緊湊精密高度（`sm: 28px` / `default: 34px` / `lg: 40px`）、`13px` 字號與 `3.5px` Apple Blue 聚焦光環及藍色光標；如需小圓角可直接透過 `className` 覆蓋。
 - **行動端（`< 768px` · iOS 27）**：保持一致的全圓角膠囊形態，自動放大為寬裕觸控高度（`36/44/48px`）與 `16px` 字號（避免 iOS Safari 聚焦時觸發頁面自動縮放）。
-- **預設液態玻璃材質**：開箱即為實時響應 `--liquid-glass-tint` 的液態玻璃表面，與玻璃 `Button` 共用 Apple 27 設計稿 `Regular - Small` 控件材質（Chromium 內核瀏覽器中膠囊邊緣帶 SDF 光學折射，偏移量按輸入框高度收斂，Safari / Firefox 自動回退為毛玻璃）；如需實體高對比度輸入框，傳入 `glass={false}` 即可取消；置於 `Dialog` / `Popover` / `Sheet` / 玻璃 `Card` 等玻璃表面內部時，**自動**切換為設計稿 Over-Glass 半透明凹槽（玻璃上不再疊玻璃）。
+- **預設液態玻璃材質**：開箱即為實時響應 `--liquid-glass-tint` 的液態玻璃表面，與玻璃 `Button` 共用 Apple 27 設計稿 `Regular - Small` 控件材質（所有現代瀏覽器皆由 WebGL2 繪製膠囊邊緣的 SDF 光學折射，偏移量按輸入框高度收斂）；如需實體高對比度輸入框，傳入 `glass={false}` 即可取消；置於 `Dialog` / `Popover` / `Sheet` / 玻璃 `Card` 等玻璃表面內部時，**自動**切換為設計稿 Over-Glass 半透明凹槽（玻璃上不再疊玻璃）。
 
 ## 響應式實時預覽
 

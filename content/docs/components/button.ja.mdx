@@ -12,7 +12,7 @@ keywords:
   - レスポンシブ
 ---
 
-ライブラリ内蔵の **Liquid Glass コア**（`liquid-surface` / `liquid-lens`：Chromium 系ブラウザでは角丸 SDF による変位屈折、Safari / Firefox では同色のすりガラス表示）、`@base-ui/react/button`、`motion/react` を基盤に、**Apple macOS 27 UI Kit** と **Apple iOS 27 UI Kit** の仕様を忠実に再現しています。
+ライブラリ内蔵の **Liquid Glass コア**（`liquid-surface` / `liquid-lens`：すべてのモダンブラウザで WebGL2 による角丸 SDF のエッジ屈折、非対応時は SVG フィルターまたは同色のすりガラス）、`@base-ui/react/button`、`motion/react` を基盤に、**Apple macOS 27 UI Kit** と **Apple iOS 27 UI Kit** の仕様を忠実に再現しています。
 
 追加のプラットフォーム指定なしで、Tailwind `md:` ブレークポイント（`768px`）と `useIsMobile()` によりデスクトップとモバイル形態を自動切替します。
 

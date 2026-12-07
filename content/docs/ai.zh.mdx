@@ -21,11 +21,13 @@ keywords:
 
 | 地址 | 内容 |
 | :--- | :--- |
-| [`/llms.txt`](https://liquid-glass-ui.createagle.top/llms.txt) | 所有文档页的索引：标题、一句话简介与对应的 Markdown 链接，按组件分类排列 |
-| [`/llms-full.txt`](https://liquid-glass-ui.createagle.top/llms-full.txt) | 全站文档合成的一个纯文本文件，适合一次性交给 AI |
+| [`/zh/llms.txt`](https://liquid-glass-ui.createagle.top/zh/llms.txt) | 所有文档页的索引：标题、一句话简介与对应的 Markdown 链接，按组件分类排列 |
+| [`/zh/llms-full.txt`](https://liquid-glass-ui.createagle.top/zh/llms-full.txt) | 全站文档合成的一个纯文本文件，适合一次性交给 AI |
 | `/llms.mdx/<页面路径>.md` | 单页 Markdown，例如 [`/llms.mdx/zh/docs/components/button.md`](https://liquid-glass-ui.createagle.top/llms.mdx/zh/docs/components/button.md) |
 
 只关心某几个组件时，用单页 Markdown 更省上下文；需要整体了解时，用 `llms-full.txt`。
+
+每种语言各有一套文件：`/llms.txt` 与 `/llms-full.txt` 为英文，其他语言在 `/<语言>/` 下（如本页使用的 `/zh/llms.txt`），AI 不会一次读到 12 种语言的同一份文档。每个 `llms.txt` 末尾都列出了其他语言的地址。
 
 ## 页面上的按钮
 
@@ -37,7 +39,7 @@ keywords:
 ## 在 AI 编程工具中使用
 
 - **直接贴链接**：在对话里附上 `llms-full.txt` 或某一页的 `.md` 地址，让 AI 先读文档再写代码。
-- **Cursor**：在 `@Docs` 中添加文档地址 `https://liquid-glass-ui.createagle.top/llms-full.txt`，之后对话里用 `@Docs` 引用。
+- **Cursor**：在 `@Docs` 中添加文档地址 `https://liquid-glass-ui.createagle.top/zh/llms-full.txt`，之后对话里用 `@Docs` 引用。
 - **写进项目规则**：在 `AGENTS.md`、`CLAUDE.md` 或 `.cursor/rules` 里加一段说明，AI 每次都会遵守：
 
 ```md title="AGENTS.md"
@@ -45,8 +47,8 @@ keywords:
 
 - 界面使用 Liquid Glass UI（shadcn Registry 命名空间 `@liquid-glass`），
   用 `npx shadcn@latest add @liquid-glass/<name>` 安装。
-- 文档索引：https://liquid-glass-ui.createagle.top/llms.txt
-  单个组件：https://liquid-glass-ui.createagle.top/llms.mdx/docs/components/<name>.md
+- 文档索引：https://liquid-glass-ui.createagle.top/zh/llms.txt
+  单个组件：https://liquid-glass-ui.createagle.top/llms.mdx/zh/docs/components/<name>.md
 - 材质只用 `glass` 属性控制：默认玻璃，`glass={false}` 为不透明；不要写 `variant="glass"`。
 - 不要加 `platform` 属性：桌面 / 手机形态由 768px 断点自动切换。
 ```

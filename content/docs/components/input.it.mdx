@@ -16,7 +16,7 @@ Pienamente compatibile con l'API JSX standard di shadcn/ui (`<Input>`), adattand
 
 - **Desktop (`>= 768px` · macOS 27)**: sagoma a pillola piena (`rounded-full`) predefinita con altezze compatte (`sm: 28px`, `default: 34px`, `lg: 40px`), tipografia `13px`, anello focus e cursore Apple Blue `3.5px` (raggio personalizzabile via `className`).
 - **Mobile (`< 768px` · iOS 27)**: mantiene la capsula ampliandosi ad altezze touch generose (`36/44/48px`) e font da `16px` per evitare lo zoom automatico di iOS Safari al focus.
-- **Liquid Glass predefinito**: reagisce in tempo reale a `--liquid-glass-tint`, condividendo materiale `Regular - Small` e rifrazione SDF ai bordi con `Button` in vetro (fallback a vetro satinato su Safari/Firefox). Passa `glass={false}` per un campo opaco ad alto contrasto; dentro `Dialog`, `Popover`, `Sheet` o `Card` in vetro passa automaticamente a riempimento incassato Over-Glass.
+- **Liquid Glass predefinito**: reagisce in tempo reale a `--liquid-glass-tint`, condividendo materiale `Regular - Small` e rifrazione SDF ai bordi con `Button` in vetro (disegnata con WebGL2 in tutti i browser moderni). Passa `glass={false}` per un campo opaco ad alto contrasto; dentro `Dialog`, `Popover`, `Sheet` o `Card` in vetro passa automaticamente a riempimento incassato Over-Glass.
 
 ## Anteprima live responsive
 

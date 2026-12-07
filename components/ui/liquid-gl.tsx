@@ -37,8 +37,7 @@ function supportsWebGL2() {
 
 /**
  * The renderer for a piece of glass: WebGL2 wherever it exists, else the SVG
- * lens (Chromium), else frost. Glass that cannot draw with WebGL2 yet
- * (`webgl: false`) skips it. Force one with `<html data-liquid-renderer="svg">`
+ * lens (Chromium), else frost. `webgl: false` skips WebGL2. Force one with `<html data-liquid-renderer="svg">`
  * or `?liquid-renderer=svg` in the URL (for comparing renderers).
  */
 export function getLiquidRenderer(webgl = true): LiquidRenderer {
