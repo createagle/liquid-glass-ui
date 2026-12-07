@@ -82,7 +82,7 @@
 - **Motion 动效与无障碍**：使用 `lib/liquid-motion.ts` 中的 `LIQUID_SPRINGS` 与 `LIQUID_PRESS_SCALE`，带动效的组件暴露 `disableMotion` prop，并用 `const reduceMotion = useLiquidReducedMotion(disableMotionProp)` 判断（组件属性 → 全局 `disableMotion` → 系统「减少动态效果」）。该判断同样管 CSS 动画：`motion-reduce:` 只认系统设置，新增位移 / 缩放 / 展开类的 CSS 过渡必须也读这个 Hook（浮层写成 `reduceMotion ? "transition-opacity" : "transition-[transform,opacity] …"`，减少动态效果时只淡入淡出、不位移不缩放；页面内的展开、箭头旋转等加 `reduceMotion && "transition-none"` 直接到达最终状态；手指滑动关闭的浮层继续跟手滑出）。纯颜色过渡与加载指示不受影响。
 
 ### 2.5 纯静态导出与 Registry 兼容性
-- `next.config.mjs` 启用了 `output: 'export'`。所有动态路由（如 `/preview/[name]`、`/docs/[[...slug]]`）必须实现 `generateStaticParams()`，切勿引入服务端 runtime API、动态 cookies/headers 或数据库依赖。
+- `next.config.mjs` 只在构建时启用 `output: 'export'`（按 `phase` 判断；开发服务器开启它会对未生成的地址如 `/nope` 直接抛「missing param in generateStaticParams()」而不显示 404 页，勿改回固定值）。所有动态路由（如 `/preview/[name]`、`/docs/[[...slug]]`）必须实现 `generateStaticParams()`，切勿引入服务端 runtime API、动态 cookies/headers 或数据库依赖。
 - **页面元数据（SEO）**：新增可被搜索的页面必须用 `lib/metadata.ts` 的 `pageMetadata({ lang, path, image })` 生成 `canonical` / `hreflang` / Open Graph（Next 对 `alternates` 与 `openGraph` 是整体覆盖而非合并，不要在页面里另写），并加入 `app/sitemap.ts`；分享图统一用 `lib/og-image.tsx` 的 `brandOgImage()`。所有语言共用一个根布局，导出的 HTML 一律是 `lang="en"`，由 `pnpm build` 末尾的 `scripts/localize-html.mjs` 按页面的 `hreflang` 改写 `<html lang dir>`（缺少 `canonical` 的页面会使构建失败）；不要为此拆成多个根布局，否则切换语言会整页刷新。
 - 区块（`components/blocks/*`）同样只能依赖 npm 包、`hooks/*`、`lib/*`、`components/ui/*` 与其他区块，文档放在 `content/docs/blocks/`。
 - 不要随意在 `components/ui/` 中引用文档站专用组件（`components/ui/*` 只应依赖 npm 包、`hooks/*`、`lib/liquid-motion` 或其他 `components/ui/*`；类名合并统一 `import { cn } from "cn"`（shadcn 的 `cn` 包，`lib/utils` 仅为文档站转导出），勿改回 `@/lib/utils`），确保 `scripts/sync-registry.mjs` 能干净打包为独立可用的 shadcn Registry 项。

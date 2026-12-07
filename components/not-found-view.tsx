@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { BookOpenIcon, HouseIcon, SearchIcon } from 'lucide-react';
 import { useSearchContext } from 'fumadocs-ui/contexts/search';
 
@@ -23,6 +24,9 @@ const subscribe = () => () => {};
  * the address in the browser (`/zh/...` → Chinese), not from the build.
  */
 function useBrowserLocale(): AppLocale | null {
+  // Not read: the build renders `/_not-found`. It re-renders the page on a
+  // client navigation between missing URLs (a language switch in `next dev`)
+  usePathname();
   return React.useSyncExternalStore(
     subscribe,
     () => resolveLocaleFromPathname(window.location.pathname),
