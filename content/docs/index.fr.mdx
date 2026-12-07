@@ -97,7 +97,7 @@ Le curseur de transparence, les couleurs d’accentuation, les portées locales 
 
 ## FAQ
 
-- **Pas de réfraction sur Safari / Firefox ?** Ils ne prennent pas en charge les filtres SVG d’arrière-plan ; le verre bascule donc en verre dépoli de même teinte et flou. C’est attendu — voir [Concepts clés](/fr/docs/concepts#browser-support).
+- **Un élément derrière le verre n’apparaît pas dans sa réfraction ?** Le verre réfracte une peinture de la page qui omet les ombres, les masques, le contenu de `::before` / `::after` et les images d’une autre origine servies sans CORS. Voir [Concepts clés](/fr/docs/concepts#browser-support).
 - **Comment activer le mode sombre ?** Comme avec shadcn/ui : ajoutez la classe `dark` sur `html`, par exemple via `next-themes`.
 - **Cela fonctionne-t-il hors de Next.js, par ex. avec Vite ?** Oui, les composants ne dépendent pas de Next.js.
 - **Comment faire connaître la bibliothèque aux outils d’IA ?** Voir [IA et LLMs](/fr/docs/ai).

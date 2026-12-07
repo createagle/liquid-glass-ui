@@ -66,13 +66,16 @@ When the two platforms use entirely different containers, the component switches
 
 ## Browser Support
 
-Glass refraction comes from SVG backdrop filters, which only Chromium supports today. Other browsers automatically fall back to frosted glass with the same color and blur; layout and interactions are identical:
+Glass is drawn with WebGL2: the page behind each glass surface is painted into a texture and bent by a shader, so every modern browser shows the same refraction. Without WebGL2, Chromium falls back to SVG backdrop filters and other browsers to frosted glass with the same color and blur; layout and interactions are identical:
 
 | Browser | Result |
 | :--- | :--- |
 | Chrome, Edge, Arc and other Chromium browsers (Android included) | Edge refraction + backdrop blur |
-| Safari (macOS / iOS) | Frosted glass (no refraction) |
-| Firefox | Frosted glass (no refraction) |
+| Safari (macOS / iOS) | Edge refraction + backdrop blur |
+| Firefox | Edge refraction + backdrop blur |
+| Without WebGL2 | SVG refraction in Chromium, frosted glass elsewhere |
+
+What the glass bends is a painting of the page, not the browser's own pixels: box shadows, masks, `::before` / `::after` content and cross-origin images served without CORS don't appear in it.
 
 ## Motion and Accessibility
 

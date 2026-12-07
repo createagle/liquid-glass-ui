@@ -97,7 +97,7 @@ El control de transparencia, colores de acento, ámbitos locales y cada prop se 
 
 ## Preguntas frecuentes
 
-- **¿Sin refracción en Safari / Firefox?** No admiten filtros SVG de fondo, así que el cristal pasa a cristal esmerilado con el mismo color y desenfoque. Es el comportamiento esperado — consulta [Conceptos básicos](/es/docs/concepts#browser-support).
+- **¿Falta en la refracción algo de lo que hay detrás del cristal?** El cristal refracta una pintura de la página que no incluye sombras, máscaras, el contenido de `::before` / `::after` ni imágenes de otros orígenes servidas sin CORS. Consulta [Conceptos básicos](/es/docs/concepts#browser-support).
 - **¿Cómo activo el modo oscuro?** Igual que en shadcn/ui: añade la clase `dark` a `html`, por ejemplo con `next-themes`.
 - **¿Funciona fuera de Next.js, por ejemplo con Vite?** Sí, los componentes no dependen de Next.js.
 - **¿Cómo enseño esta biblioteca a herramientas de IA?** Consulta [IA y LLMs](/es/docs/ai).

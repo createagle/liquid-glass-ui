@@ -97,7 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ## 자주 묻는 질문
 
-- **Safari / Firefox에서 굴절이 안 보이나요?** 두 브라우저는 SVG 배경 필터를 지원하지 않아 같은 색과 블러의 반투명 유리로 자동 전환됩니다. 의도된 동작이며, [핵심 개념](/ko/docs/concepts#브라우저-지원)을 참고하세요.
+- **유리 뒤의 일부 내용이 굴절에 보이지 않나요?** 유리가 굴절시키는 것은 페이지를 다시 그린 이미지로, 그림자, 마스크, `::before` / `::after` 내용, CORS 없는 교차 출처 이미지는 포함되지 않습니다. 자세한 내용은 [핵심 개념](/ko/docs/concepts#브라우저-지원)에서 확인하세요.
 - **다크 모드는 어떻게 켜나요?** shadcn/ui와 같이 `html`에 `dark` 클래스를 추가합니다(예: `next-themes`).
 - **Vite 등 Next.js 외의 환경에서도 쓸 수 있나요?** 네, 컴포넌트는 Next.js에 의존하지 않습니다.
 - **AI 코딩 도구에 라이브러리를 알려 주려면?** [AI와 LLM](/ko/docs/ai)을 참고하세요.

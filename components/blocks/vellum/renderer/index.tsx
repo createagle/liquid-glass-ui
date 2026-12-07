@@ -5,7 +5,10 @@ import {
   type LiquidGlassLocaleInput,
   type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
+import { Maximize2, Minimize2 } from "lucide-react"
 import * as React from "react"
+import { createPortal } from "react-dom"
+import { Button } from "@/components/ui/button"
 import { FilePreviewDialog } from "../extensions/file/file-preview-dialog"
 import type { Attachment } from "../extensions/file/schema"
 
@@ -28,8 +31,9 @@ import { mountBlockIcons } from "../extensions/content-blocks"
 import { CHART_DEFAULT_HEIGHT, parseChartData } from "../extensions/chart/schema"
 import { clampDiagramHeight } from "../extensions/diagram/diagram-sizing"
 import {
-  attachFullscreenButton,
-  type FullscreenLabels,
+  markFullscreenRoot,
+  toggleDiagramFullscreen,
+  type AttachFullscreen,
 } from "../extensions/diagram/viewer/viewer-fullscreen"
 import { normalizeEmbedAspectRatio } from "../extensions/embed/embed-sizing"
 import { resolveEmbedUrl } from "../extensions/embed/providers"
@@ -273,7 +277,7 @@ async function renderMath(root: HTMLElement) {
  */
 async function mountMindMapViewers(
   root: HTMLElement,
-  fullscreenLabels: FullscreenLabels,
+  attachFullscreen: AttachFullscreen,
 ): Promise<Array<() => void>> {
   const nodes = Array.from(
     root.querySelectorAll<HTMLElement>('[data-content-type="mindMap"]'),
@@ -301,7 +305,7 @@ async function mountMindMapViewers(
     const destroy = await mountMindMapViewer(container, source)
     if (!destroy) continue
     cleanups.push(destroy)
-    cleanups.push(attachFullscreenButton(node, fullscreenLabels))
+    cleanups.push(attachFullscreen(node))
   }
   return cleanups
 }
@@ -350,7 +354,7 @@ async function hydrateStoredDiagrams(
  */
 async function mountPannableSvgs(
   root: HTMLElement,
-  fullscreenLabels: FullscreenLabels,
+  attachFullscreen: AttachFullscreen,
 ): Promise<Array<() => void>> {
   const nodes = Array.from(
     root.querySelectorAll<HTMLElement>(
@@ -377,7 +381,7 @@ async function mountPannableSvgs(
     container.style.height = `${clampDiagramHeight(node.getAttribute("data-height"))}px`
     node.replaceChildren(container)
     cleanups.push(mountPannableSvg(container, svg))
-    cleanups.push(attachFullscreenButton(node, fullscreenLabels))
+    cleanups.push(attachFullscreen(node))
   }
   return cleanups
 }
@@ -391,7 +395,7 @@ async function mountPannableSvgs(
  */
 async function mountChartBlocks(
   root: HTMLElement,
-  fullscreenLabels: FullscreenLabels,
+  attachFullscreen: AttachFullscreen,
 ): Promise<Array<() => void>> {
   const nodes = Array.from(
     root.querySelectorAll<HTMLElement>('[data-content-type="chart"]'),
@@ -427,14 +431,14 @@ async function mountChartBlocks(
     cleanups.push(() => {
       reactRoot.unmount()
     })
-    cleanups.push(attachFullscreenButton(node, fullscreenLabels))
+    cleanups.push(attachFullscreen(node))
   }
   return cleanups
 }
 
 function mountEmbedFrames(
   root: HTMLElement,
-  fullscreenLabels: FullscreenLabels,
+  attachFullscreen: AttachFullscreen,
 ): Array<() => void> {
   const cleanups: Array<() => void> = []
   root
@@ -473,7 +477,7 @@ function mountEmbedFrames(
       container.appendChild(iframe)
       node.replaceChildren(container)
 
-      cleanups.push(attachFullscreenButton(node, fullscreenLabels))
+      cleanups.push(attachFullscreen(node))
     })
   return cleanups
 }
@@ -624,6 +628,15 @@ function VellumRendererRoot({
   // silently leaking every mind-map instance and its svg.js renderer).
   const diagramCleanupsRef = React.useRef<Array<() => void>>([])
 
+  // Diagram blocks that get a fullscreen button: drawn below as a glass
+  // `Button` portaled into each block, so it follows the page's glass settings
+  const [fullscreenRoots, setFullscreenRoots] = React.useState<HTMLElement[]>([])
+  const attachFullscreen = React.useCallback<AttachFullscreen>((node) => {
+    markFullscreenRoot(node)
+    setFullscreenRoots((roots) => (roots.includes(node) ? roots : [...roots, node]))
+    return () => setFullscreenRoots((roots) => roots.filter((r) => r !== node))
+  }, [])
+
   // Separate from the effect above: mind maps re-theme themselves via CSS
   // custom properties (see mindmap-shared.ts) and drawio/excalidraw SVGs are
   // frozen-color snapshots that never re-theme at all, so remounting either
@@ -637,15 +650,11 @@ function VellumRendererRoot({
     diagramCleanupsRef.current.forEach((fn) => fn())
     diagramCleanupsRef.current = []
 
-    const fullscreenLabels = {
-      enter: messagesRef.current.diagramFullscreen,
-      exit: messagesRef.current.diagramExitFullscreen,
-    }
     let cancelled = false
 
     // Embeds mount synchronously — into the ref right away, so the teardown
     // callback below already covers them while the async mounts are pending.
-    diagramCleanupsRef.current = mountEmbedFrames(root, fullscreenLabels)
+    diagramCleanupsRef.current = mountEmbedFrames(root, attachFullscreen)
 
     void hydrateStoredDiagrams(
       root,
@@ -656,9 +665,9 @@ function VellumRendererRoot({
         cancelled
           ? null
           : Promise.allSettled([
-              mountMindMapViewers(root, fullscreenLabels),
-              mountPannableSvgs(root, fullscreenLabels),
-              mountChartBlocks(root, fullscreenLabels),
+              mountMindMapViewers(root, attachFullscreen),
+              mountPannableSvgs(root, attachFullscreen),
+              mountChartBlocks(root, attachFullscreen),
             ]),
       )
       .then((results) => {
@@ -690,7 +699,7 @@ function VellumRendererRoot({
       diagramCleanupsRef.current.forEach((fn) => fn())
       diagramCleanupsRef.current = []
     }
-  }, [rootReady, html])
+  }, [rootReady, html, attachFullscreen])
 
   return (
     <div
@@ -723,6 +732,60 @@ function VellumRendererRoot({
         messages={messages}
         onClose={() => setPreviewFile(null)}
       />
+      {fullscreenRoots.map((node) =>
+        createPortal(
+          <DiagramFullscreenButton
+            root={node}
+            enterLabel={messages.diagramFullscreen}
+            exitLabel={messages.diagramExitFullscreen}
+          />,
+          node,
+          fullscreenKey(node),
+        ),
+      )}
     </div>
+  )
+}
+
+const fullscreenKeys = new WeakMap<HTMLElement, string>()
+let nextFullscreenKey = 0
+/** A stable portal key per diagram block. */
+function fullscreenKey(node: HTMLElement) {
+  let key = fullscreenKeys.get(node)
+  if (!key) fullscreenKeys.set(node, (key = `fullscreen-${nextFullscreenKey++}`))
+  return key
+}
+
+/** The fullscreen toggle in the corner of a diagram block, shown on hover. */
+function DiagramFullscreenButton({
+  root,
+  enterLabel,
+  exitLabel,
+}: {
+  root: HTMLElement
+  enterLabel: string
+  exitLabel: string
+}) {
+  const active = React.useSyncExternalStore(
+    (onChange) => {
+      document.addEventListener("fullscreenchange", onChange)
+      return () => document.removeEventListener("fullscreenchange", onChange)
+    },
+    () => document.fullscreenElement === root,
+    () => false,
+  )
+  const label = active ? exitLabel : enterLabel
+  return (
+    <Button
+      type="button"
+      variant="secondary"
+      size="icon-xs"
+      aria-label={label}
+      title={label}
+      onClick={() => toggleDiagramFullscreen(root)}
+      className="absolute end-2 top-2 z-10 opacity-0 transition-opacity group-hover/diagramview:opacity-100 focus-visible:opacity-100"
+    >
+      {active ? <Minimize2 /> : <Maximize2 />}
+    </Button>
   )
 }

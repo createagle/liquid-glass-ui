@@ -66,13 +66,16 @@ Quando le due piattaforme usano contenitori diversi, il componente cambia strutt
 
 ## Supporto browser
 
-La rifrazione ottica usa i filtri SVG di sfondo, oggi supportati solo da Chromium. Gli altri browser passano automaticamente a vetro satinato con stesso colore e sfocatura; layout e interazioni restano identici:
+Il vetro è disegnato con WebGL2: la pagina dietro ogni superficie in vetro viene dipinta in una texture e rifratta da uno shader, quindi tutti i browser moderni mostrano la stessa rifrazione. Senza WebGL2, Chromium ripiega sui filtri SVG di sfondo e gli altri browser su vetro satinato con stesso colore e sfocatura; layout e interazioni restano identici:
 
 | Browser | Risultato |
 | :--- | :--- |
 | Chrome, Edge, Arc e altri browser Chromium (Android incluso) | Rifrazione bordi + sfocatura sfondo |
-| Safari (macOS / iOS) | Vetro satinato (senza rifrazione) |
-| Firefox | Vetro satinato (senza rifrazione) |
+| Safari (macOS / iOS) | Rifrazione bordi + sfocatura sfondo |
+| Firefox | Rifrazione bordi + sfocatura sfondo |
+| Senza WebGL2 | Rifrazione SVG in Chromium, vetro satinato altrove |
+
+Il vetro rifrange un dipinto della pagina, non i pixel reali del browser: ombre, maschere, contenuto di `::before` / `::after` e immagini di altre origini servite senza CORS non vi compaiono.
 
 ## Animazioni e accessibilità
 

@@ -97,7 +97,7 @@ The transparency slider, accent colors, scoped settings and every prop are cover
 
 ## FAQ
 
-- **No refraction in Safari / Firefox?** They don't support SVG backdrop filters, so glass falls back to frosted glass with the same color and blur. This is expected — see [Core Concepts](/docs/concepts#browser-support).
+- **Something behind the glass is missing from its refraction?** Glass bends a painting of the page, which leaves out box shadows, masks, `::before` / `::after` content and cross-origin images served without CORS. See [Core Concepts](/docs/concepts#browser-support).
 - **How do I enable dark mode?** Same as shadcn/ui: add the `dark` class to `html`, for example with `next-themes`.
 - **Does it work outside Next.js, e.g. with Vite?** Yes, components do not depend on Next.js.
 - **How do I teach AI coding tools about the library?** See [AI & LLMs](/docs/ai).

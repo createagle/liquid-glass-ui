@@ -16,7 +16,7 @@ keywords:
 完全相容 shadcn/ui 標準 JSX API（`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`），按 Apple macOS 27 & iOS 27 視覺規範打造：
 
 - **預設液態玻璃 + 獨立背景層**：預設開啓 `glass={true}` 並使用獨立的 `-z-10` 同級背景層渲染模糊，避免在 Chromium 中形成嵌套 Backdrop Root，確保卡片內部的 `Switch`、`Slider`、`Tabs` 液態水滴折射不受截斷。
-- **真實光學邊緣折射**：玻璃始終掛載 `<LiquidSurfaceBackdrop />`，為卡片邊緣提供實時 SDF 折射高光（不支援 SVG 背景濾鏡的瀏覽器自動退回毛玻璃）。
+- **真實光學邊緣折射**：玻璃始終掛載 `<LiquidSurfaceBackdrop />`，為卡片邊緣提供實時 SDF 折射高光（由 WebGL2 繪製，所有現代瀏覽器效果一致；不支援 WebGL2 時退回毛玻璃）。
 - **實體與嵌套分組適配**：傳入 `glass={false}` 為 100% 不透明卡片（色調端配色，不受通透度影響），嵌套在另一層玻璃表面（玻璃 Card、Dialog、Popover 等）內時自動切換為 Over-Glass（對齊 macOS 27 `Group Boxes` 柔和底色）；玻璃卡片內部的 `Button` / `Input` / `Textarea` 也會自動使用 Over-Glass 樣式。
 
 ## 響應式實時預覽（內嵌分組卡片與 Switch）

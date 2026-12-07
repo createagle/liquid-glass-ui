@@ -14,7 +14,7 @@ keywords:
 متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`)، وفق إرشادات Apple macOS 27 وiOS 27:
 
 - **طبقة Liquid Glass معزولة افتراضيًا**: يستخدم طبقة خلفية شقيقة `-z-10` حتى لا ينشئ Chromium جذر Backdrop متداخلًا، مما يحافظ على انكسار القطرات البصري في عناصر `Switch` و`Slider` و`Tabs` الفرعية.
-- **انكسار بصري حقيقي للحواف**: يركّب وضع الزجاج دائمًا `<LiquidSurfaceBackdrop />` لإضاءات SDF الحية (وتعود المتصفحات التي لا تدعم فلاتر SVG إلى الزجاج المصنفر).
+- **انكسار بصري حقيقي للحواف**: يركّب وضع الزجاج دائمًا `<LiquidSurfaceBackdrop />` لإضاءات SDF الحية (يُرسم باستخدام WebGL2 في جميع المتصفحات الحديثة؛ وبدون WebGL2 يُستخدم الزجاج المصنفر).
 - **الوضع المعتم وتكيف Over-Glass المتداخل**: مرّر `glass={false}` لبطاقة معتمة 100%؛ وعند تداخلها داخل سطح زجاجي آخر (Card زجاجية، Dialog، Popover إلخ) تتحول تلقائيًا إلى Over-Glass (مثل `Group Boxes` في macOS 27). كما تتكيف عناصر `Button` و`Input` و`Textarea` الفرعية تلقائيًا مع Over-Glass.
 
 ## معاينة حية متجاوبة (بطاقة مجموعة متداخلة وSwitch)

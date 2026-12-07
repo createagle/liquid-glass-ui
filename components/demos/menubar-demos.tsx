@@ -15,6 +15,7 @@ import {
   Undo2Icon,
 } from 'lucide-react';
 
+import { Badge } from '@/components/ui/badge';
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -192,9 +193,9 @@ export function MenubarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
       </Menubar>
 
       {lastAction ? (
-        <p className="rounded-full bg-background/75 px-3.5 py-1.5 text-center text-[11.5px] text-muted-foreground shadow-xs backdrop-blur-md">
+        <Badge glass={glass} variant="secondary" className="h-auto max-w-full py-1 text-center font-normal whitespace-normal text-muted-foreground">
           {lastAction}
-        </p>
+        </Badge>
       ) : null}
     </div>
   );

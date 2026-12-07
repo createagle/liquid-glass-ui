@@ -97,7 +97,7 @@ Cursore di trasparenza, colori di accento, ambiti locali e tutte le prop sono il
 
 ## FAQ
 
-- **Nessuna rifrazione su Safari / Firefox?** Non supportano i filtri SVG di sfondo, quindi il vetro passa a vetro satinato con stesso colore e sfocatura. È previsto — vedi [Concetti chiave](/it/docs/concepts#browser-support).
+- **Qualcosa dietro il vetro non compare nella rifrazione?** Il vetro rifrange un dipinto della pagina che esclude ombre, maschere, contenuto di `::before` / `::after` e immagini di altre origini servite senza CORS. Vedi [Concetti chiave](/it/docs/concepts#browser-support).
 - **Come abilito la modalità scura?** Come in shadcn/ui: aggiungi la classe `dark` su `html`, ad esempio con `next-themes`.
 - **Funziona fuori da Next.js, ad es. con Vite?** Sì, i componenti non dipendono da Next.js.
 - **Come far conoscere la libreria agli strumenti IA?** Vedi [IA e LLM](/it/docs/ai).

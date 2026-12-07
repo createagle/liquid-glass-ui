@@ -132,7 +132,7 @@ const PROFILE_SIZE = 128
 const IOR = 1.5
 const profileCache = new Map<string, Float32Array>()
 
-function lensProfile(surface: LensSurface): Float32Array {
+export function lensProfile(surface: LensSurface): Float32Array {
   const cached = profileCache.get(surface.id)
   if (cached) return cached
 

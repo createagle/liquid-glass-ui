@@ -14,7 +14,7 @@ keywords:
 shadcn/ui 標準 JSX API（`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`）に完全互換で、Apple macOS 27 / iOS 27 仕様に合わせて構築しています：
 
 - **独立レイヤー Liquid Glass（デフォルト）**：`-z-10` の兄弟レイヤーでブラーを描画することで Chromium の入れ子 Backdrop Root を回避し、内部の `Switch`・`Slider`・`Tabs` の光学水滴屈折を損ないません。
-- **リアル光学縁屈折**：ガラスは常に `<LiquidSurfaceBackdrop />` で SDF 屈折ハイライトを描画します（SVG バックドロップフィルター非対応のブラウザはフロストガラスにフォールバック）。
+- **リアル光学縁屈折**：ガラスは常に `<LiquidSurfaceBackdrop />` で SDF 屈折ハイライトを描画します（WebGL2 で描画するためすべてのモダンブラウザで同じ表示。WebGL2 非対応ではフロストガラスにフォールバック）。
 - **不透明・入れ子 Over-Glass 適応**：`glass={false}` で 100% 不透明カードになります。他のガラス表面（ガラス Card、Dialog、Popover 等）内では自動的に Over-Glass（macOS 27 `Group Boxes` 相当）へ切り替わり、内部の `Button`・`Input`・`Textarea` も自動で Over-Glass 化します。
 
 ## レスポンシブライブプレビュー（入れ子カード＆Switch）

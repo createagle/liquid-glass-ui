@@ -5,6 +5,7 @@ import { CalendarIcon } from 'lucide-react';
 import type { DateRange } from 'react-day-picker';
 
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -55,9 +56,9 @@ export function CalendarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         selected={date}
         onSelect={setDate}
       />
-      <p className="rounded-full bg-background/75 px-3.5 py-1.5 text-[12px] font-medium text-muted-foreground shadow-xs backdrop-blur-md">
+      <Badge glass={glass} variant="secondary" size="lg" className="text-muted-foreground">
         Selected: {formattedDate}
-      </p>
+      </Badge>
     </div>
   );
 }
@@ -86,9 +87,9 @@ export function CalendarRangeDemo({ glass = true }: { glass?: boolean }) {
         onSelect={setRange}
         numberOfMonths={isMobile ? 1 : 2}
       />
-      <p className="rounded-full bg-background/75 px-3.5 py-1.5 text-[12px] font-medium text-muted-foreground shadow-xs backdrop-blur-md">
+      <Badge glass={glass} variant="secondary" size="lg" className="text-muted-foreground">
         {summary}
-      </p>
+      </Badge>
     </div>
   );
 }

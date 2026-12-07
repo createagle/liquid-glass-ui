@@ -97,7 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ## よくある質問
 
-- **Safari / Firefox で屈折しない？** この 2 つは SVG バックドロップフィルタに対応していないため、同じ色とぼかしのすりガラスに自動で切り替わります。想定どおりの動作です。[コアコンセプト](/ja/docs/concepts#ブラウザ対応) を参照してください。
+- **ガラスの背後にあるものが屈折に映らない？** ガラスが屈折させるのはページを描き直した画像で、影、マスク、`::before` / `::after` の内容、CORS なしのクロスオリジン画像は含まれません。[コアコンセプト](/ja/docs/concepts#ブラウザ対応) を参照してください。
 - **ダークモードは？** shadcn/ui と同じく、`html` に `dark` クラスを付けます（例：`next-themes`）。
 - **Vite など Next.js 以外でも使える？** 使えます。コンポーネントは Next.js に依存しません。
 - **AI コーディングツールに教えるには？** [AI と LLM](/ja/docs/ai) を参照してください。

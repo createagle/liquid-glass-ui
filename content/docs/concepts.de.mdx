@@ -66,13 +66,16 @@ Nutzen beide Plattformen unterschiedliche Container, passt die Komponente ihre S
 
 ## Browser-Support
 
-Die optische Brechung nutzt SVG-Backdrop-Filter, die derzeit nur Chromium unterstützt. Andere Browser wechseln automatisch auf Milchglas mit identischer Farbe und Unschärfe; Layout und Bedienung bleiben gleich:
+Glas wird mit WebGL2 gezeichnet: Die Seite hinter jeder Glasfläche wird in eine Textur gemalt und von einem Shader gebrochen, daher zeigen alle modernen Browser dieselbe Brechung. Ohne WebGL2 greift Chromium auf SVG-Backdrop-Filter zurück und andere Browser auf Milchglas mit identischer Farbe und Unschärfe; Layout und Bedienung bleiben gleich:
 
 | Browser | Ergebnis |
 | :--- | :--- |
 | Chrome, Edge, Arc und weitere Chromium-Browser (inkl. Android) | Kantenbrechung + Hintergrundunschärfe |
-| Safari (macOS / iOS) | Milchglas (ohne Brechung) |
-| Firefox | Milchglas (ohne Brechung) |
+| Safari (macOS / iOS) | Kantenbrechung + Hintergrundunschärfe |
+| Firefox | Kantenbrechung + Hintergrundunschärfe |
+| Ohne WebGL2 | SVG-Brechung in Chromium, sonst Milchglas |
+
+Gebrochen wird ein gemaltes Abbild der Seite, nicht die tatsächlichen Pixel des Browsers: Schatten, Masken, Inhalte von `::before` / `::after` und Cross-Origin-Bilder ohne CORS erscheinen darin nicht.
 
 ## Bewegung & Barrierefreiheit
 

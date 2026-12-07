@@ -78,4 +78,9 @@ The refraction filter in `components/ui/liquid-lens.tsx` started from
 portions derived from it. It is used under the MIT License, Copyright (c) 2026 Fan Li;
 the full license text is in the header of that file.
 
+The DOM painter in `components/ui/liquid-snapshot.tsx`, which feeds the WebGL2
+renderer, is derived from [`liquid-glass`](https://github.com/bilalgursen/liquid-glass)
+by Bilal Abdullah Gürşen, used under the MIT License, Copyright (c) 2026 Bilal
+Abdullah Gürşen; the full license text is in the header of that file.
+
 Liquid Glass UI is an independent project and is not affiliated with or endorsed by Apple Inc.

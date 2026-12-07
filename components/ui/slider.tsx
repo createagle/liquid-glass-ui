@@ -13,10 +13,11 @@ import {
   clamp,
   CONVEX,
   createSpringLoop,
+  LENS_LIGHT_ANGLE,
   LensFilter,
+  lensProfile,
   lerp,
   spring,
-  supportsRefraction,
   type LensMaps,
   type LensScale,
 } from "@/components/ui/liquid-lens"
@@ -24,6 +25,7 @@ import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import { useLiquidGlLens, type LiquidGlOptics } from "@/components/ui/liquid-gl"
 
 type SliderSize = "sm" | "default" | "lg"
 
@@ -120,8 +122,43 @@ function SliderLensThumb({
     refraction > 4 ? refraction / 24 : Math.max(0.1, refraction)
   const peak = 1.178 * minDim * intensity
 
+  // The thumb's lens: WebGL2 wherever it exists, the SVG lens otherwise
+  const lensOptics = React.useMemo<LiquidGlOptics>(
+    () => ({
+      radius: lensR,
+      bezel,
+      profile: lensProfile(CONVEX),
+      curvature,
+      peak: peak * REST_RATIO,
+      blur: 0,
+      rimFocus: 0,
+      specularOpacity: SPECULAR_OPACITY,
+      specularSaturation: SPECULAR_SATURATION,
+      colouredRimOpacity: 1,
+      dispersion,
+      saturation: 1,
+      lightAngle: LENS_LIGHT_ANGLE,
+    }),
+    [bezel, curvature, dispersion, lensR, peak]
+  )
+  const lens = useLiquidGlLens(glass && isMotionEnabled, lensOptics)
+  const glLensRef = React.useRef(lens)
+  glLensRef.current = lens
+  const setLens = React.useCallback(
+    (node: HTMLSpanElement | null) => {
+      lensRef.current = node
+      lens.ref(node)
+    },
+    [lens.ref]
+  )
+
   React.useEffect(() => {
-    if (!glass || !isMotionEnabled || !supportsRefraction()) {
+    if (lens.active) {
+      hasLens.current = true
+      setMaps(null)
+      return
+    }
+    if (!glass || !isMotionEnabled || lens.renderer !== "svg") {
       hasLens.current = false
       setMaps(null)
       return
@@ -138,7 +175,7 @@ function SliderLensThumb({
         dpr: Math.min(window.devicePixelRatio || 1, 3),
       })
     )
-  }, [bezel, curvature, glass, isMotionEnabled, lensH, lensR, lensW])
+  }, [bezel, curvature, glass, isMotionEnabled, lens.active, lens.renderer, lensH, lensR, lensW])
 
   const press = React.useRef(spring(2000, 80)).current
   const peakRef = React.useRef(peak)
@@ -164,6 +201,8 @@ function SliderLensThumb({
     }
     if (motionRef.current && glassRef.current) {
       scaleRef.current?.set(peakRef.current * lerp(REST_RATIO, PRESS_RATIO, t))
+      // The opaque resting thumb hides the lens: drawn only while it clears
+      if (t > 0.001) glLensRef.current.paint(peakRef.current * lerp(REST_RATIO, PRESS_RATIO, t))
     }
   }, [press])
 
@@ -253,10 +292,10 @@ function SliderLensThumb({
 
       {/* Single pre-scaled CONVEX lens that swells and magnifies the rail underneath */}
       <span
-        ref={lensRef}
+        ref={setLens}
         data-slot="slider-lens"
         aria-hidden="true"
-        className="pointer-events-none will-change-transform"
+        className="pointer-events-none overflow-hidden will-change-transform"
         style={{
           position: "absolute",
           width: lensW,
@@ -275,7 +314,9 @@ function SliderLensThumb({
               }
             : null),
         }}
-      />
+      >
+        {lens.layer}
+      </span>
     </SliderPrimitive.Thumb>
   )
 }

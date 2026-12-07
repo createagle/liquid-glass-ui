@@ -14,7 +14,7 @@ keywords:
 표준 shadcn/ui JSX API(`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`)와 완벽히 호환되며 Apple macOS 27 / iOS 27 규격에 맞춰 제작되었습니다:
 
 - **기본 독립 레이어 Liquid Glass**: 형제 `-z-10` 레이어로 블러를 분리해 Chromium 중첩 Backdrop Root 문제를 피하고 내부 `Switch`, `Slider`, `Tabs`의 광학 굴절을 그대로 유지합니다.
-- **실제 광학 가장자리 굴절**: 글래스는 항상 `<LiquidSurfaceBackdrop />`로 실시간 SDF 굴절 하이라이트를 제공합니다(SVG 배경 필터를 지원하지 않는 브라우저는 반투명 블러로 대체).
+- **실제 광학 가장자리 굴절**: 글래스는 항상 `<LiquidSurfaceBackdrop />`로 실시간 SDF 굴절 하이라이트를 제공합니다(WebGL2로 그려 모든 최신 브라우저에서 같은 효과를 내며, WebGL2 미지원 시 반투명 블러로 대체).
 - **불투명 및 중첩 Over-Glass 적응**: `glass={false}`는 100% 불투명 카드이며, 다른 유리 표면(글래스 Card, Dialog, Popover 등) 안에 중첩되면 자동으로 Over-Glass(macOS 27 `Group Boxes` 수준)로 전환됩니다. 내부의 `Button`, `Input`, `Textarea`도 자동으로 Over-Glass를 적용합니다.
 
 ## 반응형 실시간 미리보기 (중첩 그룹 카드 & Switch)

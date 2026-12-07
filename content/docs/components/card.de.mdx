@@ -14,7 +14,7 @@ keywords:
 Vollständig kompatibel mit der standardmäßigen shadcn/ui-JSX-API (`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`), gestaltet nach Apple macOS 27 und iOS 27:
 
 - **Standardmäßig isolierte Liquid-Glass-Ebene**: Verwendet eine Geschwister-Hintergrundebene `-z-10`, damit Chromium keinen verschachtelten Backdrop Root erzeugt und die optische Tropfenbrechung in Kind-Komponenten wie `Switch`, `Slider` und `Tabs` erhalten bleibt.
-- **Echte optische Randbrechung**: Im Glasmodus wird stets `<LiquidSurfaceBackdrop />` für echte SDF-Kantenreflexionen eingebunden (Browser ohne SVG-Backdrop-Filter fallen auf Milchglas zurück).
+- **Echte optische Randbrechung**: Im Glasmodus wird stets `<LiquidSurfaceBackdrop />` für echte SDF-Kantenreflexionen eingebunden (in allen modernen Browsern mit WebGL2 gezeichnet; ohne WebGL2 Milchglas).
 - **Opaker Modus & verschachtelte Over-Glass-Anpassung**: Mit `glass={false}` entsteht eine 100 % opake Karte; verschachtelt in einer anderen Glasfläche (Glas-Card, Dialog, Popover usw.) wechselt sie automatisch zu Over-Glass (wie macOS-27-`Group Boxes`). Auch `Button`, `Input` und `Textarea` im Inneren einer Glas-Card passen sich automatisch an Over-Glass an.
 
 ## Responsive Live-Vorschau (Verschachtelte Gruppenkarte & Switch)

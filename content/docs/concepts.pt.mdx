@@ -66,13 +66,16 @@ Quando as duas plataformas usam contêineres diferentes, o componente muda de es
 
 ## Suporte de navegadores
 
-A refração do vidro usa filtros SVG de fundo, hoje suportados apenas no Chromium. Outros navegadores recorrem automaticamente ao vidro fosco com a mesma cor e desfoque, mantendo layout e interações idênticos:
+O vidro é desenhado com WebGL2: a página atrás de cada superfície de vidro é pintada numa textura e refratada por um shader, por isso todos os navegadores modernos mostram a mesma refração. Sem WebGL2, o Chromium recorre a filtros SVG de fundo e os outros navegadores ao vidro fosco com a mesma cor e desfoque, mantendo layout e interações idênticos:
 
 | Navegador | Resultado |
 | :--- | :--- |
 | Chrome, Edge, Arc e outros navegadores Chromium (Android incluso) | Refração de borda + desfoque de fundo |
-| Safari (macOS / iOS) | Vidro fosco (sem refração) |
-| Firefox | Vidro fosco (sem refração) |
+| Safari (macOS / iOS) | Refração de borda + desfoque de fundo |
+| Firefox | Refração de borda + desfoque de fundo |
+| Sem WebGL2 | Refração SVG no Chromium, vidro fosco nos demais |
+
+O vidro refrata uma pintura da página, não os pixels reais do navegador: sombras, máscaras, o conteúdo de `::before` / `::after` e imagens de outra origem servidas sem CORS não aparecem nela.
 
 ## Animações e acessibilidade
 

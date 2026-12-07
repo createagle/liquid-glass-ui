@@ -66,13 +66,16 @@ Cuando ambas plataformas usan contenedores distintos, el componente cambia de es
 
 ## Compatibilidad de navegadores
 
-La refracción del cristal usa filtros SVG de fondo, compatibles hoy solo en Chromium. Los demás navegadores recurren automáticamente a cristal esmerilado con el mismo color y desenfoque, manteniendo diseño e interacción idénticos:
+El cristal se dibuja con WebGL2: la página detrás de cada superficie de cristal se pinta en una textura y un shader la refracta, así que todos los navegadores modernos muestran la misma refracción. Sin WebGL2, Chromium recurre a filtros SVG de fondo y los demás navegadores a cristal esmerilado con el mismo color y desenfoque, manteniendo diseño e interacción idénticos:
 
 | Navegador | Resultado |
 | :--- | :--- |
 | Chrome, Edge, Arc y otros navegadores Chromium (incluido Android) | Refracción en bordes + desenfoque de fondo |
-| Safari (macOS / iOS) | Cristal esmerilado (sin refracción) |
-| Firefox | Cristal esmerilado (sin refracción) |
+| Safari (macOS / iOS) | Refracción en bordes + desenfoque de fondo |
+| Firefox | Refracción en bordes + desenfoque de fondo |
+| Sin WebGL2 | Refracción SVG en Chromium, cristal esmerilado en los demás |
+
+Lo que refracta el cristal es una pintura de la página, no los píxeles reales del navegador: las sombras, las máscaras, el contenido de `::before` / `::after` y las imágenes de otros orígenes servidas sin CORS no aparecen en ella.
 
 ## Animaciones y accesibilidad
 

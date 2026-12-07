@@ -1106,6 +1106,22 @@
       ]
     },
     {
+      "name": "liquid-gl",
+      "type": "registry:ui",
+      "title": "Liquid Gl",
+      "description": "Liquid Gl component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/liquid-gl.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-lens.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-snapshot.json"
+      ]
+    },
+    {
       "name": "liquid-glass-provider",
       "type": "registry:ui",
       "title": "Liquid Glass Provider",
@@ -1139,6 +1155,7 @@
         "cn"
       ],
       "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-gl.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-lens.json"
       ]
@@ -1162,6 +1179,18 @@
       ]
     },
     {
+      "name": "liquid-snapshot",
+      "type": "registry:ui",
+      "title": "Liquid Snapshot",
+      "description": "Liquid Snapshot component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/liquid-snapshot.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "liquid-surface",
       "type": "registry:ui",
       "title": "Liquid Surface",
@@ -1176,6 +1205,7 @@
         "cn"
       ],
       "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-gl.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-lens.json"
@@ -1592,6 +1622,7 @@
         "cn"
       ],
       "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-gl.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-lens.json",
@@ -1637,6 +1668,7 @@
         "cn"
       ],
       "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-gl.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-lens.json",

@@ -15,9 +15,15 @@ import {
   isLensMapsReady,
   LENS_LIGHT_ANGLE,
   LensFilter,
-  supportsRefraction,
   type LensMaps,
 } from "@/components/ui/liquid-lens"
+import {
+  getLiquidRenderer,
+  LIQUID_RIM_PROFILE,
+  useLiquidGl,
+  type LiquidGlOptics,
+  type LiquidRenderer,
+} from "@/components/ui/liquid-gl"
 
 /* -------------------------------------------------------------------------- */
 /* Material                                                                   */
@@ -268,7 +274,19 @@ export interface LiquidRefractionOptions {
   dpr?: number
   /** @default true */
   enabled?: boolean
+  /**
+   * Draw with the WebGL2 renderer (every engine). Glass not ported yet keeps
+   * the SVG lens (Chromium) / frost.
+   * @default false
+   */
+  webgl?: boolean
 }
+
+/**
+ * Steepest bend across a glass bezel (WebGL2): the rim squeezes the page to at
+ * most `1 / (1 - 0.72)` but never folds it into mirrored bands.
+ */
+const GL_MAX_SLOPE = 0.72
 
 /** Tint quantization for the refraction filter (0.02 steps). */
 const TINT_STEPS = 50
@@ -345,6 +363,10 @@ export interface LiquidRefraction {
   material: LiquidGlassMaterial
   /** `backdrop-filter` value: SDF refraction, or frosted blur where unsupported. */
   backdropFilter: string
+  /** How this glass refracts (`webgl` only when the `webgl` option is on). */
+  renderer: LiquidRenderer
+  /** Optics for the WebGL2 renderer (`renderer === "webgl"`). */
+  glOptics: LiquidGlOptics | null
 }
 
 /**
@@ -368,6 +390,7 @@ export function useLiquidRefraction(
     quantize = 4,
     dpr = 1,
     enabled = true,
+    webgl = false,
   }: LiquidRefractionOptions = {}
 ): LiquidRefraction {
   const { tint: rawTint } = useLiquidGlass()
@@ -380,11 +403,12 @@ export function useLiquidRefraction(
     h: number
     r: number
   } | null>(null)
-  const [canRefract, setCanRefract] = React.useState(false)
+  const [renderer, setRenderer] = React.useState<LiquidRenderer>("frost")
+  const canRefract = renderer === "svg"
 
   React.useLayoutEffect(() => {
     if (!enabled || !element) return
-    setCanRefract(supportsRefraction())
+    setRenderer(getLiquidRenderer(webgl))
     const step = Math.max(1, quantize)
 
     const update = () => {
@@ -408,7 +432,7 @@ export function useLiquidRefraction(
     const ro = new ResizeObserver(update)
     ro.observe(element)
     return () => ro.disconnect()
-  }, [element, enabled, quantize, radius])
+  }, [element, enabled, quantize, radius, webgl])
 
   const clampedR = box
     ? Math.min(box.r, box.w / 2, openBottom ? box.h : box.h / 2)
@@ -506,14 +530,84 @@ export function useLiquidRefraction(
       </>
     ) : null
 
-  const refracting = filter !== null
+  // WebGL2 glass keeps a calm, clear rim, the way Liquid Glass bends the page
+  // under its edge: the bend is strongest at the very edge and eases inward,
+  // only squeezes the page (never folds it into mirrored bands), the rim is
+  // frosted like the body and its colour stays close to the page's. The rim
+  // widens toward Clear: controls up to their whole corner radius (a capsule
+  // becomes one lens), panels from 26 to 36 px.
+  const isControlOptics = size === "small"
+  const strength = clamp01((material.refractionGain - 0.2) / 2.3)
+  const glBezel = box
+    ? round(
+        isControlOptics
+          ? Math.min(clampedR * (0.6 + 0.4 * strength), Math.min(box.w, box.h) / 2)
+          : Math.min(Math.min(box.w, box.h) * 0.24, 26 + 10 * strength),
+        1
+      )
+    : 0
+  const glOptics = React.useMemo<LiquidGlOptics | null>(
+    () =>
+      renderer === "webgl" && enabled && box
+        ? {
+            radius: clampedR,
+            bezel: glBezel,
+            profile: LIQUID_RIM_PROFILE,
+            // A dome across a short control folds the page at its ends
+            curvature: isControlOptics ? 0 : curvature,
+            peak: isControlOptics
+              ? scalePx
+              : round(material.displacementPerBezel * glBezel * refraction, 1),
+            blur: material.blurPx,
+            rimFocus: 0,
+            specularOpacity: round(material.specularOpacity * 0.6),
+            specularSaturation: 1.6,
+            colouredRimOpacity: round(material.colouredRimOpacity * 0.4),
+            dispersion: activeDispersion,
+            // `saturate(var(--liquid-saturate))` of the CSS backdrop filter
+            saturation: round(0.74 + tint * 0.4, 3),
+            lightAngle: LENS_LIGHT_ANGLE,
+            openBottom,
+            maxSlope: GL_MAX_SLOPE,
+          }
+        : null,
+    [
+      activeDispersion,
+      box,
+      clampedR,
+      curvature,
+      enabled,
+      glBezel,
+      isControlOptics,
+      material.blurPx,
+      material.colouredRimOpacity,
+      material.displacementPerBezel,
+      material.specularOpacity,
+      openBottom,
+      refraction,
+      renderer,
+      scalePx,
+      tint,
+    ]
+  )
+
+  const refracting = filter !== null || glOptics !== null
   // Same saturation on every tier; frosted fallback adds slight extra blur
   // to stand in for the missing lens on Safari / Firefox
-  const backdropFilter = refracting
+  const frost = `blur(${round(material.blurPx * 1.25, 1)}px) saturate(var(--liquid-saturate, 0.94))`
+  const backdropFilter = filter
     ? `url(#${filterId}) saturate(var(--liquid-saturate, 0.94))`
-    : `blur(${round(material.blurPx * 1.25, 1)}px) saturate(var(--liquid-saturate, 0.94))`
+    : frost
 
-  return { filterId, refracting, filter, material, backdropFilter }
+  return {
+    filterId,
+    refracting,
+    filter,
+    material,
+    backdropFilter,
+    renderer,
+    glOptics,
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -603,12 +697,25 @@ export const liquidControlSurfaceHoverClassName =
   "hover:bg-[color-mix(in_srgb,var(--lq-control-from)_calc(min(1,var(--liquid-surface-menu-alpha,0.39)+0.1)*100%),transparent)]"
 
 /**
+ * The hover / focus washes of glass fields again, as `--lq-field-wash`: a field
+ * drawn with WebGL2 shows its bent page as a background image, which a
+ * `background-color` cannot cover, so the wash is a layer above it.
+ */
+export const liquidFieldWashClassName =
+  "hover:[--lq-field-wash:rgb(255_255_255/0.1)] focus-visible:[--lq-field-wash:rgb(255_255_255/0.08)] dark:hover:[--lq-field-wash:rgb(255_255_255/0.06)] dark:focus-visible:[--lq-field-wash:rgb(255_255_255/0.05)]"
+
+/** `liquidControlGlassClassName`'s fill, as a CSS value (a field's layers are set inline). */
+const CONTROL_FILL_IMAGE =
+  "linear-gradient(135deg, color-mix(in srgb, var(--lq-control-from) calc(var(--lq-glass-fill, 0.39) * 100%), transparent), color-mix(in srgb, var(--lq-control-to) calc(var(--lq-glass-fill, 0.39) * 100%), transparent))"
+
+/**
  * Surface classes for glass text fields: control glass plus hover / focus washes
  * and the glass secondary label. Pair with `useLiquidFieldRefraction()`.
  */
 export const liquidFieldGlassClassName = cn(
   liquidControlGlassClassName,
   "hover:bg-white/10 focus-visible:bg-white/8 dark:hover:bg-white/6 dark:focus-visible:bg-white/5",
+  liquidFieldWashClassName,
   "placeholder:text-(--lq-text-dim)"
 )
 
@@ -638,11 +745,45 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
   forwardedRef?: React.Ref<T>
 ): LiquidFieldRefraction<T> {
   const [node, setNode] = React.useState<T | null>(null)
-  const { filter, material, backdropFilter: lensFilter } = useLiquidRefraction(
+  const { filter, material, backdropFilter, glOptics } = useLiquidRefraction(
     node,
-    { ...CONTROL_REFRACTION, enabled }
+    { ...CONTROL_REFRACTION, enabled, webgl: true }
   )
-  const backdropFilter = lensFilter
+
+  // WebGL2: a form element cannot hold a canvas, so the lens is drawn into a
+  // detached one and shown as the field's bottom background layer, under its
+  // fill and its hover / focus wash
+  const drawsGl = glOptics !== null
+  const [canvas, setCanvas] = React.useState<HTMLCanvasElement | null>(null)
+  React.useLayoutEffect(() => {
+    if (drawsGl) setCanvas((c) => c ?? document.createElement("canvas"))
+  }, [drawsGl])
+  const [image, setImage] = React.useState<string | null>(null)
+  const urlRef = React.useRef<string | null>(null)
+  const frameRef = React.useRef(0)
+  const onFrame = React.useCallback((c: HTMLCanvasElement) => {
+    const frame = ++frameRef.current
+    c.toBlob((blob) => {
+      // A newer frame is on its way: this one is dropped
+      if (!blob || frame !== frameRef.current) return
+      const url = URL.createObjectURL(blob)
+      const previous = urlRef.current
+      urlRef.current = url
+      setImage(url)
+      // Freed once the new image has replaced it on screen
+      if (previous) window.setTimeout(() => URL.revokeObjectURL(previous), 1000)
+    })
+  }, [])
+  React.useEffect(
+    () => () => {
+      frameRef.current++
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current)
+      urlRef.current = null
+    },
+    []
+  )
+  useLiquidGl(canvas, node, glOptics, { enabled: drawsGl, onFrame })
+  const lensImage = drawsGl ? image : null
 
   const ref = React.useCallback(
     (element: T | null) => {
@@ -661,8 +802,15 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
     ref,
     style: enabled
       ? {
-          backdropFilter,
-          WebkitBackdropFilter: backdropFilter,
+          // Frost until the first WebGL2 frame (and wherever there is no lens)
+          ...(lensImage
+            ? {
+                backgroundImage: `linear-gradient(var(--lq-field-wash, transparent), var(--lq-field-wash, transparent)), ${CONTROL_FILL_IMAGE}, url("${lensImage}")`,
+                backgroundSize: "100% 100%",
+                backgroundRepeat: "no-repeat",
+                backgroundOrigin: "border-box",
+              }
+            : { backdropFilter, WebkitBackdropFilter: backdropFilter }),
           ["--lq-glass-fill" as string]: material.fillOpacity,
         }
       : undefined,
@@ -705,6 +853,12 @@ export interface LiquidSurfaceBackdropProps
    * @default false
    */
   openBottom?: boolean
+  /**
+   * Refract with the WebGL2 renderer (`liquid-gl`) in every engine. `false`
+   * keeps the SVG lens (Chromium) / frost.
+   * @default true
+   */
+  webgl?: boolean
 }
 
 /**
@@ -727,8 +881,10 @@ export function LiquidSurfaceBackdrop({
   refraction = 1,
   dispersion = 0,
   openBottom = false,
+  webgl = true,
   className,
   style,
+  children,
   ...props
 }: LiquidSurfaceBackdropProps) {
   const size: LiquidGlassSize =
@@ -737,7 +893,8 @@ export function LiquidSurfaceBackdrop({
   // `glass={false}` surfaces: an opaque fill, so refraction / frost would be invisible
   const opaque = useOpaqueSurface()
   const [node, setNode] = React.useState<HTMLDivElement | null>(null)
-  const { filter, material, backdropFilter } = useLiquidRefraction(node, {
+  const [canvas, setCanvas] = React.useState<HTMLCanvasElement | null>(null)
+  const { filter, material, backdropFilter, glOptics } = useLiquidRefraction(node, {
     ...(isControl
       ? CONTROL_REFRACTION
       : { size, curvature: PANEL_CURVATURE[size], dpr: 1 }),
@@ -748,9 +905,18 @@ export function LiquidSurfaceBackdrop({
     dispersion,
     openBottom,
     enabled: !opaque,
+    webgl,
   })
-  // Glass always refracts; engines without SVG backdrop filters get frosted blur
-  const glassFilter = backdropFilter
+  const host = node?.parentElement ?? null
+  const skipHost = React.useCallback((el: Element) => el === host, [host])
+  const gl = useLiquidGl(canvas, node, glOptics, {
+    enabled: glOptics !== null,
+    skip: skipHost,
+  })
+  const drawsGl = glOptics !== null
+  // Glass always refracts; engines without SVG backdrop filters get frosted
+  // blur (WebGL2 glass until its first frame is drawn)
+  const glassFilter = drawsGl && gl.ready ? undefined : backdropFilter
 
   return (
     <div
@@ -771,7 +937,7 @@ export function LiquidSurfaceBackdrop({
         className
       )}
       style={{
-        ...(opaque
+        ...(opaque || !glassFilter
           ? null
           : { backdropFilter: glassFilter, WebkitBackdropFilter: glassFilter }),
         ...(isControl
@@ -782,6 +948,21 @@ export function LiquidSurfaceBackdrop({
       {...props}
     >
       {opaque ? null : filter}
+      {drawsGl ? (
+        <>
+          {/* The bent page, under the glass fill and rim (repainted above it) */}
+          <canvas
+            ref={setCanvas}
+            data-liquid-gl=""
+            className="absolute inset-0 size-full"
+          />
+          <span
+            data-liquid-gl=""
+            className="absolute inset-0 rounded-[inherit] [background:inherit] [box-shadow:inherit]"
+          />
+        </>
+      ) : null}
+      {children}
     </div>
   )
 }

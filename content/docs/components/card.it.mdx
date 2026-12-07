@@ -14,7 +14,7 @@ keywords:
 Pienamente compatibile con l'API JSX standard di shadcn/ui (`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`), realizzata secondo le linee guida Apple macOS 27 e iOS 27:
 
 - **Liquid Glass su livello isolato predefinito**: usa un livello sfondo fratello `-z-10` affinché Chromium non crei un Backdrop Root annidato, preservando la rifrazione a goccia per i controlli figli `Switch`, `Slider` e `Tabs`.
-- **Rifrazione ottica reale ai bordi**: la modalità vetro monta sempre `<LiquidSurfaceBackdrop />` per riflessi SDF dal vivo (i browser senza filtri SVG di sfondo ripiegano sul vetro satinato).
+- **Rifrazione ottica reale ai bordi**: la modalità vetro monta sempre `<LiquidSurfaceBackdrop />` per riflessi SDF dal vivo (disegnato con WebGL2 in tutti i browser moderni; senza WebGL2 vetro satinato).
 - **Modalità opaca e adattamento annidato Over-Glass**: passa `glass={false}` per una card 100% opaca; annidata in un'altra superficie in vetro (Card in vetro, Dialog, Popover ecc.), passa automaticamente a Over-Glass (come i `Group Boxes` di macOS 27). Anche `Button`, `Input` e `Textarea` figli dentro una Card in vetro si adattano automaticamente a Over-Glass.
 
 ## Anteprima live responsive (Card raggruppata annidata e Switch)

@@ -14,7 +14,7 @@ keywords:
 Entièrement compatible avec l'API JSX standard de shadcn/ui (`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`), conçue selon les directives Apple macOS 27 et iOS 27 :
 
 - **Liquid Glass en couche isolée par défaut** : utilise une couche d'arrière-plan sœur `-z-10` afin que Chromium ne crée pas de Backdrop Root imbriqué, préservant ainsi la réfraction optique des contrôles enfants `Switch`, `Slider` et `Tabs`.
-- **Véritable réfraction optique de bord** : le mode verre monte toujours `<LiquidSurfaceBackdrop />` pour des reflets SDF en direct (les navigateurs sans filtres SVG d'arrière-plan basculent sur du verre dépoli).
+- **Véritable réfraction optique de bord** : le mode verre monte toujours `<LiquidSurfaceBackdrop />` pour des reflets SDF en direct (dessiné avec WebGL2 dans tous les navigateurs modernes ; sans WebGL2, verre dépoli).
 - **Mode opaque et adaptation imbriquée Over-Glass** : passez `glass={false}` pour une carte 100 % opaque ; imbriquée dans une autre surface en verre (Card en verre, Dialog, Popover, etc.), elle passe automatiquement en Over-Glass (fidèle aux `Group Boxes` de macOS 27). Les contrôles enfants `Button`, `Input` et `Textarea` dans une Card en verre s'adaptent eux aussi automatiquement en Over-Glass.
 
 ## Aperçu en direct responsif (Carte groupée imbriquée et Switch)

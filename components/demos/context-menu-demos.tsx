@@ -153,9 +153,9 @@ export function ContextMenuLiquidHeroDemo({ glass = true }: { glass?: boolean })
       </ContextMenu>
 
       {lastAction ? (
-        <p className="rounded-full bg-background/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-md">
+        <Badge glass={glass} variant="secondary" className="font-normal text-muted-foreground">
           {lastAction}
-        </p>
+        </Badge>
       ) : null}
     </div>
   );

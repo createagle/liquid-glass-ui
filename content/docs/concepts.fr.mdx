@@ -66,13 +66,16 @@ Lorsque les deux plateformes emploient des conteneurs différents, le composant 
 
 ## Support navigateurs
 
-La réfraction optique repose sur les filtres SVG d’arrière-plan, pris en charge aujourd’hui uniquement par Chromium. Les autres navigateurs basculent automatiquement sur un verre dépoli de même couleur et flou, avec mise en page et interactions identiques :
+Le verre est dessiné avec WebGL2 : la page derrière chaque surface en verre est peinte dans une texture puis réfractée par un shader, si bien que tous les navigateurs modernes affichent la même réfraction. Sans WebGL2, Chromium se replie sur les filtres SVG d’arrière-plan et les autres navigateurs sur un verre dépoli de même couleur et flou, avec mise en page et interactions identiques :
 
 | Navigateur | Résultat |
 | :--- | :--- |
 | Chrome, Edge, Arc et autres navigateurs Chromium (Android inclus) | Réfraction des bords + flou d’arrière-plan |
-| Safari (macOS / iOS) | Verre dépoli (sans réfraction) |
-| Firefox | Verre dépoli (sans réfraction) |
+| Safari (macOS / iOS) | Réfraction des bords + flou d’arrière-plan |
+| Firefox | Réfraction des bords + flou d’arrière-plan |
+| Sans WebGL2 | Réfraction SVG dans Chromium, verre dépoli ailleurs |
+
+Le verre réfracte une peinture de la page, pas les pixels réels du navigateur : les ombres, les masques, le contenu de `::before` / `::after` et les images d’une autre origine servies sans CORS n’y figurent pas.
 
 ## Animations et accessibilité
 

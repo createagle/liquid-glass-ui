@@ -98,7 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 ## 常见问题
 
-- **Safari / Firefox 里没有折射效果？** 这两个浏览器不支持 SVG 背景滤镜，玻璃会自动退回颜色、模糊一致的毛玻璃，属于预期行为，详见 [核心概念](/zh/docs/concepts#浏览器兼容)。
+- **玻璃背后的某些内容没有出现在折射里？** 玻璃折射的是绘制出来的页面画面，不包含阴影、遮罩（mask）、`::before` / `::after` 内容以及未开启 CORS 的跨域图片。参见[核心概念](/zh/docs/concepts#浏览器兼容)。
 - **深色模式怎么开？** 与 shadcn/ui 相同，在 `html` 上加 `dark` 类即可，例如使用 `next-themes`。
 - **能在 Vite 等非 Next.js 项目里用吗？** 可以，组件不依赖 Next.js。
 - **怎么让 AI 编程工具了解这套组件？** 见 [AI 与 LLM](/zh/docs/ai)。

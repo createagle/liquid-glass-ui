@@ -14,7 +14,7 @@ keywords:
 Fully compatible with the standard shadcn/ui JSX API (`<Card>` / `<CardHeader>` / `<CardTitle>` / `<CardDescription>` / `<CardAction>` / `<CardContent>` / `<CardFooter>`), built to Apple macOS 27 and iOS 27 guidelines:
 
 - **Isolated-layer Liquid Glass by default**: Uses a sibling `-z-10` backdrop layer so Chromium does not create a nested Backdrop Root, keeping optical droplet refraction intact for child `Switch`, `Slider`, and `Tabs` controls.
-- **Real optical edge refraction**: Glass always mounts `<LiquidSurfaceBackdrop />` for live SDF edge highlights (browsers without SVG backdrop filters fall back to frosted glass).
+- **Real optical edge refraction**: Glass always mounts `<LiquidSurfaceBackdrop />` for live SDF edge highlights (drawn with WebGL2 in every modern browser; frosted glass without WebGL2).
 - **Opaque & nested Over-Glass adaptation**: Pass `glass={false}` for a 100% opaque card; when nested inside another glass surface (glass Card, Dialog, Popover, etc.), automatically switches to Over-Glass (matching macOS 27 `Group Boxes`). Child `Button`, `Input`, and `Textarea` controls inside a glass Card also adapt automatically to Over-Glass.
 
 ## Responsive Live Preview (Nested Group Card & Switch)

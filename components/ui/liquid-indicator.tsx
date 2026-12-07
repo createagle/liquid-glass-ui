@@ -10,11 +10,16 @@ import {
   createSpringLoop,
   LensFilter,
   lerp,
+  lensProfile,
   spring,
-  supportsRefraction,
   type LensMaps,
   type LensScale,
 } from "@/components/ui/liquid-lens"
+import {
+  useLiquidGl,
+  useLiquidRenderer,
+  type LiquidGlOptics,
+} from "@/components/ui/liquid-gl"
 
 interface ItemRect {
   x: number
@@ -75,6 +80,12 @@ export interface LiquidIndicatorOptions {
   dispersion?: number
   refraction?: number
   curvature?: number
+  /**
+   * Draw the droplet with the WebGL2 renderer (every engine; the SVG lens
+   * without WebGL2). `false` keeps the SVG lens.
+   * @default true
+   */
+  webgl?: boolean
 }
 
 /**
@@ -104,6 +115,7 @@ export function useLiquidIndicator({
   dispersion = 0.18,
   refraction = 1,
   curvature = 0.18,
+  webgl = true,
 }: LiquidIndicatorOptions) {
   const filterId = `liquid-${slot}-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
 
@@ -123,6 +135,19 @@ export function useLiquidIndicator({
   )
   const [maps, setMaps] = React.useState<LensMaps | null>(null)
   const [isDragging, setIsDragging] = React.useState(false)
+
+  // WebGL2 droplet in every engine; lists not ported yet keep the SVG lens
+  const renderer = useLiquidRenderer(webgl)
+  const useGl = lens && renderer === "webgl"
+  const [dropletNode, setDropletNode] = React.useState<HTMLSpanElement | null>(
+    null
+  )
+  const [dropletCanvas, setDropletCanvas] =
+    React.useState<HTMLCanvasElement | null>(null)
+  const setDroplet = React.useCallback((node: HTMLSpanElement | null) => {
+    dropletRef.current = node
+    setDropletNode(node)
+  }, [])
 
   const dragRef = React.useRef<{
     pointerId: number
@@ -263,6 +288,21 @@ export function useLiquidIndicator({
     if (m.motion) {
       scaleRef.current?.set(m.peak * lerp(REST_RATIO, PRESS_RATIO, p01))
     }
+
+    const glView = glViewRef.current
+    const glOptics = glOpticsRef.current
+    if (glView && glOptics && droplet && m.motion) {
+      if (p01 < 0.005 && press.target === 0) {
+        glView.setLive(false)
+      } else {
+        glView.setLive(true)
+        glView.setOptics({
+          ...glOptics,
+          peak: m.peak * lerp(REST_RATIO, PRESS_RATIO, p01),
+        })
+        glView.render()
+      }
+    }
   }, [engine])
 
   const paintRef = React.useRef(paint)
@@ -290,12 +330,38 @@ export function useLiquidIndicator({
 
   const mapRadius = expandedMapH > 0 ? expandedMapH / 2 : 24
 
+  const glOptics = React.useMemo<LiquidGlOptics | null>(() => {
+    if (!useGl || expandedMapW <= 0 || expandedMapH <= 0) return null
+    const dim = Math.min(expandedMapW, expandedMapH)
+    return {
+      radius: mapRadius,
+      bezel: 0.48 * (dim / 2),
+      profile: lensProfile(CONVEX),
+      curvature,
+      peak: peak * REST_RATIO,
+      blur: 0,
+      rimFocus: 0,
+      specularOpacity: SPECULAR_OPACITY,
+      specularSaturation: SPECULAR_SATURATION,
+      colouredRimOpacity: COLOURED_RIM_OPACITY,
+      dispersion,
+      saturation: 1,
+      lightAngle: 0,
+    }
+  }, [curvature, dispersion, expandedMapH, expandedMapW, mapRadius, peak, useGl])
+  const glOpticsRef = React.useRef(glOptics)
+  glOpticsRef.current = glOptics
+  const { view: glViewRef } = useLiquidGl(dropletCanvas, dropletNode, glOptics, {
+    enabled: useGl,
+    manual: true,
+  })
+
   React.useEffect(() => {
     if (
       !lens ||
       expandedMapW <= 0 ||
       expandedMapH <= 0 ||
-      !supportsRefraction()
+      renderer !== "svg"
     ) {
       setMaps(null)
       return
@@ -320,6 +386,7 @@ export function useLiquidIndicator({
     expandedMapW,
     lens,
     mapRadius,
+    renderer,
   ])
 
   const triggerGlide = React.useCallback(() => {
@@ -689,10 +756,10 @@ export function useLiquidIndicator({
         {/* Pre-expanded CONVEX crystal droplet above icons / labels (z-20, glass only) */}
         {lens && hasRect ? (
           <span
-            ref={dropletRef}
+            ref={setDroplet}
             aria-hidden="true"
             data-slot={`${slot}-liquid-droplet`}
-            className="pointer-events-none absolute top-0 left-0 z-20 will-change-transform [--liquid-droplet-fill:rgba(255,255,255,0.16)] dark:[--liquid-droplet-fill:rgba(255,255,255,0.10)]"
+            className="pointer-events-none absolute top-0 left-0 z-20 overflow-hidden will-change-transform [--liquid-droplet-fill:rgba(255,255,255,0.16)] dark:[--liquid-droplet-fill:rgba(255,255,255,0.10)]"
             style={{
               borderRadius: "9999px",
               opacity: 0,
@@ -706,7 +773,22 @@ export function useLiquidIndicator({
                   }
                 : null),
             }}
-          />
+          >
+            {useGl ? (
+              <>
+                {/* WebGL2 droplet: the bent page, then the fill and rim above it */}
+                <canvas
+                  ref={setDropletCanvas}
+                  data-liquid-gl=""
+                  className="absolute inset-0 size-full rounded-[inherit]"
+                />
+                <span
+                  data-liquid-gl=""
+                  className="absolute inset-0 rounded-[inherit] [background:inherit] [box-shadow:inherit]"
+                />
+              </>
+            ) : null}
+          </span>
         ) : null}
       </>
     ),

@@ -14,9 +14,10 @@ import {
   createSpringLoop,
   LensFilter,
   lerp,
+  LENS_LIGHT_ANGLE,
+  lensProfile,
   LIP,
   spring,
-  supportsRefraction,
   type LensMaps,
   type LensScale,
 } from "@/components/ui/liquid-lens"
@@ -24,6 +25,7 @@ import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import { useLiquidGlLens, type LiquidGlOptics } from "@/components/ui/liquid-gl"
 
 type SwitchSize = "sm" | "default" | "lg"
 type SwitchVariant = "default" | "green" | "blue"
@@ -200,8 +202,43 @@ function Switch({
   const hasLens = React.useRef(false)
   const [maps, setMaps] = React.useState<LensMaps | null>(null)
 
+  // The thumb's lens: WebGL2 wherever it exists, the SVG lens otherwise
+  const lensOptics = React.useMemo<LiquidGlOptics>(
+    () => ({
+      radius: geo.lensR,
+      bezel: geo.bezel,
+      profile: lensProfile(LIP),
+      curvature,
+      peak: peak * REST_RATIO,
+      blur: geo.blur,
+      rimFocus: 0,
+      specularOpacity: SPECULAR_OPACITY,
+      specularSaturation: SPECULAR_SATURATION,
+      colouredRimOpacity: 1,
+      dispersion,
+      saturation: 1,
+      lightAngle: LENS_LIGHT_ANGLE,
+    }),
+    [curvature, dispersion, geo.bezel, geo.blur, geo.lensR, peak]
+  )
+  const lens = useLiquidGlLens(glass && isMotionEnabled, lensOptics)
+  const lensRef = React.useRef(lens)
+  lensRef.current = lens
+  const setThumb = React.useCallback(
+    (node: HTMLSpanElement | null) => {
+      thumbRef.current = node
+      lens.ref(node)
+    },
+    [lens.ref]
+  )
+
   React.useEffect(() => {
-    if (!glass || !isMotionEnabled || !supportsRefraction()) {
+    if (lens.active) {
+      hasLens.current = true
+      setMaps(null)
+      return
+    }
+    if (!glass || !isMotionEnabled || lens.renderer !== "svg") {
       hasLens.current = false
       setMaps(null)
       return
@@ -218,7 +255,7 @@ function Switch({
         dpr: Math.min(window.devicePixelRatio || 1, 3),
       })
     )
-  }, [curvature, geo.bezel, geo.lensH, geo.lensR, geo.lensW, glass, isMotionEnabled])
+  }, [curvature, geo.bezel, geo.lensH, geo.lensR, geo.lensW, glass, isMotionEnabled, lens.active, lens.renderer])
 
   const engine = React.useRef({
     pos: spring(1000, 80),
@@ -282,6 +319,8 @@ function Switch({
     }
     if (m.isMotionEnabled && m.glass) {
       scaleRef.current?.set(m.peak * lerp(REST_RATIO, PRESS_RATIO, p))
+      // The opaque resting thumb hides the lens: drawn only while it clears
+      if (p > 0.001) lensRef.current.paint(m.peak * lerp(REST_RATIO, PRESS_RATIO, p))
     }
   }, [engine])
 
@@ -499,9 +538,9 @@ function Switch({
 
       {/* Single pre-scaled capsule thumb that swells and melts into a LIP glass lens */}
       <SwitchPrimitive.Thumb
-        ref={thumbRef}
+        ref={setThumb}
         data-slot="switch-thumb"
-        className="pointer-events-none absolute z-10 will-change-transform"
+        className="pointer-events-none absolute z-10 overflow-hidden will-change-transform"
         style={{
           width: geo.lensW,
           height: geo.lensH,
@@ -519,7 +558,9 @@ function Switch({
               }
             : null),
         }}
-      />
+      >
+        {lens.layer}
+      </SwitchPrimitive.Thumb>
     </SwitchPrimitive.Root>
   )
 }

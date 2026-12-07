@@ -97,7 +97,7 @@ O controle deslizante de transparência, cores de destaque, escopos locais e tod
 
 ## Perguntas frequentes
 
-- **Sem refração no Safari / Firefox?** Eles não suportam filtros SVG de fundo, então o vidro recorre a vidro fosco com a mesma cor e desfoque. Isso é esperado — veja [Conceitos básicos](/pt/docs/concepts#browser-support).
+- **Algo atrás do vidro não aparece na refração?** O vidro refrata uma pintura da página que deixa de fora sombras, máscaras, o conteúdo de `::before` / `::after` e imagens de outra origem servidas sem CORS. Veja [Conceitos básicos](/pt/docs/concepts#browser-support).
 - **Como ativar o modo escuro?** Igual ao shadcn/ui: adicione a classe `dark` em `html`, por exemplo com `next-themes`.
 - **Funciona fora do Next.js, como no Vite?** Sim, os componentes não dependem do Next.js.
 - **Como ensinar a biblioteca a ferramentas de IA?** Veja [IA e LLMs](/pt/docs/ai).
