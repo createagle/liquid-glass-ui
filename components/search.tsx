@@ -21,6 +21,7 @@ import {
   type SearchResultRecord,
   type SearchResultTable,
 } from 'fumadocs-core/search/client';
+import { staticClient } from 'fumadocs-core/search/client/orama-static';
 import { toJsx, type ToJsxOptions } from 'fumadocs-core/utils/hast-to-jsx';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { cn } from 'cn';
@@ -398,11 +399,27 @@ export default function DefaultSearchDialog({
     [currentLocale, t]
   );
   const [selectedValue, setSelectedValue] = React.useState('');
+  // fumadocs caches the index download per URL, including a failed one, so after a failure
+  // every search keeps failing until reload. Retrying bumps a query param to get a fresh cache key.
+  const [attempt, setAttempt] = React.useState(0);
+  const indexUrl = withBasePath(
+    `/api/search/${currentLocale}.json${attempt > 0 ? `?retry=${attempt}` : ''}`
+  );
   const search = useStaticSearch({
-    from: withBasePath(`/api/search/${currentLocale}`),
+    from: indexUrl,
     locale: currentLocale,
     delayMs: 50,
   });
+
+  // Start downloading the index as soon as the dialog opens instead of on the first keystroke.
+  // Shares the module-level cache with useStaticSearch (same URL), so it is fetched only once.
+  React.useEffect(() => {
+    if (!open) return;
+    const client = staticClient({ from: indexUrl, locale: currentLocale });
+    Promise.resolve()
+      .then(() => client.search(''))
+      .catch(() => {});
+  }, [open, indexUrl, currentLocale]);
 
   const handleOpenChange = React.useCallback(
     (next: boolean) => {
@@ -541,7 +558,18 @@ export default function DefaultSearchDialog({
               <span>{t.loading}</span>
             </div>
           ) : search.error ? (
-            <CommandEmpty>{t.error}</CommandEmpty>
+            <div className="flex flex-col items-center gap-3 py-10 text-sm text-muted-foreground">
+              <span>{t.error}</span>
+              <Button
+                glass={false}
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setAttempt((n) => n + 1)}
+              >
+                {t.retry}
+              </Button>
+            </div>
           ) : (
             <CommandEmpty>{t.empty(search.search)}</CommandEmpty>
           )}

@@ -14,6 +14,7 @@ export interface SiteMessages {
     blocksOverview: string;
     loading: string;
     error: string;
+    retry: string;
     empty: (query: string) => string;
     triggerPlaceholder: string;
     triggerAriaLabel: string;
@@ -76,6 +77,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: 'Blocks Overview',
       loading: 'Searching docs…',
       error: 'Search failed. Please try again later.',
+      retry: 'Retry',
       empty: (query) => `No documentation found for "${query}"`,
       triggerPlaceholder: 'Search docs…',
       triggerAriaLabel: 'Search docs',
@@ -137,6 +139,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: '区块总览',
       loading: '正在检索文档…',
       error: '检索失败，请稍后重试',
+      retry: '重试',
       empty: (query) => `未找到与“${query}”相关的文档`,
       triggerPlaceholder: '搜索文档…',
       triggerAriaLabel: '搜索文档',
@@ -197,6 +200,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: '區塊總覽',
       loading: '正在搜尋文件…',
       error: '搜尋失敗，請稍後再試',
+      retry: '重試',
       empty: (query) => `找不到與「${query}」相關的文件`,
       triggerPlaceholder: '搜尋文件…',
       triggerAriaLabel: '搜尋文件',
@@ -257,6 +261,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: 'ブロック一覧',
       loading: 'ドキュメントを検索中…',
       error: '検索に失敗しました。しばらくしてから再試行してください。',
+      retry: '再試行',
       empty: (query) => `「${query}」に一致するドキュメントが見つかりません`,
       triggerPlaceholder: 'ドキュメントを検索…',
       triggerAriaLabel: 'ドキュメントを検索',
@@ -318,6 +323,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: '블록 개요',
       loading: '문서 검색 중…',
       error: '검색에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+      retry: '다시 시도',
       empty: (query) => `"${query}"와 일치하는 문서를 찾을 수 없습니다`,
       triggerPlaceholder: '문서 검색…',
       triggerAriaLabel: '문서 검색',
@@ -379,6 +385,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: 'Resumen de bloques',
       loading: 'Buscando en la documentación…',
       error: 'Error al buscar. Inténtalo de nuevo más tarde.',
+      retry: 'Reintentar',
       empty: (query) => `No se encontró documentación para «${query}»`,
       triggerPlaceholder: 'Buscar docs…',
       triggerAriaLabel: 'Buscar docs',
@@ -440,6 +447,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: 'Aperçu des blocs',
       loading: 'Recherche en cours…',
       error: 'La recherche a échoué. Veuillez réessayer plus tard.',
+      retry: 'Réessayer',
       empty: (query) => `Aucune documentation trouvée pour « ${query} »`,
       triggerPlaceholder: 'Rechercher…',
       triggerAriaLabel: 'Rechercher dans la documentation',
@@ -501,6 +509,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: 'Blockübersicht',
       loading: 'Dokumentation wird durchsucht…',
       error: 'Suche fehlgeschlagen. Bitte später erneut versuchen.',
+      retry: 'Erneut versuchen',
       empty: (query) => `Keine Dokumentation für „${query}“ gefunden`,
       triggerPlaceholder: 'Doku suchen…',
       triggerAriaLabel: 'Dokumentation durchsuchen',
@@ -562,6 +571,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: 'Visão geral dos blocos',
       loading: 'Pesquisando documentação…',
       error: 'Falha na pesquisa. Tente novamente mais tarde.',
+      retry: 'Tentar novamente',
       empty: (query) => `Nenhuma documentação encontrada para "${query}"`,
       triggerPlaceholder: 'Pesquisar docs…',
       triggerAriaLabel: 'Pesquisar docs',
@@ -623,6 +633,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: 'Обзор блоков',
       loading: 'Поиск по документации…',
       error: 'Ошибка поиска. Повторите попытку позже.',
+      retry: 'Повторить',
       empty: (query) => `По запросу «${query}» ничего не найдено`,
       triggerPlaceholder: 'Поиск…',
       triggerAriaLabel: 'Поиск по документации',
@@ -684,6 +695,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: 'Panoramica blocchi',
       loading: 'Ricerca in corso…',
       error: 'Ricerca non riuscita. Riprova più tardi.',
+      retry: 'Riprova',
       empty: (query) => `Nessun risultato trovato per "${query}"`,
       triggerPlaceholder: 'Cerca docs…',
       triggerAriaLabel: 'Cerca nella documentazione',
@@ -745,6 +757,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
       blocksOverview: 'نظرة عامة على القوالب',
       loading: 'جارٍ البحث في التوثيق…',
       error: 'فشل البحث. يُرجى المحاولة لاحقًا.',
+      retry: 'إعادة المحاولة',
       empty: (query) => `لم يتم العثور على توثيق مطابق لـ "${query}"`,
       triggerPlaceholder: 'ابحث في التوثيق…',
       triggerAriaLabel: 'ابحث في التوثيق',

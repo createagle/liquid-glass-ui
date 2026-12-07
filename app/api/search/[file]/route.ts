@@ -38,8 +38,12 @@ function normalizeContent(raw: string): string | null {
  *
  * 12 种语言合并成单个 `/api/search` 约 31.5 MiB，超过 Cloudflare Pages 单文件 25 MiB 的上限
  * （部署会失败），用户首次搜索也要下载全部语言。这里每种语言单独建索引并导出为
- * `/api/search/<locale>`，客户端只拉取当前语言（约 3 MB）；开发时打开搜索也只加载
+ * `/api/search/<locale>.json`，客户端只拉取当前语言；开发时打开搜索也只加载
  * 当前语言的文档，避免 12 种语言的正文和索引全部常驻内存。
+ *
+ * 地址必须带 `.json` 后缀：Cloudflare Pages 按扩展名决定 Content-Type，无后缀时返回
+ * `application/octet-stream` 且不压缩（约 2.6 MB 原样下发），带后缀后为 `application/json`
+ * 并自动 Brotli 压缩（约 270 KB）。
  */
 function createLocaleSearch(locale: AppLocale) {
   const localeSource = {
@@ -87,14 +91,15 @@ function loadExported(locale: AppLocale) {
 }
 
 export function generateStaticParams() {
-  return SUPPORTED_LANGUAGES.map((locale) => ({ locale }));
+  return SUPPORTED_LANGUAGES.map((locale) => ({ file: `${locale}.json` }));
 }
 
 export async function GET(
   _request: Request,
-  { params }: { params: Promise<{ locale: string }> }
+  { params }: { params: Promise<{ file: string }> }
 ) {
-  const { locale } = await params;
+  const { file } = await params;
+  const locale = file.endsWith('.json') ? file.slice(0, -'.json'.length) : '';
   if (!isAppLocale(locale)) return new Response('Not Found', { status: 404 });
   return Response.json(await loadExported(locale));
 }
