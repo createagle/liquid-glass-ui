@@ -9,7 +9,7 @@ import { cn } from "cn"
 import { useLiquidGlass } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidSurfaceBackdrop,
-  useInheritedGlass,
+  useGlassSurface,
 } from "@/components/ui/liquid-surface"
 
 const badgeVariants = cva(
@@ -52,7 +52,7 @@ const badgeVariants = cva(
         variant: "default",
         glass: false,
         className:
-          "bg-(--liquid-blue) text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32)] [a]:hover:brightness-105",
+          "bg-(--liquid-blue) text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32)] [a]:hover:brightness-105 data-[surface=over-glass]:shadow-none",
       },
       {
         variant: "secondary",
@@ -64,7 +64,7 @@ const badgeVariants = cva(
         variant: "secondary",
         glass: false,
         className:
-          "bg-[color-mix(in_srgb,black_7%,var(--background))] text-foreground [a]:hover:bg-[color-mix(in_srgb,black_11%,var(--background))] dark:bg-[color-mix(in_srgb,white_12%,var(--background))] dark:[a]:hover:bg-[color-mix(in_srgb,white_18%,var(--background))]",
+          "bg-[color-mix(in_srgb,black_7%,var(--background))] text-foreground [a]:hover:bg-[color-mix(in_srgb,black_11%,var(--background))] dark:bg-[color-mix(in_srgb,white_12%,var(--background))] dark:[a]:hover:bg-[color-mix(in_srgb,white_18%,var(--background))] data-[surface=over-glass]:bg-black/[0.07] data-[surface=over-glass]:[a]:hover:bg-black/[0.11] dark:data-[surface=over-glass]:bg-white/[0.12] dark:data-[surface=over-glass]:[a]:hover:bg-white/[0.18]",
       },
       {
         variant: "destructive",
@@ -76,7 +76,7 @@ const badgeVariants = cva(
         variant: "destructive",
         glass: false,
         className:
-          "bg-[color-mix(in_srgb,var(--liquid-red)_14%,var(--background))] text-(--liquid-red) [a]:hover:bg-[color-mix(in_srgb,var(--liquid-red)_20%,var(--background))] dark:bg-[color-mix(in_srgb,var(--liquid-red)_22%,var(--background))] dark:text-[#ff6961]",
+          "bg-[color-mix(in_srgb,var(--liquid-red)_14%,var(--background))] text-(--liquid-red) [a]:hover:bg-[color-mix(in_srgb,var(--liquid-red)_20%,var(--background))] dark:bg-[color-mix(in_srgb,var(--liquid-red)_22%,var(--background))] dark:text-[#ff6961] data-[surface=over-glass]:bg-(--liquid-red)/14 data-[surface=over-glass]:[a]:hover:bg-(--liquid-red)/20 dark:data-[surface=over-glass]:bg-(--liquid-red)/22",
       },
       {
         variant: "outline",
@@ -88,7 +88,7 @@ const badgeVariants = cva(
         variant: "outline",
         glass: false,
         className:
-          "border-black/[0.14] bg-background text-foreground [a]:hover:bg-[color-mix(in_srgb,black_5%,var(--background))] dark:border-white/[0.18] dark:[a]:hover:bg-[color-mix(in_srgb,white_8%,var(--background))]",
+          "border-black/[0.14] bg-background text-foreground [a]:hover:bg-[color-mix(in_srgb,black_5%,var(--background))] dark:border-white/[0.18] dark:[a]:hover:bg-[color-mix(in_srgb,white_8%,var(--background))] data-[surface=over-glass]:bg-transparent data-[surface=over-glass]:[a]:hover:bg-black/[0.06] dark:data-[surface=over-glass]:bg-transparent dark:data-[surface=over-glass]:[a]:hover:bg-white/[0.1]",
       },
     ],
     defaultVariants: {
@@ -112,6 +112,10 @@ function getProminentBadgeGlassStyle(tint: number): React.CSSProperties {
 export interface BadgeProps
   extends useRender.ComponentProps<"span">,
     VariantProps<typeof badgeVariants> {
+  /**
+   * Placement context; detected automatically inside glass surfaces.
+   */
+  surface?: "default" | "over-glass"
 }
 
 function Badge({
@@ -119,15 +123,16 @@ function Badge({
   variant = "default",
   size = "default",
   glass: glassProp,
+  surface: surfaceProp,
   render,
   children,
   ...props
 }: BadgeProps) {
-  const glass = useInheritedGlass(glassProp)
+  const { surface, isGlass } = useGlassSurface(glassProp ?? undefined, surfaceProp)
   const { tint } = useLiquidGlass()
   const resolvedVariant = variant ?? "default"
   const useGlass = Boolean(
-    glass && resolvedVariant !== "ghost" && resolvedVariant !== "link"
+    isGlass && resolvedVariant !== "ghost" && resolvedVariant !== "link"
   )
 
   const backdropClassName =
@@ -142,7 +147,7 @@ function Badge({
     props: mergeProps<"span">(
       {
         className: cn(
-          badgeVariants({ variant: resolvedVariant, size, glass: Boolean(glass) }),
+          badgeVariants({ variant: resolvedVariant, size, glass: useGlass }),
           className
         ),
         children: useGlass ? (
@@ -169,7 +174,8 @@ function Badge({
       slot: "badge",
       variant: resolvedVariant,
       size,
-      glass: Boolean(glass),
+      glass: useGlass,
+      surface,
     },
   })
 }

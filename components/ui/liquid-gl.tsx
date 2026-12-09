@@ -647,6 +647,9 @@ function createEngine(): Engine | null {
       onStale: () => void
     }
   ) => {
+    // Flush any earlier views already drawn into the shared atlas this frame so
+    // nested or overlapping glass snapshots read fresh pixels instead of stale canvases.
+    if (copies.length) flush()
     const width = Math.max(1, box.width)
     const height = Math.max(1, box.height)
     const scale = Math.min(dpr, MAX_SNAPSHOT / Math.max(width, height))
@@ -1094,13 +1097,26 @@ function createEngine(): Engine | null {
     frame = 0
     const now = performance.now()
     let moving = false
+    let hasDirty = false
     for (const view of views) {
+      if (view.dirty) hasDirty = true
       if (view.movingUntil > now) {
         view.pending = true
         moving = true
       }
     }
-    for (const view of views) {
+    const ordered =
+      hasDirty && views.size > 1
+        ? [...views].sort((a, b) => {
+            if (a.host === b.host) return 0
+            const pos = a.host.compareDocumentPosition(b.host)
+            if (pos & Node.DOCUMENT_POSITION_DISCONNECTED) return 0
+            if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1
+            if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1
+            return 0
+          })
+        : views
+    for (const view of ordered) {
       // Glass its owner moves frame by frame is drawn by the owner (`render()`),
       // once ahead of time so the first press does not pay for warming up
       if (view.manual) {
