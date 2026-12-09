@@ -52,9 +52,9 @@ function useIconDock() {
 export interface IconDockProps
   extends Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> {
   /**
-   * `horizontal`: an item opens sideways, its title above its description.
-   * `vertical`: an item opens downward, its title and description in vertical
-   * text as two columns, pushing the icons under it down.
+   * `horizontal` lays icons in a row; `vertical` stacks them in a column.
+   * In either orientation, an item opens sideways with its title above its
+   * description.
    * @default "horizontal"
    */
   orientation?: "horizontal" | "vertical"
@@ -195,12 +195,11 @@ export interface IconDockItemProps
   /** Shown at all times. */
   icon: React.ReactNode
   /**
-   * First line of the open item (first column in a vertical dock); also the
-   * item's accessible name.
+   * First line of the open item; also the item's accessible name.
    */
   title?: React.ReactNode
   /**
-   * In a lighter tone after the title; read as the item's description. Without
+   * In a lighter tone below the title; read as the item's description. Without
    * a title it is shown alone and names the item.
    */
   description?: React.ReactNode
@@ -230,7 +229,6 @@ function IconDockItem({
   const descriptionId = React.useId()
   const pointerType = React.useRef<string | null>(null)
   const { reduceMotion, orientation } = dock
-  const vertical = orientation === "vertical"
 
   const hasTitle = hasContent(title)
   const hasDescription = hasContent(description)
@@ -243,10 +241,6 @@ function IconDockItem({
   const glass = useInheritedGlass()
   const onGlass = useOverGlass()
   const material = onGlass ? "over-glass" : glass ? "glass" : "bordered"
-
-  // A row opens sideways, a column downward: the item keeps the icon's width
-  // and its details run in vertical text
-  const size = vertical ? "height" : "width"
 
   return useRender({
     defaultTagName: "button",
@@ -262,12 +256,9 @@ function IconDockItem({
       "aria-disabled": render && disabled ? true : undefined,
       "aria-describedby": hasTitle && hasDescription ? descriptionId : undefined,
       className: cn(
-        "group/icon-dock-item relative isolate flex shrink-0 cursor-pointer text-start outline-none select-none",
-        vertical
-          ? // Concentric with the icon: a circle closed, a tall capsule open
-            "w-11 flex-col items-center rounded-full md:w-9"
-          : // Only the open item gives way when the row runs out of room (its text truncates)
-            "h-11 min-w-0 items-center rounded-full data-expanded:shrink md:h-9",
+        "group/icon-dock-item relative isolate flex h-11 min-w-0 max-w-full shrink-0 cursor-pointer items-center rounded-full text-start outline-none select-none md:h-9",
+        // Only the open item gives way when the row runs out of room (its text truncates)
+        orientation === "horizontal" && "data-expanded:shrink",
         "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
         !reduceMotion &&
           "transition-[scale] duration-200 ease-out active:scale-[0.96]",
@@ -324,46 +315,28 @@ function IconDockItem({
           {hasDetails ? (
             <motion.span
               initial={false}
-              animate={{ [size]: expanded ? "auto" : 0 }}
+              animate={{ width: expanded ? "auto" : 0 }}
               transition={reduceMotion ? { duration: 0 } : EXPAND_SPRING}
-              className={cn(
-                "flex overflow-hidden",
-                vertical ? "min-h-0 justify-center" : "min-w-0"
-              )}
+              className="flex min-w-0 overflow-hidden"
             >
               <motion.span
                 initial={false}
                 animate={
                   reduceMotion
-                    ? { opacity: expanded ? 1 : 0 }
+                    ? // Still sets the filter: the reduced-motion preference is
+                      // read after hydration, and a blur left by the first
+                      // render would otherwise stay on the text
+                      { opacity: expanded ? 1 : 0, filter: "blur(0px)" }
                     : {
                         opacity: expanded ? 1 : 0,
                         filter: expanded ? "blur(0px)" : "blur(4px)",
                       }
                 }
                 transition={reduceMotion ? FADE_ONLY : expanded ? DETAILS_IN : DETAILS_OUT}
-                className={cn(
-                  "flex leading-tight whitespace-nowrap",
-                  vertical
-                    ? // Vertical text, letters kept upright one under another:
-                      // the title and the description become two columns read
-                      // top to bottom, the title first. In this writing mode
-                      // `flex-col` lays them side by side, and only physical
-                      // paddings / sizes keep their meaning.
-                      "flex-col items-start gap-px pb-3.5 [text-orientation:upright] [writing-mode:vertical-rl] md:pb-3"
-                    : "min-w-0 flex-col items-start pe-4 md:pe-3.5"
-                )}
+                className="flex min-w-0 flex-col items-start pe-4 leading-tight whitespace-nowrap md:pe-3.5"
               >
                 {hasTitle ? (
-                  <span
-                    className={cn(
-                      "truncate text-[15px] font-semibold md:text-[13px]",
-                      !vertical && "tracking-[-0.01em]",
-                      vertical
-                        ? "max-h-(--icon-dock-label-width,12rem)"
-                        : "max-w-(--icon-dock-label-width,15rem)"
-                    )}
-                  >
+                  <span className="max-w-(--icon-dock-label-width,15rem) truncate text-[15px] font-semibold tracking-[-0.01em] md:text-[13px]">
                     {title}
                   </span>
                 ) : null}
@@ -374,11 +347,8 @@ function IconDockItem({
                     // the description instead; alone, it names the item
                     aria-hidden={hasTitle ? true : undefined}
                     className={cn(
-                      "truncate text-[13px] text-muted-foreground md:text-[11.5px]",
-                      material === "glass" && "text-(--lq-text-dim)",
-                      vertical
-                        ? "max-h-(--icon-dock-label-width,12rem)"
-                        : "max-w-(--icon-dock-label-width,15rem)"
+                      "max-w-(--icon-dock-label-width,15rem) truncate text-[13px] text-muted-foreground md:text-[11.5px]",
+                      material === "glass" && "text-(--lq-text-dim)"
                     )}
                   >
                     {description}

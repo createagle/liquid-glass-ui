@@ -17,7 +17,7 @@ Jedes Element ist ein Glas-Icon, bis Sie darauf zeigen: Dann wächst es zu einer
 - **Desktop (`>= 768px`)**: Hover öffnet ein Element, das Verlassen der Reihe klappt es wieder zu. Nur eine echte Mausbewegung wählt ein Element, sodass Icons, die unter einen ruhenden Cursor gleiten, nie übernehmen.
 - **Touch**: Der erste Tipp öffnet ein Element, der zweite führt seine Aktion aus oder folgt seinem Link; ein Tipp an anderer Stelle klappt es zu. Entschieden wird nach Zeigertyp, nicht nach Viewport-Breite.
 - **Tastatur**: Das Element mit dem Tastaturfokus öffnet sich.
-- **Horizontal oder vertikal**: In einer Reihe öffnet sich ein Element zur Seite, der Titel über der Beschreibung; in einer Spalte öffnet es sich nach unten, Titel und Beschreibung stehen in vertikaler Schrift als zwei Spalten, und die folgenden Icons rücken nach unten. Das Element behält die Breite des Icons.
+- **Horizontal oder vertikal**: ordnet Icons in einer Reihe oder einer Spalte an; in beiden Ausrichtungen öffnet sich ein Element zur Seite mit dem Titel über der Beschreibung, und in einer Spalte werden die Icons an der Startkante ausgerichtet gestapelt, ohne die anderen zu verschieben.
 - **Material**: Jedes Element ist ein eigenes Liquid-Glass-Steuerelement; `glass={false}` ist zu 100 % deckend, und auf einer Glasfläche werden die Elemente zu flachen Over-Glass-Füllungen.
 
 ## Live-Vorschau
@@ -60,7 +60,7 @@ export function AppDock() {
 
 ## Vertikal
 
-`orientation="vertical"` stapelt die Icons. Ein Element öffnet sich nach unten: Titel und Beschreibung erscheinen unter dem Icon in vertikaler Schrift als zwei Spalten, der Titel zuerst, und die Icons darunter rücken nach unten. Fixieren Sie die Oberkante der Spalte (nicht vertikal zentrieren), damit sich die Icons nur nach unten bewegen.
+`orientation="vertical"` stapelt die Icons in einer Spalte, während sich jedes Element weiterhin zur Seite öffnet – der Titel über der Beschreibung – und die übrigen Icons an Ort und Stelle bleiben. Fixieren Sie die Startkante der Spalte (oder platzieren Sie sie in einer Spur mit fester Breite), damit sich die Spalte beim Öffnen eines Elements nicht seitlich verschiebt.
 
 <ComponentPreview name="icon-dock-vertical" />
 
@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Breite der Details
 
-Titel und Beschreibung stehen jeweils auf einer Zeile und enden mit Auslassungspunkten: bis `15rem` breit in einer Reihe, in der bei Platzmangel zuerst das geöffnete Element schmaler wird, und bis `12rem` hoch in einer Spalte. Ändern Sie das mit der Variable `--icon-dock-label-width`, etwa `className="[--icon-dock-label-width:20rem]"`.
+Titel und Beschreibung stehen jeweils auf einer Zeile und enden mit Auslassungspunkten, bis zu `15rem` breit (wobei bei Platzmangel in einer Reihe zuerst das geöffnete Element schmaler wird). Ändern Sie das mit der Variable `--icon-dock-label-width`, etwa `className="[--icon-dock-label-width:20rem]"`.
 
 ## Props API
 
@@ -102,7 +102,7 @@ Akzeptiert außerdem alle `<div>`-Props.
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Reihe, die sich zur Seite öffnet, oder Spalte, die sich nach unten öffnet |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Ordnet Icons in einer Reihe oder einer Spalte an (beide öffnen sich zur Seite) |
 | `value` | `string \| null` | — | Das geöffnete Element (kontrolliert) |
 | `defaultValue` | `string \| null` | `null` | Das beim ersten Rendern geöffnete Element |
 | `onValueChange` | `(value: string \| null) => void` | — | Wird aufgerufen, wenn sich ein Element öffnet, oder mit `null`, wenn alle zuklappen |
@@ -116,8 +116,8 @@ Akzeptiert außerdem alle `<button>`-Props.
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
 | `icon` | `ReactNode` | — | Immer sichtbar |
-| `title` | `ReactNode` | — | Erste Zeile (in einer vertikalen Leiste erste Spalte) des geöffneten Elements; zugleich sein zugänglicher Name |
-| `description` | `ReactNode` | — | Nach dem Titel in hellerem Ton, gelesen als Beschreibung des Elements; ohne Titel erscheint sie allein und benennt das Element |
+| `title` | `ReactNode` | — | Erste Zeile des geöffneten Elements; zugleich sein zugänglicher Name |
+| `description` | `ReactNode` | — | Unter dem Titel in hellerem Ton, gelesen als Beschreibung des Elements; ohne Titel erscheint sie allein und benennt das Element |
 | `value` | `string` | generiert | Kennzeichnet das Element für `value` / `onValueChange` |
 | `render` | `ReactElement` | `<button>` | Rendert das Element als anderes Element, etwa als Link |
 | `disabled` | `boolean` | `false` | Öffnet sich nie und ist nicht anklickbar |

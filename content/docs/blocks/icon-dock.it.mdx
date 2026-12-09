@@ -17,7 +17,7 @@ Ogni elemento è un'icona di vetro finché non la indichi: allora si allarga in 
 - **Desktop (`>= 768px`)**: il passaggio del puntatore apre un elemento e uscire dalla fila lo richiude. Solo un vero movimento del mouse sceglie un elemento, così le icone che scivolano sotto un cursore fermo non prendono mai il posto.
 - **Touch**: il primo tocco apre un elemento, il secondo esegue la sua azione o segue il suo link; un tocco altrove lo richiude. Deciso dal tipo di puntatore, non dalla larghezza del viewport.
 - **Tastiera**: si apre l'elemento che ha il focus della tastiera.
-- **Orizzontale o verticale**: in fila, un elemento si apre di lato con il titolo sopra la descrizione; in colonna si apre verso il basso, con titolo e descrizione in testo verticale su due colonne, e spinge in basso le icone successive. L'elemento mantiene la larghezza dell'icona.
+- **Orizzontale o verticale**: dispone le icone in fila o in colonna; in entrambi gli orientamenti l'elemento si apre di lato con il titolo sopra la descrizione, e in colonna le icone si impilano allineate al bordo iniziale senza spostare le altre.
 - **Materiale**: ogni elemento è un controllo Liquid Glass a sé; `glass={false}` è opaco al 100% e, su una superficie di vetro, gli elementi diventano riempimenti piatti Over-Glass.
 
 ## Anteprima dal vivo
@@ -60,7 +60,7 @@ export function AppDock() {
 
 ## Verticale
 
-`orientation="vertical"` impila le icone. Un elemento si apre verso il basso: titolo e descrizione compaiono sotto l'icona in testo verticale, su due colonne con il titolo per primo, e le icone sottostanti scendono. Fissa il bordo superiore della colonna (non centrarla in verticale), così le icone si muovono solo verso il basso.
+`orientation="vertical"` impila le icone in colonna mentre ogni elemento continua ad aprirsi di lato con il titolo sopra la descrizione, lasciando ferme le altre icone. Fissa il bordo iniziale della colonna (o inseriscila in una traccia a larghezza fissa) affinché la colonna non si sposti lateralmente all'apertura di un elemento.
 
 <ComponentPreview name="icon-dock-vertical" />
 
@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Larghezza dei dettagli
 
-Titolo e descrizione occupano una riga ciascuno e terminano con i puntini di sospensione: fino a `15rem` di larghezza in fila, dove se manca spazio si restringe prima l'elemento aperto, e fino a `12rem` di altezza in colonna. Cambiala con la variabile `--icon-dock-label-width`, ad esempio `className="[--icon-dock-label-width:20rem]"`.
+Titolo e descrizione occupano una riga ciascuno e terminano con i puntini di sospensione, fino a `15rem` di larghezza (dove se manca spazio nella fila si restringe prima l'elemento aperto). Cambiala con la variabile `--icon-dock-label-width`, ad esempio `className="[--icon-dock-label-width:20rem]"`.
 
 ## Props API
 
@@ -102,7 +102,7 @@ Accetta anche tutte le prop di `<div>`.
 
 | Prop | Tipo | Predefinito | Descrizione |
 | :--- | :--- | :--- | :--- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Fila che si apre di lato, o colonna che si apre verso il basso |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Dispone le icone in fila o in colonna (entrambe si aprono di lato) |
 | `value` | `string \| null` | — | L'elemento aperto (controllato) |
 | `defaultValue` | `string \| null` | `null` | L'elemento aperto al primo rendering |
 | `onValueChange` | `(value: string \| null) => void` | — | Chiamata quando un elemento si apre, o con `null` quando tutti si richiudono |
@@ -116,8 +116,8 @@ Accetta anche tutte le prop di `<button>`.
 | Prop | Tipo | Predefinito | Descrizione |
 | :--- | :--- | :--- | :--- |
 | `icon` | `ReactNode` | — | Sempre visibile |
-| `title` | `ReactNode` | — | Prima riga (prima colonna in verticale) dell'elemento aperto; anche il suo nome accessibile |
-| `description` | `ReactNode` | — | Dopo il titolo con un tono più chiaro, letta come descrizione dell'elemento; senza titolo compare da sola e dà il nome all'elemento |
+| `title` | `ReactNode` | — | Prima riga dell'elemento aperto; anche il suo nome accessibile |
+| `description` | `ReactNode` | — | Sotto il titolo con un tono più chiaro, letta come descrizione dell'elemento; senza titolo compare da sola e dà il nome all'elemento |
 | `value` | `string` | generato | Identifica l'elemento per `value` / `onValueChange` |
 | `render` | `ReactElement` | `<button>` | Rende l'elemento come un altro, ad esempio un link |
 | `disabled` | `boolean` | `false` | Non si apre e non è cliccabile |

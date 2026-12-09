@@ -1665,8 +1665,8 @@ export const DEMO_REGISTRY = {
     filePath: 'components/demos/icon-dock-demos.tsx',
     exportName: 'IconDockVerticalDemo',
     glassCompare: true,
-    mobileHeight: 640,
-    tabletHeight: 620,
+    mobileHeight: 360,
+    tabletHeight: 360,
   },
   'kbd-demo': {
     title: '快捷键',

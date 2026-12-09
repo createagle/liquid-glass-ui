@@ -19,7 +19,7 @@ keywords:
 - **桌面端（`>= 768px`）**：鼠标悬停展开，移出整行后收起。只有鼠标真正移动才会切换，图标在静止的光标下滑过时不会抢走展开状态。
 - **触屏**：第一次点按展开，第二次点按才执行操作或打开链接；点按其他地方收起。按指针类型判断，与视口宽度无关。
 - **键盘**：获得键盘焦点的一项自动展开。
-- **横向或纵向**：横向时向旁边展开，标题在上、描述在下；纵向时向下展开，标题和描述改为竖排文字、排成两列，并把下面的图标往下推，展开项保持图标的宽度。
+- **横向或纵向**：支持排成一行或一列；两种方向均向旁边展开，标题在上、描述在下。纵向排列时图标对齐起始边堆叠，不会推移其他图标。
 - **材质**：每一项都是独立的液态玻璃控件；`glass={false}` 为 100% 不透明，放在玻璃表面上时自动改为 Over-Glass 平涂。
 
 ## 实时预览
@@ -62,7 +62,7 @@ export function AppDock() {
 
 ## 纵向排列
 
-`orientation="vertical"` 把图标竖着排。展开时向下展开：标题和描述以竖排文字排成两列显示在图标下方（标题在前），下面的图标随之下移。请固定这一列的顶边（不要垂直居中），这样图标只会往下移动。
+`orientation="vertical"` 把图标竖着排成一列，每一项仍向旁边展开、标题在上、描述在下，其他图标保持原位。请固定这一列的起始边（或放进固定宽度的容器中），以免展开时整列横向晃动。
 
 <ComponentPreview name="icon-dock-vertical" />
 
@@ -94,7 +94,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## 详情宽度
 
-标题和描述各占一行，超出显示省略号：横向时最宽 `15rem`，整行空间不够时展开项先变窄；纵向时最长 `12rem`。用 `--icon-dock-label-width` 变量修改，例如 `className="[--icon-dock-label-width:20rem]"`。
+标题和描述各占一行，超出显示省略号，最宽 `15rem`（整行空间不够时展开项先变窄）。用 `--icon-dock-label-width` 变量修改，例如 `className="[--icon-dock-label-width:20rem]"`。
 
 ## Props API
 
@@ -104,7 +104,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 横向（向旁边展开）或纵向（向下展开） |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 横向一行或纵向一列（均向旁边展开） |
 | `value` | `string \| null` | — | 当前展开的项（受控） |
 | `defaultValue` | `string \| null` | `null` | 首次渲染时展开的项 |
 | `onValueChange` | `(value: string \| null) => void` | — | 有项展开时调用；全部收起时传 `null` |
@@ -118,8 +118,8 @@ const [open, setOpen] = React.useState<string | null>(null)
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `icon` | `ReactNode` | — | 始终显示的图标 |
-| `title` | `ReactNode` | — | 展开后的第一行（纵向时为第一列），同时是这一项的无障碍名称 |
-| `description` | `ReactNode` | — | 标题之后的浅色文字，读屏软件作为这一项的描述读出；没有标题时单独显示，并作为这一项的名称 |
+| `title` | `ReactNode` | — | 展开后的第一行，同时是这一项的无障碍名称 |
+| `description` | `ReactNode` | — | 标题下方的浅色文字，读屏软件作为这一项的描述读出；没有标题时单独显示，并作为这一项的名称 |
 | `value` | `string` | 自动生成 | 供 `value` / `onValueChange` 识别这一项 |
 | `render` | `ReactElement` | `<button>` | 渲染为其他元素，例如链接 |
 | `disabled` | `boolean` | `false` | 不会展开，也不能点击 |

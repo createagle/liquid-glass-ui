@@ -17,7 +17,7 @@ Each item is a glass icon until you point at it. The open item grows into a caps
 - **Desktop (`>= 768px`)**: hovering opens an item and leaving the row folds it back. Only a real mouse move picks an item, so icons sliding under a still cursor never take over.
 - **Touch**: the first tap opens an item, the second runs its action or follows its link; a tap anywhere else folds it back. Decided by the pointer type, not the viewport width.
 - **Keyboard**: the item with keyboard focus opens.
-- **Horizontal or vertical**: in a row an item opens sideways, its title above its description; in a column it opens downward, its title and description in vertical text as two columns, and pushes the icons under it down. The item keeps the icon's width.
+- **Horizontal or vertical**: lays out icons in a row or a column; in either orientation an item opens sideways with its title above its description, and in a column the icons stack aligned to the start edge without shifting the other icons.
 - **Material**: every item is its own Liquid Glass control; `glass={false}` is 100% opaque, and on a glass surface the items turn into flat Over-Glass fills.
 
 ## Live Preview
@@ -60,7 +60,7 @@ export function AppDock() {
 
 ## Vertical
 
-`orientation="vertical"` stacks the icons. An item opens downward: its title and description run in vertical text as two columns under the icon, the title first, and the icons under it move down. Pin the column's top edge (do not center it vertically), so the icons only move down.
+`orientation="vertical"` stacks the icons in a column while each item still opens sideways with its title above its description, leaving the other icons in place. Pin the column's start edge (or place it in a fixed-width track) so the column does not shift sideways when an item opens.
 
 <ComponentPreview name="icon-dock-vertical" />
 
@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Width of the Details
 
-The title and description stay on one line each and end in an ellipsis: up to `15rem` wide in a row, where the open item narrows first when the row runs out of room, and up to `12rem` tall in a column. Change it with the `--icon-dock-label-width` variable, such as `className="[--icon-dock-label-width:20rem]"`.
+The title and description stay on one line each and end in an ellipsis, up to `15rem` wide (narrowing first when a row runs out of room). Change it with the `--icon-dock-label-width` variable, such as `className="[--icon-dock-label-width:20rem]"`.
 
 ## Props API
 
@@ -102,7 +102,7 @@ Also accepts every `<div>` prop.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | A row that opens sideways, or a column that opens downward |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Lays out icons in a row or a column (both open sideways) |
 | `value` | `string \| null` | — | The open item (controlled) |
 | `defaultValue` | `string \| null` | `null` | The item open on first render |
 | `onValueChange` | `(value: string \| null) => void` | — | Called when an item opens, or with `null` when all of them fold back |
@@ -116,8 +116,8 @@ Also accepts every `<button>` prop.
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `icon` | `ReactNode` | — | Shown at all times |
-| `title` | `ReactNode` | — | First line (first column in a vertical dock) of the open item; also the item's accessible name |
-| `description` | `ReactNode` | — | After the title in a lighter tone, read as the item's description; without a title it is shown alone and names the item |
+| `title` | `ReactNode` | — | First line of the open item; also the item's accessible name |
+| `description` | `ReactNode` | — | Below the title in a lighter tone, read as the item's description; without a title it is shown alone and names the item |
 | `value` | `string` | generated | Identifies the item for `value` / `onValueChange` |
 | `render` | `ReactElement` | `<button>` | Renders the item as another element, such as a link |
 | `disabled` | `boolean` | `false` | Never opens and cannot be clicked |

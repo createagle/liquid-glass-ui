@@ -19,7 +19,7 @@ keywords:
 - **桌面端（`>= 768px`）**：滑鼠懸停展開，移出整列後收起。只有滑鼠真正移動才會切換，圖示在靜止的游標下滑過時不會搶走展開狀態。
 - **觸控**：第一次點按展開，第二次點按才執行操作或開啟連結；點按其他地方收起。依指標類型判斷，與視窗寬度無關。
 - **鍵盤**：取得鍵盤焦點的一項自動展開。
-- **橫向或縱向**：橫向時向旁邊展開，標題在上、描述在下；縱向時向下展開，標題和描述改為直排文字、排成兩欄，並把下面的圖示往下推，展開項保持圖示的寬度。
+- **橫向或縱向**：支援排成一列或一欄；兩種方向均向旁邊展開，標題在上、描述在下。縱向排列時圖示對齊起始邊堆疊，不會推移其他圖示。
 - **材質**：每一項都是獨立的液態玻璃控制項；`glass={false}` 為 100% 不透明，放在玻璃表面上時自動改為 Over-Glass 平塗。
 
 ## 即時預覽
@@ -62,7 +62,7 @@ export function AppDock() {
 
 ## 縱向排列
 
-`orientation="vertical"` 把圖示直向排列。展開時向下展開：標題和描述以直排文字排成兩欄顯示在圖示下方（標題在前），下面的圖示隨之下移。請固定這一欄的頂邊（不要垂直置中），這樣圖示只會往下移動。
+`orientation="vertical"` 把圖示直向排成一欄，每一項仍向旁邊展開、標題在上、描述在下，其他圖示保持原位。請固定這一欄的起始邊（或放進固定寬度的容器中），以免展開時整欄橫向晃動。
 
 <ComponentPreview name="icon-dock-vertical" />
 
@@ -94,7 +94,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## 詳情寬度
 
-標題和描述各佔一行，超出顯示省略號：橫向時最寬 `15rem`，整列空間不夠時展開項先變窄；縱向時最長 `12rem`。用 `--icon-dock-label-width` 變數修改，例如 `className="[--icon-dock-label-width:20rem]"`。
+標題和描述各佔一行，超出顯示省略號，最寬 `15rem`（整列空間不夠時展開項先變窄）。用 `--icon-dock-label-width` 變數修改，例如 `className="[--icon-dock-label-width:20rem]"`。
 
 ## Props API
 
@@ -104,7 +104,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 | 屬性 | 型別 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 橫向（向旁邊展開）或縱向（向下展開） |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 橫向一列或縱向一欄（均向旁邊展開） |
 | `value` | `string \| null` | — | 目前展開的項（受控） |
 | `defaultValue` | `string \| null` | `null` | 首次渲染時展開的項 |
 | `onValueChange` | `(value: string \| null) => void` | — | 有項展開時呼叫；全部收起時傳 `null` |
@@ -118,8 +118,8 @@ const [open, setOpen] = React.useState<string | null>(null)
 | 屬性 | 型別 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
 | `icon` | `ReactNode` | — | 始終顯示的圖示 |
-| `title` | `ReactNode` | — | 展開後的第一行（縱向時為第一欄），同時是這一項的無障礙名稱 |
-| `description` | `ReactNode` | — | 標題之後的淺色文字，讀屏軟體作為這一項的描述讀出；沒有標題時單獨顯示，並作為這一項的名稱 |
+| `title` | `ReactNode` | — | 展開後的第一行，同時是這一項的無障礙名稱 |
+| `description` | `ReactNode` | — | 標題下方的淺色文字，讀屏軟體作為這一項的描述讀出；沒有標題時單獨顯示，並作為這一項的名稱 |
 | `value` | `string` | 自動產生 | 供 `value` / `onValueChange` 識別這一項 |
 | `render` | `ReactElement` | `<button>` | 渲染為其他元素，例如連結 |
 | `disabled` | `boolean` | `false` | 不會展開，也不能點擊 |

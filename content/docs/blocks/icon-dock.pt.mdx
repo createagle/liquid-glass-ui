@@ -17,7 +17,7 @@ Cada item é um ícone de vidro até você apontar para ele: então ele cresce a
 - **Desktop (`>= 768px`)**: passar o ponteiro abre um item e sair da fileira o recolhe. Só um movimento real do mouse escolhe um item, então ícones que deslizam sob um cursor parado nunca tomam o lugar.
 - **Toque**: o primeiro toque abre um item, o segundo executa sua ação ou segue seu link; um toque em qualquer outro lugar o recolhe. Decidido pelo tipo de ponteiro, não pela largura do viewport.
 - **Teclado**: o item com o foco do teclado se abre.
-- **Horizontal ou vertical**: em fileira, um item se abre para o lado com o título acima da descrição; em coluna, abre-se para baixo, com título e descrição em texto vertical em duas colunas, e empurra os ícones seguintes para baixo. O item mantém a largura do ícone.
+- **Horizontal ou vertical**: dispõe os ícones em fileira ou em coluna; em ambas as orientações, um item se abre para o lado com o título acima da descrição e, em coluna, os ícones se empilham alinhados à borda inicial sem deslocar os outros.
 - **Material**: cada item é um controle Liquid Glass próprio; `glass={false}` é 100% opaco e, sobre uma superfície de vidro, os itens viram preenchimentos planos Over-Glass.
 
 ## Pré-visualização
@@ -60,7 +60,7 @@ export function AppDock() {
 
 ## Vertical
 
-`orientation="vertical"` empilha os ícones. Um item se abre para baixo: título e descrição aparecem sob o ícone em texto vertical, em duas colunas e com o título primeiro, e os ícones abaixo descem. Fixe a borda superior da coluna (não a centralize na vertical) para que os ícones só se movam para baixo.
+`orientation="vertical"` empilha os ícones em coluna enquanto cada item continua se abrindo para o lado com o título acima da descrição, deixando os outros ícones parados. Fixe a borda inicial da coluna (ou coloque-a em uma faixa de largura fixa) para que a coluna não se desloque lateralmente quando um item se abrir.
 
 <ComponentPreview name="icon-dock-vertical" />
 
@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Largura dos detalhes
 
-Título e descrição ficam em uma linha cada e terminam em reticências: até `15rem` de largura em fileira, onde o item aberto estreita primeiro quando falta espaço, e até `12rem` de altura em coluna. Altere com a variável `--icon-dock-label-width`, por exemplo `className="[--icon-dock-label-width:20rem]"`.
+Título e descrição ficam em uma linha cada e terminam em reticências, com até `15rem` de largura (estreitando primeiro o item aberto quando faltar espaço na fileira). Altere com a variável `--icon-dock-label-width`, por exemplo `className="[--icon-dock-label-width:20rem]"`.
 
 ## Props API
 
@@ -102,7 +102,7 @@ Também aceita todas as props de `<div>`.
 
 | Prop | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Fileira que se abre para o lado, ou coluna que se abre para baixo |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Dispõe os ícones em fileira ou em coluna (ambas se abrem para o lado) |
 | `value` | `string \| null` | — | O item aberto (controlado) |
 | `defaultValue` | `string \| null` | `null` | O item aberto na primeira renderização |
 | `onValueChange` | `(value: string \| null) => void` | — | Chamada quando um item se abre, ou com `null` quando todos se recolhem |
@@ -116,8 +116,8 @@ Também aceita todas as props de `<button>`.
 | Prop | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
 | `icon` | `ReactNode` | — | Sempre visível |
-| `title` | `ReactNode` | — | Primeira linha (primeira coluna na vertical) do item aberto; também seu nome acessível |
-| `description` | `ReactNode` | — | Após o título, em tom mais claro, lida como descrição do item; sem título, aparece sozinha e dá nome ao item |
+| `title` | `ReactNode` | — | Primeira linha do item aberto; também seu nome acessível |
+| `description` | `ReactNode` | — | Abaixo do título, em tom mais claro, lida como descrição do item; sem título, aparece sozinha e dá nome ao item |
 | `value` | `string` | gerado | Identifica o item para `value` / `onValueChange` |
 | `render` | `ReactElement` | `<button>` | Renderiza o item como outro elemento, como um link |
 | `disabled` | `boolean` | `false` | Não se abre e não pode ser clicado |

@@ -1076,8 +1076,8 @@ export const DEMO_META: Record<string, DemoMeta> = {
     title: 'Vertical',
     filePath: 'components/demos/icon-dock-demos.tsx',
     exportName: 'IconDockVerticalDemo',
-    mobileHeight: 640,
-    tabletHeight: 620,
+    mobileHeight: 360,
+    tabletHeight: 360,
   },
   'kbd-demo': {
     title: 'Keyboard Shortcuts',

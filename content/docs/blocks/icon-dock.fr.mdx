@@ -17,7 +17,7 @@ Chaque élément est une icône de verre jusqu'à ce que vous la pointiez : elle
 - **Bureau (`>= 768px`)** : le survol ouvre un élément et quitter la rangée le replie. Seul un vrai mouvement de souris choisit un élément : les icônes qui glissent sous un curseur immobile ne prennent jamais la place.
 - **Tactile** : le premier toucher ouvre un élément, le second exécute son action ou suit son lien ; un toucher ailleurs le replie. Déterminé par le type de pointeur, pas par la largeur du viewport.
 - **Clavier** : l'élément qui a le focus clavier s'ouvre.
-- **Horizontale ou verticale** : en rangée, un élément s'ouvre sur le côté, le titre au-dessus de la description ; en colonne, il s'ouvre vers le bas, le titre et la description en texte vertical sur deux colonnes, et pousse les icônes suivantes vers le bas. L'élément garde la largeur de l'icône.
+- **Horizontale ou verticale** : dispose les icônes en rangée ou en colonne ; dans les deux cas, un élément s'ouvre sur le côté avec le titre au-dessus de la description, et en colonne les icônes s'empilent alignées au bord de départ sans déplacer les autres.
 - **Matière** : chaque élément est son propre contrôle Liquid Glass ; `glass={false}` est opaque à 100 %, et sur une surface de verre les éléments deviennent des aplats Over-Glass.
 
 ## Aperçu en direct
@@ -60,7 +60,7 @@ export function AppDock() {
 
 ## Verticale
 
-`orientation="vertical"` empile les icônes. Un élément s'ouvre vers le bas : son titre et sa description apparaissent sous l'icône en texte vertical, sur deux colonnes, le titre en premier, et les icônes en dessous descendent. Fixez le bord supérieur de la colonne (ne la centrez pas verticalement) pour que les icônes ne bougent que vers le bas.
+`orientation="vertical"` empile les icônes en colonne tout en laissant chaque élément s'ouvrir sur le côté avec le titre au-dessus de la description, sans déplacer les autres icônes. Fixez le bord de départ de la colonne (ou placez-la dans une piste de largeur fixe) pour que la colonne ne glisse pas latéralement lorsqu'un élément s'ouvre.
 
 <ComponentPreview name="icon-dock-vertical" />
 
@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Largeur des détails
 
-Le titre et la description tiennent chacun sur une ligne et se terminent par des points de suspension : jusqu'à `15rem` de large en rangée, où l'élément ouvert rétrécit d'abord quand la place manque, et jusqu'à `12rem` de haut en colonne. Changez-la avec la variable `--icon-dock-label-width`, par exemple `className="[--icon-dock-label-width:20rem]"`.
+Le titre et la description tiennent chacun sur une ligne et se terminent par des points de suspension, jusqu'à `15rem` de large (l'élément ouvert rétrécit d'abord quand la place manque dans la rangée). Changez-la avec la variable `--icon-dock-label-width`, par exemple `className="[--icon-dock-label-width:20rem]"`.
 
 ## Props API
 
@@ -102,7 +102,7 @@ Accepte aussi toutes les props de `<div>`.
 
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Rangée qui s'ouvre sur le côté, ou colonne qui s'ouvre vers le bas |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Dispose les icônes en rangée ou en colonne (les deux s'ouvrent sur le côté) |
 | `value` | `string \| null` | — | L'élément ouvert (contrôlé) |
 | `defaultValue` | `string \| null` | `null` | L'élément ouvert au premier rendu |
 | `onValueChange` | `(value: string \| null) => void` | — | Appelée quand un élément s'ouvre, ou avec `null` quand tous se replient |
@@ -116,8 +116,8 @@ Accepte aussi toutes les props de `<button>`.
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |
 | `icon` | `ReactNode` | — | Toujours affichée |
-| `title` | `ReactNode` | — | Première ligne (première colonne en vertical) de l'élément ouvert ; aussi son nom accessible |
-| `description` | `ReactNode` | — | Après le titre, dans un ton plus clair, lue comme description de l'élément ; sans titre, elle s'affiche seule et nomme l'élément |
+| `title` | `ReactNode` | — | Première ligne de l'élément ouvert ; aussi son nom accessible |
+| `description` | `ReactNode` | — | Sous le titre, dans un ton plus clair, lue comme description de l'élément ; sans titre, elle s'affiche seule et nomme l'élément |
 | `value` | `string` | générée | Identifie l'élément pour `value` / `onValueChange` |
 | `render` | `ReactElement` | `<button>` | Rend l'élément sous une autre forme, par exemple un lien |
 | `disabled` | `boolean` | `false` | Ne s'ouvre pas et ne peut pas être cliqué |

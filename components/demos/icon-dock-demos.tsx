@@ -57,19 +57,21 @@ const PLACES: DockEntry[] = [
 
 export function IconDockVerticalDemo({ glass = true }: { glass?: boolean }) {
   return (
-    // Top-aligned: an item opens downward, so the icons above it never move
-    <div className="flex min-h-[27rem] w-full justify-center pt-8">
-      <IconDock glass={glass} orientation="vertical">
-        {PLACES.map((place) => (
-          <IconDockItem
-            key={place.value}
-            value={place.value}
-            icon={place.icon}
-            title={place.title}
-            description={place.description}
-          />
-        ))}
-      </IconDock>
+    // Fixed-width track keeps the column's start edge still while an item opens sideways
+    <div className="flex min-h-56 w-full items-center justify-center">
+      <div className="w-44">
+        <IconDock glass={glass} orientation="vertical">
+          {PLACES.map((place) => (
+            <IconDockItem
+              key={place.value}
+              value={place.value}
+              icon={place.icon}
+              title={place.title}
+              description={place.description}
+            />
+          ))}
+        </IconDock>
+      </div>
     </div>
   );
 }

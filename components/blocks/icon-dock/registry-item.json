@@ -1,6 +1,6 @@
 {
   "title": "Icon Dock",
-  "description": "A row or column of separate Liquid Glass icons; the hovered (or tapped) one opens in place to show its title and description, sideways in a row and downward, in vertical text, in a column.",
+  "description": "A row or column of separate Liquid Glass icons; the hovered (or tapped) one opens sideways in place to show its title and description.",
   "categories": [
     "navigation"
   ],
