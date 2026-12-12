@@ -183,7 +183,8 @@ function parseTokensCss(source) {
         }
       }
       if (scoped.length > 0) {
-        css[scoped.join(', ')] = Object.fromEntries(declarations);
+        const key = scoped.join(', ');
+        css[key] = { ...css[key], ...Object.fromEntries(declarations) };
       }
       return '';
     });

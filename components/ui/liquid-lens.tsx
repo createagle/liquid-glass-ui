@@ -975,6 +975,11 @@ export interface SpringLoop {
   snap: () => void
   stop: () => void
   reduced: boolean
+  /**
+   * Go on painting with every spring at rest: a lens held over a page that
+   * changes under it, or moved by something else than its springs.
+   */
+  alive: boolean
 }
 
 export function createSpringLoop(
@@ -986,6 +991,7 @@ export function createSpringLoop(
 
   const loop: SpringLoop = {
     reduced: false,
+    alive: false,
     settle(s, target) {
       s.target = target
       if (loop.reduced) {
@@ -1007,7 +1013,7 @@ export function createSpringLoop(
           settled = (s.held ? false : advance(s, dt)) && settled
         }
         paint()
-        raf = settled ? 0 : requestAnimationFrame(tick)
+        raf = settled && !loop.alive ? 0 : requestAnimationFrame(tick)
       }
       raf = requestAnimationFrame(tick)
     },

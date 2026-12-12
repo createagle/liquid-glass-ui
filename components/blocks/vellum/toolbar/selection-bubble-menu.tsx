@@ -42,10 +42,10 @@ import {
 import { Input } from "@/components/ui/input"
 import { cn } from "cn"
 import {
-  LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import type { VellumMessages } from "../i18n"
@@ -314,7 +314,7 @@ export function SelectionBubbleMenu({
       >
         <LiquidOpaqueSurface enabled={!glass}>
         <LiquidSurfaceBackdrop radius="auto" bezel={14} size="menu" />
-        <LiquidMaterial glass={glass}>
+        <OverGlass opaque={!glass}>
         <div className="flex min-w-0 flex-1 items-center gap-0.5 max-md:overflow-x-auto">
         <DropdownMenu
           open={panel === "turnInto"}
@@ -510,7 +510,7 @@ export function SelectionBubbleMenu({
           </PopoverContent>
         </Popover>
         </div>
-        </LiquidMaterial>
+        </OverGlass>
         </LiquidOpaqueSurface>
       </div>
     </BubbleMenu>

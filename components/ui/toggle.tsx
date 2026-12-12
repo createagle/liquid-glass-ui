@@ -12,8 +12,9 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
   LiquidSurfaceBackdrop,
-  useOverGlass,
+  OverGlass,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 
 const MotionTogglePrimitive = motion.create(TogglePrimitive)
@@ -155,7 +156,7 @@ function Toggle({
       {...props}
     >
       {useGlass ? <LiquidSurfaceBackdrop size="small" /> : null}
-      {children}
+      <OverGlass enabled={useGlass}>{children}</OverGlass>
     </MotionTogglePrimitive>
   )
 }

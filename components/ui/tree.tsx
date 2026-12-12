@@ -63,10 +63,10 @@ const TREE_MESSAGES: Record<LiquidGlassLocale, TreeMessages> = {
   ar: { title: "اختر", empty: "لا توجد خيارات", clear: "مسح", back: "رجوع", done: "تم" },
 }
 import {
-  LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
   useOverGlass,
 } from "@/components/ui/liquid-surface"
@@ -1469,11 +1469,11 @@ function TreeSelectRoot<T>({
                     ref={scrollRef}
                     className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-1.5"
                   >
-                    <LiquidMaterial glass={glass}>
+                    <OverGlass opaque={!glass}>
                       <TreeAppearanceContext.Provider value="menu">
                         {tree}
                       </TreeAppearanceContext.Provider>
-                    </LiquidMaterial>
+                    </OverGlass>
                   </div>
                 </LiquidOpaqueSurface>
               </PopoverPrimitive.Popup>

@@ -44,12 +44,12 @@ const SELECT_MESSAGES: Record<LiquidGlassLocale, SelectMessages> = {
   ar: { title: "اختر" },
 }
 import {
-  LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
-  useOverGlass,
+  OverGlass,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 import {
   Drawer,
@@ -595,7 +595,7 @@ function SelectTriggerImpl({
       children: (
         <>
           {glassLayer}
-          {children}
+          <OverGlass enabled={variant === "glass"}>{children}</OverGlass>
           {chevron}
         </>
       ),
@@ -620,7 +620,7 @@ function SelectTriggerImpl({
       {...props}
     >
       {glassLayer}
-      {children}
+      <OverGlass enabled={variant === "glass"}>{children}</OverGlass>
       <SelectPrimitive.Icon render={chevron} />
     </MotionSelectTriggerPrimitive>
   )
@@ -755,7 +755,7 @@ function SelectContentImpl({
           <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
           <SelectScrollUpButton />
           <SelectPrimitive.List className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
-            <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
+            <OverGlass opaque={!glass}>{children}</OverGlass>
           </SelectPrimitive.List>
           <SelectScrollDownButton />
           </LiquidOpaqueSurface>

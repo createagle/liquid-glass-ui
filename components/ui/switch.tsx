@@ -24,6 +24,7 @@ import {
 import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 import { useLiquidGlLens, type LiquidGlOptics } from "@/components/ui/liquid-gl"
 
@@ -175,6 +176,10 @@ function Switch({
   ...props
 }: SwitchProps) {
   const glass = useInheritedGlass(glassProp)
+  // On a glass surface the track is flat and lets the surface's own glass through; the thumb
+  // still turns into a lens under the finger
+  const onGlass = useOverGlass()
+  const glassTrack = glass && !onGlass
   const isMobile = useIsMobile()
   const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const isMotionEnabled = !reduceMotion
@@ -433,7 +438,7 @@ function Switch({
     }
   }, [handleGlobalCancel, handleGlobalUp, onPointerMove])
 
-  const activeTrackColorClass = glass
+  const activeTrackColorClass = glassTrack
     ? cn(
         resolvedVariant === "blue"
           ? "bg-(--liquid-blue)/86"
@@ -483,7 +488,7 @@ function Switch({
       {...props}
     >
       {/* Sibling glass track layer so Root never traps Thumb backdrop-filter */}
-      {glass ? (
+      {glassTrack ? (
         <LiquidSurfaceBackdrop
           size="small"
           className="shadow-none"
@@ -494,9 +499,9 @@ function Switch({
         data-slot="switch-track"
         className={cn(
           "pointer-events-none absolute inset-0 overflow-hidden rounded-full",
-          glass
+          glassTrack
             ? "shadow-[inset_0_1px_2px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_-0.5px_0_rgba(255,255,255,0.5)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),0_0_0_0.5px_rgba(255,255,255,0.16)]"
-            : "bg-[color-mix(in_srgb,rgb(148_148_159)_47%,var(--background))] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)]"
+            : "bg-[color-mix(in_srgb,rgb(148_148_159)_47%,var(--liquid-fill-base,var(--background)))] shadow-[inset_0_1px_2px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)]"
         )}
       >
         <span

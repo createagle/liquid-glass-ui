@@ -39,8 +39,12 @@ const COLOURED_RIM_OPACITY = 0.65
 interface DragItem {
   el: HTMLElement
   value: string
-  pos: number
-  size: number
+}
+
+/** Where an item lies along the list. */
+const spanOf = (el: HTMLElement, horizontal: boolean) => {
+  const size = horizontal ? el.offsetWidth : el.offsetHeight
+  return { size, center: (horizontal ? el.offsetLeft : el.offsetTop) + size / 2 }
 }
 
 export interface LiquidIndicatorOptions {
@@ -153,10 +157,8 @@ export function useLiquidIndicator({
     pointerId: number
     horizontal: boolean
     startClient: number
-    startThumb: number
-    thumbSize: number
-    minPos: number
-    maxPos: number
+    /** Centre of the pill when the press began. */
+    startCenter: number
     moved: boolean
     pressedActive: boolean
     triggers: DragItem[]
@@ -560,13 +562,11 @@ export function useLiquidIndicator({
 
     // By position, not DOM order: right-to-left rows run the other way
     const triggers = triggerEls
-      .map((el) => ({
-        el,
-        value: el.getAttribute(valueAttribute) ?? "",
-        pos: horizontal ? el.offsetLeft : el.offsetTop,
-        size: horizontal ? el.offsetWidth : el.offsetHeight,
-      }))
-      .sort((a, b) => a.pos - b.pos)
+      .map((el) => ({ el, value: el.getAttribute(valueAttribute) ?? "" }))
+      .sort(
+        (a, b) =>
+          spanOf(a.el, horizontal).center - spanOf(b.el, horizontal).center
+      )
 
     const activeEl = container.querySelector<HTMLElement>(
       `${item}[data-active]`
@@ -574,9 +574,6 @@ export function useLiquidIndicator({
     const anchorEl = activeEl ?? targetEl
     if (!anchorEl) return
 
-    const first = triggers[0]
-    const last = triggers[triggers.length - 1]
-    const thumbSize = horizontal ? anchorEl.offsetWidth : anchorEl.offsetHeight
     const pressedActive = Boolean(activeEl && targetEl === activeEl)
 
     if (pressedActive && lens) {
@@ -584,6 +581,7 @@ export function useLiquidIndicator({
         clearTimeout(glideTimerRef.current)
         glideTimerRef.current = null
       }
+      loop.alive = useGl
       loop.settle(engine.press, 1)
     }
 
@@ -591,14 +589,21 @@ export function useLiquidIndicator({
       pointerId: e.pointerId,
       horizontal,
       startClient: horizontal ? e.clientX : e.clientY,
-      startThumb: horizontal ? anchorEl.offsetLeft : anchorEl.offsetTop,
-      thumbSize,
-      minPos: first.pos,
-      maxPos: last.pos + last.size - thumbSize,
+      startCenter: spanOf(anchorEl, horizontal).center,
       moved: false,
       pressedActive,
       triggers,
     }
+
+    // A press that leaves the list without dragging ends somewhere else
+    const release = (event: PointerEvent) => {
+      if (event.pointerId !== e.pointerId) return
+      window.removeEventListener("pointerup", release)
+      window.removeEventListener("pointercancel", release)
+      finishRef.current(event.pointerId, false)
+    }
+    window.addEventListener("pointerup", release)
+    window.addEventListener("pointercancel", release)
   }
 
   const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
@@ -615,6 +620,8 @@ export function useLiquidIndicator({
         glideTimerRef.current = null
       }
       if (lens) {
+        // Held still, the droplet goes on showing what changes under it (labels fading to another colour)
+        loop.alive = useGl
         loop.settle(engine.press, 1)
       }
       listRef.current?.setPointerCapture?.(e.pointerId)
@@ -622,42 +629,51 @@ export function useLiquidIndicator({
 
     if (!drag.moved) return
 
-    const clampedPos = Math.max(
-      drag.minPos - 6,
-      Math.min(drag.maxPos + 6, drag.startThumb + delta)
+    // (Read anew: the selected label may be set in a heavier weight, which moves the others)
+    const spans = drag.triggers.map(({ el }) => spanOf(el, drag.horizontal))
+    const center = clamp(
+      drag.startCenter + delta,
+      spans[0].center - 6,
+      spans[spans.length - 1].center + 6
     )
-    const dropletCenter = clampedPos + drag.thumbSize / 2
-
-    let hovered = drag.triggers[0]
-    let bestDist = Infinity
-    for (const t of drag.triggers) {
-      const center = t.pos + t.size / 2
-      const dist = Math.abs(dropletCenter - center)
-      if (dist < bestDist) {
-        bestDist = dist
-        hovered = t
+    let nearest = 0
+    spans.forEach((span, i) => {
+      if (
+        Math.abs(center - span.center) < Math.abs(center - spans[nearest].center)
+      ) {
+        nearest = i
       }
+    })
+    const hovered = drag.triggers[nearest]
+    const hoveredSize = spans[nearest].size
+
+    // On the way from one item to the next the pill takes on the size of that one little by
+    // little: changed all at once, an edge would jump back over the icon it has just reached.
+    // (The SVG lens is made for one size at a time)
+    let size = hoveredSize
+    const next = spans[nearest + (center < spans[nearest].center ? -1 : 1)]
+    if (next && !(lens && renderer === "svg")) {
+      size = lerp(
+        hoveredSize,
+        next.size,
+        Math.abs(
+          (center - spans[nearest].center) /
+            Math.max(1, Math.abs(next.center - spans[nearest].center))
+        )
+      )
     }
 
     if (drag.horizontal) {
-      loop.settle(engine.x, clampedPos)
-      loop.settle(engine.w, hovered.size)
+      loop.settle(engine.x, center - size / 2)
+      loop.settle(engine.w, size)
       setMapSize((prev) =>
-        prev && prev.w === hovered.size
-          ? prev
-          : prev
-            ? { w: hovered.size, h: prev.h }
-            : null
+        prev && prev.w !== hoveredSize ? { w: hoveredSize, h: prev.h } : prev
       )
     } else {
-      loop.settle(engine.y, clampedPos)
-      loop.settle(engine.h, hovered.size)
+      loop.settle(engine.y, center - size / 2)
+      loop.settle(engine.h, size)
       setMapSize((prev) =>
-        prev && prev.h === hovered.size
-          ? prev
-          : prev
-            ? { w: prev.w, h: hovered.size }
-            : null
+        prev && prev.h !== hoveredSize ? { w: prev.w, h: hoveredSize } : prev
       )
     }
 
@@ -678,6 +694,7 @@ export function useLiquidIndicator({
     const wasDragged = drag.moved
     const pressedActive = drag.pressedActive
     dragRef.current = null
+    loop.alive = false
     setIsDragging(false)
 
     if (wasDragged) {
@@ -701,6 +718,8 @@ export function useLiquidIndicator({
       loop.settle(engine.press, 0)
     }
   }
+  const finishRef = React.useRef(finishDrag)
+  finishRef.current = finishDrag
 
   return {
     listRef,
@@ -727,12 +746,16 @@ export function useLiquidIndicator({
     ) : (
       // Unified Apple iOS 27 / macOS 27 resting selection pill at z-0 behind the labels
       // (from official Sketch `Tab Bars / Selection`: Light `rgba(120,120,128,0.16)`,
-      // Dark `rgba(120,120,128,0.32)`), unaffected by the global glass tint.
+      // Dark `rgba(120,120,128,0.32)`), unaffected by the global glass tint. In a bar that is a
+      // flat well on a glass surface it is the raised segment of a segmented control.
       <span
         ref={indicatorRef}
         aria-hidden="true"
         data-slot={`${slot}-indicator`}
-        className="pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-[rgba(120,120,128,0.16)] will-change-transform dark:bg-[rgba(120,120,128,0.32)]"
+        className={cn(
+          "pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-[rgba(120,120,128,0.16)] will-change-transform dark:bg-[rgba(120,120,128,0.32)]",
+          "[[data-surface=over-glass]>&]:bg-white [[data-surface=over-glass]>&]:shadow-[0_1px_3px_rgba(0,0,0,0.14),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:[[data-surface=over-glass]>&]:bg-white/22 dark:[[data-surface=over-glass]>&]:shadow-none"
+        )}
       />
     ),
     droplet: (

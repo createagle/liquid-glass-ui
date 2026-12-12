@@ -296,9 +296,10 @@ export function ComponentPreviewClient({
             onValueChange={(next) => setTab(next as PreviewTab)}
             className="gap-0"
           >
-            <TabsList glass={false}
+            <TabsList
+              glass
               aria-label={t.tabsAriaLabel}
-              className="h-8 min-h-0! p-[3px] shadow-none ring-1 ring-border/70 md:h-8 md:min-h-0!"
+              className="h-8 min-h-0! p-[3px] md:h-8 md:min-h-0!"
             >
               <TabsTrigger
                 value="preview"
@@ -341,9 +342,10 @@ export function ComponentPreviewClient({
                   onValueChange={(next) => handleSelectDevice(next as DeviceMode)}
                   className="gap-0"
                 >
-                  <TabsList glass={false}
+                  <TabsList
+                    glass
                     aria-label={t.deviceAriaLabel}
-                    className="h-8 min-h-0! p-[3px] shadow-none ring-1 ring-border/70 md:h-8 md:min-h-0!"
+                    className="h-8 min-h-0! p-[3px] md:h-8 md:min-h-0!"
                   >
                     {DEVICE_OPTIONS.map((opt) => {
                       const Icon = opt.icon;

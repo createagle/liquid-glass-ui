@@ -66,14 +66,14 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import {
-  LiquidMaterial,
   liquidFieldGlassClassName,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  OverGlass,
+  useInheritedGlass,
   useLiquidFieldRefraction,
   useOverGlass,
-  useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 
 /** Same as Base UI, so a form gets the same value on phones and desktop. */
@@ -920,7 +920,7 @@ function ComboboxContentImpl({
           <LiquidOpaqueSurface enabled={!glass}>
             <LiquidSurfaceBackdrop radius={20} bezel={16} size="menu" />
           </LiquidOpaqueSurface>
-          <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
+          <OverGlass opaque={!glass}>{children}</OverGlass>
         </ComboboxPrimitive.Popup>
       </ComboboxPrimitive.Positioner>
     </ComboboxPrimitive.Portal>

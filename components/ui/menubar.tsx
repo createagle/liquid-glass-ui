@@ -5,11 +5,11 @@ import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
 import { cn } from "cn"
 
 import {
-  LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   liquidRimLightClassName,
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import {
@@ -76,7 +76,7 @@ function MenubarImpl({
         <LiquidOpaqueSurface enabled={!glass}>
           <LiquidSurfaceBackdrop size="small" className={glass ? liquidRimLightClassName : "shadow-none"} />
         </LiquidOpaqueSurface>
-        <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
+        <OverGlass opaque={!glass}>{children}</OverGlass>
       </MenubarPrimitive>
   )
 }

@@ -14,7 +14,9 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useLiquidIndicator } from "@/components/ui/liquid-indicator"
 import {
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 
 type TabValue = TabsPrimitive.Tab.Value
@@ -171,7 +173,8 @@ export interface TabsListProps extends TabsPrimitive.List.Props {
    * Liquid Glass material. On `default` it renders the floating Liquid Glass
    * capsule tabs (`glass={false}`: the opaque Segmented Control); on `tab-bar`
    * a glass bar (`glass={false}`: an opaque bar); ignored on `line`. The
-   * active indicator is the same either way.
+   * resting indicator is the same either way; only on glass does it turn into
+   * a lens while held.
    * @default true
    */
   glass?: boolean
@@ -238,14 +241,17 @@ function TabsListImpl({
 
   const publicVariant = variant ?? "default"
   const glass = useInheritedGlass(glassProp)
+  // On a glass surface the bar itself is a flat well in that glass; its droplet still bends
+  const onGlass = useOverGlass()
   // Internal layout: glass segmented tabs use the floating capsule layout
   const resolvedVariant: TabsListLayout =
     publicVariant === "default" && glass ? "glass" : publicVariant
   const isHorizontal = (ctx?.orientation ?? "horizontal") === "horizontal"
   const isLine = resolvedVariant === "line"
-  const isGlassSurface =
+  const isGlass =
     resolvedVariant === "glass" || (resolvedVariant === "tab-bar" && glass)
-  const useLensDroplet = isMotionEnabled && !isLine && isGlassSurface
+  const isGlassSurface = isGlass && !onGlass
+  const useLensDroplet = isMotionEnabled && !isLine && isGlass
   const canScrub = isMotionEnabled && !isLine
 
   const { listRef, isDragging, pointerHandlers, indicator, droplet } =
@@ -273,6 +279,7 @@ function TabsListImpl({
       data-slot="tabs-list"
       data-variant={resolvedVariant}
       data-glass={isGlassSurface ? "true" : undefined}
+      data-surface={onGlass ? "over-glass" : undefined}
       data-dragging={isDragging ? "true" : undefined}
       onPointerDown={(event) => {
         onPointerDown?.(event)
@@ -292,6 +299,9 @@ function TabsListImpl({
       }}
       className={cn(
         tabsListVariants({ variant: resolvedVariant }),
+        onGlass &&
+          !isLine &&
+          "bg-(--liquid-fill-over-glass) shadow-none not-data-glass:bg-(--liquid-fill-over-glass) dark:bg-(--liquid-fill-over-glass) dark:shadow-none dark:not-data-glass:bg-(--liquid-fill-over-glass)",
         canScrub && (isHorizontal ? "touch-pan-y" : "touch-pan-x"),
         className
       )}
@@ -307,7 +317,7 @@ function TabsListImpl({
       ) : null}
 
       {indicator}
-      {children}
+      <OverGlass enabled={isGlassSurface}>{children}</OverGlass>
       {droplet}
     </TabsPrimitive.List>
   )

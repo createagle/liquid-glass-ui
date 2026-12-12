@@ -60,7 +60,7 @@ function CardImpl({
       data-glass={isGlass ? "true" : undefined}
       data-surface={surface}
       className={cn(
-        "group/card relative isolate flex flex-col gap-(--card-spacing) overflow-hidden py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(5)] md:[--card-spacing:--spacing(4)]",
+        "group/card relative isolate flex min-h-0 min-w-0 flex-col gap-(--card-spacing) overflow-clip py-(--card-spacing) text-sm text-card-foreground [--card-spacing:--spacing(5)] md:[--card-spacing:--spacing(4)]",
         "rounded-[26px] md:rounded-[22px] data-[size=sm]:rounded-[20px] md:data-[size=sm]:rounded-[16px]",
         "has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3.5)] md:data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0",
         "*:[img:first-child]:rounded-t-[inherit] *:[img:last-child]:rounded-b-[inherit]",

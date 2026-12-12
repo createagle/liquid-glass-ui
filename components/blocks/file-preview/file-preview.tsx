@@ -258,7 +258,7 @@ function FilePreviewRoot({
       data-glass={isGlass ? "true" : undefined}
       data-surface={surface}
       className={cn(
-        "relative isolate flex h-[70vh] min-h-80 min-w-0 shrink-0 flex-col overflow-hidden rounded-[26px] md:rounded-[22px]",
+        "relative isolate flex h-[70vh] min-h-80 min-w-0 shrink-0 flex-col overflow-clip rounded-[26px] md:rounded-[22px]",
         isGlass
           ? liquidPanelGlassClassName
           : // Over-Glass: a flat well on the enclosing glass surface

@@ -77,6 +77,8 @@ El cristal se dibuja con WebGL2: la página detrás de cada superficie de crista
 
 Lo que refracta el cristal es una pintura de la página, no los píxeles reales del navegador: las sombras, las máscaras, el contenido de `::before` / `::after` y las imágenes de otros orígenes servidas sin CORS no aparecen en ella.
 
+Cuando el cristal se desplaza sobre un fondo inmóvil, como un fondo de pantalla fijo, evita `overflow: hidden` en los elementos situados entre el cristal y su contenedor de desplazamiento. Para recortar esquinas redondeadas usa `overflow: clip` (`overflow-clip` en Tailwind); de lo contrario, el fondo puede temblar dentro del cristal en iOS.
+
 ## Animaciones y accesibilidad
 
 Las animaciones usan resortes de Motion calibrados por separado para macOS e iOS. Cada componente animado acepta `disableMotion` y las animaciones se desactivan automáticamente si el usuario activa Reducir movimiento en el sistema: las capas flotantes solo se funden y lo demás pasa directamente a su estado final. Los componentes se basan en Base UI, que gestiona teclado, foco y lectores de pantalla.

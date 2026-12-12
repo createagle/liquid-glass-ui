@@ -154,7 +154,7 @@ function BubbleImpl({
 // Apple Messages bubble: iOS 27 `Body` 17/22 in an 18px capsule ->
 // macOS 27 13/18 in a 14px capsule
 const bubbleContentBase = [
-  "relative w-fit max-w-full min-w-0 overflow-hidden rounded-[18px] border border-transparent px-3 py-[7px] text-[17px] leading-[22px] tracking-[-0.43px] wrap-break-word",
+  "relative w-fit max-w-full min-h-0 min-w-0 overflow-clip rounded-[18px] border border-transparent px-3 py-[7px] text-[17px] leading-[22px] tracking-[-0.43px] wrap-break-word",
   "md:rounded-[14px] md:px-2.5 md:py-[5px] md:text-[13px] md:leading-[18px] md:tracking-normal",
   "group-data-[align=end]/bubble:self-end",
   "[button]:text-start [button,a]:cursor-pointer [button,a]:transition-[background-color,filter] [button,a]:duration-150 [button,a]:outline-none [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-(--liquid-blue)/40",
@@ -170,9 +170,9 @@ const bubbleContentVariants: Record<BubbleVariant, string> = {
   muted:
     "bg-(--liquid-fill-bordered-ios) text-foreground [button,a]:hover:bg-(--liquid-fill-bordered-ios-pressed) md:bg-(--liquid-fill-bordered-mac) md:[button,a]:hover:bg-(--liquid-fill-bordered-mac-hover)",
   tinted:
-    "bg-[color-mix(in_srgb,var(--liquid-accent)_14%,var(--background))] text-foreground [button,a]:hover:bg-[color-mix(in_srgb,var(--liquid-accent)_20%,var(--background))] dark:bg-[color-mix(in_srgb,var(--liquid-accent)_26%,var(--background))] dark:[button,a]:hover:bg-[color-mix(in_srgb,var(--liquid-accent)_32%,var(--background))]",
+    "bg-[color-mix(in_srgb,var(--liquid-accent)_14%,var(--liquid-fill-base,var(--background)))] text-foreground [button,a]:hover:bg-[color-mix(in_srgb,var(--liquid-accent)_20%,var(--liquid-fill-base,var(--background)))] dark:bg-[color-mix(in_srgb,var(--liquid-accent)_26%,var(--liquid-fill-base,var(--background)))] dark:[button,a]:hover:bg-[color-mix(in_srgb,var(--liquid-accent)_32%,var(--liquid-fill-base,var(--background)))]",
   outline:
-    "border-black/[0.1] bg-background text-foreground [button,a]:hover:bg-[color-mix(in_srgb,black_4%,var(--background))] dark:border-white/[0.14] dark:[button,a]:hover:bg-[color-mix(in_srgb,white_6%,var(--background))]",
+    "border-black/[0.1] bg-background text-foreground [button,a]:hover:bg-[color-mix(in_srgb,black_4%,var(--liquid-fill-base,var(--background)))] dark:border-white/[0.14] dark:[button,a]:hover:bg-[color-mix(in_srgb,white_6%,var(--liquid-fill-base,var(--background)))]",
   ghost:
     "rounded-none bg-transparent p-0 text-foreground md:rounded-none md:p-0 [button,a]:hover:bg-black/[0.04] dark:[button,a]:hover:bg-white/[0.06]",
   destructive:

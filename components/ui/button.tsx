@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidSurfaceBackdrop,
+  OverGlass,
   useOverGlass,
   type LiquidSurfaceBackdropProps,
   useInheritedGlass,
@@ -76,15 +77,16 @@ const buttonVariants = cva(
         secondary: [
           "bg-(--liquid-fill-bordered-ios) text-(--liquid-blue) active:bg-(--liquid-fill-bordered-ios-pressed)",
           "md:bg-(--liquid-fill-bordered-mac) md:text-neutral-800 md:hover:bg-(--liquid-fill-bordered-mac-hover) md:active:bg-(--liquid-fill-bordered-mac-pressed) md:dark:text-white/95",
-          "data-[surface=over-glass]:bg-(--liquid-fill-over-glass) data-[surface=over-glass]:active:bg-(--liquid-fill-over-glass-pressed)",
+          "data-[surface=over-glass]:bg-(--liquid-fill-over-glass) data-[surface=over-glass]:hover:bg-(--liquid-fill-over-glass-hover) data-[surface=over-glass]:active:bg-(--liquid-fill-over-glass-pressed)",
         ].join(" "),
 
-        // Hairline outline on a solid fill (pass `glass` for the Liquid Glass material)
+        // Hairline outline on a solid fill, on nothing but the glass on an Over-Glass surface
+        // (pass `glass` for the Liquid Glass material)
         outline: [
-          "border-border/80 bg-background text-foreground",
+          "border-border/80 bg-(--liquid-fill-base,var(--background)) text-foreground data-[surface=over-glass]:border-black/15 data-[surface=over-glass]:shadow-none",
           "shadow-[0_1px_2px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.5)]",
-          "hover:bg-muted active:bg-muted",
-          "dark:border-white/15 dark:bg-[color-mix(in_srgb,white_6%,var(--background))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:bg-[color-mix(in_srgb,white_12%,var(--background))]",
+          "hover:bg-[color-mix(in_srgb,black_4%,var(--liquid-fill-base,var(--background)))] active:bg-[color-mix(in_srgb,black_8%,var(--liquid-fill-base,var(--background)))]",
+          "dark:border-white/15 dark:bg-[color-mix(in_srgb,white_6%,var(--liquid-fill-base,var(--background)))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:bg-[color-mix(in_srgb,white_12%,var(--liquid-fill-base,var(--background)))] dark:active:bg-[color-mix(in_srgb,white_16%,var(--liquid-fill-base,var(--background)))] dark:data-[surface=over-glass]:border-white/20 dark:data-[surface=over-glass]:shadow-none",
         ].join(" "),
 
         // Borderless action (subtle bezel on hover/press)
@@ -266,7 +268,7 @@ function Button({
           }
           style={tone === "prominent" ? getProminentGlassStyle(tint) : undefined}
         />
-        {children}
+        <OverGlass>{children}</OverGlass>
       </MotionButtonPrimitive>
     )
   }

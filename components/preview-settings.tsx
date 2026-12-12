@@ -32,6 +32,7 @@ import {
   LiquidGlassConfig,
   LiquidGlassTintSlider,
   useLiquidGlass,
+  useLiquidReducedMotion,
 } from '@/components/ui/liquid-glass-provider';
 import {
   Popover,
@@ -44,7 +45,12 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
-export type BackdropPreset = 'wallpaper' | 'editorial' | 'aurora' | 'clean';
+export type BackdropPreset =
+  | 'wallpaper'
+  | 'motion'
+  | 'editorial'
+  | 'aurora'
+  | 'clean';
 
 export const BACKDROP_STORAGE_KEY = 'liquid-glass-ui:preview-backdrop';
 export const BACKDROP_MESSAGE_TYPE = 'liquid-glass:set-backdrop';
@@ -62,6 +68,12 @@ export const BACKDROP_OPTIONS: ReadonlyArray<{
     label: 'Color Waves',
     swatchClass:
       'bg-[linear-gradient(135deg,#0088ff_0%,#f472b6_55%,#fb923c_100%)]',
+  },
+  {
+    value: 'motion',
+    label: 'Moving Pills',
+    swatchClass:
+      'bg-[linear-gradient(90deg,#ff375f_0_34%,#ffd60a_34%_67%,#0a84ff_67%)]',
   },
   {
     value: 'editorial',
@@ -84,6 +96,7 @@ export const BACKDROP_OPTIONS: ReadonlyArray<{
 
 const VALID_PRESETS = new Set<BackdropPreset>([
   'wallpaper',
+  'motion',
   'editorial',
   'aurora',
   'clean',
@@ -206,10 +219,55 @@ export function usePreviewSettings() {
   return ctx;
 }
 
+const PILL_COLORS = [
+  '#ff375f',
+  '#ffd60a',
+  '#bf5af2',
+  '#0a84ff',
+  '#ff6b35',
+  '#30d158',
+];
+
+/** Rows of coloured pills sliding past: glass bends what moves behind it, frame by frame. */
+function MovingPills() {
+  const reduceMotion = useLiquidReducedMotion();
+  return (
+    <div
+      dir="ltr"
+      className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-3 overflow-hidden bg-[#f2f2f7] dark:bg-[#111113]"
+    >
+      {[0, 1, 2, 3, 4].map((row) => (
+        <div
+          key={row}
+          className="flex w-max shrink-0 animate-[preview-pills_36s_linear_infinite]"
+          style={{
+            animationDirection: row % 2 ? 'reverse' : 'normal',
+            animationDelay: `${row * -5}s`,
+            animationPlayState: reduceMotion ? 'paused' : undefined,
+          }}
+        >
+          {/* Two equal halves: the row starts over where the second one begins */}
+          {Array.from({ length: 36 }, (_, i) => (
+            <span
+              key={i}
+              className="me-3 h-14 w-28 shrink-0 rounded-full"
+              style={{
+                backgroundColor: PILL_COLORS[(i + row * 2) % PILL_COLORS.length],
+              }}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function PreviewScene({ preset }: { preset: BackdropPreset }) {
   if (preset === 'clean') {
     return <div className="pointer-events-none absolute inset-0 bg-background" />;
   }
+
+  if (preset === 'motion') return <MovingPills />;
 
   if (preset === 'editorial') {
     const editorialLines = [
@@ -397,7 +455,10 @@ export function GlobalBackdropPicker({
 
         <LiquidGlassAccentPicker label={t.accentLabel} />
 
-        <LiquidGlassTintSlider label={t.tintLabel} showDescription />
+        {/* The panel is opaque like the sidebar it opens from; its thumbs are still lenses */}
+        <LiquidGlassConfig glass>
+          <LiquidGlassTintSlider label={t.tintLabel} showDescription />
+        </LiquidGlassConfig>
 
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
@@ -421,7 +482,7 @@ export function GlobalBackdropPicker({
               if (next) setBackdrop(next as BackdropPreset);
             }}
             aria-label={t.backdropGroupAriaLabel}
-            className="grid w-full grid-cols-2"
+            className="grid w-full grid-cols-2 *:last:odd:col-span-2"
           >
             {BACKDROP_OPTIONS.map((option) => (
               <ToggleGroupItem
@@ -452,6 +513,7 @@ export function GlobalBackdropPicker({
             {t.reduceMotionLabel}
           </label>
           <Switch
+            glass
             id={reduceMotionId}
             checked={reduceMotion}
             onCheckedChange={setReduceMotion}

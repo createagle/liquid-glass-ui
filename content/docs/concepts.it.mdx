@@ -77,6 +77,8 @@ Il vetro è disegnato con WebGL2: la pagina dietro ogni superficie in vetro vien
 
 Il vetro rifrange un dipinto della pagina, non i pixel reali del browser: ombre, maschere, contenuto di `::before` / `::after` e immagini di altre origini servite senza CORS non vi compaiono.
 
+Quando il vetro scorre sopra uno sfondo fermo, per esempio un wallpaper fisso, evita `overflow: hidden` sugli elementi tra il vetro e il suo contenitore di scorrimento. Per ritagliare gli angoli arrotondati usa `overflow: clip` (`overflow-clip` in Tailwind); altrimenti su iOS lo sfondo può tremolare dentro il vetro.
+
 ## Animazioni e accessibilità
 
 Le animazioni usano molle Motion tarate separatamente per macOS e iOS. Ogni componente animato accetta `disableMotion` e le animazioni si disattivano automaticamente con Riduci movimento: i livelli in sovrimpressione si limitano a dissolversi e il resto passa subito allo stato finale. Base UI gestisce tastiera, focus e screen reader.

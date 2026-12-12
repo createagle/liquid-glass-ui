@@ -51,8 +51,10 @@ function Kbd({
           ? "isolate text-foreground/80 dark:text-white/85"
           : surface === "over-glass"
             ? "bg-black/[0.06] text-foreground/65 shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.1)] dark:bg-white/[0.1] dark:text-white/70 dark:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.08)]"
-            : "bg-[color-mix(in_srgb,black_7%,var(--background))] text-foreground/70 shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.14),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-[color-mix(in_srgb,white_11%,var(--background))] dark:text-white/75 dark:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.12),0_0_0_0.5px_rgba(255,255,255,0.14)]",
+            : "bg-[color-mix(in_srgb,black_7%,var(--liquid-fill-base,var(--background)))] text-foreground/70 shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.14),0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-[color-mix(in_srgb,white_11%,var(--liquid-fill-base,var(--background)))] dark:text-white/75 dark:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.12),0_0_0_0.5px_rgba(255,255,255,0.14)]",
         "in-data-[slot=tooltip-content]:bg-white/18 in-data-[slot=tooltip-content]:text-current in-data-[slot=tooltip-content]:shadow-none",
+        // On an accent-coloured button it takes the colour of the label
+        "in-[[data-slot=button][data-variant=default]]:bg-white/18 in-[[data-slot=button][data-variant=default]]:text-current in-[[data-slot=button][data-variant=default]]:shadow-none",
         "[&_svg:not([class*='size-'])]:size-3",
         className
       )}

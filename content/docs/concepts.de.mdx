@@ -77,6 +77,8 @@ Glas wird mit WebGL2 gezeichnet: Die Seite hinter jeder Glasfläche wird in eine
 
 Gebrochen wird ein gemaltes Abbild der Seite, nicht die tatsächlichen Pixel des Browsers: Schatten, Masken, Inhalte von `::before` / `::after` und Cross-Origin-Bilder ohne CORS erscheinen darin nicht.
 
+Wenn Glas über einen feststehenden Hintergrund scrollt, etwa ein fixiertes Hintergrundbild, vermeide `overflow: hidden` auf den Elementen zwischen dem Glas und seinem Scroll-Container. Zum Beschneiden runder Ecken eignet sich `overflow: clip` (`overflow-clip` in Tailwind); sonst kann der Hintergrund unter iOS im Glas zittern.
+
 ## Bewegung & Barrierefreiheit
 
 Animationen verwenden separat für macOS und iOS abgestimmte Motion-Federn. Jede animierte Komponente unterstützt `disableMotion`, und bei aktivierter Systemoption „Bewegung reduzieren“ schalten sich Animationen automatisch ab: Overlays blenden nur ein und aus, alles andere springt direkt in den Endzustand. Base UI übernimmt Tastaturnavigation, Fokusführung und Screenreader-Semantik.

@@ -16,6 +16,7 @@ import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 
 type RadioSize = "sm" | "default" | "lg"
@@ -56,7 +57,7 @@ const radioItemVariants = cva(
       },
       glass: {
         false:
-          "not-data-checked:bg-[color-mix(in_srgb,black_8%,var(--background))] not-data-checked:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.14)] not-data-checked:hover:bg-[color-mix(in_srgb,black_12%,var(--background))] dark:not-data-checked:bg-[color-mix(in_srgb,white_11%,var(--background))] dark:not-data-checked:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.32),0_0_0_0.5px_rgba(255,255,255,0.18)] dark:not-data-checked:hover:bg-[color-mix(in_srgb,white_16%,var(--background))]",
+          "not-data-checked:bg-[color-mix(in_srgb,black_8%,var(--liquid-fill-base,var(--background)))] not-data-checked:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.14)] not-data-checked:hover:bg-[color-mix(in_srgb,black_12%,var(--liquid-fill-base,var(--background)))] dark:not-data-checked:bg-[color-mix(in_srgb,white_11%,var(--liquid-fill-base,var(--background)))] dark:not-data-checked:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.32),0_0_0_0.5px_rgba(255,255,255,0.18)] dark:not-data-checked:hover:bg-[color-mix(in_srgb,white_16%,var(--liquid-fill-base,var(--background)))]",
         true:
           "data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--liquid-blue)_36%,transparent)] dark:data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)] not-data-checked:before:pointer-events-none not-data-checked:before:absolute not-data-checked:before:inset-0 not-data-checked:before:-z-5 not-data-checked:before:rounded-[inherit] not-data-checked:before:transition-colors not-data-checked:hover:before:bg-white/12 dark:not-data-checked:hover:before:bg-white/8",
       },
@@ -145,7 +146,9 @@ function RadioGroupItem({
   const reduceMotion = useLiquidReducedMotion(disableMotion ?? ctx.disableMotion)
 
   const resolvedSize: RadioSize = size ?? ctx.size ?? "default"
-  const resolvedGlass = useInheritedGlass(glass ?? ctx.glass)
+  // Flat on a glass surface, where the circle lets the surface's own glass through
+  const onGlass = useOverGlass()
+  const resolvedGlass = useInheritedGlass(glass ?? ctx.glass) && !onGlass
   const animateIndicator =
     !reduceMotion
 
@@ -154,8 +157,11 @@ function RadioGroupItem({
       data-slot="radio-group-item"
       data-size={resolvedSize}
       data-glass={resolvedGlass ? "true" : undefined}
+      data-surface={onGlass ? "over-glass" : undefined}
       className={cn(
         radioItemVariants({ size: resolvedSize, glass: Boolean(resolvedGlass) }),
+        onGlass &&
+          "not-data-checked:bg-(--liquid-fill-over-glass) not-data-checked:hover:bg-(--liquid-fill-over-glass-hover) dark:not-data-checked:bg-(--liquid-fill-over-glass) dark:not-data-checked:hover:bg-(--liquid-fill-over-glass-hover)",
         reduceMotion && "transition-none active:scale-100",
         className
       )}

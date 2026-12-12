@@ -24,6 +24,7 @@ import {
 import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 import { useLiquidGlLens, type LiquidGlOptics } from "@/components/ui/liquid-gl"
 
@@ -70,7 +71,7 @@ const sliderTrackVariants = cva(
       },
       glass: {
         false:
-          "bg-[color-mix(in_srgb,rgb(137_137_143)_38%,var(--background))] dark:bg-[color-mix(in_srgb,rgb(137_137_143)_44%,var(--background))]",
+          "bg-[color-mix(in_srgb,rgb(137_137_143)_38%,var(--liquid-fill-base,var(--background)))] dark:bg-[color-mix(in_srgb,rgb(137_137_143)_44%,var(--liquid-fill-base,var(--background)))]",
         true:
           "bg-transparent shadow-[0_0_0_0.5px_rgba(0,0,0,0.06)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.16)]",
       },
@@ -215,11 +216,14 @@ function SliderLensThumb({
   const syncPressState = React.useCallback(() => {
     const node = thumbRef.current
     if (!node || disabled || !motionRef.current) {
+      loop.alive = false
       loop.settle(press, 0)
       return
     }
     const active =
       node.hasAttribute("data-dragging") || pointerDownRef.current
+    // The slider moves the thumb, not a spring: its lens is drawn anew for as long as it is held
+    loop.alive = active && glLensRef.current.active
     loop.settle(press, active ? 1 : 0)
   }, [disabled, loop, press])
 
@@ -325,9 +329,9 @@ export interface SliderProps
   extends SliderPrimitive.Root.Props,
     Omit<VariantProps<typeof sliderTrackVariants>, "glass"> {
   /**
-   * Translucent Liquid Glass track; `glass={false}` gives the opaque gray
-   * track. The range is the accent color and the lens thumb is the same
-   * either way.
+   * Translucent Liquid Glass track and a thumb that turns into a lens while
+   * held; `glass={false}` gives the opaque gray track and a solid thumb. The
+   * range is the accent color either way.
    * @default true
    */
   glass?: boolean
@@ -373,6 +377,10 @@ function Slider({
   ...props
 }: SliderProps) {
   const glass = useInheritedGlass(glassProp)
+  // On a glass surface the track is flat and lets the surface's own glass through; the thumb
+  // still turns into a lens under the finger
+  const onGlass = useOverGlass()
+  const glassTrack = glass && !onGlass
   const isMobile = useIsMobile()
   const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const isMotionEnabled = !reduceMotion
@@ -437,11 +445,11 @@ function Slider({
           className={cn(
             sliderTrackVariants({
               size: resolvedSize,
-              glass,
+              glass: glassTrack,
             })
           )}
         >
-          {glass ? (
+          {glassTrack ? (
             // The groove is drawn by the glass layer: on the track it would lie under it
             <LiquidSurfaceBackdrop
               size="small"

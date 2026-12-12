@@ -14,6 +14,7 @@ import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import {
@@ -183,7 +184,7 @@ function TooltipContentImpl({
           <LiquidOpaqueSurface enabled={!glass}>
             <LiquidSurfaceBackdrop radius={11} bezel={10} refraction={0.75} size="menu" />
           </LiquidOpaqueSurface>
-          {children}
+          <OverGlass opaque={!glass}>{children}</OverGlass>
           {showArrow && (
             <TooltipPrimitive.Arrow
               className={cn(

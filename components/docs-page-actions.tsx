@@ -235,6 +235,7 @@ export function DocsPageActions({
     <div className="flex flex-row flex-wrap items-center gap-2 border-b border-border/70 pb-6">
       <Button
         glass={false}
+        surface="over-glass"
         variant="secondary"
         size="sm"
         disabled={loading}
@@ -259,6 +260,7 @@ export function DocsPageActions({
           render={
             <Button
               glass={false}
+              surface="over-glass"
               variant="secondary"
               size="sm"
               className="gap-1"

@@ -262,7 +262,7 @@ function CommandRoot({
       {...liquidOpaqueSurfaceProps(opaque)}
       data-mobile-sheet={parentCtx.isMobileSheet ? "true" : undefined}
       className={cn(
-        "relative isolate flex size-full flex-col overflow-hidden outline-none",
+        "relative isolate flex size-full min-h-0 min-w-0 flex-col overflow-clip outline-none",
         !useBackdrop
           ? "rounded-none bg-transparent text-inherit"
           : [

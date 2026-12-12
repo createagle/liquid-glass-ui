@@ -47,10 +47,10 @@ const CONTEXT_MENU_MESSAGES: Record<LiquidGlassLocale, ContextMenuMessages> = {
   ar: { back: "رجوع", title: "قائمة السياق", more: "إجراءات أخرى" },
 }
 import {
-  LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import {
@@ -821,7 +821,7 @@ function ContextMenuContentImpl({
           <LiquidOpaqueSurface enabled={!glass}>
           <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
           <div className="flex max-h-(--available-height) flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
-            <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
+            <OverGlass opaque={!glass}>{children}</OverGlass>
           </div>
           </LiquidOpaqueSurface>
         </ContextMenuPrimitive.Popup>

@@ -1219,7 +1219,7 @@ function UploadTriggerImpl({
       }
       transition={isMobile ? LIQUID_SPRINGS.iosPress : LIQUID_SPRINGS.macosPress}
       className={cn(
-        "group/upload-trigger relative isolate w-full min-w-0 cursor-pointer overflow-hidden outline-none select-none",
+        "group/upload-trigger relative isolate min-h-0 w-full min-w-0 cursor-pointer overflow-clip outline-none select-none",
         "rounded-[24px] p-2.5 transition-[box-shadow,transform,opacity] duration-200 md:rounded-[20px] md:p-2",
         "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
         "data-[dragging=true]:ring-3 data-[dragging=true]:ring-(--liquid-blue)/35",

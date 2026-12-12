@@ -77,6 +77,8 @@ Glass is drawn with WebGL2: the page behind each glass surface is painted into a
 
 What the glass bends is a painting of the page, not the browser's own pixels: box shadows, masks, `::before` / `::after` content and cross-origin images served without CORS don't appear in it.
 
+When glass scrolls over a background that stays still, such as a fixed wallpaper, avoid `overflow: hidden` on the elements between the glass and its scroll container. To cut rounded corners, use `overflow: clip` (`overflow-clip` in Tailwind) instead; otherwise the background can jitter inside the glass on iOS.
+
 ## Motion and Accessibility
 
 Animations use Motion spring settings tuned separately for macOS and iOS. Every animated component accepts `disableMotion`, and animations turn off automatically when the user enables Reduce Motion in the system: overlays then only fade in and out, and everything else goes straight to its end state. Components are built on Base UI, which handles keyboard interaction, focus management and screen reader semantics.

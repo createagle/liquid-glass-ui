@@ -77,6 +77,8 @@ Le verre est dessiné avec WebGL2 : la page derrière chaque surface en verre es
 
 Le verre réfracte une peinture de la page, pas les pixels réels du navigateur : les ombres, les masques, le contenu de `::before` / `::after` et les images d’une autre origine servies sans CORS n’y figurent pas.
 
+Lorsque le verre défile au-dessus d’un arrière-plan immobile, comme un fond d’écran fixe, évitez `overflow: hidden` sur les éléments situés entre le verre et son conteneur de défilement. Pour découper des coins arrondis, utilisez `overflow: clip` (`overflow-clip` dans Tailwind) ; sinon, l’arrière-plan peut trembler à l’intérieur du verre sur iOS.
+
 ## Animations et accessibilité
 
 Les animations utilisent des ressorts Motion calibrés distinctement pour macOS et iOS. Chaque composant animé accepte `disableMotion` et les animations se coupent automatiquement si l’utilisateur active Réduire les animations : les calques flottants ne font que des fondus et le reste passe directement à son état final. Base UI gère clavier, focus et lecteurs d’écran.

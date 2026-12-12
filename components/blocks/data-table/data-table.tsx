@@ -246,23 +246,33 @@ export function DataTable<TData extends RowData>({
           />
 
           {/* 行少时贴着内容收起，行多时被压缩、由表格容器自己滚动。 */}
-          <div className="relative flex min-h-0 flex-col" aria-busy={loading}>
+          <div
+            className="relative flex min-h-0 flex-col"
+            aria-busy={loading}
+            onScrollCapture={({ target }) => {
+              const box = target as HTMLElement
+              if (box.dataset.slot === "table-container") {
+                box.toggleAttribute("data-scrolled", box.scrollTop > 0)
+              }
+            }}
+          >
             <Table
               glass={glass}
               containerClassName="min-h-0 flex-1 overflow-y-auto"
               className="table-fixed"
               style={{ minWidth: totalSize }}
             >
-              <TableHeader className="[&_tr]:border-0">
+              {/* 表头吸顶。静止时不画底色：玻璃面板自己有一层，再叠一层会比其余部分深一截；
+                  有行滑到下面时才模糊它们、加上底色，文字不会互相透出。 */}
+              <TableHeader className="sticky top-0 z-10 in-data-liquid-glass-opaque:bg-(--liquid-surface-sheet) in-data-scrolled:bg-(--liquid-surface-sheet) in-data-scrolled:backdrop-blur-md [&_tr]:border-0">
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id} className="hover:bg-transparent">
                     {headerGroup.headers.map((header) => (
                       <TableHead
                         key={header.id}
                         colSpan={header.colSpan}
-                        // 表体滚动时表头停在顶上；分隔线画成内阴影，边框跟着滚会断。
-                        // 底色与表格面板同色（--liquid-surface-sheet），不透明模式下为实色。
-                        className="sticky top-0 z-10 bg-(--liquid-surface-sheet) shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12)] dark:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14)]"
+                        // 分隔线画成内阴影，边框跟着滚会断。
+                        className="shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12)] dark:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14)]"
                         style={{
                           width: `${(header.getSize() / totalSize) * 100}%`,
                         }}

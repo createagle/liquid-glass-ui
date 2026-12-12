@@ -13,6 +13,7 @@ import { LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import {
   LiquidSurfaceBackdrop,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 
 const checkboxVariants = cva(
@@ -41,7 +42,7 @@ const checkboxVariants = cva(
       },
       glass: {
         false:
-          "not-data-checked:not-data-indeterminate:bg-[color-mix(in_srgb,black_8%,var(--background))] not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.14)] not-data-checked:not-data-indeterminate:hover:bg-[color-mix(in_srgb,black_12%,var(--background))] dark:not-data-checked:not-data-indeterminate:bg-[color-mix(in_srgb,white_11%,var(--background))] dark:not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.32),0_0_0_0.5px_rgba(255,255,255,0.18)] dark:not-data-checked:not-data-indeterminate:hover:bg-[color-mix(in_srgb,white_16%,var(--background))]",
+          "not-data-checked:not-data-indeterminate:bg-[color-mix(in_srgb,black_8%,var(--liquid-fill-base,var(--background)))] not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.14)] not-data-checked:not-data-indeterminate:hover:bg-[color-mix(in_srgb,black_12%,var(--liquid-fill-base,var(--background)))] dark:not-data-checked:not-data-indeterminate:bg-[color-mix(in_srgb,white_11%,var(--liquid-fill-base,var(--background)))] dark:not-data-checked:not-data-indeterminate:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.32),0_0_0_0.5px_rgba(255,255,255,0.18)] dark:not-data-checked:not-data-indeterminate:hover:bg-[color-mix(in_srgb,white_16%,var(--liquid-fill-base,var(--background)))]",
         true:
           "data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--liquid-blue)_36%,transparent)] dark:data-checked:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)] data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_1px_3px_color-mix(in_srgb,var(--liquid-blue)_36%,transparent)] dark:data-indeterminate:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_1px_4px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)] not-data-checked:not-data-indeterminate:before:pointer-events-none not-data-checked:not-data-indeterminate:before:absolute not-data-checked:not-data-indeterminate:before:inset-0 not-data-checked:not-data-indeterminate:before:-z-5 not-data-checked:not-data-indeterminate:before:rounded-[inherit] not-data-checked:not-data-indeterminate:before:transition-colors not-data-checked:not-data-indeterminate:hover:before:bg-white/12 dark:not-data-checked:not-data-indeterminate:hover:before:bg-white/8",
       },
@@ -76,7 +77,9 @@ function Checkbox({
   indeterminate,
   ...props
 }: CheckboxProps) {
-  const glass = useInheritedGlass(glassProp)
+  // Flat on a glass surface, where the box lets the surface's own glass through
+  const onGlass = useOverGlass()
+  const glass = useInheritedGlass(glassProp) && !onGlass
   const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const animateIndicator = !reduceMotion
   const resolvedSize = size ?? "default"
@@ -86,9 +89,12 @@ function Checkbox({
       data-slot="checkbox"
       data-size={resolvedSize}
       data-glass={glass ? "true" : undefined}
+      data-surface={onGlass ? "over-glass" : undefined}
       indeterminate={indeterminate}
       className={cn(
         checkboxVariants({ size: resolvedSize, glass: Boolean(glass) }),
+        onGlass &&
+          "not-data-checked:not-data-indeterminate:bg-(--liquid-fill-over-glass) not-data-checked:not-data-indeterminate:hover:bg-(--liquid-fill-over-glass-hover) dark:not-data-checked:not-data-indeterminate:bg-(--liquid-fill-over-glass) dark:not-data-checked:not-data-indeterminate:hover:bg-(--liquid-fill-over-glass-hover)",
         reduceMotion && "transition-none active:scale-100",
         className
       )}

@@ -22,6 +22,7 @@ export interface SiteMessages {
   preview: {
     backdrops: {
       wallpaper: string;
+      motion: string;
       editorial: string;
       aurora: string;
       clean: string;
@@ -85,6 +86,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: 'Color Waves',
+        motion: 'Moving Pills',
         editorial: 'Refraction Lines',
         aurora: 'Dark Aurora',
         clean: 'Solid',
@@ -147,6 +149,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: '彩色波浪',
+        motion: '滑动色块',
         editorial: '文字折射线',
         aurora: '深色极光',
         clean: '纯色',
@@ -208,6 +211,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: '彩色波浪',
+        motion: '滑動色塊',
         editorial: '文字折射線',
         aurora: '深色極光',
         clean: '純色',
@@ -269,6 +273,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: 'カラーウェーブ',
+        motion: '流れるカラーピル',
         editorial: '屈折ライン',
         aurora: 'ダークオーロラ',
         clean: '単色',
@@ -331,6 +336,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: '컬러 웨이브',
+        motion: '움직이는 색상',
         editorial: '굴절 텍스트',
         aurora: '다크 오로라',
         clean: '단색',
@@ -393,6 +399,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: 'Ondas de color',
+        motion: 'Píldoras en movimiento',
         editorial: 'Líneas de refracción',
         aurora: 'Aurora oscura',
         clean: 'Sólido',
@@ -455,6 +462,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: 'Vagues colorées',
+        motion: 'Pastilles en mouvement',
         editorial: 'Lignes de réfraction',
         aurora: 'Aurore sombre',
         clean: 'Uni',
@@ -517,6 +525,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: 'Farbwellen',
+        motion: 'Bewegte Farben',
         editorial: 'Brechungslinien',
         aurora: 'Dunkle Aurora',
         clean: 'Einfarbig',
@@ -579,6 +588,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: 'Ondas de cor',
+        motion: 'Cores em movimento',
         editorial: 'Linhas de refração',
         aurora: 'Aurora escura',
         clean: 'Sólido',
@@ -641,6 +651,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: 'Цветные волны',
+        motion: 'Движущиеся капсулы',
         editorial: 'Линии преломления',
         aurora: 'Тёмное сияние',
         clean: 'Сплошной',
@@ -703,6 +714,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: 'Onde di colore',
+        motion: 'Pillole in movimento',
         editorial: 'Linee di rifrazione',
         aurora: 'Aurora scura',
         clean: 'Tinta unita',
@@ -765,6 +777,7 @@ export const SITE_MESSAGES: Record<AppLocale, SiteMessages> = {
     preview: {
       backdrops: {
         wallpaper: 'موجات لونية',
+        motion: 'كبسولات متحركة',
         editorial: 'خطوط الانكسار',
         aurora: 'شفق داكن',
         clean: 'لون موحّد',

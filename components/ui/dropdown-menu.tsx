@@ -39,10 +39,10 @@ const DROPDOWN_MENU_MESSAGES: Record<LiquidGlassLocale, DropdownMenuMessages> = 
   ar: { back: "رجوع", title: "القائمة" },
 }
 import {
-  LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import {
@@ -517,7 +517,7 @@ function DropdownMenuContentImpl({
           <LiquidOpaqueSurface enabled={!glass}>
           <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
           <div className="flex min-h-0 max-h-(--available-height) flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
-            <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
+            <OverGlass opaque={!glass}>{children}</OverGlass>
           </div>
           </LiquidOpaqueSurface>
         </MenuPrimitive.Popup>

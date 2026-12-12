@@ -77,6 +77,8 @@ O vidro é desenhado com WebGL2: a página atrás de cada superfície de vidro �
 
 O vidro refrata uma pintura da página, não os pixels reais do navegador: sombras, máscaras, o conteúdo de `::before` / `::after` e imagens de outra origem servidas sem CORS não aparecem nela.
 
+Quando o vidro rola sobre um fundo parado, como um papel de parede fixo, evite `overflow: hidden` nos elementos entre o vidro e seu contêiner de rolagem. Para recortar cantos arredondados, use `overflow: clip` (`overflow-clip` no Tailwind); caso contrário, o fundo pode tremer dentro do vidro no iOS.
+
 ## Animações e acessibilidade
 
 As animações usam molas do Motion calibradas separadamente para macOS e iOS. Todo componente animado aceita `disableMotion`, e as animações são desativadas automaticamente quando o usuário ativa Reduzir Movimento no sistema: as camadas flutuantes apenas esmaecem e o restante vai direto ao estado final. Base UI cuida de teclado, foco e leitores de tela.

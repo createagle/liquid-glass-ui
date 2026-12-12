@@ -48,6 +48,7 @@ import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -664,7 +665,7 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
             aria-label={m.slashMenuTitle}
             className="flex max-h-80 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1.5"
           >
-            {list}
+            <OverGlass opaque={!glass}>{list}</OverGlass>
           </div>
         </LiquidOpaqueSurface>
       </div>

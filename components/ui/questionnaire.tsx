@@ -40,6 +40,7 @@ import { Input } from "@/components/ui/input"
 import {
   liquidCompactPanelGlassClassName,
   LiquidSurfaceBackdrop,
+  OverGlass,
   useGlassSurface,
 } from "@/components/ui/liquid-surface"
 
@@ -250,7 +251,7 @@ function QuestionnaireChoiceImpl({
         data-slot="questionnaire-choice-label"
         className="flex min-w-0 flex-1 flex-col gap-0.5 text-foreground"
       >
-        {children}
+        <OverGlass enabled={isGlass}>{children}</OverGlass>
       </QuestionnairePrimitive.ChoiceLabel>
       <QuestionnairePrimitive.ChoiceShortcut
         data-slot="questionnaire-choice-shortcut"

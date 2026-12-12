@@ -61,6 +61,7 @@ const inputGroupVariants = cva(
         "over-glass":
           "bg-black/[0.05] shadow-[inset_0_1px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.08)] hover:bg-black/[0.07] has-[[data-slot=input-group-control]:focus-visible]:bg-white/85 dark:bg-white/[0.08] dark:shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.28),0_0_0_0.5px_rgba(255,255,255,0.1)] dark:hover:bg-white/[0.11] dark:has-[[data-slot=input-group-control]:focus-visible]:bg-white/[0.12]",
         glass: cn(
+          "isolate",
           liquidControlGlassClassName,
           "hover:bg-white/10 dark:hover:bg-white/6",
           liquidFieldWashClassName

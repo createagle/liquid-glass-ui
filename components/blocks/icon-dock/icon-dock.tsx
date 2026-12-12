@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
   useOverGlass,
 } from "@/components/ui/liquid-surface"
@@ -304,7 +305,7 @@ function IconDockItem({
         onClick?.(event as never)
       },
       children: (
-        <>
+        <OverGlass enabled={material === "glass"}>
           {material === "glass" ? <LiquidSurfaceBackdrop size="small" /> : null}
           <span
             aria-hidden="true"
@@ -357,7 +358,7 @@ function IconDockItem({
               </motion.span>
             </motion.span>
           ) : null}
-        </>
+        </OverGlass>
       ),
     },
   })

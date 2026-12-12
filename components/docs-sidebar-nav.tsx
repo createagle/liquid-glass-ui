@@ -28,6 +28,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import { LiquidGlassConfig } from '@/components/ui/liquid-glass-provider';
 import {
   Sidebar,
   SidebarContent,
@@ -36,7 +37,6 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
-  SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -439,26 +439,31 @@ export function DocsSidebarNav({
 
       <DesktopCollapsedControls />
 
-      <SidebarInset glass={false} className="bg-background">
-        {/* Mobile sticky top header (< 768px) */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border/70 bg-background/85 px-4 backdrop-blur-md md:hidden">
-          <Link
-            href={homeHref}
-            className="inline-flex min-w-0 items-center gap-2 text-[15px] font-semibold tracking-tight text-foreground"
-          >
-            <BrandLogo className="size-6 shrink-0" />
-            <span className="truncate">{brandName}</span>
-          </Link>
-          <div className="flex shrink-0 items-center gap-1">
-            <MobileSearchTrigger />
-            <SidebarTrigger glass={false} />
-          </div>
-        </header>
+      {/* Not `SidebarInset`: that is a surface, on which every control turns flat. This is the page
+          itself (the colour of the sidebar), so glass on it, like the Tabs above each preview, is
+          drawn as anywhere else on a page. */}
+      <main className="relative isolate flex w-full min-w-0 flex-1 flex-col bg-background dark:bg-[rgb(22_22_26)]">
+        <LiquidGlassConfig glass={false}>
+          {/* Mobile sticky top header (< 768px) */}
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-border/70 bg-background/85 px-4 backdrop-blur-md md:hidden">
+            <Link
+              href={homeHref}
+              className="inline-flex min-w-0 items-center gap-2 text-[15px] font-semibold tracking-tight text-foreground"
+            >
+              <BrandLogo className="size-6 shrink-0" />
+              <span className="truncate">{brandName}</span>
+            </Link>
+            <div className="flex shrink-0 items-center gap-1">
+              <MobileSearchTrigger />
+              <SidebarTrigger glass={false} />
+            </div>
+          </header>
 
-        <div className="flex w-full max-w-[1280px] flex-1 flex-col px-4 py-6 md:px-8 md:py-10 group-has-data-[state=collapsed]/sidebar-wrapper:mx-auto [--docs-toc-top:3.5rem] md:[--docs-toc-top:2rem] md:[--docs-toc-popover-top:0px]">
-          {children}
-        </div>
-      </SidebarInset>
+          <div className="flex w-full max-w-[1280px] flex-1 flex-col px-4 py-6 md:px-8 md:py-10 group-has-data-[state=collapsed]/sidebar-wrapper:mx-auto [--docs-toc-top:3.5rem] md:[--docs-toc-top:2rem] md:[--docs-toc-popover-top:0px]">
+            {children}
+          </div>
+        </LiquidGlassConfig>
+      </main>
     </SidebarProvider>
   );
 }

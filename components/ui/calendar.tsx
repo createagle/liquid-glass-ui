@@ -22,10 +22,10 @@ import {
   type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 import {
-  LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
+  OverGlass,
   useInheritedGlass,
   useOverGlass,
 } from "@/components/ui/liquid-surface"
@@ -283,13 +283,9 @@ function CalendarImpl({
   )
   const onGlass = useOverGlass()
   const resolvedGlass = useInheritedGlass(glassProp)
-  const surfaceGlass = useInheritedGlass()
   // A surface unless it sits on glass; `glass={false}` renders it opaque
   const glass = !onGlass
   const opaque = glass && !resolvedGlass
-  // Material of the calendar's own parts (month / year dropdowns): its own
-  // when standalone, the host surface's when it sits on one
-  const material = glass ? resolvedGlass : surfaceGlass
 
   return (
     <DayPicker
@@ -433,7 +429,7 @@ function CalendarImpl({
               data-glass={glass ? "true" : "false"}
               ref={rootRef}
               className={cn(
-                "relative isolate overflow-hidden rounded-[24px]",
+                "relative isolate min-h-0 min-w-0 overflow-clip rounded-[24px]",
                 glass
                   ? [
                       "bg-transparent text-neutral-900 dark:text-white",
@@ -458,7 +454,9 @@ function CalendarImpl({
                   />
                 ) : null}
               </LiquidOpaqueSurface>
-              <LiquidMaterial glass={material}>{rootChildren}</LiquidMaterial>
+              <OverGlass enabled={glass} opaque={opaque}>
+                {rootChildren}
+              </OverGlass>
             </div>
           )
         },

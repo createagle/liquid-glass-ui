@@ -271,7 +271,7 @@ function renderTokens(tokens: ThemedToken[]) {
 const codeBlockVariants = cva(
   [
     // Apple 27 code view: 14px (iOS) -> 10px (macOS) corners, SF Mono
-    "group/code-block relative isolate flex w-full min-w-0 flex-col overflow-hidden rounded-[14px] border text-[13px] md:rounded-[10px] md:text-[12px]",
+    "group/code-block relative isolate flex min-h-0 w-full min-w-0 flex-col overflow-clip rounded-[14px] border text-[13px] md:rounded-[10px] md:text-[12px]",
     "data-[size=sm]:text-[12px] md:data-[size=sm]:text-[11px]",
     "has-[>[data-slot=code-block-content]:focus-visible]:ring-3 has-[>[data-slot=code-block-content]:focus-visible]:ring-(--liquid-blue)/40",
   ].join(" "),
