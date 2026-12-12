@@ -23,10 +23,10 @@ import {
   type DemoRegistryEntry,
 } from '@/lib/demos';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { BackdropStage } from '@/components/preview-scene';
 import {
   BACKDROP_MESSAGE_TYPE,
   REDUCE_MOTION_MESSAGE_TYPE,
-  PreviewScene,
   usePreviewSettings,
 } from '@/components/preview-settings';
 import {
@@ -114,11 +114,9 @@ export function ComponentPreviewClient({
   const [tab, setTab] = React.useState<PreviewTab>('preview');
   const [device, setDevice] = React.useState<DeviceMode>('desktop');
   const [refreshKey, setRefreshKey] = React.useState(0);
-  const [stageWidth, setStageWidth] = React.useState<number>(0);
 
   const hasUserSelectedDeviceRef = React.useRef(false);
   const iframeRef = React.useRef<HTMLIFrameElement | null>(null);
-  const stageRef = React.useRef<HTMLDivElement | null>(null);
 
   const hasCode = Boolean(code);
   const previewUrl = name ? withBasePath(`/preview/${name}`) : null;
@@ -141,23 +139,19 @@ export function ComponentPreviewClient({
   // because their `position: fixed` resolves against the host docs page instead of the emulated device.
   const isIframeMode = Boolean(previewUrl);
 
-  // Use scaled stage whenever rendering an iframe OR rendering the fixed-ratio iPhone shell.
-  const usesScaledFrame = isIframeMode || device === 'mobile';
-
-  const targetFrameWidth =
+  // The device shells have a fixed size and are scaled down to the room there is. CSS works out how
+  // far (`cqw`: the width of the stage), so the exported page already has them at their size.
+  const frameWidth =
     device === 'desktop' ? MACBOOK_FRAME_WIDTH : IPHONE_FRAME_WIDTH;
-  const targetFrameHeight =
+  const frameHeight =
     device === 'desktop' ? MACBOOK_TOTAL_HEIGHT : IPHONE_TOTAL_HEIGHT;
-
-  const widthScale =
-    stageWidth > 0 ? Math.min(1, stageWidth / targetFrameWidth) : 1;
-  const heightScale =
-    device === 'mobile'
-      ? Math.min(1, IPHONE_MAX_STAGE_HEIGHT / targetFrameHeight)
-      : 1;
-  const scale = usesScaledFrame
-    ? Math.max(0.2, Math.min(widthScale, heightScale))
-    : 1;
+  const maxWidth =
+    device === 'desktop'
+      ? MACBOOK_FRAME_WIDTH
+      : Math.round((IPHONE_FRAME_WIDTH * IPHONE_MAX_STAGE_HEIGHT) / IPHONE_TOTAL_HEIGHT);
+  const scaledWidth = `min(100cqw, ${maxWidth}px)`;
+  // (The tangent of an angle is the ratio of two lengths as a plain number, which `scale()` takes)
+  const scaleToFit = `scale(tan(atan2(${scaledWidth}, ${frameWidth}px)))`;
 
   const syncSettingsToIframe = React.useCallback(() => {
     const win = iframeRef.current?.contentWindow;
@@ -194,31 +188,10 @@ export function ComponentPreviewClient({
     }
   }, [isIframeMode, syncSettingsToIframe]);
 
-  // Measure available stage width for zero-overflow auto-scaling.
-  React.useEffect(() => {
-    if (!usesScaledFrame || tab !== 'preview') return;
-    const stageEl = stageRef.current;
-    if (!stageEl) return;
-
-    const updateWidth = () => {
-      setStageWidth(stageEl.clientWidth);
-    };
-
-    updateWidth();
-
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(stageEl);
-    return () => observer.disconnect();
-  }, [usesScaledFrame, tab, device]);
-
   const handleSelectDevice = (next: DeviceMode) => {
     hasUserSelectedDeviceRef.current = true;
     setDevice(next);
   };
-
-  const scaledWidth = Math.round(targetFrameWidth * scale);
-  const scaledHeight = Math.round(targetFrameHeight * scale);
 
   const renderShellActions = (compact = false) => (
     <div className="flex shrink-0 items-center gap-0.5">
@@ -259,14 +232,7 @@ export function ComponentPreviewClient({
   );
 
   const inlineStage = (
-    <div
-      className={cn(
-        'relative size-full overflow-hidden',
-        backdrop === 'aurora' && 'dark text-white',
-        className
-      )}
-    >
-      <PreviewScene preset={backdrop} />
+    <BackdropStage className={cn('size-full', className)}>
       <div className="relative z-10 size-full overflow-y-auto overscroll-contain">
         <div
           key={refreshKey}
@@ -280,7 +246,7 @@ export function ComponentPreviewClient({
           {DemoComponent ? <DemoComponent /> : children}
         </div>
       </div>
-    </div>
+    </BackdropStage>
   );
 
   return (
@@ -410,16 +376,14 @@ export function ComponentPreviewClient({
             </div>
           ) : (
             /* Scaled Stage: 16:10 MacBook iframe (1024px macOS viewport) OR 9:19.5 iPhone shell (390px iOS viewport) */
-            <div
-              ref={stageRef}
-              className="flex w-full justify-center"
-            >
+            <div className="flex w-full justify-center [container-type:inline-size]">
               <div
                 style={{
                   width: scaledWidth,
-                  height: scaledHeight,
+                  aspectRatio: `${frameWidth} / ${frameHeight}`,
                 }}
-                className="relative shrink-0"
+                // (`min-h-0`: the ratio counts, not the height of the unscaled shell)
+                className="relative min-h-0 shrink-0"
               >
                 {device === 'desktop' ? (
                   /* MacBook macOS 27 Safari Browser Shell (16:10 Horizontal Ratio: 1024 x 640) */
@@ -427,7 +391,7 @@ export function ComponentPreviewClient({
                     style={{
                       width: MACBOOK_FRAME_WIDTH,
                       height: MACBOOK_TOTAL_HEIGHT,
-                      transform: scale < 1 ? `scale(${scale})` : undefined,
+                      transform: scaleToFit,
                     }}
                     className="flex origin-top-left flex-col overflow-hidden rounded-[18px] border border-black/15 bg-background shadow-[0_28px_70px_-16px_rgba(0,0,0,0.28),0_4px_16px_-4px_rgba(0,0,0,0.1)] rtl:origin-top-right dark:border-white/15 dark:shadow-[0_32px_80px_-14px_rgba(0,0,0,0.75)]"
                   >
@@ -476,7 +440,7 @@ export function ComponentPreviewClient({
                       width: IPHONE_FRAME_WIDTH,
                       height: IPHONE_TOTAL_HEIGHT,
                       padding: IPHONE_BEZEL,
-                      transform: scale < 1 ? `scale(${scale})` : undefined,
+                      transform: scaleToFit,
                     }}
                     className="origin-top-left rounded-[52px] bg-neutral-900 shadow-[0_32px_80px_-18px_rgba(0,0,0,0.38),0_0_0_1px_rgba(255,255,255,0.14)_inset] rtl:origin-top-right dark:bg-neutral-800 dark:shadow-[0_36px_90px_-14px_rgba(0,0,0,0.82),0_0_0_1px_rgba(255,255,255,0.16)_inset]"
                   >

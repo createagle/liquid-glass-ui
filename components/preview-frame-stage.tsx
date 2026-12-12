@@ -10,7 +10,8 @@ import {
   type DemoName,
   type DemoRegistryEntry,
 } from '@/lib/demos';
-import { PreviewScene, usePreviewSettings } from '@/components/preview-settings';
+import { BackdropStage } from '@/components/preview-scene';
+import { usePreviewSettings } from '@/components/preview-settings';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function PreviewFrameStage({ name }: { name: DemoName }) {
@@ -49,13 +50,7 @@ export function PreviewFrameStage({ name }: { name: DemoName }) {
   }, [forceDark]);
 
   return (
-    <div
-      className={cn(
-        'relative h-dvh w-full overflow-hidden',
-        backdrop === 'aurora' && 'dark text-white'
-      )}
-    >
-      <PreviewScene preset={backdrop} />
+    <BackdropStage className="h-dvh w-full">
       <div
         data-preview-stage=""
         className="no-scrollbar relative z-10 size-full overflow-y-auto overscroll-contain"
@@ -75,7 +70,7 @@ export function PreviewFrameStage({ name }: { name: DemoName }) {
           </div>
         )}
       </div>
-    </div>
+    </BackdropStage>
   );
 }
 

@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import type { HomeMessages } from '@/lib/home-messages';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Toaster } from '@/components/ui/toast';
-import { HomeWallpaper } from '@/components/home/home-stage';
+import { BackdropStage } from '@/components/preview-scene';
 
 type Sample = HomeMessages['editor']['sample'];
 
@@ -143,11 +143,10 @@ export function HomeEditorShowcase({ sample }: { sample: Sample }) {
   }, []);
 
   return (
-    <div
+    <BackdropStage
       ref={ref}
-      className="relative isolate overflow-hidden rounded-[32px] border border-black/[0.06] shadow-[0_30px_80px_-30px_rgba(15,23,42,0.45)] md:rounded-[40px] dark:border-white/[0.08]"
+      className="rounded-[32px] border border-black/[0.06] shadow-[0_30px_80px_-30px_rgba(15,23,42,0.45)] md:rounded-[40px] dark:border-white/[0.08]"
     >
-      <HomeWallpaper />
       <div className="relative p-3 sm:p-6 md:p-10">
         {visible ? (
           <VellumEditor
@@ -163,6 +162,6 @@ export function HomeEditorShowcase({ sample }: { sample: Sample }) {
         )}
       </div>
       {visible && <Toaster />}
-    </div>
+    </BackdropStage>
   );
 }

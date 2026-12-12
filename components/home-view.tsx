@@ -34,7 +34,8 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BrandLogo } from '@/components/brand-logo';
 import { HomeEditorShowcase } from '@/components/home/home-editor';
-import { HomeStage, HomeWallpaper } from '@/components/home/home-stage';
+import { HomeStage } from '@/components/home/home-stage';
+import { BackdropStage } from '@/components/preview-scene';
 import { InstallCommand } from '@/components/home/install-command';
 import {
   HOME_CATEGORIES,
@@ -268,8 +269,7 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
                   <p className="mt-1 text-sm text-muted-foreground">{f.material.description}</p>
                 </div>
               </div>
-              <div className="relative isolate mt-auto overflow-hidden rounded-[20px]">
-                <HomeWallpaper />
+              <BackdropStage className="mt-auto rounded-[20px]">
                 <div className="relative grid grid-cols-3 gap-2.5 p-3.5 sm:gap-4 sm:p-6">
                   {(
                     [
@@ -292,7 +292,7 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
                     </LiquidGlassConfig>
                   ))}
                 </div>
-              </div>
+              </BackdropStage>
             </CardContent>
           </Card>
 
@@ -485,8 +485,7 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
 
       {/* Final CTA */}
       <section className="mx-auto w-full max-w-6xl px-3 pt-20 pb-16 sm:px-6 md:pt-32 md:pb-24">
-        <div className="relative isolate overflow-hidden rounded-[32px] md:rounded-[40px]">
-          <HomeWallpaper />
+        <BackdropStage className="rounded-[32px] md:rounded-[40px]">
           <div className="relative flex justify-center px-4 py-14 md:py-24">
             <Card className="w-full max-w-xl">
               <CardContent className="flex flex-col items-center gap-5 py-4 text-center md:py-6">
@@ -518,7 +517,7 @@ export function HomeView({ lang = DEFAULT_LANGUAGE }: { lang?: AppLocale }) {
               </CardContent>
             </Card>
           </div>
-        </div>
+        </BackdropStage>
       </section>
 
       <footer className="border-t border-border/70">

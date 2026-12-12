@@ -108,7 +108,7 @@ export const LIQUID_RIM_PROFILE = Float32Array.from({ length: 128 }, (_, i) => {
 })
 
 /** How much further the very edge of a panel looks into the glass than its rounded rim does. */
-const PANEL_DEPTH = 1.4
+const PANEL_DEPTH = 0.9
 /**
  * The same rim on a thick panel: light that grazes the edge comes from deep inside, so a thin
  * line all around picks up the colours of what lies further in, and the bend behind it stays as
@@ -167,6 +167,7 @@ uniform float uRadius;
 uniform float uBezel;
 uniform float uRounding;
 uniform float uTurn;
+uniform float uCalm;
 uniform float uCurvature;
 uniform float uPeak;
 uniform float uOpenBottom;
@@ -277,12 +278,15 @@ void main() {
   // Its direction turns along rounder corners: around tight ones it would break at the diagonal.
   float bendDepth = uPart == 1.0 ? inner : rimDepth(hp, halfSize, uRadius, uRounding);
   vec2 bendWay = uPart == 1.0 ? sides : uTurn > uRadius ? roundBox(hp, halfSize, uTurn).yz : n;
+  // Around a corner the rim is seen at a slant, wider than along the sides, and pulls both ways at
+  // once: with all of the bend, what lies behind it would be drawn out into a drop.
+  float strength = 1.0 - uCalm * 2.0 * abs(bendWay.x * bendWay.y);
 
   vec2 s = vec2(0.0);
   float bezelWeight = 0.0;
   if (uBezel > 0.0 && bendDepth <= uBezel) {
     float u = clamp(bendDepth / uBezel, 0.0, 1.0);
-    s = bendWay * profileAt(u);
+    s = bendWay * strength * profileAt(u);
     bezelWeight = (1.0 - smootherstep(u)) * aa;
   }
   if (uCurvature != 0.0) {
@@ -303,8 +307,8 @@ void main() {
       float across = max(float(i) * 0.9 * uSoft, -bendDepth);
       float weight = exp(-0.405 * float(i * i));
       float pull = profileAt(clamp((bendDepth + across) / uBezel, 0.0, 1.0));
-      vec2 rest = s - bendWay * profileAt(clamp(bendDepth / uBezel, 0.0, 1.0));
-      vec2 way = clamp(rest + bendWay * pull, -1.0, 1.0);
+      vec2 rest = s - bendWay * strength * profileAt(clamp(bendDepth / uBezel, 0.0, 1.0));
+      vec2 way = clamp(rest + bendWay * strength * pull, -1.0, 1.0);
       bent += texture(uBody, snapUv(p - bendWay * across - 0.5 * uPeak * way * aa)) * weight;
       total += weight;
     }
@@ -381,6 +385,8 @@ void main() {
 const RIM_ROUNDING = 0.5
 /** Corner radius the direction of the bend turns along, in widths of the bending rim. */
 const RIM_TURN = 1.6
+/** How much of the bend is taken back on the diagonal of a corner (not at the round end of a capsule). */
+const CORNER_CALM = 0.5
 /** Device px per CSS px for pictures and glass canvases (capped for cost). */
 const MAX_DPR = 2
 /** Largest picture side, device px. */
@@ -401,8 +407,15 @@ const MAX_LAYERS = 6
 const ANIMATION_WINDOW = 700
 /** Shortest time between two pictures of something that keeps moving behind the glass, ms. */
 const ALIVE_PACE = 12
-/** How many times as long as such a picture took the page has until the next one. */
-const ALIVE_REST = 3
+/** The same where the glass is read back from the GPU (a text field), which waits for it to finish. */
+const ALIVE_READ_PACE = 50
+/** Part of the time all such pictures of the page may take together. */
+const ALIVE_SHARE = 0.35
+/** Most of that time saved up for one frame, and most that may be overdrawn, ms. */
+const ALIVE_CREDIT = 6
+const ALIVE_DEBT = 80
+/** A frame that comes later than this after the last one was held up, ms. */
+const LATE_FRAME = 21
 /** How long after the last scroll event a stale picture is kept, ms. */
 const SCROLL_SETTLE = 160
 /** How long the boxes around the glass have to keep their size before a stale picture is taken again, ms. */
@@ -513,9 +526,12 @@ interface Backing {
   urgent: boolean
   /** Something in it is moving: a running animation, a playing video. */
   alive: boolean
+  /** It is its turn to follow that in this frame. */
+  turn: boolean
   videos: HTMLVideoElement[]
-  /** How long it took, ms. */
+  /** How long it took, and how long it then took to read its glass back from the GPU, ms. */
   cost: number
+  readCost: number
   /** Glass using it. */
   users: number
 }
@@ -598,6 +614,7 @@ interface Shape {
   bezel: number
   rounding: number
   turn: number
+  calm: number
   /** From here on, seen from either end, the bend is that of the sides. */
   ends: number
 }
@@ -695,8 +712,10 @@ const newBacking = (target: Element, paintTarget: Backing["paintTarget"]): Backi
   dirty: true,
   urgent: false,
   alive: false,
+  turn: false,
   videos: [],
   cost: 0,
+  readCost: 0,
   users: 0,
 })
 
@@ -896,6 +915,7 @@ function createEngine(): Engine | null {
         "uBezel",
         "uRounding",
         "uTurn",
+        "uCalm",
         "uCurvature",
         "uPeak",
         "uOpenBottom",
@@ -1228,8 +1248,9 @@ function createEngine(): Engine | null {
    * more of it the target may come to lie over without a scroll; `whole`: on a single picture.
    */
   const take = (backing: Backing, box: Box, room: number, dpr: number, whole: boolean) => {
-    // Glass already drawn in this frame that shows in the picture needs its new pixels
-    if (copies.some((copy) => !isFlat(cut(boxOf(copy.view.host), grow(box, DRIFT_ROOM))))) flush()
+    // Text fields already drawn in this frame that show in the picture need their new image (for
+    // other glass see `onGlass`)
+    if (copies.some(({ view }) => view.onFrame && !isFlat(cut(boxOf(view.host), grow(box, DRIFT_ROOM))))) flush()
     const began = performance.now()
     settle(backing)
     const { target, scroller } = backing
@@ -1248,7 +1269,9 @@ function createEngine(): Engine | null {
     }
     const near = grow(box, room)
     // Glass that stays in place while its scroller moves needs more of what passes under it
-    const around = !whole && backing.pin ? along(near, homeScrolls) : near
+    // (not over something that moves, unless it scrolls: that is pictured again in no time)
+    const still = backing.alive && began - lastScroll > SCROLL_SETTLE
+    const around = !whole && backing.pin && !still ? along(near, homeScrolls) : near
     const parts = new Map<SnapshotPart, Box>()
     let used = 0
     let ground: number[] | null = null
@@ -1307,6 +1330,10 @@ function createEngine(): Engine | null {
               ground = channelsOf(color)
             },
         onVideo: (video) => backing.videos.push(video),
+        // Drawn in this frame, but not copied onto its canvas yet
+        onGlass: (glass) => {
+          if (copies.some(({ canvas }) => canvas === glass)) flush()
+        },
         veil: whole
           ? undefined
           : (blur) => {
@@ -1330,7 +1357,7 @@ function createEngine(): Engine | null {
     backing.taken = true
     backing.takenAt = performance.now()
     backing.cost = backing.takenAt - began
-    backing.dirty = backing.urgent = false
+    backing.dirty = backing.urgent = backing.turn = false
   }
 
   /**
@@ -1338,8 +1365,7 @@ function createEngine(): Engine | null {
    * most a frame can cost), and while the page is being laid out anew it is taken now and then.
    */
   const isDue = (backing: Backing, now: number) => {
-    // What moves is followed as fast as the page can afford
-    if (backing.alive && now - backing.takenAt >= Math.max(ALIVE_PACE, backing.cost * ALIVE_REST)) return true
+    if (backing.turn) return true
     if (!backing.dirty) return false
     if (backing.urgent || !backing.taken) return true
     if (now - lastScroll >= SCROLL_SETTLE) {
@@ -1502,6 +1528,7 @@ function createEngine(): Engine | null {
       bezel,
       rounding,
       turn,
+      calm: (CORNER_CALM * Math.max(0, rounding)) / RIM_ROUNDING,
       ends: Math.ceil(Math.max(radius + (1 + Math.max(0, rounding)) * bezel, turn)) + 1,
     }
   }
@@ -1746,6 +1773,7 @@ function createEngine(): Engine | null {
       gl.uniform1f(lensU.uBezel, bezel)
       gl.uniform1f(lensU.uRounding, shape.rounding)
       gl.uniform1f(lensU.uTurn, shape.turn)
+      gl.uniform1f(lensU.uCalm, shape.calm)
       gl.uniform1f(lensU.uCurvature, optics.curvature)
       gl.uniform1f(lensU.uPeak, optics.peak)
       gl.uniform1f(lensU.uOpenBottom, optics.openBottom ? 1 : 0)
@@ -2051,6 +2079,7 @@ function createEngine(): Engine | null {
    * every read waits for the GPU to finish, and put onto the canvases from memory.
    */
   const readBack = (read: typeof copies) => {
+    const began = performance.now()
     const left = Math.min(...read.map(({ x }) => x))
     const top = Math.min(...read.map(({ y }) => y))
     const width = Math.max(...read.map(({ x, w }) => x + w)) - left
@@ -2076,6 +2105,8 @@ function createEngine(): Engine | null {
       ctx.putImageData(image, 0, 0)
       view.onFrame?.(canvas)
     }
+    const cost = (performance.now() - began) / read.length
+    for (const { view } of read) view.backing.readCost = cost
   }
 
   /** Copies everything drawn since the last flush onto its own canvas. */
@@ -2112,6 +2143,7 @@ function createEngine(): Engine | null {
     forget()
     const now = performance.now()
     let moving = findMoving(now)
+    const follows = followed
     let hasDirty = false
     for (const view of views) {
       if (view.backing.dirty) hasDirty = true
@@ -2168,6 +2200,10 @@ function createEngine(): Engine | null {
       }
     }
     flush()
+    if (follows) {
+      spent = performance.now() - now
+      credit -= spent
+    }
     dropUnused()
     trimPool()
     keepPace(now, started)
@@ -2242,6 +2278,33 @@ function createEngine(): Engine | null {
     }
   }
 
+  /** Is there a new picture of something moving in this frame? */
+  let followed = false
+  let credit = 0
+  let credited = 0
+  /** What the last frame with new pictures of something moving took this thread, ms (0: there were none in it). */
+  let spent = 0
+  /**
+   * What moves is followed as fast as the page can afford, all glass together: the pictures that
+   * are the oldest come first, for as long as the time lasts that has been earned since. A frame
+   * that comes late was held up by the last ones as well, if not here, then on the GPU.
+   */
+  const takeTurns = (waiting: Set<Backing>, now: number) => {
+    const gap = now - credited
+    const held = spent && Math.max(0, gap - LATE_FRAME - spent)
+    credit = Math.max(-ALIVE_DEBT, Math.min(ALIVE_CREDIT, credit + gap * ALIVE_SHARE - held))
+    credited = now
+    spent = 0
+    let left = credit
+    for (const backing of [...waiting].sort((a, b) => a.takenAt - b.takenAt)) {
+      if (left <= 0) break
+      if (now - backing.takenAt < (backing.readCost ? ALIVE_READ_PACE : ALIVE_PACE)) continue
+      backing.turn = true
+      left -= backing.cost + backing.readCost
+    }
+    return left < credit
+  }
+
   /**
    * Finds what is moving right now: animations keep the glass behind or in front of which they run
    * up to date, frame by frame, for as long as they run. Tells whether anything does.
@@ -2252,6 +2315,7 @@ function createEngine(): Engine | null {
     let any = false
     for (const backing of backings) {
       backing.alive = backing.videos.some((video) => !video.paused && !video.ended)
+      backing.turn = false
     }
     for (const pin of pinned.values()) pin.alive = false
     const targets = new Set<Element>()
@@ -2265,6 +2329,7 @@ function createEngine(): Engine | null {
       for (const backing of backings) backing.alive ||= backing.taken && shows(backing, target)
       for (const pin of pinned.values()) pin.alive ||= pin.frame.element.contains(target)
     }
+    const waiting = new Set<Backing>()
     for (const view of views) {
       if (view.manual || (view.away && view.ready)) continue
       const seen = chainOf(view.backing)
@@ -2276,7 +2341,9 @@ function createEngine(): Engine | null {
         [...targets].some((target) => target.contains(view.host))
       if (!follows) continue
       view.pending = any = true
+      for (const backing of seen) if (backing.alive) waiting.add(backing)
     }
+    followed = takeTurns(waiting, now)
     return any
   }
 

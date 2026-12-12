@@ -312,10 +312,10 @@ export interface LiquidRefractionOptions {
  */
 const GL_RIM = {
   control: { ratio: 0.34, max: 17 },
-  panel: { ratio: 0.3, max: 34 },
+  panel: { ratio: 0.3, max: 26 },
 }
 /** A larger panel is thicker glass: it looks no further in, but bends over a wider band. */
-const GL_THICK_RIM = { ratio: 0.18, max: 80 }
+const GL_THICK_RIM = { ratio: 0.16, max: 64 }
 
 /** Tint quantization for the refraction filter (0.02 steps). */
 const TINT_STEPS = 50

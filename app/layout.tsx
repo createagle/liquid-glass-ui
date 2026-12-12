@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist } from 'next/font/google';
 import { Provider } from '@/components/provider';
+import { BACKDROP_SCRIPT } from '@/lib/backdrop';
 import { DEFAULT_LANGUAGE, HTML_LANG_MAP } from '@/lib/i18n';
 import { SITE_MESSAGES } from '@/lib/locales';
 import { siteUrl } from '@/lib/shared';
@@ -31,6 +32,9 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       className={cn('font-sans', geist.variable)}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BACKDROP_SCRIPT }} />
+      </head>
       <body className="flex flex-col min-h-screen antialiased">
         <Provider>{children}</Provider>
       </body>

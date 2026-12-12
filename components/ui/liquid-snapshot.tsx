@@ -1072,6 +1072,8 @@ export type DomSnapshotOptions = {
   onStale?: () => void
   /** Called for every video painted: it goes on changing while it plays. */
   onVideo?: (video: HTMLVideoElement) => void
+  /** Called with every canvas of other glass before it is painted. */
+  onGlass?: (canvas: HTMLCanvasElement) => void
   /** Any string that changes when icon colours may have changed, such as the theme name. */
   cacheKey?: string
 }
@@ -1175,7 +1177,7 @@ function turnOf(style: CSSStyleDeclaration): DOMMatrix | null {
  * overflow clip their children.
  */
 export function drawDom(root: Element, options: DomSnapshotOptions) {
-  const { target, paintTarget, paintRoot = true, open, split, ground, veil, onStale, onVideo, cacheKey = document.documentElement.className } = options
+  const { target, paintTarget, paintRoot = true, open, split, ground, veil, onStale, onVideo, onGlass, cacheKey = document.documentElement.className } = options
   const lang = localeOf(document.documentElement.lang)
   const range = document.createRange()
   /** The boxes the target is in: visited whatever their size, as it may stick out of them. */
@@ -1477,7 +1479,9 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
     }
     if (element instanceof HTMLCanvasElement) {
       // Glass canvases (`data-liquid-gl`) only ever hold the page's own pixels: no probe needed
-      if (element.width && element.height && (element.hasAttribute('data-liquid-gl') || isClean(element))) {
+      const isGlass = element.hasAttribute('data-liquid-gl')
+      if (isGlass) onGlass?.(element)
+      if (element.width && element.height && (isGlass || isClean(element))) {
         const ctx = on()
         ctx.globalAlpha = opacity
         ctx.drawImage(element, box.x, box.y, box.w, box.h)

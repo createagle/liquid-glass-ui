@@ -183,9 +183,15 @@ html > body[data-scroll-locked] {
   display: none;
 }
 
-/* The "Moving Pills" preview background (components/preview-settings.tsx) */
-@keyframes preview-pills {
-  to {
-    transform: translateX(-50%);
-  }
+/* Until React has read the settings, a page holds every preview background (components/preview-scene.tsx);
+   `<html data-backdrop>` (lib/backdrop.ts) tells which one was chosen, none the default. */
+[data-scene] {
+  display: none;
+}
+html:not([data-backdrop]) [data-scene="wallpaper"],
+html[data-backdrop="editorial"] [data-scene="editorial"],
+html[data-backdrop="aurora"] [data-scene="aurora"],
+html[data-backdrop="clean"] [data-scene="clean"],
+html[data-backdrop="wallpaper"] [data-scene="wallpaper"] {
+  display: contents;
 }
