@@ -137,9 +137,9 @@ function Badge({
 
   const backdropClassName =
     resolvedVariant === "default"
-      ? "shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_2px_8px_-2px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_2px_8px_-2px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)]"
+      ? "shadow-[inset_0.75px_1px_0.75px_-0.25px_rgba(255,255,255,0.6),inset_-0.75px_-1px_0.75px_-0.25px_rgba(255,255,255,0.38),0_2px_8px_-2px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)] dark:shadow-[inset_0.75px_1px_0.75px_-0.25px_rgba(255,255,255,0.6),inset_-0.75px_-1px_0.75px_-0.25px_rgba(255,255,255,0.38),0_2px_8px_-2px_color-mix(in_srgb,var(--liquid-blue)_42%,transparent)]"
       : resolvedVariant === "destructive"
-        ? "[--lq-control-from:color-mix(in_srgb,var(--liquid-red)_26%,rgb(255_255_255))] [--lq-control-to:color-mix(in_srgb,var(--liquid-red)_20%,rgb(248_249_252))] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_2px_8px_-3px_color-mix(in_srgb,var(--liquid-red)_24%,transparent),0_0_0_0.5px_color-mix(in_srgb,var(--liquid-red)_28%,transparent)] dark:[--lq-control-from:color-mix(in_srgb,var(--liquid-red)_32%,rgb(36_36_42))] dark:[--lq-control-to:color-mix(in_srgb,var(--liquid-red)_26%,rgb(28_28_32))] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_-3px_rgba(0,0,0,0.4),0_0_0_0.5px_color-mix(in_srgb,var(--liquid-red)_35%,transparent)]"
+        ? "[--lq-control-from:color-mix(in_srgb,var(--liquid-red)_26%,rgb(255_255_255))] [--lq-control-to:color-mix(in_srgb,var(--liquid-red)_20%,rgb(248_249_252))] shadow-[inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.75),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.5),0_2px_8px_-3px_color-mix(in_srgb,var(--liquid-red)_24%,transparent),0_0_0_0.5px_color-mix(in_srgb,var(--liquid-red)_28%,transparent)] dark:[--lq-control-from:color-mix(in_srgb,var(--liquid-red)_32%,rgb(36_36_42))] dark:[--lq-control-to:color-mix(in_srgb,var(--liquid-red)_26%,rgb(28_28_32))] dark:shadow-[inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.42),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.28),0_2px_8px_-3px_rgba(0,0,0,0.4),0_0_0_0.5px_color-mix(in_srgb,var(--liquid-red)_35%,transparent)]"
         : undefined
 
   return useRender({

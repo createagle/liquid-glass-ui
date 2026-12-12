@@ -97,7 +97,7 @@ function Checkbox({
       {glass ? (
         <LiquidSurfaceBackdrop
           size="small"
-          className="shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.1)] group-data-checked/checkbox:invisible group-data-indeterminate/checkbox:invisible dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_4px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(255,255,255,0.18)]"
+          className="shadow-[inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.9),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.7),0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.1)] group-data-checked/checkbox:invisible group-data-indeterminate/checkbox:invisible dark:shadow-[inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.45),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.3),0_1px_4px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(255,255,255,0.18)]"
         />
       ) : null}
       <CheckboxPrimitive.Indicator

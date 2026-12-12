@@ -8,6 +8,7 @@ import {
   LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
+  liquidRimLightClassName,
   LiquidSurfaceBackdrop,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
@@ -73,7 +74,7 @@ function MenubarImpl({
         {...props}
       >
         <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop size="small" className="shadow-none" />
+          <LiquidSurfaceBackdrop size="small" className={glass ? liquidRimLightClassName : "shadow-none"} />
         </LiquidOpaqueSurface>
         <LiquidMaterial glass={glass}>{children}</LiquidMaterial>
       </MenubarPrimitive>

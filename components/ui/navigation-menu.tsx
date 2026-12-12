@@ -47,6 +47,7 @@ import {
   LiquidMaterial,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
+  liquidRimLightClassName,
   LiquidSurfaceBackdrop,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
@@ -329,7 +330,7 @@ function NavigationMenuList({
         {...(props as React.ComponentProps<"ul">)}
       >
         <LiquidOpaqueSurface enabled={!glass}>
-          <LiquidSurfaceBackdrop size="small" className="shadow-none" />
+          <LiquidSurfaceBackdrop size="small" className={glass ? liquidRimLightClassName : "shadow-none"} />
         </LiquidOpaqueSurface>
         {children}
       </ul>
@@ -344,7 +345,7 @@ function NavigationMenuList({
       {...props}
     >
       <LiquidOpaqueSurface enabled={!glass}>
-        <LiquidSurfaceBackdrop size="small" className="shadow-none" />
+        <LiquidSurfaceBackdrop size="small" className={glass ? liquidRimLightClassName : "shadow-none"} />
       </LiquidOpaqueSurface>
       {children}
     </NavigationMenuPrimitive.List>

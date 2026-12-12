@@ -72,7 +72,7 @@ const sliderTrackVariants = cva(
         false:
           "bg-[color-mix(in_srgb,rgb(137_137_143)_38%,var(--background))] dark:bg-[color-mix(in_srgb,rgb(137_137_143)_44%,var(--background))]",
         true:
-          "bg-transparent shadow-[inset_0_1px_2px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_-0.5px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4),0_0_0_0.5px_rgba(255,255,255,0.16)]",
+          "bg-transparent shadow-[0_0_0_0.5px_rgba(0,0,0,0.06)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.16)]",
       },
     },
     defaultVariants: {
@@ -442,9 +442,10 @@ function Slider({
           )}
         >
           {glass ? (
+            // The groove is drawn by the glass layer: on the track it would lie under it
             <LiquidSurfaceBackdrop
               size="small"
-              className="shadow-none"
+              className="shadow-[inset_0_1px_2px_rgba(0,0,0,0.16),inset_0_0_0_10px_rgba(0,0,0,0.05),inset_0_-0.5px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.4),inset_0_0_0_10px_rgba(255,255,255,0.08)]"
             />
           ) : null}
           <SliderPrimitive.Indicator

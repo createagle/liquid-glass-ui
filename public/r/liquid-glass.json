@@ -51,7 +51,7 @@
       "liquid-blur-menu": "calc(1.6px + var(--liquid-glass-tint, 0.75) * 2.4px)",
       "liquid-blur-medium": "calc(1.8px + var(--liquid-glass-tint, 0.75) * 2.8px)",
       "liquid-blur-large": "calc(2.2px + var(--liquid-glass-tint, 0.75) * 3.2px)",
-      "liquid-saturate": "calc(0.74 + var(--liquid-glass-tint, 0.75) * 0.4)"
+      "liquid-saturate": "calc(1.2 + var(--liquid-glass-tint, 0.75) * 0.2)"
     },
     "dark": {
       "liquid-accent": "#0091ff",
@@ -89,7 +89,7 @@
       "liquid-blur-menu": "calc(1.6px + var(--liquid-glass-tint, 0.75) * 2.4px)",
       "liquid-blur-medium": "calc(1.8px + var(--liquid-glass-tint, 0.75) * 2.8px)",
       "liquid-blur-large": "calc(2.2px + var(--liquid-glass-tint, 0.75) * 3.2px)",
-      "liquid-saturate": "calc(0.74 + var(--liquid-glass-tint, 0.75) * 0.4)"
+      "liquid-saturate": "calc(1.2 + var(--liquid-glass-tint, 0.75) * 0.2)"
     }
   },
   "css": {
@@ -106,7 +106,7 @@
       "--liquid-blur-menu": "calc(1.6px + var(--liquid-glass-tint, 0.75) * 2.4px)",
       "--liquid-blur-medium": "calc(1.8px + var(--liquid-glass-tint, 0.75) * 2.8px)",
       "--liquid-blur-large": "calc(2.2px + var(--liquid-glass-tint, 0.75) * 3.2px)",
-      "--liquid-saturate": "calc(0.74 + var(--liquid-glass-tint, 0.75) * 0.4)"
+      "--liquid-saturate": "calc(1.2 + var(--liquid-glass-tint, 0.75) * 0.2)"
     },
     ".dark [data-liquid-glass-scope], [data-liquid-glass-scope].dark": {
       "--liquid-blue": "var(--liquid-accent)",
@@ -121,7 +121,7 @@
       "--liquid-blur-menu": "calc(1.6px + var(--liquid-glass-tint, 0.75) * 2.4px)",
       "--liquid-blur-medium": "calc(1.8px + var(--liquid-glass-tint, 0.75) * 2.8px)",
       "--liquid-blur-large": "calc(2.2px + var(--liquid-glass-tint, 0.75) * 3.2px)",
-      "--liquid-saturate": "calc(0.74 + var(--liquid-glass-tint, 0.75) * 0.4)"
+      "--liquid-saturate": "calc(1.2 + var(--liquid-glass-tint, 0.75) * 0.2)"
     },
     "[data-liquid-glass-scope][data-liquid-glass-opaque]": {
       "--liquid-glass-tint": "1",

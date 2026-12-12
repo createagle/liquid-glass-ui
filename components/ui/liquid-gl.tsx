@@ -99,23 +99,17 @@ export interface LiquidGlOptics {
   lightAngle: number
   /** No bottom corners / rim (bottom-docked drawers). */
   openBottom?: boolean
-  /**
-   * Largest rate at which the bend may change across the bezel (px of pull per
-   * px inward). Above `1` the page folds over itself into mirrored bands; below
-   * it the rim only squeezes what it shows. The peak is lowered to keep it.
-   */
-  maxSlope?: number
 }
 
 /**
- * Bend across a glass rim: strongest at the very edge, easing to nothing
- * inside, so the page is squeezed most where the glass curves away, the way
- * Liquid Glass bends what lies under its edge.
+ * Bend across a glass rim, the profile of a quarter-round edge: steepest at the
+ * very edge, easing to nothing inside. The last few px look far into the glass,
+ * so the page folds back along the rim, which is what tells thick glass from frost.
  */
-export const LIQUID_RIM_PROFILE = Float32Array.from(
-  { length: 128 },
-  (_, i) => (1 - i / 128) ** 2
-)
+export const LIQUID_RIM_PROFILE = Float32Array.from({ length: 128 }, (_, i) => {
+  const x = 1 - i / 128
+  return 1 - Math.sqrt(1 - x * x)
+})
 
 /* -------------------------------------------------------------------------- */
 /* Shaders                                                                    */
@@ -161,6 +155,7 @@ uniform vec2 uSize;
 uniform float uDpr;
 uniform float uRadius;
 uniform float uBezel;
+uniform float uBendRadius;
 uniform float uCurvature;
 uniform float uPeak;
 uniform float uOpenBottom;
@@ -180,9 +175,24 @@ out vec4 outColor;
 const float DOME_CAP = 0.6;
 const float DOME_RADIUS = (1.0 + DOME_CAP * DOME_CAP) / (2.0 * DOME_CAP);
 
-float profileAt(float u) {
-  int i = clamp(int(floor(u * 128.0)), 0, 127);
+float profileSample(int i) {
+  i = min(i, 127);
   return uProfile[i / 4][i - (i / 4) * 4];
+}
+
+float profileAt(float u) {
+  float x = clamp(u, 0.0, 1.0) * 128.0;
+  return mix(profileSample(int(x)), profileSample(int(x) + 1), fract(x));
+}
+
+// Rounded box: signed distance to its edge (x) and the outward normal there (yz)
+vec3 roundBox(vec2 p, vec2 halfSize, float r) {
+  vec2 sgn = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+  vec2 q = abs(p) - (halfSize - vec2(r));
+  vec2 n = q.x > 0.0 && q.y > 0.0
+    ? normalize(q) * sgn
+    : (q.x > q.y ? vec2(sgn.x, 0.0) : vec2(0.0, sgn.y));
+  return vec3(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r, n);
 }
 
 float smootherstep(float t) {
@@ -212,9 +222,6 @@ void main() {
   // Local CSS px, top-left origin (the view is drawn into its own part of a shared canvas)
   vec2 local = gl_FragCoord.xy - uOrigin;
   vec2 p = vec2(local.x, uSize.y * uDpr - local.y) / uDpr;
-  // Rounded-box SDF: depth below the nearest edge and the outward normal there.
-  // The bezel may be wider than the corner radius (wide panel rims).
-  float R = uRadius;
   vec2 c = uSize * 0.5;
   vec2 hp = p - c;
   vec2 halfSize = c;
@@ -223,25 +230,24 @@ void main() {
     halfSize.y = uSize.y;
     hp.y = p.y - halfSize.y;
   }
-  vec2 q = abs(hp) - (halfSize - vec2(R));
-  float outside = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - R;
-  float aa = clamp(1.0 - outside * uDpr, 0.0, 1.0);
+  vec3 shape = roundBox(hp, halfSize, uRadius);
+  float aa = clamp(1.0 - shape.x * uDpr, 0.0, 1.0);
   if (aa <= 0.0) {
     outColor = vec4(0.0);
     return;
   }
-  float depth = -outside;
-  vec2 sgn = vec2(hp.x < 0.0 ? -1.0 : 1.0, hp.y < 0.0 ? -1.0 : 1.0);
-  vec2 n = q.x > 0.0 && q.y > 0.0
-    ? normalize(q) * sgn
-    : (q.x > q.y ? vec2(sgn.x, 0.0) : vec2(0.0, sgn.y));
-  bool inBand = uBezel > 0.0 && depth <= uBezel;
+  float depth = -shape.x;
+  vec2 n = shape.yz;
+  // The bend follows corners at least as round as the bezel is wide: on tighter
+  // ones its direction would break along the diagonals.
+  vec3 field = uBendRadius > uRadius ? roundBox(hp, halfSize, uBendRadius) : shape;
+  float bendDepth = -field.x;
 
   vec2 s = vec2(0.0);
   float bezelWeight = 0.0;
-  if (inBand) {
-    float u = clamp(depth / uBezel, 0.0, 1.0);
-    s = n * profileAt(u);
+  if (uBezel > 0.0 && bendDepth <= uBezel) {
+    float u = clamp(bendDepth / uBezel, 0.0, 1.0);
+    s = field.yz * profileAt(u);
     bezelWeight = (1.0 - smootherstep(u)) * aa;
   }
   if (uCurvature != 0.0) {
@@ -268,7 +274,7 @@ void main() {
 
   // Coloured + white specular rim along the hairline
   float value = 0.0;
-  if (inBand) {
+  if (depth < 1.5 && uSpecOpacity + uColRim > 0.0) {
     float lit = cos(atan(n.y, n.x) - uLight);
     lit *= lit;
     float across = abs(depth - 0.5);
@@ -549,6 +555,7 @@ function createEngine(): Engine | null {
     "uDpr",
     "uRadius",
     "uBezel",
+    "uBendRadius",
     "uCurvature",
     "uPeak",
     "uOpenBottom",
@@ -722,16 +729,13 @@ function createEngine(): Engine | null {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   }
 
-  /** Steepest change of a bezel profile, per unit of bezel width. */
-  const steepness = new WeakMap<Float32Array, number>()
-  const steepnessOf = (profile: Float32Array) => {
-    let value = steepness.get(profile)
+  /** Does a bend with this profile read past the glass's own edge somewhere? */
+  const outward = new WeakMap<Float32Array, boolean>()
+  const pullsOutward = (profile: Float32Array) => {
+    let value = outward.get(profile)
     if (value === undefined) {
-      value = 0
-      for (let i = 1; i < profile.length; i++) {
-        value = Math.max(value, Math.abs(profile[i] - profile[i - 1]) * profile.length)
-      }
-      steepness.set(profile, value)
+      value = profile.some((v) => v < 0)
+      outward.set(profile, value)
     }
     return value
   }
@@ -797,9 +801,15 @@ function createEngine(): Engine | null {
     const dual =
       optics.rimBlur !== undefined &&
       optics.rimFocus * (optics.blur - optics.rimBlur) > 0.3
+    // A bend that only pulls inward needs no more of the page than the glass
+    // covers, unless it is strong enough to reach across and out the other side
+    const pull = optics.peak * 0.5
+    const past =
+      optics.curvature < 0 || pullsOutward(optics.profile)
+        ? pull
+        : Math.max(0, pull - Math.min(w, h))
     const margin =
-      (optics.peak * 0.5 + Math.max(sigmaBody, sigmaRim) * 3 + 2) *
-      Math.max(scaleX, scaleY)
+      (past + Math.max(sigmaBody, sigmaRim) * 3 + 2) * Math.max(scaleX, scaleY)
     // The part of the page the lens reads (viewport, CSS px)
     const left = Math.floor(rect.left - margin)
     const top = Math.floor(rect.top - margin)
@@ -988,12 +998,6 @@ function createEngine(): Engine | null {
     const lightRad = (optics.lightAngle * Math.PI) / 180
     const radius = Math.min(optics.radius, w / 2, optics.openBottom ? h : h / 2)
     const bezel = Math.max(0, Math.min(optics.bezel, Math.min(w, h) / 2 - 1))
-    // The pull changes by `0.5 * peak * profile'` per bezel width (feDisplacementMap's half scale)
-    const steep = steepnessOf(optics.profile)
-    const peak =
-      optics.maxSlope !== undefined && steep > 0 && bezel > 0
-        ? Math.min(optics.peak, (2 * optics.maxSlope * bezel) / steep)
-        : optics.peak
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(at.x, gy, cw, ch)
@@ -1017,8 +1021,12 @@ function createEngine(): Engine | null {
     gl.uniform1f(lensU.uDpr, cw / w)
     gl.uniform1f(lensU.uRadius, radius)
     gl.uniform1f(lensU.uBezel, bezel)
+    gl.uniform1f(
+      lensU.uBendRadius,
+      Math.max(radius, Math.min(bezel, w / 2, optics.openBottom ? h : h / 2))
+    )
     gl.uniform1f(lensU.uCurvature, optics.curvature)
-    gl.uniform1f(lensU.uPeak, peak)
+    gl.uniform1f(lensU.uPeak, optics.peak)
     gl.uniform1f(lensU.uOpenBottom, optics.openBottom ? 1 : 0)
     gl.uniform4fv(lensU.uProfile, profileOf(optics.profile))
     gl.uniform1f(lensU.uDual, dual ? 1 : 0)

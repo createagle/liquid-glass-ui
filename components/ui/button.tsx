@@ -261,7 +261,7 @@ function Button({
           {...glassProps}
           className={
             tone === "prominent"
-              ? "shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_8px_20px_-4px_rgba(0,136,255,0.28),0_2px_6px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_-1px_-1px_1px_rgba(255,255,255,0.18),0_8px_20px_-4px_rgba(0,136,255,0.28),0_2px_6px_rgba(0,0,0,0.1)]"
+              ? "shadow-[inset_0.75px_1px_0.75px_-0.25px_rgba(255,255,255,0.6),inset_-0.75px_-1px_0.75px_-0.25px_rgba(255,255,255,0.38),0_8px_20px_-4px_rgba(0,136,255,0.28),0_2px_6px_rgba(0,0,0,0.1)] dark:shadow-[inset_0.75px_1px_0.75px_-0.25px_rgba(255,255,255,0.6),inset_-0.75px_-1px_0.75px_-0.25px_rgba(255,255,255,0.38),0_8px_20px_-4px_rgba(0,136,255,0.28),0_2px_6px_rgba(0,0,0,0.1)]"
               : undefined
           }
           style={tone === "prominent" ? getProminentGlassStyle(tint) : undefined}

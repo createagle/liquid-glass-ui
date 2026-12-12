@@ -62,7 +62,7 @@
   --liquid-blur-menu: calc(1.6px + var(--liquid-glass-tint, 0.75) * 2.4px);
   --liquid-blur-medium: calc(1.8px + var(--liquid-glass-tint, 0.75) * 2.8px);
   --liquid-blur-large: calc(2.2px + var(--liquid-glass-tint, 0.75) * 3.2px);
-  --liquid-saturate: calc(0.74 + var(--liquid-glass-tint, 0.75) * 0.4);
+  --liquid-saturate: calc(1.2 + var(--liquid-glass-tint, 0.75) * 0.2);
 }
 
 .dark {
@@ -109,7 +109,7 @@
   --liquid-blur-menu: calc(1.6px + var(--liquid-glass-tint, 0.75) * 2.4px);
   --liquid-blur-medium: calc(1.8px + var(--liquid-glass-tint, 0.75) * 2.8px);
   --liquid-blur-large: calc(2.2px + var(--liquid-glass-tint, 0.75) * 3.2px);
-  --liquid-saturate: calc(0.74 + var(--liquid-glass-tint, 0.75) * 0.4);
+  --liquid-saturate: calc(1.2 + var(--liquid-glass-tint, 0.75) * 0.2);
 }
 
 /* `glass={false}`: Tinted-end colors at 100% opacity (see liquidOpaqueSurfaceProps).

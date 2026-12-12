@@ -56,10 +56,10 @@ const GLASS_SPECS: Record<LiquidGlassSize, { blur: number; distortion: number }>
 /**
  * Backdrop blur (CSS `stdDeviation`, px) at Clear and at Tinted.
  *
- * Calibrated to Apple macOS 27 / iOS 27 Liquid Glass: even at Clear (`tint = 0`),
- * controls and overlays diffuse underlying text softly rather than reading as a
- * razor-sharp windowpane, while scaling smoothly with surface thickness from
- * `small` (Sketch radius 6) up to `large` (Sketch radius 30).
+ * Calibrated to Apple macOS 27 / iOS 27 Liquid Glass, scaling smoothly with
+ * surface thickness from `small` (Sketch radius 6) up to `large` (Sketch radius
+ * 30). Controls drawn with WebGL2 stay clear instead (`clearBlurPx`): frost over
+ * a whole button hides the bend of its rim, and the button reads as frosted glass.
  */
 // Mirrored as CSS tokens `--liquid-blur-{small,menu,medium,large}` (app/liquid-glass.css)
 // for frost-only surfaces; keep both in sync.
@@ -96,11 +96,21 @@ export interface LiquidGlassMaterial {
    * optical glass bending just like Apple's native Liquid Glass.
    */
   refractionGain: number
-  /** Peak bezel displacement per px of bezel width (panels). */
+  /** Peak bezel displacement per px of bezel width (panels, SVG lens). */
   displacementPerBezel: number
-  /** White specular rim opacity. */
+  /**
+   * How far into the glass its very edge looks, per px of bezel width (WebGL2):
+   * `1.45` at Clear -> `0.8` at Tinted. Near `1` and above, the page folds back
+   * along the rim; the fill hides the bend by itself toward Tinted.
+   */
+  edgePull: number
+  /** Blur (`stdDeviation`, px) of clear controls (WebGL2), see `clear`. */
+  clearBlurPx: number
+  /** Saturation of the page behind the glass; mirrors `--liquid-saturate`. */
+  saturation: number
+  /** White specular rim opacity (SVG lens). */
   specularOpacity: number
-  /** Coloured (backdrop-saturated) rim opacity. */
+  /** Coloured (backdrop-saturated) rim opacity (SVG lens). */
   colouredRimOpacity: number
   /**
    * Opacity of the control fill layer (`small` only), applied to the opaque
@@ -150,6 +160,9 @@ export function getLiquidGlassMaterial(
     rimFocus: round(rimFocus, 3),
     refractionGain: round(refractionGain, 3),
     displacementPerBezel: round(displacementPerBezel, 3),
+    edgePull: round(1.45 - t * 0.65, 3),
+    clearBlurPx: round(0.3 + t * t * 0.8),
+    saturation: round(1.2 + t * 0.2, 3),
     specularOpacity: round(0.68 - t * 0.42),
     colouredRimOpacity: round(0.85 - t * 0.65),
     // Control body wash: the menu surface curve (single ease, never applied
@@ -264,6 +277,12 @@ export interface LiquidRefractionOptions {
   /** Keep the bottom edge square/open. @default false */
   openBottom?: boolean
   /**
+   * Clear glass (WebGL2): the page shows through almost sharp, so its bend along
+   * the rim is visible. Off for text fields, whose text needs the frost behind it.
+   * @default true for `small` glass
+   */
+  clear?: boolean
+  /**
    * Caps the peak displacement to `height * heightRatio` so short controls
    * bend proportionally instead of warping.
    */
@@ -283,10 +302,14 @@ export interface LiquidRefractionOptions {
 }
 
 /**
- * Steepest bend across a glass bezel (WebGL2): the rim squeezes the page to at
- * most `1 / (1 - 0.72)` but never folds it into mirrored bands.
+ * Width of the bending rim (WebGL2), as a fraction of the glass's shorter side
+ * and at most this many px. On a control the two rims leave a clear middle for
+ * the label; on a panel the rim stays along the edge however large it gets.
  */
-const GL_MAX_SLOPE = 0.72
+const GL_RIM = {
+  control: { ratio: 0.34, max: 17 },
+  panel: { ratio: 0.3, max: 34 },
+}
 
 /** Tint quantization for the refraction filter (0.02 steps). */
 const TINT_STEPS = 50
@@ -386,6 +409,7 @@ export function useLiquidRefraction(
     refraction = 1,
     dispersion = 0,
     openBottom = false,
+    clear = size === "small",
     heightRatio,
     quantize = 4,
     dpr = 1,
@@ -530,21 +554,14 @@ export function useLiquidRefraction(
       </>
     ) : null
 
-  // WebGL2 glass keeps a calm, clear rim, the way Liquid Glass bends the page
-  // under its edge: the bend is strongest at the very edge and eases inward,
-  // only squeezes the page (never folds it into mirrored bands), the rim is
-  // frosted like the body and its colour stays close to the page's. The rim
-  // widens toward Clear: controls up to their whole corner radius (a capsule
-  // becomes one lens), panels from 26 to 36 px.
+  // WebGL2 glass bends the page the way a thick rounded edge does: the last few
+  // px look far into the glass, so the page folds back along the rim and the
+  // middle stays calm. The rim light is drawn above the fill (`liquidRimLightClassName`),
+  // not here, where the fill would cover it.
   const isControlOptics = size === "small"
-  const strength = clamp01((material.refractionGain - 0.2) / 2.3)
+  const glRim = isControlOptics ? GL_RIM.control : GL_RIM.panel
   const glBezel = box
-    ? round(
-        isControlOptics
-          ? Math.min(clampedR * (0.6 + 0.4 * strength), Math.min(box.w, box.h) / 2)
-          : Math.min(Math.min(box.w, box.h) * 0.24, 26 + 10 * strength),
-        1
-      )
+    ? round(Math.min(Math.min(box.w, box.h) * glRim.ratio, glRim.max), 1)
     : 0
   const glOptics = React.useMemo<LiquidGlOptics | null>(
     () =>
@@ -555,48 +572,44 @@ export function useLiquidRefraction(
             profile: LIQUID_RIM_PROFILE,
             // A dome across a short control folds the page at its ends
             curvature: isControlOptics ? 0 : curvature,
-            peak: isControlOptics
-              ? scalePx
-              : round(material.displacementPerBezel * glBezel * refraction, 1),
-            blur: material.blurPx,
+            // The shader pulls by half the peak (`feDisplacementMap`'s scale)
+            peak: round(glBezel * material.edgePull * refraction * 2, 1),
+            blur: clear ? material.clearBlurPx : material.blurPx,
             rimFocus: 0,
-            specularOpacity: round(material.specularOpacity * 0.6),
-            specularSaturation: 1.6,
-            colouredRimOpacity: round(material.colouredRimOpacity * 0.4),
+            specularOpacity: 0,
+            specularSaturation: 1,
+            colouredRimOpacity: 0,
             dispersion: activeDispersion,
-            // `saturate(var(--liquid-saturate))` of the CSS backdrop filter
-            saturation: round(0.74 + tint * 0.4, 3),
+            saturation: material.saturation,
             lightAngle: LENS_LIGHT_ANGLE,
             openBottom,
-            maxSlope: GL_MAX_SLOPE,
           }
         : null,
     [
       activeDispersion,
       box,
       clampedR,
+      clear,
       curvature,
       enabled,
       glBezel,
       isControlOptics,
       material.blurPx,
-      material.colouredRimOpacity,
-      material.displacementPerBezel,
-      material.specularOpacity,
+      material.clearBlurPx,
+      material.edgePull,
+      material.saturation,
       openBottom,
       refraction,
       renderer,
-      scalePx,
-      tint,
     ]
   )
 
   const refracting = filter !== null || glOptics !== null
   // Same saturation on every tier; frosted fallback adds slight extra blur
   // to stand in for the missing lens on Safari / Firefox
-  const frost = `blur(${round(material.blurPx * 1.25, 1)}px) saturate(var(--liquid-saturate, 0.94))`
+  const frost = `blur(${round(material.blurPx * 1.25, 1)}px) saturate(var(--liquid-saturate, 1.35))`
   const backdropFilter = filter
-    ? `url(#${filterId}) saturate(var(--liquid-saturate, 0.94))`
+    ? `url(#${filterId}) saturate(var(--liquid-saturate, 1.35))`
     : frost
 
   return {
@@ -640,20 +653,34 @@ const PANEL_CURVATURE: Record<Exclude<LiquidGlassSize, "small">, number> = {
 }
 
 /**
+ * Rim light of a glass surface (the kits' inner shadows): brightest along the top
+ * and bottom, leaning to the upper left with an echo on the lower right, and a
+ * faint line all around. It belongs above the glass fill, which would dull it.
+ */
+export const liquidRimLightClassName =
+  "shadow-[inset_0.75px_1.25px_0.75px_-0.5px_rgba(255,255,255,0.95),inset_-0.75px_-1.25px_0.75px_-0.5px_rgba(255,255,255,0.7),inset_0_0_0_0.5px_rgba(255,255,255,0.35)] dark:shadow-[inset_0.75px_1.25px_0.75px_-0.5px_rgba(255,255,255,0.46),inset_-0.75px_-1.25px_0.75px_-0.5px_rgba(255,255,255,0.32),inset_0_0_0_0.5px_rgba(255,255,255,0.1)]"
+
+/**
  * Fill + rim classes for `small` control glass, shared by glass `Button`s and
  * glass text fields so they read as one material side by side: an opaque
  * `--lq-control-from` -> `--lq-control-to` base (the menu / panel surface
  * colors, with a faint lift in dark mode) washed in at `--lq-glass-fill`
- * opacity, the same hairline + top catch-light rim as the menu surfaces and a
- * soft drop shadow. Override the two base colors inline to tint a control (e.g. the
+ * opacity, the hairline and rim light of the menu surfaces and a soft drop
+ * shadow. Override the two base colors inline to tint a control (e.g. the
  * prominent accent `Button`).
  */
 const liquidControlBaseVars =
   "[--lq-control-from:rgb(255_255_255)] [--lq-control-to:rgb(248_249_252)] dark:[--lq-control-from:rgb(36_36_42)] dark:[--lq-control-to:rgb(28_28_32)]"
 
-// Same rim as the menu / panel surfaces (0.5px hairline + 1px top catch
-// light), with a lift scaled down for control size
+// Same hairline and rim light as the panels (`liquidRimLightClassName`), a lift
+// scaled down for control size and, in light mode, the kit's darker top and sides
+// (they give a clear capsule its volume)
 const liquidControlRim =
+  "shadow-[0_6px_16px_-6px_rgba(0,0,0,0.16),0_1px_4px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.95),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.8),inset_0_9px_9px_-9px_rgba(0,0,0,0.13),inset_9px_0_9px_-9px_rgba(0,0,0,0.11),inset_-9px_0_9px_-9px_rgba(0,0,0,0.11)] dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.5),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.58),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.4),inset_0_0_0_0.5px_rgba(255,255,255,0.1)]"
+
+// Opaque controls (`glass={false}` groups) are no lens: a hairline and a plain top
+// catch light only
+const liquidControlOpaqueRim =
   "shadow-[0_6px_16px_-6px_rgba(0,0,0,0.16),0_1px_4px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.5),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.2)]"
 
 export const liquidControlGlassClassName = cn(
@@ -747,7 +774,7 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
   const [node, setNode] = React.useState<T | null>(null)
   const { filter, material, backdropFilter, glOptics } = useLiquidRefraction(
     node,
-    { ...CONTROL_REFRACTION, enabled }
+    { ...CONTROL_REFRACTION, clear: false, enabled }
   )
 
   // WebGL2: a form element cannot hold a canvas, so the lens is drawn into a
@@ -930,7 +957,7 @@ export function LiquidSurfaceBackdrop({
         "pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]",
         openBottom && "rounded-b-none",
         isControl
-          ? liquidControlGlassClassName
+          ? [liquidControlGlassClassName, opaque && liquidControlOpaqueRim]
           : size === "menu"
             ? "bg-(--liquid-surface-menu)"
             : "bg-(--liquid-surface-sheet)",
@@ -962,6 +989,18 @@ export function LiquidSurfaceBackdrop({
           />
         </>
       ) : null}
+      {/* Controls carry their rim light in the box-shadow repainted above */}
+      {opaque || isControl ? null : (
+        <span
+          data-liquid-gl=""
+          className={cn(
+            "absolute inset-0 rounded-[inherit]",
+            liquidRimLightClassName,
+            // The glass runs on below the screen: its bottom rim is clipped off
+            openBottom && "-bottom-2"
+          )}
+        />
+      )}
       {children}
     </div>
   )
