@@ -11,14 +11,20 @@ type Sample = HomeMessages['editor']['sample'];
 
 const EDITOR_HEIGHT = 'h-[440px] md:h-[500px]';
 
-const loadVellum = () => import('@/components/blocks/vellum').then((m) => m.VellumEditor);
-
 // Tiptap + its extensions are heavy: keep them out of the homepage bundle and
 // only fetch them once the showcase scrolls near the viewport.
-const VellumEditor = dynamic(loadVellum, { ssr: false, loading: () => <EditorSkeleton /> });
+const VellumEditor = dynamic(() => import('@/components/blocks/vellum').then((m) => m.VellumEditor), {
+  ssr: false,
+  loading: () => <EditorSkeleton />,
+});
 
-/** Mounting the editor takes many frames: it waits until the page has not scrolled for this long, ms. */
-const MOUNT_AT_REST = 200;
+/**
+ * Running its code and mounting it take many frames: both wait until the page was in the same place
+ * this many times in a row, this far apart (ms). Not until no more scroll events come: iOS sends none
+ * while it is busy, and goes on scrolling.
+ */
+const REST_CHECKS = 3;
+const REST_PACE = 80;
 
 function text(value: string, marks?: Array<Record<string, unknown>>) {
   return marks ? { type: 'text', text: value, marks } : { type: 'text', text: value };
@@ -133,27 +139,25 @@ export function HomeEditorShowcase({ sample }: { sample: Sample }) {
       return;
     }
     let timer = 0;
-    const wait = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        window.removeEventListener('scroll', wait);
-        setVisible(true);
-      }, MOUNT_AT_REST);
+    let still = 0;
+    let last = NaN;
+    const check = () => {
+      still = window.scrollY === last ? still + 1 : 0;
+      last = window.scrollY;
+      if (still >= REST_CHECKS) setVisible(true);
+      else timer = window.setTimeout(check, REST_PACE);
     };
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        void loadVellum();
-        window.addEventListener('scroll', wait, { passive: true });
-        wait();
+        check();
       },
       { rootMargin: '600px 0px' }
     );
     observer.observe(node);
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', wait);
       window.clearTimeout(timer);
     };
   }, []);

@@ -750,8 +750,9 @@ const CONTROL_FILL_IMAGE =
 const liquidRepaintClassName = "hidden [[data-ready]+&]:block"
 
 /**
- * Where the page scrolls under the glass faster than it can be pictured, the lens fades out over
- * frost of its own blur and saturation (`--lq-frost`), and back in at rest. See `outruns` in `liquid-gl`.
+ * Frost of the lens's own blur and saturation (`--lq-frost`), asked for by the engine: on iOS all the
+ * time under a lens that is only a rim (`cutToRim` in `liquid-gl`), elsewhere in place of one the page
+ * scrolls under faster than it can be pictured (`outruns`).
  */
 const liquidScrollFrostClassName = "data-liquid-frost:[backdrop-filter:var(--lq-frost)]"
 const scrollFrostOf = ({ blur, saturation }: LiquidGlOptics) =>

@@ -658,13 +658,14 @@ function patternOf(ctx: CanvasRenderingContext2D, image: BackgroundImage, tw: nu
   const { a, b, c, d } = ctx.getTransform()
   const w = Math.max(1, Math.round(tw * Math.hypot(a, b)))
   const h = Math.max(1, Math.round(th * Math.hypot(c, d)))
-  const key = `${tw}x${th}|${w}x${h}`
+  const memory = isInMemory(ctx)
+  const key = `${tw}x${th}|${w}x${h}|${memory}`
   const known = patterns.get(image)
   if (known?.key === key) return known.pattern
   const tile = document.createElement('canvas')
   tile.width = w
   tile.height = h
-  const on = tile.getContext('2d')
+  const on = contextOf(tile, memory)
   if (!on) return null
   on.scale(w / tw, h / th)
   paint(on)
@@ -838,15 +839,31 @@ const BLUR = 2
  */
 const coarseFor = (sigma: number) => Math.max(1, sigma / BLUR)
 
-const spares: HTMLCanvasElement[] = []
+const inMemory = new WeakSet<CanvasRenderingContext2D>()
+/**
+ * The context of a canvas. `memory`: its pixels are to stay out of the GPU. WebKit hands those over
+ * at once, where it first has to wait for the GPU with any others, whatever their number: that wait
+ * is most of what a small picture takes. The same wait is due when pixels go from the one kind of
+ * canvas to the other, so everything a picture is put together from has to be of its own kind.
+ */
+export function contextOf(canvas: HTMLCanvasElement, memory: boolean) {
+  const ctx = canvas.getContext('2d', memory ? { willReadFrequently: true } : undefined)
+  if (ctx && memory) inMemory.add(ctx)
+  return ctx
+}
+/** Are the pixels of this context out of the GPU? */
+export const isInMemory = (ctx: CanvasRenderingContext2D) => inMemory.has(ctx)
+
+const spares: { gpu: HTMLCanvasElement[]; memory: HTMLCanvasElement[] } = { gpu: [], memory: [] }
 /**
  * A canvas of at least this size, empty, kept for the next time (a new one costs more than a
- * blur): `0` and `1` for `drawBlurred`, `2` for `blurBackdrop`, from `3` on one for each layer
- * painted on the way.
+ * blur), to go onto `ctx`: `0` and `1` for `drawBlurred`, `2` for `blurBackdrop`, from `3` on one
+ * for each layer painted on the way.
  */
-function spare(i: number, w: number, h: number) {
-  const canvas = (spares[i] ??= document.createElement('canvas'))
-  const c = canvas.getContext('2d')
+function spare(ctx: CanvasRenderingContext2D, i: number, w: number, h: number) {
+  const memory = isInMemory(ctx)
+  const canvas = (spares[memory ? 'memory' : 'gpu'][i] ??= document.createElement('canvas'))
+  const c = contextOf(canvas, memory)
   // (Scaled, its edge is mixed with what lies past it: that is empty too)
   const [width, height] = [w + 2, h + 2]
   if (canvas.width < width || canvas.height < height) {
@@ -874,7 +891,7 @@ function drawBlurred(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, w
     ctx.drawImage(source, 0, 0, w, h, x, y, w * scale, h * scale)
     return
   }
-  const one = spare(0, Math.ceil(cw), Math.ceil(ch))
+  const one = spare(ctx, 0, Math.ceil(cw), Math.ceil(ch))
   let last = one.canvas
   if (hasCanvasFilter() && one.c) {
     one.c.filter = `blur(${deviation}px)`
@@ -904,7 +921,7 @@ function drawBlurred(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, w
       c.globalAlpha = 1
       c.globalCompositeOperation = 'source-over'
     }
-    const two = spare(1, Math.ceil(cw), Math.ceil(ch))
+    const two = spare(ctx, 1, Math.ceil(cw), Math.ceil(ch))
     smear(one.c, source, w, h, 1, 0)
     if (two.c) smear(two.c, one.canvas, cw, ch, 0, 1)
     last = two.canvas
@@ -928,7 +945,7 @@ function blurBackdrop(ctx: CanvasRenderingContext2D, box: Box, radius: number, b
   const h = Math.min(ctx.canvas.height, Math.ceil((box.y + box.h) * scaleY + matrix.f)) - top
   if (w < 1 || h < 1) return
   const pad = Math.ceil(blurPx * scale * 3)
-  const { canvas: scratch, c: copy } = spare(2, w + 2 * pad, h + 2 * pad)
+  const { canvas: scratch, c: copy } = spare(ctx, 2, w + 2 * pad, h + 2 * pad)
   if (!copy) return
   copy.imageSmoothingEnabled = false
   copy.drawImage(ctx.canvas, left, top, w, h, pad, pad, w, h)
@@ -1074,6 +1091,10 @@ export type DomSnapshotOptions = {
   onVideo?: (video: HTMLVideoElement) => void
   /** Called with every canvas of other glass before it is painted. */
   onGlass?: (canvas: HTMLCanvasElement) => void
+  /** Leave out the lenses of other glass: it is painted as its plain fill. */
+  plain?: boolean
+  /** Paint no images of any kind, nor load them: it is the text that matters. */
+  textOnly?: boolean
   /** Any string that changes when icon colours may have changed, such as the theme name. */
   cacheKey?: string
 }
@@ -1177,7 +1198,7 @@ function turnOf(style: CSSStyleDeclaration): DOMMatrix | null {
  * overflow clip their children.
  */
 export function drawDom(root: Element, options: DomSnapshotOptions) {
-  const { target, paintTarget, paintRoot = true, open, split, ground, veil, onStale, onVideo, onGlass, cacheKey = document.documentElement.className } = options
+  const { target, paintTarget, paintRoot = true, open, split, ground, veil, onStale, onVideo, onGlass, plain = false, textOnly = false, cacheKey = document.documentElement.className } = options
   const lang = localeOf(document.documentElement.lang)
   const range = document.createRange()
   /** The boxes the target is in: visited whatever their size, as it may stick out of them. */
@@ -1259,7 +1280,7 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
   const walk = (element: Element, parentOpacity: number, style = getComputedStyle(element), measured?: DOMRect, apart = false, blurred = false) => {
     if (done) return
     const isTarget = element === target
-    const hidden = style.display === 'none' || style.visibility === 'hidden'
+    const hidden = style.display === 'none' || style.visibility === 'hidden' || (plain && !isTarget && element.hasAttribute('data-liquid-gl'))
     if (isTarget && (!paintTarget || hidden)) done = true
     if (hidden || done) return
     const opacity = parentOpacity * Number(style.opacity)
@@ -1363,7 +1384,7 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
       if (x1 <= x0 || y1 <= y0) return
       const w = Math.ceil((x1 - x0) / scale)
       const h = Math.ceil((y1 - y0) / scale)
-      const { canvas: layer, c: inner } = spare(3 + depth, w, h)
+      const { canvas: layer, c: inner } = spare(outer, 3 + depth, w, h)
       if (!inner) return
       inner.setTransform(at.a / scale, at.b / scale, at.c / scale, at.d / scale, (at.e - x0) / scale, (at.f - y0) / scale)
       aside(inner, () => walk(element, parentOpacity, style, rect, true, true))
@@ -1418,7 +1439,7 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
     }
     // `background-clip: text` paints the background inside the letters only: no box.
     const hasBox = own && backgroundClipOf(style) !== 'text'
-    const hasImage = hasBox && style.backgroundImage !== 'none'
+    const hasImage = hasBox && !textOnly && style.backgroundImage !== 'none'
     const attached = hasImage && style.backgroundAttachment.includes('fixed')
     if (hasBox && isVisibleColor(style.backgroundColor)) {
       if (isPage && ground && !grounded && !opened && opacity === 1) {
@@ -1471,6 +1492,7 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
       ctx.stroke()
       ctx.setLineDash([])
     }
+    if (textOnly && (element instanceof SVGSVGElement || element instanceof HTMLImageElement || element instanceof HTMLCanvasElement || element instanceof HTMLVideoElement)) return
     if (element instanceof SVGSVGElement) {
       const ctx = on()
       ctx.globalAlpha = opacity
@@ -1547,7 +1569,7 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
     const x1 = Math.min(outer.canvas.width, Math.ceil((box.x + box.w) * at.a + at.e))
     const y1 = Math.min(outer.canvas.height, Math.ceil((box.y + box.h) * at.d + at.f))
     if (x1 <= x0 || y1 <= y0) return
-    const { canvas: layer, c: inner } = spare(3 + depth, x1 - x0, y1 - y0)
+    const { canvas: layer, c: inner } = spare(outer, 3 + depth, x1 - x0, y1 - y0)
     if (!inner) return
     inner.setTransform(at.a, at.b, at.c, at.d, at.e - x0, at.f - y0)
     const fill = textFill
@@ -1565,7 +1587,7 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
       inner.fillStyle = style.backgroundColor
       inner.fillRect(box.x, box.y, box.w, box.h)
     }
-    if (style.backgroundImage !== 'none') paintBackgrounds(inner, style, box, box, onStale)
+    if (!textOnly && style.backgroundImage !== 'none') paintBackgrounds(inner, style, box, box, onStale)
     inner.restore()
     outer.save()
     outer.setTransform(1, 0, 0, 1, 0, 0)

@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import {
+  contextOf,
   drawAttached,
   drawDom,
   isPinned,
@@ -403,6 +404,11 @@ const MOVING_ROOM = 48
  * this far.
  */
 const DRIFT_ROOM = 360
+/** Frames of a scroll that has to last for, and the most it is for a fast one, CSS px. */
+const DRIFT_FRAMES = 8
+const DRIFT_MOST = 900
+/** The part of it behind the glass, where the scroll comes from. */
+const DRIFT_BEHIND = 1 / 6
 /** Most pictures put together for one glass; what is left is painted on the last one. */
 const MAX_LAYERS = 6
 /** How long glass is redrawn every frame after an animation or transition around it starts, ms. */
@@ -449,6 +455,14 @@ const LEAD = 2
 const LEAD_HOLD = 40
 /** Pictures that usually take longer than this cannot be taken while the page scrolls under the glass, ms. */
 const SLOW_TAKE = 12
+/** The same for a lens that is only a rim: late for some frames, it is hardly seen. */
+const SLOW_RIM = 45
+/** Rows of the page whose letters are painted ahead at once, how far up and down, and how long after a scroll, CSS px and ms. */
+const WARM_ROWS = 240
+const WARM_FAR = 9000
+const WARM_REST = 500
+/** The part of the time that may take. */
+const WARM_SHARE = 0.15
 /** Glass the page scrolls under turns to frost when its picture will not last this much longer, ms. */
 const FROST_AHEAD = 200
 /** A frame this late means this thread was held up: scrolls may have gone by that it has not heard of, ms. */
@@ -458,9 +472,16 @@ const CALM_LIMIT = 1200
 /** How long the lens takes to fade out over frost, and back in, ms. */
 const LENS_OUT = 100
 const LENS_IN = 240
-/** How far the page may scroll from where a pinned lens was drawn for until it is gone, and how much of that before it starts to go, CSS px. */
-const LENS_REACH = 96
-const LENS_SAFE = 32
+/**
+ * How far the page may scroll from where a pinned lens was drawn for until it is gone, at least
+ * (CSS px) and in frames of the scroll going on, and the part of it before it starts to go.
+ */
+const LENS_REACH = 320
+const LENS_FRAMES = 8
+const LENS_SAFE = 1 / 2
+/** The rim of a lens ends where its bend is down to this, and is solid where it is above that, CSS px. */
+const RIM_GONE = 0.3
+const RIM_FULL = 2.5
 /** Most GPU memory kept for the next frame's blurs, bytes. */
 const POOL_LIMIT = 48e6
 
@@ -487,6 +508,8 @@ interface Picture extends Box {
   dpr: number
   /** Counts up with every picture taken, over all pictures. */
   version: number
+  /** Painted in main memory, not on the GPU (see `contextOf`). */
+  inMemory: boolean
 }
 
 /**
@@ -547,6 +570,8 @@ interface Backing {
   /** It is its turn to follow that in this frame. */
   turn: boolean
   videos: HTMLVideoElement[]
+  /** It shows what is on the GPU (the lens of other glass, a video). */
+  onGpu: boolean
   /** How long it took (the quicker of the last two), and how long it then took to read its glass back from the GPU, ms. */
   usual: number
   cost: number
@@ -564,6 +589,7 @@ interface Pinned {
   takenAt: number
   dirty: boolean
   alive: boolean
+  onGpu: boolean
 }
 
 /** A canvas of a glass: all of it, or some rows where it is tall. */
@@ -652,7 +678,11 @@ interface ViewState {
   /** The lens on its way out or in. */
   fade: Animation | null
   /** Takes the lens away as the page scrolls on from where it was drawn for (see `tether`). */
-  tether: { animation: Animation; at: number } | null
+  tether: { animation: Animation; at: number; reach: number } | null
+  /** The lens is cut to its rim, like this (see `cutToRim`). */
+  rim: string | null
+  /** Something around the glass takes it along until then (an overlay opening or closing). */
+  carriedUntil: number
   /** Pinned glass that is invisible for now (a bar that turns to glass once the page scrolls). */
   unseen: boolean
   born: number
@@ -730,6 +760,7 @@ const newPicture = (): Picture => ({
   height: 0,
   dpr: 1,
   version: 0,
+  inMemory: false,
 })
 
 const newBacking = (target: Element, paintTarget: Backing["paintTarget"]): Backing => ({
@@ -752,6 +783,7 @@ const newBacking = (target: Element, paintTarget: Backing["paintTarget"]): Backi
   alive: false,
   turn: false,
   videos: [],
+  onGpu: false,
   usual: 0,
   cost: 0,
   readCost: 0,
@@ -1172,15 +1204,22 @@ function createEngine(): Engine | null {
   let pictureCount = 0
 
   /** Readies a picture for `box` (viewport) of what moves with `frame`; one unit of its canvas is 1 CSS px of the viewport. */
-  const sheetFor = (picture: Picture, box: Box, frame: Frame, dpr: number) => {
+  const sheetFor = (picture: Picture, box: Box, frame: Frame, dpr: number, onGpu: boolean) => {
     const width = Math.max(1, box.width)
     const height = Math.max(1, box.height)
     const scale = Math.min(dpr, MAX_SNAPSHOT / Math.max(width, height))
     const cw = Math.max(1, Math.round(width * scale))
     const ch = Math.max(1, Math.round(height * scale))
+    const inMemory = isWebKit && !onGpu
+    if (picture.ctx && picture.inMemory !== inMemory) {
+      picture.canvas.width = picture.canvas.height = 0
+      picture.canvas = document.createElement("canvas")
+      picture.ctx = null
+    }
     const { canvas } = picture
-    const ctx = (picture.ctx ??= canvas.getContext("2d"))
+    const ctx = (picture.ctx ??= contextOf(canvas, inMemory))
     if (!ctx) throw new Error("no 2d canvas")
+    picture.inMemory = inMemory
     if (canvas.width !== cw || canvas.height !== ch) {
       canvas.width = cw
       canvas.height = ch
@@ -1210,9 +1249,9 @@ function createEngine(): Engine | null {
     gl.bindTexture(gl.TEXTURE_2D, picture.tex)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-    const { canvas, ctx } = picture
-    // WebKit takes two to three times as long to turn a canvas into a texture as the same pixels from memory
-    if (isWebKit && ctx) {
+    const { canvas, ctx, inMemory } = picture
+    // WebKit takes two to three times as long to turn a canvas on the GPU into a texture as its pixels read from there
+    if (isWebKit && ctx && !inMemory) {
       const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
     } else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas)
@@ -1231,6 +1270,7 @@ function createEngine(): Engine | null {
         takenAt: 0,
         dirty: true,
         alive: false,
+        onGpu: false,
       }
       pinned.set(key, pin)
     }
@@ -1255,7 +1295,8 @@ function createEngine(): Engine | null {
     const area = kind === "attached" ? viewport() : cut(boxOf(element), grow(viewport(), OUTER_ROOM))
     pin.mixed.clear()
     try {
-      const ctx = sheetFor(pin.picture, area, pin.frame, dpr)
+      const ctx = sheetFor(pin.picture, area, pin.frame, dpr, pin.onGpu)
+      pin.onGpu = false
       const onStale = () => {
         pin.dirty = true
         for (const view of views) view.pending = true
@@ -1270,6 +1311,8 @@ function createEngine(): Engine | null {
             if (part.kind === "content") pin.mixed.add(part.element)
             return null
           },
+          onVideo: () => (pin.onGpu = true),
+          onGlass: () => (pin.onGpu = true),
           onStale,
         })
       }
@@ -1284,9 +1327,10 @@ function createEngine(): Engine | null {
 
   /**
    * Pictures everything behind `backing.target` that shows in `box` (viewport). `room`: how much
-   * more of it the target may come to lie over without a scroll; `whole`: on a single picture.
+   * more of it the target may come to lie over without a scroll; `whole`: on a single picture;
+   * `plain`: without the lenses of other glass.
    */
-  const take = (backing: Backing, box: Box, room: number, dpr: number, whole: boolean) => {
+  const take = (backing: Backing, box: Box, room: number, dpr: number, whole: boolean, plain = false) => {
     // Text fields already drawn in this frame that show in the picture need their new image (for
     // other glass see `onGlass`)
     if (copies.some(({ view }) => view.onFrame && !isFlat(cut(boxOf(view.host), grow(box, DRIFT_ROOM))))) flush()
@@ -1296,8 +1340,20 @@ function createEngine(): Engine | null {
     const home: Frame = { element: scroller, kind: "content" }
     const homeScrolls = movesNow(scroller)
     const pageScrolls = scroller ? movesNow(null) : homeScrolls
-    const along = (box: Box, [x, y]: [boolean, boolean]) =>
-      grow(box, x ? DRIFT_ROOM : 0, y ? DRIFT_ROOM : 0)
+    const along = (box: Box, scroller: Element | null, [x, y]: [boolean, boolean]): Box => {
+      const run = began - lastScroll < LEAD_HOLD * 2 ? runs.get(scroller ?? document) : undefined
+      const room = (scrolls: boolean, pace = 0): [before: number, after: number] => {
+        if (!scrolls) return [0, 0]
+        const far = Math.min(DRIFT_MOST, Math.abs(pace) * 16 * DRIFT_FRAMES)
+        // (What moves by itself is pictured again long before a scroll gets any further)
+        const ahead = backing.alive ? Math.min(DRIFT_ROOM, MOVING_ROOM + far) : Math.max(DRIFT_ROOM, far)
+        const behind = ahead * DRIFT_BEHIND
+        return pace > 0.05 ? [behind, ahead] : pace < -0.05 ? [ahead, behind] : [ahead, ahead]
+      }
+      const [left, right] = room(x, run?.x)
+      const [top, bottom] = room(y, run?.y)
+      return { left: box.left - left, top: box.top - top, width: box.width + left + right, height: box.height + top + bottom }
+    }
 
     const areas: Backing["areas"] = []
     const layers: Layer[] = []
@@ -1310,8 +1366,13 @@ function createEngine(): Engine | null {
     // Glass that stays in place while its scroller moves needs more of what passes under it
     // (not over something that moves, unless it scrolls: that is pictured again in no time)
     const still = backing.alive && began - lastScroll > SCROLL_SETTLE
-    const around = !whole && backing.pin && !still ? along(near, homeScrolls) : near
+    const around = !whole && backing.pin && !still ? along(near, scroller, homeScrolls) : near
     const parts = new Map<SnapshotPart, Box>()
+    // (The first time, other glass around there is taken to be behind it)
+    const onGpu = backing.taken
+      ? backing.onGpu
+      : !plain && [...views].some((v) => v.ready && !v.onFrame && v.backing !== backing && !isFlat(cut(boxOf(v.host), near)))
+    backing.onGpu = false
     let used = 0
     let ground: number[] | null = null
     backing.mixed.clear()
@@ -1327,7 +1388,7 @@ function createEngine(): Engine | null {
           const picture = (backing.pictures[used++] ??= newPicture())
           const frame = part ?? home
           layers.push(layerOf(frame, picture))
-          return sheetFor(picture, (part && parts.get(part)) ?? around, frame, dpr)
+          return sheetFor(picture, (part && parts.get(part)) ?? around, frame, dpr, onGpu)
         },
         split: (part, holdsTarget) => {
           const { element, kind } = part
@@ -1341,7 +1402,7 @@ function createEngine(): Engine | null {
             }
             // (Glass fixed to the viewport may sit inside a scroller it does not move with)
             const shown = cut(near, portOf(element))
-            const area = add(part, along(isFlat(shown) ? near : shown, scrolls))
+            const area = add(part, along(isFlat(shown) ? near : shown, element, scrolls))
             parts.set(part, area)
             return toRegion(area)
           }
@@ -1368,9 +1429,14 @@ function createEngine(): Engine | null {
           : (color) => {
               ground = channelsOf(color)
             },
-        onVideo: (video) => backing.videos.push(video),
+        plain,
+        onVideo: (video) => {
+          backing.videos.push(video)
+          backing.onGpu = true
+        },
         // Drawn in this frame, but not copied onto its canvas yet
         onGlass: (glass) => {
+          backing.onGpu = true
           if (copies.some(({ canvas }) => canvas === glass)) flush()
         },
         veil: whole
@@ -1469,14 +1535,15 @@ function createEngine(): Engine | null {
   const uses = (view: ViewState, backing: Backing) =>
     view.backing === backing || chainOf(view.backing).includes(backing)
 
-  /** Does the backing show all of `box` (viewport) where things are now? */
-  const reaches = (backing: Backing, box: Box) =>
+  /** Does the backing show all of `box` (viewport) where things are now, and all of `passing` of what scrolls there? */
+  const reaches = (backing: Backing, box: Box, passing = box) =>
     backing.areas.every((area) => {
       const { element, kind } = area.frame
+      const all = kind === "content" ? passing : box
       const need =
         kind === "content" && element && element !== backing.scroller
-          ? cut(box, portOf(element))
-          : box
+          ? cut(all, portOf(element))
+          : all
       const [x, y] = offsetOf(area.frame)
       return holds(area, need, x, y)
     })
@@ -1505,9 +1572,10 @@ function createEngine(): Engine | null {
   const waits = (view: ViewState, now: number) =>
     slides(view, now) || (now - stalledAt < SCROLL_SETTLE && now - view.slidAt < CALM_LIMIT)
   const canFrost = (view: ViewState) => !view.manual && !view.live && (view.lens ?? view.onFrost) !== undefined
-  /** Are its pictures too slow to be taken in the middle of a scroll? */
+  /** Are its pictures too slow to be taken in the middle of a scroll? (A field is read back from the GPU as well.) */
   const isSlow = (view: ViewState) =>
-    scrollsAhead || chainOf(view.backing).some(({ usual }) => usual > SLOW_TAKE)
+    (scrollsAhead && !view.lens) ||
+    chainOf(view.backing).some(({ usual }) => usual > (scrollsAhead && view.backing.pin ? SLOW_RIM : SLOW_TAKE))
 
   /**
    * Does the page scroll under the glass faster than it can be pictured?
@@ -1578,7 +1646,7 @@ function createEngine(): Engine | null {
     if (!view.frosted) return
     view.frosted = false
     fade(view, 1, () => {
-      if (!view.tether) delete view.host.dataset.liquidFrost
+      if (!view.tether && !view.rim) delete view.host.dataset.liquidFrost
       view.onFrost?.(false)
     })
   }
@@ -1588,32 +1656,156 @@ function createEngine(): Engine | null {
       ? new ScrollTimeline({ source: document.documentElement, axis: "block" })
       : null
   /**
-   * iOS scrolls on even when this thread is too busy to get the frost above onto the screen. So a
-   * lens pinned over the page is tied to the scroll offset it is drawn for: the scroll itself
-   * takes it away, without this thread, and what it leaves is the frost that is always under it.
+   * iOS scrolls on even when this thread is too busy to draw anything. So a lens pinned over the
+   * page is tied to the scroll offset it is drawn for: the scroll itself takes it away when it is
+   * left behind, without this thread, and what it leaves is the frost that is always under it.
    */
   const tether = (view: ViewState) => {
-    const { lens, host, backing } = view
+    const { lens, host, backing, tether: last } = view
     if (!timeline || !lens || !canFrost(view) || !backing.pin || backing.scroller) return
-    const at = window.scrollY - leadOf(PAGE)[1]
-    if (view.tether && Math.abs(view.tether.at - at) < 0.5) return
-    const rangeStart = `${at - LENS_REACH}px`
-    const rangeEnd = `${at + LENS_REACH}px`
-    const safe = LENS_SAFE / LENS_REACH / 2
-    if (view.tether) Object.assign(view.tether.animation, { rangeStart, rangeEnd })
+    const ahead = leadOf(PAGE)[1]
+    const at = window.scrollY - ahead
+    const reach = Math.max(LENS_REACH, (Math.abs(ahead) / LEAD) * LENS_FRAMES)
+    const off = last ? Math.abs(last.at - at) : Infinity
+    if (last && off < (ahead ? last.reach / 6 : 0.5) && reach <= last.reach && reach > last.reach / 2) return
+    const rangeStart = `${at - reach}px`
+    const rangeEnd = `${at + reach}px`
+    if (last) {
+      Object.assign(last.animation, { rangeStart, rangeEnd })
+      // (WebKit goes on showing the old range until something about the effect is set as well)
+      last.animation.effect?.updateTiming({ fill: "both" })
+    }
     const animation =
-      view.tether?.animation ??
+      last?.animation ??
       lens.animate(
         [
           { opacity: 0, offset: 0 },
-          { opacity: 1, offset: 0.5 - safe },
-          { opacity: 1, offset: 0.5 + safe },
+          { opacity: 1, offset: 0.5 - LENS_SAFE / 2 },
+          { opacity: 1, offset: 0.5 + LENS_SAFE / 2 },
           { opacity: 0, offset: 1 },
         ],
         { timeline, rangeStart, rangeEnd, fill: "both" } as KeyframeAnimationOptions
       )
-    view.tether = { animation, at }
+    view.tether = { animation, at, reach }
     host.dataset.liquidFrost = ""
+    // It had been left behind: not back all at once
+    if (last && !view.frosted && Math.abs(window.scrollY - last.at) > last.reach * (1 + LENS_SAFE) / 2) {
+      view.fade?.cancel()
+      view.fade = lens.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LENS_IN, easing: "ease-out" })
+    }
+  }
+
+  /**
+   * iOS shows every scroll some frames before anything drawn for it. Where the page passes under a
+   * glass, all of it would trail behind the page around it, however often it is drawn. Only its rim
+   * bends the page, though: the rest is what the browser's own frost shows, which never lags. So the
+   * lens is cut to that rim, over frost of its own colour, blur and saturation, and fades into it
+   * where the bend ends. Not while something takes the glass along: an overlay that fades has no
+   * backdrop to frost.
+   */
+  const cutToRim = (view: ViewState, { w, h, radius, bezel }: Shape) => {
+    const { lens, host, optics } = view
+    if (!lens) return
+    const key = `${w}x${h}:${radius}:${bezel}:${optics.peak}:${optics.openBottom}`
+    if (view.rim === key) return
+    view.rim = key
+    // From the edge inwards: solid down to `solid`, gone at `gone`
+    const pulls = (px: number) => {
+      const i = optics.profile.findIndex((bend) => optics.peak * 0.5 * bend < px)
+      return bezel * (i < 0 ? 1 : i / 128)
+    }
+    const gone = Math.max(2, pulls(RIM_GONE))
+    const solid = Math.min(gone - 1, pulls(RIM_FULL))
+    const size = Math.ceil(Math.min(Math.max(radius, gone), w / 2, h / 2))
+    const stops = (at: (depth: number) => number) =>
+      [0, 0.25, 0.5, 0.75, 1].map((t) => {
+        const depth = solid + (gone - solid) * t
+        return `rgb(0 0 0/${(1 - t * t * (3 - 2 * t)).toFixed(3)}) ${at(depth).toFixed(2)}px`
+      })
+    const edge = (to: string) => `linear-gradient(to ${to},${stops((depth) => depth).join(",")})`
+    const corner = (x: string, y: string) =>
+      `radial-gradient(circle at ${x} ${y},${stops((depth) => Math.max(0, size - depth)).reverse().join(",")})`
+    const along = (length: string, ends: number) => `calc(${length} - ${size * ends}px)`
+    const ends = optics.openBottom ? 1 : 2
+    const layers = [
+      `${corner("100%", "100%")} 0 0/${size}px ${size}px`,
+      `${corner("0%", "100%")} 100% 0/${size}px ${size}px`,
+      `${edge("bottom")} ${size}px 0/${along("100%", 2)} ${gone}px`,
+      `${edge("right")} 0 ${size}px/${gone}px ${along("100%", ends)}`,
+      `${edge("left")} 100% ${size}px/${gone}px ${along("100%", ends)}`,
+    ]
+    if (!optics.openBottom) {
+      layers.push(
+        `${corner("100%", "0%")} 0 100%/${size}px ${size}px`,
+        `${corner("0%", "0%")} 100% 100%/${size}px ${size}px`,
+        `${edge("top")} ${size}px 100%/${along("100%", 2)} ${gone}px`
+      )
+    }
+    const mask = layers.map((layer) => `${layer} no-repeat`).join(",")
+    lens.style.setProperty("-webkit-mask", mask)
+    lens.style.setProperty("mask", mask)
+    host.dataset.liquidFrost = ""
+  }
+  const uncut = (view: ViewState) => {
+    if (!view.rim) return
+    view.rim = null
+    view.lens?.style.removeProperty("-webkit-mask")
+    view.lens?.style.removeProperty("mask")
+    if (!view.frosted && !view.tether) delete view.host.dataset.liquidFrost
+  }
+
+  let warmTimer = 0
+  /** Rows of the page that were painted once. */
+  let warm: { width: number; from: number; to: number } | null = null
+  const rehearsal = newPicture()
+  /**
+   * The first time it paints a letter in some font and size, a browser has to look for its shape.
+   * For a screenful of text that takes far longer than all the rest of a picture, and in the middle
+   * of a scroll the lens would fall behind. So while the page is at rest, what a scroll can bring
+   * under a pinned lens is painted once, a few rows at a time, and thrown away.
+   */
+  const warmUp = () => {
+    if (warmTimer) return
+    warmTimer = window.setTimeout(function step() {
+      warmTimer = 0
+      const view = [...views].find(({ rim, backing }) => rim && backing.pin && !backing.scroller)
+      if (!view || lost) return
+      const again = (ms: number) => (warmTimer = window.setTimeout(step, ms))
+      const began = performance.now()
+      if (document.hidden || began - lastScroll < WARM_REST) {
+        again(WARM_REST)
+        return
+      }
+      forget()
+      const { left, top, width, height } = boxOf(view.host)
+      const end = (document.scrollingElement ?? document.documentElement).scrollHeight
+      const at = window.scrollY + top
+      if (!warm || warm.width !== width || at + height < warm.from || at > warm.to) warm = { width, from: at, to: at }
+      // The nearer end first
+      const up = Math.max(0, at - WARM_FAR)
+      const down = Math.min(end, at + WARM_FAR)
+      const [above, below] = [warm.from > up, warm.to < down]
+      if (!above && !below) return
+      const isUp = above && (!below || at - warm.from < warm.to - at)
+      const rows = isUp ? Math.min(WARM_ROWS, warm.from - up) : Math.min(WARM_ROWS, down - warm.to)
+      const from = isUp ? warm.from - rows : warm.to
+      const box = { left, top: from - window.scrollY, width, height: Math.max(1, rows) }
+      try {
+        drawDom(document.documentElement, {
+          target: view.backing.target,
+          plain: true,
+          textOnly: true,
+          region: toRegion(box),
+          open: () => sheetFor(rehearsal, box, PAGE, view.backing.dpr || 1, false),
+          split: ({ kind }) => (kind === "content" ? null : "skip"),
+        })
+      } catch {
+        // (The real picture will tell)
+      }
+      if (isUp) warm.from = from
+      else warm.to = from + rows
+      again(Math.max(30, (performance.now() - began) / WARM_SHARE))
+    }, WARM_REST)
   }
 
   /** Blurs `source` into `out` (or itself) with a deviation of `sigma` device px. */
@@ -2134,12 +2326,21 @@ function createEngine(): Engine | null {
     const drifting = now < view.driftUntil
 
     const box = read(from, to - from)
+    // Where the scroll goes on to until this is on the screen (see `leadOf`)
+    const coming = backing.pin && !view.manual && !view.live ? leadOf({ element: backing.scroller, kind: "content" }) : REST
+    const [cx, cy] = coming.map((way) => Math.max(-DRIFT_ROOM / 2, Math.min(DRIFT_ROOM / 2, -way)))
+    const need: Box = {
+      left: box.left + Math.min(0, cx),
+      top: box.top + Math.min(0, cy),
+      width: box.width + Math.abs(cx),
+      height: box.height + Math.abs(cy),
+    }
     // (A quarter of the pixels, and in WebKit the time a picture takes goes by its pixels)
     const sharp = view.live || optics.blur < SOFT_BLUR ? dpr : 1
-    if (view.live || !backing.taken || backing.dpr < sharp || isDue(backing, now) || !reaches(backing, box)) {
+    if (view.live || !backing.taken || backing.dpr < sharp || isDue(backing, now) || !reaches(backing, box, need)) {
       const room = view.live ? 0 : drifting ? DRIFT_ROOM : moving ? MOVING_ROOM : 0
       const [a, b] = tall ? within(far + screen.height) : [0, h]
-      take(backing, read(a, b - a), room, sharp, view.live)
+      take(backing, read(a, b - a), room, sharp, view.live, view.rim !== null)
     }
     cover(view, box, now, dpr)
     let { items, still, follows, ground } = itemsOf(backing, box, dpr)
@@ -2171,6 +2372,16 @@ function createEngine(): Engine | null {
         },
       ])
     } else if (view.still) letGo(view)
+
+    // Does anything pass under it as the page scrolls?
+    const passes = backing.areas.some(
+      ({ frame: { element, kind } }) =>
+        kind === "content" && (element !== backing.scroller || (backing.pin !== null && backing.scrolls))
+    )
+    if (scrollsAhead && passes && !held && now > view.carriedUntil && canFrost(view)) {
+      cutToRim(view, shape)
+      if (backing.pin && !backing.scroller) warmUp()
+    } else uncut(view)
 
     const seen = (first: number, last: number) =>
       rect.top + last * scaleY > -FOLLOW_ROOM && rect.top + first * scaleY < screen.height + FOLLOW_ROOM
@@ -2373,12 +2584,17 @@ function createEngine(): Engine | null {
       // Glass its owner moves frame by frame is drawn by the owner (`render()`),
       // once ahead of time so the first press does not pay for warming up
       if (view.manual ? view.ready || view.live : !(view.backing.dirty || view.pending || view.live)) return
-      // Invisible for now, it waits as frost: that is right from the first frame on, wherever the page is by then
-      if (canFrost(view) && isSlow(view)) {
+      // Invisible for now, it waits (where pictures are slow, as frost: that is right from the
+      // first frame on, wherever the page is by then)
+      if (canFrost(view) && (scrollsAhead || isSlow(view))) {
         if (!view.backing.taken) settle(view.backing)
         view.unseen = view.backing.pin !== null && getComputedStyle(view.host).opacity === "0"
       } else view.unseen = false
-      if (view.unseen && !view.frosted) frost(view)
+      if (view.unseen && !view.frosted) {
+        if (isSlow(view)) frost(view)
+        // (Drawn once, and once more to be cut to its rim)
+        else if (view.ready && (view.rim || now < view.carriedUntil)) return
+      }
       if (view.frosted && (view.unseen || waits(view, now))) return
       const reach = view.ready ? room : soon
       const { away } = view
@@ -2583,6 +2799,10 @@ function createEngine(): Engine | null {
       const { backing } = view
       if (moved.contains(view.host)) {
         view.movingUntil = ending ? Math.max(view.movingUntil, now + 50) : now + ANIMATION_WINDOW
+        if (moved !== view.host) {
+          view.carriedUntil = view.movingUntil
+          uncut(view)
+        }
         view.pending = true
         view.away = null
         // Its own background is part of the picture
@@ -2981,6 +3201,8 @@ function createEngine(): Engine | null {
         frosted: false,
         fade: null,
         tether: null,
+        rim: null,
+        carriedUntil: performance.now() + ANIMATION_WINDOW,
         unseen: false,
         born: performance.now(),
         panel: !!surface,
@@ -3009,6 +3231,13 @@ function createEngine(): Engine | null {
       const watched = watch(host)
       listen(true)
       schedule()
+      // Once whatever opened it is over, its lens may be cut to the rim
+      const settled = scrollsAhead
+        ? window.setTimeout(() => {
+            view.pending = true
+            schedule()
+          }, ANIMATION_WINDOW + 50)
+        : 0
       return {
         setOptics(next) {
           view.optics = next
@@ -3032,6 +3261,13 @@ function createEngine(): Engine | null {
         },
         dispose() {
           views.delete(view)
+          clearTimeout(settled)
+          if (!views.size) {
+            clearTimeout(warmTimer)
+            warmTimer = 0
+            warm = null
+            dropPicture(rehearsal)
+          }
           if (!views.size) {
             pacer?.remove()
             pacer = null
@@ -3041,6 +3277,7 @@ function createEngine(): Engine | null {
           free(view)
           view.fade?.cancel()
           view.tether?.animation.cancel()
+          uncut(view)
           delete host.dataset.liquidFrost
           delete canvas.dataset.ready
           if (lens) delete lens.dataset.ready
@@ -3077,8 +3314,8 @@ export interface UseLiquidGlOptions {
   surface?: Element | null
   /**
    * The element that holds all of the lens (its canvas and what is painted above it). Where the
-   * page scrolls under the glass faster than it can be pictured, the host gets `data-liquid-frost`
-   * and has to show frost, over which the engine fades this element out and in.
+   * lens cannot keep up with what scrolls under the glass, the host gets `data-liquid-frost` and has
+   * to show frost, over which the engine cuts this element to its rim, or fades it out and in.
    */
   lens?: HTMLElement | null
   /** Told when frost takes over from a lens without such an element, and when it is done. */
