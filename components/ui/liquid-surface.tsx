@@ -750,6 +750,14 @@ const CONTROL_FILL_IMAGE =
 const liquidRepaintClassName = "hidden [[data-ready]+&]:block"
 
 /**
+ * Where the page scrolls under the glass faster than it can be pictured, the lens fades out over
+ * frost of its own blur and saturation (`--lq-frost`), and back in at rest. See `outruns` in `liquid-gl`.
+ */
+const liquidScrollFrostClassName = "data-liquid-frost:[backdrop-filter:var(--lq-frost)]"
+const scrollFrostOf = ({ blur, saturation }: LiquidGlOptics) =>
+  ({ ["--lq-frost" as string]: `blur(${blur}px) saturate(${saturation})` }) as React.CSSProperties
+
+/**
  * Surface classes for glass text fields: control glass plus hover / focus washes
  * and the glass secondary label. Pair with `useLiquidFieldRefraction()`.
  */
@@ -759,6 +767,7 @@ export const liquidFieldGlassClassName = cn(
   liquidControlGlassClassName,
   "hover:bg-white/10 focus-visible:bg-white/8 dark:hover:bg-white/6 dark:focus-visible:bg-white/5",
   liquidFieldWashClassName,
+  liquidScrollFrostClassName,
   "placeholder:text-(--lq-text-dim)"
 )
 
@@ -848,8 +857,17 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
     }
   }, [asImage, drawsGl, node])
 
+  const onFrost = React.useCallback(
+    (frosted: boolean) => {
+      const { shown } = images.current
+      if (node && asImage && shown) node.style.backgroundImage = fieldBackground(frosted ? null : shown)
+    },
+    [asImage, node]
+  )
+
   const gl = useLiquidGl(canvas, node, glOptics, {
     enabled: drawsGl,
+    onFrost,
     // (Its blur hides the difference, and every frame of a scroll turns the canvas into an image)
     maxDpr: asImage ? 1 : undefined,
     onFrame: asImage ? onFrame : undefined,
@@ -880,7 +898,7 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
           ref={setCanvas}
           aria-hidden="true"
           data-liquid-gl=""
-          className="pointer-events-none absolute -z-10 rounded-[inherit]"
+          className="pointer-events-none absolute -z-10 rounded-[inherit] in-data-liquid-frost:invisible"
           style={{
             inset,
             width: `calc(100% + ${node.clientLeft * 2}px)`,
@@ -892,7 +910,8 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
           data-liquid-gl=""
           className={cn(
             "pointer-events-none absolute -z-10 rounded-[inherit] [background:inherit] [border:inherit] [box-shadow:inherit]",
-            liquidRepaintClassName
+            liquidRepaintClassName,
+            "in-data-liquid-frost:invisible"
           )}
           // (What its shadow casts outside the field is already there)
           style={{ inset, clipPath: `inset(0 round ${glOptics.radius}px)` }}
@@ -908,6 +927,7 @@ export function useLiquidFieldRefraction<T extends HTMLElement>(
       ? {
           // Frost until the first WebGL2 frame (and wherever there is no lens)
           ...(ready ? null : { backdropFilter, WebkitBackdropFilter: backdropFilter }),
+          ...(glOptics ? scrollFrostOf(glOptics) : null),
           ...(drawsGl && asImage
             ? {
                 backgroundSize: "100% 100%",
@@ -1000,6 +1020,7 @@ export function LiquidSurfaceBackdrop({
   const opaque = useOpaqueSurface()
   const [node, setNode] = React.useState<HTMLDivElement | null>(null)
   const [canvas, setCanvas] = React.useState<HTMLCanvasElement | null>(null)
+  const [lens, setLens] = React.useState<HTMLSpanElement | null>(null)
   const { filter, material, backdropFilter, glOptics } = useLiquidRefraction(node, {
     ...(isControl
       ? CONTROL_REFRACTION
@@ -1017,11 +1038,12 @@ export function LiquidSurfaceBackdrop({
   const gl = useLiquidGl(canvas, node, glOptics, {
     enabled: glOptics !== null,
     surface: host,
+    lens,
   })
   const drawsGl = glOptics !== null
   // Glass always refracts; engines without SVG backdrop filters get frosted
   // blur (WebGL2 glass until its first frame is drawn)
-  const glassFilter = drawsGl && gl.ready ? undefined : backdropFilter
+  const glassFilter = !drawsGl ? backdropFilter : gl.ready ? undefined : "var(--lq-frost)"
 
   return (
     <div
@@ -1035,6 +1057,7 @@ export function LiquidSurfaceBackdrop({
         // (`clip`, not `hidden`: the still part of the backdrop has to stick to the scroller around the glass)
         "pointer-events-none absolute inset-0 -z-10 overflow-clip rounded-[inherit]",
         openBottom && "rounded-b-none",
+        liquidScrollFrostClassName,
         isControl
           ? [liquidControlGlassClassName, opaque && liquidControlOpaqueRim]
           : size === "menu"
@@ -1046,6 +1069,7 @@ export function LiquidSurfaceBackdrop({
         ...(opaque || !glassFilter
           ? null
           : { backdropFilter: glassFilter, WebkitBackdropFilter: glassFilter }),
+        ...(glOptics ? scrollFrostOf(glOptics) : null),
         ...(isControl
           ? { ["--lq-glass-fill" as string]: opaque ? 1 : material.fillOpacity }
           : null),
@@ -1055,8 +1079,13 @@ export function LiquidSurfaceBackdrop({
     >
       {opaque ? null : filter}
       {drawsGl ? (
-        <>
-          {/* The bent page, under the glass fill and rim (repainted above it) */}
+        // One group: the bent page and the fill and rim above it fade as a single picture, or the
+        // glass would turn lighter half way (it carries the fill and rim on, hidden by the canvas)
+        <span
+          ref={setLens}
+          data-liquid-gl=""
+          className="absolute inset-0 rounded-[inherit] opacity-0 [background:inherit] [box-shadow:inherit] data-ready:opacity-100"
+        >
           <canvas
             ref={setCanvas}
             data-liquid-gl=""
@@ -1064,12 +1093,9 @@ export function LiquidSurfaceBackdrop({
           />
           <span
             data-liquid-gl=""
-            className={cn(
-              "absolute inset-0 rounded-[inherit] [background:inherit] [box-shadow:inherit]",
-              liquidRepaintClassName
-            )}
+            className="absolute inset-0 rounded-[inherit] [background:inherit] [box-shadow:inherit]"
           />
-        </>
+        </span>
       ) : null}
       {/* Controls carry their rim light in the box-shadow repainted above */}
       {opaque || isControl ? null : (

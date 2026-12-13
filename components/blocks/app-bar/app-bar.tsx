@@ -82,6 +82,10 @@ export interface AppBarProps {
  * scroll-state query needs no JavaScript, so a page restored to a scrolled
  * position has its capsule before hydration; `data-scrolled` covers the other
  * browsers.
+ *
+ * iOS scrolls on while the page's own thread is busy, and at the start of a fast
+ * scroll it is: the links would lie on the page without their capsule until it is
+ * done. There the scroll itself drives the same changes, which needs no thread.
  */
 const APP_BAR_CSS = `
 :root{--app-bar-bottom:0px;--app-bar-inset:max(12px,calc(env(safe-area-inset-bottom) - 10px))}
@@ -93,7 +97,15 @@ body:has([data-slot=app-bar-tab-bar][data-reserve-space]){padding-top:env(safe-a
 [data-slot=app-bar]{container-type:scroll-state}
 [data-slot=app-bar]>*{--app-bar-scrolled:0}
 [data-slot=app-bar][data-scrolled]>*{--app-bar-scrolled:1}
-@container scroll-state(stuck:top){[data-slot=app-bar]>*{--app-bar-scrolled:1}}`
+@container scroll-state(stuck:top){[data-slot=app-bar]>*{--app-bar-scrolled:1}}
+@supports (-webkit-touch-callout:none) and (animation-timeline:scroll()){
+@media (prefers-reduced-motion:no-preference){
+[data-app-bar-scroll]{animation:app-bar-fade linear both;animation-timeline:scroll();animation-range:0px 56px}
+[data-app-bar-scroll=inset]{animation-name:app-bar-inset}
+}
+}
+@keyframes app-bar-fade{from{opacity:0}to{opacity:1}}
+@keyframes app-bar-inset{from{translate:0}to{translate:var(--app-bar-shift)}}`
 
 /**
  * Everything that changes with `--app-bar-scrolled` shares one timing and only
@@ -107,13 +119,21 @@ const BAR_FADE = cn("opacity-(--app-bar-scrolled) transition-opacity", BAR_TIMIN
 
 /** Content moves in from the capsule's round ends. */
 const BAR_INSET_START = cn(
-  "translate-x-[calc(var(--app-bar-scrolled)*20px)] transition-[translate] rtl:translate-x-[calc(var(--app-bar-scrolled)*-20px)]",
+  "translate-x-[calc(var(--app-bar-scrolled)*var(--app-bar-shift))] transition-[translate] [--app-bar-shift:20px] rtl:[--app-bar-shift:-20px]",
   BAR_TIMING
 )
 const BAR_INSET_END = cn(
-  "translate-x-[calc(var(--app-bar-scrolled)*-10px)] transition-[translate] rtl:translate-x-[calc(var(--app-bar-scrolled)*10px)]",
+  "translate-x-[calc(var(--app-bar-scrolled)*var(--app-bar-shift))] transition-[translate] [--app-bar-shift:-10px] rtl:[--app-bar-shift:10px]",
   BAR_TIMING
 )
+
+/**
+ * When the page bounces at its end, iOS takes a sticky bar to be above the screen and lets go of
+ * everything painted on it: for a moment there is only an empty capsule. What reaches down into the
+ * screen is kept, so each part of the bar has an invisible tail, longer than the bounce goes.
+ */
+const BAR_KEEP =
+  "supports-[-webkit-touch-callout:none]:after:pointer-events-none supports-[-webkit-touch-callout:none]:after:absolute supports-[-webkit-touch-callout:none]:after:start-0 supports-[-webkit-touch-callout:none]:after:top-full supports-[-webkit-touch-callout:none]:after:h-[min(320px,40dvh)] supports-[-webkit-touch-callout:none]:after:w-px"
 
 const BAR_SHADOW =
   "shadow-[0_12px_34px_-8px_rgba(0,0,0,0.14),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-0.5px_0_rgba(255,255,255,0.55)] dark:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.52),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.08)]"
@@ -237,17 +257,29 @@ function AppBarRoot({
           <LiquidOpaqueSurface enabled={!glass}>
             <div
               aria-hidden="true"
+              data-app-bar-scroll={reduceMotion ? undefined : "fade"}
               className={cn(
                 "pointer-events-none absolute inset-0 -z-10 rounded-[inherit]",
+                BAR_KEEP,
                 BAR_SHADOW,
                 BAR_FADE,
                 reduceMotion && "transition-none"
               )}
             />
-            <LiquidSurfaceBackdrop size="menu" radius={28} className={cn(BAR_FADE, reduceMotion && "transition-none")} />
+            <LiquidSurfaceBackdrop
+              size="menu"
+              radius={28}
+              data-app-bar-scroll={reduceMotion ? undefined : "fade"}
+              className={cn(BAR_FADE, reduceMotion && "transition-none")}
+            />
             <OverGlass enabled opaque={!glass}>
               {brand ? (
-                <div className={cn("flex shrink-0", BAR_INSET_START, reduceMotion && "transition-none")}>{brand}</div>
+                <div
+                  data-app-bar-scroll={reduceMotion ? undefined : "inset"}
+                  className={cn("relative flex shrink-0", BAR_KEEP, BAR_INSET_START, reduceMotion && "transition-none")}
+                >
+                  {brand}
+                </div>
               ) : null}
               <TopNavigation
                 {...navigation}
@@ -255,7 +287,8 @@ function AppBarRoot({
               />
               {actions ? (
                 <div
-                  className={cn("flex shrink-0 items-center gap-2", BAR_INSET_END, reduceMotion && "transition-none")}
+                  data-app-bar-scroll={reduceMotion ? undefined : "inset"}
+                  className={cn("relative flex shrink-0 items-center gap-2", BAR_KEEP, BAR_INSET_END, reduceMotion && "transition-none")}
                 >
                   {actions}
                 </div>
@@ -278,8 +311,10 @@ function AppBarRoot({
 /**
  * Keeps `data-scrolled` on the bar while the page is scrolled past its resting
  * place. An observer rather than `scrollY`: works in any scroll container, and
- * only fires when the answer changes. Written straight to the element, so the
- * capsule does not wait for the whole bar to render again.
+ * only fires when the answer changes. It reports after the frame has been drawn,
+ * though, so a scroll is looked at by itself too: at the start of a fast one the
+ * links would lie on the page without their capsule. Written straight to the
+ * element, so the capsule does not wait for the whole bar to render again.
  */
 function useScrolledAttribute() {
   const sentinelRef = React.useRef<HTMLDivElement>(null)
@@ -294,7 +329,16 @@ function useScrolledAttribute() {
       )
     )
     observer.observe(sentinel)
-    return () => observer.disconnect()
+    const onScroll = ({ target }: Event) => {
+      if (!(target instanceof Node) || !target.contains(sentinel)) return
+      const top = target instanceof Element ? target.getBoundingClientRect().top : 0
+      headerRef.current?.toggleAttribute("data-scrolled", sentinel.getBoundingClientRect().bottom <= top)
+    }
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true })
+    return () => {
+      observer.disconnect()
+      document.removeEventListener("scroll", onScroll, { capture: true })
+    }
   }, [])
   return { sentinelRef, headerRef }
 }
@@ -426,12 +470,15 @@ function TopNavigation(props: NavigationProps) {
     <nav
       ref={navRef}
       aria-label={props.label}
+      data-app-bar-scroll={reduceMotion ? undefined : "inset"}
       className={cn(
         // The end margin is the room both insets take up once scrolled
-        "me-[30px] min-w-0 flex-1",
+        "relative me-[30px] min-w-0 flex-1",
         BAR_INSET_START,
         reduceMotion && "transition-none",
-        overflowing && "overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
+        overflowing
+          ? "overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
+          : BAR_KEEP
       )}
     >
       <div

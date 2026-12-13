@@ -11,12 +11,14 @@ type Sample = HomeMessages['editor']['sample'];
 
 const EDITOR_HEIGHT = 'h-[440px] md:h-[500px]';
 
+const loadVellum = () => import('@/components/blocks/vellum').then((m) => m.VellumEditor);
+
 // Tiptap + its extensions are heavy: keep them out of the homepage bundle and
 // only fetch them once the showcase scrolls near the viewport.
-const VellumEditor = dynamic(
-  () => import('@/components/blocks/vellum').then((m) => m.VellumEditor),
-  { ssr: false, loading: () => <EditorSkeleton /> }
-);
+const VellumEditor = dynamic(loadVellum, { ssr: false, loading: () => <EditorSkeleton /> });
+
+/** Mounting the editor takes many frames: it waits until the page has not scrolled for this long, ms. */
+const MOUNT_AT_REST = 200;
 
 function text(value: string, marks?: Array<Record<string, unknown>>) {
   return marks ? { type: 'text', text: value, marks } : { type: 'text', text: value };
@@ -97,7 +99,8 @@ function buildSampleDoc(s: Sample): string {
 function EditorSkeleton() {
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[26px] bg-white/45 shadow-[0_14px_38px_-10px_rgba(0,0,0,0.16)] backdrop-blur-xl md:rounded-[22px] dark:bg-neutral-900/55">
-      <div className="flex gap-1.5 border-b border-black/[0.06] p-3 dark:border-white/[0.08]">
+      {/* As high as the editor's toolbar, so the page does not move when the editor takes its place */}
+      <div className="flex h-[87px] shrink-0 items-center gap-1.5 border-b border-black/[0.06] px-3 md:h-[45px] dark:border-white/[0.08]">
         {Array.from({ length: 9 }, (_, i) => (
           <Skeleton key={i} className="h-7 w-8 rounded-full" />
         ))}
@@ -129,17 +132,30 @@ export function HomeEditorShowcase({ sample }: { sample: Sample }) {
       setVisible(true);
       return;
     }
+    let timer = 0;
+    const wait = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        window.removeEventListener('scroll', wait);
+        setVisible(true);
+      }, MOUNT_AT_REST);
+    };
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void loadVellum();
+        window.addEventListener('scroll', wait, { passive: true });
+        wait();
       },
       { rootMargin: '600px 0px' }
     );
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', wait);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   return (
