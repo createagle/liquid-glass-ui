@@ -846,6 +846,73 @@ export const DEMO_REGISTRY = {
     mobileHeight: 180,
     tabletHeight: 160,
   },
+  'glass-text-liquid-hero': {
+    title: '锁屏时钟',
+    component: dynamic(() =>
+      import('@/components/demos/glass-text-demos').then((m) => m.GlassTextLiquidHeroDemo)
+    ),
+    filePath: 'components/demos/glass-text-demos.tsx',
+    exportName: 'GlassTextLiquidHeroDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @liquid-glass/glass-text',
+    mobileHeight: 300,
+    tabletHeight: 340,
+  },
+  'glass-text-heading': {
+    title: '标题',
+    component: dynamic(() =>
+      import('@/components/demos/glass-text-demos').then((m) => m.GlassTextHeadingDemo)
+    ),
+    filePath: 'components/demos/glass-text-demos.tsx',
+    exportName: 'GlassTextHeadingDemo',
+    glassCompare: true,
+    mobileHeight: 320,
+    tabletHeight: 360,
+  },
+  'glass-text-sizes': {
+    title: '字号与字重',
+    component: dynamic(() =>
+      import('@/components/demos/glass-text-demos').then((m) => m.GlassTextSizesDemo)
+    ),
+    filePath: 'components/demos/glass-text-demos.tsx',
+    exportName: 'GlassTextSizesDemo',
+    glassCompare: true,
+    mobileHeight: 400,
+    tabletHeight: 400,
+  },
+  'glass-text-colors': {
+    title: '染色',
+    component: dynamic(() =>
+      import('@/components/demos/glass-text-demos').then((m) => m.GlassTextColorsDemo)
+    ),
+    filePath: 'components/demos/glass-text-demos.tsx',
+    exportName: 'GlassTextColorsDemo',
+    glassCompare: true,
+    mobileHeight: 300,
+    tabletHeight: 260,
+  },
+  'glass-text-timer': {
+    title: '动态内容',
+    component: dynamic(() =>
+      import('@/components/demos/glass-text-demos').then((m) => m.GlassTextTimerDemo)
+    ),
+    filePath: 'components/demos/glass-text-demos.tsx',
+    exportName: 'GlassTextTimerDemo',
+    glassCompare: true,
+    mobileHeight: 320,
+    tabletHeight: 360,
+  },
+  'glass-text-on-card': {
+    title: '在玻璃表面上',
+    component: dynamic(() =>
+      import('@/components/demos/glass-text-demos').then((m) => m.GlassTextOnCardDemo)
+    ),
+    filePath: 'components/demos/glass-text-demos.tsx',
+    exportName: 'GlassTextOnCardDemo',
+    glassCompare: true,
+    mobileHeight: 480,
+    tabletHeight: 320,
+  },
   'drawer-liquid-hero': {
     title: '液态玻璃手势抽屉',
     component: dynamic(() =>

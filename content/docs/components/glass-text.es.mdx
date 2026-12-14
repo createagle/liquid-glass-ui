@@ -1,0 +1,81 @@
+---
+title: GlassText
+description: Texto recortado en Liquid Glass. Las letras refractan la página de detrás en sus bordes, toman el tinte del color del texto y siguen siendo texto real que se ajusta, se selecciona y se lee en voz alta.
+keywords:
+  - GlassText
+  - Texto de cristal
+  - Texto
+  - Título
+  - Reloj de la pantalla de bloqueo
+  - Tipografía
+  - Refracción
+  - Glass Text
+  - Liquid Glass
+---
+
+`<GlassText>` recorta texto en el mismo cristal que el resto de la biblioteca, como el reloj de la pantalla de bloqueo de iOS 27. Úsalo en texto grande: relojes, cifras y títulos.
+
+- **Cristal hasta el borde de cada letra**: la página de detrás se curva en el borde redondeado de cada trazo, con luz desde arriba a la izquierda. Sigue la transparencia global del cristal.
+- **Teñido por el color del texto**: `text-white`, `text-(--liquid-blue)` o cualquier otro color de texto tiñe el cristal. Por defecto usa el color del texto que lo rodea.
+- **Sigue siendo texto**: el tamaño, el grosor y la fuente vienen de `className`. Se ajusta a varias líneas, se puede seleccionar y buscar, y los lectores de pantalla lo leen.
+- **Legible a cualquier tamaño**: cuanto más finos son los trazos, menos se ve la página a través de ellos, sea cual sea la transparencia.
+
+## Reloj de la pantalla de bloqueo
+
+<ComponentPreview name="glass-text-liquid-hero" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/glass-text.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/glass-text
+```
+
+## Títulos
+
+Pasa `render` para convertirlo en un título o en otro elemento. Los saltos de línea, `text-balance` y el espaciado funcionan como siempre:
+
+<ComponentPreview name="glass-text-heading" />
+
+## Tamaños y grosores
+
+La negrita muestra mejor el cristal: a partir de 48px la refracción se ve con claridad. El texto pequeño es casi todo relleno, así que sigue siendo legible:
+
+<ComponentPreview name="glass-text-sizes" />
+
+## Colores
+
+Usa cualquier clase de color de texto para teñir el cristal:
+
+<ComponentPreview name="glass-text-colors" />
+
+## Contenido dinámico
+
+El cristal sigue al texto cuando cambia. Cada cambio vuelve a calcular el contorno de las letras (unos 20 ms para una línea grande), algo adecuado para un reloj o un contador, pero no para texto que cambia en cada fotograma:
+
+<ComponentPreview name="glass-text-timer" />
+
+## Sobre una superficie de cristal
+
+El cristal no se apila sobre cristal: dentro de una superficie como `Card`, las letras se pintan en color liso. Pasa `surface="default"` para que también ahí sean de cristal:
+
+<ComponentPreview name="glass-text-on-card" />
+
+## Conviene saber
+
+- Solo las letras se recortan en cristal. Los iconos mantienen su color liso, los subrayados y los contornos de texto no se muestran, y los emojis conservan solo su silueta.
+- Cada `<GlassText>` tiene un solo color y un solo grosor de cristal. Usa varios para palabras de colores o tamaños muy distintos.
+- Sin WebGL2, las letras se ven esmeriladas en lugar de refractar.
+
+## Props API
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Letras de Liquid Glass; `false` las pinta en un color liso 100% opaco. Si se omite, toman el material de la superficie que las rodea o, si no hay, el `glass` global |
+| `surface` | `'default' \| 'over-glass'` | Detectado automáticamente | Sobrescribir manualmente el contexto de superficie |
+| `className` | `string` | — | Tamaño, grosor, fuente y color de las letras. En negrita por defecto |
+| `render` | `ReactElement` | — | Renderizado polimórfico de Base UI, p. ej. `render={<h1 />}` |

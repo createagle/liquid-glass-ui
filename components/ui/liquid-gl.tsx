@@ -61,6 +61,29 @@ export function useLiquidRenderer(webgl = true): LiquidRenderer {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Glass cut to any outline (letters, see `liquid-outline`) instead of a rounded box. Both pictures
+ * cover the host's box; a new object is a new shape.
+ */
+export interface LiquidGlOutline {
+  /** The outline, opaque inside, in device px. */
+  mask: HTMLCanvasElement
+  /**
+   * What the glass is like there, four numbers per point: how far it bends the page (`0..1`, to the
+   * right and down, pointing out of the glass), how deep the point lies inside (CSS px), unused.
+   */
+  relief: Float32Array
+  reliefWidth: number
+  reliefHeight: number
+  /** Opacity of the fill laid over the bent page, in the `color` of the host. */
+  fillOpacity: number
+  /** How deep most of its middle lies, CSS px: what lies less deep is its round edge. */
+  thickness: number
+  /** Width of the line of light along the edge, CSS px, and the strength of all its light (`0..1`). */
+  rimWidth: number
+  rimLight: number
+}
+
+/**
  * One glass shape, in the host's own (untransformed) CSS px. Mirrors the
  * `<LensFilter>` chain of `liquid-lens`: blur -> displacement (body, plus a
  * crisper bezel rim) -> saturated coloured rim + white specular rim ->
@@ -96,6 +119,8 @@ export interface LiquidGlOptics {
   lightAngle: number
   /** No bottom corners / rim (bottom-docked drawers). */
   openBottom?: boolean
+  /** Cut to this outline: it bends by its own relief, and `radius`, `bezel` and `profile` do nothing. */
+  outline?: LiquidGlOutline
 }
 
 /**
@@ -351,6 +376,70 @@ void main() {
   // At the ends only: solid where the bend differs from that of the sides, which another canvas shows
   if (uPart == 2.0) aa *= smoothstep(0.1, 0.9, distance(offset, -0.5 * uPeak * clamp(sideBend, -1.0, 1.0) * aa));
   outColor = color * aa;
+}`
+
+// The same for glass of any outline: how deep a point lies and which way its surface leans comes from
+// pictures. Nothing can be laid over such glass in its shape, so its fill and its light are in here.
+const OUTLINE = `#version 300 es
+precision highp float;
+uniform sampler2D uBody;
+uniform sampler2D uMask;
+uniform sampler2D uRelief;
+uniform vec2 uSnapSize;
+uniform vec4 uMap;
+uniform vec2 uSize;
+uniform float uDpr;
+uniform float uPeak;
+uniform float uSaturate;
+uniform vec4 uFill;
+uniform vec3 uRim;
+uniform vec2 uLight;
+uniform vec2 uOrigin;
+uniform vec2 uRows;
+out vec4 outColor;
+
+vec3 saturateColor(vec3 c, float s) {
+  return vec3(
+    dot(c, vec3(0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s)),
+    dot(c, vec3(0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s)),
+    dot(c, vec3(0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s))
+  );
+}
+
+vec4 through(vec2 q) {
+  vec2 way = texture(uRelief, q / uSize).xy;
+  return texture(uBody, ((q - 0.5 * uPeak * way) * uMap.xy + uMap.zw) / uSnapSize);
+}
+
+void main() {
+  vec2 local = gl_FragCoord.xy - uOrigin;
+  vec2 p = vec2(local.x, uRows.y - local.y) / uDpr + vec2(0.0, uRows.x);
+  float inside = texture(uMask, p / uSize).a;
+  if (inside <= 0.0) {
+    outColor = vec4(0.0);
+    return;
+  }
+  // The bend packs much of the page into a few px: four looks for each of them
+  vec2 a = vec2(0.375, 0.125) / uDpr;
+  vec2 b = vec2(-0.125, 0.375) / uDpr;
+  vec4 color = 0.25 * (through(p + a) + through(p - a) + through(p + b) + through(p - b));
+  if (uSaturate != 1.0) color.rgb = clamp(saturateColor(color.rgb, uSaturate), 0.0, color.a);
+  color = uFill + color * (1.0 - uFill.a);
+
+  // Light from the upper left: it dims the near slope it passes under and gathers on the far one.
+  // Along the very edge a line of it, with an echo on the lower right and a trace all around.
+  vec4 relief = texture(uRelief, p / uSize);
+  float lean = length(relief.xy);
+  float facing = lean > 0.001 ? dot(relief.xy / lean, uLight) * smoothstep(0.0, 0.05, lean) : 0.0;
+  float rise = 1.0 - clamp(relief.z / uRim.z, 0.0, 1.0);
+  float shade = uRim.y * 0.2 * max(facing, 0.0) * rise;
+  color.rgb *= 1.0 - shade;
+  float glow = uRim.y * 0.42 * max(-facing, 0.0) * rise * rise;
+  float edge = 1.0 - smoothstep(0.3, 1.0, relief.z / uRim.x);
+  float line = uRim.y * edge * (0.2 + (facing > 0.0 ? 0.8 : 0.55) * facing * facing);
+  float light = max(glow, line);
+  color = vec4(light) + color * (1.0 - light);
+  outColor = color * inside;
 }`
 
 /* -------------------------------------------------------------------------- */
@@ -708,6 +797,8 @@ interface ViewState {
   /** How far off screen it was, and how far things had scrolled by then: until they scroll that far, it stays away. */
   away: { far: number; at: number } | null
   backing: Backing
+  /** The outline it is cut to, on the GPU. */
+  cut: { outline: LiquidGlOutline; mask: WebGLTexture; relief: WebGLTexture } | null
   strips: Map<string, Strip>
   still: Still | null
   /** It scrolls over something that stays in place: every scroll offset shows it differently. */
@@ -1010,6 +1101,15 @@ function createEngine(): Engine | null {
   const prepared = prepare()
   if (!prepared) return null
   let gpu = prepared
+  /** The program for glass cut to an outline, made when there is some. */
+  let outlines: { program: WebGLProgram; u: Record<string, WebGLUniformLocation | null> } | null = null
+  const outlineProgram = () => {
+    if (outlines) return outlines
+    const program = link(OUTLINE)
+    if (!program) return null
+    const names = OUTLINE.matchAll(/uniform \w+ (\w+);/g)
+    return (outlines = { program, u: uniforms(program, [...names].map(([, name]) => name)) })
+  }
 
   const isWebKit = navigator.vendor.startsWith("Apple")
   /** iOS scrolls on its own, whatever the page draws (see `leadOf`); elsewhere it can be made to wait (see `keepPace`). */
@@ -1078,8 +1178,15 @@ function createEngine(): Engine | null {
     backing.taken = false
   }
 
+  const uncover = (view: ViewState) => {
+    if (!view.cut) return
+    gl.deleteTexture(view.cut.mask)
+    gl.deleteTexture(view.cut.relief)
+    view.cut = null
+  }
   const free = (view: ViewState) => {
     letGo(view)
+    uncover(view)
     for (const name of view.strips.keys()) dropStrip(view, name)
     dropBacking(view.backing)
     release(view.backing)
@@ -1855,7 +1962,7 @@ function createEngine(): Engine | null {
   const marginOf = (optics: LiquidGlOptics, w: number, h: number) => {
     const pull = optics.peak * 0.5
     const past =
-      optics.curvature < 0 || pullsOutward(optics.profile) ? pull : Math.max(0, pull - Math.min(w, h))
+      optics.outline || optics.curvature < 0 || pullsOutward(optics.profile) ? pull : Math.max(0, pull - Math.min(w, h))
     return past + Math.max(optics.blur, optics.rimBlur ?? 0) * 3 + 2
   }
 
@@ -2083,6 +2190,21 @@ function createEngine(): Engine | null {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   }
 
+  /** Puts the outline of a glass on the GPU, unless it is there. */
+  const cutOf = (view: ViewState, outline: LiquidGlOutline) => {
+    if (view.cut?.outline === outline) return view.cut
+    uncover(view)
+    const mask = newTexture()
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, outline.mask)
+    const relief = newTexture()
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    const { reliefWidth, reliefHeight } = outline
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, reliefWidth, reliefHeight, 0, gl.RGBA, gl.FLOAT, outline.relief)
+    return (view.cut = { outline, mask, relief })
+  }
+
   /** Draws some rows of a glass, one pass over the other, unless that is what their canvas shows. */
   const paint = (view: ViewState, strip: Strip, shape: Shape, passes: Pass[]) => {
     const { lensProgram, lensU } = gpu
@@ -2094,6 +2216,9 @@ function createEngine(): Engine | null {
     const ch = Math.max(1, Math.round(rows * density))
     let key = `${view.version}|${cw}x${ch}|${top}/${h}|${scaleX.toFixed(3)},${scaleY.toFixed(3)}`
     for (const pass of passes) key += `||${keyOf(pass)}`
+    const { outline } = optics
+    const dye = outline && getComputedStyle(view.host).color
+    if (dye) key += `||${dye}`
     if (key === strip.key && canvas.width === cw && canvas.height === ch) return
     strip.key = key
     if (canvas.width !== cw || canvas.height !== ch) {
@@ -2129,6 +2254,33 @@ function createEngine(): Engine | null {
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
       gl.viewport(at.x, gy, cw, ch)
+      const letters = outline && outlineProgram()
+      if (outline && letters && dye) {
+        const { program, u } = letters
+        const { mask, relief } = cutOf(view, outline)
+        gl.useProgram(program)
+        ;[body.tex, mask, relief].forEach((tex, unit) => {
+          gl.activeTexture(gl.TEXTURE0 + unit)
+          gl.bindTexture(gl.TEXTURE_2D, tex)
+        })
+        gl.uniform1i(u.uBody, 0)
+        gl.uniform1i(u.uMask, 1)
+        gl.uniform1i(u.uRelief, 2)
+        gl.uniform2f(u.uSnapSize, base.w, base.h)
+        gl.uniform4f(u.uMap, scaleX * kx, scaleY * ky, (pass.left - box.left) * kx, (pass.top - box.top) * ky)
+        gl.uniform2f(u.uSize, w, h)
+        gl.uniform2f(u.uRows, top, ch)
+        gl.uniform2f(u.uOrigin, at.x, gy)
+        gl.uniform1f(u.uDpr, cw / w)
+        gl.uniform1f(u.uPeak, optics.peak)
+        gl.uniform1f(u.uSaturate, optics.saturation)
+        gl.uniform4fv(u.uFill, channelsOf(dye).map((v) => v * outline.fillOpacity))
+        gl.uniform3f(u.uRim, outline.rimWidth, outline.rimLight, outline.thickness)
+        gl.uniform2f(u.uLight, Math.sin(lightRad), -Math.cos(lightRad))
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+        giveBack(base, body, rim)
+        return
+      }
       gl.useProgram(lensProgram)
       gl.uniform2f(lensU.uOrigin, at.x, gy)
       gl.activeTexture(gl.TEXTURE0)
@@ -2302,7 +2454,9 @@ function createEngine(): Engine | null {
     }
 
     // Tall glass: only the rows near the screen, on several canvases
-    const tall = view.panel && !view.live && h > STRIP * 1.25
+    // (Cut to an outline, it is one piece)
+    const whole = optics.outline !== undefined
+    const tall = view.panel && !whole && !view.live && h > STRIP * 1.25
     const screen = viewport()
     const far = view.ready ? 0 : distanceOf(view)
     const within = (room: number): [from: number, to: number] => [
@@ -2349,6 +2503,7 @@ function createEngine(): Engine | null {
     const held =
       still > 0 &&
       view.panel &&
+      !whole &&
       !view.live &&
       !view.manual &&
       backing.holds &&
@@ -3163,8 +3318,10 @@ function createEngine(): Engine | null {
       backing.taken = false
       backing.dirty = true
     }
+    outlines = null
     for (const view of views) {
       reset(view.backing)
+      view.cut = null
       for (const strip of view.strips.values()) strip.key = ""
       if (view.still) view.still.key = ""
       view.pending = true
@@ -3220,6 +3377,7 @@ function createEngine(): Engine | null {
         pending: true,
         away: null,
         backing: surface ? newBacking(surface, "background") : newBacking(host, undefined),
+        cut: null,
         strips: new Map(),
         still: null,
         follows: false,

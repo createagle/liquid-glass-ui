@@ -931,6 +931,29 @@
       ]
     },
     {
+      "name": "glass-text",
+      "type": "registry:ui",
+      "title": "Glass Text",
+      "description": "Glass Text component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/glass-text.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-gl.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-outline.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+      ]
+    },
+    {
       "name": "hover-card",
       "type": "registry:ui",
       "title": "Hover Card",
@@ -1183,6 +1206,21 @@
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
+      ]
+    },
+    {
+      "name": "liquid-outline",
+      "type": "registry:ui",
+      "title": "Liquid Outline",
+      "description": "Liquid Outline component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/liquid-outline.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-gl.json"
       ]
     },
     {

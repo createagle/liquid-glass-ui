@@ -1,0 +1,83 @@
+---
+title: GlassText ガラス文字
+description: Liquid Glass から切り出した文字。線の縁で背後のページを屈折させ、文字色がガラスの色になります。折り返し、選択、読み上げができる本物のテキストです。
+keywords:
+  - GlassText
+  - ガラス文字
+  - テキスト
+  - 見出し
+  - ロック画面の時計
+  - タイポグラフィ
+  - 屈折
+  - Glass Text
+  - Text
+  - Heading
+  - Liquid Glass
+---
+
+`<GlassText>` は、ライブラリ全体と同じガラスから文字を切り出します。iOS 27 のロック画面の時計のような表現です。時計、数字、見出しなど大きな文字に向いています。
+
+- **一画ずつがガラス**：背後のページが線の丸い縁に沿って曲がり、左上から光が当たります。グローバルのガラス透明度に追従します。
+- **文字色で染める**：`text-white` や `text-(--liquid-blue)` など、任意の文字色がガラスの色になります。既定では周囲の文字と同じ色です。
+- **本物のテキスト**：サイズ、太さ、フォントは `className` で決まります。折り返し、選択、検索ができ、スクリーンリーダーでも読み上げられます。
+- **どのサイズでも読みやすい**：線が細いほど背景の透け方が弱くなります。透明度の設定には左右されません。
+
+## ロック画面の時計
+
+<ComponentPreview name="glass-text-liquid-hero" />
+
+## インストール（Shadcn Registry）
+
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/glass-text.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/glass-text
+```
+
+## 見出し
+
+`render` で見出しやその他の要素として描画できます。折り返し、`text-balance`、字間は通常どおり機能します：
+
+<ComponentPreview name="glass-text-heading" />
+
+## サイズと太さ
+
+太い文字ほどガラスらしさが出ます。48px 以上では屈折がはっきり見え、小さな文字は塗りが中心になるため読みやすさを保ちます：
+
+<ComponentPreview name="glass-text-sizes" />
+
+## 色
+
+任意の文字色クラスでガラスを染められます：
+
+<ComponentPreview name="glass-text-colors" />
+
+## 変化する内容
+
+文字が変わるとガラスも追従します。変わるたびに文字の輪郭を計算し直すため（大きな 1 行で約 20 ミリ秒）、時計やカウンターには適していますが、毎フレーム変わる文字には向きません：
+
+<ComponentPreview name="glass-text-timer" />
+
+## ガラス面の上
+
+ガラスの上にガラスは重ねません。`Card` などのガラス面の中では、文字は単色で描かれます。ガラスのままにするには `surface="default"` を渡します：
+
+<ComponentPreview name="glass-text-on-card" />
+
+## 知っておきたいこと
+
+- ガラスになるのは文字だけです。アイコンは通常の色のまま表示され、下線と文字の縁取りは表示されません。絵文字は外形だけが残ります。
+- 1 つの `<GlassText>` が持つ色とガラスの厚みは 1 種類です。色やサイズが大きく異なる文字は分けてください。
+- WebGL2 が使えない環境では、屈折のないすりガラスになります。
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid Glass の文字。`false` で 100% 不透明な単色になります。省略時は配置先サーフェスの素材、なければグローバルの `glass` に従います |
+| `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
+| `className` | `string` | — | 文字のサイズ、太さ、フォント、色。既定は太字 |
+| `render` | `ReactElement` | — | Base UI 多態レンダリング（例：`render={<h1 />}`） |

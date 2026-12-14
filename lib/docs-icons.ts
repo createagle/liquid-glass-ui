@@ -93,6 +93,7 @@ import {
   TextSearchIcon,
   ToggleRightIcon,
   TriangleAlertIcon,
+  TypeIcon,
   UploadIcon,
 } from 'lucide-react';
 
@@ -193,6 +194,7 @@ const COMPONENT_ICONS: Record<string, DocsIcon> = {
   // Data display
   card: CreditCardIcon,
   badge: BadgeIcon,
+  'glass-text': TypeIcon,
   avatar: CircleUserIcon,
   table: Table2Icon,
   item: ListIcon,

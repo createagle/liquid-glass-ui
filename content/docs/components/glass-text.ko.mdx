@@ -1,0 +1,83 @@
+---
+title: GlassText 유리 텍스트
+description: Liquid Glass에서 잘라낸 글자입니다. 획의 가장자리에서 뒤 화면을 굴절시키고 글자색이 유리의 색이 됩니다. 줄바꿈, 선택, 읽어주기가 되는 실제 텍스트입니다.
+keywords:
+  - GlassText
+  - 유리 텍스트
+  - 텍스트
+  - 제목
+  - 잠금 화면 시계
+  - 타이포그래피
+  - 굴절
+  - Glass Text
+  - Text
+  - Heading
+  - Liquid Glass
+---
+
+`<GlassText>`는 라이브러리 전체와 같은 유리에서 글자를 잘라냅니다. iOS 27 잠금 화면의 시계와 비슷한 표현입니다. 시계, 숫자, 제목처럼 큰 글자에 알맞습니다.
+
+- **획 하나하나가 유리**: 뒤 화면이 획의 둥근 가장자리를 따라 휘고 왼쪽 위에서 빛이 비칩니다. 전역 유리 투명도를 따릅니다.
+- **글자색으로 염색**: `text-white`, `text-(--liquid-blue)` 등 어떤 글자색이든 유리의 색이 됩니다. 기본값은 주변 글자와 같은 색입니다.
+- **실제 텍스트**: 크기, 굵기, 글꼴은 `className`으로 정합니다. 줄바꿈, 선택, 검색이 되고 스크린 리더로도 읽힙니다.
+- **어떤 크기에서도 또렷함**: 획이 가늘수록 배경이 덜 비칩니다. 투명도 설정과는 무관합니다.
+
+## 잠금 화면 시계
+
+<ComponentPreview name="glass-text-liquid-hero" />
+
+## 설치 (Shadcn Registry)
+
+```bash title="1. 전체 URL로 직접 설치"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/glass-text.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/glass-text
+```
+
+## 제목
+
+`render`로 제목이나 다른 요소로 렌더링합니다. 줄바꿈, `text-balance`, 자간은 평소처럼 동작합니다:
+
+<ComponentPreview name="glass-text-heading" />
+
+## 크기와 굵기
+
+굵은 글자일수록 유리 질감이 잘 드러납니다. 48px 이상에서는 굴절이 뚜렷하게 보이고, 작은 글자는 채움색 위주라 읽기 쉽습니다:
+
+<ComponentPreview name="glass-text-sizes" />
+
+## 색상
+
+원하는 글자색 클래스로 유리를 물들입니다:
+
+<ComponentPreview name="glass-text-colors" />
+
+## 바뀌는 내용
+
+글자가 바뀌면 유리도 따라 바뀝니다. 바뀔 때마다 글자 윤곽을 다시 계산하므로(큰 글자 한 줄에 약 20밀리초) 시계나 카운터에는 알맞지만 매 프레임 바뀌는 글자에는 맞지 않습니다:
+
+<ComponentPreview name="glass-text-timer" />
+
+## 유리 표면 위
+
+유리 위에 유리를 겹치지 않습니다. `Card` 같은 유리 표면 안에서는 글자가 단색으로 그려집니다. 그곳에서도 유리로 만들려면 `surface="default"`를 전달하세요:
+
+<ComponentPreview name="glass-text-on-card" />
+
+## 알아두기
+
+- 글자만 유리가 됩니다. 아이콘은 원래 색 그대로 표시되고, 밑줄과 글자 외곽선은 표시되지 않으며, 이모지는 윤곽만 남습니다.
+- `<GlassText>` 하나에는 색과 유리 두께가 한 가지뿐입니다. 색이나 크기가 크게 다른 글자는 나누어 쓰세요.
+- WebGL2를 쓸 수 없으면 굴절 없는 반투명 유리로 표시됩니다.
+
+## Props API
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Liquid Glass 글자. `false`는 100% 불투명한 단색입니다. 생략하면 주변 표면의 재질, 없으면 전역 `glass`를 따릅니다 |
+| `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
+| `className` | `string` | — | 글자의 크기, 굵기, 글꼴, 색. 기본값은 굵게 |
+| `render` | `ReactElement` | — | Base UI 다형성 렌더링, 예: `render={<h1 />}` |

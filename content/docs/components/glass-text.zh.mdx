@@ -1,0 +1,83 @@
+---
+title: GlassText 玻璃文字
+description: 用液态玻璃切割出的文字：笔画边缘折射背后的画面，玻璃颜色取自文字颜色，同时仍是真实文本，可以换行、选中和朗读。
+keywords:
+  - GlassText
+  - 玻璃文字
+  - 文字
+  - 标题
+  - 锁屏时钟
+  - 排版
+  - 折射
+  - Glass Text
+  - Text
+  - Heading
+  - Liquid Glass
+---
+
+`<GlassText>` 用与全库相同的玻璃切割出文字，效果类似 iOS 27 锁屏上的时钟。适合用于展示性的大字：时钟、数字、标题。
+
+- **每一笔都是玻璃**：背后的画面沿笔画的圆边弯折，光从左上方照来，并跟随全局「玻璃通透度」变化。
+- **用文字颜色染色**：`text-white`、`text-(--liquid-blue)` 等任意文字颜色都会成为玻璃的颜色，默认与周围文字同色。
+- **仍是真实文本**：字号、字重、字体都由 `className` 决定，可以换行、选中、搜索，也能被屏幕阅读器朗读。
+- **任何字号都清晰**：笔画越细，透出的背景越少，与当前通透度无关。
+
+## 锁屏时钟
+
+<ComponentPreview name="glass-text-liquid-hero" />
+
+## 安装（Shadcn Registry）
+
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/glass-text.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/glass-text
+```
+
+## 标题
+
+用 `render` 渲染为标题或其他元素。换行、`text-balance` 与字距照常生效：
+
+<ComponentPreview name="glass-text-heading" />
+
+## 字号与字重
+
+粗体最能体现玻璃质感，48px 以上可以明显看到折射；小字以底色为主，保证易读：
+
+<ComponentPreview name="glass-text-sizes" />
+
+## 染色
+
+用任意文字颜色类为玻璃染色：
+
+<ComponentPreview name="glass-text-colors" />
+
+## 动态内容
+
+文字变化时玻璃随之更新。每次变化都会重新计算文字轮廓（一行大字约 20 毫秒），适合时钟、计数器，不适合逐帧变化的文字：
+
+<ComponentPreview name="glass-text-timer" />
+
+## 在玻璃表面上
+
+玻璃上不叠玻璃：在 `Card` 等玻璃表面内，文字自动改为纯色。需要时传入 `surface="default"` 仍用玻璃：
+
+<ComponentPreview name="glass-text-on-card" />
+
+## 使用须知
+
+- 只有文字会变成玻璃：其中的图标仍为普通颜色，下划线与文字描边不会显示，emoji 只保留外形。
+- 一个 `<GlassText>` 只有一种颜色和一种玻璃厚度；颜色不同或字号相差很大的文字请分开使用。
+- 不支持 WebGL2 时，文字显示为毛玻璃，没有折射。
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | 液态玻璃文字；`false` 为 100% 不透明的纯色文字。未传时取所在表面的材质，否则取全局 `glass` |
+| `surface` | `'default' \| 'over-glass'` | 自动检测 | 手动覆盖所处表面语境 |
+| `className` | `string` | — | 文字的字号、字重、字体与颜色，默认粗体 |
+| `render` | `ReactElement` | — | Base UI 多态渲染，例如 `render={<h1 />}` |

@@ -1,0 +1,81 @@
+---
+title: GlassText
+description: Testo ritagliato nel Liquid Glass. Le lettere rifrangono la pagina dietro di loro lungo i bordi, prendono la tinta dal colore del testo e restano testo vero, che va a capo, si seleziona e viene letto ad alta voce.
+keywords:
+  - GlassText
+  - Testo di vetro
+  - Testo
+  - Titolo
+  - Orologio della schermata di blocco
+  - Tipografia
+  - Rifrazione
+  - Glass Text
+  - Liquid Glass
+---
+
+`<GlassText>` ritaglia il testo nello stesso vetro del resto della libreria, come l’orologio della schermata di blocco di iOS 27. Usalo per i testi grandi: orologi, cifre, titoli.
+
+- **Vetro fino al bordo di ogni lettera**: la pagina dietro si curva lungo il bordo arrotondato di ogni tratto, con la luce dall’alto a sinistra. Segue la trasparenza globale del vetro.
+- **Tinto dal colore del testo**: `text-white`, `text-(--liquid-blue)` o qualsiasi altro colore di testo tinge il vetro. Di default è il colore del testo circostante.
+- **Resta testo**: dimensione, peso e font vengono da `className`. Va a capo, si può selezionare e cercare, ed è letto dagli screen reader.
+- **Leggibile a ogni dimensione**: più i tratti sono sottili, meno la pagina traspare, qualunque sia la trasparenza.
+
+## Orologio della schermata di blocco
+
+<ComponentPreview name="glass-text-liquid-hero" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/glass-text.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/glass-text
+```
+
+## Titoli
+
+Passa `render` per farne un titolo o un altro elemento. A capo, `text-balance` e spaziatura funzionano come al solito:
+
+<ComponentPreview name="glass-text-heading" />
+
+## Dimensioni e pesi
+
+Il grassetto mostra meglio il vetro: da 48px in su la rifrazione è ben visibile. Il testo piccolo è quasi tutto riempimento, quindi resta leggibile:
+
+<ComponentPreview name="glass-text-sizes" />
+
+## Colori
+
+Qualsiasi classe di colore del testo tinge il vetro:
+
+<ComponentPreview name="glass-text-colors" />
+
+## Contenuto dinamico
+
+Il vetro segue il testo quando cambia. Ogni modifica ricalcola il contorno delle lettere (circa 20 ms per una riga grande): va bene per un orologio o un contatore, non per un testo che cambia a ogni fotogramma:
+
+<ComponentPreview name="glass-text-timer" />
+
+## Su una superficie di vetro
+
+Il vetro non si sovrappone al vetro: dentro una superficie come `Card` le lettere hanno un colore pieno. Passa `surface="default"` per averle di vetro anche lì:
+
+<ComponentPreview name="glass-text-on-card" />
+
+## Buono a sapersi
+
+- Solo le lettere sono ritagliate nel vetro. Le icone mantengono il loro colore pieno, sottolineature e contorni del testo non compaiono, e degli emoji resta solo la sagoma.
+- Ogni `<GlassText>` ha un solo colore e un solo spessore di vetro. Usane più d’uno per parole di colori o dimensioni molto diversi.
+- Senza WebGL2 le lettere sono smerigliate, senza rifrazione.
+
+## Props API
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Lettere in Liquid Glass; `false` le dipinge in un colore pieno opaco al 100%. Se omesso, prendono il materiale della superficie circostante, altrimenti il `glass` globale |
+| `surface` | `'default' \| 'over-glass'` | Rilevato automaticamente | Sostituisci manualmente il contesto della superficie |
+| `className` | `string` | — | Dimensione, peso, font e colore delle lettere. Grassetto di default |
+| `render` | `ReactElement` | — | Rendering polimorfico Base UI, es. `render={<h1 />}` |

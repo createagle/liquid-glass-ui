@@ -1,0 +1,81 @@
+---
+title: GlassText
+description: Aus Liquid Glass geschnittener Text. Die Buchstaben brechen die Seite dahinter an ihren Kanten, erhalten ihre Färbung von der Textfarbe und bleiben echter Text, der umbricht, sich auswählen lässt und vorgelesen wird.
+keywords:
+  - GlassText
+  - Glastext
+  - Text
+  - Überschrift
+  - Sperrbildschirm-Uhr
+  - Typografie
+  - Lichtbrechung
+  - Glass Text
+  - Liquid Glass
+---
+
+`<GlassText>` schneidet Text aus demselben Glas wie der Rest der Bibliothek, ähnlich der Uhr auf dem Sperrbildschirm von iOS 27. Geeignet für große Schrift: Uhren, Zahlen, Überschriften.
+
+- **Glas bis an den Rand jedes Buchstabens**: Die Seite dahinter biegt sich entlang der runden Kante jedes Strichs, mit Licht von links oben. Die globale Glastransparenz gilt auch hier.
+- **Gefärbt durch die Textfarbe**: `text-white`, `text-(--liquid-blue)` oder jede andere Textfarbe färbt das Glas. Standard ist die Farbe des umgebenden Texts.
+- **Weiterhin Text**: Größe, Stärke und Schrift kommen aus `className`. Der Text bricht um, lässt sich auswählen und durchsuchen und wird von Screenreadern vorgelesen.
+- **In jeder Größe lesbar**: Je feiner die Striche, desto weniger scheint die Seite durch, unabhängig von der Transparenz.
+
+## Sperrbildschirm-Uhr
+
+<ComponentPreview name="glass-text-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/glass-text.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/glass-text
+```
+
+## Überschriften
+
+Mit `render` wird daraus eine Überschrift oder ein anderes Element. Zeilenumbrüche, `text-balance` und Laufweite funktionieren wie gewohnt:
+
+<ComponentPreview name="glass-text-heading" />
+
+## Größen und Stärken
+
+Fette Schrift zeigt das Glas am besten: Ab 48px ist die Brechung deutlich zu sehen. Kleine Schrift besteht vor allem aus Füllung und bleibt so lesbar:
+
+<ComponentPreview name="glass-text-sizes" />
+
+## Farben
+
+Jede Textfarben-Klasse färbt das Glas:
+
+<ComponentPreview name="glass-text-colors" />
+
+## Veränderlicher Inhalt
+
+Ändert sich der Text, folgt das Glas. Jede Änderung berechnet den Umriss der Buchstaben neu (rund 20 ms für eine große Zeile). Das passt für Uhren und Zähler, aber nicht für Text, der sich in jedem Frame ändert:
+
+<ComponentPreview name="glass-text-timer" />
+
+## Auf einer Glasfläche
+
+Glas wird nicht auf Glas gestapelt: In einer Glasfläche wie `Card` erscheinen die Buchstaben in einfacher Farbe. Mit `surface="default"` sind sie auch dort aus Glas:
+
+<ComponentPreview name="glass-text-on-card" />
+
+## Gut zu wissen
+
+- Nur Buchstaben werden aus Glas geschnitten. Icons behalten ihre einfache Farbe, Unterstreichungen und Textkonturen werden nicht gezeigt, von Emojis bleibt nur der Umriss.
+- Ein `<GlassText>` hat eine Farbe und eine Glasstärke. Für Wörter in verschiedenen Farben oder sehr verschiedenen Größen mehrere verwenden.
+- Ohne WebGL2 erscheinen die Buchstaben als Milchglas ohne Brechung.
+
+## Props API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Buchstaben aus Liquid Glass; `false` zeichnet sie in einfacher, 100 % deckender Farbe. Ohne Angabe gilt das Material der umgebenden Fläche, sonst das globale `glass` |
+| `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Oberflächenkontext manuell überschreiben |
+| `className` | `string` | — | Größe, Stärke, Schrift und Farbe der Buchstaben. Standardmäßig fett |
+| `render` | `ReactElement` | — | Polymorphes Rendering von Base UI, z. B. `render={<h1 />}` |

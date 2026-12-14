@@ -1,0 +1,80 @@
+---
+title: GlassText
+description: Text cut out of Liquid Glass. The letters refract the page behind them along their edges, take their dye from the text colour, and remain real text that wraps, can be selected and is read out.
+keywords:
+  - GlassText
+  - Glass Text
+  - Text
+  - Heading
+  - Lock Screen Clock
+  - Typography
+  - Refraction
+  - Liquid Glass
+---
+
+`<GlassText>` cuts text out of the same glass the rest of the library is made of, like the clock on an iOS 27 Lock Screen. Use it for display type: clocks, figures, headings.
+
+- **Glass to the edge of every letter**: the page behind bends along the rounded edge of each stroke, with light from the upper left. It follows the global glass tint.
+- **Dyed by the text colour**: `text-white`, `text-(--liquid-blue)` or any other text colour dyes the glass. By default it is the colour of the text around it.
+- **Still text**: size, weight and font come from `className`. The text wraps, can be selected and searched, and is read out by screen readers.
+- **Readable at any size**: the finer the strokes, the less of the page shows through them, whatever the glass tint.
+
+## Lock Screen Clock
+
+<ComponentPreview name="glass-text-liquid-hero" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/glass-text.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/glass-text
+```
+
+## Headings
+
+Pass `render` to make it a heading or any other element. Line breaks, `text-balance` and letter spacing work as usual:
+
+<ComponentPreview name="glass-text-heading" />
+
+## Sizes and Weights
+
+Bold type shows the most glass: at 48px and up the bend is clearly visible. Small type is mostly fill, so it stays legible:
+
+<ComponentPreview name="glass-text-sizes" />
+
+## Colors
+
+Use any text colour class to dye the glass:
+
+<ComponentPreview name="glass-text-colors" />
+
+## Live Content
+
+The glass follows its text when that changes. Each change works out the outline of the letters again (some 20 ms for a large line), which suits a clock or a counter, but not text that changes in every frame:
+
+<ComponentPreview name="glass-text-timer" />
+
+## On a Glass Surface
+
+Glass is not stacked on glass: inside a glass surface such as `Card`, the letters are painted in plain colour. Pass `surface="default"` to make them glass there as well:
+
+<ComponentPreview name="glass-text-on-card" />
+
+## Good to Know
+
+- Only letters are cut out of glass. Icons keep their plain colour, underlines and text strokes are not shown, and emoji keep only their outline.
+- One `<GlassText>` has one colour and one thickness of glass. Use several for words in different colours or very different sizes.
+- Without WebGL2 the letters are frosted instead of refracting.
+
+## Props API
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `glass` | `boolean` | `true` | Letters of Liquid Glass; `false` paints them in plain, 100% opaque colour. Without it, they take the material of the surface around them, else the global `glass` |
+| `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override surface context |
+| `className` | `string` | — | Size, weight, font and colour of the letters. Bold by default |
+| `render` | `ReactElement` | — | Base UI polymorphic rendering, e.g. `render={<h1 />}` |
