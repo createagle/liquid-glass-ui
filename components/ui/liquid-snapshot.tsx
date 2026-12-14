@@ -1021,6 +1021,8 @@ function isStacking(style: CSSStyleDeclaration, inFlexOrGrid: boolean) {
   )
 }
 
+const isPageBox = (element: Element) => element === document.documentElement || element === document.body
+
 const isFlexOrGrid = (element: Element | null) => !!element && /flex|grid/.test(getComputedStyle(element).display)
 
 /**
@@ -1358,9 +1360,12 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
     const blurPx = filterBlurOf(style)
     const shows = !isEmpty(rect) && meets(spread(rect, blurPx * 3))
     if (!shows && !isTarget) {
+      // <html> and <body> may be shorter than the page (`height: 100%`): their background is the
+      // page's all the same, and so is what overflows them
+      if (isPageBox(element)) paintBox(element, style, rect, opacity, drawChildren)
       // Nothing of its own to paint; what overflows it still shows (not a clipped
       // screen-reader-only box)
-      if (holdsTarget || (isEmpty(rect) && style.overflow === 'visible' && element !== root)) drawChildren()
+      else if (holdsTarget || (isEmpty(rect) && style.overflow === 'visible' && element !== root)) drawChildren()
       return
     }
     if (isTarget) {
@@ -1422,7 +1427,7 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
   const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, opacity: number, drawChildren: () => void, cull = true, frame = true) => {
     const box: Box = { x: rect.left, y: rect.top, w: rect.width, h: rect.height }
     const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, rect.width / 2, rect.height / 2)
-    const isPage = element === document.documentElement || element === document.body
+    const isPage = isPageBox(element)
     // The root's own box is left out when asked (a scroller's background stays behind its content)
     const own = paintRoot || element !== root
     // Frosted veil (backdrop-filter: blur): blur what is already painted beneath it first,
