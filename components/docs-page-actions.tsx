@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   CheckIcon,
   ChevronDownIcon,
+  ClipboardCopyIcon,
   CopyIcon,
   ExternalLinkIcon,
   FileTextIcon,
@@ -28,7 +29,6 @@ import {
   AnthropicIcon,
   CursorIcon,
   OpenAIIcon,
-  GeminiIcon,
 } from '@/components/ai-brand-icons';
 import { siteUrl } from '@/lib/shared';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
@@ -42,6 +42,7 @@ const ACTION_LABELS: Record<
     open: string;
     viewMarkdown: string;
     openGitHub: string;
+    copyPrompt: string;
     openInAI: string;
     promptCopied: string;
     aiPrompt: (url: string) => string;
@@ -53,6 +54,7 @@ const ACTION_LABELS: Record<
     open: 'Open',
     viewMarkdown: 'View Markdown',
     openGitHub: 'Open in GitHub',
+    copyPrompt: 'Copy Prompt',
     openInAI: 'Open in AI',
     promptCopied: 'Prompt copied',
     aiPrompt: (url) => `Read ${url}, I want to ask questions about it.`,
@@ -63,6 +65,7 @@ const ACTION_LABELS: Record<
     open: '打开',
     viewMarkdown: '查看 Markdown',
     openGitHub: '在 GitHub 中查看',
+    copyPrompt: '复制提示词',
     openInAI: '在 AI 中打开',
     promptCopied: '提示词已复制',
     aiPrompt: (url) => `阅读 ${url}，我想就其中的内容提问。`,
@@ -73,6 +76,7 @@ const ACTION_LABELS: Record<
     open: '開く',
     viewMarkdown: 'Markdown を表示',
     openGitHub: 'GitHub で開く',
+    copyPrompt: 'プロンプトをコピー',
     openInAI: 'AI で開く',
     promptCopied: 'プロンプトをコピーしました',
     aiPrompt: (url) => `${url} を読んで、内容について質問させてください。`,
@@ -83,6 +87,7 @@ const ACTION_LABELS: Record<
     open: '열기',
     viewMarkdown: 'Markdown 보기',
     openGitHub: 'GitHub에서 열기',
+    copyPrompt: '프롬프트 복사',
     openInAI: 'AI에서 열기',
     promptCopied: '프롬프트 복사됨',
     aiPrompt: (url) => `${url} 문서를 읽고, 내용에 대해 질문하고 싶어요.`,
@@ -93,6 +98,7 @@ const ACTION_LABELS: Record<
     open: '開啟',
     viewMarkdown: '檢視 Markdown',
     openGitHub: '在 GitHub 中檢視',
+    copyPrompt: '複製提示詞',
     openInAI: '在 AI 中開啟',
     promptCopied: '提示詞已複製',
     aiPrompt: (url) => `閱讀 ${url}，我想就其中的內容提問。`,
@@ -103,6 +109,7 @@ const ACTION_LABELS: Record<
     open: 'Abrir',
     viewMarkdown: 'Ver Markdown',
     openGitHub: 'Abrir en GitHub',
+    copyPrompt: 'Copiar prompt',
     openInAI: 'Abrir en IA',
     promptCopied: 'Prompt copiado',
     aiPrompt: (url) => `Lee ${url}, quiero hacerte preguntas sobre su contenido.`,
@@ -113,6 +120,7 @@ const ACTION_LABELS: Record<
     open: 'Ouvrir',
     viewMarkdown: 'Voir le Markdown',
     openGitHub: 'Ouvrir sur GitHub',
+    copyPrompt: 'Copier le prompt',
     openInAI: 'Ouvrir dans l’IA',
     promptCopied: 'Prompt copié',
     aiPrompt: (url) => `Lis ${url}, je souhaite poser des questions à ce sujet.`,
@@ -123,6 +131,7 @@ const ACTION_LABELS: Record<
     open: 'Öffnen',
     viewMarkdown: 'Markdown anzeigen',
     openGitHub: 'Auf GitHub öffnen',
+    copyPrompt: 'Prompt kopieren',
     openInAI: 'In KI öffnen',
     promptCopied: 'Prompt kopiert',
     aiPrompt: (url) => `Lies ${url}, ich möchte Fragen dazu stellen.`,
@@ -133,6 +142,7 @@ const ACTION_LABELS: Record<
     open: 'Abrir',
     viewMarkdown: 'Ver Markdown',
     openGitHub: 'Abrir no GitHub',
+    copyPrompt: 'Copiar prompt',
     openInAI: 'Abrir na IA',
     promptCopied: 'Prompt copiado',
     aiPrompt: (url) => `Leia ${url}, quero fazer perguntas sobre o conteúdo.`,
@@ -143,6 +153,7 @@ const ACTION_LABELS: Record<
     open: 'Открыть',
     viewMarkdown: 'Открыть Markdown',
     openGitHub: 'Открыть на GitHub',
+    copyPrompt: 'Копировать промпт',
     openInAI: 'Открыть в ИИ',
     promptCopied: 'Промпт скопирован',
     aiPrompt: (url) => `Прочитай ${url}, я хочу задать вопросы по этому материалу.`,
@@ -153,6 +164,7 @@ const ACTION_LABELS: Record<
     open: 'Apri',
     viewMarkdown: 'Visualizza Markdown',
     openGitHub: 'Apri su GitHub',
+    copyPrompt: 'Copia prompt',
     openInAI: 'Apri nell’IA',
     promptCopied: 'Prompt copiato',
     aiPrompt: (url) => `Leggi ${url}, voglio fare domande sul contenuto.`,
@@ -163,6 +175,7 @@ const ACTION_LABELS: Record<
     open: 'فتح',
     viewMarkdown: 'عرض Markdown',
     openGitHub: 'فتح على GitHub',
+    copyPrompt: 'نسخ المطالبة',
     openInAI: 'فتح في الذكاء الاصطناعي',
     promptCopied: 'تم نسخ المطالبة',
     aiPrompt: (url) => `اقرأ ${url}، أريد طرح أسئلة حول محتواه.`,
@@ -179,34 +192,25 @@ export function DocsPageActions({
   const { locale } = useI18n();
   const t = ACTION_LABELS[normalizeLocale(locale)];
 
-  // External AI chats need a public, absolute URL to read the page.
-  const aiLinks = React.useMemo(() => {
-    const q = t.aiPrompt(`${siteUrl}${markdownUrl}`);
-    return [
-      {
-        title: 'ChatGPT',
-        href: `https://chatgpt.com/?${new URLSearchParams({ prompt: q, hints: 'search' })}`,
-        icon: OpenAIIcon,
-      },
-      {
-        title: 'Claude',
-        href: `https://claude.ai/new?${new URLSearchParams({ q })}`,
-        icon: AnthropicIcon,
-      },
-      {
-        title: 'Cursor',
-        href: `https://cursor.com/link/prompt?${new URLSearchParams({ text: q })}`,
-        icon: CursorIcon,
-      },
-      {
-        // Gemini has no official prompt parameter: copy the prompt, then open it.
-        title: 'Gemini',
-        href: 'https://gemini.google.com/app',
-        icon: GeminiIcon,
-        copyPrompt: q,
-      },
-    ] as { title: string; href: string; icon: typeof OpenAIIcon; copyPrompt?: string }[];
-  }, [markdownUrl, t]);
+  // AI chats read the page themselves: the prompt needs its public, absolute URL.
+  const prompt = t.aiPrompt(`${siteUrl}${markdownUrl}`);
+  const aiLinks = [
+    {
+      title: 'ChatGPT',
+      href: `https://chatgpt.com/?${new URLSearchParams({ prompt, hints: 'search' })}`,
+      icon: OpenAIIcon,
+    },
+    {
+      title: 'Claude',
+      href: `https://claude.ai/new?${new URLSearchParams({ q: prompt })}`,
+      icon: AnthropicIcon,
+    },
+    {
+      title: 'Cursor',
+      href: `https://cursor.com/link/prompt?${new URLSearchParams({ text: prompt })}`,
+      icon: CursorIcon,
+    },
+  ];
   const [copied, setCopied] = React.useState<false | 'markdown' | 'prompt'>(false);
   const [loading, setLoading] = React.useState(false);
 
@@ -228,6 +232,15 @@ export function DocsPageActions({
       // Ignore clipboard / fetch errors
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleCopyPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopied('prompt');
+    } catch {
+      // Ignore clipboard errors
     }
   };
 
@@ -287,24 +300,18 @@ export function DocsPageActions({
             <ExternalLinkIcon className="size-4" />
             <span>{t.openGitHub}</span>
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={handleCopyPrompt}>
+            <ClipboardCopyIcon className="size-4" />
+            <span>{t.copyPrompt}</span>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuLabel>{t.openInAI}</DropdownMenuLabel>
-            {aiLinks.map(({ title, href, icon: Icon, copyPrompt }) => (
+            {aiLinks.map(({ title, href, icon: Icon }) => (
               <DropdownMenuItem
                 key={title}
                 render={
                   <a href={href} target="_blank" rel="noreferrer noopener" />
-                }
-                onClick={
-                  copyPrompt
-                    ? () => {
-                        navigator.clipboard
-                          .writeText(copyPrompt)
-                          .then(() => setCopied('prompt'))
-                          .catch(() => {});
-                      }
-                    : undefined
                 }
               >
                 <Icon className="size-4" />
