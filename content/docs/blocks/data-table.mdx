@@ -43,13 +43,13 @@ Source files install into `components/blocks/data-table/` (following `aliases.co
 
 ## Tree Table
 
-Pass `getSubRows` to enable hierarchical tree rows (expanded by default, preserving user-collapsed rows across refreshes). Pass `showPageOptions={false}` for unpaginated tables to show only the total count.
+Pass `getSubRows` to enable hierarchical tree rows (expanded by default, preserving user-collapsed rows across refreshes). Pass `showPageOptions={false}` for unpaginated tables to show only the total count. Pair with `sortable`, `canDropIn`, and `onSort` to support cross-directory drag-and-drop (drop on the middle of a folder row to nest inside it; hovering a collapsed folder auto-expands it):
 
 <ComponentPreview name="data-table-tree" />
 
 ## Drag-and-Drop Row Reordering
 
-Pass `sortable` and `onSort` on flat tables (without `getSubRows`) to insert a leading drag handle column. Supports pointer, touch, and keyboard reordering (press Space or Enter on a handle to pick up a row, arrow keys to move, Space or Enter to drop, Escape to cancel). Keeping `onSort` passed while toggling `sortable={false}` (for example while filtering) hides the handle without remounting the table:
+Pass `sortable` and `onSort` on flat or tree tables to insert a leading drag handle column. Supports pointer, touch, and keyboard reordering (press Space or Enter on a handle to pick up a row, arrow keys to move, Space or Enter to drop, Escape to cancel). Keeping `onSort` passed while toggling `sortable={false}` (for example while filtering) hides the handle without remounting the table:
 
 <ComponentPreview name="data-table-sortable" />
 
@@ -80,8 +80,9 @@ Pass `sortable` and `onSort` on flat tables (without `getSubRows`) to insert a l
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor for nested tree rows |
 | `showPageOptions` | `boolean` | `true` | Whether to render page-size selector and pagination buttons |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Available page sizes |
-| `sortable` | `boolean` | `false` | Show a leading drag handle per row for pointer, touch, and keyboard reordering (flat tables only) |
-| `onSort` | `(rowIds: string[]) => void` | — | Called on drop with the reordered row ids for the current page |
+| `sortable` | `boolean \| ((row) => boolean)` | `false` | Show a leading drag handle per row for pointer, touch, and keyboard reordering (supports both flat and tree cross-directory sorting) |
+| `canDropIn` | `(row) => boolean` | All in tree tables | Restrict which rows in a tree table can accept dragged rows as children (disabled on flat tables) |
+| `onSort` | `(event: DataTableSortEvent) => void` | — | Called on drop with `{ id, fromParentId, toParentId, targetId, position }` (`null` for top-level / flat tables; `targetId` is `null` with `position: 'next'` when dropping into an empty parent) |
 | `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.dataTable` |
 | `glass` | `boolean` | `true` | Liquid Glass material for the table and toolbar; `false` renders 100% opaque |

@@ -48,7 +48,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ## 拖曳排序
 
-傳入 `sortable` 與 `onSort` 可拖動列來調整同層順序：桌面端大綱檢視直接按住列上下拖動（展開的子節點會隨父節點一起移動），行動端逐層進入檢視按住列尾手把拖動（不與頁面捲動衝突）。`sortable` 可傳 `true` 或依節點判斷的函式——不可拖動的節點會留在原位，其他同層項目可以越過它。勾選模式下停用：
+傳入 `sortable` 與 `onSort` 會在每個可拖動列的列首顯示拖動手把，支援同層排序與跨目錄移動：拖到目標列頂部／底部 25% 插入到其前面／後面（`prev`／`next`），拖到中部 50% 放入該目錄末尾（懸停在收起的目錄上會自動展開；拖到末尾子項底部並向起始方向拉出可移到上層目錄）；行動端逐層進入檢視中，拖到頂部返回列可移回上層目錄。`sortable` 可傳 `true` 或依節點判斷的函式，`canDropIn` 可限制哪些節點允許接收子項。勾選模式下停用：
 
 <ComponentPreview name="tree-sortable" />
 
@@ -85,8 +85,9 @@ npx shadcn@latest add @liquid-glass/tree
 | `checkStrictly` | `boolean` | `false` | 父子勾選互不聯動 |
 | `glass` | `boolean` | 繼承 | 勾選框材質 |
 | `disableMotion` | `boolean` | `false` | 關閉展開收起動畫 |
-| `sortable` | `boolean \| ((node) => boolean)` | `false` | 開啟同層拖動排序（桌面端拖列，行動端拖列尾手把；傳 `true` 或依節點判斷，勾選模式下停用） |
-| `onSort` | `(parentId, ids) => void` | — | 拖動放手後回呼，傳入上層 id（頂層為 `null`）與重排後的同層 id 陣列 |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | 在可拖動列首顯示拖動手把，支援桌面端與行動端同層及跨目錄拖動排序（傳 `true` 或依節點判斷，勾選模式下停用） |
+| `canDropIn` | `(node) => boolean` | 全部允許 | 限制哪些節點允許作為目標父目錄接收拖入的子項 |
+| `onSort` | `(event: TreeSortEvent) => void` | — | 拖動放手後回呼，傳入 `{ id, fromParentId, toParentId, targetId, position }`（頂層父目錄為 `null`，拖入空目錄時 `targetId` 為 `null`、`position` 為 `"next"`） |
 
 ### `TreeSelect`
 

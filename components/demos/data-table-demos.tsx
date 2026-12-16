@@ -16,6 +16,7 @@ import {
   type DataFilterOptions,
   type DataTableColumnDef,
   type DataTableQuery,
+  type DataTableSortEvent,
   type DateRangeValue,
 } from '@/components/blocks/data-table';
 import { Badge } from '@/components/ui/badge';
@@ -277,8 +278,59 @@ const FILE_TREE: FileNode[] = [
       },
     ],
   },
+  { id: 'assets', name: 'Assets', kind: 'folder', updatedAt: new Date(2026, 10, 22), children: [] },
   { id: 'readme', name: 'README.md', kind: 'file', size: 4_100, updatedAt: new Date(2026, 10, 28) },
 ];
+
+function moveFileNode(
+  nodes: FileNode[],
+  { id, toParentId, targetId, position }: DataTableSortEvent
+): FileNode[] {
+  let moved: FileNode | null = null;
+  const remove = (list: FileNode[]): FileNode[] => {
+    const next: FileNode[] = [];
+    for (const node of list) {
+      if (node.id === id) {
+        moved = node;
+        continue;
+      }
+      if (node.children) {
+        const nextChildren = remove(node.children);
+        next.push(nextChildren === node.children ? node : { ...node, children: nextChildren });
+      } else {
+        next.push(node);
+      }
+    }
+    return next;
+  };
+
+  const pruned = remove(nodes);
+  if (!moved) return nodes;
+  const item = moved;
+
+  const insertInList = (list: FileNode[]): FileNode[] => {
+    if (targetId === null) {
+      return position === 'prev' ? [item, ...list] : [...list, item];
+    }
+    const index = list.findIndex((node) => node.id === targetId);
+    if (index < 0) return [...list, item];
+    const next = [...list];
+    next.splice(position === 'prev' ? index : index + 1, 0, item);
+    return next;
+  };
+
+  if (toParentId === null) return insertInList(pruned);
+
+  const insert = (list: FileNode[]): FileNode[] =>
+    list.map((node) => {
+      if (node.id === toParentId) {
+        return { ...node, children: insertInList(node.children ?? []) };
+      }
+      return node.children ? { ...node, children: insert(node.children) } : node;
+    });
+
+  return insert(pruned);
+}
 
 function formatBytes(bytes?: number) {
   if (bytes === undefined) return '—';
@@ -297,6 +349,8 @@ function countNodes(nodes: FileNode[]): number {
 }
 
 export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
+  const [tree, setTree] = React.useState<FileNode[]>(FILE_TREE);
+
   const columns = React.useMemo<DataTableColumnDef<FileNode>[]>(
     () => [
       {
@@ -308,7 +362,7 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
         cell: ({ row }) => {
           const Icon = row.original.kind === 'folder' ? FolderIcon : FileTextIcon;
           return (
-            <div className="flex min-w-0 items-center gap-1.5" style={{ paddingLeft: row.depth * 20 }}>
+            <div className="flex min-w-0 items-center gap-1.5" style={{ paddingInlineStart: row.depth * 20 }}>
               {row.getCanExpand() ? (
                 <Button
                   variant="ghost"
@@ -357,15 +411,22 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
     []
   );
 
+  const handleSort = (event: DataTableSortEvent) => {
+    setTree((prev) => moveFileNode(prev, event));
+  };
+
   return (
     <div className="flex w-full flex-col">
       <DataTable
         glass={glass}
         columns={columns}
-        data={FILE_TREE}
-        total={countNodes(FILE_TREE)}
+        data={tree}
+        total={countNodes(tree)}
         getRowId={(row) => row.id}
         getSubRows={(row) => row.children}
+        sortable
+        canDropIn={(row) => row.kind === 'folder'}
+        onSort={handleSort}
         showPageOptions={false}
       />
     </div>
@@ -461,10 +522,16 @@ export function DataTableSortableDemo({ glass = true }: { glass?: boolean }) {
     []
   );
 
-  const handleSort = (rowIds: string[]) => {
+  const handleSort = ({ id, targetId, position }: DataTableSortEvent) => {
+    if (!targetId) return;
     setRows((prev) => {
-      const map = new Map(prev.map((item) => [item.id, item]));
-      return rowIds.map((id) => map.get(id)).filter((item): item is EndpointRow => !!item);
+      const moved = prev.find((item) => item.id === id);
+      if (!moved) return prev;
+      const rest = prev.filter((item) => item.id !== id);
+      const index = rest.findIndex((item) => item.id === targetId);
+      if (index < 0) return prev;
+      rest.splice(position === 'prev' ? index : index + 1, 0, moved);
+      return rest;
     });
   };
 

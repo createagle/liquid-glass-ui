@@ -45,7 +45,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ## Reordenación mediante arrastrar y soltar
 
-Pasa `sortable` y `onSort` para reordenar nodos hermanos verticalmente: arrastra cualquier fila en la vista de esquema de escritorio (los subárboles expandidos se mueven con su padre) o usa el asa al final de cada fila en la vista móvil por niveles sin interferir con el desplazamiento. `sortable` acepta `true` o una función por nodo: las filas fijas permanecen en su sitio mientras sus hermanos pueden pasar por encima. Desactivado en modo `checkable`:
+Pasa `sortable` y `onSort` para mostrar un asa de arrastre al inicio de cada fila arrastrable, compatible con reordenación entre hermanos y movimiento entre carpetas: suelta en el 25 % superior/inferior de una fila para insertar antes/después (`prev`/`next`), o en el 50 % central para anidar al final de esa carpeta (mantener sobre una carpeta contraída la expande automáticamente; arrastrar hacia el inicio en el borde inferior del último hijo sube de nivel). En móvil, suelta sobre la barra superior de regreso para mover al nivel padre. `canDropIn` limita qué nodos pueden aceptar hijos. Desactivado en modo `checkable`:
 
 <ComponentPreview name="tree-sortable" />
 
@@ -82,8 +82,9 @@ En móvil, `TreeSelect` dentro de un drawer inferior se abre como la [siguiente 
 | `checkStrictly` | `boolean` | `false` | Padres e hijos se marcan de forma independiente |
 | `glass` | `boolean` | Heredado | Material de las casillas de verificación |
 | `disableMotion` | `boolean` | `false` | Desactivar la animación de expandir/contraer |
-| `sortable` | `boolean \| ((node) => boolean)` | `false` | Habilita la reordenación de hermanos por arrastre en escritorio (fila) y móvil (asa final); `true` o predicado por nodo |
-| `onSort` | `(parentId, ids) => void` | — | Se llama al soltar con el id del padre (`null` en la raíz) y los ids reordenados del mismo nivel |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | Muestra un asa de arrastre para reordenar hermanos y mover entre carpetas en escritorio y móvil (`true` o predicado por nodo) |
+| `canDropIn` | `(node) => boolean` | Todos permitidos | Restringe qué nodos pueden aceptar elementos arrastrados como hijos |
+| `onSort` | `(event: TreeSortEvent) => void` | — | Se llama al soltar con `{ id, fromParentId, toParentId, targetId, position }` (`null` en la raíz; al soltar en una carpeta vacía, `targetId` es `null` y `position` es `"next"`) |
 
 ### `TreeSelect`
 

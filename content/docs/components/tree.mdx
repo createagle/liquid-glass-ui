@@ -45,7 +45,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ## Drag-and-Drop Reordering
 
-Pass `sortable` and `onSort` to show a leading drag handle on each draggable row for vertical sibling reordering on both desktop (expanded subtrees move with their parent) and mobile drill-down views. `sortable` accepts either `true` or a per-node predicate — locked rows hide the handle and stay fixed while siblings can pass over them. Disabled in `checkable` mode:
+Pass `sortable` and `onSort` to show a leading drag handle on each draggable row for both sibling reordering and cross-directory moves: drop on the top/bottom 25% of a row to insert before/after it (`prev` / `next`), or on the middle 50% to append inside it (hovering a collapsed folder auto-expands it; pulling past the bottom of the last child toward inline-start outdents to an ancestor level). On mobile drill-down views, drop onto the top back header to move an item up to the parent level. `sortable` accepts `true` or a per-node predicate, and `canDropIn` restricts which nodes can accept children. Disabled in `checkable` mode:
 
 <ComponentPreview name="tree-sortable" />
 
@@ -82,8 +82,9 @@ On phones, `TreeSelect` inside a bottom drawer opens as the [next page of that d
 | `checkStrictly` | `boolean` | `false` | Parents and children are checked independently |
 | `glass` | `boolean` | Inherited | Material of the checkboxes |
 | `disableMotion` | `boolean` | `false` | Disable the expand / collapse animation |
-| `sortable` | `boolean \| ((node) => boolean)` | `false` | Show a leading drag handle for pointer/touch sibling reordering on desktop and mobile (`true` or per-node predicate) |
-| `onSort` | `(parentId, ids) => void` | — | Called on drop with the parent id (`null` at root) and reordered sibling ids |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | Show a leading drag handle for pointer/touch sibling and cross-directory reordering on desktop and mobile (`true` or per-node predicate) |
+| `canDropIn` | `(node) => boolean` | All allowed | Restrict which nodes can accept dragged items as children |
+| `onSort` | `(event: TreeSortEvent) => void` | — | Called on drop with `{ id, fromParentId, toParentId, targetId, position }` (`null` for top-level parent; `targetId` is `null` with `position: 'next'` when dropping into an empty parent) |
 
 ### `TreeSelect`
 

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Tree, TreeSelect } from '@/components/ui/tree';
+import { Tree, TreeSelect, type TreeSortEvent } from '@/components/ui/tree';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -346,46 +346,73 @@ const INITIAL_MENU: SortableMenuNode[] = [
   { id: 'settings', name: 'Settings' },
 ];
 
-function reorderSiblings(
+function moveMenuNode(
   nodes: SortableMenuNode[],
-  parentId: string | null,
-  ids: string[]
+  { id, toParentId, targetId, position }: TreeSortEvent
 ): SortableMenuNode[] {
-  if (parentId === null) {
-    const map = new Map(nodes.map((node) => [node.id, node]));
-    return ids.map((id) => map.get(id)).filter((node): node is SortableMenuNode => !!node);
-  }
-  return nodes.map((node) => {
-    if (node.id === parentId && node.children) {
-      const map = new Map(node.children.map((child) => [child.id, child]));
-      return {
-        ...node,
-        children: ids
-          .map((id) => map.get(id))
-          .filter((child): child is SortableMenuNode => !!child),
-      };
+  let moved: SortableMenuNode | null = null;
+  const remove = (list: SortableMenuNode[]): SortableMenuNode[] => {
+    const next: SortableMenuNode[] = [];
+    for (const node of list) {
+      if (node.id === id) {
+        moved = node;
+        continue;
+      }
+      if (node.children) {
+        const nextChildren = remove(node.children);
+        next.push(nextChildren === node.children ? node : { ...node, children: nextChildren });
+      } else {
+        next.push(node);
+      }
     }
-    return node.children
-      ? { ...node, children: reorderSiblings(node.children, parentId, ids) }
-      : node;
-  });
+    return next;
+  };
+
+  const pruned = remove(nodes);
+  if (!moved) return nodes;
+  const item = moved;
+
+  const insertInList = (list: SortableMenuNode[]): SortableMenuNode[] => {
+    if (targetId === null) {
+      return position === 'prev' ? [item, ...list] : [...list, item];
+    }
+    const index = list.findIndex((node) => node.id === targetId);
+    if (index < 0) return [...list, item];
+    const next = [...list];
+    next.splice(position === 'prev' ? index : index + 1, 0, item);
+    return next;
+  };
+
+  if (toParentId === null) return insertInList(pruned);
+
+  const insert = (list: SortableMenuNode[]): SortableMenuNode[] =>
+    list.map((node) => {
+      if (node.id === toParentId) {
+        return { ...node, children: insertInList(node.children ?? []) };
+      }
+      return node.children ? { ...node, children: insert(node.children) } : node;
+    });
+
+  return insert(pruned);
 }
 
 export function TreeSortableDemo({ glass = true }: { glass?: boolean }) {
   const [nodes, setNodes] = React.useState<SortableMenuNode[]>(INITIAL_MENU);
   const [selected, setSelected] = React.useState<string | null>('projects');
-  const [lastOrder, setLastOrder] = React.useState<string>('Drag rows to reorder siblings');
+  const [lastMove, setLastMove] = React.useState<string>('Drag rows to reorder or move across folders');
 
-  const handleSort = (parentId: string | null, ids: string[]) => {
-    setNodes((prev) => reorderSiblings(prev, parentId, ids));
-    setLastOrder(`${parentId ?? 'root'}: ${ids.join(' → ')}`);
+  const handleSort = (event: TreeSortEvent) => {
+    setNodes((prev) => moveMenuNode(prev, event));
+    setLastMove(
+      `${event.id}: ${event.fromParentId ?? 'root'} → ${event.toParentId ?? 'root'} (${event.position} ${event.targetId ?? 'empty'})`
+    );
   };
 
   return (
     <Card glass={glass} className="w-full max-w-xs gap-3">
       <CardHeader>
         <CardTitle>Navigation Menu</CardTitle>
-        <CardDescription className="truncate text-[11px]">{lastOrder}</CardDescription>
+        <CardDescription className="truncate font-mono text-[11px]">{lastMove}</CardDescription>
       </CardHeader>
       <CardContent className="px-2.5 md:px-2">
         <Tree
@@ -395,6 +422,7 @@ export function TreeSortableDemo({ glass = true }: { glass?: boolean }) {
           onSelect={(id) => setSelected(id)}
           showSelectedCheck={false}
           sortable={(node) => !node.locked}
+          canDropIn={(node) => !node.locked}
           onSort={handleSort}
           renderIcon={(node, { expanded }) =>
             node.locked ? (

@@ -1923,9 +1923,6 @@
       "dependencies": [
         "@base-ui/react",
         "@dnd-kit/core",
-        "@dnd-kit/modifiers",
-        "@dnd-kit/sortable",
-        "@dnd-kit/utilities",
         "class-variance-authority",
         "cn",
         "lucide-react",
@@ -2117,10 +2114,8 @@
       ],
       "docs": "Import from \"@/components/blocks/data-table\". Pagination, sorting and filters are controlled by your page (e.g. URL query) and handed back through onChange.",
       "dependencies": [
+        "@base-ui/react",
         "@dnd-kit/core",
-        "@dnd-kit/modifiers",
-        "@dnd-kit/sortable",
-        "@dnd-kit/utilities",
         "@tanstack/react-table@^9.3.1",
         "cn",
         "date-fns",

@@ -43,13 +43,13 @@ Os arquivos-fonte são instalados em `components/blocks/data-table/` (conforme `
 
 ## Tabela em árvore
 
-Passe `getSubRows` para ativar linhas hierárquicas em árvore (expandidas por padrão, preservando linhas recolhidas pelo usuário após atualizações). Passe `showPageOptions={false}` em tabelas sem paginação para exibir apenas o total.
+Passe `getSubRows` para ativar linhas hierárquicas em árvore (expandidas por padrão, preservando as recolhidas). Passe `showPageOptions={false}` em tabelas sem paginação para exibir apenas o total. Combine com `sortable`, `canDropIn` e `onSort` para arrastar e reordenar entre pastas (solte no centro de uma linha para aninhar; pausar sobre uma pasta recolhida a expande):
 
 <ComponentPreview name="data-table-tree" />
 
 ## Reordenação de linhas por arraste
 
-Passe `sortable` e `onSort` em tabelas planas (sem `getSubRows`) para adicionar uma coluna inicial com alças de arraste. Compatível com mouse, toque e teclado (Espaço ou Enter na alça para pegar a linha, setas para mover, Espaço ou Enter para soltar, Esc para cancelar). Manter `onSort` enquanto alterna `sortable={false}` (por exemplo durante filtros) oculta a alça sem remontar a tabela:
+Passe `sortable` e `onSort` em tabelas planas ou em árvore para adicionar uma coluna inicial com alça de arraste. Suporta ponteiro, toque e teclado (Espaço ou Enter na alça para pegar a linha, setas para mover, Espaço ou Enter para soltar e Esc para cancelar). Manter `onSort` enquanto alterna `sortable={false}` (por exemplo ao filtrar) oculta a alça sem remontar a tabela:
 
 <ComponentPreview name="data-table-sortable" />
 
@@ -80,8 +80,9 @@ Passe `sortable` e `onSort` em tabelas planas (sem `getSubRows`) para adicionar 
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Acessor para linhas aninhadas em árvore |
 | `showPageOptions` | `boolean` | `true` | Exibir seletor de tamanho de página e botões de paginação |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tamanhos de página disponíveis |
-| `sortable` | `boolean` | `false` | Exibe uma alça de arraste no início de cada linha para reordenar com mouse, toque ou teclado (apenas tabelas planas) |
-| `onSort` | `(rowIds: string[]) => void` | — | Chamado ao soltar com os ids das linhas reordenadas na página atual |
+| `sortable` | `boolean \| ((row) => boolean)` | `false` | Exibe uma alça de arraste por linha para reordenar com ponteiro, toque e teclado (tabelas planas e em árvore entre pastas) |
+| `canDropIn` | `(row) => boolean` | Todas na árvore | Restringe quais linhas de uma tabela em árvore podem aceitar linhas arrastadas como filhas (desativado em tabelas planas) |
+| `onSort` | `(event: DataTableSortEvent) => void` | — | Chamado ao soltar com `{ id, fromParentId, toParentId, targetId, position }` (`null` na raiz ou em tabelas planas; em pasta vazia, `targetId: null` e `position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interface desta instância; sobrescreve `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Texto padrão | Sobrescritas de texto mescladas em profundidade com o texto padrão e `messages.dataTable` global |
 | `glass` | `boolean` | `true` | Material Liquid Glass para tabela e barra; `false` renderiza 100% opaco |

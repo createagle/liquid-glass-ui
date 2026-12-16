@@ -43,13 +43,13 @@ I file sorgenti vengono installati in `components/blocks/data-table/` (secondo `
 
 ## Tabella ad albero
 
-Passa `getSubRows` per abilitare righe gerarchiche ad albero (espanse per default, mantenendo chiuse quelle compresse dall'utente ai refresh). Passa `showPageOptions={false}` per tabelle non paginate per mostrare solo il conteggio totale.
+Passa `getSubRows` per abilitare righe gerarchiche ad albero (espanse per default, mantenendo chiuse quelle compresse dall’utente). Passa `showPageOptions={false}` per tabelle non paginate per mostrare solo il conteggio totale. Abbina `sortable`, `canDropIn` e `onSort` per supportare il trascinamento tra cartelle (rilascia al centro della riga per annidare; soffermarsi su una cartella chiusa la espande):
 
 <ComponentPreview name="data-table-tree" />
 
 ## Riordinamento righe tramite trascinamento
 
-Passa `sortable` e `onSort` sulle tabelle piatte (senza `getSubRows`) per aggiungere una colonna iniziale con la maniglia di trascinamento. Supporta puntatore, touch e tastiera (Spazio o Invio sulla maniglia per prendere la riga, frecce per spostarla, Spazio o Invio per rilasciarla, Esc per annullare). Mantenere `onSort` impostando `sortable={false}` (ad esempio durante il filtro) nasconde la maniglia senza rimontare la tabella:
+Passa `sortable` e `onSort` su tabelle piatte o ad albero per aggiungere una colonna iniziale con la maniglia di trascinamento. Supporta puntatore, touch e tastiera (Spazio o Invio sulla maniglia per prendere la riga, frecce per spostarla, Spazio o Invio per rilasciarla, Esc per annullare). Mantenere `onSort` impostando `sortable={false}` (ad esempio durante il filtro) nasconde la maniglia senza rimontare la tabella:
 
 <ComponentPreview name="data-table-sortable" />
 
@@ -80,8 +80,9 @@ Passa `sortable` e `onSort` sulle tabelle piatte (senza `getSubRows`) per aggiun
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor per righe annidate ad albero |
 | `showPageOptions` | `boolean` | `true` | Mostra selettore dimensione pagina e pulsanti di paginazione |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Dimensioni pagina disponibili |
-| `sortable` | `boolean` | `false` | Mostra una maniglia di trascinamento all'inizio di ogni riga per riordinare con puntatore, touch o tastiera (solo tabelle piatte) |
-| `onSort` | `(rowIds: string[]) => void` | — | Chiamato al rilascio con gli id delle righe riordinate della pagina corrente |
+| `sortable` | `boolean \| ((row) => boolean)` | `false` | Mostra una maniglia di trascinamento all’inizio di ogni riga per riordinare con puntatore, touch o tastiera (tabelle piatte e ad albero tra cartelle) |
+| `canDropIn` | `(row) => boolean` | Tutte ad albero | Limita quali righe di una tabella ad albero possono accettare righe trascinate come figlie (disattivato su tabelle piatte) |
+| `onSort` | `(event: DataTableSortEvent) => void` | — | Chiamato al rilascio con `{ id, fromParentId, toParentId, targetId, position }` (`null` alla radice o su tabelle piatte; in cartella vuota `targetId: null` e `position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | `locale` globale | Lingua UI di questa istanza; sovrascrive `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Testo predefinito | Sovrascritture di testo unite in profondità con il testo predefinito e `messages.dataTable` globale |
 | `glass` | `boolean` | `true` | Materiale Liquid Glass per tabella e barra; `false` rende 100% opaco |

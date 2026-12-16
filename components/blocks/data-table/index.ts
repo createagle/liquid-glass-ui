@@ -1,4 +1,8 @@
-export { DataTable, type DataTableProps } from "./data-table"
+export {
+  DataTable,
+  type DataTableProps,
+  type DataTableSortEvent,
+} from "./data-table"
 export type {
   DataFilterOption,
   DataFilterOptions,

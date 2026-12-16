@@ -45,7 +45,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ## Riordinamento tramite trascinamento
 
-Passa `sortable` e `onSort` per riordinare verticalmente gli elementi dello stesso livello: trascina direttamente la riga su desktop (i sottoalberi espansi si spostano con il genitore) oppure usa la maniglia a fine riga su mobile senza interferire con lo scorrimento. `sortable` accetta `true` o un predicato per nodo: le righe bloccate restano fisse mentre gli altri fratelli possono superarle. Disattivato in modalità `checkable`:
+Passa `sortable` e `onSort` per mostrare una maniglia di trascinamento all’inizio di ogni riga trascinabile, supportando sia il riordinamento tra fratelli sia lo spostamento tra cartelle: rilascia nel 25% superiore/inferiore per inserire prima/dopo (`prev`/`next`), o nel 50% centrale per aggiungere in fondo alla cartella (soffermarsi su una cartella chiusa la espande automaticamente; trascinare verso l’inizio sotto l’ultimo figlio risale di livello). Su mobile rilascia sull’intestazione Indietro per spostare nel livello padre. `canDropIn` limita i nodi che possono ricevere figli. Disattivato in modalità `checkable`:
 
 <ComponentPreview name="tree-sortable" />
 
@@ -82,8 +82,9 @@ Su smartphone, `TreeSelect` dentro un drawer inferiore si apre come [pagina succ
 | `checkStrictly` | `boolean` | `false` | Genitori e figli sono spuntati in modo indipendente |
 | `glass` | `boolean` | Ereditato | Materiale delle caselle di controllo |
 | `disableMotion` | `boolean` | `false` | Disabilita l'animazione di espansione/compressione |
-| `sortable` | `boolean \| ((node) => boolean)` | `false` | Abilita il riordinamento per trascinamento su desktop (riga) e mobile (maniglia finale); `true` o predicato per nodo |
-| `onSort` | `(parentId, ids) => void` | — | Chiamato al rilascio con l'id del genitore (`null` alla radice) e gli id riordinati dello stesso livello |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | Mostra una maniglia di trascinamento per riordinare e spostare tra cartelle su desktop e mobile (`true` o predicato per nodo) |
+| `canDropIn` | `(node) => boolean` | Tutti consentiti | Limita quali nodi possono accettare elementi trascinati come figli |
+| `onSort` | `(event: TreeSortEvent) => void` | — | Chiamato al rilascio con `{ id, fromParentId, toParentId, targetId, position }` (`null` alla radice; in una cartella vuota `targetId: null` e `position: "next"`) |
 
 ### `TreeSelect`
 

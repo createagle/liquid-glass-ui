@@ -43,13 +43,13 @@ Los archivos fuente se instalan en `components/blocks/data-table/` (según `alia
 
 ## Tabla en árbol
 
-Pasa `getSubRows` para habilitar filas jerárquicas en árbol (expandidas por defecto, conservando las filas contraídas por el usuario tras recargar). Pasa `showPageOptions={false}` en tablas sin paginación para mostrar solo el recuento total.
+Pasa `getSubRows` para habilitar filas jerárquicas en árbol (expandidas por defecto, conservando las contraídas por el usuario). Usa `showPageOptions={false}` en tablas sin paginación para mostrar solo el total. Combínalo con `sortable`, `canDropIn` y `onSort` para mover y reordenar entre carpetas (suelta en el centro de una fila para anidar dentro; mantener sobre una carpeta contraída la expande):
 
 <ComponentPreview name="data-table-tree" />
 
 ## Reordenación de filas por arrastre
 
-Pasa `sortable` y `onSort` en tablas planas (sin `getSubRows`) para añadir una columna inicial con asas de arrastre. Soporta puntero, táctil y teclado (pulsa Espacio o Enter en el asa para levantar la fila, las flechas para moverla, Espacio o Enter para soltarla y Esc para cancelar). Mantener `onSort` mientras cambias `sortable={false}` (por ejemplo al filtrar) oculta el asa sin volver a montar la tabla:
+Pasa `sortable` y `onSort` en tablas planas o de árbol para añadir una columna inicial con asas de arrastre. Soporta puntero, táctil y teclado (pulsa Espacio o Enter en el asa para levantar la fila, las flechas para moverla, Espacio o Enter para soltarla y Esc para cancelar). Mantener `onSort` mientras cambias `sortable={false}` (por ejemplo al filtrar) oculta el asa sin volver a montar la tabla:
 
 <ComponentPreview name="data-table-sortable" />
 
@@ -80,8 +80,9 @@ Pasa `sortable` y `onSort` en tablas planas (sin `getSubRows`) para añadir una 
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Descriptor de acceso para filas anidadas en árbol |
 | `showPageOptions` | `boolean` | `true` | Si se muestran el selector de tamaño de página y los botones de paginación |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tamaños de página disponibles |
-| `sortable` | `boolean` | `false` | Muestra un asa de arrastre al inicio de cada fila para reordenar con puntero, táctil o teclado (solo tablas planas) |
-| `onSort` | `(rowIds: string[]) => void` | — | Se llama al soltar con los ids de las filas reordenadas en la página actual |
+| `sortable` | `boolean \| ((row) => boolean)` | `false` | Muestra un asa de arrastre por fila para reordenar con puntero, táctil y teclado (compatible con tablas planas y de árbol entre carpetas) |
+| `canDropIn` | `(row) => boolean` | Todas en árbol | Restringe qué filas de una tabla de árbol pueden recibir filas arrastradas como hijas (desactivado en tablas planas) |
+| `onSort` | `(event: DataTableSortEvent) => void` | — | Se llama al soltar con `{ id, fromParentId, toParentId, targetId, position }` (`null` en la raíz o tablas planas; en una carpeta vacía, `targetId: null` y `position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interfaz de esta instancia; sobrescribe `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Texto integrado | Sobrescrituras de texto, fusionadas en profundidad sobre el texto integrado y `messages.dataTable` global |
 | `glass` | `boolean` | `true` | Material Liquid Glass para la tabla y la barra; `false` renderiza 100% opaco |

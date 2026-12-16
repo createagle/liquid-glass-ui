@@ -45,7 +45,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ## Reordenação por arrastar e soltar
 
-Passe `sortable` e `onSort` para reordenar itens irmãos verticalmente: arraste a linha diretamente no desktop (subárvores expandidas movem-se junto com o pai) ou use a alça no final da linha no mobile sem conflitar com a rolagem. `sortable` aceita `true` ou uma função por nó — linhas bloqueadas permanecem fixas enquanto irmãos passam por elas. Desativado no modo `checkable`:
+Passe `sortable` e `onSort` para exibir uma alça de arraste no início de cada linha arrastável, com suporte à reordenação entre irmãos e movimentação entre pastas: solte nos 25% superior/inferior para inserir antes/depois (`prev`/`next`), ou nos 50% centrais para adicionar ao fim da pasta (pausar sobre uma pasta recolhida a expande automaticamente; puxar para o início na borda inferior do último filho sobe de nível). No mobile, solte na barra superior de voltar para mover ao nível pai. `canDropIn` limita quais nós podem aceitar filhos. Desativado no modo `checkable`:
 
 <ComponentPreview name="tree-sortable" />
 
@@ -82,8 +82,9 @@ No celular, `TreeSelect` dentro de um drawer inferior abre como a [próxima pág
 | `checkStrictly` | `boolean` | `false` | Pais e filhos são marcados independentemente |
 | `glass` | `boolean` | Herdado | Material das caixas de seleção |
 | `disableMotion` | `boolean` | `false` | Desativar animação de expandir/recolher |
-| `sortable` | `boolean \| ((node) => boolean)` | `false` | Ativa a reordenação de irmãos por arrasto no desktop (linha) e mobile (alça final); `true` ou predicado por nó |
-| `onSort` | `(parentId, ids) => void` | — | Chamado ao soltar com o id do pai (`null` na raiz) e os ids reordenados do mesmo nível |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | Exibe uma alça de arraste para reordenação e movimentação entre pastas no desktop e mobile (`true` ou predicado por nó) |
+| `canDropIn` | `(node) => boolean` | Todos permitidos | Restringe quais nós podem aceitar itens arrastados como filhos |
+| `onSort` | `(event: TreeSortEvent) => void` | — | Chamado ao soltar com `{ id, fromParentId, toParentId, targetId, position }` (`null` na raiz; em pasta vazia, `targetId: null` e `position: "next"`) |
 
 ### `TreeSelect`
 

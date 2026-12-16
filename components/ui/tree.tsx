@@ -3,27 +3,21 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 import {
-  closestCenter,
   DndContext,
+  DragOverlay,
+  MeasuringStrategy,
   PointerSensor,
+  useDraggable,
+  useDroppable,
   useSensor,
   useSensors,
   type CollisionDetection,
   type DraggableSyntheticListeners,
   type DragEndEvent,
+  type DragMoveEvent,
+  type DragOverEvent,
+  type DragStartEvent,
 } from "@dnd-kit/core"
-import {
-  restrictToParentElement,
-  restrictToVerticalAxis,
-} from "@dnd-kit/modifiers"
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable"
-// Alias to avoid shadowing the global `CSS.escape` used below
-import { CSS as DndCSS } from "@dnd-kit/utilities"
 import { useDirection } from "@base-ui/react/direction-provider"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -111,8 +105,22 @@ type TreeNodeMeta<T> = {
   id: string
   node: T
   parentId: string | null
+  depth: number
   childrenIds: string[]
   disabled: boolean
+}
+
+export interface TreeSortEvent {
+  /** Id of the dragged node. */
+  id: string
+  /** Original parent id (`null` for top level). */
+  fromParentId: string | null
+  /** New parent id (`null` for top level). */
+  toParentId: string | null
+  /** Reference sibling id inside `toParentId`, or `null` when dropping into an empty parent. */
+  targetId: string | null
+  /** Whether to place the node before (`"prev"`) or after (`"next"`) `targetId` (`"next"` when `targetId` is `null`). */
+  position: "prev" | "next"
 }
 
 /**
@@ -179,17 +187,27 @@ export interface TreeProps<T> {
   /** Disables the expand / collapse height animation. */
   disableMotion?: boolean
   /**
-   * Enables drag-and-drop reordering among siblings: `true` allows dragging any
-   * row, or pass a predicate per node (non-draggable rows stay in place and can
-   * be crossed over). Both desktop outline (moves the row with its expanded
-   * children) and mobile drill-down show a leading drag handle per draggable
-   * row. Disabled in `checkable` mode. Pointer/touch only; provide an
-   * alternative (e.g. an edit dialog) for keyboard users.
+   * Enables drag-and-drop reordering and cross-directory moves: `true` allows
+   * dragging any row, or pass a predicate per node (non-draggable rows stay in
+   * place and can be crossed over). Drop on the top/bottom quarter of a row to
+   * insert before/after it, or on the middle half to nest inside it; on mobile
+   * drill-down, drop onto the header bar to move up to the parent level.
+   * Disabled in `checkable` mode. Pointer/touch only; provide an alternative
+   * (e.g. an edit dialog) for keyboard users.
    * @default false
    */
   sortable?: boolean | ((node: T) => boolean)
-  /** Called on drop with the parent id (`null` for top level) and the reordered sibling ids. */
-  onSort?: (parentId: string | null, ids: string[]) => void
+  /**
+   * Whether a node can accept dragged items as its children.
+   * By default every non-disabled node can receive children.
+   */
+  canDropIn?: (node: T) => boolean
+  /**
+   * Called on drop with the moved node id, original and new parent ids (`null`
+   * for top level), target sibling id (`null` when dropping into an empty
+   * parent), and whether to place it before (`"prev"`) or after (`"next"`).
+   */
+  onSort?: (event: TreeSortEvent) => void
   className?: string
   "aria-label"?: string
   "aria-labelledby"?: string
@@ -250,10 +268,18 @@ function TreeGroup({
     <motion.ul
       role="group"
       data-exiting={isPresent ? undefined : ""}
-      className="flex flex-col gap-px overflow-hidden pt-px"
-      initial={animate ? { height: 0, opacity: 0 } : false}
-      animate={{ height: "auto", opacity: 1 }}
-      exit={animate ? { height: 0, opacity: 0 } : { opacity: 0 }}
+      className="flex flex-col gap-px pt-px"
+      initial={animate ? { height: 0, opacity: 0, overflow: "hidden" } : false}
+      animate={{
+        height: "auto",
+        opacity: 1,
+        transitionEnd: { overflow: "visible" },
+      }}
+      exit={
+        animate
+          ? { height: 0, opacity: 0, overflow: "hidden" }
+          : { opacity: 0, overflow: "hidden" }
+      }
       transition={
         animate ? { duration: 0.24, ease: [0.22, 1, 0.36, 1] } : { duration: 0 }
       }
@@ -263,97 +289,130 @@ function TreeGroup({
   )
 }
 
-/** Drag state passed down to a sortable tree row. */
+const DRILL_BACK_DROP_ID = "\u0000tree-drill-back"
+const TREE_OUTDENT_STEP = 20
+
+type TreeDropIndicator =
+  | {
+      kind: "before" | "after"
+      rowId: string
+      depth: number
+      event: TreeSortEvent
+    }
+  | {
+      kind: "inside"
+      rowId: string
+      event: TreeSortEvent
+    }
+  | {
+      kind: "out"
+      event: TreeSortEvent
+    }
+
+/** Drag state passed down to a sortable tree row (desktop or mobile). */
 type TreeRowDrag = {
+  setRowRef?: (node: HTMLElement | null) => void
   setActivatorNodeRef?: (node: HTMLElement | null) => void
   listeners?: DraggableSyntheticListeners
   dragging: boolean
 }
 
-/** Sortable wrapper for an outline `<li>` so the row and its expanded subtree move together. */
-function SortableTreeItem({
+/** Registers a row as both draggable (via its handle) and a drop target. */
+function DraggableTreeRow({
   id,
-  parentId,
   disabled,
   children,
 }: {
   id: string
-  parentId: string | null
   disabled: boolean
   children: (drag: TreeRowDrag) => React.ReactNode
 }) {
   const {
-    setNodeRef,
+    setNodeRef: setDragRef,
     setActivatorNodeRef,
     listeners,
-    transform,
-    transition,
     isDragging,
-  } = useSortable({ id, data: { parentId }, disabled })
-  return (
-    <li
-      ref={setNodeRef}
-      role="none"
-      className={isDragging ? "relative z-10" : undefined}
-      style={{ transform: DndCSS.Translate.toString(transform), transition }}
-    >
-      {children({
-        setActivatorNodeRef: disabled ? undefined : setActivatorNodeRef,
-        listeners: disabled ? undefined : listeners,
-        dragging: isDragging,
-      })}
-    </li>
+  } = useDraggable({ id, disabled })
+  const { setNodeRef: setDropRef } = useDroppable({ id })
+
+  const setRowRef = React.useCallback(
+    (node: HTMLElement | null) => {
+      setDragRef(node)
+      setDropRef(node)
+    },
+    [setDragRef, setDropRef]
   )
-}
-
-/** Drag state passed down to a sortable mobile drill-down row. */
-type TreeDrillDrag = {
-  setNodeRef?: (node: HTMLElement | null) => void
-  setActivatorNodeRef?: (node: HTMLElement | null) => void
-  listeners?: DraggableSyntheticListeners
-  style?: React.CSSProperties
-  dragging: boolean
-}
-
-/** Sortable hook wrapper for a mobile drill-down row (activates via its leading drag handle). */
-function SortableDrillItem({
-  id,
-  parentId,
-  disabled,
-  children,
-}: {
-  id: string
-  parentId: string | null
-  disabled: boolean
-  children: (drag: TreeDrillDrag) => React.ReactNode
-}) {
-  const {
-    setNodeRef,
-    setActivatorNodeRef,
-    listeners,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id, data: { parentId }, disabled })
 
   return children({
-    setNodeRef,
+    setRowRef,
     setActivatorNodeRef: disabled ? undefined : setActivatorNodeRef,
     listeners: disabled ? undefined : listeners,
-    style: { transform: DndCSS.Translate.toString(transform), transition },
     dragging: isDragging,
   })
 }
 
-/** Only match droppable targets that share the dragged item's parent. */
-const siblingsOnly: CollisionDetection = (args) => {
-  const parentId = args.active.data.current?.parentId
-  return closestCenter({
-    ...args,
-    droppableContainers: args.droppableContainers.filter(
-      (container) => container.data.current?.parentId === parentId
-    ),
-  })
+/** Makes the mobile drill-down back header a drop target for moving a row up to the parent level. */
+function DrillBackDropZone({
+  children,
+}: {
+  children: (setRef: (node: HTMLElement | null) => void) => React.ReactNode
+}) {
+  const { setNodeRef } = useDroppable({ id: DRILL_BACK_DROP_ID })
+  return children(setNodeRef)
+}
+
+/** Apple-style insertion line with a leading dot aligned to the target depth. */
+function TreeDropLine({
+  edge,
+  startOffset,
+  inset = false,
+}: {
+  edge: "before" | "after"
+  startOffset: string
+  inset?: boolean
+}) {
+  return (
+    <span
+      aria-hidden
+      data-slot="tree-drop-line"
+      className={cn(
+        "pointer-events-none absolute z-20 flex h-0 items-center",
+        edge === "before"
+          ? inset
+            ? "top-[3px]"
+            : "-top-px"
+          : inset
+            ? "bottom-[3px]"
+            : "-bottom-px"
+      )}
+      style={{ insetInlineStart: startOffset, insetInlineEnd: inset ? 12 : 4 }}
+    >
+      <span className="size-[7px] shrink-0 rounded-full border-2 border-(--liquid-blue) bg-background" />
+      <span className="h-[2px] flex-1 rounded-full bg-(--liquid-blue)" />
+    </span>
+  )
+}
+
+function isNoOpTreeMove(
+  activeId: string,
+  fromParentId: string | null,
+  toParentId: string | null,
+  targetId: string | null,
+  position: "prev" | "next",
+  getSiblings: (parentId: string | null) => string[]
+): boolean {
+  if (targetId === activeId) return true
+  if (fromParentId !== toParentId) return false
+  if (targetId === null) return true
+  const siblings = getSiblings(toParentId)
+  const targetIndex = siblings.indexOf(targetId)
+  if (targetIndex < 0) return true
+  if (position === "prev") return siblings[targetIndex - 1] === activeId
+  return siblings[targetIndex + 1] === activeId
+}
+
+const TREE_DND_MEASURING = {
+  droppable: { strategy: MeasuringStrategy.Always },
 }
 
 /** Pointer/touch only: suppress dnd-kit's default English screen-reader announcements. */
@@ -478,11 +537,13 @@ function TreeRoot<T>({
   glass: glassProp,
   disableMotion: disableMotionProp,
   sortable = false,
+  canDropIn,
   onSort,
   className,
   ...ariaProps
 }: TreeProps<T>) {
   const appearance = React.useContext(TreeAppearanceContext)
+  const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
   const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const animate = !reduceMotion
@@ -490,10 +551,10 @@ function TreeRoot<T>({
   const t = useLiquidGlassTranslation("tree", TREE_MESSAGES)
   const rootRef = React.useRef<HTMLElement>(null)
 
-  // Flatten into id → meta: cascading checks, indeterminate and expansion all look nodes up.
+  // Flatten into id → meta: cascading checks, indeterminate, expansion and DnD all look nodes up.
   const metaMap = React.useMemo(() => {
     const map = new Map<string, TreeNodeMeta<T>>()
-    const walk = (nodes: T[], parentId: string | null) => {
+    const walk = (nodes: T[], parentId: string | null, depth: number) => {
       nodes.forEach((node) => {
         const id = getId(node)
         const children = getChildren(node) ?? []
@@ -501,13 +562,14 @@ function TreeRoot<T>({
           id,
           node,
           parentId,
+          depth,
           childrenIds: children.map(getId),
           disabled: getDisabled?.(node) ?? false,
         })
-        walk(children, id)
+        walk(children, id, depth + 1)
       })
     }
-    walk(data, null)
+    walk(data, null, 0)
     return map
   }, [data, getId, getChildren, getDisabled])
 
@@ -808,43 +870,480 @@ function TreeRoot<T>({
     // Require 4px movement before starting a drag so normal clicks still select/expand
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } })
   )
-  const onDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return
-    const parentId = (active.data.current?.parentId as string | null) ?? null
-    const siblings = parentId
-      ? (metaMap.get(parentId)?.childrenIds ?? [])
-      : data.map(getId)
-    const from = siblings.indexOf(String(active.id))
-    const to = siblings.indexOf(String(over.id))
-    if (from < 0 || to < 0) return
-    onSort?.(parentId, arrayMove(siblings, from, to))
+
+  const [activeDragId, setActiveDragId] = React.useState<string | null>(null)
+  const [dropIndicator, setDropIndicator] =
+    React.useState<TreeDropIndicator | null>(null)
+  const activeDragIdRef = React.useRef<string | null>(null)
+  const dropIndicatorRef = React.useRef<TreeDropIndicator | null>(null)
+  const lastPointerRef = React.useRef<{ x: number; y: number } | null>(null)
+
+  const draggedSubtreeIds = React.useMemo(() => {
+    if (!activeDragId) return new Set<string>()
+    return new Set<string>([activeDragId, ...descendantsOf(activeDragId)])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeDragId, metaMap])
+
+  const rootIds = React.useMemo(() => data.map(getId), [data, getId])
+  const getSiblings = React.useCallback(
+    (parentId: string | null) =>
+      parentId === null
+        ? rootIds
+        : (metaMap.get(parentId)?.childrenIds ?? []),
+    [rootIds, metaMap]
+  )
+
+  const updateDropIndicator = React.useCallback(
+    (next: TreeDropIndicator | null) => {
+      const prev = dropIndicatorRef.current
+      const same =
+        prev === next ||
+        (prev !== null &&
+          next !== null &&
+          prev.kind === next.kind &&
+          ("rowId" in prev ? prev.rowId : null) ===
+            ("rowId" in next ? next.rowId : null) &&
+          ("depth" in prev ? prev.depth : null) ===
+            ("depth" in next ? next.depth : null) &&
+          prev.event.toParentId === next.event.toParentId &&
+          prev.event.targetId === next.event.targetId &&
+          prev.event.position === next.event.position)
+      if (same) return
+      dropIndicatorRef.current = next
+      setDropIndicator(next)
+    },
+    []
+  )
+
+  const computeDropIndicator = React.useCallback(
+    (
+      overId: string,
+      overRect: { top: number; height: number },
+      pointerY: number,
+      deltaX: number
+    ): TreeDropIndicator | null => {
+      const activeId = activeDragIdRef.current
+      if (!activeId) return null
+      const activeMeta = metaMap.get(activeId)
+      if (!activeMeta) return null
+
+      // Mobile drill-down: dropping on the back header moves the node up to the parent level.
+      if (overId === DRILL_BACK_DROP_ID) {
+        if (!isMobile || !levelParent) return null
+        return {
+          kind: "out",
+          event: {
+            id: activeId,
+            fromParentId: activeMeta.parentId,
+            toParentId: levelParent.parentId,
+            targetId: levelParent.id,
+            position: "next",
+          },
+        }
+      }
+
+      const overMeta = metaMap.get(overId)
+      if (!overMeta) return null
+      // Never drop a parent into its own descendant.
+      if (overId !== activeId && draggedSubtreeIds.has(overId)) return null
+
+      const canDropIntoOver =
+        !overMeta.disabled && (canDropIn ? canDropIn(overMeta.node) : true)
+      const ratio = (pointerY - overRect.top) / Math.max(overRect.height, 1)
+      const zone: "top" | "middle" | "bottom" =
+        canDropIntoOver && overId !== activeId
+          ? ratio < 0.25
+            ? "top"
+            : ratio > 0.75
+              ? "bottom"
+              : "middle"
+          : ratio < 0.5
+            ? "top"
+            : "bottom"
+
+      const signedDeltaX = rtl ? -deltaX : deltaX
+
+      // Dragging the last child of a folder toward inline-start pulls it out to an ancestor level.
+      if (overId === activeId) {
+        if (
+          isMobile ||
+          zone !== "bottom" ||
+          signedDeltaX > -TREE_OUTDENT_STEP ||
+          overMeta.parentId === null
+        ) {
+          return null
+        }
+        let anchorId = overId
+        let anchorMeta = overMeta
+        let steps = Math.floor(-signedDeltaX / TREE_OUTDENT_STEP)
+        while (steps > 0 && anchorMeta.parentId !== null) {
+          const siblings = getSiblings(anchorMeta.parentId)
+          const isLast =
+            anchorId === activeId
+              ? siblings[siblings.length - 1] === activeId
+              : siblings.filter((s) => s !== activeId).at(-1) === anchorId
+          if (!isLast) break
+          const parent = metaMap.get(anchorMeta.parentId)
+          if (!parent) break
+          anchorId = parent.id
+          anchorMeta = parent
+          steps -= 1
+        }
+        if (anchorId === activeId) return null
+        const event: TreeSortEvent = {
+          id: activeId,
+          fromParentId: activeMeta.parentId,
+          toParentId: anchorMeta.parentId,
+          targetId: anchorId,
+          position: "next",
+        }
+        if (
+          isNoOpTreeMove(
+            event.id,
+            event.fromParentId,
+            event.toParentId,
+            event.targetId,
+            event.position,
+            getSiblings
+          )
+        ) {
+          return null
+        }
+        return {
+          kind: "after",
+          rowId: overId,
+          depth: anchorMeta.depth,
+          event,
+        }
+      }
+
+      if (zone === "top") {
+        const event: TreeSortEvent = {
+          id: activeId,
+          fromParentId: activeMeta.parentId,
+          toParentId: overMeta.parentId,
+          targetId: overId,
+          position: "prev",
+        }
+        if (
+          isNoOpTreeMove(
+            event.id,
+            event.fromParentId,
+            event.toParentId,
+            event.targetId,
+            event.position,
+            getSiblings
+          )
+        ) {
+          return null
+        }
+        return {
+          kind: "before",
+          rowId: overId,
+          depth: overMeta.depth,
+          event,
+        }
+      }
+
+      if (zone === "middle") {
+        const children = overMeta.childrenIds
+        const lastChild =
+          children.length > 0 ? children[children.length - 1] : null
+        if (lastChild === activeId) return null
+        const event: TreeSortEvent = {
+          id: activeId,
+          fromParentId: activeMeta.parentId,
+          toParentId: overId,
+          targetId: lastChild,
+          position: "next",
+        }
+        if (
+          isNoOpTreeMove(
+            event.id,
+            event.fromParentId,
+            event.toParentId,
+            event.targetId,
+            event.position,
+            getSiblings
+          )
+        ) {
+          return null
+        }
+        return { kind: "inside", rowId: overId, event }
+      }
+
+      // zone === "bottom"
+      const isExpandedHere =
+        !isMobile && overMeta.childrenIds.length > 0 && isExpanded(overId)
+      if (isExpandedHere) {
+        if (!canDropIntoOver) return null
+        const event: TreeSortEvent = {
+          id: activeId,
+          fromParentId: activeMeta.parentId,
+          toParentId: overId,
+          targetId: overMeta.childrenIds[0],
+          position: "prev",
+        }
+        if (
+          isNoOpTreeMove(
+            event.id,
+            event.fromParentId,
+            event.toParentId,
+            event.targetId,
+            event.position,
+            getSiblings
+          )
+        ) {
+          return null
+        }
+        return {
+          kind: "after",
+          rowId: overId,
+          depth: overMeta.depth + 1,
+          event,
+        }
+      }
+
+      let anchorId = overId
+      let anchorMeta = overMeta
+      if (!isMobile && signedDeltaX <= -TREE_OUTDENT_STEP) {
+        let steps = Math.floor(-signedDeltaX / TREE_OUTDENT_STEP)
+        while (steps > 0 && anchorMeta.parentId !== null) {
+          const siblings = getSiblings(anchorMeta.parentId).filter(
+            (s) => s !== activeId
+          )
+          if (siblings[siblings.length - 1] !== anchorId) break
+          const parent = metaMap.get(anchorMeta.parentId)
+          if (!parent) break
+          anchorId = parent.id
+          anchorMeta = parent
+          steps -= 1
+        }
+      }
+
+      const event: TreeSortEvent = {
+        id: activeId,
+        fromParentId: activeMeta.parentId,
+        toParentId: anchorMeta.parentId,
+        targetId: anchorId,
+        position: "next",
+      }
+      if (
+        isNoOpTreeMove(
+          event.id,
+          event.fromParentId,
+          event.toParentId,
+          event.targetId,
+          event.position,
+          getSiblings
+        )
+      ) {
+        return null
+      }
+      return {
+        kind: "after",
+        rowId: overId,
+        depth: anchorMeta.depth,
+        event,
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [metaMap, draggedSubtreeIds, canDropIn, rtl, isMobile, levelParent, getSiblings, expandedState]
+  )
+
+  const treeCollisionDetection: CollisionDetection = React.useCallback((args) => {
+    lastPointerRef.current = args.pointerCoordinates
+    const pointY = args.pointerCoordinates
+      ? args.pointerCoordinates.y
+      : args.collisionRect.top + args.collisionRect.height / 2
+    const pointX = args.pointerCoordinates
+      ? args.pointerCoordinates.x
+      : args.collisionRect.left + args.collisionRect.width / 2
+
+    const backContainer = args.droppableContainers.find(
+      (container) => container.id === DRILL_BACK_DROP_ID
+    )
+    if (backContainer) {
+      const backRect = args.droppableRects.get(backContainer.id)
+      if (
+        backRect &&
+        pointY >= backRect.top - 24 &&
+        pointY <= backRect.bottom + 4 &&
+        pointX >= backRect.left - 48 &&
+        pointX <= backRect.right + 48
+      ) {
+        return [{ id: backContainer.id }]
+      }
+    }
+
+    let minTop = Infinity
+    let maxBottom = -Infinity
+    let minLeft = Infinity
+    let maxRight = -Infinity
+    let bestId: string | number | null = null
+    let bestDist = Infinity
+
+    for (const container of args.droppableContainers) {
+      if (container.id === DRILL_BACK_DROP_ID) continue
+      const rect = args.droppableRects.get(container.id)
+      if (!rect || rect.height === 0) continue
+      if (rect.top < minTop) minTop = rect.top
+      if (rect.bottom > maxBottom) maxBottom = rect.bottom
+      if (rect.left < minLeft) minLeft = rect.left
+      if (rect.right > maxRight) maxRight = rect.right
+
+      const dist =
+        pointY < rect.top
+          ? rect.top - pointY
+          : pointY > rect.bottom
+            ? pointY - rect.bottom
+            : 0
+      if (dist < bestDist) {
+        bestDist = dist
+        bestId = container.id
+      }
+    }
+
+    if (
+      bestId === null ||
+      pointY < minTop - 36 ||
+      pointY > maxBottom + 36 ||
+      pointX < minLeft - 96 ||
+      pointX > maxRight + 96
+    ) {
+      return []
+    }
+
+    return [{ id: bestId }]
+  }, [])
+
+  // Auto-expand a collapsed folder after hovering inside it during drag (desktop outline).
+  const autoExpandId =
+    !isMobile && dropIndicator?.kind === "inside" ? dropIndicator.rowId : null
+  React.useEffect(() => {
+    if (!autoExpandId) return
+    const meta = metaMap.get(autoExpandId)
+    if (!meta || meta.childrenIds.length === 0 || isExpanded(autoExpandId)) {
+      return
+    }
+    const timer = window.setTimeout(() => {
+      if (!isExpanded(autoExpandId)) toggleExpand(autoExpandId)
+    }, 550)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoExpandId])
+
+  const resetDrag = React.useCallback(() => {
+    activeDragIdRef.current = null
+    setActiveDragId(null)
+    updateDropIndicator(null)
+    lastPointerRef.current = null
+  }, [updateDropIndicator])
+
+  const onDragStart = ({ active }: DragStartEvent) => {
+    const id = String(active.id)
+    activeDragIdRef.current = id
+    setActiveDragId(id)
+    updateDropIndicator(null)
   }
+
+  const updateFromEvent = ({ over, delta }: DragMoveEvent | DragOverEvent) => {
+    if (!over) {
+      updateDropIndicator(null)
+      return
+    }
+    const pointerY =
+      lastPointerRef.current?.y ?? over.rect.top + over.rect.height / 2
+    updateDropIndicator(
+      computeDropIndicator(String(over.id), over.rect, pointerY, delta.x)
+    )
+  }
+
+  const onDragEnd = ({ over, delta }: DragEndEvent) => {
+    const resolved = over
+      ? computeDropIndicator(
+          String(over.id),
+          over.rect,
+          lastPointerRef.current?.y ?? over.rect.top + over.rect.height / 2,
+          delta.x
+        )
+      : null
+    resetDrag()
+    if (resolved) onSort?.(resolved.event)
+  }
+
+  const activeDragMeta = activeDragId ? metaMap.get(activeDragId) : undefined
+  const activeDescendantCount = Math.max(0, draggedSubtreeIds.size - 1)
+  const dragOverlay =
+    activeDragMeta && typeof document !== "undefined"
+      ? createPortal(
+          <DragOverlay dropAnimation={null} zIndex={60}>
+            <div {...portalProps}>
+              <div
+                data-slot="tree-drag-overlay"
+                className={cn(
+                  "pointer-events-none flex max-w-xs items-center gap-1.5 rounded-[10px] bg-(--liquid-surface-sheet) px-2.5 py-1.5 text-[16px] text-foreground backdrop-blur-md select-none",
+                  "shadow-[0_12px_32px_-8px_rgba(0,0,0,0.24),0_0_0_0.5px_rgba(0,0,0,0.08)]",
+                  "dark:shadow-[0_14px_36px_-8px_rgba(0,0,0,0.6),0_0_0_0.5px_rgba(255,255,255,0.16)]",
+                  "md:rounded-[7px] md:px-2 md:py-1 md:text-[13px]",
+                  "[&_svg]:pointer-events-none [&_svg]:shrink-0"
+                )}
+              >
+                <GripVerticalIcon className="size-4 text-foreground/40 md:size-3.5" />
+                {(() => {
+                  const icon = renderIcon?.(activeDragMeta.node, {
+                    expanded: false,
+                  })
+                  return icon != null && icon !== false ? (
+                    <span className="flex shrink-0 items-center text-(--liquid-blue) [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4">
+                      {icon}
+                    </span>
+                  ) : null
+                })()}
+                <span className="min-w-0 flex-1 truncate font-medium">
+                  {renderLabel(activeDragMeta.node)}
+                </span>
+                {activeDescendantCount > 0 ? (
+                  <span
+                    dir="ltr"
+                    className="shrink-0 rounded-full bg-(--liquid-blue)/16 px-1.5 py-0.5 text-[11px] leading-none font-medium text-(--liquid-blue) tabular-nums"
+                  >
+                    +{activeDescendantCount}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </DragOverlay>,
+          document.body
+        )
+      : null
+
   const wrapDnd = (content: React.ReactNode) =>
     reorderable ? (
       <DndContext
         id={dndId}
         sensors={sensors}
-        collisionDetection={siblingsOnly}
-        // Restrict dragging vertically within the current sibling list
-        modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+        collisionDetection={treeCollisionDetection}
+        measuring={TREE_DND_MEASURING}
         accessibility={{
           announcements: SILENT_ANNOUNCEMENTS,
           screenReaderInstructions: { draggable: "" },
         }}
+        onDragStart={onDragStart}
+        onDragMove={updateFromEvent}
+        onDragOver={updateFromEvent}
         onDragEnd={onDragEnd}
+        onDragCancel={resetDrag}
       >
         {content}
+        {dragOverlay}
       </DndContext>
     ) : (
       content
     )
 
-  const renderNodes = (
-    nodes: T[],
-    depth: number,
-    parentId: string | null = null
-  ): React.ReactNode => {
-    const items = nodes.map((node) => {
+  const renderNodes = (nodes: T[], depth: number): React.ReactNode =>
+    nodes.map((node) => {
       const id = getId(node)
       const children = getChildren(node) ?? []
       const hasChildren = children.length > 0
@@ -856,13 +1355,22 @@ function TreeRoot<T>({
       const showCheck = isSelected && showSelectedCheck
       const icon = renderIcon?.(node, { expanded })
       const canDrag = isNodeSortable(node)
+      const inDraggedSubtree = draggedSubtreeIds.has(id)
+      const rowDrop =
+        dropIndicator &&
+        "rowId" in dropIndicator &&
+        dropIndicator.rowId === id
+          ? dropIndicator
+          : null
 
       const renderItem = (drag: TreeRowDrag) => (
         <>
           <div
+            ref={drag.setRowRef}
             data-slot="tree-row"
             data-id={id}
-            data-dragging={drag.dragging ? "" : undefined}
+            data-dragging={drag.dragging || inDraggedSubtree ? "" : undefined}
+            data-drop-inside={rowDrop?.kind === "inside" ? "" : undefined}
             role="treeitem"
             aria-level={depth + 1}
             aria-expanded={hasChildren ? expanded : undefined}
@@ -887,9 +1395,9 @@ function TreeRoot<T>({
                   : // Navigation tree: whole-row highlight, same as an active Sidebar item
                     "bg-(--liquid-blue)/14 font-semibold text-(--liquid-blue) md:hover:bg-(--liquid-blue)/18 dark:bg-(--liquid-blue)/22 dark:md:hover:bg-(--liquid-blue)/26"),
               "data-disabled:pointer-events-none data-disabled:opacity-40",
-              // Lift the dragged row above siblings
-              drag.dragging &&
-                "bg-(--liquid-surface-sheet) shadow-[0_6px_18px_-4px_rgba(0,0,0,0.22)] md:hover:bg-(--liquid-surface-sheet) dark:shadow-[0_6px_18px_-4px_rgba(0,0,0,0.6)]"
+              (drag.dragging || inDraggedSubtree) && "opacity-45",
+              rowDrop?.kind === "inside" &&
+                "bg-(--liquid-blue)/14 ring-2 ring-inset ring-(--liquid-blue) dark:bg-(--liquid-blue)/22"
             )}
             onClick={() => activateRow(id, node)}
             onFocus={(event) => {
@@ -897,6 +1405,13 @@ function TreeRoot<T>({
             }}
             onKeyDown={(event) => onRowKeyDown(event, id, node)}
           >
+            {rowDrop &&
+            (rowDrop.kind === "before" || rowDrop.kind === "after") ? (
+              <TreeDropLine
+                edge={rowDrop.kind}
+                startOffset={`calc(28px + ${rowDrop.depth} * var(--tree-indent))`}
+              />
+            ) : null}
             {showDragColumn ? (
               canDrag ? (
                 <button
@@ -999,41 +1514,25 @@ function TreeRoot<T>({
           <AnimatePresence initial={false}>
             {expanded && (
               <TreeGroup key="group" animate={animate}>
-                {renderNodes(children, depth + 1, id)}
+                {renderNodes(children, depth + 1)}
               </TreeGroup>
             )}
           </AnimatePresence>
         </>
       )
 
-      return reorderable ? (
-        <SortableTreeItem
-          key={id}
-          id={id}
-          parentId={parentId}
-          disabled={!canDrag}
-        >
-          {renderItem}
-        </SortableTreeItem>
-      ) : (
+      return (
         <li key={id} role="none">
-          {renderItem({ dragging: false })}
+          {reorderable ? (
+            <DraggableTreeRow id={id} disabled={!canDrag}>
+              {renderItem}
+            </DraggableTreeRow>
+          ) : (
+            renderItem({ dragging: false })
+          )}
         </li>
       )
     })
-
-    // Each level gets its own SortableContext so reordering stays within siblings
-    return reorderable ? (
-      <SortableContext
-        items={nodes.map(getId)}
-        strategy={verticalListSortingStrategy}
-      >
-        {items}
-      </SortableContext>
-    ) : (
-      items
-    )
-  }
 
   if (isMobile) {
     const levelNodes = levelParent
@@ -1052,7 +1551,7 @@ function TreeRoot<T>({
 
     const drillRowClassName = cn(
       // Apple iOS 27 inset grouped list row (50pt, 16pt), same as Select / DropdownMenu on mobile
-      "group/tree-row flex min-h-[50px] w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-start text-[16px] text-foreground outline-none select-none",
+      "group/tree-row relative flex min-h-[50px] w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-start text-[16px] text-foreground outline-none select-none",
       "transition-colors active:bg-black/[0.06] dark:active:bg-white/[0.1]",
       "focus-visible:bg-black/[0.05] dark:focus-visible:bg-white/[0.08]",
       "data-disabled:pointer-events-none data-disabled:opacity-40",
@@ -1131,12 +1630,12 @@ function TreeRoot<T>({
       }
     }
 
-    const levelParentId = levelParent?.id ?? null
     const showDrillDragColumn =
       reorderable && levelNodes.some((node) => isNodeSortable(node))
+    const isDropOutActive = dropIndicator?.kind === "out"
 
-    const renderDrillRows = () => {
-      const items = levelNodes.map((node) => {
+    const renderDrillRows = () =>
+      levelNodes.map((node) => {
         const id = getId(node)
         const hasChildren = (getChildren(node) ?? []).length > 0
         const disabled = getDisabled?.(node) ?? false
@@ -1144,13 +1643,20 @@ function TreeRoot<T>({
         const isChecked = checkedSet.has(id)
         const isIndeterminate = !isChecked && indeterminateSet.has(id)
         const canDrag = isNodeSortable(node)
+        const rowDrop =
+          dropIndicator &&
+          "rowId" in dropIndicator &&
+          dropIndicator.rowId === id
+            ? dropIndicator
+            : null
 
-        const renderRow = (drag: TreeDrillDrag) => (
+        const renderRow = (drag: TreeRowDrag) => (
           <div
-            ref={drag.setNodeRef}
+            ref={drag.setRowRef}
             data-slot="tree-row"
             data-id={id}
             data-dragging={drag.dragging ? "" : undefined}
+            data-drop-inside={rowDrop?.kind === "inside" ? "" : undefined}
             role="treeitem"
             aria-level={levelDepth + 1}
             aria-haspopup={hasChildren ? "tree" : undefined}
@@ -1173,10 +1679,10 @@ function TreeRoot<T>({
                   ? "font-medium"
                   : // Navigation tree: accent label, like an active Sidebar item
                     "font-semibold text-(--liquid-blue)"),
-              drag.dragging &&
-                "relative z-10 rounded-xl bg-(--liquid-surface-sheet) shadow-[0_8px_24px_-6px_rgba(0,0,0,0.22)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]"
+              drag.dragging && "opacity-45",
+              rowDrop?.kind === "inside" &&
+                "bg-(--liquid-blue)/14 ring-2 ring-inset ring-(--liquid-blue) dark:bg-(--liquid-blue)/22"
             )}
-            style={drag.style}
             onClick={() =>
               hasChildren
                 ? pushLevel(id, Boolean(barSlot))
@@ -1187,6 +1693,10 @@ function TreeRoot<T>({
             }}
             onKeyDown={(event) => onDrillKeyDown(event, id, node)}
           >
+            {rowDrop &&
+            (rowDrop.kind === "before" || rowDrop.kind === "after") ? (
+              <TreeDropLine edge={rowDrop.kind} startOffset="12px" inset />
+            ) : null}
             {showDrillDragColumn ? (
               canDrag ? (
                 <button
@@ -1258,14 +1768,9 @@ function TreeRoot<T>({
         )
 
         return reorderable ? (
-          <SortableDrillItem
-            key={id}
-            id={id}
-            parentId={levelParentId}
-            disabled={!canDrag}
-          >
+          <DraggableTreeRow key={id} id={id} disabled={!canDrag}>
             {renderRow}
-          </SortableDrillItem>
+          </DraggableTreeRow>
         ) : (
           <React.Fragment key={id}>
             {renderRow({ dragging: false })}
@@ -1273,17 +1778,70 @@ function TreeRoot<T>({
         )
       })
 
-      return reorderable ? (
-        <SortableContext
-          items={levelNodes.map(getId)}
-          strategy={verticalListSortingStrategy}
+    const renderBarSlotHeader = (setDropRef?: (node: HTMLElement | null) => void) => (
+      <div
+        ref={setDropRef}
+        data-drop-out={isDropOutActive ? "" : undefined}
+        className={cn(
+          "rounded-xl transition-colors",
+          isDropOutActive &&
+            "bg-(--liquid-blue)/14 ring-2 ring-inset ring-(--liquid-blue) dark:bg-(--liquid-blue)/22"
+        )}
+      >
+        <DrawerPageHeader
+          data-slot="tree-drill-header"
+          leading={
+            <button
+              type="button"
+              data-slot="drawer-back"
+              // Unmounts with the level, so the focus goes to the parent row
+              onClick={() => popLevel(true)}
+              className={cn(
+                "relative after:absolute after:-inset-2",
+                drillBackClassName
+              )}
+            >
+              <ChevronLeftIcon className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] rtl:rotate-180" />
+              <span>{t.back}</span>
+            </button>
+          }
         >
-          {items}
-        </SortableContext>
-      ) : (
-        items
-      )
-    }
+          <DrawerTitle className="truncate">
+            {renderLabel(levelParent!.node)}
+          </DrawerTitle>
+        </DrawerPageHeader>
+      </div>
+    )
+
+    const renderInlineHeader = (setDropRef?: (node: HTMLElement | null) => void) => (
+      // iOS 27 navigation bar: back button + title of the opened parent (also drop target to move up)
+      <div
+        ref={setDropRef}
+        data-slot="tree-drill-header"
+        data-drop-out={isDropOutActive ? "" : undefined}
+        className={cn(
+          "relative flex min-h-11 items-center justify-center rounded-xl px-20 transition-colors",
+          isDropOutActive &&
+            "bg-(--liquid-blue)/14 ring-2 ring-inset ring-(--liquid-blue) dark:bg-(--liquid-blue)/22"
+        )}
+      >
+        <button
+          type="button"
+          data-slot="tree-drill-back"
+          onClick={() => popLevel()}
+          className={cn(
+            "absolute top-1/2 start-0 -translate-y-1/2",
+            drillBackClassName
+          )}
+        >
+          <ChevronLeftIcon className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] rtl:rotate-180" />
+          <span>{t.back}</span>
+        </button>
+        <span className="truncate text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground">
+          {renderLabel(levelParent!.node)}
+        </span>
+      </div>
+    )
 
     return wrapDnd(
       <div
@@ -1297,28 +1855,11 @@ function TreeRoot<T>({
       >
         {levelParent && barSlot
           ? createPortal(
-              <DrawerPageHeader
-                data-slot="tree-drill-header"
-                leading={
-                  <button
-                    type="button"
-                    data-slot="drawer-back"
-                    // Unmounts with the level, so the focus goes to the parent row
-                    onClick={() => popLevel(true)}
-                    className={cn(
-                      "relative after:absolute after:-inset-2",
-                      drillBackClassName
-                    )}
-                  >
-                    <ChevronLeftIcon className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] rtl:rotate-180" />
-                    <span>{t.back}</span>
-                  </button>
-                }
-              >
-                <DrawerTitle className="truncate">
-                  {renderLabel(levelParent.node)}
-                </DrawerTitle>
-              </DrawerPageHeader>,
+              reorderable ? (
+                <DrillBackDropZone>{renderBarSlotHeader}</DrillBackDropZone>
+              ) : (
+                renderBarSlotHeader()
+              ),
               barSlot
             )
           : null}
@@ -1332,29 +1873,13 @@ function TreeRoot<T>({
             animate={animate}
             direction={drillMotion}
           >
-            {levelParent && !barSlot ? (
-              // iOS 27 navigation bar: back button + title of the opened parent
-              <div
-                data-slot="tree-drill-header"
-                className="relative flex min-h-11 items-center justify-center px-20"
-              >
-                <button
-                  type="button"
-                  data-slot="tree-drill-back"
-                  onClick={() => popLevel()}
-                  className={cn(
-                    "absolute top-1/2 start-0 -translate-y-1/2",
-                    drillBackClassName
-                  )}
-                >
-                  <ChevronLeftIcon className="-ms-0.5 size-[18px] shrink-0 stroke-[2.25] rtl:rotate-180" />
-                  <span>{t.back}</span>
-                </button>
-                <span className="truncate text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground">
-                  {renderLabel(levelParent.node)}
-                </span>
-              </div>
-            ) : null}
+            {levelParent && !barSlot
+              ? reorderable
+                ? (
+                    <DrillBackDropZone>{renderInlineHeader}</DrillBackDropZone>
+                  )
+                : renderInlineHeader()
+              : null}
 
             {levelNodes.length > 0 ? (
               <div role="group" className={drillCardClassName}>

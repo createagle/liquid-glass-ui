@@ -43,13 +43,13 @@ npx shadcn@latest add @liquid-glass/data-table
 
 ## 트리 테이블
 
-`getSubRows`를 전달하면 계층형 트리 테이블로 동작합니다(기본 전체 펼침). 페이지네이션이 필요 없는 테이블은 `showPageOptions={false}`로 총 건수만 남길 수 있습니다.
+`getSubRows`를 전달하면 계층형 트리 테이블로 동작합니다(기본 전체 펼침). 페이지네이션이 필요 없는 테이블은 `showPageOptions={false}`로 총 건수만 남길 수 있습니다. `sortable`, `canDropIn`, `onSort`를 함께 사용하면 디렉터리 간 드래그 정렬도 지원합니다(행 중앙에 놓아 폴더로 이동, 접힌 폴더 위에 머무르면 자동 펼침):
 
 <ComponentPreview name="data-table-tree" />
 
 ## 행 드래그 앤 드롭 정렬
 
-평면 테이블(`getSubRows` 미사용)에 `sortable`과 `onSort`를 전달하면 각 행 맨 앞에 드래그 핸들 열이 추가됩니다. 마우스, 터치, 키보드 정렬을 지원합니다(핸들에 포커스 후 Space 또는 Enter로 집기, 방향키로 이동, 다시 Space 또는 Enter로 놓기, Esc로 취소). 필터링 중 `onSort`를 유지한 채 `sortable={false}`로 전환하면 테이블을 다시 마운트하지 않고 핸들만 숨깁니다:
+일반 테이블 또는 트리 테이블에 `sortable`과 `onSort`를 전달하면 각 행 앞에 드래그 핸들 열이 추가됩니다. 마우스, 터치, 키보드 정렬을 지원합니다(핸들에서 Space 또는 Enter로 집고, 방향키로 이동한 뒤 다시 Space 또는 Enter로 놓기, Esc로 취소). 필터링 중에는 `onSort`를 유지한 채 `sortable={false}`로 전환하면 테이블을 다시 마운트하지 않고 핸들만 숨길 수 있습니다:
 
 <ComponentPreview name="data-table-sortable" />
 
@@ -80,8 +80,9 @@ npx shadcn@latest add @liquid-glass/data-table
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 트리 테이블 자식 행 조회 함수 |
 | `showPageOptions` | `boolean` | `true` | 페이지당 행 수 및 페이지 이동 컨트롤 표시 여부 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 페이지당 행 수 옵션 |
-| `sortable` | `boolean` | `false` | 각 행 맨 앞에 드래그 핸들을 표시해 마우스·터치·키보드 행 정렬 활성화(평면 테이블 전용) |
-| `onSort` | `(rowIds: string[]) => void` | — | 드롭 시 현재 페이지에서 재정렬된 행 id 배열을 전달하는 콜백 |
+| `sortable` | `boolean \| ((row) => boolean)` | `false` | 각 행 앞에 드래그 핸들을 표시하여 마우스·터치·키보드 정렬 활성화(일반 테이블 및 트리 테이블 디렉터리 간 이동 지원) |
+| `canDropIn` | `(row) => boolean` | 트리 테이블 모두 허용 | 트리 테이블에서 드래그한 행을 자식으로 받을 수 있는 행 제한(일반 테이블에서는 비활성화) |
+| `onSort` | `(event: DataTableSortEvent) => void` | — | 드롭 시 `{ id, fromParentId, toParentId, targetId, position }` 전달(최상위/일반 테이블 부모는 `null`, 빈 폴더 이동 시 `targetId: null`, `position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
 | `messages` | `Partial<DataTableMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.dataTable` 위에 깊은 병합 |
 | `glass` | `boolean` | `true` | Liquid Glass 재질 (`false` 시 100% 불투명) |

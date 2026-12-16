@@ -45,7 +45,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ## Réorganisation par glisser-déposer
 
-Passez `sortable` et `onSort` pour réorganiser les éléments d'un même niveau : faites glisser directement une ligne sur ordinateur (les sous-arbres dépliés suivent leur parent), ou utilisez la poignée en fin de ligne sur mobile sans gêner le défilement. `sortable` accepte `true` ou un prédicat par nœud : les lignes verrouillées restent en place tandis que les autres peuvent les dépasser. Désactivé avec `checkable` :
+Passez `sortable` et `onSort` pour afficher une poignée de déplacement au début de chaque ligne déplaçable, prenant en charge le réordonnancement entre frères et le déplacement entre dossiers : déposez sur les 25 % supérieur/inférieur d’une ligne pour insérer avant/après (`prev`/`next`), ou sur les 50 % centraux pour imbriquer à la fin du dossier (survoler un dossier replié l’ouvre automatiquement ; tirer vers le début sous le dernier enfant remonte d’un niveau). Sur mobile, déposez sur la barre de retour pour remonter au niveau parent. `canDropIn` restreint les nœuds pouvant recevoir des enfants. Désactivé en mode `checkable` :
 
 <ComponentPreview name="tree-sortable" />
 
@@ -82,8 +82,9 @@ Sur téléphone, `TreeSelect` dans un tiroir inférieur s’ouvre comme [page su
 | `checkStrictly` | `boolean` | `false` | Parents et enfants sont cochés indépendamment |
 | `glass` | `boolean` | Hérité | Matériau des cases à cocher |
 | `disableMotion` | `boolean` | `false` | Désactiver l'animation de déploiement/repli |
-| `sortable` | `boolean \| ((node) => boolean)` | `false` | Active la réorganisation par glisser-déposer sur ordinateur (ligne) et mobile (poignée finale) ; `true` ou prédicat par nœud |
-| `onSort` | `(parentId, ids) => void` | — | Appelé au relâchement avec l'id du parent (`null` à la racine) et les ids réordonnés du niveau |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | Affiche une poignée de déplacement pour réorganiser et déplacer entre dossiers sur bureau et mobile (`true` ou prédicat par nœud) |
+| `canDropIn` | `(node) => boolean` | Tous autorisés | Restreint les nœuds pouvant accepter des éléments déposés comme enfants |
+| `onSort` | `(event: TreeSortEvent) => void` | — | Appelé au relâchement avec `{ id, fromParentId, toParentId, targetId, position }` (`null` à la racine ; `targetId: null` et `position: "next"` dans un dossier vide) |
 
 ### `TreeSelect`
 

@@ -46,13 +46,13 @@ npx shadcn@latest add @liquid-glass/data-table
 
 ## 树形表
 
-传入 `getSubRows` 即为树形表（默认全部展开，翻页 / 刷新后保留用户手动收起的行）；不分页的表用 `showPageOptions={false}` 只保留总数。
+传入 `getSubRows` 即为树形表（默认全部展开，翻页 / 刷新后保留用户手动收起的行）；不分页的表用 `showPageOptions={false}` 只保留总数。配合 `sortable`、`canDropIn` 与 `onSort` 即可支持跨目录拖拽排序（拖到行中部放入目录，悬停在收起的目录上会自动展开）：
 
 <ComponentPreview name="data-table-tree" />
 
 ## 行拖拽排序
 
-在平铺表格（不传 `getSubRows`）上传入 `sortable` 与 `onSort`，会在每行最前面自动加入拖动手柄列，支持鼠标、触屏与键盘排序（聚焦手柄后按空格或回车拿起、方向键移动、再按空格或回车放下、按 Esc 取消）。筛选或排序时只需将 `sortable` 设为 `false` 而保留 `onSort`，即可隐藏手柄且不重新挂载表格：
+在平铺表格或树形表格上传入 `sortable` 与 `onSort`，会在每行最前面自动加入拖动手柄列，支持鼠标、触屏与键盘排序（聚焦手柄后按空格或回车拿起、方向键移动、再按空格或回车放下、按 Esc 取消）。筛选或排序时只需将 `sortable` 设为 `false` 而保留 `onSort`，即可隐藏手柄且不重新挂载表格：
 
 <ComponentPreview name="data-table-sortable" />
 
@@ -83,8 +83,9 @@ npx shadcn@latest add @liquid-glass/data-table
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 树形表的子行 |
 | `showPageOptions` | `boolean` | `true` | 是否显示每页条数与翻页控件 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 「每页条数」选项 |
-| `sortable` | `boolean` | `false` | 开启行拖动排序（每行最前面显示拖动手柄，支持鼠标、触屏与键盘，仅用于平铺表格） |
-| `onSort` | `(rowIds: string[]) => void` | — | 拖动松手后回调，传入当前页重排后的行 id 数组 |
+| `sortable` | `boolean \| ((row) => boolean)` | `false` | 开启行拖动排序（每行最前面显示拖动手柄，支持鼠标、触屏与键盘，同时支持平铺表与树形表跨目录移动） |
+| `canDropIn` | `(row) => boolean` | 树形表全部允许 | 树形表跨目录拖拽时，限制哪些行允许作为目标父目录接收子项（平铺表自动禁用） |
+| `onSort` | `(event: DataTableSortEvent) => void` | — | 拖动松手后回调，传入 `{ id, fromParentId, toParentId, targetId, position }`（顶层或平铺表父目录为 `null`，拖入空目录时 `targetId` 为 `null`、`position` 为 `'next'`） |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 该实例的界面语言，优先于 `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | 内置文案 | 覆盖文案，深合并在内置文案与全局 `messages.dataTable` 之上 |
 | `glass` | `boolean` | `true` | 表格面板与工具栏的液态玻璃材质；`false` 为 100% 不透明，未传时继承所在表面 |
