@@ -10,6 +10,7 @@ import {
   BellRingIcon,
   BlocksIcon,
   BookMarkedIcon,
+  BookOpenCheckIcon,
   BoldIcon,
   BotIcon,
   BookOpenIcon,
@@ -213,6 +214,7 @@ const COMPONENT_ICONS: Record<string, DocsIcon> = {
 
 const BLOCK_ICONS: Record<string, DocsIcon> = {
   'app-bar': DockIcon,
+  'chapter-split': BookOpenCheckIcon,
   'data-table': SheetIcon,
   'file-preview': FileSearchIcon,
   'filter-panel': FunnelIcon,

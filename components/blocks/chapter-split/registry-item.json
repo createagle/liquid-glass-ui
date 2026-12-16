@@ -1,0 +1,6 @@
+{
+  "title": "Chapter Split",
+  "description": "A list beside its content (chapters, a document tree, anything you render): two resizable Liquid Glass panes on desktop, an iOS 27 push navigation with a back button and edge swipe on phones.",
+  "categories": ["layout", "navigation"],
+  "docs": "Import from \"@/components/blocks/chapter-split\". Render anything inside ChapterSplitList and call `showContent()` from `useChapterSplit()` when an entry is picked (ChapterSplitItem does it for you). Persist `onSizeChange` yourself to restore the split."
+}

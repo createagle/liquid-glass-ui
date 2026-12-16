@@ -1,0 +1,227 @@
+---
+title: "ChapterSplit 章スプリット"
+description: "一覧と内容を並べる構造。章、ドキュメントツリーなど一覧の中身は自由に描画できます。デスクトップでは比率を変えられる 2 枚の Liquid Glass パネル、スマホでは戻るボタンとエッジスワイプのある iOS 27 プッシュ遷移。"
+keywords:
+  - "ChapterSplit"
+  - "章"
+  - "目次"
+  - "マスター・ディテール"
+  - "リスト・詳細"
+  - "スプリットビュー"
+  - "ツリー"
+  - "リサイズ"
+  - "ブロック"
+  - "Block"
+---
+
+`ChapterSplit` は、書籍の章・講座・マニュアルのツリー・メールボックスなど「一覧 + 内容」のためのブロック（`registry:block`）です。ブロックはレイアウトとナビゲーションだけを担い、両側の中身はあなたが描画します：
+
+- **デスクトップ（`>= 768px`）**：一覧パネルと内容パネルを、全高の Liquid Glass パネル 2 枚（`Sidebar` と同じ `large` ガラス）で左右に並べます。
+- **仕切り**：パネル間の 12px のグリップをドラッグして比率を変更します。一覧の幅は `minSize`〜`maxSize`（%）の範囲。キーボードの `← →`（`Shift` で大きく）、`Home` / `End` で上下限、ダブルクリックで `defaultSize` に戻ります。
+- **スマホ（`< 768px`）**：iOS のナビゲーションスタックのように一度に 1 画面だけ表示します。項目を選ぶと内容が後端から押し込まれ、左上の丸い戻るボタン（または前端からのスワイプ）で一覧に戻ります。フォーカスもページに合わせて移動し、戻ると元の項目に戻ります。
+- **どんな一覧・データ構造でも**：`ChapterSplitList` に通常のリスト、`Tree`、検索結果、独自コンポーネントを置き、選択時に `useChapterSplit()` の `showContent()` を呼ぶだけです。`ChapterSplitItem`・`ChapterSplitGroup`・`ChapterSplitPager`・`ChapterSplitEmpty` はよくあるフラットな一覧向けの任意の部品です。
+- **制御可能**：スマホの画面（`view`）と分割比率（`size`）は制御でき、URL や cookie と同期できます。
+
+既製の行部品を使った書籍の例。仕切りをドラッグしてから、**スマホ**表示に切り替えて章を開いてみてください：
+
+<ComponentPreview name="chapter-split-demo" />
+
+## Tree と組み合わせる
+
+一覧パネルには任意のコンポーネントを置けます。ここでは独自のデータ構造を持つ `Tree` を使っています。スマホではツリーが一覧ページ内で階層ごとに進み、ページを選ぶと `showContent()` を呼びます：
+
+<ComponentPreview name="chapter-split-tree" />
+
+## インストール（Shadcn Registry）
+
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/chapter-split.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/chapter-split
+```
+
+## 使い方
+
+`ChapterSplit` の中に `ChapterSplitList` と `ChapterSplitContent` を置きます。`ChapterSplitItem` は自動で `showContent()` を呼びます。ほかの一覧では、選択時に `useChapterSplit()` の `showContent()` を自分で呼んでください（フックは `ChapterSplit` 内のどこでも使えます）。
+
+```tsx
+"use client"
+
+import * as React from "react"
+
+import {
+  ChapterSplit,
+  ChapterSplitContent,
+  ChapterSplitItem,
+  ChapterSplitList,
+} from "@/components/blocks/chapter-split"
+
+export function Handbook({ chapters }: { chapters: { id: string; title: string; body: string }[] }) {
+  const [open, setOpen] = React.useState(chapters[0].id)
+  const chapter = chapters.find((c) => c.id === open)!
+
+  return (
+    <ChapterSplit className="h-[600px]">
+      <ChapterSplitList title="Handbook">
+        {chapters.map((c) => (
+          <ChapterSplitItem
+            key={c.id}
+            active={c.id === open}
+            title={c.title}
+            onClick={() => setOpen(c.id)}
+          />
+        ))}
+      </ChapterSplitList>
+      <ChapterSplitContent title={chapter.title} scrollKey={open}>
+        <article className="p-6">{chapter.body}</article>
+      </ChapterSplitContent>
+    </ChapterSplit>
+  )
+}
+```
+
+### Tree と組み合わせる
+
+```tsx
+import { useChapterSplit } from "@/components/blocks/chapter-split"
+import { Tree } from "@/components/ui/tree"
+
+function ManualTree({ selected, onSelect }: { selected: string | null; onSelect: (id: string) => void }) {
+  const { showContent } = useChapterSplit()
+
+  return (
+    <Tree
+      data={manual}
+      selectedId={selected}
+      onSelect={(id) => {
+        onSelect(id)
+        showContent() // phones: push the content page in
+      }}
+      showSelectedCheck={false}
+    />
+  )
+}
+
+<ChapterSplit>
+  <ChapterSplitList title="Manual">
+    <ManualTree selected={selected} onSelect={setSelected} />
+  </ChapterSplitList>
+  <ChapterSplitContent title={page?.name} scrollKey={selected}>
+    {page ? <Page page={page} /> : <ChapterSplitEmpty />}
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+### 独自のヘッダー
+
+`header={false}` で組み込みのヘッダー（戻るボタン・タイトル・説明・操作ボタン）を外し、内容側で自由に描画できます。スマホで戻る手段が見えるよう、そこに `ChapterSplitBackButton` を置くか `useChapterSplit()` の `showList()` を呼び、パネルには `aria-label` を指定してください。上のツリーの例がこの形です。
+
+```tsx
+<ChapterSplitContent header={false} aria-label={page.title} scrollKey={page.id}>
+  <div className="flex items-center gap-2 px-5 pt-3">
+    <ChapterSplitBackButton /> {/* phones only */}
+    <Breadcrumbs path={page.path} />
+  </div>
+  <h1 className="px-5 text-2xl font-bold">{page.title}</h1>
+  …
+</ChapterSplitContent>
+```
+
+### ルーティングと幅の保存
+
+`href` を持つ項目は `linkComponent` でリンクとして描画されます。`view` をルートから渡せばスマホでもディープリンクで内容が開きます。`onSizeChange` で幅を保存し、`defaultSize`（または `size`）として戻してください。
+
+```tsx
+<ChapterSplit
+  view={slug ? "content" : "list"}
+  defaultSize={savedSize}
+  onSizeChange={(size) => (document.cookie = `chapter-split=${size}; path=/`)}
+>
+  <ChapterSplitList>
+    {chapters.map((c) => (
+      <ChapterSplitItem key={c.slug} href={`/handbook/${c.slug}`} linkComponent={Link} active={c.slug === slug} title={c.title} />
+    ))}
+  </ChapterSplitList>
+  <ChapterSplitContent title={chapter?.title} scrollKey={slug}>…</ChapterSplitContent>
+</ChapterSplit>
+```
+
+## Props API
+
+### `ChapterSplit`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `view` / `defaultView` / `onViewChange` | `"list" \| "content"` | `"list"` | スマホで表示する画面。`showContent()` で `"content"`、戻るボタンとエッジスワイプで `"list"` |
+| `size` / `defaultSize` / `onSizeChange` | `number` | `32` | 一覧パネルの幅（%、デスクトップ）。`onSizeChange` はドラッグ終了時に発火 |
+| `minSize` / `maxSize` | `number` | `20` / `60` | ドラッグ範囲（%） |
+| `glass` | `boolean` | `true` | Liquid Glass パネル。`glass={false}` で 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | 仕切りとページ遷移のアニメーションを無効化（スマホはクロスフェード）。エッジスワイプは指に追従 |
+| `locale` | `LiquidGlassLocaleInput` | グローバル `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
+| `messages` | `Partial<ChapterSplitMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.chapterSplit` の上にマージ |
+| `children` | `ReactNode` | — | `ChapterSplitList` と `ChapterSplitContent` |
+
+### `ChapterSplitList`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `title` | `ReactNode` | 組み込みテキスト | パネルの見出しとアクセシブルネーム。`null` で非表示（その場合は `aria-label` を指定） |
+| `header` / `footer` | `ReactNode` | — | 見出しの下（表紙・進捗・検索）／スクロール領域の下に固定 |
+| `glass` | `boolean` | — | このパネルの素材。未指定なら `ChapterSplit` を継承 |
+
+### `ChapterSplitContent`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `header` | `boolean` | `true` | `false` で組み込みのヘッダー（戻るボタン・タイトル・説明・操作ボタン）を外し、独自に描画。そこに `ChapterSplitBackButton` を置く |
+| `title` / `description` | `ReactNode` | — | 内容のヘッダー。スマホではタイトルが戻るボタンの横に中央揃え、説明はデスクトップのみ |
+| `actions` | `ReactNode` | — | ヘッダー末尾の操作ボタン |
+| `footer` | `ReactNode` | — | スクロール領域の下に固定 |
+| `scrollKey` | `Key` | — | 変わると内容が先頭に戻る。開いている項目の id を渡す |
+| `glass` | `boolean` | — | このパネルの素材。未指定なら `ChapterSplit` を継承 |
+
+### `useChapterSplit()`
+
+外側の `ChapterSplit` のナビゲーションを返します：
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `view` | `ChapterSplitView` | スマホで表示している画面 |
+| `isMobile` | `boolean` | `768px` 未満かどうか |
+| `showContent` | `() => void` | 項目を選んだときに呼ぶ。スマホでは内容ページを押し込む |
+| `showList` | `() => void` | スマホで一覧ページに戻る |
+
+### 既製の部品
+
+任意です。そのまま使う、独自のマークアップと混ぜる、使わない、いずれも可能です。
+
+| コンポーネント | プロパティ | 説明 |
+| :--- | :--- | :--- |
+| `ChapterSplitItem` | `active` `title` `description` `meta` `badge` `disabled` `href` `linkComponent` | 一覧の行。デスクトップは macOS サイドバー行、スマホは iOS の開示行。クリックで `onClick` の後、`preventDefault()` しなければ `showContent()`。選択中の行は常に表示され、↑ ↓ Home End で移動 |
+| `ChapterSplitGroup` | `label` | 項目の上のグループ見出し |
+| `ChapterSplitPager` | `previous` / `next`: `{ title, href?, onSelect? }`, `linkComponent` | 内容末尾の前 / 次リンク |
+| `ChapterSplitEmpty` | `icon` `children` | 何も開いていないときのプレースホルダー（文言の既定は組み込みの `empty`） |
+| `ChapterSplitBackButton` | `Button` props | スマホの内容ページの丸い戻るボタン（独自ヘッダー用）。`onClick` で `preventDefault()` しない限り一覧に戻る。デスクトップでは非表示 |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`ChapterSplit` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.chapterSplit` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<ChapterSplitMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.chapterSplit` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `contents` | 目次 |
+| `back` | 目次に戻る |
+| `resize` | ドラッグで幅を調整、ダブルクリックで元に戻す |
+| `previous` | 前の章 |
+| `next` | 次の章 |
+| `empty` | 章を選んで読み始めましょう |

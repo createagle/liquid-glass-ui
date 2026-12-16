@@ -1,0 +1,227 @@
+---
+title: "ChapterSplit"
+description: "Une liste à côté de son contenu : chapitres, arbre de documents ou tout ce que vous affichez. Deux panneaux Liquid Glass redimensionnables sur ordinateur, navigation par pages iOS 27 avec bouton retour et balayage depuis le bord sur mobile."
+keywords:
+  - "ChapterSplit"
+  - "Chapitres"
+  - "Sommaire"
+  - "Maître-détail"
+  - "Liste-détail"
+  - "Vue scindée"
+  - "Arbre"
+  - "Redimensionnable"
+  - "Bloc"
+  - "Block"
+---
+
+`ChapterSplit` est un bloc (`registry:block`) pour une liste à côté de son contenu : chapitres d’un livre, leçons, arbre d’un manuel, boîte de réception. Il gère la mise en page et la navigation ; vous affichez les deux panneaux :
+
+- **Ordinateur (`>= 768px`)** : le panneau de liste et le panneau de contenu sont côte à côte, deux panneaux Liquid Glass pleine hauteur (verre `large`, comme `Sidebar`).
+- **Séparateur** : faites glisser la poignée de 12px entre eux pour changer leur proportion ; la liste reste entre `minSize` et `maxSize` pour cent. `← →` au clavier (`Shift` pour de plus grands pas), `Home` / `End` vont aux limites, un double-clic rétablit `defaultSize`.
+- **Mobile (`< 768px`)** : un panneau à la fois, comme une pile de navigation iOS. Choisir une entrée fait entrer le contenu depuis le bord de fin ; le bouton rond du coin supérieur de début — ou un balayage depuis le bord de début — revient à la liste. Le focus suit la page et revient à l’entrée de départ.
+- **N’importe quelle liste, n’importe quelles données** : placez une liste, un `Tree`, des résultats de recherche ou votre propre composant dans `ChapterSplitList`, et appelez `showContent()` de `useChapterSplit()` lors d’un choix. `ChapterSplitItem`, `ChapterSplitGroup`, `ChapterSplitPager` et `ChapterSplitEmpty` sont des pièces optionnelles pour le cas courant.
+- **Contrôlable** : la page sur mobile (`view`) et la proportion (`size`) sont contrôlables, pour suivre l’URL ou un cookie.
+
+Un livre avec les lignes fournies. Faites glisser le séparateur, puis passez en vue **mobile** et ouvrez un chapitre :
+
+<ComponentPreview name="chapter-split-demo" />
+
+## Avec un Tree
+
+Le panneau de liste accepte n’importe quel composant. Ici, un `Tree` avec sa propre forme de données le remplit : sur mobile, l’arbre descend niveau par niveau dans la page de liste, et choisir une page appelle `showContent()` :
+
+<ComponentPreview name="chapter-split-tree" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/chapter-split.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/chapter-split
+```
+
+## Utilisation
+
+Placez un `ChapterSplitList` et un `ChapterSplitContent` dans `ChapterSplit`. `ChapterSplitItem` appelle `showContent()` pour vous ; avec une autre liste, appelez-le vous-même depuis `useChapterSplit()` (le hook fonctionne partout dans `ChapterSplit`).
+
+```tsx
+"use client"
+
+import * as React from "react"
+
+import {
+  ChapterSplit,
+  ChapterSplitContent,
+  ChapterSplitItem,
+  ChapterSplitList,
+} from "@/components/blocks/chapter-split"
+
+export function Handbook({ chapters }: { chapters: { id: string; title: string; body: string }[] }) {
+  const [open, setOpen] = React.useState(chapters[0].id)
+  const chapter = chapters.find((c) => c.id === open)!
+
+  return (
+    <ChapterSplit className="h-[600px]">
+      <ChapterSplitList title="Handbook">
+        {chapters.map((c) => (
+          <ChapterSplitItem
+            key={c.id}
+            active={c.id === open}
+            title={c.title}
+            onClick={() => setOpen(c.id)}
+          />
+        ))}
+      </ChapterSplitList>
+      <ChapterSplitContent title={chapter.title} scrollKey={open}>
+        <article className="p-6">{chapter.body}</article>
+      </ChapterSplitContent>
+    </ChapterSplit>
+  )
+}
+```
+
+### Avec un Tree
+
+```tsx
+import { useChapterSplit } from "@/components/blocks/chapter-split"
+import { Tree } from "@/components/ui/tree"
+
+function ManualTree({ selected, onSelect }: { selected: string | null; onSelect: (id: string) => void }) {
+  const { showContent } = useChapterSplit()
+
+  return (
+    <Tree
+      data={manual}
+      selectedId={selected}
+      onSelect={(id) => {
+        onSelect(id)
+        showContent() // phones: push the content page in
+      }}
+      showSelectedCheck={false}
+    />
+  )
+}
+
+<ChapterSplit>
+  <ChapterSplitList title="Manual">
+    <ManualTree selected={selected} onSelect={setSelected} />
+  </ChapterSplitList>
+  <ChapterSplitContent title={page?.name} scrollKey={selected}>
+    {page ? <Page page={page} /> : <ChapterSplitEmpty />}
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+### En-tête personnalisé
+
+`header={false}` retire l’en-tête intégré (bouton retour, titre, description, actions) pour que le contenu dessine le sien. Placez-y un `ChapterSplitBackButton` — ou appelez `showList()` de `useChapterSplit()` — afin que le mobile garde un retour visible, et donnez un `aria-label` au panneau. L’exemple d’arbre ci-dessus procède ainsi.
+
+```tsx
+<ChapterSplitContent header={false} aria-label={page.title} scrollKey={page.id}>
+  <div className="flex items-center gap-2 px-5 pt-3">
+    <ChapterSplitBackButton /> {/* phones only */}
+    <Breadcrumbs path={page.path} />
+  </div>
+  <h1 className="px-5 text-2xl font-bold">{page.title}</h1>
+  …
+</ChapterSplitContent>
+```
+
+### Routage et largeur enregistrée
+
+Les entrées avec `href` deviennent des liens via `linkComponent`. Pilotez `view` depuis la route pour qu’un lien direct ouvre le contenu sur mobile, et enregistrez la largeur via `onSizeChange` pour la repasser en `defaultSize` (ou `size`).
+
+```tsx
+<ChapterSplit
+  view={slug ? "content" : "list"}
+  defaultSize={savedSize}
+  onSizeChange={(size) => (document.cookie = `chapter-split=${size}; path=/`)}
+>
+  <ChapterSplitList>
+    {chapters.map((c) => (
+      <ChapterSplitItem key={c.slug} href={`/handbook/${c.slug}`} linkComponent={Link} active={c.slug === slug} title={c.title} />
+    ))}
+  </ChapterSplitList>
+  <ChapterSplitContent title={chapter?.title} scrollKey={slug}>…</ChapterSplitContent>
+</ChapterSplit>
+```
+
+## API des Props
+
+### `ChapterSplit`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `view` / `defaultView` / `onViewChange` | `"list" \| "content"` | `"list"` | Page affichée sur mobile ; `showContent()` passe à `"content"`, le bouton retour et le balayage reviennent à `"list"` |
+| `size` / `defaultSize` / `onSizeChange` | `number` | `32` | Largeur du panneau de liste en pourcentage (ordinateur) ; `onSizeChange` est appelé en fin de glissement |
+| `minSize` / `maxSize` | `number` | `20` / `60` | Plage de glissement en pourcentage |
+| `glass` | `boolean` | `true` | Panneaux Liquid Glass ; `glass={false}` les rend 100 % opaques |
+| `disableMotion` | `boolean` | `false` | Désactive les transitions du séparateur et des pages (fondu sur mobile) ; le balayage suit toujours le doigt |
+| `locale` | `LiquidGlassLocaleInput` | `locale` global | Langue de cette instance ; prioritaire sur `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<ChapterSplitMessages>` | texte intégré | Surcharges de texte fusionnées sur les textes intégrés et le `messages.chapterSplit` global |
+| `children` | `ReactNode` | — | Un `ChapterSplitList` et un `ChapterSplitContent` |
+
+### `ChapterSplitList`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `title` | `ReactNode` | texte intégré | Titre et nom accessible du panneau ; `null` le masque (passez alors `aria-label`) |
+| `header` / `footer` | `ReactNode` | — | Sous le titre (couverture, progression, recherche) / fixé sous la zone de défilement |
+| `glass` | `boolean` | — | Matériau du panneau ; hérité de `ChapterSplit` s’il n’est pas défini |
+
+### `ChapterSplitContent`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `header` | `boolean` | `true` | `false` retire l’en-tête intégré (bouton retour, titre, description, actions) pour afficher le vôtre ; ajoutez-y un `ChapterSplitBackButton` |
+| `title` / `description` | `ReactNode` | — | En-tête du contenu ; sur mobile, le titre est centré à côté du bouton retour, la description s’affiche sur ordinateur |
+| `actions` | `ReactNode` | — | Boutons en fin d’en-tête |
+| `footer` | `ReactNode` | — | Fixé sous la zone de défilement |
+| `scrollKey` | `Key` | — | Quand il change, le contenu revient en haut : passez l’id de ce qui est ouvert |
+| `glass` | `boolean` | — | Matériau du panneau ; hérité de `ChapterSplit` s’il n’est pas défini |
+
+### `useChapterSplit()`
+
+Renvoie la navigation du `ChapterSplit` englobant :
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `view` | `ChapterSplitView` | Page affichée sur mobile |
+| `isMobile` | `boolean` | Sous le point de rupture de `768px` |
+| `showContent` | `() => void` | À appeler lors d’un choix : fait entrer la page de contenu sur mobile |
+| `showList` | `() => void` | Retour à la page de liste sur mobile |
+
+### Pièces fournies
+
+Optionnelles : utilisez-les, mélangez-les à votre propre balisage ou ignorez-les.
+
+| Composant | Prop | Description |
+| :--- | :--- | :--- |
+| `ChapterSplitItem` | `active` `title` `description` `meta` `badge` `disabled` `href` `linkComponent` | Ligne de liste : ligne de barre latérale macOS sur ordinateur, ligne avec flèche iOS sur mobile. Un clic exécute `onClick`, puis `showContent()` sauf `preventDefault()` ; la ligne active reste visible ; ↑ ↓ Home End passent d’une ligne à l’autre |
+| `ChapterSplitGroup` | `label` | Titre de groupe au-dessus de ses éléments |
+| `ChapterSplitPager` | `previous` / `next`: `{ title, href?, onSelect? }`, `linkComponent` | Liens précédent / suivant en fin de contenu |
+| `ChapterSplitEmpty` | `icon` `children` | Espace réservé quand rien n’est ouvert (texte par défaut : `empty`) |
+| `ChapterSplitBackButton` | `Button` props | Bouton retour rond de la page de contenu sur mobile, pour un en-tête personnalisé ; revient à la liste sauf si `onClick` appelle `preventDefault()` ; masqué sur ordinateur |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`ChapterSplit` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.chapterSplit` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<ChapterSplitMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.chapterSplit` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `contents` | Sommaire |
+| `back` | Retour au sommaire |
+| `resize` | Glisser pour redimensionner, double-cliquer pour réinitialiser |
+| `previous` | Précédent |
+| `next` | Suivant |
+| `empty` | Choisissez un chapitre pour commencer la lecture |

@@ -3,6 +3,7 @@
   "pages": [
     "index",
     "app-bar",
+    "chapter-split",
     "data-table",
     "file-preview",
     "filter-panel",

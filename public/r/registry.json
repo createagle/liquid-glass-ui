@@ -2014,6 +2014,48 @@
       ]
     },
     {
+      "name": "chapter-split",
+      "type": "registry:block",
+      "title": "Chapter Split",
+      "description": "A list beside its content (chapters, a document tree, anything you render): two resizable Liquid Glass panes on desktop, an iOS 27 push navigation with a back button and edge swipe on phones.",
+      "files": [
+        {
+          "path": "components/blocks/chapter-split/chapter-split.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/chapter-split/chapter-split.tsx"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "components/blocks/chapter-split/index.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/chapter-split/index.ts"
+        },
+        {
+          "path": "components/blocks/chapter-split/messages.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/chapter-split/messages.ts"
+        }
+      ],
+      "categories": [
+        "layout",
+        "navigation"
+      ],
+      "docs": "Import from \"@/components/blocks/chapter-split\". Render anything inside ChapterSplitList and call `showContent()` from `useChapterSplit()` when an entry is picked (ChapterSplitItem does it for you). Persist `onSizeChange` yourself to restore the split.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/button.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+      ]
+    },
+    {
       "name": "data-table",
       "type": "registry:block",
       "title": "Data Table",

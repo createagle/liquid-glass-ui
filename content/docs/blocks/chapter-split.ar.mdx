@@ -1,0 +1,226 @@
+---
+title: "ChapterSplit تقسيم الفصول"
+description: "قائمة بجانب محتواها — فصول أو شجرة مستندات أو أي شيء تعرضه. لوحتان من Liquid Glass قابلتان لتغيير النسبة على سطح المكتب، وتنقّل بالصفحات على طريقة iOS 27 مع زر رجوع وسحب من الحافة على الهاتف."
+keywords:
+  - "ChapterSplit"
+  - "الفصول"
+  - "المحتويات"
+  - "قائمة وتفاصيل"
+  - "عرض مقسّم"
+  - "شجرة"
+  - "تغيير الحجم"
+  - "كتلة"
+  - "Block"
+---
+
+`ChapterSplit` كتلة (`registry:block`) لقائمة بجانب محتواها — فصول كتاب أو دروس أو شجرة دليل أو صندوق بريد. تتولى التخطيط والتنقل، وأنت تعرض محتوى اللوحتين:
+
+- **سطح المكتب (`>= 768px`)**: تظهر لوحة القائمة ولوحة المحتوى جنبًا إلى جنب، لوحتان من Liquid Glass بكامل الارتفاع (زجاج `large` مثل `Sidebar`).
+- **الفاصل**: اسحب المقبض بعرض 12px بينهما لتغيير النسبة — تبقى القائمة بين `minSize` و`maxSize` بالمئة. `← →` من لوحة المفاتيح (`Shift` لخطوات أكبر)، و`Home` / `End` للحدّين، والنقر المزدوج يعيد `defaultSize`.
+- **الهاتف (`< 768px`)**: لوحة واحدة في كل مرة مثل مكدّس التنقل في iOS. اختيار عنصر يدفع المحتوى من الحافة الختامية؛ وزر الرجوع الدائري في الزاوية العلوية عند البداية — أو السحب من حافة البداية — يعيدك إلى القائمة. ينتقل التركيز مع الصفحة ويعود إلى العنصر الذي بدأت منه.
+- **أي قائمة وأي بيانات**: ضع في `ChapterSplitList` قائمة عادية أو `Tree` أو نتائج بحث أو مكوّنك الخاص، واستدعِ `showContent()` من `useChapterSplit()` عند الاختيار. `ChapterSplitItem` و`ChapterSplitGroup` و`ChapterSplitPager` و`ChapterSplitEmpty` أجزاء جاهزة اختيارية للحالة الشائعة.
+- **قابلة للتحكم**: صفحة الهاتف (`view`) والنسبة (`size`) قابلتان للتحكم، لتتبعا الرابط أو ملف تعريف الارتباط.
+
+كتاب بالصفوف الجاهزة. اسحب الفاصل، ثم انتقل إلى عرض **الهاتف** وافتح فصلًا:
+
+<ComponentPreview name="chapter-split-demo" />
+
+## مع Tree
+
+تقبل لوحة القائمة أي مكوّن. هنا يملؤها `Tree` ببنية بياناته الخاصة — على الهاتف تنزل الشجرة مستوى بعد مستوى داخل صفحة القائمة، واختيار صفحة يستدعي `showContent()`:
+
+<ComponentPreview name="chapter-split-tree" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/chapter-split.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/chapter-split
+```
+
+## الاستخدام
+
+ضع `ChapterSplitList` و`ChapterSplitContent` داخل `ChapterSplit`. يستدعي `ChapterSplitItem` الدالة `showContent()` تلقائيًا؛ ومع أي قائمة أخرى استدعها بنفسك من `useChapterSplit()` (يعمل الخطاف في أي مكان داخل `ChapterSplit`).
+
+```tsx
+"use client"
+
+import * as React from "react"
+
+import {
+  ChapterSplit,
+  ChapterSplitContent,
+  ChapterSplitItem,
+  ChapterSplitList,
+} from "@/components/blocks/chapter-split"
+
+export function Handbook({ chapters }: { chapters: { id: string; title: string; body: string }[] }) {
+  const [open, setOpen] = React.useState(chapters[0].id)
+  const chapter = chapters.find((c) => c.id === open)!
+
+  return (
+    <ChapterSplit className="h-[600px]">
+      <ChapterSplitList title="Handbook">
+        {chapters.map((c) => (
+          <ChapterSplitItem
+            key={c.id}
+            active={c.id === open}
+            title={c.title}
+            onClick={() => setOpen(c.id)}
+          />
+        ))}
+      </ChapterSplitList>
+      <ChapterSplitContent title={chapter.title} scrollKey={open}>
+        <article className="p-6">{chapter.body}</article>
+      </ChapterSplitContent>
+    </ChapterSplit>
+  )
+}
+```
+
+### مع Tree
+
+```tsx
+import { useChapterSplit } from "@/components/blocks/chapter-split"
+import { Tree } from "@/components/ui/tree"
+
+function ManualTree({ selected, onSelect }: { selected: string | null; onSelect: (id: string) => void }) {
+  const { showContent } = useChapterSplit()
+
+  return (
+    <Tree
+      data={manual}
+      selectedId={selected}
+      onSelect={(id) => {
+        onSelect(id)
+        showContent() // phones: push the content page in
+      }}
+      showSelectedCheck={false}
+    />
+  )
+}
+
+<ChapterSplit>
+  <ChapterSplitList title="Manual">
+    <ManualTree selected={selected} onSelect={setSelected} />
+  </ChapterSplitList>
+  <ChapterSplitContent title={page?.name} scrollKey={selected}>
+    {page ? <Page page={page} /> : <ChapterSplitEmpty />}
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+### رأس مخصّص
+
+`header={false}` يزيل الرأس المدمج (زر الرجوع والعنوان والوصف والإجراءات) ليرسم المحتوى رأسه الخاص. ضع فيه `ChapterSplitBackButton` — أو استدعِ `showList()` من `useChapterSplit()` — ليبقى على الهاتف طريق رجوع ظاهر، وامنح اللوحة `aria-label`. مثال الشجرة أعلاه يفعل ذلك.
+
+```tsx
+<ChapterSplitContent header={false} aria-label={page.title} scrollKey={page.id}>
+  <div className="flex items-center gap-2 px-5 pt-3">
+    <ChapterSplitBackButton /> {/* phones only */}
+    <Breadcrumbs path={page.path} />
+  </div>
+  <h1 className="px-5 text-2xl font-bold">{page.title}</h1>
+  …
+</ChapterSplitContent>
+```
+
+### التوجيه وحفظ العرض
+
+العناصر ذات `href` تُعرض كروابط عبر `linkComponent`. تحكّم في `view` من المسار ليفتح الرابط العميق المحتوى على الهاتف، واحفظ العرض من `onSizeChange` لتمرره مجددًا عبر `defaultSize` (أو `size`).
+
+```tsx
+<ChapterSplit
+  view={slug ? "content" : "list"}
+  defaultSize={savedSize}
+  onSizeChange={(size) => (document.cookie = `chapter-split=${size}; path=/`)}
+>
+  <ChapterSplitList>
+    {chapters.map((c) => (
+      <ChapterSplitItem key={c.slug} href={`/handbook/${c.slug}`} linkComponent={Link} active={c.slug === slug} title={c.title} />
+    ))}
+  </ChapterSplitList>
+  <ChapterSplitContent title={chapter?.title} scrollKey={slug}>…</ChapterSplitContent>
+</ChapterSplit>
+```
+
+## واجهة الخصائص (Props API)
+
+### `ChapterSplit`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `view` / `defaultView` / `onViewChange` | `"list" \| "content"` | `"list"` | الصفحة المعروضة على الهاتف؛ `showContent()` ينتقل إلى `"content"`، وزر الرجوع والسحب من الحافة يعيدان إلى `"list"` |
+| `size` / `defaultSize` / `onSizeChange` | `number` | `32` | عرض لوحة القائمة بالنسبة المئوية (سطح المكتب)؛ يُستدعى `onSizeChange` عند انتهاء السحب |
+| `minSize` / `maxSize` | `number` | `20` / `60` | نطاق السحب بالنسبة المئوية |
+| `glass` | `boolean` | `true` | لوحات Liquid Glass؛ `glass={false}` يجعلها معتمة 100% |
+| `disableMotion` | `boolean` | `false` | يوقف حركات الفاصل وتبديل الصفحات (تتلاشى على الهاتف)؛ ويظل السحب يتبع الإصبع |
+| `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذه النسخة؛ أولوية أعلى من `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<ChapterSplitMessages>` | النص المدمج | تجاوزات النصوص فوق النصوص المدمجة و`messages.chapterSplit` العام |
+| `children` | `ReactNode` | — | `ChapterSplitList` و`ChapterSplitContent` |
+
+### `ChapterSplitList`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `title` | `ReactNode` | النص المدمج | عنوان اللوحة واسمها الميسّر؛ `null` يخفيه (مرّر حينها `aria-label`) |
+| `header` / `footer` | `ReactNode` | — | أسفل العنوان (غلاف، تقدّم، بحث) / مثبّت أسفل منطقة التمرير |
+| `glass` | `boolean` | — | مادة اللوحة؛ تُورث من `ChapterSplit` إن لم تُحدَّد |
+
+### `ChapterSplitContent`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `header` | `boolean` | `true` | `false` يزيل الرأس المدمج (زر الرجوع والعنوان والوصف والإجراءات) لتعرض رأسك الخاص؛ أضف فيه `ChapterSplitBackButton` |
+| `title` / `description` | `ReactNode` | — | رأس المحتوى؛ على الهاتف يتوسط العنوان بجانب زر الرجوع، ويظهر الوصف على سطح المكتب |
+| `actions` | `ReactNode` | — | أزرار في نهاية الرأس |
+| `footer` | `ReactNode` | — | مثبّت أسفل منطقة التمرير |
+| `scrollKey` | `Key` | — | عند تغيّره يعود المحتوى إلى الأعلى — مرّر معرّف ما هو مفتوح |
+| `glass` | `boolean` | — | مادة اللوحة؛ تُورث من `ChapterSplit` إن لم تُحدَّد |
+
+### `useChapterSplit()`
+
+يعيد تنقّل `ChapterSplit` المحيط:
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `view` | `ChapterSplitView` | الصفحة المعروضة على الهاتف |
+| `isMobile` | `boolean` | أقل من نقطة التوقف `768px` |
+| `showContent` | `() => void` | استدعها عند اختيار عنصر: تدفع صفحة المحتوى على الهاتف |
+| `showList` | `() => void` | العودة إلى صفحة القائمة على الهاتف |
+
+### أجزاء جاهزة
+
+اختيارية: استخدمها أو امزجها مع ترميزك الخاص أو استغنِ عنها.
+
+| المكوّن | الخاصية | الوصف |
+| :--- | :--- | :--- |
+| `ChapterSplitItem` | `active` `title` `description` `meta` `badge` `disabled` `href` `linkComponent` | صف قائمة: صف شريط جانبي macOS على سطح المكتب، وصف بسهم iOS على الهاتف. ينفّذ النقر `onClick` ثم `showContent()` ما لم تستدعِ `preventDefault()`؛ ويبقى الصف النشط ظاهرًا؛ وتتنقل ↑ ↓ Home End بين الصفوف |
+| `ChapterSplitGroup` | `label` | عنوان مجموعة فوق عناصرها |
+| `ChapterSplitPager` | `previous` / `next`: `{ title, href?, onSelect? }`, `linkComponent` | روابط السابق / التالي في نهاية المحتوى |
+| `ChapterSplitEmpty` | `icon` `children` | عنصر نائب عندما لا يكون شيء مفتوحًا (النص الافتراضي `empty`) |
+| `ChapterSplitBackButton` | `Button` props | زر الرجوع الدائري لصفحة المحتوى على الهاتف، للرؤوس المخصّصة؛ يعيد إلى القائمة ما لم يستدعِ `onClick` الدالة `preventDefault()`؛ مخفي على سطح المكتب |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `ChapterSplit` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.chapterSplit` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<ChapterSplitMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.chapterSplit` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `contents` | المحتويات |
+| `back` | العودة إلى المحتويات |
+| `resize` | اسحب لتغيير العرض، وانقر مرتين للاستعادة |
+| `previous` | السابق |
+| `next` | التالي |
+| `empty` | اختر فصلًا لبدء القراءة |

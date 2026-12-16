@@ -1765,6 +1765,7 @@ export const HOME_CATEGORIES: Array<{
     key: 'blocks',
     base: 'blocks',
     items: [
+      { slug: 'chapter-split', name: 'Chapter Split' },
       { slug: 'data-table', name: 'Data Table' },
       { slug: 'filter-panel', name: 'Filter Panel' },
       { slug: 'file-preview', name: 'File Preview' },

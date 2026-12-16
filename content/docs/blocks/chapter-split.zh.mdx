@@ -1,0 +1,228 @@
+---
+title: "ChapterSplit 章节分栏"
+description: "列表与内容的分栏结构——章节、文档树或任何你渲染的列表。桌面端两块可拖动调整占比的液态玻璃面板，手机端改为 iOS 27 翻页导航，左上角返回、边缘轻扫返回。"
+keywords:
+  - "ChapterSplit"
+  - "章节"
+  - "目录"
+  - "章节列表"
+  - "主从布局"
+  - "列表详情"
+  - "分栏"
+  - "树形"
+  - "拖动调整"
+  - "区块"
+  - "Block"
+---
+
+`ChapterSplit` 是一个区块（`registry:block`），用于「列表 + 内容」的展示结构——书籍章节、课程、手册目录树、邮箱等。区块只负责布局与导航，两侧的内容都由你渲染：
+
+- **桌面端（`>= 768px`）**：列表面板与内容面板左右排列，两栏都是全高液态玻璃面板（与 `Sidebar` 同为 `large` 档玻璃）。
+- **拖动条**：拖动两栏之间 12px 的拖动条调整占比，列表宽度限制在 `minSize` 与 `maxSize`（百分比）之间；键盘 `← →` 调节（按住 `Shift` 步长更大），`Home` / `End` 直达上下限，双击恢复 `defaultSize`。
+- **手机端（`< 768px`）**：同一时间只显示一个区域，交互同 iOS 导航栈。选中列表中的一项，内容页从后缘推入；内容页左上角的圆形返回按钮——或从前缘向内轻扫——滑回列表。焦点随页面切换，返回后回到进入前的那一项。
+- **任意列表、任意数据结构**：在 `ChapterSplitList` 中放普通列表、`Tree`、搜索结果或你自己的组件，选中时调用 `useChapterSplit()` 的 `showContent()` 即可。`ChapterSplitItem`、`ChapterSplitGroup`、`ChapterSplitPager`、`ChapterSplitEmpty` 是可选的现成部件，覆盖最常见的平铺列表。
+- **可受控**：手机端页面（`view`）与分栏比例（`size`）都可受控，可以跟随路由或存进 cookie。
+
+使用现成行部件的书籍示例。拖动中间的拖动条，再切换到**手机**视图点开一个章节：
+
+<ComponentPreview name="chapter-split-demo" />
+
+## 搭配 Tree 使用
+
+列表面板可以放任何组件。下面用自带数据结构的 `Tree` 填充——手机端树在列表页内逐级进入，选中页面时调用 `showContent()`：
+
+<ComponentPreview name="chapter-split-tree" />
+
+## 安装（Shadcn Registry）
+
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/chapter-split.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/chapter-split
+```
+
+## 用法
+
+在 `ChapterSplit` 中放一个 `ChapterSplitList` 与一个 `ChapterSplitContent`。`ChapterSplitItem` 会自动调用 `showContent()`；使用其他列表时，在选中回调里自行调用 `useChapterSplit()` 返回的 `showContent()`（该 Hook 在 `ChapterSplit` 内任意位置可用）。
+
+```tsx
+"use client"
+
+import * as React from "react"
+
+import {
+  ChapterSplit,
+  ChapterSplitContent,
+  ChapterSplitItem,
+  ChapterSplitList,
+} from "@/components/blocks/chapter-split"
+
+export function Handbook({ chapters }: { chapters: { id: string; title: string; body: string }[] }) {
+  const [open, setOpen] = React.useState(chapters[0].id)
+  const chapter = chapters.find((c) => c.id === open)!
+
+  return (
+    <ChapterSplit className="h-[600px]">
+      <ChapterSplitList title="Handbook">
+        {chapters.map((c) => (
+          <ChapterSplitItem
+            key={c.id}
+            active={c.id === open}
+            title={c.title}
+            onClick={() => setOpen(c.id)}
+          />
+        ))}
+      </ChapterSplitList>
+      <ChapterSplitContent title={chapter.title} scrollKey={open}>
+        <article className="p-6">{chapter.body}</article>
+      </ChapterSplitContent>
+    </ChapterSplit>
+  )
+}
+```
+
+### 搭配 Tree 使用
+
+```tsx
+import { useChapterSplit } from "@/components/blocks/chapter-split"
+import { Tree } from "@/components/ui/tree"
+
+function ManualTree({ selected, onSelect }: { selected: string | null; onSelect: (id: string) => void }) {
+  const { showContent } = useChapterSplit()
+
+  return (
+    <Tree
+      data={manual}
+      selectedId={selected}
+      onSelect={(id) => {
+        onSelect(id)
+        showContent() // phones: push the content page in
+      }}
+      showSelectedCheck={false}
+    />
+  )
+}
+
+<ChapterSplit>
+  <ChapterSplitList title="Manual">
+    <ManualTree selected={selected} onSelect={setSelected} />
+  </ChapterSplitList>
+  <ChapterSplitContent title={page?.name} scrollKey={selected}>
+    {page ? <Page page={page} /> : <ChapterSplitEmpty />}
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+### 自定义顶栏
+
+`header={false}` 去掉内置顶栏（返回按钮、标题、描述、操作按钮），由内容自行绘制。请在其中放一个 `ChapterSplitBackButton`（或调用 `useChapterSplit()` 的 `showList()`），保证手机端有可见的返回入口，并给面板传 `aria-label`。上面的树形示例就是这样做的。
+
+```tsx
+<ChapterSplitContent header={false} aria-label={page.title} scrollKey={page.id}>
+  <div className="flex items-center gap-2 px-5 pt-3">
+    <ChapterSplitBackButton /> {/* phones only */}
+    <Breadcrumbs path={page.path} />
+  </div>
+  <h1 className="px-5 text-2xl font-bold">{page.title}</h1>
+  …
+</ChapterSplitContent>
+```
+
+### 路由与保存宽度
+
+带 `href` 的项通过 `linkComponent` 渲染为链接。用路由驱动 `view`，手机端通过链接直接打开时显示内容；从 `onSizeChange` 保存宽度，再作为 `defaultSize`（或 `size`）传回。
+
+```tsx
+<ChapterSplit
+  view={slug ? "content" : "list"}
+  defaultSize={savedSize}
+  onSizeChange={(size) => (document.cookie = `chapter-split=${size}; path=/`)}
+>
+  <ChapterSplitList>
+    {chapters.map((c) => (
+      <ChapterSplitItem key={c.slug} href={`/handbook/${c.slug}`} linkComponent={Link} active={c.slug === slug} title={c.title} />
+    ))}
+  </ChapterSplitList>
+  <ChapterSplitContent title={chapter?.title} scrollKey={slug}>…</ChapterSplitContent>
+</ChapterSplit>
+```
+
+## Props API
+
+### `ChapterSplit`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `view` / `defaultView` / `onViewChange` | `"list" \| "content"` | `"list"` | 手机端显示的页面；`showContent()` 切换为 `"content"`，返回按钮与边缘轻扫回到 `"list"` |
+| `size` / `defaultSize` / `onSizeChange` | `number` | `32` | 列表面板宽度百分比（桌面端）；`onSizeChange` 在拖动结束时触发 |
+| `minSize` / `maxSize` | `number` | `20` / `60` | 拖动范围（百分比） |
+| `glass` | `boolean` | `true` | 液态玻璃面板；`glass={false}` 为 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | 关闭拖动条与翻页过渡（手机端改为淡入淡出），边缘轻扫仍跟手 |
+| `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 该实例的界面语言，优先于 `<LiquidGlassProvider locale>` |
+| `messages` | `Partial<ChapterSplitMessages>` | 内置文案 | 覆盖文案，深合并在内置文案与全局 `messages.chapterSplit` 之上 |
+| `children` | `ReactNode` | — | 一个 `ChapterSplitList` 与一个 `ChapterSplitContent` |
+
+### `ChapterSplitList`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `title` | `ReactNode` | 内置文案 | 面板标题及其无障碍名称；传 `null` 隐藏（此时请传 `aria-label`） |
+| `header` / `footer` | `ReactNode` | — | 标题下方（封面、进度、搜索框）/ 固定在滚动区底部 |
+| `glass` | `boolean` | — | 该面板的材质；未传时继承 `ChapterSplit` |
+
+### `ChapterSplitContent`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `header` | `boolean` | `true` | 传 `false` 去掉内置顶栏（返回按钮、标题、描述、操作按钮），由你自行渲染；请在其中放 `ChapterSplitBackButton` |
+| `title` / `description` | `ReactNode` | — | 内容区顶栏；手机端标题居中于返回按钮旁，描述仅桌面端显示 |
+| `actions` | `ReactNode` | — | 顶栏末端的操作按钮 |
+| `footer` | `ReactNode` | — | 固定在滚动区底部 |
+| `scrollKey` | `Key` | — | 变化时内容滚回顶部——传当前打开项的 id |
+| `glass` | `boolean` | — | 该面板的材质；未传时继承 `ChapterSplit` |
+
+### `useChapterSplit()`
+
+返回所在 `ChapterSplit` 的导航状态与方法：
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `view` | `ChapterSplitView` | 手机端显示的页面 |
+| `isMobile` | `boolean` | 是否低于 `768px` 断点 |
+| `showContent` | `() => void` | 选中某项时调用：手机端推入内容页 |
+| `showList` | `() => void` | 手机端回到列表页 |
+
+### 现成部件
+
+均为可选：可以直接用、与自己的结构混用，也可以完全不用。
+
+| 组件 | 属性 | 说明 |
+| :--- | :--- | :--- |
+| `ChapterSplitItem` | `active` `title` `description` `meta` `badge` `disabled` `href` `linkComponent` | 列表行：桌面端为 macOS 侧栏行，手机端为 iOS 带箭头的行。点击先执行 `onClick`，若未 `preventDefault()` 再调用 `showContent()`；当前项自动保持可见；↑ ↓ Home End 在行间移动 |
+| `ChapterSplitGroup` | `label` | 分组标题 |
+| `ChapterSplitPager` | `previous` / `next`: `{ title, href?, onSelect? }`, `linkComponent` | 内容末尾的上一项 / 下一项链接 |
+| `ChapterSplitEmpty` | `icon` `children` | 未打开任何内容时的占位（文案默认为内置的 `empty`） |
+| `ChapterSplitBackButton` | `Button` props | 手机端内容页的圆形返回按钮，用于自定义顶栏；点击回到列表（`onClick` 中 `preventDefault()` 可阻止），桌面端隐藏 |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`ChapterSplit` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.chapterSplit` 下。详见 [多语言](/zh/docs/i18n)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<ChapterSplitMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.chapterSplit` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `contents` | 目录 |
+| `back` | 返回目录 |
+| `resize` | 拖动调整宽度，双击恢复默认 |
+| `previous` | 上一章 |
+| `next` | 下一章 |
+| `empty` | 选择一个章节开始阅读 |

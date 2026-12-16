@@ -171,6 +171,21 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 760,
     tabletHeight: 520,
   },
+  'chapter-split-demo': {
+    title: 'Chapter List & Content',
+    filePath: 'components/demos/chapter-split-demos.tsx',
+    exportName: 'ChapterSplitDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/chapter-split',
+    mobileHeight: 720,
+    tabletHeight: 600,
+  },
+  'chapter-split-tree': {
+    title: 'Tree Navigation & Content',
+    filePath: 'components/demos/chapter-split-demos.tsx',
+    exportName: 'ChapterSplitTreeDemo',
+    mobileHeight: 680,
+    tabletHeight: 540,
+  },
   'settings-split-demo': {
     title: 'System Settings Split View',
     filePath: 'components/demos/settings-split-demos.tsx',

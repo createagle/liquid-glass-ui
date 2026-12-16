@@ -298,6 +298,31 @@ export const DEMO_REGISTRY = {
     mobileHeight: 760,
     tabletHeight: 520,
   },
+  'chapter-split-demo': {
+    title: '章节列表与内容',
+    component: dynamic(() =>
+      import('@/components/demos/chapter-split-demos').then((m) => m.ChapterSplitDemo)
+    ),
+    filePath: 'components/demos/chapter-split-demos.tsx',
+    exportName: 'ChapterSplitDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/chapter-split',
+    mobileHeight: 720,
+    tabletHeight: 600,
+  },
+  'chapter-split-tree': {
+    title: '树形目录与内容',
+    component: dynamic(() =>
+      import('@/components/demos/chapter-split-demos').then((m) => m.ChapterSplitTreeDemo)
+    ),
+    filePath: 'components/demos/chapter-split-demos.tsx',
+    exportName: 'ChapterSplitTreeDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    mobileHeight: 680,
+    tabletHeight: 540,
+  },
   'settings-split-demo': {
     title: '系统设置式分栏',
     component: dynamic(() =>

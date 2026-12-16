@@ -12,6 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 // file, key, table const, Messages type, roots[, { src, docs }] (blocks keep their text and docs elsewhere)
 const items = [
   ["app-bar", "appBar", "APP_BAR_MESSAGES", "AppBarMessages", ["AppBar"], { src: "components/blocks/app-bar/messages.ts", docs: "content/docs/blocks" }],
+  ["chapter-split", "chapterSplit", "CHAPTER_SPLIT_MESSAGES", "ChapterSplitMessages", ["ChapterSplit"], { src: "components/blocks/chapter-split/messages.ts", docs: "content/docs/blocks" }],
   ["breadcrumb", "breadcrumb", "BREADCRUMB_MESSAGES", "BreadcrumbMessages", ["Breadcrumb"]],
   ["calendar", "calendar", "CALENDAR_MESSAGES", "CalendarMessages", ["Calendar"]],
   ["carousel", "carousel", "CAROUSEL_MESSAGES", "CarouselMessages", ["Carousel"]],
