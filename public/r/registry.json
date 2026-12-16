@@ -1922,6 +1922,10 @@
       ],
       "dependencies": [
         "@base-ui/react",
+        "@dnd-kit/core",
+        "@dnd-kit/modifiers",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
         "class-variance-authority",
         "cn",
         "lucide-react",
@@ -2035,6 +2039,11 @@
           "target": "@components/blocks/data-table/data-table-pagination.tsx"
         },
         {
+          "path": "components/blocks/data-table/data-table-sortable.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/data-table-sortable.tsx"
+        },
+        {
           "path": "components/blocks/data-table/data-table-toolbar.tsx",
           "type": "registry:component",
           "target": "@components/blocks/data-table/data-table-toolbar.tsx"
@@ -2066,6 +2075,10 @@
       ],
       "docs": "Import from \"@/components/blocks/data-table\". Pagination, sorting and filters are controlled by your page (e.g. URL query) and handed back through onChange.",
       "dependencies": [
+        "@dnd-kit/core",
+        "@dnd-kit/modifiers",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
         "@tanstack/react-table@^9.3.1",
         "cn",
         "date-fns",
@@ -2261,6 +2274,7 @@
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-indicator.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
         "https://liquid-glass-ui.createagle.top/r/tooltip.json"
       ]

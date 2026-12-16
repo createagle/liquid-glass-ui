@@ -36,6 +36,15 @@ export interface DataTableMessages {
   lastPage: string
   empty: string
   emptyDescription: string
+  /** Label of the drag handle in front of each row (row reordering). */
+  dragHandle: string
+  /** Screen reader instructions for reordering with the keyboard. */
+  dragInstructions: string
+  /** Screen reader announcements while reordering; positions start at 1. */
+  dragPickedUp: (position: number, count: number) => string
+  dragMoved: (position: number, count: number) => string
+  dragDropped: (position: number, count: number) => string
+  dragCancelled: string
   /** Default description shown under each filter's title, by filter type. */
   filterHints: {
     input: string
@@ -73,6 +82,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "Last page",
     empty: "No data",
     emptyDescription: "Nothing matches the current filters.",
+    dragHandle: "Drag to reorder",
+    dragInstructions:
+      "To pick up a row, press Space or Enter. Use the arrow keys to move it, press Space or Enter again to drop it, or press Escape to cancel.",
+    dragPickedUp: (p, c) => `Picked up row ${p} of ${c}.`,
+    dragMoved: (p, c) => `Moved to position ${p} of ${c}.`,
+    dragDropped: (p, c) => `Dropped at position ${p} of ${c}.`,
+    dragCancelled: "Reordering cancelled.",
     filterHints: {
       input: "Matches any record containing what you type.",
       select: "Only records matching the choice are shown.",
@@ -107,6 +123,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "最后一页",
     empty: "暂无数据",
     emptyDescription: "当前条件下没有找到记录。",
+    dragHandle: "拖动调整顺序",
+    dragInstructions:
+      "按空格键或回车键拿起这一行，用方向键移动，再按空格键或回车键放下，按 Esc 取消。",
+    dragPickedUp: (p, c) => `已拿起第 ${p} 行，共 ${c} 行。`,
+    dragMoved: (p, c) => `已移到第 ${p} 位，共 ${c} 位。`,
+    dragDropped: (p, c) => `已放在第 ${p} 位，共 ${c} 位。`,
+    dragCancelled: "已取消调整顺序。",
     filterHints: {
       input: "输入部分内容即可模糊匹配。",
       select: "只显示与所选项匹配的记录。",
@@ -141,6 +164,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "最後一頁",
     empty: "暫無資料",
     emptyDescription: "目前條件下沒有符合的紀錄。",
+    dragHandle: "拖動調整順序",
+    dragInstructions:
+      "按空白鍵或 Enter 鍵拿起這一列，用方向鍵移動，再按空白鍵或 Enter 鍵放下，按 Esc 取消。",
+    dragPickedUp: (p, c) => `已拿起第 ${p} 列，共 ${c} 列。`,
+    dragMoved: (p, c) => `已移到第 ${p} 個位置，共 ${c} 個。`,
+    dragDropped: (p, c) => `已放在第 ${p} 個位置，共 ${c} 個。`,
+    dragCancelled: "已取消調整順序。",
     filterHints: {
       input: "輸入部分文字即可模糊比對。",
       select: "僅顯示符合所選項目的紀錄。",
@@ -175,6 +205,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "最後のページ",
     empty: "データがありません",
     emptyDescription: "現在の条件に一致するレコードが見つかりませんでした。",
+    dragHandle: "ドラッグして並べ替え",
+    dragInstructions:
+      "スペースキーまたは Enter キーで行を持ち上げ、矢印キーで移動し、もう一度スペースキーまたは Enter キーで置きます。Esc キーでキャンセルします。",
+    dragPickedUp: (p, c) => `${c} 行中 ${p} 行目を持ち上げました。`,
+    dragMoved: (p, c) => `${c} 件中 ${p} 番目に移動しました。`,
+    dragDropped: (p, c) => `${c} 件中 ${p} 番目に置きました。`,
+    dragCancelled: "並べ替えをキャンセルしました。",
     filterHints: {
       input: "入力した文字列を含むレコードを検索します。",
       select: "選択した値に一致するレコードのみ表示します。",
@@ -209,6 +246,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "마지막 페이지",
     empty: "데이터 없음",
     emptyDescription: "현재 조건과 일치하는 항목이 없습니다.",
+    dragHandle: "드래그하여 순서 변경",
+    dragInstructions:
+      "스페이스 키나 Enter 키로 행을 집고, 화살표 키로 옮긴 다음, 스페이스 키나 Enter 키를 다시 눌러 놓으세요. Esc 키를 누르면 취소됩니다.",
+    dragPickedUp: (p, c) => `${c}개 행 중 ${p}번째 행을 집었습니다.`,
+    dragMoved: (p, c) => `${c}개 중 ${p}번째 위치로 옮겼습니다.`,
+    dragDropped: (p, c) => `${c}개 중 ${p}번째 위치에 놓았습니다.`,
+    dragCancelled: "순서 변경을 취소했습니다.",
     filterHints: {
       input: "입력한 내용이 포함된 항목을 검색합니다.",
       select: "선택한 항목과 일치하는 레코드만 표시합니다.",
@@ -243,6 +287,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "Última página",
     empty: "Sin datos",
     emptyDescription: "No hay registros que coincidan con los filtros.",
+    dragHandle: "Arrastra para reordenar",
+    dragInstructions:
+      "Para levantar una fila, pulsa Espacio o Intro. Muévela con las flechas, vuelve a pulsar Espacio o Intro para soltarla o pulsa Escape para cancelar.",
+    dragPickedUp: (p, c) => `Fila ${p} de ${c} levantada.`,
+    dragMoved: (p, c) => `Movida a la posición ${p} de ${c}.`,
+    dragDropped: (p, c) => `Soltada en la posición ${p} de ${c}.`,
+    dragCancelled: "Reordenación cancelada.",
     filterHints: {
       input: "Coincide con cualquier registro que contenga el texto.",
       select: "Solo muestra registros que coincidan con la selección.",
@@ -277,6 +328,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "Dernière page",
     empty: "Aucune donnée",
     emptyDescription: "Aucun enregistrement ne correspond aux filtres.",
+    dragHandle: "Faire glisser pour réorganiser",
+    dragInstructions:
+      "Pour saisir une ligne, appuyez sur Espace ou Entrée. Déplacez-la avec les flèches, puis appuyez de nouveau sur Espace ou Entrée pour la déposer, ou sur Échap pour annuler.",
+    dragPickedUp: (p, c) => `Ligne ${p} sur ${c} saisie.`,
+    dragMoved: (p, c) => `Déplacée en position ${p} sur ${c}.`,
+    dragDropped: (p, c) => `Déposée en position ${p} sur ${c}.`,
+    dragCancelled: "Réorganisation annulée.",
     filterHints: {
       input: "Correspond à tout élément contenant le texte saisi.",
       select: "Affiche uniquement les éléments correspondant au choix.",
@@ -311,6 +369,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "Letzte Seite",
     empty: "Keine Daten",
     emptyDescription: "Keine Einträge für die aktuellen Filter gefunden.",
+    dragHandle: "Zum Neuordnen ziehen",
+    dragInstructions:
+      "Drücken Sie die Leertaste oder die Eingabetaste, um eine Zeile aufzunehmen. Verschieben Sie sie mit den Pfeiltasten und drücken Sie erneut die Leertaste oder die Eingabetaste, um sie abzulegen, oder Escape, um abzubrechen.",
+    dragPickedUp: (p, c) => `Zeile ${p} von ${c} aufgenommen.`,
+    dragMoved: (p, c) => `Auf Position ${p} von ${c} verschoben.`,
+    dragDropped: (p, c) => `Auf Position ${p} von ${c} abgelegt.`,
+    dragCancelled: "Neuordnen abgebrochen.",
     filterHints: {
       input: "Findet alle Einträge, die deine Eingabe enthalten.",
       select: "Zeigt nur Einträge an, die der Auswahl entsprechen.",
@@ -345,6 +410,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "Última página",
     empty: "Sem dados",
     emptyDescription: "Nenhum registro corresponde aos filtros atuais.",
+    dragHandle: "Arraste para reordenar",
+    dragInstructions:
+      "Para pegar uma linha, pressione Espaço ou Enter. Mova-a com as setas e pressione Espaço ou Enter de novo para soltá-la, ou Esc para cancelar.",
+    dragPickedUp: (p, c) => `Linha ${p} de ${c} levantada.`,
+    dragMoved: (p, c) => `Movida para a posição ${p} de ${c}.`,
+    dragDropped: (p, c) => `Solta na posição ${p} de ${c}.`,
+    dragCancelled: "Reordenação cancelada.",
     filterHints: {
       input: "Corresponde a qualquer registro que contenha o texto digitado.",
       select: "Mostra apenas registros que correspondem à escolha.",
@@ -379,6 +451,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "Последняя страница",
     empty: "Нет данных",
     emptyDescription: "По текущим фильтрам ничего не найдено.",
+    dragHandle: "Перетащите, чтобы изменить порядок",
+    dragInstructions:
+      "Чтобы взять строку, нажмите Пробел или Enter. Перемещайте её клавишами со стрелками, затем снова нажмите Пробел или Enter, чтобы отпустить, или Escape, чтобы отменить.",
+    dragPickedUp: (p, c) => `Взята строка ${p} из ${c}.`,
+    dragMoved: (p, c) => `Перемещено на позицию ${p} из ${c}.`,
+    dragDropped: (p, c) => `Отпущено на позиции ${p} из ${c}.`,
+    dragCancelled: "Изменение порядка отменено.",
     filterHints: {
       input: "Находит все записи, содержащие введённый текст.",
       select: "Показывает только записи, соответствующие выбору.",
@@ -413,6 +492,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "Ultima pagina",
     empty: "Nessun dato",
     emptyDescription: "Nessun elemento corrisponde ai filtri attuali.",
+    dragHandle: "Trascina per riordinare",
+    dragInstructions:
+      "Per prendere una riga, premi Spazio o Invio. Spostala con i tasti freccia, poi premi di nuovo Spazio o Invio per rilasciarla, oppure Esc per annullare.",
+    dragPickedUp: (p, c) => `Riga ${p} di ${c} presa.`,
+    dragMoved: (p, c) => `Spostata alla posizione ${p} di ${c}.`,
+    dragDropped: (p, c) => `Rilasciata alla posizione ${p} di ${c}.`,
+    dragCancelled: "Riordinamento annullato.",
     filterHints: {
       input: "Trova tutti gli elementi che contengono il testo digitato.",
       select: "Mostra solo gli elementi corrispondenti alla scelta.",
@@ -447,6 +533,13 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     lastPage: "الصفحة الأخيرة",
     empty: "لا توجد بيانات",
     emptyDescription: "لا توجد نتائج مطابقة لعوامل التصفية الحالية.",
+    dragHandle: "اسحب لإعادة الترتيب",
+    dragInstructions:
+      "لالتقاط صف، اضغط على مفتاح المسافة أو Enter. حرّكه بمفاتيح الأسهم، ثم اضغط على المسافة أو Enter مرة أخرى لإفلاته، أو Escape للإلغاء.",
+    dragPickedUp: (p, c) => `تم التقاط الصف ${p} من ${c}.`,
+    dragMoved: (p, c) => `تم النقل إلى الموضع ${p} من ${c}.`,
+    dragDropped: (p, c) => `تم الإفلات في الموضع ${p} من ${c}.`,
+    dragCancelled: "تم إلغاء إعادة الترتيب.",
     filterHints: {
       input: "يطابق أي سجل يحتوي على النص المُدخل.",
       select: "يعرض السجلات المطابقة للاختيار فقط.",

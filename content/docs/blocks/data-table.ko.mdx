@@ -47,6 +47,12 @@ npx shadcn@latest add @liquid-glass/data-table
 
 <ComponentPreview name="data-table-tree" />
 
+## 행 드래그 앤 드롭 정렬
+
+평면 테이블(`getSubRows` 미사용)에 `sortable`과 `onSort`를 전달하면 각 행 맨 앞에 드래그 핸들 열이 추가됩니다. 마우스, 터치, 키보드 정렬을 지원합니다(핸들에 포커스 후 Space 또는 Enter로 집기, 방향키로 이동, 다시 Space 또는 Enter로 놓기, Esc로 취소). 필터링 중 `onSort`를 유지한 채 `sortable={false}`로 전환하면 테이블을 다시 마운트하지 않고 핸들만 숨깁니다:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## 반응형 차이
 
 | | 데스크톱 (macOS 27, `≥ 768px`) | 모바일 (iOS 27, `< 768px`) |
@@ -74,6 +80,8 @@ npx shadcn@latest add @liquid-glass/data-table
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 트리 테이블 자식 행 조회 함수 |
 | `showPageOptions` | `boolean` | `true` | 페이지당 행 수 및 페이지 이동 컨트롤 표시 여부 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 페이지당 행 수 옵션 |
+| `sortable` | `boolean` | `false` | 각 행 맨 앞에 드래그 핸들을 표시해 마우스·터치·키보드 행 정렬 활성화(평면 테이블 전용) |
+| `onSort` | `(rowIds: string[]) => void` | — | 드롭 시 현재 페이지에서 재정렬된 행 id 배열을 전달하는 콜백 |
 | `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
 | `messages` | `Partial<DataTableMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.dataTable` 위에 깊은 병합 |
 | `glass` | `boolean` | `true` | Liquid Glass 재질 (`false` 시 100% 불투명) |

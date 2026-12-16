@@ -43,6 +43,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-checkable" />
 
+## Réorganisation par glisser-déposer
+
+Passez `sortable` et `onSort` pour réorganiser les éléments d'un même niveau : faites glisser directement une ligne sur ordinateur (les sous-arbres dépliés suivent leur parent), ou utilisez la poignée en fin de ligne sur mobile sans gêner le défilement. `sortable` accepte `true` ou un prédicat par nœud : les lignes verrouillées restent en place tandis que les autres peuvent les dépasser. Désactivé avec `checkable` :
+
+<ComponentPreview name="tree-sortable" />
+
 ## TreeSelect
 
 Prend en charge `value` contrôlé/non contrôlé, `allowClear`, `size="sm"`, `disabled` et la soumission native de formulaire via `name` / `required` (un champ masqué). Passez le libellé du champ en `title` pour l'en-tête du Drawer mobile.
@@ -76,6 +82,8 @@ Sur téléphone, `TreeSelect` dans un tiroir inférieur s’ouvre comme [page su
 | `checkStrictly` | `boolean` | `false` | Parents et enfants sont cochés indépendamment |
 | `glass` | `boolean` | Hérité | Matériau des cases à cocher |
 | `disableMotion` | `boolean` | `false` | Désactiver l'animation de déploiement/repli |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | Active la réorganisation par glisser-déposer sur ordinateur (ligne) et mobile (poignée finale) ; `true` ou prédicat par nœud |
+| `onSort` | `(parentId, ids) => void` | — | Appelé au relâchement avec l'id du parent (`null` à la racine) et les ids réordonnés du niveau |
 
 ### `TreeSelect`
 
@@ -113,3 +121,4 @@ Accepte `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderL
 | `clear` | Effacer |
 | `back` | Retour |
 | `done` | Terminé |
+| `dragHandle` | Glisser pour réorganiser |

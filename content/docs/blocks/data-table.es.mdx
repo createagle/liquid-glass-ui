@@ -47,6 +47,12 @@ Pasa `getSubRows` para habilitar filas jerárquicas en árbol (expandidas por de
 
 <ComponentPreview name="data-table-tree" />
 
+## Reordenación de filas por arrastre
+
+Pasa `sortable` y `onSort` en tablas planas (sin `getSubRows`) para añadir una columna inicial con asas de arrastre. Soporta puntero, táctil y teclado (pulsa Espacio o Enter en el asa para levantar la fila, las flechas para moverla, Espacio o Enter para soltarla y Esc para cancelar). Mantener `onSort` mientras cambias `sortable={false}` (por ejemplo al filtrar) oculta el asa sin volver a montar la tabla:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Comportamiento adaptable
 
 | | Escritorio (macOS 27, `≥ 768px`) | Móvil (iOS 27, `< 768px`) |
@@ -74,6 +80,8 @@ Pasa `getSubRows` para habilitar filas jerárquicas en árbol (expandidas por de
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Descriptor de acceso para filas anidadas en árbol |
 | `showPageOptions` | `boolean` | `true` | Si se muestran el selector de tamaño de página y los botones de paginación |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tamaños de página disponibles |
+| `sortable` | `boolean` | `false` | Muestra un asa de arrastre al inicio de cada fila para reordenar con puntero, táctil o teclado (solo tablas planas) |
+| `onSort` | `(rowIds: string[]) => void` | — | Se llama al soltar con los ids de las filas reordenadas en la página actual |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interfaz de esta instancia; sobrescribe `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Texto integrado | Sobrescrituras de texto, fusionadas en profundidad sobre el texto integrado y `messages.dataTable` global |
 | `glass` | `boolean` | `true` | Material Liquid Glass para la tabla y la barra; `false` renderiza 100% opaco |

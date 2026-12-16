@@ -47,6 +47,12 @@ npx shadcn@latest add @liquid-glass/data-table
 
 <ComponentPreview name="data-table-tree" />
 
+## 行のドラッグ＆ドロップ並び替え
+
+フラットテーブル（`getSubRows` なし）に `sortable` と `onSort` を渡すと、先頭にドラッグハンドル列が追加されます。ポインター・タッチ・キーボード操作に対応しています（ハンドルにフォーカスして Space または Enter で持ち上げ、矢印キーで移動、再度 Space / Enter で確定、Esc でキャンセル）。フィルター中などに `onSort` を渡したまま `sortable={false}` に切り替えると、テーブルを再マウントせずにハンドルだけ非表示にできます：
+
+<ComponentPreview name="data-table-sortable" />
+
 ## レスポンシブ仕様
 
 | | デスクトップ（macOS 27、`≥ 768px`） | モバイル（iOS 27、`< 768px`） |
@@ -74,6 +80,8 @@ npx shadcn@latest add @liquid-glass/data-table
 | `getSubRows` | `(row) => TData[] \| undefined` | — | ツリー行の子要素取得関数 |
 | `showPageOptions` | `boolean` | `true` | 件数切替とページ送りボタンを表示するか |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 表示件数の選択肢 |
+| `sortable` | `boolean` | `false` | 先頭にドラッグハンドル列を表示し、ポインター／タッチ／キーボードでの行並び替えを有効化（フラットテーブル専用） |
+| `onSort` | `(rowIds: string[]) => void` | — | ドロップ時に現在ページの並び替え後の行 id 配列を受け取るコールバック |
 | `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
 | `messages` | `Partial<DataTableMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.dataTable` の上にディープマージ |
 | `glass` | `boolean` | `true` | Liquid Glass 材質（`false` で 100% 不透明） |

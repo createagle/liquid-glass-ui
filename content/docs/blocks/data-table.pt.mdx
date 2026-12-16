@@ -47,6 +47,12 @@ Passe `getSubRows` para ativar linhas hierárquicas em árvore (expandidas por p
 
 <ComponentPreview name="data-table-tree" />
 
+## Reordenação de linhas por arraste
+
+Passe `sortable` e `onSort` em tabelas planas (sem `getSubRows`) para adicionar uma coluna inicial com alças de arraste. Compatível com mouse, toque e teclado (Espaço ou Enter na alça para pegar a linha, setas para mover, Espaço ou Enter para soltar, Esc para cancelar). Manter `onSort` enquanto alterna `sortable={false}` (por exemplo durante filtros) oculta a alça sem remontar a tabela:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Comportamento responsivo
 
 | | Desktop (macOS 27, `≥ 768px`) | Celular (iOS 27, `< 768px`) |
@@ -74,6 +80,8 @@ Passe `getSubRows` para ativar linhas hierárquicas em árvore (expandidas por p
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Acessor para linhas aninhadas em árvore |
 | `showPageOptions` | `boolean` | `true` | Exibir seletor de tamanho de página e botões de paginação |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tamanhos de página disponíveis |
+| `sortable` | `boolean` | `false` | Exibe uma alça de arraste no início de cada linha para reordenar com mouse, toque ou teclado (apenas tabelas planas) |
+| `onSort` | `(rowIds: string[]) => void` | — | Chamado ao soltar com os ids das linhas reordenadas na página atual |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interface desta instância; sobrescreve `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Texto padrão | Sobrescritas de texto mescladas em profundidade com o texto padrão e `messages.dataTable` global |
 | `glass` | `boolean` | `true` | Material Liquid Glass para tabela e barra; `false` renderiza 100% opaco |

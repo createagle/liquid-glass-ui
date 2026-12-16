@@ -43,6 +43,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-checkable" />
 
+## Riordinamento tramite trascinamento
+
+Passa `sortable` e `onSort` per riordinare verticalmente gli elementi dello stesso livello: trascina direttamente la riga su desktop (i sottoalberi espansi si spostano con il genitore) oppure usa la maniglia a fine riga su mobile senza interferire con lo scorrimento. `sortable` accetta `true` o un predicato per nodo: le righe bloccate restano fisse mentre gli altri fratelli possono superarle. Disattivato in modalità `checkable`:
+
+<ComponentPreview name="tree-sortable" />
+
 ## TreeSelect
 
 Supporta `value` controllato/non controllato, `allowClear`, `size="sm"`, `disabled` e invio nativo di moduli tramite `name` / `required` (un input nascosto). Passa l'etichetta del campo come `title` per l'intestazione del Drawer mobile.
@@ -76,6 +82,8 @@ Su smartphone, `TreeSelect` dentro un drawer inferiore si apre come [pagina succ
 | `checkStrictly` | `boolean` | `false` | Genitori e figli sono spuntati in modo indipendente |
 | `glass` | `boolean` | Ereditato | Materiale delle caselle di controllo |
 | `disableMotion` | `boolean` | `false` | Disabilita l'animazione di espansione/compressione |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | Abilita il riordinamento per trascinamento su desktop (riga) e mobile (maniglia finale); `true` o predicato per nodo |
+| `onSort` | `(parentId, ids) => void` | — | Chiamato al rilascio con l'id del genitore (`null` alla radice) e gli id riordinati dello stesso livello |
 
 ### `TreeSelect`
 
@@ -113,3 +121,4 @@ Accetta `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderL
 | `clear` | Cancella |
 | `back` | Indietro |
 | `done` | Fine |
+| `dragHandle` | Trascina per riordinare |

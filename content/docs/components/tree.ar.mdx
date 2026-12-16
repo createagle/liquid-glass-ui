@@ -43,6 +43,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-checkable" />
 
+## إعادة الترتيب بالسحب والإفلات
+
+مرّر `sortable` و`onSort` لإعادة ترتيب العناصر الشقيقة بالسحب عموديًا: اسحب الصف مباشرةً على سطح المكتب (تتحرك الفروع الموسّعة مع العنصر الأب)، أو اسحب المقبض في نهاية الصف على الجوال دون التعارض مع التمرير. يقبل `sortable` القيمة `true` أو دالة لكل عقدة — تبقى الصفوف المقفلة في مكانها بينما يمكن للعناصر الأخرى تجاوزها. يُعطَّل في وضع `checkable`:
+
+<ComponentPreview name="tree-sortable" />
+
 ## TreeSelect
 
 يدعم `value` المتحكّم به/غير المتحكّم به و`allowClear` و`size="sm"` و`disabled` وإرسال النماذج الأصلي عبر `name` / `required` (حقل مخفي). مرّر تسمية الحقل في `title` لعنوان الدرج السفلي على الجوّال.
@@ -76,6 +82,8 @@ npx shadcn@latest add @liquid-glass/tree
 | `checkStrictly` | `boolean` | `false` | يتم تحديد الآباء والأبناء بشكل مستقل |
 | `glass` | `boolean` | موروث | خامة مربّعات الاختيار |
 | `disableMotion` | `boolean` | `false` | تعطيل حركة التوسيع/الطي |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | تفعيل إعادة الترتيب بالسحب على سطح المكتب (الصف) والجوال (المقبض الطرفي)؛ `true` أو دالة لكل عقدة |
+| `onSort` | `(parentId, ids) => void` | — | يُستدعى عند الإفلات بمعرّف الأب (`null` للمستوى الأعلى) ومصفوفة المعرّفات المرتبة |
 
 ### `TreeSelect`
 
@@ -113,3 +121,4 @@ npx shadcn@latest add @liquid-glass/tree
 | `clear` | مسح |
 | `back` | رجوع |
 | `done` | تم |
+| `dragHandle` | اسحب لإعادة الترتيب |

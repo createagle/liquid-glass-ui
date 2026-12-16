@@ -47,6 +47,12 @@ Die Quelldateien werden in `components/blocks/data-table/` installiert (gemäß 
 
 <ComponentPreview name="data-table-tree" />
 
+## Zeilen per Drag-and-Drop sortieren
+
+Übergeben Sie `sortable` und `onSort` bei flachen Tabellen (ohne `getSubRows`), um vorn eine Spalte mit Ziehpunkten einzufügen. Unterstützt Maus, Touch und Tastatur (Leertaste oder Enter auf dem Griff zum Aufnehmen, Pfeiltasten zum Verschieben, erneut Leertaste/Enter zum Ablegen, Esc zum Abbrechen). Wenn `onSort` gesetzt bleibt und `sortable={false}` umgeschaltet wird (z. B. beim Filtern), verschwindet der Griff ohne Neumontage der Tabelle:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Responsives Verhalten
 
 | | Desktop (macOS 27, `≥ 768px`) | Mobil (iOS 27, `< 768px`) |
@@ -74,6 +80,8 @@ Die Quelldateien werden in `components/blocks/data-table/` installiert (gemäß 
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor für verschachtelte Baumzeilen |
 | `showPageOptions` | `boolean` | `true` | Seitengrößen-Auswahl und Paginierungs-Buttons anzeigen |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Verfügbare Seitengrößen |
+| `sortable` | `boolean` | `false` | Zeigt vorn in jeder Zeile einen Ziehpunkt für Maus-, Touch- und Tastatursortierung (nur flache Tabellen) |
+| `onSort` | `(rowIds: string[]) => void` | — | Wird beim Ablegen mit den neu sortierten Zeilen-IDs der aktuellen Seite aufgerufen |
 | `locale` | `LiquidGlassLocaleInput` | Globales `locale` | UI-Sprache dieser Instanz; überschreibt `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Standardtexte | Textüberschreibungen, tief zusammengeführt mit Standardtexten und globalem `messages.dataTable` |
 | `glass` | `boolean` | `true` | Liquid Glass-Material für Tabelle und Symbolleiste; `false` rendert 100 % deckend |

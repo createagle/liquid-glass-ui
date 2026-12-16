@@ -43,6 +43,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-checkable" />
 
+## Drag-and-Drop Reordering
+
+Pass `sortable` and `onSort` to show a leading drag handle on each draggable row for vertical sibling reordering on both desktop (expanded subtrees move with their parent) and mobile drill-down views. `sortable` accepts either `true` or a per-node predicate — locked rows hide the handle and stay fixed while siblings can pass over them. Disabled in `checkable` mode:
+
+<ComponentPreview name="tree-sortable" />
+
 ## TreeSelect
 
 Supports controlled / uncontrolled `value`, `allowClear`, `size="sm"`, `disabled`, and native form submission through `name` / `required` (a hidden input). Pass the field label as `title` for the mobile Drawer header.
@@ -76,6 +82,8 @@ On phones, `TreeSelect` inside a bottom drawer opens as the [next page of that d
 | `checkStrictly` | `boolean` | `false` | Parents and children are checked independently |
 | `glass` | `boolean` | Inherited | Material of the checkboxes |
 | `disableMotion` | `boolean` | `false` | Disable the expand / collapse animation |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | Show a leading drag handle for pointer/touch sibling reordering on desktop and mobile (`true` or per-node predicate) |
+| `onSort` | `(parentId, ids) => void` | — | Called on drop with the parent id (`null` at root) and reordered sibling ids |
 
 ### `TreeSelect`
 
@@ -113,3 +121,4 @@ Accepts `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderL
 | `clear` | Clear |
 | `back` | Back |
 | `done` | Done |
+| `dragHandle` | Drag to reorder |

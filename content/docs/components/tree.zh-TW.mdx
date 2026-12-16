@@ -46,6 +46,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-checkable" />
 
+## 拖曳排序
+
+傳入 `sortable` 與 `onSort` 可拖動列來調整同層順序：桌面端大綱檢視直接按住列上下拖動（展開的子節點會隨父節點一起移動），行動端逐層進入檢視按住列尾手把拖動（不與頁面捲動衝突）。`sortable` 可傳 `true` 或依節點判斷的函式——不可拖動的節點會留在原位，其他同層項目可以越過它。勾選模式下停用：
+
+<ComponentPreview name="tree-sortable" />
+
 ## TreeSelect 樹形選擇
 
 支援受控 / 非受控 `value`、`allowClear` 清空、`size="sm"`、`disabled`，並可透過 `name` / `required` 參與原生表單提交（隱藏 input）。`title` 傳字段名，作為行動端 Drawer 的標題。
@@ -79,6 +85,8 @@ npx shadcn@latest add @liquid-glass/tree
 | `checkStrictly` | `boolean` | `false` | 父子勾選互不聯動 |
 | `glass` | `boolean` | 繼承 | 勾選框材質 |
 | `disableMotion` | `boolean` | `false` | 關閉展開收起動畫 |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | 開啟同層拖動排序（桌面端拖列，行動端拖列尾手把；傳 `true` 或依節點判斷，勾選模式下停用） |
+| `onSort` | `(parentId, ids) => void` | — | 拖動放手後回呼，傳入上層 id（頂層為 `null`）與重排後的同層 id 陣列 |
 
 ### `TreeSelect`
 
@@ -116,3 +124,4 @@ npx shadcn@latest add @liquid-glass/tree
 | `clear` | 清除 |
 | `back` | 返回 |
 | `done` | 完成 |
+| `dragHandle` | 拖動調整順序 |

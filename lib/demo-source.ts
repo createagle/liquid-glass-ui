@@ -26,6 +26,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 900,
     tabletHeight: 820,
   },
+  'data-table-sortable': {
+    title: 'Sortable Rows Data Table',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableSortableDemo',
+    mobileHeight: 900,
+    tabletHeight: 820,
+  },
   'button-liquid-hero': {
     title: 'Liquid Glass Button',
     filePath: 'components/demos/button-demos.tsx',
@@ -103,6 +110,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     title: 'Checkable Tree',
     filePath: 'components/demos/tree-demos.tsx',
     exportName: 'TreeCheckableDemo',
+    mobileHeight: 620,
+    tabletHeight: 520,
+  },
+  'tree-sortable': {
+    title: 'Sortable Tree',
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeSortableDemo',
     mobileHeight: 620,
     tabletHeight: 520,
   },

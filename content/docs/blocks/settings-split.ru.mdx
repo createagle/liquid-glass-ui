@@ -38,15 +38,17 @@ npx shadcn@latest add @liquid-glass/settings-split
 | Проп | Тип | По умолчанию | Описание |
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | — | Доступное имя навигации |
-| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `items` | `readonly T[]` | — | Элементы вида `{ key, active, label?, href?, onClick? }` с любыми дополнительными полями для `renderItem` |
+| `renderItem` | `(item: T, ctx: { layout: 'nav' \| 'tabs'; collapsed: boolean }) => ReactNode` | — | Обязательно; отрисовывает содержимое каждого пункта на десктопе (`nav`) и мобильных (`tabs`) |
 | `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | Свёрнуто до плиток иконок |
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | Ширина в развёрнутом виде; `onWidthChange` вызывается по завершении перетаскивания |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | Ограничения перетаскивания |
 | `linkComponent` | `ElementType` | `'a'` | Компонент для пунктов с `href` (напр. Next.js `Link`) |
 | `glass` | `boolean` | `true` | Стеклянная навигация и вкладки; `glass={false}` — 100% непрозрачно |
+| `disableMotion` | `boolean` | `false` | Отключает переходы ширины и анимацию индикатора Liquid Glass |
 | `locale` | `LiquidGlassLocaleInput` | Глобальный `locale` | Язык интерфейса экземпляра; переопределяет `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<SettingsSplitMessages>` | Встроенный текст | Переопределения текста с глубоким слиянием со встроенным текстом и глобальным `messages.settingsSplit` |
 
 ### `SettingsTabs`
 
-Автоматически рендерится внутри `SettingsSplit` на телефонах; используйте напрямую для собственного макета. Принимает `label`, `items`, `linkComponent`, `glass` и `className`.
+Автоматически рендерится внутри `SettingsSplit` на телефонах; используйте напрямую для собственного макета. Принимает `label`, `items`, `renderItem`, `linkComponent`, `glass`, `disableMotion` и `className`.

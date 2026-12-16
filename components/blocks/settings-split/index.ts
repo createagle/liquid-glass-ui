@@ -6,6 +6,7 @@ export {
   SETTINGS_SPLIT_MESSAGES_EN,
   SettingsSplit,
   SettingsTabs,
+  type SettingsItemRenderContext,
   type SettingsNavItem,
   type SettingsSplitMessages,
   type SettingsSplitProps,

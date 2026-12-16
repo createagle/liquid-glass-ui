@@ -2,6 +2,28 @@
 
 import * as React from "react"
 import { createPortal } from "react-dom"
+import {
+  closestCenter,
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DraggableSyntheticListeners,
+  type DragEndEvent,
+} from "@dnd-kit/core"
+import {
+  restrictToParentElement,
+  restrictToVerticalAxis,
+} from "@dnd-kit/modifiers"
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable"
+// Alias to avoid shadowing the global `CSS.escape` used below
+import { CSS as DndCSS } from "@dnd-kit/utilities"
 import { useDirection } from "@base-ui/react/direction-provider"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -11,6 +33,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
+  GripVerticalIcon,
   XIcon,
 } from "lucide-react"
 import {
@@ -46,21 +69,22 @@ export interface TreeMessages {
   clear: string
   back: string
   done: string
+  dragHandle: string
 }
 
 const TREE_MESSAGES: Record<LiquidGlassLocale, TreeMessages> = {
-  en: { title: "Select", empty: "No options", clear: "Clear", back: "Back", done: "Done" },
-  "zh-CN": { title: "请选择", empty: "暂无选项", clear: "清除", back: "返回", done: "完成" },
-  "zh-TW": { title: "請選擇", empty: "暫無選項", clear: "清除", back: "返回", done: "完成" },
-  ja: { title: "選択してください", empty: "項目がありません", clear: "クリア", back: "戻る", done: "完了" },
-  ko: { title: "선택하세요", empty: "항목이 없습니다", clear: "지우기", back: "뒤로", done: "완료" },
-  es: { title: "Seleccionar", empty: "Sin opciones", clear: "Borrar", back: "Atrás", done: "Listo" },
-  fr: { title: "Sélectionner", empty: "Aucune option", clear: "Effacer", back: "Retour", done: "Terminé" },
-  de: { title: "Auswählen", empty: "Keine Optionen", clear: "Löschen", back: "Zurück", done: "Fertig" },
-  pt: { title: "Selecionar", empty: "Sem opções", clear: "Limpar", back: "Voltar", done: "Concluir" },
-  ru: { title: "Выбрать", empty: "Нет вариантов", clear: "Очистить", back: "Назад", done: "Готово" },
-  it: { title: "Seleziona", empty: "Nessuna opzione", clear: "Cancella", back: "Indietro", done: "Fine" },
-  ar: { title: "اختر", empty: "لا توجد خيارات", clear: "مسح", back: "رجوع", done: "تم" },
+  en: { title: "Select", empty: "No options", clear: "Clear", back: "Back", done: "Done", dragHandle: "Drag to reorder" },
+  "zh-CN": { title: "请选择", empty: "暂无选项", clear: "清除", back: "返回", done: "完成", dragHandle: "拖动调整顺序" },
+  "zh-TW": { title: "請選擇", empty: "暫無選項", clear: "清除", back: "返回", done: "完成", dragHandle: "拖動調整順序" },
+  ja: { title: "選択してください", empty: "項目がありません", clear: "クリア", back: "戻る", done: "完了", dragHandle: "ドラッグして並べ替え" },
+  ko: { title: "선택하세요", empty: "항목이 없습니다", clear: "지우기", back: "뒤로", done: "완료", dragHandle: "드래그하여 순서 변경" },
+  es: { title: "Seleccionar", empty: "Sin opciones", clear: "Borrar", back: "Atrás", done: "Listo", dragHandle: "Arrastra para reordenar" },
+  fr: { title: "Sélectionner", empty: "Aucune option", clear: "Effacer", back: "Retour", done: "Terminé", dragHandle: "Glisser pour réorganiser" },
+  de: { title: "Auswählen", empty: "Keine Optionen", clear: "Löschen", back: "Zurück", done: "Fertig", dragHandle: "Zum Neuordnen ziehen" },
+  pt: { title: "Selecionar", empty: "Sem opções", clear: "Limpar", back: "Voltar", done: "Concluir", dragHandle: "Arraste para reordenar" },
+  ru: { title: "Выбрать", empty: "Нет вариантов", clear: "Очистить", back: "Назад", done: "Готово", dragHandle: "Перетащите, чтобы изменить порядок" },
+  it: { title: "Seleziona", empty: "Nessuna opzione", clear: "Cancella", back: "Indietro", done: "Fine", dragHandle: "Trascina per riordinare" },
+  ar: { title: "اختر", empty: "لا توجد خيارات", clear: "مسح", back: "رجوع", done: "تم", dragHandle: "اسحب لإعادة الترتيب" },
 }
 import {
   LiquidOpaqueSurface,
@@ -154,6 +178,18 @@ export interface TreeProps<T> {
   glass?: boolean
   /** Disables the expand / collapse height animation. */
   disableMotion?: boolean
+  /**
+   * Enables drag-and-drop reordering among siblings: `true` allows dragging any
+   * row, or pass a predicate per node (non-draggable rows stay in place and can
+   * be crossed over). Both desktop outline (moves the row with its expanded
+   * children) and mobile drill-down show a leading drag handle per draggable
+   * row. Disabled in `checkable` mode. Pointer/touch only; provide an
+   * alternative (e.g. an edit dialog) for keyboard users.
+   * @default false
+   */
+  sortable?: boolean | ((node: T) => boolean)
+  /** Called on drop with the parent id (`null` for top level) and the reordered sibling ids. */
+  onSort?: (parentId: string | null, ids: string[]) => void
   className?: string
   "aria-label"?: string
   "aria-labelledby"?: string
@@ -225,6 +261,107 @@ function TreeGroup({
       {children}
     </motion.ul>
   )
+}
+
+/** Drag state passed down to a sortable tree row. */
+type TreeRowDrag = {
+  setActivatorNodeRef?: (node: HTMLElement | null) => void
+  listeners?: DraggableSyntheticListeners
+  dragging: boolean
+}
+
+/** Sortable wrapper for an outline `<li>` so the row and its expanded subtree move together. */
+function SortableTreeItem({
+  id,
+  parentId,
+  disabled,
+  children,
+}: {
+  id: string
+  parentId: string | null
+  disabled: boolean
+  children: (drag: TreeRowDrag) => React.ReactNode
+}) {
+  const {
+    setNodeRef,
+    setActivatorNodeRef,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id, data: { parentId }, disabled })
+  return (
+    <li
+      ref={setNodeRef}
+      role="none"
+      className={isDragging ? "relative z-10" : undefined}
+      style={{ transform: DndCSS.Translate.toString(transform), transition }}
+    >
+      {children({
+        setActivatorNodeRef: disabled ? undefined : setActivatorNodeRef,
+        listeners: disabled ? undefined : listeners,
+        dragging: isDragging,
+      })}
+    </li>
+  )
+}
+
+/** Drag state passed down to a sortable mobile drill-down row. */
+type TreeDrillDrag = {
+  setNodeRef?: (node: HTMLElement | null) => void
+  setActivatorNodeRef?: (node: HTMLElement | null) => void
+  listeners?: DraggableSyntheticListeners
+  style?: React.CSSProperties
+  dragging: boolean
+}
+
+/** Sortable hook wrapper for a mobile drill-down row (activates via its leading drag handle). */
+function SortableDrillItem({
+  id,
+  parentId,
+  disabled,
+  children,
+}: {
+  id: string
+  parentId: string | null
+  disabled: boolean
+  children: (drag: TreeDrillDrag) => React.ReactNode
+}) {
+  const {
+    setNodeRef,
+    setActivatorNodeRef,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id, data: { parentId }, disabled })
+
+  return children({
+    setNodeRef,
+    setActivatorNodeRef: disabled ? undefined : setActivatorNodeRef,
+    listeners: disabled ? undefined : listeners,
+    style: { transform: DndCSS.Translate.toString(transform), transition },
+    dragging: isDragging,
+  })
+}
+
+/** Only match droppable targets that share the dragged item's parent. */
+const siblingsOnly: CollisionDetection = (args) => {
+  const parentId = args.active.data.current?.parentId
+  return closestCenter({
+    ...args,
+    droppableContainers: args.droppableContainers.filter(
+      (container) => container.data.current?.parentId === parentId
+    ),
+  })
+}
+
+/** Pointer/touch only: suppress dnd-kit's default English screen-reader announcements. */
+const SILENT_ANNOUNCEMENTS = {
+  onDragStart: () => undefined,
+  onDragOver: () => undefined,
+  onDragEnd: () => undefined,
+  onDragCancel: () => undefined,
 }
 
 /** `event.key` with ← → swapped in right-to-left layouts, where → points at the parent. */
@@ -340,6 +477,8 @@ function TreeRoot<T>({
   checkStrictly = false,
   glass: glassProp,
   disableMotion: disableMotionProp,
+  sortable = false,
+  onSort,
   className,
   ...ariaProps
 }: TreeProps<T>) {
@@ -651,8 +790,61 @@ function TreeRoot<T>({
     }
   }
 
-  const renderNodes = (nodes: T[], depth: number): React.ReactNode =>
-    nodes.map((node) => {
+  // Keep DndContext mounted whenever `onSort` is provided so toggling `sortable` does not remount the tree
+  const reorderable = !!onSort && !checkable
+  const isNodeSortable = (node: T) =>
+    reorderable &&
+    !(getDisabled?.(node) ?? false) &&
+    (typeof sortable === "function" ? sortable(node) : sortable)
+  // Show a leading drag column whenever at least one node is currently draggable so locked rows stay aligned
+  const showDragColumn =
+    reorderable &&
+    (typeof sortable === "function"
+      ? Array.from(metaMap.values()).some(({ node }) => isNodeSortable(node))
+      : sortable)
+  // Stable id avoids SSR/client hydration mismatch from dnd-kit's global counter
+  const dndId = React.useId()
+  const sensors = useSensors(
+    // Require 4px movement before starting a drag so normal clicks still select/expand
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } })
+  )
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    const parentId = (active.data.current?.parentId as string | null) ?? null
+    const siblings = parentId
+      ? (metaMap.get(parentId)?.childrenIds ?? [])
+      : data.map(getId)
+    const from = siblings.indexOf(String(active.id))
+    const to = siblings.indexOf(String(over.id))
+    if (from < 0 || to < 0) return
+    onSort?.(parentId, arrayMove(siblings, from, to))
+  }
+  const wrapDnd = (content: React.ReactNode) =>
+    reorderable ? (
+      <DndContext
+        id={dndId}
+        sensors={sensors}
+        collisionDetection={siblingsOnly}
+        // Restrict dragging vertically within the current sibling list
+        modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+        accessibility={{
+          announcements: SILENT_ANNOUNCEMENTS,
+          screenReaderInstructions: { draggable: "" },
+        }}
+        onDragEnd={onDragEnd}
+      >
+        {content}
+      </DndContext>
+    ) : (
+      content
+    )
+
+  const renderNodes = (
+    nodes: T[],
+    depth: number,
+    parentId: string | null = null
+  ): React.ReactNode => {
+    const items = nodes.map((node) => {
       const id = getId(node)
       const children = getChildren(node) ?? []
       const hasChildren = children.length > 0
@@ -663,12 +855,14 @@ function TreeRoot<T>({
       const isIndeterminate = !isChecked && indeterminateSet.has(id)
       const showCheck = isSelected && showSelectedCheck
       const icon = renderIcon?.(node, { expanded })
+      const canDrag = isNodeSortable(node)
 
-      return (
-        <li key={id} role="none">
+      const renderItem = (drag: TreeRowDrag) => (
+        <>
           <div
             data-slot="tree-row"
             data-id={id}
+            data-dragging={drag.dragging ? "" : undefined}
             role="treeitem"
             aria-level={depth + 1}
             aria-expanded={hasChildren ? expanded : undefined}
@@ -692,7 +886,10 @@ function TreeRoot<T>({
                   ? "font-medium text-(--liquid-blue)"
                   : // Navigation tree: whole-row highlight, same as an active Sidebar item
                     "bg-(--liquid-blue)/14 font-semibold text-(--liquid-blue) md:hover:bg-(--liquid-blue)/18 dark:bg-(--liquid-blue)/22 dark:md:hover:bg-(--liquid-blue)/26"),
-              "data-disabled:pointer-events-none data-disabled:opacity-40"
+              "data-disabled:pointer-events-none data-disabled:opacity-40",
+              // Lift the dragged row above siblings
+              drag.dragging &&
+                "bg-(--liquid-surface-sheet) shadow-[0_6px_18px_-4px_rgba(0,0,0,0.22)] md:hover:bg-(--liquid-surface-sheet) dark:shadow-[0_6px_18px_-4px_rgba(0,0,0,0.6)]"
             )}
             onClick={() => activateRow(id, node)}
             onFocus={(event) => {
@@ -700,6 +897,29 @@ function TreeRoot<T>({
             }}
             onKeyDown={(event) => onRowKeyDown(event, id, node)}
           >
+            {showDragColumn ? (
+              canDrag ? (
+                <button
+                  type="button"
+                  ref={drag.setActivatorNodeRef}
+                  data-slot="tree-drag-handle"
+                  aria-label={t.dragHandle}
+                  tabIndex={-1}
+                  {...drag.listeners}
+                  onClick={(event) => event.stopPropagation()}
+                  className={cn(
+                    "flex size-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-foreground/40 outline-none transition-colors",
+                    "hover:bg-black/[0.06] hover:text-foreground active:cursor-grabbing dark:hover:bg-white/[0.1]",
+                    appearance === "menu" &&
+                      "md:group-hover/tree-row:bg-transparent md:group-hover/tree-row:text-white/80 md:group-focus-visible/tree-row:text-white/80"
+                  )}
+                >
+                  <GripVerticalIcon className="size-3.5" />
+                </button>
+              ) : (
+                <span aria-hidden className="size-5 shrink-0" />
+              )
+            ) : null}
             {/* Top level has no indent spacer, otherwise it would cost an extra gap.
                 Each level indents by `--tree-indent`, 6px of which is the gap. */}
             {depth > 0 && (
@@ -779,13 +999,41 @@ function TreeRoot<T>({
           <AnimatePresence initial={false}>
             {expanded && (
               <TreeGroup key="group" animate={animate}>
-                {renderNodes(children, depth + 1)}
+                {renderNodes(children, depth + 1, id)}
               </TreeGroup>
             )}
           </AnimatePresence>
+        </>
+      )
+
+      return reorderable ? (
+        <SortableTreeItem
+          key={id}
+          id={id}
+          parentId={parentId}
+          disabled={!canDrag}
+        >
+          {renderItem}
+        </SortableTreeItem>
+      ) : (
+        <li key={id} role="none">
+          {renderItem({ dragging: false })}
         </li>
       )
     })
+
+    // Each level gets its own SortableContext so reordering stays within siblings
+    return reorderable ? (
+      <SortableContext
+        items={nodes.map(getId)}
+        strategy={verticalListSortingStrategy}
+      >
+        {items}
+      </SortableContext>
+    ) : (
+      items
+    )
+  }
 
   if (isMobile) {
     const levelNodes = levelParent
@@ -883,7 +1131,161 @@ function TreeRoot<T>({
       }
     }
 
-    return (
+    const levelParentId = levelParent?.id ?? null
+    const showDrillDragColumn =
+      reorderable && levelNodes.some((node) => isNodeSortable(node))
+
+    const renderDrillRows = () => {
+      const items = levelNodes.map((node) => {
+        const id = getId(node)
+        const hasChildren = (getChildren(node) ?? []).length > 0
+        const disabled = getDisabled?.(node) ?? false
+        const isSelected = selectionEnabled && selected === id
+        const isChecked = checkedSet.has(id)
+        const isIndeterminate = !isChecked && indeterminateSet.has(id)
+        const canDrag = isNodeSortable(node)
+
+        const renderRow = (drag: TreeDrillDrag) => (
+          <div
+            ref={drag.setNodeRef}
+            data-slot="tree-row"
+            data-id={id}
+            data-dragging={drag.dragging ? "" : undefined}
+            role="treeitem"
+            aria-level={levelDepth + 1}
+            aria-haspopup={hasChildren ? "tree" : undefined}
+            aria-selected={selectionEnabled ? isSelected : undefined}
+            aria-checked={
+              checkable
+                ? isIndeterminate
+                  ? "mixed"
+                  : isChecked
+                : undefined
+            }
+            aria-disabled={disabled || undefined}
+            data-selected={isSelected ? "" : undefined}
+            data-disabled={disabled ? "" : undefined}
+            tabIndex={id === tabStopId ? 0 : -1}
+            className={cn(
+              drillRowClassName,
+              isSelected &&
+                (showRadios
+                  ? "font-medium"
+                  : // Navigation tree: accent label, like an active Sidebar item
+                    "font-semibold text-(--liquid-blue)"),
+              drag.dragging &&
+                "relative z-10 rounded-xl bg-(--liquid-surface-sheet) shadow-[0_8px_24px_-6px_rgba(0,0,0,0.22)] dark:shadow-[0_8px_24px_-6px_rgba(0,0,0,0.6)]"
+            )}
+            style={drag.style}
+            onClick={() =>
+              hasChildren
+                ? pushLevel(id, Boolean(barSlot))
+                : activateRow(id, node)
+            }
+            onFocus={(event) => {
+              if (event.target === event.currentTarget) setFocusedId(id)
+            }}
+            onKeyDown={(event) => onDrillKeyDown(event, id, node)}
+          >
+            {showDrillDragColumn ? (
+              canDrag ? (
+                <button
+                  type="button"
+                  ref={drag.setActivatorNodeRef}
+                  data-slot="tree-drag-handle"
+                  aria-label={t.dragHandle}
+                  tabIndex={-1}
+                  {...drag.listeners}
+                  onClick={(event) => event.stopPropagation()}
+                  className="-ms-2 -my-1.5 flex size-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-foreground/40 outline-none active:cursor-grabbing active:bg-black/[0.06] active:text-foreground dark:active:bg-white/[0.1]"
+                >
+                  <GripVerticalIcon className="size-[18px]" />
+                </button>
+              ) : (
+                <span aria-hidden className="-ms-2 size-9 shrink-0" />
+              )
+            ) : null}
+            {checkable ? (
+              <span
+                className="-my-2 -ms-1 flex shrink-0 items-center self-stretch py-2 pe-1 ps-1"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <Checkbox
+                  glass={glass}
+                  checked={isChecked}
+                  indeterminate={isIndeterminate}
+                  disabled={disabled}
+                  tabIndex={-1}
+                  onCheckedChange={() => toggleCheck(id)}
+                />
+              </span>
+            ) : null}
+            {radioColumn ? (
+              <span
+                data-slot="tree-radio"
+                className="-my-2 -ms-1 flex shrink-0 items-center self-stretch py-2 pe-1 ps-1"
+                onClick={(event) => event.stopPropagation()}
+              >
+                {isNodeSelectable(node) ? (
+                  <RadioGroup
+                    value={isSelected ? id : null}
+                    onValueChange={() => activateRow(id, node)}
+                    glass={glass}
+                    className="contents"
+                  >
+                    <RadioGroupItem
+                      value={id}
+                      disabled={disabled}
+                      tabIndex={-1}
+                      aria-label={
+                        typeof renderLabel(node) === "string"
+                          ? (renderLabel(node) as string)
+                          : undefined
+                      }
+                    />
+                  </RadioGroup>
+                ) : (
+                  <span aria-hidden className="size-[22px]" />
+                )}
+              </span>
+            ) : null}
+            {renderDrillIcon(node, false)}
+            <span className="min-w-0 flex-1 truncate">{renderLabel(node)}</span>
+            {hasChildren ? (
+              <ChevronRightIcon className="size-[18px] text-foreground/40 rtl:rotate-180" />
+            ) : null}
+          </div>
+        )
+
+        return reorderable ? (
+          <SortableDrillItem
+            key={id}
+            id={id}
+            parentId={levelParentId}
+            disabled={!canDrag}
+          >
+            {renderRow}
+          </SortableDrillItem>
+        ) : (
+          <React.Fragment key={id}>
+            {renderRow({ dragging: false })}
+          </React.Fragment>
+        )
+      })
+
+      return reorderable ? (
+        <SortableContext
+          items={levelNodes.map(getId)}
+          strategy={verticalListSortingStrategy}
+        >
+          {items}
+        </SortableContext>
+      ) : (
+        items
+      )
+    }
+
+    return wrapDnd(
       <div
         ref={rootRef as React.RefObject<HTMLDivElement>}
         role="tree"
@@ -956,106 +1358,7 @@ function TreeRoot<T>({
 
             {levelNodes.length > 0 ? (
               <div role="group" className={drillCardClassName}>
-                {levelNodes.map((node) => {
-                  const id = getId(node)
-                  const hasChildren = (getChildren(node) ?? []).length > 0
-                  const disabled = getDisabled?.(node) ?? false
-                  const isSelected = selectionEnabled && selected === id
-                  const isChecked = checkedSet.has(id)
-                  const isIndeterminate = !isChecked && indeterminateSet.has(id)
-                  return (
-                    <div
-                      key={id}
-                      data-slot="tree-row"
-                      data-id={id}
-                      role="treeitem"
-                      aria-level={levelDepth + 1}
-                      aria-haspopup={hasChildren ? "tree" : undefined}
-                      aria-selected={selectionEnabled ? isSelected : undefined}
-                      aria-checked={
-                        checkable
-                          ? isIndeterminate
-                            ? "mixed"
-                            : isChecked
-                          : undefined
-                      }
-                      aria-disabled={disabled || undefined}
-                      data-selected={isSelected ? "" : undefined}
-                      data-disabled={disabled ? "" : undefined}
-                      tabIndex={id === tabStopId ? 0 : -1}
-                      className={cn(
-                        drillRowClassName,
-                        isSelected &&
-                          (showRadios
-                            ? "font-medium"
-                            : // Navigation tree: accent label, like an active Sidebar item
-                              "font-semibold text-(--liquid-blue)")
-                      )}
-                      onClick={() =>
-                        hasChildren
-                          ? pushLevel(id, Boolean(barSlot))
-                          : activateRow(id, node)
-                      }
-                      onFocus={(event) => {
-                        if (event.target === event.currentTarget)
-                          setFocusedId(id)
-                      }}
-                      onKeyDown={(event) => onDrillKeyDown(event, id, node)}
-                    >
-                      {checkable ? (
-                        <span
-                          className="-my-2 -ms-1 flex shrink-0 items-center self-stretch py-2 pe-1 ps-1"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          <Checkbox
-                            glass={glass}
-                            checked={isChecked}
-                            indeterminate={isIndeterminate}
-                            disabled={disabled}
-                            tabIndex={-1}
-                            onCheckedChange={() => toggleCheck(id)}
-                          />
-                        </span>
-                      ) : null}
-                      {radioColumn ? (
-                        <span
-                          data-slot="tree-radio"
-                          className="-my-2 -ms-1 flex shrink-0 items-center self-stretch py-2 pe-1 ps-1"
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          {isNodeSelectable(node) ? (
-                            <RadioGroup
-                              value={isSelected ? id : null}
-                              onValueChange={() => activateRow(id, node)}
-                              glass={glass}
-                              className="contents"
-                            >
-                              <RadioGroupItem
-                                value={id}
-                                disabled={disabled}
-                                tabIndex={-1}
-                                aria-label={
-                                  typeof renderLabel(node) === "string"
-                                    ? (renderLabel(node) as string)
-                                    : undefined
-                                }
-                              />
-                            </RadioGroup>
-                          ) : (
-                            <span aria-hidden className="size-[22px]" />
-                          )}
-                        </span>
-                      ) : null}
-                      {renderDrillIcon(node, false)}
-                      <span className="min-w-0 flex-1 truncate">
-                        {renderLabel(node)}
-                      </span>
-                      {hasChildren ? (
-                        <ChevronRightIcon className="size-[18px] text-foreground/40 rtl:rotate-180" />
-                      ) : null}
-                    </div>
-                  )
-                })}
+                {renderDrillRows()}
               </div>
             ) : null}
           </TreeDrillLevel>
@@ -1064,7 +1367,7 @@ function TreeRoot<T>({
     )
   }
 
-  return (
+  return wrapDnd(
     <ul
       ref={rootRef as React.RefObject<HTMLUListElement>}
       role="tree"

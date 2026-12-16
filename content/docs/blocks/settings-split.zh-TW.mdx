@@ -41,16 +41,18 @@ npx shadcn@latest add @liquid-glass/settings-split
 | 屬性 | 類型 | 默認值 | 說明 |
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | — | 導航的無障礙名稱 |
-| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `items` | `readonly T[]` | — | 只需包含 `{ key, active, label?, href?, onClick? }`，可自由擴展任意業務欄位供 `renderItem` 使用 |
+| `renderItem` | `(item: T, ctx: { layout: 'nav' \| 'tabs'; collapsed: boolean }) => ReactNode` | — | 必傳；自行算繪桌面端（`nav`）與行動端（`tabs`）的每個選項內容 |
 | `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | 收起為只顯示圖標塊 |
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | 展開寬度；`onWidthChange` 在拖動結束時觸發 |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | 拖動範圍 |
 | `linkComponent` | `ElementType` | `'a'` | 算繪帶 `href` 的項（如 Next.js `Link`） |
 | `glass` | `boolean` | `true` | 玻璃導航與標籤；`glass={false}` 為 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | 關閉調寬過渡與液態玻璃指示器動效 |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<SettingsSplitMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.settingsSplit` 之上 |
 
 ### `SettingsTabs`
 
-手機端由 `SettingsSplit` 自動算繪；自定義佈局時也可單獨使用，接收 `label`、`items`、`linkComponent`、`glass`、`className`。
+手機端由 `SettingsSplit` 自動算繪；自定義佈局時也可單獨使用，接收 `label`、`items`、`renderItem`、`linkComponent`、`glass`、`disableMotion`、`className`。
 

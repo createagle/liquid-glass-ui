@@ -38,15 +38,17 @@ npx shadcn@latest add @liquid-glass/settings-split
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | — | Barrierefreier Name der Navigation |
-| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `items` | `readonly T[]` | — | Einträge mit `{ key, active, label?, href?, onClick? }` plus beliebigen Feldern für `renderItem` |
+| `renderItem` | `(item: T, ctx: { layout: 'nav' \| 'tabs'; collapsed: boolean }) => ReactNode` | — | Erforderlich; rendert den Inhalt jedes Eintrags für Desktop (`nav`) und Mobil (`tabs`) |
 | `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | Auf Symbolkacheln eingeklappt |
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | Ausgeklappte Breite; `onWidthChange` feuert am Ende des Ziehens |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | Ziehgrenzen |
 | `linkComponent` | `ElementType` | `'a'` | Rendert Einträge mit `href` (z. B. Next.js `Link`) |
 | `glass` | `boolean` | `true` | Glas-Navigation und -Tabs; `glass={false}` ist 100 % deckend |
+| `disableMotion` | `boolean` | `false` | Deaktiviert Größenübergänge und Liquid-Glass-Indikator-Animationen |
 | `locale` | `LiquidGlassLocaleInput` | Globales `locale` | UI-Sprache dieser Instanz; überschreibt `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<SettingsSplitMessages>` | Standardtexte | Textüberschreibungen, zusammengeführt mit Standardtexten und globalem `messages.settingsSplit` |
 
 ### `SettingsTabs`
 
-Wird auf Smartphones automatisch von `SettingsSplit` gerendert; für eigene Layouts direkt nutzbar. Akzeptiert `label`, `items`, `linkComponent`, `glass` und `className`.
+Wird auf Smartphones automatisch von `SettingsSplit` gerendert; für eigene Layouts direkt nutzbar. Akzeptiert `label`, `items`, `renderItem`, `linkComponent`, `glass`, `disableMotion` und `className`.

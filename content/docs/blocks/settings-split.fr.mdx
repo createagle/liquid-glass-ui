@@ -38,15 +38,17 @@ npx shadcn@latest add @liquid-glass/settings-split
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | — | Nom accessible de la navigation |
-| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `items` | `readonly T[]` | — | Éléments contenant `{ key, active, label?, href?, onClick? }` plus tous les champs personnalisés pour `renderItem` |
+| `renderItem` | `(item: T, ctx: { layout: 'nav' \| 'tabs'; collapsed: boolean }) => ReactNode` | — | Requis ; rend le contenu de chaque élément sur ordinateur (`nav`) et mobile (`tabs`) |
 | `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | Replié en tuiles d'icônes |
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | Largeur dépliée ; `onWidthChange` se déclenche en fin de glissement |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | Limites de redimensionnement |
 | `linkComponent` | `ElementType` | `'a'` | Rendu des éléments avec `href` (ex. `Link` Next.js) |
 | `glass` | `boolean` | `true` | Navigation et onglets en verre ; `glass={false}` est 100 % opaque |
+| `disableMotion` | `boolean` | `false` | Désactive les transitions de largeur et l'animation de l'indicateur Liquid Glass |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Langue d'interface de cette instance ; remplace `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<SettingsSplitMessages>` | Texte intégré | Surcharges de texte fusionnées avec le texte intégré et `messages.settingsSplit` global |
 
 ### `SettingsTabs`
 
-Affiché automatiquement par `SettingsSplit` sur téléphone ; utilisez-le directement pour une mise en page personnalisée. Accepte `label`, `items`, `linkComponent`, `glass` et `className`.
+Affiché automatiquement par `SettingsSplit` sur téléphone ; utilisez-le directement pour une mise en page personnalisée. Accepte `label`, `items`, `renderItem`, `linkComponent`, `glass`, `disableMotion` et `className`.

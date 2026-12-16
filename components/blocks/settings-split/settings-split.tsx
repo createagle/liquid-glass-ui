@@ -12,6 +12,7 @@ import {
   type LiquidGlassTextProps,
   useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
+import { useLiquidIndicator } from "@/components/ui/liquid-indicator"
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -19,6 +20,7 @@ import {
   OverGlass,
   useGlassPanel,
   useInheritedGlass,
+  useOverGlass,
 } from "@/components/ui/liquid-surface"
 import {
   Tooltip,
@@ -26,20 +28,26 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
-/** One navigation entry: a link when it has `href`, otherwise a button (in-page switch). */
+/**
+ * Minimal navigation entry contract required by `SettingsSplit` / `SettingsTabs`:
+ * a link when it has `href`, otherwise a button. Extend with any domain fields
+ * your `renderItem` needs (icons, subtitles, badges, counts…).
+ */
 export interface SettingsNavItem {
   key: string
-  /** Name; also the screen-reader label and tooltip while collapsed. */
-  title: string
-  subtitle?: React.ReactNode
-  icon: React.ComponentType<{ className?: string }>
-  /** Background of the iOS Settings-style icon tile, e.g. `bg-(--liquid-blue)` or `bg-linear-to-br from-sky-400 to-blue-600`. */
-  tile: string
+  /** Accessible name and tooltip text while the desktop navigation is collapsed. */
+  label?: string
   active: boolean
   href?: string
   onClick?: () => void
-  /** Small mark after the name (e.g. "Unsaved"); an orange dot while collapsed and on the phone tabs. */
-  badge?: React.ReactNode
+}
+
+/** Layout context passed to `renderItem`. */
+export interface SettingsItemRenderContext {
+  /** Where the item is rendered: `"nav"` on desktop (`>= 768px`), `"tabs"` on phones (`< 768px`). */
+  layout: "nav" | "tabs"
+  /** `true` when the desktop navigation is collapsed to its icon rail (always `false` in `"tabs"`). */
+  collapsed: boolean
 }
 
 export interface SettingsSplitMessages {
@@ -80,10 +88,14 @@ type LinkComponent = React.ElementType<
   React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }
 >
 
-export interface SettingsSplitProps {
+export interface SettingsSplitProps<
+  T extends SettingsNavItem = SettingsNavItem,
+> {
   /** Accessible name of the navigation. */
   label: string
-  items: SettingsNavItem[]
+  items: readonly T[]
+  /** Renders the content of each item for both desktop (`layout: "nav"`) and mobile (`layout: "tabs"`). */
+  renderItem: (item: T, context: SettingsItemRenderContext) => React.ReactNode
   /** Collapsed to icons (controlled). */
   collapsed?: boolean
   defaultCollapsed?: boolean
@@ -108,6 +120,8 @@ export interface SettingsSplitProps {
    * @default true
    */
   glass?: boolean
+  /** Disables resize transitions and the liquid glass selection indicator animation. */
+  disableMotion?: boolean
   /** UI language of this component; overrides the global `locale`. */
   locale?: LiquidGlassLocaleInput
   messages?: Partial<SettingsSplitMessages>
@@ -145,14 +159,15 @@ function useControllable<V>(
  * drag `SNAP` past the minimum to collapse to icons (and back out to expand),
  * click to toggle. On phones the navigation becomes `SettingsTabs` above the content.
  */
-export function SettingsSplit({
+export function SettingsSplit<T extends SettingsNavItem = SettingsNavItem>({
   locale,
   messages,
   ...props
-}: React.ComponentProps<typeof SettingsSplitRoot> & LiquidGlassTextProps<SettingsSplitMessages>) {
+}: SettingsSplitProps<T> & LiquidGlassTextProps<SettingsSplitMessages>) {
   return (
     <LiquidGlassComponentConfig
       glass={props.glass}
+      disableMotion={props.disableMotion}
       component="settingsSplit"
       locale={locale}
       messages={messages}
@@ -162,9 +177,10 @@ export function SettingsSplit({
   )
 }
 
-function SettingsSplitRoot({
+function SettingsSplitRoot<T extends SettingsNavItem>({
   label,
   items,
+  renderItem,
   collapsed: collapsedProp,
   defaultCollapsed = false,
   onCollapsedChange,
@@ -175,11 +191,12 @@ function SettingsSplitRoot({
   maxWidth = SETTINGS_NAV_MAX_WIDTH,
   linkComponent,
   glass,
+  disableMotion: disableMotionProp,
   messages: messagesProp,
   className,
   children,
-}: SettingsSplitProps) {
-  const reduceMotion = useLiquidReducedMotion()
+}: SettingsSplitProps<T>) {
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const text = useLiquidGlassTranslation(
     "settingsSplit",
     SETTINGS_SPLIT_MESSAGES,
@@ -307,9 +324,11 @@ function SettingsSplitRoot({
         <SettingsNav
           label={label}
           items={items}
+          renderItem={renderItem}
           collapsed={collapsed}
           linkComponent={linkComponent}
           glass={glass}
+          disableMotion={disableMotionProp}
         />
       </div>
       <button
@@ -350,8 +369,10 @@ function SettingsSplitRoot({
         <SettingsTabs
           label={label}
           items={items}
+          renderItem={renderItem}
           linkComponent={linkComponent}
           glass={glass}
+          disableMotion={disableMotionProp}
         />
         {children}
       </div>
@@ -359,24 +380,119 @@ function SettingsSplitRoot({
   )
 }
 
+/** Shared Liquid Glass sliding/refracting indicator for `SettingsNav` and `SettingsTabs`. */
+function useSettingsIndicator({
+  slot,
+  itemSelector,
+  items,
+  activeKey,
+  horizontal,
+  glass,
+  motion,
+  scrub,
+  swell,
+  radius,
+  layoutKey,
+}: {
+  slot: string
+  itemSelector: string
+  items: readonly SettingsNavItem[]
+  activeKey: string | undefined
+  horizontal: boolean
+  glass: boolean
+  motion: boolean
+  scrub: boolean | "active-touch"
+  swell: { padX: number; padY: number }
+  radius?: number
+  layoutKey?: unknown
+}) {
+  const hasLinks = items.some((item) => Boolean(item.href))
+  const { listRef, isDragging, pointerHandlers, indicator, droplet } =
+    useLiquidIndicator({
+      slot,
+      item: itemSelector,
+      valueAttribute: "data-key",
+      activeValue: activeKey,
+      onSelect: (key, element) => {
+        const target = items.find((item) => item.key === key)
+        if (target?.href) element.click()
+        else target?.onClick?.()
+      },
+      selectOn: hasLinks ? "release" : "move",
+      horizontal,
+      motion,
+      lens: motion && glass,
+      scrub: !motion || activeKey === undefined ? false : scrub,
+      swell,
+      radius,
+      layoutKey,
+    })
+
+  // Suppress the browser's synthetic trailing click after a pointer drag ends.
+  const dragged = React.useRef(false)
+  const listProps = {
+    "data-dragging": isDragging ? "true" : undefined,
+    ...pointerHandlers,
+    onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      dragged.current = false
+      pointerHandlers.onPointerDown(event)
+    },
+    onPointerUp: (event: React.PointerEvent<HTMLElement>) => {
+      dragged.current = isDragging
+      pointerHandlers.onPointerUp(event)
+    },
+    onClickCapture: (event: React.MouseEvent<HTMLElement>) => {
+      if (!dragged.current || !event.nativeEvent.isTrusted) return
+      dragged.current = false
+      event.preventDefault()
+      event.stopPropagation()
+    },
+  }
+
+  return { listRef, isDragging, listProps, indicator, droplet }
+}
+
 /**
- * The left list (iOS Settings: colored icon tile + name + description) on a
- * Liquid Glass panel; shows only the tiles while collapsed.
+ * The left navigation list on a Liquid Glass panel; each row's content is
+ * rendered via `renderItem(item, { layout: "nav", collapsed })`.
  */
-function SettingsNav({
+function SettingsNav<T extends SettingsNavItem>({
   label,
   items,
+  renderItem,
   collapsed,
   linkComponent: Link = "a",
   glass,
+  disableMotion: disableMotionProp,
 }: {
   label: string
-  items: SettingsNavItem[]
+  items: readonly T[]
+  renderItem: (item: T, context: SettingsItemRenderContext) => React.ReactNode
   collapsed: boolean
   linkComponent?: LinkComponent
   glass?: boolean
+  disableMotion?: boolean
 }) {
   const { isGlass, opaque } = useGlassPanel(glass)
+  const resolvedGlass = useInheritedGlass(glass)
+  const onGlass = useOverGlass()
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
+  const isMotionEnabled = !reduceMotion
+  const activeKey = items.find((item) => item.active)?.key
+
+  const { listRef, listProps, indicator, droplet } = useSettingsIndicator({
+    slot: "settings-nav",
+    itemSelector: '[data-slot="settings-nav-item"]',
+    items,
+    activeKey,
+    horizontal: false,
+    glass: resolvedGlass,
+    motion: isMotionEnabled,
+    scrub: true,
+    swell: { padX: 7, padY: 6 },
+    radius: 12,
+    layoutKey: `${collapsed}-${resolvedGlass}`,
+  })
 
   return (
     <nav
@@ -384,7 +500,7 @@ function SettingsNav({
       data-slot="settings-nav"
       data-collapsed={collapsed || undefined}
       className={cn(
-        "relative isolate flex h-full flex-col gap-0.5 rounded-[22px] p-2",
+        "relative isolate flex h-full flex-col rounded-[22px] p-2",
         isGlass
           ? // Same elevation as the floating glass Sidebar panel
             "bg-transparent shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]"
@@ -399,201 +515,245 @@ function SettingsNav({
             radius={22}
             bezel={20}
             size="large"
+            className="z-0"
           />
         ) : null}
-        <OverGlass enabled={isGlass} opaque={opaque}>
-          {items.map((item) => {
-            const Icon = item.icon
-            const className = cn(
-              "group/settings-item flex items-center gap-3 rounded-[12px] px-2.5 py-2 text-start outline-none",
-              "transition-colors duration-150 hover:bg-black/[0.045] active:bg-black/[0.07] dark:hover:bg-white/[0.07] dark:active:bg-white/[0.11]",
-              "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
-              // Active: same tint as an active Sidebar item
-              item.active &&
-                "bg-(--liquid-blue)/14 hover:bg-(--liquid-blue)/18 dark:bg-(--liquid-blue)/22 dark:hover:bg-(--liquid-blue)/26"
-            )
-            const body = (
-              <>
-                <span
-                  className={cn(
-                    "relative grid size-8 shrink-0 place-items-center rounded-[9px] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(0,0,0,0.12)]",
-                    item.tile
-                  )}
-                >
-                  <Icon className="size-[17px]" />
-                  {collapsed && item.badge ? (
-                    <BadgeDot className="absolute -top-0.5 -end-0.5 ring-2 ring-background" />
-                  ) : null}
-                </span>
-                <span
-                  className={cn(
-                    "flex min-w-0 flex-1 flex-col",
-                    collapsed && "hidden"
-                  )}
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span
-                      className={cn(
-                        "min-w-0 flex-1 truncate text-[14px] leading-5 font-medium text-foreground",
-                        item.active && "font-semibold text-(--liquid-blue)"
-                      )}
-                    >
-                      {item.title}
-                    </span>
-                    {item.badge}
-                  </span>
-                  {item.subtitle ? (
-                    <span className="truncate text-[12px] leading-4 text-muted-foreground">
-                      {item.subtitle}
-                    </span>
-                  ) : null}
-                </span>
-              </>
-            )
-            const common = {
-              "aria-current": item.active ? ("page" as const) : undefined,
-              // Only the tile is left while collapsed: the name goes to screen readers and the tooltip.
-              "aria-label": collapsed ? item.title : undefined,
-              "data-active": item.active || undefined,
-              className,
-            }
-            const control = item.href ? (
-              <Link href={item.href} {...common}>
-                {body}
-              </Link>
-            ) : (
-              <button type="button" onClick={item.onClick} {...common}>
-                {body}
-              </button>
-            )
-            return collapsed ? (
-              <Tooltip key={item.key}>
-                <TooltipTrigger render={control} />
-                <TooltipContent side="inline-end">{item.title}</TooltipContent>
-              </Tooltip>
-            ) : (
-              <React.Fragment key={item.key}>{control}</React.Fragment>
-            )
-          })}
-        </OverGlass>
+        <div
+          ref={listRef}
+          data-slot="settings-nav-list"
+          data-surface={onGlass ? "over-glass" : undefined}
+          className={cn(
+            "group/settings-nav-list relative flex flex-1 flex-col gap-0.5 select-none",
+            isMotionEnabled && "touch-pan-x"
+          )}
+          {...listProps}
+        >
+          {indicator}
+          <OverGlass enabled={isGlass} opaque={opaque}>
+            {items.map((item) => {
+              const className = cn(
+                "group/settings-item relative z-10 flex cursor-pointer items-center gap-3 rounded-[12px] px-2.5 py-2 text-start outline-none select-none",
+                "transition-colors duration-150 not-data-active:hover:bg-black/[0.045] dark:not-data-active:hover:bg-white/[0.07]",
+                "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
+                "[&_svg]:pointer-events-none [&_svg]:shrink-0"
+              )
+              const body = renderItem(item, { layout: "nav", collapsed })
+              const common = {
+                draggable: false,
+                "data-slot": "settings-nav-item",
+                "data-key": item.key,
+                "aria-current": item.active ? ("page" as const) : undefined,
+                // While collapsed, expose `item.label` to screen readers and the tooltip.
+                "aria-label": collapsed ? item.label : undefined,
+                "data-active": item.active ? "" : undefined,
+                className,
+              }
+              const control = item.href ? (
+                <Link href={item.href} {...common}>
+                  {body}
+                </Link>
+              ) : (
+                <button type="button" onClick={item.onClick} {...common}>
+                  {body}
+                </button>
+              )
+              return collapsed && item.label ? (
+                <Tooltip key={item.key}>
+                  <TooltipTrigger render={control} />
+                  <TooltipContent side="inline-end">{item.label}</TooltipContent>
+                </Tooltip>
+              ) : (
+                <React.Fragment key={item.key}>{control}</React.Fragment>
+              )
+            })}
+          </OverGlass>
+          {droplet}
+        </div>
       </LiquidOpaqueSurface>
     </nav>
   )
 }
 
-export interface SettingsTabsProps {
+export interface SettingsTabsProps<
+  T extends SettingsNavItem = SettingsNavItem,
+> {
   label: string
-  items: SettingsNavItem[]
+  items: readonly T[]
+  /** Renders the content of each tab (`layout: "tabs"`, `collapsed: false`). */
+  renderItem: (item: T, context: SettingsItemRenderContext) => React.ReactNode
   linkComponent?: LinkComponent
   /** Liquid Glass track (same material as a glass `TabsList`); `false` renders it opaque. @default true */
   glass?: boolean
+  /** Disables the liquid glass indicator animation and drag scrubbing. */
+  disableMotion?: boolean
   className?: string
 }
 
 /**
- * Phone navigation (hidden from `md` up): an iOS 27 segmented capsule. Labels
- * never wrap; they share the row when they fit, otherwise the strip scrolls
- * sideways (no scrollbar), keeping the current tab in view. `SettingsSplit`
- * renders it automatically; use it directly for a custom layout.
+ * Phone navigation (hidden from `md` up): an iOS 27 segmented capsule with the
+ * same Liquid Glass sliding droplet indicator as `Tabs`. Labels never wrap;
+ * they share the row when they fit (with drag-to-scrub), otherwise the strip
+ * scrolls sideways (no scrollbar), keeping the current tab in view.
+ * `SettingsSplit` renders it automatically; use it directly for a custom layout.
  */
-export function SettingsTabs(props: React.ComponentProps<typeof SettingsTabsImpl>) {
+export function SettingsTabs<T extends SettingsNavItem = SettingsNavItem>(
+  props: SettingsTabsProps<T>
+) {
   // The component's own settings reach everything it renders (parts, children, overlays)
   return (
     <LiquidGlassConfig
       glass={props.glass}
+      disableMotion={props.disableMotion}
     >
       <SettingsTabsImpl {...props} />
     </LiquidGlassConfig>
   )
 }
 
-function SettingsTabsImpl({
+function SettingsTabsImpl<T extends SettingsNavItem>({
   label,
   items,
+  renderItem,
   linkComponent: Link = "a",
   glass: glassProp,
+  disableMotion: disableMotionProp,
   className,
-}: SettingsTabsProps) {
+}: SettingsTabsProps<T>) {
   const glass = useInheritedGlass(glassProp)
+  const onGlass = useOverGlass()
+  const reduceMotion = useLiquidReducedMotion(disableMotionProp)
+  const isMotionEnabled = !reduceMotion
+  const isGlassSurface = glass && !onGlass
+
   const navRef = React.useRef<HTMLElement>(null)
+  const [overflowing, setOverflowing] = React.useState(false)
   const activeKey = items.find((item) => item.active)?.key
 
+  const { listRef, isDragging, listProps, indicator, droplet } =
+    useSettingsIndicator({
+      slot: "settings-tabs",
+      itemSelector: '[data-slot="settings-tab"]',
+      items,
+      activeKey,
+      horizontal: true,
+      glass,
+      motion: isMotionEnabled,
+      // When overflowing, mouse can scrub from anywhere; touch scrubs from the active pill and pans elsewhere.
+      scrub: overflowing ? "active-touch" : true,
+      swell: { padX: 11, padY: 9 },
+      layoutKey: `${glass}-${overflowing}-${items.length}`,
+    })
+
   React.useEffect(() => {
+    const nav = navRef.current
+    const list = listRef.current
+    if (!nav || !list) return
+    const update = () => {
+      if (nav.clientWidth === 0) return
+      setOverflowing(list.offsetWidth > nav.clientWidth + 1)
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(nav)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [listRef])
+
+  React.useEffect(() => {
+    if (isDragging) return
     const nav = navRef.current
     const current = nav?.querySelector<HTMLElement>("[aria-current=page]")
     if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return
     // Scroll only the strip, never the page.
     nav.scrollTo({
       left: current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2,
+      behavior: reduceMotion ? "auto" : "smooth",
     })
-  }, [activeKey])
+  }, [activeKey, isDragging, reduceMotion])
 
   return (
     // The glass layer lives on this wrapper: inside the scroller it would scroll away.
     <div
       data-slot="settings-tabs"
+      data-glass={isGlassSurface ? "true" : undefined}
+      data-surface={onGlass ? "over-glass" : undefined}
       className={cn(
         "relative isolate shrink-0 rounded-full md:hidden",
-        glass
-          ? "text-(--lq-text) dark:text-white"
-          : "bg-white shadow-[0_10px_30px_-8px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92)] dark:bg-[#1c1c1e] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22)]",
+        onGlass
+          ? "bg-(--liquid-fill-over-glass) text-neutral-800/75 dark:text-white/75"
+          : glass
+            ? "text-neutral-800/75 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.5)] dark:text-white/75 dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.08)]"
+            : "bg-white shadow-[0_10px_30px_-8px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92)] dark:bg-[#1c1c1e] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22)]",
         className
       )}
     >
-      {glass ? <LiquidSurfaceBackdrop size="small" /> : null}
+      {isGlassSurface ? (
+        <LiquidSurfaceBackdrop size="small" className="z-0" />
+      ) : null}
       <nav
         ref={navRef}
         aria-label={label}
-        // relative: tabs' offsetLeft is measured from the strip.
-        className="relative flex gap-1 overflow-x-auto overscroll-x-contain rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "relative",
+          // Negative vertical margin + matching padding gives the swollen liquid droplet
+          // room to expand past the track without being clipped by `overflow-x-auto`.
+          overflowing
+            ? "pointer-events-none -my-3 overflow-x-auto overscroll-x-contain rounded-[24px] py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            : "rounded-full"
+        )}
       >
-        {items.map((item) => {
-          const tabClassName = cn(
-            "flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 text-[15px] font-medium whitespace-nowrap text-foreground/70 outline-none",
-            "transition-[background-color,color] duration-200 active:bg-black/[0.05] dark:active:bg-white/[0.08]",
-            "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 focus-visible:ring-inset",
-            // Same resting thumb as the segmented Tabs: constant, never fades with the glass tint
-            item.active &&
-              "bg-[rgba(120,120,128,0.16)] font-semibold text-foreground dark:bg-[rgba(120,120,128,0.32)]"
-          )
-          const body = (
-            <>
-              {item.title}
-              {item.badge ? <BadgeDot /> : null}
-            </>
-          )
-          const ariaCurrent = item.active ? ("page" as const) : undefined
-          return item.href ? (
-            <Link
-              key={item.key}
-              href={item.href}
-              aria-current={ariaCurrent}
-              className={tabClassName}
-            >
-              {body}
-            </Link>
-          ) : (
-            <button
-              key={item.key}
-              type="button"
-              aria-current={ariaCurrent}
-              onClick={item.onClick}
-              className={tabClassName}
-            >
-              {body}
-            </button>
-          )
-        })}
+        <div
+          ref={listRef}
+          data-slot="settings-tabs-list"
+          data-surface={onGlass ? "over-glass" : undefined}
+          className={cn(
+            "pointer-events-auto relative isolate flex min-w-full w-max items-center gap-1 p-1 select-none",
+            !overflowing && isMotionEnabled && "touch-pan-y"
+          )}
+          {...listProps}
+        >
+          {indicator}
+          <OverGlass enabled={isGlassSurface}>
+            {items.map((item) => {
+              const tabClassName = cn(
+                "relative z-10 flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[15px] font-medium whitespace-nowrap text-neutral-700 outline-none select-none",
+                "transition-colors duration-200 hover:text-neutral-950 data-active:font-semibold data-active:text-neutral-950 dark:text-white/75 dark:hover:text-white dark:data-active:text-white",
+                "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 focus-visible:ring-inset",
+                "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+                // On an overflowing strip, keep the active pill scrubbing on touch while other pills pan the strip.
+                overflowing && isMotionEnabled && "data-active:touch-pan-y"
+              )
+              const body = renderItem(item, {
+                layout: "tabs",
+                collapsed: false,
+              })
+              const common = {
+                draggable: false,
+                "data-slot": "settings-tab",
+                "data-key": item.key,
+                "data-active": item.active ? "" : undefined,
+                "aria-current": item.active ? ("page" as const) : undefined,
+                className: tabClassName,
+              }
+              return item.href ? (
+                <Link key={item.key} href={item.href} {...common}>
+                  {body}
+                </Link>
+              ) : (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={item.onClick}
+                  {...common}
+                >
+                  {body}
+                </button>
+              )
+            })}
+          </OverGlass>
+          {droplet}
+        </div>
       </nav>
     </div>
-  )
-}
-
-function BadgeDot({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn("size-2 shrink-0 rounded-full bg-[#ff8d28]", className)}
-    />
   )
 }

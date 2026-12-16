@@ -43,6 +43,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-checkable" />
 
+## Sortieren per Drag-and-Drop
+
+Mit `sortable` und `onSort` lassen sich Geschwisterknoten vertikal umsortieren: auf dem Desktop direkt durch Ziehen der Zeile (aufgeklappte Unterbäume bewegen sich mit ihrem Elternknoten), mobil über den Ziehpunkt am Zeilenende ohne Konflikt mit dem Scrollen. `sortable` akzeptiert `true` oder ein Prädikat pro Knoten – gesperrte Zeilen bleiben an Ort und Stelle, während Geschwister darüber hinweggezogen werden können. Im `checkable`-Modus deaktiviert:
+
+<ComponentPreview name="tree-sortable" />
+
 ## TreeSelect
 
 Unterstützt gesteuertes / ungesteuertes `value`, `allowClear`, `size="sm"`, `disabled` sowie native Formularübermittlung über `name` / `required` (verstecktes Input-Feld). Übergeben Sie das Feldlabel als `title` für die Kopfzeile des mobilen Drawers.
@@ -76,6 +82,8 @@ Auf Smartphones öffnet sich `TreeSelect` in einem unteren Drawer als [nächste 
 | `checkStrictly` | `boolean` | `false` | Eltern und Kinder werden unabhängig abgehakt |
 | `glass` | `boolean` | Geerbt | Material der Checkboxen |
 | `disableMotion` | `boolean` | `false` | Auf-/Zuklapp-Animation deaktivieren |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | Aktiviert das Umsortieren per Drag-and-Drop auf Desktop (Zeile) und Mobilgeräten (Ziehpunkt am Ende); `true` oder Prädikat pro Knoten |
+| `onSort` | `(parentId, ids) => void` | — | Wird beim Loslassen mit der Eltern-ID (`null` auf oberster Ebene) und den neu sortierten IDs aufgerufen |
 
 ### `TreeSelect`
 
@@ -113,3 +121,4 @@ Akzeptiert `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `rend
 | `clear` | Löschen |
 | `back` | Zurück |
 | `done` | Fertig |
+| `dragHandle` | Zum Neuordnen ziehen |

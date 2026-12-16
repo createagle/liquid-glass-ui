@@ -43,6 +43,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-checkable" />
 
+## ドラッグ＆ドロップ並び替え
+
+`sortable` と `onSort` を渡すと、同じ階層の順序をドラッグで並び替えられます。デスクトップのアウトライン表示では行を直接ドラッグ（展開中の子要素も親と一緒に移動）、モバイルのドリルダウン表示では行末のハンドルをドラッグしてスクロールと干渉せずに並び替えられます。`sortable` には `true` またはノードごとの判定関数を渡せます（ドラッグ不可の行はその場に留まり、他の兄弟項目が飛び越えられます）。`checkable` モードでは無効です：
+
+<ComponentPreview name="tree-sortable" />
+
 ## TreeSelect
 
 制御／非制御の `value`、`allowClear`、`size="sm"`、`disabled`、`name` / `required` によるフォーム送信（hidden input）に対応。`title` はモバイル Drawer の見出しです。
@@ -76,6 +82,8 @@ npx shadcn@latest add @liquid-glass/tree
 | `checkStrictly` | `boolean` | `false` | 親子連動なし |
 | `glass` | `boolean` | 継承 | チェックボックスの素材 |
 | `disableMotion` | `boolean` | `false` | 展開アニメーションを無効化 |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | 同階層のドラッグ並び替えを有効化（デスクトップは行、モバイルは行末ハンドルをドラッグ；`true` またはノード判定関数） |
+| `onSort` | `(parentId, ids) => void` | — | ドロップ時に親 id（ルートは `null`）と並び替え後の同階層 id 配列を受け取るコールバック |
 
 ### `TreeSelect`
 
@@ -113,3 +121,4 @@ npx shadcn@latest add @liquid-glass/tree
 | `clear` | クリア |
 | `back` | 戻る |
 | `done` | 完了 |
+| `dragHandle` | ドラッグして並べ替え |

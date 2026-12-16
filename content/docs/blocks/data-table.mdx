@@ -47,6 +47,12 @@ Pass `getSubRows` to enable hierarchical tree rows (expanded by default, preserv
 
 <ComponentPreview name="data-table-tree" />
 
+## Drag-and-Drop Row Reordering
+
+Pass `sortable` and `onSort` on flat tables (without `getSubRows`) to insert a leading drag handle column. Supports pointer, touch, and keyboard reordering (press Space or Enter on a handle to pick up a row, arrow keys to move, Space or Enter to drop, Escape to cancel). Keeping `onSort` passed while toggling `sortable={false}` (for example while filtering) hides the handle without remounting the table:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Responsive Behavior
 
 | | Desktop (macOS 27, `≥ 768px`) | Mobile (iOS 27, `< 768px`) |
@@ -74,6 +80,8 @@ Pass `getSubRows` to enable hierarchical tree rows (expanded by default, preserv
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor for nested tree rows |
 | `showPageOptions` | `boolean` | `true` | Whether to render page-size selector and pagination buttons |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Available page sizes |
+| `sortable` | `boolean` | `false` | Show a leading drag handle per row for pointer, touch, and keyboard reordering (flat tables only) |
+| `onSort` | `(rowIds: string[]) => void` | — | Called on drop with the reordered row ids for the current page |
 | `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.dataTable` |
 | `glass` | `boolean` | `true` | Liquid Glass material for the table and toolbar; `false` renders 100% opaque |

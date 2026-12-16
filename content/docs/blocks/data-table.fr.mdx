@@ -47,6 +47,12 @@ Passez `getSubRows` pour activer les lignes hiérarchiques (dépliées par défa
 
 <ComponentPreview name="data-table-tree" />
 
+## Réorganisation des lignes par glisser-déposer
+
+Passez `sortable` et `onSort` sur les tableaux plats (sans `getSubRows`) pour ajouter une colonne de poignée de déplacement en début de ligne. Prend en charge la souris, le tactile et le clavier (Espace ou Entrée sur une poignée pour saisir la ligne, flèches pour déplacer, Espace ou Entrée pour déposer, Échap pour annuler). Conserver `onSort` tout en passant `sortable={false}` (par exemple pendant un filtrage) masque la poignée sans remonter le tableau :
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Comportement adaptatif
 
 | | Bureau (macOS 27, `≥ 768px`) | Mobile (iOS 27, `< 768px`) |
@@ -74,6 +80,8 @@ Passez `getSubRows` pour activer les lignes hiérarchiques (dépliées par défa
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accesseur pour les lignes imbriquées |
 | `showPageOptions` | `boolean` | `true` | Afficher le sélecteur de taille de page et les boutons de pagination |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tailles de page disponibles |
+| `sortable` | `boolean` | `false` | Affiche une poignée en début de chaque ligne pour réorganiser à la souris, au tactile ou au clavier (tableaux plats uniquement) |
+| `onSort` | `(rowIds: string[]) => void` | — | Appelé au relâchement avec les ids des lignes réordonnées de la page courante |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Langue d'interface de cette instance ; remplace `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Texte intégré | Surcharges de texte fusionnées en profondeur avec le texte intégré et `messages.dataTable` global |
 | `glass` | `boolean` | `true` | Matériau Liquid Glass pour le tableau et la barre ; `false` rend 100 % opaque |

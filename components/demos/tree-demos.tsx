@@ -8,6 +8,7 @@ import {
   FolderIcon,
   FolderOpenIcon,
   ImageIcon,
+  LockIcon,
   UsersIcon,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -312,5 +313,104 @@ export function TreeSelectInDrawerDemo({ glass = true }: { glass?: boolean }) {
         </FieldGroup>
       </PopoverContent>
     </Popover>
+  );
+}
+
+interface SortableMenuNode {
+  id: string;
+  name: string;
+  locked?: boolean;
+  children?: SortableMenuNode[];
+}
+
+const INITIAL_MENU: SortableMenuNode[] = [
+  { id: 'overview', name: 'Overview', locked: true },
+  {
+    id: 'workspace',
+    name: 'Workspace',
+    children: [
+      { id: 'projects', name: 'Projects' },
+      { id: 'roadmap', name: 'Roadmap' },
+      { id: 'releases', name: 'Releases' },
+    ],
+  },
+  {
+    id: 'system',
+    name: 'System',
+    children: [
+      { id: 'users', name: 'Users' },
+      { id: 'roles', name: 'Roles & Permissions' },
+      { id: 'audit', name: 'Audit Logs' },
+    ],
+  },
+  { id: 'settings', name: 'Settings' },
+];
+
+function reorderSiblings(
+  nodes: SortableMenuNode[],
+  parentId: string | null,
+  ids: string[]
+): SortableMenuNode[] {
+  if (parentId === null) {
+    const map = new Map(nodes.map((node) => [node.id, node]));
+    return ids.map((id) => map.get(id)).filter((node): node is SortableMenuNode => !!node);
+  }
+  return nodes.map((node) => {
+    if (node.id === parentId && node.children) {
+      const map = new Map(node.children.map((child) => [child.id, child]));
+      return {
+        ...node,
+        children: ids
+          .map((id) => map.get(id))
+          .filter((child): child is SortableMenuNode => !!child),
+      };
+    }
+    return node.children
+      ? { ...node, children: reorderSiblings(node.children, parentId, ids) }
+      : node;
+  });
+}
+
+export function TreeSortableDemo({ glass = true }: { glass?: boolean }) {
+  const [nodes, setNodes] = React.useState<SortableMenuNode[]>(INITIAL_MENU);
+  const [selected, setSelected] = React.useState<string | null>('projects');
+  const [lastOrder, setLastOrder] = React.useState<string>('Drag rows to reorder siblings');
+
+  const handleSort = (parentId: string | null, ids: string[]) => {
+    setNodes((prev) => reorderSiblings(prev, parentId, ids));
+    setLastOrder(`${parentId ?? 'root'}: ${ids.join(' → ')}`);
+  };
+
+  return (
+    <Card glass={glass} className="w-full max-w-xs gap-3">
+      <CardHeader>
+        <CardTitle>Navigation Menu</CardTitle>
+        <CardDescription className="truncate text-[11px]">{lastOrder}</CardDescription>
+      </CardHeader>
+      <CardContent className="px-2.5 md:px-2">
+        <Tree
+          aria-label="Sortable navigation menu"
+          data={nodes}
+          selectedId={selected}
+          onSelect={(id) => setSelected(id)}
+          showSelectedCheck={false}
+          sortable={(node) => !node.locked}
+          onSort={handleSort}
+          renderIcon={(node, { expanded }) =>
+            node.locked ? (
+              <LockIcon className="text-muted-foreground" />
+            ) : node.children ? (
+              expanded ? (
+                <FolderOpenIcon />
+              ) : (
+                <FolderIcon />
+              )
+            ) : (
+              <FileTextIcon className="text-muted-foreground" />
+            )
+          }
+        />
+      </CardContent>
+    </Card>
   );
 }

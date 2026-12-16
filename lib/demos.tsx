@@ -207,6 +207,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 620,
     tabletHeight: 520,
   },
+  'tree-sortable': {
+    title: '拖拽排序（同级重排）',
+    component: dynamic(() =>
+      import('@/components/demos/tree-demos').then((m) => m.TreeSortableDemo)
+    ),
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeSortableDemo',
+    glassCompare: true,
+    mobileHeight: 620,
+    tabletHeight: 520,
+  },
   'tree-select': {
     title: '树形选择器（TreeSelect）',
     component: dynamic(() =>
@@ -1613,6 +1624,18 @@ export const DEMO_REGISTRY = {
     ),
     filePath: 'components/demos/data-table-demos.tsx',
     exportName: 'DataTableTreeDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    mobileHeight: 900,
+    tabletHeight: 820,
+  },
+  'data-table-sortable': {
+    title: '行拖拽排序表格',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableSortableDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableSortableDemo',
     glassCompare: true,
     glassCompareLayout: 'stack',
     mobileHeight: 900,

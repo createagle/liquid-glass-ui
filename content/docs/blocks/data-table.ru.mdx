@@ -47,6 +47,12 @@ npx shadcn@latest add @liquid-glass/data-table
 
 <ComponentPreview name="data-table-tree" />
 
+## Перетаскивание строк для сортировки
+
+Передайте `sortable` и `onSort` для плоских таблиц (без `getSubRows`), чтобы добавить в начало каждой строки колонку с маркером перетаскивания. Поддерживаются мышь, сенсорный ввод и клавиатура (Пробел или Enter на маркере, чтобы взять строку, стрелки для перемещения, снова Пробел или Enter для сброса, Esc для отмены). Если оставить `onSort` и временно переключить `sortable={false}` (например при фильтрации), маркер скроется без перемонтирования таблицы:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Адаптивное поведение
 
 | | Десктоп (macOS 27, `≥ 768px`) | Мобильные (iOS 27, `< 768px`) |
@@ -74,6 +80,8 @@ npx shadcn@latest add @liquid-glass/data-table
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Аксессор для вложенных древовидных строк |
 | `showPageOptions` | `boolean` | `true` | Показывать выбор размера страницы и кнопки пагинации |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Доступные размеры страницы |
+| `sortable` | `boolean` | `false` | Показывает маркер перетаскивания в начале каждой строки для сортировки мышью, касанием и клавиатурой (только для плоских таблиц) |
+| `onSort` | `(rowIds: string[]) => void` | — | Вызывается после отпускания с новым порядком id строк на текущей странице |
 | `locale` | `LiquidGlassLocaleInput` | Глобальный `locale` | Язык интерфейса этого экземпляра; переопределяет `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Встроенный текст | Переопределения текста с глубоким слиянием со встроенным текстом и глобальным `messages.dataTable` |
 | `glass` | `boolean` | `true` | Материал Liquid Glass для таблицы и тулбара; `false` делает блок 100% непрозрачным |

@@ -75,10 +75,17 @@ export interface LiquidIndicatorOptions {
   motion: boolean
   /** Refracting droplet while pressing, dragging or gliding (glass lists only). */
   lens: boolean
-  /** Dragging the pill moves the selection. */
-  scrub: boolean
+  /**
+   * Dragging the pill moves the selection.
+   * `"active-touch"` lets pointer/mouse drags start anywhere while touch drags
+   * start only on the active pill (leaving the rest of a scrollable strip free
+   * to pan horizontally).
+   */
+  scrub: boolean | "active-touch"
   /** How far the droplet swells past the pill, in px. */
   swell: { padX: number; padY: number }
+  /** Corner radius of the resting pill and droplet (px). Omit for a full capsule (`9999px`). */
+  radius?: number
   /** Repaints when the layout variant changes. */
   layoutKey?: unknown
   dispersion?: number
@@ -115,6 +122,7 @@ export function useLiquidIndicator({
   lens,
   scrub,
   swell,
+  radius,
   layoutKey,
   dispersion = 0.18,
   refraction = 1,
@@ -159,6 +167,12 @@ export function useLiquidIndicator({
     startClient: number
     /** Centre of the pill when the press began. */
     startCenter: number
+    /** Scrollable ancestor along the drag axis, if any. */
+    scroller: HTMLElement | null
+    /** Initial scroll offset along the drag axis. */
+    startScroll: number
+    /** Latest pointer client coordinate along the drag axis (for edge auto-scroll). */
+    lastClient: number
     moved: boolean
     pressedActive: boolean
     triggers: DragItem[]
@@ -330,7 +344,16 @@ export function useLiquidIndicator({
     loop,
   ])
 
-  const mapRadius = expandedMapH > 0 ? expandedMapH / 2 : 24
+  const dropletRadius =
+    radius !== undefined
+      ? radius + Math.min(swell.padX, swell.padY)
+      : undefined
+  const mapRadius =
+    expandedMapW > 0 && expandedMapH > 0
+      ? dropletRadius !== undefined
+        ? Math.min(dropletRadius, expandedMapW / 2, expandedMapH / 2)
+        : expandedMapH / 2
+      : (dropletRadius ?? 24)
 
   const glOptics = React.useMemo<LiquidGlOptics | null>(() => {
     if (!useGl || expandedMapW <= 0 || expandedMapH <= 0) return null
@@ -476,10 +499,10 @@ export function useLiquidIndicator({
   }, [activeValue, isDragging, measureActive])
 
   React.useLayoutEffect(() => {
-    if (hasRect) {
-      paintRef.current()
+    if (hasRect && !dragRef.current?.moved) {
+      measureActive(true)
     }
-  }, [hasRect, layoutKey])
+  }, [hasRect, layoutKey, measureActive])
 
   React.useEffect(() => {
     const container = listRef.current
@@ -531,6 +554,7 @@ export function useLiquidIndicator({
       mo.disconnect()
       dirObserver.disconnect()
       cancelAnimationFrame(remeasureRafRef.current)
+      cancelAnimationFrame(edgeScrollRafRef.current)
       loop.stop()
       if (glideTimerRef.current) clearTimeout(glideTimerRef.current)
     }
@@ -575,6 +599,29 @@ export function useLiquidIndicator({
     if (!anchorEl) return
 
     const pressedActive = Boolean(activeEl && targetEl === activeEl)
+    if (
+      scrub === "active-touch" &&
+      e.pointerType === "touch" &&
+      !pressedActive
+    ) {
+      return
+    }
+
+    // Locate scrollable ancestor along the drag axis so scrubbing follows scroll offsets
+    let scroller: HTMLElement | null = null
+    if (horizontal) {
+      let parent = container.parentElement
+      while (parent) {
+        if (
+          parent.scrollWidth > parent.clientWidth + 1 &&
+          /(auto|scroll)/.test(getComputedStyle(parent).overflowX)
+        ) {
+          scroller = parent
+          break
+        }
+        parent = parent.parentElement
+      }
+    }
 
     if (pressedActive && lens) {
       if (glideTimerRef.current) {
@@ -585,11 +632,15 @@ export function useLiquidIndicator({
       loop.settle(engine.press, 1)
     }
 
+    const startClient = horizontal ? e.clientX : e.clientY
     dragRef.current = {
       pointerId: e.pointerId,
       horizontal,
-      startClient: horizontal ? e.clientX : e.clientY,
+      startClient,
       startCenter: spanOf(anchorEl, horizontal).center,
+      scroller,
+      startScroll: scroller ? scroller.scrollLeft : 0,
+      lastClient: startClient,
       moved: false,
       pressedActive,
       triggers,
@@ -606,28 +657,14 @@ export function useLiquidIndicator({
     window.addEventListener("pointercancel", release)
   }
 
-  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+  const updateDragPosition = (clientPos: number) => {
     const drag = dragRef.current
-    if (!drag || drag.pointerId !== e.pointerId) return
+    if (!drag || !drag.moved) return
 
-    const delta =
-      (drag.horizontal ? e.clientX : e.clientY) - drag.startClient
-    if (!drag.moved && Math.abs(delta) > 4) {
-      drag.moved = true
-      setIsDragging(true)
-      if (glideTimerRef.current) {
-        clearTimeout(glideTimerRef.current)
-        glideTimerRef.current = null
-      }
-      if (lens) {
-        // Held still, the droplet goes on showing what changes under it (labels fading to another colour)
-        loop.alive = useGl
-        loop.settle(engine.press, 1)
-      }
-      listRef.current?.setPointerCapture?.(e.pointerId)
-    }
-
-    if (!drag.moved) return
+    const scrollDelta = drag.scroller
+      ? drag.scroller.scrollLeft - drag.startScroll
+      : 0
+    const delta = clientPos - drag.startClient + scrollDelta
 
     // (Read anew: the selected label may be set in a heavier weight, which moves the others)
     const spans = drag.triggers.map(({ el }) => spanOf(el, drag.horizontal))
@@ -686,11 +723,74 @@ export function useLiquidIndicator({
       onSelect(hovered.value, hovered.el)
     }
   }
+  const updateDragRef = React.useRef(updateDragPosition)
+  updateDragRef.current = updateDragPosition
+
+  const edgeScrollRafRef = React.useRef(0)
+  const stopEdgeScroll = () => {
+    if (edgeScrollRafRef.current) {
+      cancelAnimationFrame(edgeScrollRafRef.current)
+      edgeScrollRafRef.current = 0
+    }
+  }
+  const tickEdgeScroll = () => {
+    edgeScrollRafRef.current = 0
+    const drag = dragRef.current
+    const scroller = drag?.scroller
+    if (!drag?.moved || !drag.horizontal || !scroller) return
+
+    const rect = scroller.getBoundingClientRect()
+    const edge = 44
+    let step = 0
+    if (drag.lastClient > rect.right - edge) {
+      step = Math.min(12, Math.max(2, (drag.lastClient - (rect.right - edge)) * 0.25))
+    } else if (drag.lastClient < rect.left + edge) {
+      step = -Math.min(12, Math.max(2, (rect.left + edge - drag.lastClient) * 0.25))
+    }
+    if (step !== 0) {
+      const prev = scroller.scrollLeft
+      scroller.scrollLeft = prev + step
+      if (scroller.scrollLeft !== prev) {
+        updateDragRef.current(drag.lastClient)
+      }
+      edgeScrollRafRef.current = requestAnimationFrame(tickEdgeScroll)
+    }
+  }
+
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current
+    if (!drag || drag.pointerId !== e.pointerId) return
+
+    const clientPos = drag.horizontal ? e.clientX : e.clientY
+    drag.lastClient = clientPos
+    const delta = clientPos - drag.startClient
+    if (!drag.moved && Math.abs(delta) > 4) {
+      drag.moved = true
+      setIsDragging(true)
+      if (glideTimerRef.current) {
+        clearTimeout(glideTimerRef.current)
+        glideTimerRef.current = null
+      }
+      if (lens) {
+        // Held still, the droplet goes on showing what changes under it (labels fading to another colour)
+        loop.alive = useGl
+        loop.settle(engine.press, 1)
+      }
+      listRef.current?.setPointerCapture?.(e.pointerId)
+    }
+
+    if (!drag.moved) return
+    updateDragPosition(clientPos)
+    if (drag.scroller && !edgeScrollRafRef.current) {
+      tickEdgeScroll()
+    }
+  }
 
   const finishDrag = (pointerId: number, commit: boolean) => {
     const drag = dragRef.current
     if (!drag || drag.pointerId !== pointerId) return
 
+    stopEdgeScroll()
     const wasDragged = drag.moved
     const pressedActive = drag.pressedActive
     dragRef.current = null
@@ -753,9 +853,11 @@ export function useLiquidIndicator({
         aria-hidden="true"
         data-slot={`${slot}-indicator`}
         className={cn(
-          "pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-[rgba(120,120,128,0.16)] will-change-transform dark:bg-[rgba(120,120,128,0.32)]",
+          "pointer-events-none absolute top-0 left-0 z-0 bg-[rgba(120,120,128,0.16)] will-change-transform dark:bg-[rgba(120,120,128,0.32)]",
+          radius === undefined && "rounded-full",
           "[[data-surface=over-glass]>&]:bg-white [[data-surface=over-glass]>&]:shadow-[0_1px_3px_rgba(0,0,0,0.14),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:[[data-surface=over-glass]>&]:bg-white/22 dark:[[data-surface=over-glass]>&]:shadow-none"
         )}
+        style={radius !== undefined ? { borderRadius: `${radius}px` } : undefined}
       />
     ),
     droplet: (
@@ -784,7 +886,8 @@ export function useLiquidIndicator({
             data-slot={`${slot}-liquid-droplet`}
             className="pointer-events-none absolute top-0 left-0 z-20 overflow-hidden will-change-transform [--liquid-droplet-fill:rgba(255,255,255,0.16)] dark:[--liquid-droplet-fill:rgba(255,255,255,0.10)]"
             style={{
-              borderRadius: "9999px",
+              borderRadius:
+                dropletRadius !== undefined ? `${dropletRadius}px` : "9999px",
               opacity: 0,
               visibility: "hidden",
               boxShadow:

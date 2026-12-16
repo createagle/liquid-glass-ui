@@ -46,6 +46,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-checkable" />
 
+## 拖拽排序
+
+传入 `sortable` 与 `onSort` 会在每个可拖动行的行首显示拖动手柄，桌面端（展开的子节点随父节点一起移动）与移动端逐级进入视图均通过手柄拖动调整同级顺序。`sortable` 可传 `true` 或按节点判断的函数——不可拖动的节点不显示手柄并留在原位，其他同级项可以越过它。勾选模式下禁用：
+
+<ComponentPreview name="tree-sortable" />
+
 ## TreeSelect 树形选择
 
 支持受控 / 非受控 `value`、`allowClear` 清空、`size="sm"`、`disabled`，并可通过 `name` / `required` 参与原生表单提交（隐藏 input）。`title` 传字段名，作为移动端 Drawer 的标题。
@@ -79,6 +85,8 @@ npx shadcn@latest add @liquid-glass/tree
 | `checkStrictly` | `boolean` | `false` | 父子勾选互不联动 |
 | `glass` | `boolean` | 继承 | 勾选框材质 |
 | `disableMotion` | `boolean` | `false` | 关闭展开收起动画 |
+| `sortable` | `boolean \| ((node) => boolean)` | `false` | 在可拖动行首显示拖动手柄，支持桌面端与移动端同级拖动排序（传 `true` 或按节点判断，勾选模式下禁用） |
+| `onSort` | `(parentId, ids) => void` | — | 拖动松手后回调，传入上级 id（顶层为 `null`）与重排后的同级 id 数组 |
 
 ### `TreeSelect`
 
@@ -116,3 +124,4 @@ npx shadcn@latest add @liquid-glass/tree
 | `clear` | 清除 |
 | `back` | 返回 |
 | `done` | 完成 |
+| `dragHandle` | 拖动调整顺序 |

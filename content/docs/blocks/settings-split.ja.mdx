@@ -38,15 +38,17 @@ npx shadcn@latest add @liquid-glass/settings-split
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | — | ナビゲーションのアクセシブル名 |
-| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `items` | `readonly T[]` | — | `{ key, active, label?, href?, onClick? }` を満たす任意の項目配列（独自フィールドを拡張可） |
+| `renderItem` | `(item: T, ctx: { layout: 'nav' \| 'tabs'; collapsed: boolean }) => ReactNode` | — | 必須。デスクトップ（`nav`）およびモバイル（`tabs`）の各項目コンテンツを描画 |
 | `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | アイコンのみに折りたたみ |
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | 展開時の幅（ドラッグ終了時に通知） |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | ドラッグ範囲 |
 | `linkComponent` | `ElementType` | `'a'` | `href` 付き項目の描画 |
 | `glass` | `boolean` | `true` | ガラス／エッジ屈折。`glass={false}` で不透明 |
+| `disableMotion` | `boolean` | `false` | リサイズ遷移とリキッドガラス・インジケーターの動きを無効化 |
 | `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
 | `messages` | `Partial<SettingsSplitMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.settingsSplit` の上にディープマージ |
 
 ### `SettingsTabs`
 
-モバイルでは `SettingsSplit` が自動で表示します。独自レイアウトでは単体でも使えます。`label`、`items`、`linkComponent`、`glass`、`className` を受け取ります。
+モバイルでは `SettingsSplit` が自動で表示します。独自レイアウトでは単体でも使えます。`label`、`items`、`renderItem`、`linkComponent`、`glass`、`disableMotion`、`className` を受け取ります。

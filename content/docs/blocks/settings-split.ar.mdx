@@ -38,15 +38,17 @@ npx shadcn@latest add @liquid-glass/settings-split
 | الخاصية | النوع | الافتراضي | الوصف |
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | — | الاسم الميسّر لقائمة التنقل |
-| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `items` | `readonly T[]` | — | عناصر تحتوي على `{ key, active, label?, href?, onClick? }` بالإضافة إلى أي حقول مخصّصة لـ `renderItem` |
+| `renderItem` | `(item: T, ctx: { layout: 'nav' \| 'tabs'; collapsed: boolean }) => ReactNode` | — | إلزامي؛ يعرض محتوى كل عنصر لسطح المكتب (`nav`) والهاتف (`tabs`) |
 | `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | مطوي إلى مربعات الأيقونات |
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | العرض الموسّع؛ يُستدعى `onWidthChange` عند انتهاء السحب |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | حدود السحب |
 | `linkComponent` | `ElementType` | `'a'` | لعرض العناصر التي تملك `href` (مثل `Link` في Next.js) |
 | `glass` | `boolean` | `true` | تنقل وألسنة زجاجية؛ `glass={false}` معتم 100% |
+| `disableMotion` | `boolean` | `false` | تعطيل انتقالات تغيير العرض وحركة مؤشر Liquid Glass |
 | `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<SettingsSplitMessages>` | النصوص المدمجة | تخصيص النصوص مع دمج عميق فوق النصوص المدمجة و`messages.settingsSplit` العام |
 
 ### `SettingsTabs`
 
-يُعرض تلقائياً بواسطة `SettingsSplit` على الهواتف؛ ويمكن استخدامه مباشرة لتخطيط مخصّص. يقبل `label` و`items` و`linkComponent` و`glass` و`className`.
+يُعرض تلقائياً بواسطة `SettingsSplit` على الهواتف؛ ويمكن استخدامه مباشرة لتخطيط مخصّص. يقبل `label` و`items` و`renderItem` و`linkComponent` و`glass` و`disableMotion` و`className`.

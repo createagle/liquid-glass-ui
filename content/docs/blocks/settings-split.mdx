@@ -13,9 +13,9 @@ keywords:
 
 `SettingsSplit` is a block (`registry:block`) for settings and preferences pages:
 
-- **iPad / Mac (`>= 768px`)**: a floating Liquid Glass navigation (same `large` glass as the floating `Sidebar`) of iOS Settings-style rows — colored icon tile, name and description — next to your content, both the same height. The active row uses the Sidebar's accent tint.
+- **iPad / Mac (`>= 768px`)**: a floating Liquid Glass navigation (same `large` glass as the floating `Sidebar`) of iOS Settings-style rows — colored icon tile, name and description — next to your content, both the same height. The active indicator shares the same spring-sliding, press-and-drag Liquid Glass droplet as `Tabs`.
 - **Resize handle**: the 12px handle between the panes behaves like `Sidebar`'s: drag between `minWidth` and `maxWidth`, drag 32px past the minimum to collapse to icon tiles (and back out to expand), click to toggle, `← →` from the keyboard. Collapsed rows show their name in a tooltip and badges as an orange dot.
-- **Phone (`< 768px`)**: the navigation becomes `SettingsTabs` above the content — an iOS 27 segmented capsule that scrolls sideways when the labels don't fit, keeping the current tab in view.
+- **Phone (`< 768px`)**: the navigation becomes `SettingsTabs` above the content — an iOS 27 segmented capsule with the same Liquid Glass droplet indicator as `Tabs`, scrolling sideways when the labels don't fit while keeping the current tab in view.
 - **Framework-free**: items with `href` render through `linkComponent` (pass Next.js `Link`); width and collapsed state are controlled or reported through callbacks, so you can persist them in a cookie for flicker-free SSR.
 
 <ComponentPreview name="settings-split-demo" />
@@ -38,15 +38,17 @@ npx shadcn@latest add @liquid-glass/settings-split
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `label` | `string` | — | Accessible name of the navigation |
-| `items` | `SettingsNavItem[]` | — | `{ key, title, subtitle?, icon, tile, active, href?, onClick?, badge? }` |
+| `items` | `readonly T[]` | — | Entries matching `{ key, active, label?, href?, onClick? }` plus any custom fields for `renderItem` |
+| `renderItem` | `(item: T, ctx: { layout: 'nav' \| 'tabs'; collapsed: boolean }) => ReactNode` | — | Required renderer for each item across desktop (`nav`) and mobile (`tabs`) |
 | `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | Collapsed to icon tiles |
 | `width` / `defaultWidth` / `onWidthChange` | `number` | `256` | Expanded width; `onWidthChange` fires when a drag ends |
 | `minWidth` / `maxWidth` | `number` | `232` / `360` | Drag limits |
 | `linkComponent` | `ElementType` | `'a'` | Renders items with `href` (e.g. Next.js `Link`) |
 | `glass` | `boolean` | `true` | Glass navigation and tabs; `glass={false}` is 100% opaque |
+| `disableMotion` | `boolean` | `false` | Disable resize transitions and Liquid Glass indicator motion |
 | `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<SettingsSplitMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.settingsSplit` |
 
 ### `SettingsTabs`
 
-Rendered automatically by `SettingsSplit` on phones; use it directly for a custom layout. Takes `label`, `items`, `linkComponent`, `glass` and `className`.
+Rendered automatically by `SettingsSplit` on phones; use it directly for a custom layout. Takes `label`, `items`, `renderItem`, `linkComponent`, `glass`, `disableMotion` and `className`.

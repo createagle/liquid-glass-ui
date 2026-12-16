@@ -50,6 +50,12 @@ npx shadcn@latest add @liquid-glass/data-table
 
 <ComponentPreview name="data-table-tree" />
 
+## 列拖曳排序
+
+在平鋪表格（不傳 `getSubRows`）上傳入 `sortable` 與 `onSort`，會在每列最前面自動加入拖動手把欄，支援滑鼠、觸控與鍵盤排序（聚焦手把後按空白鍵或 Enter 拿起、方向鍵移動、再按空白鍵或 Enter 放下、按 Esc 取消）。篩選或排序時只需將 `sortable` 設為 `false` 而保留 `onSort`，即可隱藏手把且不重新掛載表格：
+
+<ComponentPreview name="data-table-sortable" />
+
 ## 雙端響應式差異
 
 | | 桌面端（macOS 27，`≥ 768px`） | 移動端（iOS 27，`< 768px`） |
@@ -77,6 +83,8 @@ npx shadcn@latest add @liquid-glass/data-table
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 樹形表的子行 |
 | `showPageOptions` | `boolean` | `true` | 是否顯示每頁條數與翻頁控件 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 「每頁條數」選項 |
+| `sortable` | `boolean` | `false` | 開啟列拖動排序（每列最前面顯示拖動手把，支援滑鼠、觸控與鍵盤，僅用於平鋪表格） |
+| `onSort` | `(rowIds: string[]) => void` | — | 拖動放手後回呼，傳入目前頁面重排後的列 id 陣列 |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.dataTable` 之上 |
 | `glass` | `boolean` | `true` | 表格面板與工具欄的液態玻璃材質；`false` 為 100% 不透明，未傳時繼承所在表面 |

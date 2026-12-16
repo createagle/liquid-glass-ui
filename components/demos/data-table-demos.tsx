@@ -371,3 +371,115 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
     </div>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/*  Sortable table: drag handle row reordering (pointer, touch & keyboard)    */
+/* -------------------------------------------------------------------------- */
+
+interface EndpointRow {
+  id: string;
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  name: string;
+  path: string;
+  enabled: boolean;
+}
+
+const INITIAL_ENDPOINTS: EndpointRow[] = [
+  { id: 'ep-list', method: 'GET', name: 'List permissions', path: '/api/permission', enabled: true },
+  { id: 'ep-create', method: 'POST', name: 'Create permission', path: '/api/permission', enabled: true },
+  { id: 'ep-update', method: 'PUT', name: 'Update permission', path: '/api/permission/:id', enabled: true },
+  { id: 'ep-sort', method: 'PUT', name: 'Reorder permissions', path: '/api/permission/sort', enabled: true },
+  { id: 'ep-delete', method: 'DELETE', name: 'Delete permission', path: '/api/permission/:id', enabled: false },
+];
+
+const METHOD_VARIANT: Record<EndpointRow['method'], 'default' | 'secondary' | 'outline' | 'destructive'> = {
+  GET: 'secondary',
+  POST: 'default',
+  PUT: 'outline',
+  DELETE: 'destructive',
+};
+
+export function DataTableSortableDemo({ glass = true }: { glass?: boolean }) {
+  const [rows, setRows] = React.useState<EndpointRow[]>(INITIAL_ENDPOINTS);
+
+  const columns = React.useMemo<DataTableColumnDef<EndpointRow>[]>(
+    () => [
+      {
+        id: 'order',
+        header: '#',
+        size: 56,
+        enableSorting: false,
+        enableHiding: false,
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">{row.index + 1}</span>
+        ),
+      },
+      {
+        accessorKey: 'method',
+        header: 'Method',
+        size: 96,
+        enableSorting: false,
+        meta: { title: 'Method' },
+        cell: ({ row }) => (
+          <Badge size="sm" variant={METHOD_VARIANT[row.original.method]}>
+            {row.original.method}
+          </Badge>
+        ),
+      },
+      {
+        accessorKey: 'name',
+        header: 'Name',
+        size: 180,
+        enableSorting: false,
+        meta: { title: 'Name' },
+      },
+      {
+        accessorKey: 'path',
+        header: 'Path',
+        size: 210,
+        enableSorting: false,
+        meta: { title: 'Path' },
+        cell: ({ row }) => (
+          <span className="font-mono text-[13px] text-muted-foreground md:text-[12px]">
+            {row.original.path}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'enabled',
+        header: 'Status',
+        size: 96,
+        enableSorting: false,
+        meta: { title: 'Status' },
+        cell: ({ row }) => (
+          <Badge size="sm" variant={row.original.enabled ? 'default' : 'outline'}>
+            {row.original.enabled ? 'Active' : 'Draft'}
+          </Badge>
+        ),
+      },
+    ],
+    []
+  );
+
+  const handleSort = (rowIds: string[]) => {
+    setRows((prev) => {
+      const map = new Map(prev.map((item) => [item.id, item]));
+      return rowIds.map((id) => map.get(id)).filter((item): item is EndpointRow => !!item);
+    });
+  };
+
+  return (
+    <div className="flex w-full flex-col">
+      <DataTable
+        glass={glass}
+        columns={columns}
+        data={rows}
+        total={rows.length}
+        getRowId={(row) => row.id}
+        sortable
+        onSort={handleSort}
+        showPageOptions={false}
+      />
+    </div>
+  );
+}

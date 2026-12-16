@@ -119,7 +119,7 @@ const tabsListVariants = cva(
           "bg-white dark:bg-[#1c1c1e]",
           "shadow-[0_10px_30px_-8px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.5)]",
           "dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.08)]",
-          "group-data-horizontal/tabs:min-h-12 md:group-data-horizontal/tabs:min-h-10",
+          "group-data-horizontal/tabs:min-h-[calc(var(--tabs-trigger-h)+0.5rem)]",
           "group-data-vertical/tabs:rounded-[24px] group-data-vertical/tabs:p-1.5",
         ].join(" "),
 
@@ -130,7 +130,7 @@ const tabsListVariants = cva(
           "rounded-full p-1 text-neutral-800/75 dark:text-white/75",
           "shadow-[0_10px_30px_-8px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.5)]",
           "dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.08)]",
-          "group-data-horizontal/tabs:min-h-12 md:group-data-horizontal/tabs:min-h-10",
+          "group-data-horizontal/tabs:min-h-[calc(var(--tabs-trigger-h)+0.5rem)]",
           "group-data-vertical/tabs:rounded-[24px] group-data-vertical/tabs:p-1.5",
         ].join(" "),
 
@@ -151,9 +151,15 @@ const tabsListVariants = cva(
           "group-data-vertical/tabs:border-e group-data-vertical/tabs:border-b-0",
         ].join(" "),
       },
+      // Trigger height; `default` & `glass` lists add `p-1` padding. `md` matches medium controls (e.g. `size="icon"` buttons).
+      size: {
+        lg: "[--tabs-trigger-h:2.5rem] md:[--tabs-trigger-h:2rem]",
+        md: "[--tabs-trigger-h:2.25rem] md:[--tabs-trigger-h:1.5rem]",
+      },
     },
     defaultVariants: {
       variant: "default",
+      size: "lg",
     },
   }
 )
@@ -169,6 +175,13 @@ export interface TabsListProps extends TabsPrimitive.List.Props {
    * @default "default"
    */
   variant?: Exclude<TabsListLayout, "glass">
+  /**
+   * Segmented control size (applies to `default`, including glass):
+   * `lg` is 40px on desktop / 48px on mobile; `md` is 32px on desktop / 44px on mobile
+   * to match `size="icon"` buttons and search inputs on the same row.
+   * @default "lg"
+   */
+  size?: "md" | "lg"
   /**
    * Liquid Glass material. On `default` it renders the floating Liquid Glass
    * capsule tabs (`glass={false}`: the opaque Segmented Control); on `tab-bar`
@@ -222,6 +235,7 @@ function TabsList(props: React.ComponentProps<typeof TabsListImpl>) {
 function TabsListImpl({
   className,
   variant = "default",
+  size = "lg",
   glass: glassProp,
   disableMotion: disableMotionProp,
   dispersion = 0.18,
@@ -267,7 +281,7 @@ function TabsListImpl({
       lens: useLensDroplet,
       scrub: canScrub,
       swell: getSwellPad(resolvedVariant, isMobile),
-      layoutKey: `${resolvedVariant}-${isMobile}`,
+      layoutKey: `${resolvedVariant}-${size}-${isMobile}`,
       dispersion,
       refraction,
       curvature,
@@ -278,6 +292,7 @@ function TabsListImpl({
       ref={listRef}
       data-slot="tabs-list"
       data-variant={resolvedVariant}
+      data-size={size}
       data-glass={isGlassSurface ? "true" : undefined}
       data-surface={onGlass ? "over-glass" : undefined}
       data-dragging={isDragging ? "true" : undefined}
@@ -298,7 +313,7 @@ function TabsListImpl({
         pointerHandlers.onPointerCancel(event)
       }}
       className={cn(
-        tabsListVariants({ variant: resolvedVariant }),
+        tabsListVariants({ variant: resolvedVariant, size }),
         onGlass &&
           !isLine &&
           "bg-(--liquid-fill-over-glass) shadow-none not-data-glass:bg-(--liquid-fill-over-glass) dark:bg-(--liquid-fill-over-glass) dark:shadow-none dark:not-data-glass:bg-(--liquid-fill-over-glass)",
@@ -345,12 +360,12 @@ function TabsTrigger({
           "group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start",
 
           // Variant: default (Opaque Segmented Control — identical geometry & typography to glass)
-          "group-data-[variant=default]/tabs-list:min-h-10 group-data-[variant=default]/tabs-list:gap-1.5 group-data-[variant=default]/tabs-list:rounded-full group-data-[variant=default]/tabs-list:px-4 group-data-[variant=default]/tabs-list:text-[15px] md:group-data-[variant=default]/tabs-list:min-h-8 md:group-data-[variant=default]/tabs-list:px-3.5 md:group-data-[variant=default]/tabs-list:text-[13.5px]",
+          "group-data-[variant=default]/tabs-list:min-h-(--tabs-trigger-h) group-data-[variant=default]/tabs-list:gap-1.5 group-data-[variant=default]/tabs-list:rounded-full group-data-[variant=default]/tabs-list:px-4 group-data-[variant=default]/tabs-list:text-[15px] md:group-data-[variant=default]/tabs-list:px-3.5 md:group-data-[variant=default]/tabs-list:text-[13.5px]",
           "group-data-[variant=default]/tabs-list:text-neutral-700 group-data-[variant=default]/tabs-list:hover:text-neutral-950 group-data-[variant=default]/tabs-list:data-active:font-semibold group-data-[variant=default]/tabs-list:data-active:text-neutral-950 dark:group-data-[variant=default]/tabs-list:text-white/75 dark:group-data-[variant=default]/tabs-list:hover:text-white dark:group-data-[variant=default]/tabs-list:data-active:text-white",
           "group-data-[variant=default]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
 
           // Variant: glass (Floating Liquid Glass Capsule Tabs)
-          "group-data-[variant=glass]/tabs-list:min-h-10 group-data-[variant=glass]/tabs-list:gap-1.5 group-data-[variant=glass]/tabs-list:rounded-full group-data-[variant=glass]/tabs-list:px-4 group-data-[variant=glass]/tabs-list:text-[15px] md:group-data-[variant=glass]/tabs-list:min-h-8 md:group-data-[variant=glass]/tabs-list:px-3.5 md:group-data-[variant=glass]/tabs-list:text-[13.5px]",
+          "group-data-[variant=glass]/tabs-list:min-h-(--tabs-trigger-h) group-data-[variant=glass]/tabs-list:gap-1.5 group-data-[variant=glass]/tabs-list:rounded-full group-data-[variant=glass]/tabs-list:px-4 group-data-[variant=glass]/tabs-list:text-[15px] md:group-data-[variant=glass]/tabs-list:px-3.5 md:group-data-[variant=glass]/tabs-list:text-[13.5px]",
           "group-data-[variant=glass]/tabs-list:text-neutral-700 group-data-[variant=glass]/tabs-list:hover:text-neutral-950 group-data-[variant=glass]/tabs-list:data-active:font-semibold group-data-[variant=glass]/tabs-list:data-active:text-neutral-950 dark:group-data-[variant=glass]/tabs-list:text-white/75 dark:group-data-[variant=glass]/tabs-list:hover:text-white dark:group-data-[variant=glass]/tabs-list:data-active:text-white",
           "group-data-[variant=glass]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
 

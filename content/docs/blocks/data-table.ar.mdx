@@ -47,6 +47,12 @@ npx shadcn@latest add @liquid-glass/data-table
 
 <ComponentPreview name="data-table-tree" />
 
+## إعادة ترتيب الصفوف بالسحب والإفلات
+
+مرّر `sortable` و`onSort` على الجداول المسطّحة (دون `getSubRows`) لإضافة عمود مقبض سحب في بداية كل صف. يدعم المؤشر واللمس ولوحة المفاتيح (اضغط Space أو Enter على المقبض لالتقاط الصف، ومفاتيح الأسهم لتحريكه، وSpace أو Enter لإفلاته، وEsc للإلغاء). الإبقاء على `onSort` مع تبديل `sortable={false}` (أثناء التصفية مثلاً) يُخفي المقبض دون إعادة تحميل الجدول:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## السلوك المتجاوب
 
 | | سطح المكتب (macOS 27، `≥ 768px`) | الهاتف (iOS 27، `< 768px`) |
@@ -74,6 +80,8 @@ npx shadcn@latest add @liquid-glass/data-table
 | `getSubRows` | `(row) => TData[] \| undefined` | — | دالة جلب الصفوف الفرعية الشجرية |
 | `showPageOptions` | `boolean` | `true` | عرض محدد حجم الصفحة وأزرار الترقيم |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | أحجام الصفحات المتاحة |
+| `sortable` | `boolean` | `false` | إظهار مقبض سحب في بداية كل صف لإعادة الترتيب بالمؤشر أو اللمس أو لوحة المفاتيح (للجداول المسطّحة فقط) |
+| `onSort` | `(rowIds: string[]) => void` | — | يُستدعى عند الإفلات بمصفوفة معرّفات الصفوف المرتبة للصفحة الحالية |
 | `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | النصوص المدمجة | تخصيص النصوص مع دمج عميق فوق النصوص المدمجة و`messages.dataTable` العام |
 | `glass` | `boolean` | `true` | خامة Liquid Glass للجدول وشريط الأدوات؛ `false` يعرضه معتماً 100% |
