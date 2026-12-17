@@ -9,6 +9,8 @@ keywords:
   - Árbol con casillas
   - Selector en cascada
   - Jerarquía
+  - Carga diferida
+  - Asíncrono
   - macOS 27
   - iOS 27
   - Liquid Glass
@@ -49,6 +51,12 @@ Pasa `sortable` y `onSort` para mostrar un asa de arrastre al inicio de cada fil
 
 <ComponentPreview name="tree-sortable" />
 
+## Carga diferida
+
+Pasa `loadData` para cargar hijos bajo demanda al expandir un nodo (escritorio) o entrar en su nivel (móvil). Los nodos con `hasChildren: true` (o aceptados por `getHasChildren`) muestran la flecha y la sustituyen por un `Spinner` mientras cargan. Devuelve un arreglo `T[]` desde `loadData` para adjuntarlo automáticamente, o actualiza `data` por tu cuenta y resuelve `void`. Los resultados vacíos ocultan la flecha y las promesas rechazadas mantienen el nodo contraído para reintentar; `TreeSelect` admite las mismas props y conserva las ramas cargadas al volver a abrirse:
+
+<ComponentPreview name="tree-lazy" />
+
 ## TreeSelect
 
 Admite `value` controlado/no controlado, `allowClear`, `size="sm"`, `disabled` y envío nativo de formularios mediante `name` / `required` (un input oculto). Pasa la etiqueta del campo como `title` para el encabezado del Drawer móvil.
@@ -71,8 +79,10 @@ En móvil, `TreeSelect` dentro de un drawer inferior se abre como la [siguiente 
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | Nodos raíz |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | Leer el id y los hijos de un nodo |
+| `getHasChildren` | `(node) => boolean` | `Boolean(node.hasChildren)` | Marca un nodo como expandible antes de cargar sus hijos (usado con `loadData`) |
+| `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Cargador asíncrono invocado al expandir o navegar; devuelve `T[]` para adjuntar automáticamente o actualiza `data` y resuelve `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Contenido de fila |
-| `renderIcon` | `(node, { expanded }) => ReactNode` | — | Icono inicial (con tinte de acento por defecto) |
+| `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Icono inicial (con tinte de acento por defecto) |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Deshabilitar una fila / impedir que un nodo sea seleccionado |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Estado de expansión (esquema de escritorio; móvil navega por niveles) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Selección única; se habilita pasando cualquiera de estas props |
@@ -88,7 +98,7 @@ En móvil, `TreeSelect` dentro de un drawer inferior se abre como la [siguiente 
 
 ### `TreeSelect`
 
-Acepta `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` y `disableMotion` igual que `Tree`, además de:
+Acepta `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` y `disableMotion` igual que `Tree`, además de:
 
 | Prop | Tipo | Predeterminado | Descripción |
 | :--- | :--- | :--- | :--- |

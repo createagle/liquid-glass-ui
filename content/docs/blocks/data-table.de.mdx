@@ -11,6 +11,7 @@ keywords:
   - Baumtabelle
   - TanStack Table
   - Block
+  - Gruppierte Kopfzeilen
 ---
 
 `DataTable` ist ein mehrteiliger Block (`registry:block`) für das gängigste Admin-Listenlayout — **Symbolleiste + Tabelle + Paginierung**:
@@ -41,17 +42,67 @@ Die Quelldateien werden in `components/blocks/data-table/` installiert (gemäß 
 
 `DataTable` ist router- und protokollunabhängig: Die Kommunikation erfolgt ausschließlich über `pagination` / `sorting` / `columnFilters` sowie `onChange(query)`. Serialisieren und deserialisieren Sie `DataTableQuery` in Ihren Seiten mit dem gewünschten Router oder State-Tool (`useSearchParams`, `nuqs`, Route-Loader usw.).
 
+## Zeilen per Drag-and-Drop sortieren
+
+Übergeben Sie `sortable` und `onSort` bei flachen Tabellen oder Baumtabellen, um vorn eine Spalte mit Ziehpunkten einzufügen. Unterstützt Maus, Touch und Tastatur (Leertaste oder Enter auf dem Griff zum Aufnehmen, Pfeiltasten zum Verschieben, erneut Leertaste/Enter zum Ablegen, Esc zum Abbrechen). Wenn `onSort` gesetzt bleibt und `sortable={false}` umgeschaltet wird (z. B. beim Filtern), verschwindet der Griff ohne Neumontage der Tabelle:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Baumtabelle
 
 Übergeben Sie `getSubRows` für hierarchische Baumzeilen (standardmäßig aufgeklappt, eingeklappte Zeilen bleiben erhalten). Mit `showPageOptions={false}` wird ohne Paginierung nur die Gesamtanzahl angezeigt. Zusammen mit `sortable`, `canDropIn` und `onSort` wird ordnerübergreifendes Drag-and-Drop unterstützt (in der Zeilenmitte ablegen zum Einordnen; eingeklappte Ordner öffnen sich beim Verweilen):
 
 <ComponentPreview name="data-table-tree" />
 
-## Zeilen per Drag-and-Drop sortieren
+## Gruppierte Kopfzeilen
 
-Übergeben Sie `sortable` und `onSort` bei flachen Tabellen oder Baumtabellen, um vorn eine Spalte mit Ziehpunkten einzufügen. Unterstützt Maus, Touch und Tastatur (Leertaste oder Enter auf dem Griff zum Aufnehmen, Pfeiltasten zum Verschieben, erneut Leertaste/Enter zum Ablegen, Esc zum Abbrechen). Wenn `onSort` gesetzt bleibt und `sortable={false}` umgeschaltet wird (z. B. beim Filtern), verschwindet der Griff ohne Neumontage der Tabelle:
+Verschachteln Sie Unterspalten unter `columns` einer Spaltendefinition (eine Gruppenspalte von TanStack Table), um mehrzeilige Kopfzeilen zu erhalten:
 
-<ComponentPreview name="data-table-sortable" />
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- Spalten ohne Gruppe reichen über alle Kopfzeilen, Gruppentitel werden zentriert, und die Spaltenbreiten richten sich weiterhin nach `size`.
+- Sortieren, Filtern und das Spaltenmenü wirken auf die Blattspalten; sind alle Spalten einer Gruppe ausgeblendet, verschwindet auch ihr Titel.
+- In der Rasteransicht bilden benachbarte Felder derselben Gruppe einen Abschnitt der Karte mit dem Gruppennamen als Überschrift (verschachtelte Gruppen werden mit „·“ verbunden). Der Gruppenname stammt aus `meta.title` oder einem Text-`header`.
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## Summenzeile
+
+Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `TableCell` aus Table geschrieben, sodass eine Zelle per `colSpan` mehrere Spalten überspannen kann:
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>Seitensumme</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- In der Listenansicht steht sie im Tabellenfuß; in der Rasteransicht erscheint sie als Karte unter den anderen, mit der ersten Zelle als Titel und den übrigen Feldern nach ihrer Spalte benannt (gruppiert wie die anderen Karten).
+- Hat die Tabelle eine feste Höhe, bleibt die Zeile in der Listenansicht unten haften und erhält – wie die haftende Kopfzeile – nur dann einen Hintergrund, wenn Zeilen darunter scrollen.
+- `colSpan` zählt die sichtbaren Spalten aus `columns`; die Ziehgriff-Spalte einer `sortable`-Tabelle wird automatisch ergänzt.
+- Spalten lassen sich in der Werkzeugleiste ausblenden – übergeben Sie daher am besten eine Funktion: Sie erhält die sichtbaren Spalten, und die Spannen passen sich an. Leere Füllzellen erscheinen nicht in der Karte.
 
 ## Responsives Verhalten
 
@@ -85,8 +136,23 @@ Die Quelldateien werden in `components/blocks/data-table/` installiert (gemäß 
 | `onSort` | `(event: DataTableSortEvent) => void` | — | Wird beim Ablegen mit `{ id, fromParentId, toParentId, targetId, position }` aufgerufen (`null` auf oberster Ebene / in flachen Tabellen; bei leerem Ordner `targetId: null`, `position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | Globales `locale` | UI-Sprache dieser Instanz; überschreibt `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Standardtexte | Textüberschreibungen, tief zusammengeführt mit Standardtexten und globalem `messages.dataTable` |
+| `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobil `'grid'` | Anfänglicher (oder fester, wenn `showViewToggle` `false` ist) Ansichtsmodus: `'list'` oder `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Zeigt das Listen-/Raster-Dropdown in der Symbolleiste (Symbol + Name am Desktop, nur Symbol mobil) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Anzahl der Spalten pro Zeile je Geräte-Breakpoint im Rastermodus |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Automatische Karte | Benutzerdefinierter Karten-Renderer im Rastermodus; Standard ist eine responsive Karte aus den sichtbaren Spalten |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Summenzeile: `TableRow` / `TableCell` mit `colSpan`; in der Listenansicht im Tabellenfuß, in der Rasteransicht als Karte. Die Funktionsform erhält die sichtbaren Spalten |
 | `glass` | `boolean` | `true` | Liquid Glass-Material für Tabelle und Symbolleiste; `false` rendert 100 % deckend |
 | `className` | `string` | — | CSS-Klasse des Root-Containers |
+
+### `DataTableColumnMeta`
+
+Wird pro Spalte im `meta` der Spaltendefinition gesetzt.
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | Spaltenname im Spaltenmenü, im Sortiermenü und in den Karten (`header` kann eine Funktion sein, aus der sich kein Text lesen lässt) |
+| `align` | `'start' \| 'center' \| 'end'` | Ausrichtung der Zellen in der Listenansicht; `start` / `end` folgen der Schreibrichtung. Wirkt auf Text und Inline-Inhalte (einen Flex-Container auf Blockebene richten Sie selbst aus) |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | Ausrichtung der Kopfzelle; folgt ohne Angabe `align`, Gruppenkopfzellen sind standardmäßig `center` |
 
 ### `DataFilterOption`
 

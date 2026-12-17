@@ -218,6 +218,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 620,
     tabletHeight: 520,
   },
+  'tree-lazy': {
+    title: '异步懒加载（Lazy Loading）',
+    component: dynamic(() =>
+      import('@/components/demos/tree-demos').then((m) => m.TreeLazyDemo)
+    ),
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeLazyDemo',
+    glassCompare: true,
+    mobileHeight: 620,
+    tabletHeight: 520,
+  },
   'tree-select': {
     title: '树形选择器（TreeSelect）',
     component: dynamic(() =>
@@ -1642,6 +1653,19 @@ export const DEMO_REGISTRY = {
     mobileHeight: 1220,
     tabletHeight: 1200,
   },
+  'data-table-grouped-header': {
+    title: '多表头',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableGroupedHeaderDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableGroupedHeaderDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/data-table',
+    mobileHeight: 900,
+    tabletHeight: 560,
+  },
   'data-table-tree': {
     title: '树形文件表',
     component: dynamic(() =>
@@ -1675,8 +1699,34 @@ export const DEMO_REGISTRY = {
     exportName: 'TableDemo',
     glassCompare: true,
     installCommand: 'npx shadcn@latest add @liquid-glass/table',
-    mobileHeight: 380,
-    tabletHeight: 340,
+    mobileHeight: 420,
+    tabletHeight: 380,
+  },
+  'table-tree': {
+    title: '树形表格',
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.TableTreeDemo)
+    ),
+    filePath: 'components/demos/display-demos.tsx',
+    exportName: 'TableTreeDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/table',
+    mobileHeight: 760,
+    tabletHeight: 560,
+  },
+  'table-grouped-header': {
+    title: '多表头',
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.TableGroupedHeaderDemo)
+    ),
+    filePath: 'components/demos/display-demos.tsx',
+    exportName: 'TableGroupedHeaderDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/table',
+    mobileHeight: 760,
+    tabletHeight: 620,
   },
   'scroll-area-demo': {
     title: '悬浮滚动条',

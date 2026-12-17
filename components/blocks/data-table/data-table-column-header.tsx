@@ -31,9 +31,11 @@ const headerActionActiveClassName =
 export function DataTableColumnHeader<TData extends RowData>({
   header,
   filterOption,
+  className,
 }: {
   header: DataTableHeader<TData>
   filterOption?: DataFilterOption
+  className?: string
 }) {
   "use no memo"
   const t = useDataTableMessages()
@@ -50,7 +52,7 @@ export function DataTableColumnHeader<TData extends RowData>({
   const sortLabel = t.sort
 
   return (
-    <div className="flex min-w-0 items-center gap-0.5">
+    <div className={cn("flex min-w-0 items-center gap-0.5", className)}>
       <span className="truncate">
         {flexRender(column.columnDef.header, header.getContext())}
       </span>

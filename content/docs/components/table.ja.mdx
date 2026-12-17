@@ -5,7 +5,10 @@ keywords:
   - Table
   - テーブル
   - データテーブル
+  - グリッド
+  - カードグリッド
   - Finder リスト
+  - 複数行ヘッダー
 ---
 
 shadcn/ui 標準 JSX API（`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`）に完全互換です：
@@ -14,6 +17,7 @@ shadcn/ui 標準 JSX API（`Table` / `TableHeader` / `TableBody` / `TableFooter`
 - **選択行**：`TableRow` に `data-state="selected"` を設定すると淡いテーマアクセント背景になります。
 - **ヘッダー**：小さめセミボールドのセカンダリ文字（モバイル 13px ↔ デスクトップ 11.5px）。
 - **デフォルト Liquid Glass**：標準で角丸 Liquid Glass パネルに収められ（横スクロール領域の外側に背景層を配置）、`glass={false}` で背景なしテーブルになります。
+- **リスト／グリッドカード表示**：既定は `'list'`。`defaultView="grid"` で各行をレスポンシブな Liquid Glass カードとして描画し（既定はデスクトップ／タブレット／モバイルで `4 / 2 / 1` 列、`gridColumns` で変更可能）、カード内部も幅に応じて自動レイアウトされます。`showViewToggle` で表示切り替えドロップダウンを表示します（デスクトップはアイコン＋表示名、モバイルはアイコンのみ）。
 
 <ComponentPreview name="table-demo" />
 
@@ -28,9 +32,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## 複数行ヘッダー
+
+`TableHeader` に複数の `TableRow` を書き、`TableHead` の `colSpan` で列をグループにまとめ、`rowSpan` でグループに属さない列を複数行にまたがらせます。ネイティブの `<table>` と同じ書き方です。
+
+- **リスト表示**：ブラウザが通常の表として配置します。グループ見出しは `className="text-center"` で中央揃えにできます。
+- **グリッド表示**：各列の項目名はその列の上にある一番下のヘッダーです。同じグループの隣り合う項目はカード内で 1 つのセクションにまとまり、グループ名が見出しになります（入れ子のグループは「·」でつなぎます）。どのグループにも属さない項目は独立したセクションになります。空のヘッダーセルはグループとして扱わず、`TableCell` の `label` で項目名を上書きすることもできます。
+
+<ComponentPreview name="table-grouped-header" />
+
+## ツリー構造
+
+Table は表示だけを担い、展開状態と遅延読み込みは `useTableTree()` が管理します。表示順に並んだ可視行が返るので、各行を `<TableRow depth={row.depth}>` として描画し、最初のセルに `<TableExpandButton {...row.expandProps} />` を置きます。
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // 遅延読み込み（任意）
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **リスト表示**：`TableExpandButton` が `depth` に応じてインデントします。末端の行には同じ幅の空きが残るので、名前がそろいます。
+- **グリッド表示**：子を展開した行は横幅いっぱいに広がり、その下に子がガイド線付きで入れ子になります。末端のカードには空きを残しません。
+- **遅延読み込み**：子が未読み込みの行を初めて展開したときに `loadSubRows` が呼ばれ、その間ボタンにスピナーが出ます。子の配列を返すか、自分で `data` を更新して何も返さなくてもかまいません。失敗すると折りたたまれたままで、再度クリックして再試行できます。読み込み済みの子は再展開しても再取得しません。`loadSubRows` を渡すと初期状態はすべて折りたたみ、渡さなければすべて展開です（`defaultExpanded`）。読み込み前に展開できるかは `getHasSubRows` で判定し、既定は `row.hasChildren` です。
+- Hook を使わずに、自分で状態を管理して `TableRow` に `depth`、`TableExpandButton` に `expanded` / `onExpandedChange` / `loading` / `expandable` を渡すこともできます。
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で背景なし / 不透明版。ガラス表面上では自動 Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
+| `defaultView` | `'list' \| 'grid'` | デスクトップ `'list'` / モバイル `'grid'` | 初期（切り替え非表示時は固定の）表示モード：`'list'` テーブル／`'grid'` レスポンシブカード |
+| `showViewToggle` | `boolean` | `false` | 上部にリスト／グリッド切り替えドロップダウンを表示（デスクトップはアイコン＋名称、モバイルはアイコンのみ） |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | グリッド表示時のブレイクポイント別列数 |
+| `TableCell` (`label`) | `ReactNode` | — | グリッド表示での項目名（既定はセルの上にあるヘッダー）。空のセルはカードに表示されず、最初に表示されるセルがカードの見出しになります |
+| `TableRow` (`depth`) | `number` | `0` | ツリーの階層（`0` が最上位）。リスト表示では `TableExpandButton` をインデントし、グリッド表示ではカードを入れ子にします |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | ツリー行の展開ボタン。`expandable={false}` で同じ幅の空きを残します |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | 展開状態と遅延読み込みを管理し、`{ rows, expanded, setExpanded }` を返します。各行は `depth`・`expanded`・`loading`・`expandProps` を持ちます |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`Table` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.table` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<TableMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.table` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `view` | 表示 |
+| `listView` | リスト |
+| `gridView` | グリッド |
+| `expand` | 展開 |
+| `collapse` | 折りたたむ |

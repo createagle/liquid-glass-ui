@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/drawer"
 import { FormValue } from "@/components/ui/form-value"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Spinner } from "@/components/ui/spinner"
 import {
   useLiquidGlassTranslation,
   type LiquidGlassLocale,
@@ -108,6 +109,8 @@ type TreeNodeMeta<T> = {
   depth: number
   childrenIds: string[]
   disabled: boolean
+  hasUnloadedChildren: boolean
+  canExpand: boolean
 }
 
 export interface TreeSortEvent {
@@ -138,6 +141,19 @@ export interface TreeProps<T> {
   getId?: (node: T) => string
   /** Child nodes. Defaults to `node.children`. */
   getChildren?: (node: T) => T[] | undefined
+  /**
+   * Whether a node can be expanded (desktop) or drilled into (mobile) before
+   * its children are loaded. Defaults to `Boolean(node.hasChildren)` when
+   * `loadData` is provided; nodes that already have children are always expandable.
+   */
+  getHasChildren?: (node: T) => boolean
+  /**
+   * Async loader called once when expanding or drilling into a node whose
+   * children have not been loaded yet. Return the child nodes to let `Tree`
+   * attach them automatically, or update `data` yourself and resolve `void`.
+   * If the promise rejects, the node stays collapsed and can be retried.
+   */
+  loadData?: (node: T) => Promise<T[] | void> | T[] | void
   getDisabled?: (node: T) => boolean
   /**
    * Whether a node can be selected in single-select mode; clicking a node that
@@ -147,7 +163,10 @@ export interface TreeProps<T> {
   /** Row content. Defaults to `node.label ?? node.name ?? id`. */
   renderLabel?: (node: T) => React.ReactNode
   /** Leading icon of a row, drawn after the disclosure chevron. */
-  renderIcon?: (node: T, state: { expanded: boolean }) => React.ReactNode
+  renderIcon?: (
+    node: T,
+    state: { expanded: boolean; loading: boolean }
+  ) => React.ReactNode
   /** Expanded nodes (controlled). */
   expandedIds?: string[]
   /** Initially expanded nodes; `"all"` (default) expands every node. */
@@ -232,6 +251,8 @@ const defaultGetId = (node: unknown) =>
   String((node as { id: string | number }).id)
 const defaultGetChildren = (node: unknown) =>
   (node as { children?: unknown[] }).children
+const defaultGetHasChildren = (node: unknown) =>
+  Boolean((node as { hasChildren?: boolean }).hasChildren)
 const defaultRenderLabel = (node: unknown) => {
   const record = node as { label?: React.ReactNode; name?: React.ReactNode }
   return record.label ?? record.name ?? defaultGetId(node)
@@ -518,6 +539,8 @@ function TreeRoot<T>({
   data,
   getId = defaultGetId,
   getChildren = defaultGetChildren as (node: T) => T[] | undefined,
+  getHasChildren,
+  loadData,
   getDisabled,
   getSelectable,
   renderLabel = defaultRenderLabel,
@@ -551,13 +574,55 @@ function TreeRoot<T>({
   const t = useLiquidGlassTranslation("tree", TREE_MESSAGES)
   const rootRef = React.useRef<HTMLElement>(null)
 
-  // Flatten into id → meta: cascading checks, indeterminate, expansion and DnD all look nodes up.
+  const [loadingIds, setLoadingIds] = React.useState<Set<string>>(
+    () => new Set()
+  )
+  const [loadedIds, setLoadedIds] = React.useState<Set<string>>(
+    () => new Set()
+  )
+  const [loadedChildren, setLoadedChildren] = React.useState<Map<string, T[]>>(
+    () => new Map()
+  )
+  const inFlightRef = React.useRef<Set<string>>(new Set())
+  const mountedRef = React.useRef(true)
+  const loadDataRef = React.useRef(loadData)
+  loadDataRef.current = loadData
+  const pendingDrillIdRef = React.useRef<string | null>(null)
+  const pendingCheckCascadeRef = React.useRef<Set<string>>(new Set())
+
+  React.useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  const resolveChildren = React.useCallback(
+    (node: T): T[] => {
+      const own = getChildren(node)
+      if (own && own.length > 0) return own
+      const id = getId(node)
+      return loadedChildren.get(id) ?? own ?? []
+    },
+    [getChildren, getId, loadedChildren]
+  )
+
+  // Flatten into id → meta: cascading checks, indeterminate, expansion, lazy loading and DnD all look nodes up.
   const metaMap = React.useMemo(() => {
     const map = new Map<string, TreeNodeMeta<T>>()
     const walk = (nodes: T[], parentId: string | null, depth: number) => {
       nodes.forEach((node) => {
         const id = getId(node)
-        const children = getChildren(node) ?? []
+        const children = resolveChildren(node)
+        const hasUnloadedChildren =
+          children.length === 0 &&
+          !loadedIds.has(id) &&
+          (getHasChildren
+            ? getHasChildren(node)
+            : loadData
+              ? defaultGetHasChildren(node)
+              : false)
+        const canExpand = children.length > 0 || hasUnloadedChildren
         map.set(id, {
           id,
           node,
@@ -565,14 +630,27 @@ function TreeRoot<T>({
           depth,
           childrenIds: children.map(getId),
           disabled: getDisabled?.(node) ?? false,
+          hasUnloadedChildren,
+          canExpand,
         })
         walk(children, id, depth + 1)
       })
     }
     walk(data, null, 0)
     return map
-  }, [data, getId, getChildren, getDisabled])
+  }, [
+    data,
+    getId,
+    resolveChildren,
+    getDisabled,
+    getHasChildren,
+    loadData,
+    loadedIds,
+  ])
+  const metaMapRef = React.useRef(metaMap)
+  metaMapRef.current = metaMap
 
+  // Nodes whose children are already loaded — expanded when `expandedState === "all"`.
   const allExpandableIds = React.useMemo(
     () =>
       [...metaMap.values()]
@@ -580,7 +658,10 @@ function TreeRoot<T>({
         .map((meta) => meta.id),
     [metaMap]
   )
-  const expandable = allExpandableIds.length > 0
+  const expandable = React.useMemo(
+    () => [...metaMap.values()].some((meta) => meta.canExpand),
+    [metaMap]
+  )
 
   // The internal state may stay `"all"` so data that arrives later is still
   // fully expanded; callbacks only ever receive arrays.
@@ -591,19 +672,17 @@ function TreeRoot<T>({
     defaultExpandedIds,
     onExpandedChange as ((ids: string[] | "all") => void) | undefined
   )
+  const expandedStateRef = React.useRef(expandedState)
+  expandedStateRef.current = expandedState
+  const allExpandableIdsRef = React.useRef(allExpandableIds)
+  allExpandableIdsRef.current = allExpandableIds
+  const setExpandedStateRef = React.useRef(setExpandedState)
+  setExpandedStateRef.current = setExpandedState
+
   const isExpanded = (id: string) =>
     expandedState === "all"
       ? (metaMap.get(id)?.childrenIds.length ?? 0) > 0
       : expandedState.includes(id)
-  const toggleExpand = (id: string) => {
-    const current = expandedState === "all" ? allExpandableIds : expandedState
-    setExpandedState(
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
-    )
-  }
-
   const [selected, setSelected] = useControllableState<string | null>(
     selectedId,
     defaultSelectedId ?? null
@@ -617,6 +696,12 @@ function TreeRoot<T>({
     onCheckedChange
   )
   const checkedSet = React.useMemo(() => new Set(checked), [checked])
+  const checkedSetRef = React.useRef(checkedSet)
+  checkedSetRef.current = checkedSet
+  const checkableRef = React.useRef(checkable)
+  checkableRef.current = checkable
+  const checkStrictlyRef = React.useRef(checkStrictly)
+  checkStrictlyRef.current = checkStrictly
 
   // Indeterminate: not checked itself, but has a checked descendant.
   const indeterminateSet = React.useMemo(() => {
@@ -694,7 +779,7 @@ function TreeRoot<T>({
       onSelect?.(id, node)
       return
     }
-    if ((metaMap.get(id)?.childrenIds.length ?? 0) > 0) toggleExpand(id)
+    if (metaMap.get(id)?.canExpand) toggleExpand(id)
   }
 
   /* ------------------------ iOS 27 drill-down state ----------------------- */
@@ -733,17 +818,228 @@ function TreeRoot<T>({
     ? metaMap.get(levelPath[levelPath.length - 1])
     : undefined
   const levelKey = levelParent?.id ?? "\u0000root"
+  const levelPathRef = React.useRef(levelPath)
+  levelPathRef.current = levelPath
+
   const pushLevel = (id: string, viaKeyboard = false) => {
+    pendingDrillIdRef.current = null
     focusAfterDrill.current = viaKeyboard
     setDrillDirection(1)
     setDrillPath([...levelPath, id])
   }
   const popLevel = (viaKeyboard = false) => {
+    pendingDrillIdRef.current = null
     if (levelPath.length === 0) return
     focusAfterDrill.current = viaKeyboard
     setDrillDirection(-1)
     setDrillPath(levelPath.slice(0, -1))
   }
+
+  const expandLoadedId = React.useCallback((id: string) => {
+    const current =
+      expandedStateRef.current === "all"
+        ? allExpandableIdsRef.current
+        : expandedStateRef.current
+    if (current.includes(id)) return
+    const next = [...current, id]
+    expandedStateRef.current = next
+    setExpandedStateRef.current(next)
+  }, [])
+
+  const loadNode = React.useCallback(
+    (
+      id: string,
+      node: T,
+      options: { mode: "expand" | "drill" | "none"; viaKeyboard?: boolean }
+    ) => {
+      const loader = loadDataRef.current
+      if (!loader) return false
+      if (inFlightRef.current.has(id)) {
+        if (options.mode === "drill") {
+          pendingDrillIdRef.current = id
+        }
+        return true
+      }
+
+      inFlightRef.current.add(id)
+      if (options.mode === "drill") {
+        pendingDrillIdRef.current = id
+      }
+      setLoadingIds((prev) => {
+        const next = new Set(prev)
+        next.add(id)
+        return next
+      })
+
+      Promise.resolve()
+        .then(() => loader(node))
+        .then((result) => {
+          if (!mountedRef.current) return
+          if (
+            checkableRef.current &&
+            !checkStrictlyRef.current &&
+            checkedSetRef.current.has(id)
+          ) {
+            pendingCheckCascadeRef.current.add(id)
+          }
+          if (Array.isArray(result)) {
+            setLoadedChildren((prev) => {
+              const next = new Map(prev)
+              next.set(id, result)
+              return next
+            })
+          }
+          setLoadedIds((prev) => {
+            if (prev.has(id)) return prev
+            const next = new Set(prev)
+            next.add(id)
+            return next
+          })
+
+          const knownEmpty = Array.isArray(result) && result.length === 0
+          if (!knownEmpty) {
+            if (options.mode === "expand") {
+              expandLoadedId(id)
+            } else if (
+              options.mode === "drill" &&
+              pendingDrillIdRef.current === id
+            ) {
+              pendingDrillIdRef.current = null
+              const currentParent =
+                levelPathRef.current[levelPathRef.current.length - 1] ?? null
+              if (metaMapRef.current.get(id)?.parentId === currentParent) {
+                focusAfterDrill.current = Boolean(options.viaKeyboard)
+                setDrillDirection(1)
+                setDrillPath([...levelPathRef.current, id])
+              }
+            }
+          } else if (pendingDrillIdRef.current === id) {
+            pendingDrillIdRef.current = null
+          }
+        })
+        .catch(() => {
+          // Keep the node unloaded and collapsed so the user can retry.
+          if (pendingDrillIdRef.current === id) {
+            pendingDrillIdRef.current = null
+          }
+        })
+        .finally(() => {
+          inFlightRef.current.delete(id)
+          if (!mountedRef.current) return
+          setLoadingIds((prev) => {
+            if (!prev.has(id)) return prev
+            const next = new Set(prev)
+            next.delete(id)
+            return next
+          })
+        })
+
+      return true
+    },
+    [expandLoadedId]
+  )
+
+  const toggleExpand = (id: string) => {
+    const meta = metaMap.get(id)
+    if (meta?.hasUnloadedChildren && loadData) {
+      loadNode(id, meta.node, { mode: "expand" })
+      return
+    }
+    const current = expandedState === "all" ? allExpandableIds : expandedState
+    const next = current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id]
+    expandedStateRef.current = next
+    setExpandedState(next)
+  }
+
+  const openDrillNode = (id: string, node: T, viaKeyboard = false) => {
+    const meta = metaMap.get(id)
+    if (meta?.hasUnloadedChildren && loadData) {
+      loadNode(id, node, { mode: "drill", viaKeyboard })
+      return
+    }
+    pushLevel(id, viaKeyboard)
+  }
+
+  // Auto-load any node explicitly listed in `expandedIds` / `defaultExpandedIds`.
+  const autoLoadAttemptedRef = React.useRef<Set<string>>(new Set())
+  React.useEffect(() => {
+    if (!loadData || expandedState === "all") return
+    const active = new Set(expandedState)
+    for (const id of autoLoadAttemptedRef.current) {
+      if (!active.has(id)) autoLoadAttemptedRef.current.delete(id)
+    }
+    for (const id of expandedState) {
+      if (autoLoadAttemptedRef.current.has(id)) continue
+      const meta = metaMap.get(id)
+      if (meta?.hasUnloadedChildren && !inFlightRef.current.has(id)) {
+        autoLoadAttemptedRef.current.add(id)
+        loadNode(id, meta.node, { mode: "none" })
+      }
+    }
+  }, [expandedState, metaMap, loadData, loadNode])
+
+  // When a checked parent finishes lazy-loading its children, cascade the check
+  // to newly loaded enabled descendants (and resync if any descendant is disabled).
+  React.useEffect(() => {
+    if (
+      !checkable ||
+      checkStrictly ||
+      pendingCheckCascadeRef.current.size === 0
+    ) {
+      return
+    }
+    let changed = false
+    const set = new Set(checkedSet)
+    const syncFromChildren = (nodeId: string) => {
+      const meta = metaMap.get(nodeId)
+      if (!meta || meta.childrenIds.length === 0) return
+      if (meta.childrenIds.every((childId) => set.has(childId))) {
+        set.add(nodeId)
+      } else {
+        set.delete(nodeId)
+      }
+    }
+    const syncSubtree = (nodeId: string) => {
+      metaMap.get(nodeId)?.childrenIds.forEach(syncSubtree)
+      syncFromChildren(nodeId)
+    }
+    for (const id of [...pendingCheckCascadeRef.current]) {
+      const meta = metaMap.get(id)
+      if (!meta) {
+        pendingCheckCascadeRef.current.delete(id)
+        continue
+      }
+      if (meta.childrenIds.length === 0) {
+        if (loadedIds.has(id)) pendingCheckCascadeRef.current.delete(id)
+        continue
+      }
+      pendingCheckCascadeRef.current.delete(id)
+      if (!set.has(id)) continue
+      const enabledDescendants = descendantsOf(id).filter(
+        (item) => !metaMap.get(item)?.disabled
+      )
+      enabledDescendants.forEach((item) => {
+        if (!set.has(item)) {
+          set.add(item)
+          changed = true
+        }
+      })
+      const hadParent = set.has(id)
+      syncSubtree(id)
+      let parentId = meta.parentId
+      while (parentId) {
+        syncFromChildren(parentId)
+        parentId = metaMap.get(parentId)?.parentId ?? null
+      }
+      if (set.has(id) !== hadParent) changed = true
+    }
+    if (changed) {
+      setChecked([...set])
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [metaMap, loadedIds, checkable, checkStrictly])
   React.useEffect(() => {
     if (!focusAfterDrill.current) return
     focusAfterDrill.current = false
@@ -761,13 +1057,11 @@ function TreeRoot<T>({
     nodes.forEach((node) => {
       const id = getId(node)
       if (!metaMap.get(id)?.disabled) visibleIds.push(id)
-      if (isExpanded(id)) collectVisible(getChildren(node) ?? [])
+      if (isExpanded(id)) collectVisible(resolveChildren(node))
     })
   }
   if (isMobile) {
-    const levelNodes = levelParent
-      ? (getChildren(levelParent.node) ?? [])
-      : data
+    const levelNodes = levelParent ? resolveChildren(levelParent.node) : data
     levelNodes.forEach((node) => {
       const id = getId(node)
       if (!metaMap.get(id)?.disabled) visibleIds.push(id)
@@ -807,6 +1101,7 @@ function TreeRoot<T>({
   ) => {
     const meta = metaMap.get(id)
     const hasChildren = (meta?.childrenIds.length ?? 0) > 0
+    const canExpand = meta?.canExpand ?? hasChildren
     switch (getInlineKey(event)) {
       case "ArrowDown":
         event.preventDefault()
@@ -825,7 +1120,7 @@ function TreeRoot<T>({
         focusRow("last", event.currentTarget)
         break
       case "ArrowRight":
-        if (hasChildren && !isExpanded(id)) {
+        if (canExpand && !isExpanded(id)) {
           event.preventDefault()
           toggleExpand(id)
         }
@@ -1223,7 +1518,7 @@ function TreeRoot<T>({
   React.useEffect(() => {
     if (!autoExpandId) return
     const meta = metaMap.get(autoExpandId)
-    if (!meta || meta.childrenIds.length === 0 || isExpanded(autoExpandId)) {
+    if (!meta || !meta.canExpand || isExpanded(autoExpandId)) {
       return
     }
     const timer = window.setTimeout(() => {
@@ -1293,6 +1588,7 @@ function TreeRoot<T>({
                 {(() => {
                   const icon = renderIcon?.(activeDragMeta.node, {
                     expanded: false,
+                    loading: false,
                   })
                   return icon != null && icon !== false ? (
                     <span className="flex shrink-0 items-center text-(--liquid-blue) [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-4">
@@ -1345,15 +1641,18 @@ function TreeRoot<T>({
   const renderNodes = (nodes: T[], depth: number): React.ReactNode =>
     nodes.map((node) => {
       const id = getId(node)
-      const children = getChildren(node) ?? []
+      const meta = metaMap.get(id)
+      const children = resolveChildren(node)
       const hasChildren = children.length > 0
+      const canExpand = meta?.canExpand ?? hasChildren
+      const isLoading = loadingIds.has(id)
       const expanded = hasChildren && isExpanded(id)
       const disabled = getDisabled?.(node) ?? false
       const isSelected = selectionEnabled && selected === id
       const isChecked = checkedSet.has(id)
       const isIndeterminate = !isChecked && indeterminateSet.has(id)
       const showCheck = isSelected && showSelectedCheck
-      const icon = renderIcon?.(node, { expanded })
+      const icon = renderIcon?.(node, { expanded, loading: isLoading })
       const canDrag = isNodeSortable(node)
       const inDraggedSubtree = draggedSubtreeIds.has(id)
       const rowDrop =
@@ -1369,11 +1668,13 @@ function TreeRoot<T>({
             ref={drag.setRowRef}
             data-slot="tree-row"
             data-id={id}
+            data-loading={isLoading ? "" : undefined}
             data-dragging={drag.dragging || inDraggedSubtree ? "" : undefined}
             data-drop-inside={rowDrop?.kind === "inside" ? "" : undefined}
             role="treeitem"
             aria-level={depth + 1}
-            aria-expanded={hasChildren ? expanded : undefined}
+            aria-expanded={canExpand ? expanded : undefined}
+            aria-busy={isLoading || undefined}
             aria-selected={selectionEnabled ? isSelected : undefined}
             aria-checked={
               checkable ? (isIndeterminate ? "mixed" : isChecked) : undefined
@@ -1448,21 +1749,25 @@ function TreeRoot<T>({
                 column so their labels line up with expandable siblings. */}
             {expandable && (
               <span
-                aria-hidden
+                aria-hidden={!isLoading || undefined}
                 className={cn(
                   "relative flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors md:size-5",
-                  hasChildren &&
+                  canExpand &&
+                    !isLoading &&
                     "after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] md:after:-inset-0.5",
                   appearance === "menu" &&
                     "md:group-hover/tree-row:bg-transparent md:group-hover/tree-row:text-white/85 md:group-focus-visible/tree-row:text-white/85"
                 )}
                 onClick={(event) => {
-                  if (!hasChildren) return
+                  if (!canExpand) return
                   event.stopPropagation()
+                  if (isLoading) return
                   toggleExpand(id)
                 }}
               >
-                {hasChildren && (
+                {isLoading ? (
+                  <Spinner className="size-4 text-current md:size-3.5" />
+                ) : canExpand ? (
                   <ChevronRightIcon
                     className={cn(
                       "size-[18px] stroke-[2.25] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:size-3.5",
@@ -1470,7 +1775,7 @@ function TreeRoot<T>({
                       expanded ? "rotate-90" : "rtl:rotate-180"
                     )}
                   />
-                )}
+                ) : null}
               </span>
             )}
             {checkable && (
@@ -1535,9 +1840,7 @@ function TreeRoot<T>({
     })
 
   if (isMobile) {
-    const levelNodes = levelParent
-      ? (getChildren(levelParent.node) ?? [])
-      : data
+    const levelNodes = levelParent ? resolveChildren(levelParent.node) : data
     const levelDepth = levelPath.length
     // One navigation bar: an opened level takes over the one of the drawer page
     const barSlot = ownsPage ? drawerPage?.barSlot : null
@@ -1563,8 +1866,12 @@ function TreeRoot<T>({
     const drillBackClassName =
       "inline-flex h-8 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60"
 
-    const renderDrillIcon = (node: T, expanded: boolean) => {
-      const icon = renderIcon?.(node, { expanded })
+    const renderDrillIcon = (
+      node: T,
+      expanded: boolean,
+      loading: boolean
+    ) => {
+      const icon = renderIcon?.(node, { expanded, loading })
       return icon != null && icon !== false ? (
         <span
           data-slot="tree-icon"
@@ -1580,7 +1887,7 @@ function TreeRoot<T>({
       id: string,
       node: T
     ) => {
-      const hasChildren = (metaMap.get(id)?.childrenIds.length ?? 0) > 0
+      const canExpand = metaMap.get(id)?.canExpand ?? false
       switch (getInlineKey(event)) {
         case "ArrowDown":
           event.preventDefault()
@@ -1599,9 +1906,9 @@ function TreeRoot<T>({
           focusRow("last", event.currentTarget)
           break
         case "ArrowRight":
-          if (hasChildren) {
+          if (canExpand) {
             event.preventDefault()
-            pushLevel(id, true)
+            openDrillNode(id, node, true)
           }
           break
         case "ArrowLeft":
@@ -1614,17 +1921,17 @@ function TreeRoot<T>({
         case " ":
           // Space toggles the radio (selects a parent without opening it)
           event.preventDefault()
-          if (showRadios && hasChildren && isNodeSelectable(node)) {
+          if (showRadios && canExpand && isNodeSelectable(node)) {
             activateRow(id, node)
-          } else if (hasChildren) {
-            pushLevel(id, true)
+          } else if (canExpand) {
+            openDrillNode(id, node, true)
           } else {
             activateRow(id, node)
           }
           break
         case "Enter":
           event.preventDefault()
-          if (hasChildren) pushLevel(id, true)
+          if (canExpand) openDrillNode(id, node, true)
           else activateRow(id, node)
           break
       }
@@ -1637,7 +1944,9 @@ function TreeRoot<T>({
     const renderDrillRows = () =>
       levelNodes.map((node) => {
         const id = getId(node)
-        const hasChildren = (getChildren(node) ?? []).length > 0
+        const meta = metaMap.get(id)
+        const canExpand = meta?.canExpand ?? false
+        const isLoading = loadingIds.has(id)
         const disabled = getDisabled?.(node) ?? false
         const isSelected = selectionEnabled && selected === id
         const isChecked = checkedSet.has(id)
@@ -1655,11 +1964,13 @@ function TreeRoot<T>({
             ref={drag.setRowRef}
             data-slot="tree-row"
             data-id={id}
+            data-loading={isLoading ? "" : undefined}
             data-dragging={drag.dragging ? "" : undefined}
             data-drop-inside={rowDrop?.kind === "inside" ? "" : undefined}
             role="treeitem"
             aria-level={levelDepth + 1}
-            aria-haspopup={hasChildren ? "tree" : undefined}
+            aria-haspopup={canExpand ? "tree" : undefined}
+            aria-busy={isLoading || undefined}
             aria-selected={selectionEnabled ? isSelected : undefined}
             aria-checked={
               checkable
@@ -1684,8 +1995,8 @@ function TreeRoot<T>({
                 "bg-(--liquid-blue)/14 ring-2 ring-inset ring-(--liquid-blue) dark:bg-(--liquid-blue)/22"
             )}
             onClick={() =>
-              hasChildren
-                ? pushLevel(id, Boolean(barSlot))
+              canExpand
+                ? openDrillNode(id, node, Boolean(barSlot))
                 : activateRow(id, node)
             }
             onFocus={(event) => {
@@ -1759,9 +2070,11 @@ function TreeRoot<T>({
                 )}
               </span>
             ) : null}
-            {renderDrillIcon(node, false)}
+            {renderDrillIcon(node, false, isLoading)}
             <span className="min-w-0 flex-1 truncate">{renderLabel(node)}</span>
-            {hasChildren ? (
+            {isLoading ? (
+              <Spinner className="size-[18px] text-foreground/45" />
+            ) : canExpand ? (
               <ChevronRightIcon className="size-[18px] text-foreground/40 rtl:rotate-180" />
             ) : null}
           </div>
@@ -1920,6 +2233,8 @@ interface TreeSelectBaseProps<T>
       | "data"
       | "getId"
       | "getChildren"
+      | "getHasChildren"
+      | "loadData"
       | "getDisabled"
       | "getSelectable"
       | "renderLabel"
@@ -2026,6 +2341,8 @@ function TreeSelectRoot<T>({
   data,
   getId = defaultGetId,
   getChildren = defaultGetChildren as (node: T) => T[] | undefined,
+  getHasChildren,
+  loadData,
   getDisabled,
   getSelectable,
   renderLabel = defaultRenderLabel,
@@ -2059,6 +2376,80 @@ function TreeSelectRoot<T>({
   const onGlass = useOverGlass()
   const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const [open, setOpen] = React.useState(false)
+  // Keep lazy-loaded branches alive across popover open/close cycles so the
+  // trigger can render selected lazy nodes and reopening skips duplicate fetches.
+  const [lazyChildren, setLazyChildren] = React.useState<Map<string, T[]>>(
+    () => new Map()
+  )
+  const [lazyLoadedIds, setLazyLoadedIds] = React.useState<Set<string>>(
+    () => new Set()
+  )
+  const mountedRef = React.useRef(true)
+  const inFlightLoadsRef = React.useRef<Map<string, Promise<T[] | void>>>(
+    new Map()
+  )
+  React.useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  const resolvedGetChildren = React.useCallback(
+    (node: T): T[] | undefined => {
+      const own = getChildren(node)
+      if (own && own.length > 0) return own
+      const nodeId = getId(node)
+      return lazyChildren.has(nodeId) ? lazyChildren.get(nodeId) : own
+    },
+    [getChildren, getId, lazyChildren]
+  )
+
+  const resolvedGetHasChildren = React.useMemo(() => {
+    if (!loadData && !getHasChildren) return undefined
+    return (node: T): boolean => {
+      const nodeId = getId(node)
+      if (lazyLoadedIds.has(nodeId)) {
+        return (resolvedGetChildren(node)?.length ?? 0) > 0
+      }
+      return getHasChildren ? getHasChildren(node) : defaultGetHasChildren(node)
+    }
+  }, [loadData, getHasChildren, getId, lazyLoadedIds, resolvedGetChildren])
+
+  const resolvedLoadData = React.useMemo(() => {
+    if (!loadData) return undefined
+    return (node: T): Promise<T[] | void> => {
+      const nodeId = getId(node)
+      const existing = inFlightLoadsRef.current.get(nodeId)
+      if (existing) return existing
+      const promise = Promise.resolve()
+        .then(() => loadData(node))
+        .then((result) => {
+          if (mountedRef.current) {
+            setLazyLoadedIds((prev) => {
+              if (prev.has(nodeId)) return prev
+              const next = new Set(prev)
+              next.add(nodeId)
+              return next
+            })
+            if (Array.isArray(result)) {
+              setLazyChildren((prev) => {
+                const next = new Map(prev)
+                next.set(nodeId, result)
+                return next
+              })
+            }
+          }
+          return result
+        })
+        .finally(() => {
+          inFlightLoadsRef.current.delete(nodeId)
+        })
+      inFlightLoadsRef.current.set(nodeId, promise)
+      return promise
+    }
+  }, [loadData, getId])
+
   // One state per mode; the props of the other mode are ignored.
   const [value, setValue] = useControllableState<string | null>(
     multiple ? undefined : (valueProp as string | null | undefined),
@@ -2083,15 +2474,17 @@ function TreeSelectRoot<T>({
     const checked = multiple ? new Set(values) : null
     const walk = (nodes: T[]) => {
       for (const node of nodes) {
-        const id = getId(node)
-        const hit = checked ? checked.has(id) : id === value
+        const nodeId = getId(node)
+        const hit = checked ? checked.has(nodeId) : nodeId === value
         if (hit) result.push(node)
-        if (!hit || (checked && checkStrictly)) walk(getChildren(node) ?? [])
+        if (!hit || (checked && checkStrictly)) {
+          walk(resolvedGetChildren(node) ?? [])
+        }
       }
     }
     if (multiple ? values.length > 0 : value) walk(data)
     return result
-  }, [data, value, values, multiple, checkStrictly, getId, getChildren])
+  }, [data, value, values, multiple, checkStrictly, getId, resolvedGetChildren])
   const firstNode = displayNodes[0]
   const hasValue = displayNodes.length > 0
 
@@ -2117,7 +2510,9 @@ function TreeSelectRoot<T>({
       <Tree
         data={data}
         getId={getId}
-        getChildren={getChildren}
+        getChildren={resolvedGetChildren}
+        getHasChildren={resolvedGetHasChildren}
+        loadData={resolvedLoadData}
         getDisabled={getDisabled}
         getSelectable={getSelectable}
         renderLabel={renderLabel}
@@ -2191,7 +2586,7 @@ function TreeSelectRoot<T>({
         >
           {firstNode ? (
             <>
-              {renderIcon?.(firstNode, { expanded: false })}
+              {renderIcon?.(firstNode, { expanded: false, loading: false })}
               <span className="truncate">{renderLabel(firstNode)}</span>
               {displayNodes.length > 1 ? (
                 // Multiple mode: "+N" for the other picks, like Mail's recipient field

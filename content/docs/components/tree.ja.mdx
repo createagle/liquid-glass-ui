@@ -9,6 +9,8 @@ keywords:
   - アウトラインビュー
   - チェックボックス
   - 階層
+  - 遅延読み込み
+  - 非同期読み込み
   - macOS 27
   - iOS 27
   - Liquid Glass
@@ -49,6 +51,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-sortable" />
 
+## 遅延読み込み
+
+`loadData` を渡すと、ノードを展開（デスクトップ）またはドリルダウン（モバイル）したタイミングで子ノードを非同期に読み込みます。`hasChildren: true`（または `getHasChildren` が `true`）のノードには展開矢印が表示され、読み込み中はその場で `Spinner` に切り替わります。`loadData` から子ノード配列 `T[]` を返すと自動で接続され、`data` を自分で更新して `void` を返すこともできます。空配列が返ると矢印は消え、エラー時は折りたたまれたまま再試行できます。`TreeSelect` も同じプロパティに対応し、再度開いても読み込み済みの階層を保持します：
+
+<ComponentPreview name="tree-lazy" />
+
 ## TreeSelect
 
 制御／非制御の `value`、`allowClear`、`size="sm"`、`disabled`、`name` / `required` によるフォーム送信（hidden input）に対応。`title` はモバイル Drawer の見出しです。
@@ -71,8 +79,10 @@ npx shadcn@latest add @liquid-glass/tree
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | ルートノード |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | id と子ノードの取得 |
+| `getHasChildren` | `(node) => boolean` | `Boolean(node.hasChildren)` | 子ノードの読み込み前に展開可能かどうかを判定（`loadData` と併用） |
+| `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | 展開／ドリルダウン時に一度だけ呼ばれる非同期ローダー。`T[]` を返すと自動接続、`data` 更新時は `void` を返す |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | 行の内容 |
-| `renderIcon` | `(node, { expanded }) => ReactNode` | — | 先頭アイコン（既定はアクセントカラー） |
+| `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | 先頭アイコン（既定はアクセントカラー） |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | 行の無効化／選択不可 |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 展開状態（デスクトップのみ。モバイルは階層ナビゲーション） |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 単一選択。いずれかを渡すと有効 |
@@ -88,7 +98,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ### `TreeSelect`
 
-`Tree` と同じ `data`、`getId`、`getChildren`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`disableMotion` に加えて：
+`Tree` と同じ `data`、`getId`、`getChildren`、`getHasChildren`、`loadData`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`disableMotion` に加えて：
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |

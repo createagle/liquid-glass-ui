@@ -9,8 +9,11 @@ keywords:
   - sorting
   - filtering
   - tree table
+  - grid view
+  - card view
   - TanStack Table
   - Block
+  - Grouped Headers
 ---
 
 `DataTable` is a multi-file block (`registry:block`) bundling the most common admin list layout — **Toolbar + Table + Pagination**:
@@ -19,6 +22,7 @@ keywords:
 - **Draft filters**: Both column-header filter popovers and the toolbar filter panel edit a local draft; changes are only submitted when clicking **Search** (clicking Search with unchanged filters triggers `refresh`).
 - **Liquid Glass**: The table sits inside a `medium` glass panel with pagination controls unified into a shared glass capsule (`ButtonGroup`). Passing `glass={false}` switches the entire block (table, toolbar buttons, popovers) to 100% opaque.
 - **Fixed-height scrolling**: When placed in a fixed-height flex container, the table fills available space with an independently scrollable body and sticky header; otherwise it grows naturally with content.
+- **List & Grid card views**: Defaults to `'list'` on desktop (`>= 768px`) and `'grid'` on mobile (`< 768px`), or pass `defaultView` to force one. Grid mode keeps full feature parity with list view — responsive Liquid Glass cards (`4 / 2 / 1` columns across desktop / tablet / mobile by default, configurable via `gridColumns`, or customize with `renderCard`), nested folder groups with hierarchy guide rails for tree rows, 2D pointer / touch / keyboard drag-and-drop (including cross-folder moves), plus select-all and column sort controls. Pass `showViewToggle` to show a view dropdown in the toolbar (icon + active view name on desktop, icon only on mobile).
 
 Below, default Liquid Glass (`glass`) and 100% opaque (`glass={false}`) are shown side by side:
 
@@ -41,17 +45,67 @@ Source files install into `components/blocks/data-table/` (following `aliases.co
 
 `DataTable` is router- and protocol-agnostic: it communicates strictly through `pagination` / `sorting` / `columnFilters` and `onChange(query)`. In your app pages, serialize and deserialize `DataTableQuery` using your preferred router or state library (such as `useSearchParams`, `nuqs`, or route loaders).
 
-## Tree Table
-
-Pass `getSubRows` to enable hierarchical tree rows (expanded by default, preserving user-collapsed rows across refreshes). Pass `showPageOptions={false}` for unpaginated tables to show only the total count. Pair with `sortable`, `canDropIn`, and `onSort` to support cross-directory drag-and-drop (drop on the middle of a folder row to nest inside it; hovering a collapsed folder auto-expands it):
-
-<ComponentPreview name="data-table-tree" />
-
 ## Drag-and-Drop Row Reordering
 
 Pass `sortable` and `onSort` on flat or tree tables to insert a leading drag handle column. Supports pointer, touch, and keyboard reordering (press Space or Enter on a handle to pick up a row, arrow keys to move, Space or Enter to drop, Escape to cancel). Keeping `onSort` passed while toggling `sortable={false}` (for example while filtering) hides the handle without remounting the table:
 
 <ComponentPreview name="data-table-sortable" />
+
+## Tree Table & Lazy Loading
+
+Pass `getSubRows` to enable hierarchical tree rows (expanded by default when `loadSubRows` is omitted, preserving user-collapsed rows across refreshes). Pass `getHasSubRows` and `loadSubRows` to load child rows on demand when expanding a folder (return the child array to attach automatically, or mutate `data` and resolve `void`; rejected promises stay collapsed for retry). Render `<DataTableExpandButton row={row} />` inside your tree column to automatically show expand/collapse chevrons and a loading spinner while fetching (or read row loading state via `useDataTableRowLoading(row.id)`). Pair with `sortable`, `canDropIn`, and `onSort` to support cross-directory drag-and-drop (hovering a collapsed or unloaded folder auto-expands and loads it):
+
+<ComponentPreview name="data-table-tree" />
+
+## Grouped Headers
+
+Nest child columns under `columns` in a column definition (a TanStack Table group column) to get multi-row headers:
+
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- Columns outside any group span the header rows, group titles are centered, and column widths still follow each column's `size`.
+- Sorting, filtering and the column menu work on leaf columns; when every child of a group is hidden, the group title goes too.
+- In the grid view, neighbouring fields of the same group form one section of the card, titled by the group (nested groups are joined with “·”). The group title comes from `meta.title` or a string `header`.
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## Summary Row
+
+Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from Table so a cell can span columns with `colSpan`:
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>Page total</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- In the list view it sits in the table footer; in the grid view it becomes a card below the others, with the first cell as its title and the other fields named after their columns (and grouped like the other cards).
+- When the table has a fixed height, the row sticks to the bottom of the list view and gets a background only while rows scroll beneath it, like the sticky header.
+- `colSpan` counts the visible columns in `columns`; the drag-handle column of a `sortable` table is filled in for you.
+- Columns can be hidden from the toolbar, so pass a function: it receives the columns currently visible and the spans follow them. Empty padding cells don't show up in the card.
 
 ## Responsive Behavior
 
@@ -78,6 +132,10 @@ Pass `sortable` and `onSort` on flat or tree tables to insert a leading drag han
 | `extraBars` | `ReactNode` | — | Extra actions on the right side of the toolbar (e.g. "Create") |
 | `refresh` | `() => void` | — | Shows the Refresh button; also invoked when clicking Search with unchanged filters |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor for nested tree rows |
+| `getHasSubRows` | `(row) => boolean` | `Boolean(row.hasChildren)` (when `loadSubRows` is set) | Whether a row can be expanded before its sub-rows are loaded; rows with existing sub-rows are always expandable |
+| `loadSubRows` | `(row) => Promise<TData[] \| void> \| TData[] \| void` | — | Async loader called once when expanding an unloaded tree row; return child rows to attach automatically or update `data` and resolve `void` |
+| `defaultExpanded` | `ExpandedState` | `{}` with `loadSubRows`, otherwise `true` | Initial expanded state for tree tables |
+| `expanded` / `onExpandedChange` | `ExpandedState` / `(expanded) => void` | — | Controlled tree expansion state and change callback |
 | `showPageOptions` | `boolean` | `true` | Whether to render page-size selector and pagination buttons |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Available page sizes |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Show a leading drag handle per row for pointer, touch, and keyboard reordering (supports both flat and tree cross-directory sorting) |
@@ -85,8 +143,23 @@ Pass `sortable` and `onSort` on flat or tree tables to insert a leading drag han
 | `onSort` | `(event: DataTableSortEvent) => void` | — | Called on drop with `{ id, fromParentId, toParentId, targetId, position }` (`null` for top-level / flat tables; `targetId` is `null` with `position: 'next'` when dropping into an empty parent) |
 | `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.dataTable` |
+| `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Initial (or fixed when `showViewToggle` is `false`) display mode: table list or responsive card grid |
+| `showViewToggle` | `boolean` | `false` | Show the list / grid view dropdown in the toolbar (icon + active label on desktop, icon only on mobile) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Columns per row by device breakpoint in grid mode |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Auto-generated card | Custom card renderer in grid mode; defaults to a responsive Liquid Glass card built from visible columns |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Totals row: `TableRow` / `TableCell` with `colSpan`; in the table footer in list view, a card in grid view. The function form receives the visible columns |
 | `glass` | `boolean` | `true` | Liquid Glass material for the table and toolbar; `false` renders 100% opaque |
 | `className` | `string` | — | Root container class name |
+
+### `DataTableColumnMeta`
+
+Set per column in `meta` of a column definition.
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | Column name in the column menu, the sort menu and the cards (`header` may be a function, which has no text) |
+| `align` | `'start' \| 'center' \| 'end'` | Cell alignment in the list view; `start` / `end` follow the text direction. Applies to text and inline content (put a block-level flex container's own alignment on it) |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | Header alignment; follows `align` when omitted, group headers default to `center` |
 
 ### `DataFilterOption`
 

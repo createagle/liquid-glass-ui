@@ -5,7 +5,10 @@ keywords:
   - Table
   - Data Table
   - List
+  - Grid
+  - Card Grid
   - Finder List
+  - Grouped Headers
 ---
 
 Fully compatible with the standard shadcn/ui JSX API (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`):
@@ -14,6 +17,7 @@ Fully compatible with the standard shadcn/ui JSX API (`Table` / `TableHeader` / 
 - **Selected rows**: `data-state="selected"` on `TableRow` applies a soft theme accent tint.
 - **Headers**: Small semibold secondary text (13px on mobile ↔ 11.5px on desktop).
 - **Default Liquid Glass**: Wrapped in a rounded Liquid Glass panel by default (backdrop stays outside the horizontal scroll container so it never scrolls away); pass `glass={false}` for an unbacked table.
+- **List & Grid card views**: Defaults to `'list'` on desktop (`>= 768px`) and `'grid'` on mobile (`< 768px`), or pass `defaultView` to force one (`'list'` / `'grid'`). Grid mode renders each row as a responsive Liquid Glass card (`4 / 2 / 1` columns across desktop / tablet / mobile by default, customizable via `gridColumns`) with container-responsive card internals. Pass `showViewToggle` for a view dropdown showing the active icon and label (icon-only on mobile).
 
 <ComponentPreview name="table-demo" />
 
@@ -28,9 +32,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## Grouped headers
+
+Write several `TableRow`s inside `TableHeader` and use `colSpan` on a `TableHead` to group columns and `rowSpan` to let an ungrouped column span the rows — the same markup as a native `<table>`.
+
+- **List view**: laid out by the browser like any native table. Add `className="text-center"` to center a group title.
+- **Grid view**: each column's field name is the lowest header above it. Neighbouring fields under the same group form one section of the card, titled by the group (nested groups are joined with “·”); fields outside any group get a section of their own. Empty header cells don't count as groups, and `label` on a `TableCell` still overrides the field name.
+
+<ComponentPreview name="table-grouped-header" />
+
+## Tree
+
+Table only renders; `useTableTree()` keeps the expand state and lazy loading. It returns the visible rows in display order: render each as `<TableRow depth={row.depth}>` with `<TableExpandButton {...row.expandProps} />` in its first cell.
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // lazy loading, optional
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **List view**: `TableExpandButton` indents by `depth`; leaf rows keep an empty slot of the same width so names line up.
+- **Grid view**: a row with expanded children spans the full width and its children nest below it with a guide line; leaf cards have no empty slot.
+- **Lazy loading**: `loadSubRows` runs the first time a row whose children aren't loaded is expanded, with a spinner on the button meanwhile. Return the children, or update `data` yourself and return nothing. If it fails the row stays collapsed and can be retried; loaded children are not fetched again. With `loadSubRows` everything starts collapsed, otherwise expanded (`defaultExpanded`). `getHasSubRows` decides whether a row can expand before loading (default: `row.hasChildren`).
+- You can also skip the hook: manage the state yourself and pass `depth` to `TableRow` and `expanded` / `onExpandedChange` / `loading` / `expandable` to `TableExpandButton`.
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders an unbacked / opaque variant. Auto-switches to Over-Glass on glass surfaces |
 | `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override the hosting surface context |
+| `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Initial (or fixed when `showViewToggle` is `false`) display mode: table list or responsive card grid |
+| `showViewToggle` | `boolean` | `false` | Show the list / grid view dropdown above the table (icon + label on desktop, icon only on mobile) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Columns per row by device breakpoint in grid mode |
+| `TableCell` (`label`) | `ReactNode` | — | Field name in grid view (defaults to the header above the cell). Empty cells are left out of the card; the first cell shown is the card title |
+| `TableRow` (`depth`) | `number` | `0` | Tree level (`0` = top). Indents `TableExpandButton` in list view; nests cards in grid view |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Expand toggle for tree rows; `expandable={false}` keeps an empty slot |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | Expand state and lazy loading; returns `{ rows, expanded, setExpanded }`, each row with `depth`, `expanded`, `loading` and `expandProps` |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`Table` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.table` on the provider. See [Internationalization](/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<TableMessages>` | Text overrides, merged over the built-in text and the global `messages.table` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `view` | View |
+| `listView` | List |
+| `gridView` | Grid |
+| `expand` | Expand |
+| `collapse` | Collapse |

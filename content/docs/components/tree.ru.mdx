@@ -9,6 +9,8 @@ keywords:
   - Дерево с чекбоксами
   - Каскадный выбор
   - Иерархия
+  - Ленивая загрузка
+  - Асинхронная загрузка
   - macOS 27
   - iOS 27
   - Liquid Glass
@@ -49,6 +51,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-sortable" />
 
+## Ленивая загрузка
+
+Передайте `loadData`, чтобы загружать дочерние узлы по требованию при раскрытии (десктоп) или переходе на уровень ниже (мобильные). Узлы с `hasChildren: true` (или прошедшие `getHasChildren`) показывают стрелку и заменяют её на `Spinner` во время загрузки. Верните массив `T[]` из `loadData`, чтобы дерево прикрепило его автоматически, либо обновите `data` самостоятельно и верните `void`. Пустой результат скрывает стрелку, а ошибка оставляет узел свёрнутым для повтора; `TreeSelect` поддерживает те же свойства и сохраняет загруженные ветки при повторном открытии:
+
+<ComponentPreview name="tree-lazy" />
+
 ## TreeSelect
 
 Поддерживает управляемое/неуправляемое `value`, `allowClear`, `size="sm"`, `disabled` и нативную отправку форм через `name` / `required` (скрытый input). Передайте подпись поля в `title` для заголовка мобильного Drawer.
@@ -71,8 +79,10 @@ npx shadcn@latest add @liquid-glass/tree
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | Корневые узлы |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | Получить id и дочерние элементы узла |
+| `getHasChildren` | `(node) => boolean` | `Boolean(node.hasChildren)` | Указывает, что узел можно раскрыть до загрузки его потомков (вместе с `loadData`) |
+| `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Асинхронный загрузчик при раскрытии / переходе; верните `T[]` для автоприкрепления или обновите `data` и верните `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Содержимое строки |
-| `renderIcon` | `(node, { expanded }) => ReactNode` | — | Ведущая иконка (по умолчанию в акцентном цвете) |
+| `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Ведущая иконка (по умолчанию в акцентном цвете) |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Отключить строку / запретить выбор узла |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Состояние раскрытия (десктопная структура; на мобильных используется поуровневая навигация) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Одиночный выбор; включается при передаче любого из этих пропов |
@@ -88,7 +98,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ### `TreeSelect`
 
-Принимает `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` и `disableMotion`, как `Tree`, а также:
+Принимает `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` и `disableMotion`, как `Tree`, а также:
 
 | Свойство | Тип | По умолчанию | Описание |
 | :--- | :--- | :--- | :--- |

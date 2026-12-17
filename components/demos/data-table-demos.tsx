@@ -8,11 +8,20 @@ import type {
   SortingState,
 } from '@tanstack/react-table';
 import { format } from 'date-fns';
-import { ChevronRightIcon, FileTextIcon, FolderIcon, PlusIcon } from 'lucide-react';
+import {
+  CopyIcon,
+  FilePlus2Icon,
+  FileTextIcon,
+  FolderIcon,
+  MoreHorizontalIcon,
+  PlusIcon,
+  Trash2Icon,
+} from 'lucide-react';
 import { cn } from 'cn';
 
 import {
   DataTable,
+  DataTableExpandButton,
   type DataFilterOptions,
   type DataTableColumnDef,
   type DataTableQuery,
@@ -22,6 +31,14 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { TableCell, TableRow } from '@/components/ui/table';
 
 /* -------------------------------------------------------------------------- */
 /*  Mock server query: pagination, sorting, and filtering happen server-side  */
@@ -157,7 +174,7 @@ function useOrderColumns(): DataTableColumnDef<Order>[] {
         accessorKey: 'amount',
         header: 'Amount',
         size: 120,
-        meta: { title: 'Amount' },
+        meta: { title: 'Amount', align: 'end' },
         cell: ({ row }) => <span className="tabular-nums">{currency.format(row.original.amount)}</span>,
       },
       {
@@ -226,7 +243,23 @@ export function DataTableDemo({ glass = true }: { glass?: boolean }) {
         rowSelection={rowSelection}
         onRowSelectionChange={setRowSelection}
         filterOptions={ORDER_FILTERS}
+        showViewToggle
         refresh={() => load(query)}
+        // Columns can be hidden from the toolbar, so spans are computed from the visible ones.
+        summary={(visible) => {
+          const amountAt = visible.findIndex((column) => column.id === 'amount');
+          if (amountAt < 1) return null;
+          const after = visible.length - amountAt - 1;
+          return (
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={amountAt}>Page total</TableCell>
+              <TableCell label="Amount" className="text-end tabular-nums">
+                {currency.format(result.rows.reduce((sum, order) => sum + order.amount, 0))}
+              </TableCell>
+              {after > 0 ? <TableCell colSpan={after} /> : null}
+            </TableRow>
+          );
+        }}
         extraBars={
           <Button size="sm" variant="secondary">
             <PlusIcon />
@@ -248,6 +281,7 @@ interface FileNode {
   kind: 'folder' | 'file';
   size?: number;
   updatedAt: Date;
+  hasChildren?: boolean;
   children?: FileNode[];
 }
 
@@ -278,9 +312,33 @@ const FILE_TREE: FileNode[] = [
       },
     ],
   },
-  { id: 'assets', name: 'Assets', kind: 'folder', updatedAt: new Date(2026, 10, 22), children: [] },
+  { id: 'assets', name: 'Assets', kind: 'folder', hasChildren: true, updatedAt: new Date(2026, 10, 22) },
   { id: 'readme', name: 'README.md', kind: 'file', size: 4_100, updatedAt: new Date(2026, 10, 28) },
 ];
+
+const LAZY_FILE_CHILDREN: Record<string, FileNode[]> = {
+  assets: [
+    { id: 'assets-logo', name: 'logo-mark.svg', kind: 'file', size: 14_500, updatedAt: new Date(2026, 10, 22) },
+    { id: 'assets-wallpaper', name: 'wallpaper-dark.png', kind: 'file', size: 4_820_000, updatedAt: new Date(2026, 10, 21) },
+    { id: 'assets-icons', name: 'Icons', kind: 'folder', hasChildren: true, updatedAt: new Date(2026, 10, 20) },
+  ],
+  'assets-icons': [
+    { id: 'assets-icons-mac', name: 'app-icon-macos.icns', kind: 'file', size: 840_000, updatedAt: new Date(2026, 10, 20) },
+    { id: 'assets-icons-ios', name: 'app-icon-ios.png', kind: 'file', size: 318_000, updatedAt: new Date(2026, 10, 19) },
+  ],
+};
+
+function attachLazyChildren(nodes: FileNode[], folderId: string, loaded: FileNode[]): FileNode[] {
+  return nodes.map((node) => {
+    if (node.id === folderId) {
+      const existing = node.children ?? [];
+      const existingIds = new Set(existing.map((item) => item.id));
+      const merged = [...existing, ...loaded.filter((item) => !existingIds.has(item.id))];
+      return { ...node, hasChildren: false, children: merged };
+    }
+    return node.children ? { ...node, children: attachLazyChildren(node.children, folderId, loaded) } : node;
+  });
+}
 
 function moveFileNode(
   nodes: FileNode[],
@@ -348,8 +406,57 @@ function countNodes(nodes: FileNode[]): number {
   return nodes.reduce((sum, node) => sum + 1 + countNodes(node.children ?? []), 0);
 }
 
+function addChildFile(nodes: FileNode[], folderId: string, file: FileNode): FileNode[] {
+  return nodes.map((node) => {
+    if (node.id === folderId) {
+      return { ...node, children: [...(node.children ?? []), file] };
+    }
+    return node.children ? { ...node, children: addChildFile(node.children, folderId, file) } : node;
+  });
+}
+
+function cloneFileNode(node: FileNode, suffix: string, isRoot = true): FileNode {
+  const dot = node.kind === 'file' ? node.name.lastIndexOf('.') : -1;
+  const copyName = isRoot
+    ? dot > 0
+      ? `${node.name.slice(0, dot)} copy${node.name.slice(dot)}`
+      : `${node.name} copy`
+    : node.name;
+  return {
+    ...node,
+    id: `${node.id}-${suffix}`,
+    name: copyName,
+    updatedAt: new Date(2026, 10, 29),
+    children: node.children?.map((child) => cloneFileNode(child, suffix, false)),
+  };
+}
+
+function duplicateFileNode(nodes: FileNode[], targetId: string, suffix: string): FileNode[] {
+  const next: FileNode[] = [];
+  for (const node of nodes) {
+    if (node.id === targetId) {
+      next.push(node, cloneFileNode(node, suffix));
+    } else if (node.children) {
+      next.push({ ...node, children: duplicateFileNode(node.children, targetId, suffix) });
+    } else {
+      next.push(node);
+    }
+  }
+  return next;
+}
+
+function removeFileNode(nodes: FileNode[], targetId: string): FileNode[] {
+  const next: FileNode[] = [];
+  for (const node of nodes) {
+    if (node.id === targetId) continue;
+    next.push(node.children ? { ...node, children: removeFileNode(node.children, targetId) } : node);
+  }
+  return next;
+}
+
 export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
   const [tree, setTree] = React.useState<FileNode[]>(FILE_TREE);
+  const seqRef = React.useRef(1);
 
   const columns = React.useMemo<DataTableColumnDef<FileNode>[]>(
     () => [
@@ -363,21 +470,7 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
           const Icon = row.original.kind === 'folder' ? FolderIcon : FileTextIcon;
           return (
             <div className="flex min-w-0 items-center gap-1.5" style={{ paddingInlineStart: row.depth * 20 }}>
-              {row.getCanExpand() ? (
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={row.getIsExpanded() ? 'Collapse' : 'Expand'}
-                  className="text-muted-foreground"
-                  onClick={() => row.toggleExpanded()}
-                >
-                  <ChevronRightIcon
-                    className={cn('size-3.5 transition-transform duration-200', row.getIsExpanded() ? 'rotate-90' : 'rtl:rotate-180')}
-                  />
-                </Button>
-              ) : (
-                <span className="size-7 shrink-0 md:size-6" />
-              )}
+              <DataTableExpandButton row={row} />
               <Icon
                 className={cn(
                   'size-4 shrink-0',
@@ -395,7 +488,11 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
         size: 100,
         enableSorting: false,
         meta: { title: 'Size' },
-        cell: ({ row }) => <span className="tabular-nums text-muted-foreground">{formatBytes(row.original.size)}</span>,
+        cell: ({ row }) => (
+          <span dir="ltr" className="tabular-nums text-muted-foreground">
+            {formatBytes(row.original.size)}
+          </span>
+        ),
       },
       {
         accessorKey: 'updatedAt',
@@ -407,12 +504,84 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
           <span className="tabular-nums text-muted-foreground">{format(row.original.updatedAt, 'yyyy-MM-dd')}</span>
         ),
       },
+      {
+        id: 'actions',
+        size: 56,
+        enableSorting: false,
+        enableHiding: false,
+        header: () => null,
+        cell: ({ row }) => (
+          <div className="flex justify-end">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={`Actions for ${row.original.name}`}
+                    className="text-muted-foreground"
+                  >
+                    <MoreHorizontalIcon className="size-4" />
+                  </Button>
+                }
+              />
+              <DropdownMenuContent align="end" title={row.original.name}>
+                {row.original.kind === 'folder' && (
+                  <DropdownMenuItem
+                    onClick={() => {
+                      const n = seqRef.current++;
+                      setTree((prev) =>
+                        addChildFile(prev, row.original.id, {
+                          id: `new-file-${n}`,
+                          name: `untitled-${n}.md`,
+                          kind: 'file',
+                          size: 2_400,
+                          updatedAt: new Date(2026, 10, 29),
+                        })
+                      );
+                      row.toggleExpanded(true);
+                    }}
+                  >
+                    <FilePlus2Icon />
+                    New File
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem
+                  onClick={() => {
+                    const suffix = String(seqRef.current++);
+                    setTree((prev) => duplicateFileNode(prev, row.original.id, suffix));
+                  }}
+                >
+                  <CopyIcon />
+                  Duplicate
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => {
+                    setTree((prev) => removeFileNode(prev, row.original.id));
+                  }}
+                >
+                  <Trash2Icon />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        ),
+      },
     ],
     []
   );
 
   const handleSort = (event: DataTableSortEvent) => {
     setTree((prev) => moveFileNode(prev, event));
+  };
+
+  const handleLoadSubRows = async (node: FileNode) => {
+    await new Promise((resolve) => window.setTimeout(resolve, 550));
+    const loaded = LAZY_FILE_CHILDREN[node.id] ?? [];
+    setTree((prev) => attachLazyChildren(prev, node.id, loaded));
   };
 
   return (
@@ -424,9 +593,13 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
         total={countNodes(tree)}
         getRowId={(row) => row.id}
         getSubRows={(row) => row.children}
+        getHasSubRows={(row) => Boolean(row.hasChildren)}
+        loadSubRows={handleLoadSubRows}
+        defaultExpanded={{ design: true, docs: true, 'docs-api': true }}
         sortable
         canDropIn={(row) => row.kind === 'folder'}
         onSort={handleSort}
+        showViewToggle
         showPageOptions={false}
       />
     </div>
@@ -545,6 +718,111 @@ export function DataTableSortableDemo({ glass = true }: { glass?: boolean }) {
         getRowId={(row) => row.id}
         sortable
         onSort={handleSort}
+        showViewToggle
+        showPageOptions={false}
+      />
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Grouped headers: nested `columns` become multi-row headers                */
+/* -------------------------------------------------------------------------- */
+
+interface Member {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  floor: number;
+  status: 'Active' | 'Away';
+}
+
+const MEMBERS: Member[] = [
+  { id: 'm1', name: 'Mia Chen', email: 'mia@studio.dev', phone: '+1 415 555 0142', city: 'San Francisco', floor: 12, status: 'Active' },
+  { id: 'm2', name: 'Leo Martin', email: 'leo@studio.dev', phone: '+33 1 55 50 12 34', city: 'Paris', floor: 3, status: 'Away' },
+  { id: 'm3', name: 'Aiko Tanaka', email: 'aiko@studio.dev', phone: '+81 3 5550 0198', city: 'Tokyo', floor: 8, status: 'Active' },
+  { id: 'm4', name: 'Noah Weber', email: 'noah@studio.dev', phone: '+49 30 5550 1123', city: 'Berlin', floor: 5, status: 'Active' },
+  { id: 'm5', name: 'Sofia Rossi', email: 'sofia@studio.dev', phone: '+39 06 5550 2210', city: 'Rome', floor: 2, status: 'Away' },
+];
+
+export function DataTableGroupedHeaderDemo({ glass = true }: { glass?: boolean }) {
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+
+  const columns = React.useMemo<DataTableColumnDef<Member>[]>(
+    () => [
+      { accessorKey: 'name', header: 'Name', size: 160, meta: { title: 'Name' } },
+      {
+        id: 'contact',
+        header: 'Contact',
+        columns: [
+          { accessorKey: 'email', header: 'Email', size: 180, enableSorting: false, meta: { title: 'Email' } },
+          {
+            accessorKey: 'phone',
+            header: 'Phone',
+            size: 170,
+            enableSorting: false,
+            meta: { title: 'Phone' },
+            cell: ({ row }) => (
+              <span dir="ltr" className="tabular-nums text-muted-foreground">
+                {row.original.phone}
+              </span>
+            ),
+          },
+        ],
+      },
+      {
+        id: 'office',
+        header: 'Office',
+        columns: [
+          { accessorKey: 'city', header: 'City', size: 140, enableSorting: false, meta: { title: 'City' } },
+          {
+            accessorKey: 'floor',
+            header: 'Floor',
+            size: 90,
+            meta: { title: 'Floor', align: 'end' },
+            cell: ({ row }) => <span className="tabular-nums">{row.original.floor}</span>,
+          },
+        ],
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        size: 100,
+        enableSorting: false,
+        meta: { title: 'Status' },
+        cell: ({ row }) => (
+          <Badge size="sm" variant={row.original.status === 'Active' ? 'default' : 'outline'}>
+            {row.original.status}
+          </Badge>
+        ),
+      },
+    ],
+    []
+  );
+
+  const data = React.useMemo(() => {
+    const sort = sorting[0];
+    if (!sort) return MEMBERS;
+    const key = sort.id as keyof Member;
+    return [...MEMBERS].sort((a, b) => {
+      const result = a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0;
+      return sort.desc ? -result : result;
+    });
+  }, [sorting]);
+
+  return (
+    <div className="flex w-full flex-col">
+      <DataTable
+        glass={glass}
+        columns={columns}
+        data={data}
+        total={data.length}
+        getRowId={(row) => row.id}
+        sorting={sorting}
+        onChange={(query) => setSorting(query.sorting)}
+        showViewToggle
         showPageOptions={false}
       />
     </div>

@@ -5,7 +5,10 @@ keywords:
   - Tabela
   - Tabela de dados
   - Lista
+  - Grade
+  - Cartões
   - Lista Finder
+  - Cabeçalhos agrupados
 ---
 
 Totalmente compatível com a API JSX padrão do shadcn/ui (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`):
@@ -14,6 +17,7 @@ Totalmente compatível com a API JSX padrão do shadcn/ui (`Table` / `TableHeade
 - **Linhas selecionadas**: `data-state="selected"` em `TableRow` aplica uma tonalidade suave da cor de destaque do tema.
 - **Cabeçalhos**: Texto secundário pequeno em seminegrito (13px no mobile ↔ 11.5px no desktop).
 - **Liquid Glass por padrão**: Envolvida por padrão em um painel Liquid Glass arredondado (o fundo permanece fora do contêiner de rolagem horizontal para nunca rolar junto); passe `glass={false}` para uma tabela sem fundo.
+- **Visualização em Lista e Grade**: Padrão `'list'`; passe `defaultView="grid"` para renderizar cada linha como um cartão Liquid Glass responsivo (`4 / 2 / 1` colunas em desktop / tablet / celular por padrão, configurável via `gridColumns`) com interior adaptável. Passe `showViewToggle` para exibir o menu suspenso de visualização (ícone + nome no desktop, apenas ícone no celular).
 
 <ComponentPreview name="table-demo" />
 
@@ -28,9 +32,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## Cabeçalhos agrupados
+
+Escreva várias `TableRow` dentro de `TableHeader` e use `colSpan` em um `TableHead` para agrupar colunas e `rowSpan` para que uma coluna sem grupo ocupe várias linhas — a mesma marcação de uma `<table>` nativa.
+
+- **Visualização em lista**: o navegador a organiza como qualquer tabela nativa. Adicione `className="text-center"` para centralizar o título de um grupo.
+- **Visualização em grade**: o nome de cada campo é o cabeçalho mais baixo acima da sua coluna. Campos vizinhos do mesmo grupo formam uma seção do cartão, com o nome do grupo como título (grupos aninhados são unidos por “·”); campos fora de qualquer grupo ficam em uma seção própria. Células de cabeçalho vazias não contam como grupo, e `label` em um `TableCell` continua substituindo o nome do campo.
+
+<ComponentPreview name="table-grouped-header" />
+
+## Árvore
+
+O Table apenas exibe; `useTableTree()` cuida do estado de expansão e do carregamento sob demanda. Ele retorna as linhas visíveis na ordem de exibição: renderize cada uma como `<TableRow depth={row.depth}>` com `<TableExpandButton {...row.expandProps} />` na primeira célula.
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // carregamento sob demanda, opcional
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **Visualização em lista**: `TableExpandButton` recua conforme `depth`; linhas folha mantêm um espaço vazio da mesma largura para alinhar os nomes.
+- **Visualização em grade**: uma linha com filhos expandidos ocupa a largura toda e os filhos ficam aninhados abaixo com uma linha guia; cartões folha não deixam espaço vazio.
+- **Carregamento sob demanda**: `loadSubRows` é chamado na primeira vez que se expande uma linha cujos filhos não foram carregados, com um indicador no botão enquanto isso. Retorne os filhos, ou atualize `data` você mesmo e não retorne nada. Se falhar, a linha continua recolhida e pode ser tentada de novo; filhos já carregados não são buscados outra vez. Com `loadSubRows` tudo começa recolhido; sem ele, expandido (`defaultExpanded`). `getHasSubRows` define se uma linha pode expandir antes de carregar (padrão: `row.hasChildren`).
+- Também dá para dispensar o hook: gerencie o estado você mesmo e passe `depth` para `TableRow` e `expanded` / `onExpandedChange` / `loading` / `expandable` para `TableExpandButton`.
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | Prop | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Material Liquid Glass que reage à tonalidade do vidro; `false` renderiza variante sem fundo / opaca. Alterna automaticamente para Over-Glass sobre superfícies de vidro |
 | `surface` | `'default' \| 'over-glass'` | Detectado automaticamente | Sobrescreve manualmente o contexto da superfície contêiner |
+| `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Modo inicial (ou fixo quando `showViewToggle` é `false`): tabela `'list'` ou cartões `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Exibe o menu suspenso Lista / Grade acima da tabela (ícone + nome no desktop, só ícone no mobile) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Quantidade de colunas por linha conforme o breakpoint no modo grade |
+| `TableCell` (`label`) | `ReactNode` | — | Nome do campo na visualização em grade (por padrão, o cabeçalho acima da célula). Células vazias não aparecem no cartão; a primeira célula exibida é o título |
+| `TableRow` (`depth`) | `number` | `0` | Nível na árvore (`0` = topo). Recua `TableExpandButton` na lista e aninha cartões na grade |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Botão de expandir das linhas da árvore; `expandable={false}` mantém um espaço vazio da mesma largura |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | Estado de expansão e carregamento sob demanda; retorna `{ rows, expanded, setExpanded }`, cada linha com `depth`, `expanded`, `loading` e `expandProps` |
+
+{/* i18n:auto */}
+
+## Idioma e textos
+
+`Table` aceita `locale` e `messages`, aplicados a todas as suas partes e sobreposições, com prioridade sobre `<LiquidGlassProvider locale messages>`. Para substituir textos globalmente, defina `messages.table` no provider. Veja [Internacionalização](/pt/docs/i18n).
+
+| Prop | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma da interface deste componente (qualquer tag BCP 47; idiomas não suportados usam inglês) |
+| `messages` | `Partial<TableMessages>` | Substituições de texto mescladas sobre os textos integrados e o `messages.table` global |
+
+| Chave | Texto integrado (Português) |
+| :--- | :--- |
+| `view` | Visualização |
+| `listView` | Lista |
+| `gridView` | Grade |
+| `expand` | Expandir |
+| `collapse` | Recolher |

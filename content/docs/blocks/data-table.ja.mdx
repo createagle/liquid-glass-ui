@@ -11,6 +11,7 @@ keywords:
   - ツリーテーブル
   - TanStack Table
   - ブロック
+  - 複数行ヘッダー
 ---
 
 `DataTable` は管理画面の一覧ページでよく使われる「ツールバー + テーブル + ページネーション」をまとめたマルチファイルブロック（`registry:block`）です：
@@ -41,17 +42,67 @@ npx shadcn@latest add @liquid-glass/data-table
 
 `DataTable` は特定のルーターやクエリ形式に依存せず、`pagination` / `sorting` / `columnFilters` と `onChange(query)` のみで連携します。`useSearchParams` や `nuqs` など、プロジェクトの規約に合わせて `DataTableQuery` と URL を相互変換してください。
 
+## 行のドラッグ＆ドロップ並び替え
+
+フラットテーブルまたはツリーテーブルに `sortable` と `onSort` を渡すと、先頭にドラッグハンドル列が追加されます。ポインター・タッチ・キーボード操作に対応しています（ハンドルにフォーカスして Space または Enter で持ち上げ、矢印キーで移動、再度 Space / Enter で確定、Esc でキャンセル）。フィルター中などに `onSort` を渡したまま `sortable={false}` に切り替えると、テーブルを再マウントせずにハンドルだけ非表示にできます：
+
+<ComponentPreview name="data-table-sortable" />
+
 ## ツリーテーブル
 
 `getSubRows` を渡すと階層ツリーテーブルになります（初期状態は全展開）。ページネーション不要な場合は `showPageOptions={false}` で総件数のみ表示できます。`sortable`・`canDropIn`・`onSort` を組み合わせると、フォルダ間のドラッグ＆ドロップ並び替えにも対応します（行の中央にドロップしてフォルダ内へ移動、折りたたまれたフォルダ上で自動展開）：
 
 <ComponentPreview name="data-table-tree" />
 
-## 行のドラッグ＆ドロップ並び替え
+## 複数行ヘッダー
 
-フラットテーブルまたはツリーテーブルに `sortable` と `onSort` を渡すと、先頭にドラッグハンドル列が追加されます。ポインター・タッチ・キーボード操作に対応しています（ハンドルにフォーカスして Space または Enter で持ち上げ、矢印キーで移動、再度 Space / Enter で確定、Esc でキャンセル）。フィルター中などに `onSort` を渡したまま `sortable={false}` に切り替えると、テーブルを再マウントせずにハンドルだけ非表示にできます：
+列定義の `columns` に子列を入れ子にする（TanStack Table のグループ列）と、複数行のヘッダーになります：
 
-<ComponentPreview name="data-table-sortable" />
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- グループに属さない列はヘッダーの行をまたいで結合され、グループ見出しは中央揃えになります。列幅は引き続き各列の `size` に従います。
+- 並べ替え・絞り込み・列の表示切り替えは末端の列に対して働きます。グループの子列をすべて非表示にすると、グループ見出しも消えます。
+- グリッド表示では、同じグループの隣り合う項目がカード内で 1 つのセクションにまとまり、グループ名が見出しになります（入れ子のグループは「·」でつなぎます）。グループ名は `meta.title` または文字列の `header` から取ります。
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## 合計行
+
+`summary` を渡すと合計行を追加できます。Table の `TableRow` / `TableCell` で書き、`colSpan` で列をまたげます：
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>ページ合計</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- リスト表示ではテーブルのフッターに置かれ、グリッド表示ではカードの下に 1 枚のカードとして表示されます。最初のセルがカードの見出しになり、ほかの項目は列の見出しで名前が付きます（複数行ヘッダーのセクション分けも同じです）。
+- テーブルの高さが固定されているとき、合計行はリスト表示の下端に固定されます。固定ヘッダーと同じく、下に行がスクロールしているときだけ背景が付きます。
+- `colSpan` は `columns` の表示中の列で数えます。`sortable` のドラッグハンドル列は自動で補われます。
+- 列はツールバーから非表示にできるので、関数で渡すのがおすすめです。表示中の列を受け取るため、列のまたぎ方が追従します。埋め合わせの空セルはカードに表示されません。
 
 ## レスポンシブ仕様
 
@@ -85,8 +136,23 @@ npx shadcn@latest add @liquid-glass/data-table
 | `onSort` | `(event: DataTableSortEvent) => void` | — | ドロップ時に `{ id, fromParentId, toParentId, targetId, position }` を渡すコールバック（ルート／フラット表は `null`、空フォルダへ移動時は `targetId: null`・`position: "next"`） |
 | `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
 | `messages` | `Partial<DataTableMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.dataTable` の上にディープマージ |
+| `defaultView` | `'list' \| 'grid'` | デスクトップ `'list'` / モバイル `'grid'` | 初期（切り替え非表示時は固定の）表示モード：`'list'` テーブル／`'grid'` レスポンシブカード |
+| `showViewToggle` | `boolean` | `false` | ツールバーにリスト／グリッド切り替えドロップダウンを表示（デスクトップはアイコン＋名称、モバイルはアイコンのみ） |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | グリッド表示時のブレイクポイント別列数 |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動生成カード | グリッド表示時のカスタムカード描画。省略時は表示列からレスポンシブカードを自動生成 |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計行。`TableRow` / `TableCell`（`colSpan` 可）で書き、リスト表示ではフッター、グリッド表示ではカード。関数で渡すと表示中の列を受け取ります |
 | `glass` | `boolean` | `true` | Liquid Glass 材質（`false` で 100% 不透明） |
 | `className` | `string` | — | ルートコンテナのクラス名 |
+
+### `DataTableColumnMeta`
+
+列定義の `meta` に列ごとに指定します。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | 列の表示切り替え・並べ替えメニューとカードで使う列名（`header` が関数の場合は文字を取り出せません） |
+| `align` | `'start' \| 'center' \| 'end'` | リスト表示でのセルの揃え。`start` / `end` は文字方向に従います。文字とインライン要素に効きます（ブロックレベルの flex コンテナは自分で揃えてください） |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | ヘッダーの揃え。省略時は `align` に従い、グループ見出しの既定は `center` |
 
 ### `DataFilterOption`
 

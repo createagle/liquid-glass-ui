@@ -1,19 +1,289 @@
 "use client"
 
 import * as React from "react"
+import { ChevronRightIcon, LayoutGridIcon, ListIcon } from "lucide-react"
 import { cn } from "cn"
 
+import { useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  LiquidGlassComponentConfig,
+  useLiquidGlassTranslation,
+  useLiquidReducedMotion,
+  type LiquidGlassLocale,
+  type LiquidGlassTextProps,
+} from "@/components/ui/liquid-glass-provider"
+import {
+  LiquidOpaqueSurface,
+  liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
   liquidPanelGlassClassName,
   OverGlass,
-  LiquidOpaqueSurface,
-  liquidOpaqueSurfaceProps,
   useGlassPanel,
 } from "@/components/ui/liquid-surface"
-import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
+import { Spinner } from "@/components/ui/spinner"
 
-export interface TableProps extends React.ComponentProps<"table"> {
+export type TableView = "list" | "grid"
+
+export interface TableGridColumns {
+  /** Columns on desktop (`>= 1024px`). @default 4 */
+  desktop?: number
+  /** Columns on tablet (`>= 768px`). @default 2 */
+  tablet?: number
+  /** Columns on mobile (`< 768px`). @default 1 */
+  mobile?: number
+}
+
+export interface TableMessages {
+  view: string
+  listView: string
+  gridView: string
+  /** `TableExpandButton` label while collapsed. */
+  expand: string
+  /** `TableExpandButton` label while expanded. */
+  collapse: string
+}
+
+const TABLE_MESSAGES: Record<LiquidGlassLocale, TableMessages> = {
+  en: { view: "View", listView: "List", gridView: "Grid", expand: "Expand", collapse: "Collapse" },
+  "zh-CN": { view: "视图", listView: "列表", gridView: "网格", expand: "展开", collapse: "收起" },
+  "zh-TW": { view: "檢視", listView: "列表", gridView: "網格", expand: "展開", collapse: "收合" },
+  ja: { view: "表示", listView: "リスト", gridView: "グリッド", expand: "展開", collapse: "折りたたむ" },
+  ko: { view: "보기", listView: "목록", gridView: "그리드", expand: "펼치기", collapse: "접기" },
+  es: { view: "Vista", listView: "Lista", gridView: "Cuadrícula", expand: "Expandir", collapse: "Contraer" },
+  fr: { view: "Affichage", listView: "Liste", gridView: "Grille", expand: "Déplier", collapse: "Replier" },
+  de: { view: "Ansicht", listView: "Liste", gridView: "Raster", expand: "Aufklappen", collapse: "Zuklappen" },
+  pt: { view: "Visualização", listView: "Lista", gridView: "Grade", expand: "Expandir", collapse: "Recolher" },
+  ru: { view: "Вид", listView: "Список", gridView: "Сетка", expand: "Развернуть", collapse: "Свернуть" },
+  it: { view: "Vista", listView: "Elenco", gridView: "Griglia", expand: "Espandi", collapse: "Comprimi" },
+  ar: { view: "العرض", listView: "قائمة", gridView: "شبكة", expand: "توسيع", collapse: "طي" },
+}
+
+const DEFAULT_GRID_COLUMNS: Required<TableGridColumns> = {
+  desktop: 4,
+  tablet: 2,
+  mobile: 1,
+}
+
+/** A header cell above a body column, identified by where it starts. */
+interface TableHeaderCell {
+  id: string
+  label: React.ReactNode
+}
+
+/** What grid cards know about one body column, derived from the header rows. */
+interface TableColumnInfo {
+  /** Field name: the lowest header cell above the column. */
+  label: React.ReactNode
+  /** Header cells stacked above the label, outermost first (multi-row headers). */
+  groups: TableHeaderCell[]
+}
+
+interface TableContextValue {
+  view: TableView
+  glass?: boolean
+  surface?: "default" | "over-glass"
+  columns: TableColumnInfo[]
+  gridColumns?: TableGridColumns
+}
+
+const TableContext = React.createContext<TableContextValue>({
+  view: "list",
+  columns: [],
+})
+
+interface TableGridCellContextValue {
+  label?: React.ReactNode
+  primary: boolean
+  fullWidth: boolean
+}
+
+const TableGridCellContext =
+  React.createContext<TableGridCellContextValue | null>(null)
+
+/** Tree level of the row being rendered, read by `TableExpandButton` for its indent. */
+const TableRowContext = React.createContext<{ depth: number }>({ depth: 0 })
+
+/** Indent per tree level in list view, in px. */
+const TREE_INDENT = 20
+
+const GRID_BODY_CLASS =
+  "grid w-full gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
+
+interface GridTreeNode {
+  element: React.ReactNode
+  children: GridTreeNode[]
+}
+
+/** Tree rows arrive flat (parents first); rebuild the nesting from each row's `depth`. */
+function nestRowsByDepth(items: React.ReactNode[]): GridTreeNode[] {
+  const roots: GridTreeNode[] = []
+  const stack: { depth: number; node: GridTreeNode }[] = []
+  for (const item of items) {
+    const raw = React.isValidElement<{ depth?: unknown }>(item) ? item.props.depth : undefined
+    const depth = typeof raw === "number" && raw > 0 ? raw : 0
+    const node: GridTreeNode = { element: item, children: [] }
+    while (stack.length > 0 && stack[stack.length - 1].depth >= depth) stack.pop()
+    const parent = stack[stack.length - 1]
+    if (parent) parent.node.children.push(node)
+    else roots.push(node)
+    stack.push({ depth, node })
+  }
+  return roots
+}
+
+/** Grid view of a tree: a parent with visible children spans the row, its children nest below. */
+function renderGridTree(nodes: GridTreeNode[]): React.ReactNode {
+  return nodes.map((node, index) => {
+    if (node.children.length === 0) return node.element
+    const key = React.isValidElement(node.element) ? (node.element.key ?? index) : index
+    return (
+      <div
+        key={key}
+        data-slot="table-grid-group"
+        className="col-span-full flex min-w-0 flex-col gap-2.5"
+      >
+        {node.element}
+        <div
+          data-slot="table-grid-children"
+          className="relative ms-3 border-s-2 border-black/[0.08] ps-3.5 md:ms-4 md:ps-4 dark:border-white/[0.12]"
+        >
+          <div className={GRID_BODY_CLASS}>{renderGridTree(node.children)}</div>
+        </div>
+      </div>
+    )
+  })
+}
+
+function flattenChildren(children: React.ReactNode): React.ReactNode[] {
+  const result: React.ReactNode[] = []
+  React.Children.forEach(children, (child) => {
+    if (
+      React.isValidElement<{ children?: React.ReactNode }>(child) &&
+      child.type === React.Fragment
+    ) {
+      result.push(...flattenChildren(child.props.children))
+    } else if (child !== null && child !== undefined && child !== false) {
+      result.push(child)
+    }
+  })
+  return result
+}
+
+function isBlank(node: React.ReactNode) {
+  return node === undefined || node === null || node === false || node === ""
+}
+
+/**
+ * Lays the header rows out the way the browser does (`colSpan` / `rowSpan`, where
+ * `rowSpan={0}` runs to the last row), then reads each body column top to bottom: the
+ * lowest header cell is its field name, the ones above it are its groups. Empty group
+ * cells (placeholders above an ungrouped column) are dropped.
+ */
+function extractHeaderColumns(children: React.ReactNode): TableColumnInfo[] {
+  for (const child of flattenChildren(children)) {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) continue
+    if (child.type !== TableHeader) continue
+    const rows = flattenChildren(child.props.children).filter(
+      (node): node is React.ReactElement<{ children?: React.ReactNode }> =>
+        React.isValidElement(node) && node.type === TableRow
+    )
+    // slots[row][column] = the header cell covering that slot
+    const slots: TableHeaderCell[][] = rows.map(() => [])
+    rows.forEach((row, rowIndex) => {
+      let column = 0
+      for (const node of flattenChildren(row.props.children)) {
+        if (
+          !React.isValidElement<React.ComponentProps<"th">>(node) ||
+          (node.type !== TableHead && node.type !== TableCell)
+        )
+          continue
+        while (slots[rowIndex][column]) column++
+        const colSpan = Math.max(1, Math.floor(Number(node.props.colSpan)) || 1)
+        const rowsLeft = rows.length - rowIndex
+        const rowSpanProp = Math.floor(Number(node.props.rowSpan))
+        const rowSpan =
+          rowSpanProp === 0 ? rowsLeft : Math.min(Math.max(1, rowSpanProp || 1), rowsLeft)
+        const cell = { id: `${rowIndex}:${column}`, label: node.props.children }
+        for (let y = rowIndex; y < rowIndex + rowSpan; y++) {
+          for (let x = column; x < column + colSpan; x++) slots[y][x] = cell
+        }
+        column += colSpan
+      }
+    })
+    const columnCount = Math.max(0, ...slots.map((row) => row.length))
+    return Array.from({ length: columnCount }, (_, column) => {
+      const stack: TableHeaderCell[] = []
+      for (const row of slots) {
+        const cell = row[column]
+        if (cell && stack[stack.length - 1] !== cell) stack.push(cell)
+      }
+      const leaf = stack.pop()
+      return {
+        label: leaf?.label,
+        groups: stack.filter((cell) => !isBlank(cell.label)),
+      }
+    })
+  }
+  return []
+}
+
+function sanitizeGridCellClassName(className?: string) {
+  if (!className) return undefined
+  const tokens = className.split(/\s+/).filter(Boolean)
+  const hasResponsiveTableDisplay = tokens.some((token) =>
+    /^[a-z0-9-]+:table-(?:cell|row|header-group|row-group|footer-group|column|caption)$/.test(
+      token
+    )
+  )
+  return tokens
+    .filter((token) => {
+      if (hasResponsiveTableDisplay && token === "hidden") return false
+      if (
+        /^(?:[a-z0-9-]+:)?table-(?:cell|row|header-group|row-group|footer-group|column|caption)$/.test(
+          token
+        )
+      ) {
+        return false
+      }
+      if (token === "text-end" || token === "text-right") return false
+      return true
+    })
+    .join(" ")
+}
+
+function gridColumnsStyle(
+  columns?: TableGridColumns
+): React.CSSProperties {
+  return {
+    "--table-cols-mobile": Math.max(
+      1,
+      columns?.mobile ?? DEFAULT_GRID_COLUMNS.mobile
+    ),
+    "--table-cols-tablet": Math.max(
+      1,
+      columns?.tablet ?? DEFAULT_GRID_COLUMNS.tablet
+    ),
+    "--table-cols-desktop": Math.max(
+      1,
+      columns?.desktop ?? DEFAULT_GRID_COLUMNS.desktop
+    ),
+  } as React.CSSProperties
+}
+
+export interface TableProps
+  extends React.ComponentProps<"table">,
+    LiquidGlassTextProps<TableMessages> {
   /**
    * Renders on an Apple Liquid Glass panel (responds to the global glass
    * tint). Pass `glass={false}` for the solid style. Inside another glass
@@ -24,20 +294,40 @@ export interface TableProps extends React.ComponentProps<"table"> {
   /** Placement context; detected automatically inside glass surfaces. */
   surface?: "default" | "over-glass"
   /**
+   * Initial (or fixed when `showViewToggle` is `false`) display mode:
+   * `"list"` renders the classic table; `"grid"` renders each row as a
+   * responsive Apple Liquid Glass card. When omitted, defaults to `"list"` on
+   * desktop (`>= 768px`) and `"grid"` on mobile (`< 768px`).
+   */
+  defaultView?: TableView
+  /**
+   * Show the list / grid view dropdown above the table.
+   * @default false
+   */
+  showViewToggle?: boolean
+  /**
+   * Responsive column counts per device breakpoint in grid mode.
+   * @default { desktop: 4, tablet: 2, mobile: 1 }
+   */
+  gridColumns?: TableGridColumns
+  /**
    * Classes for the scroll container around `<table>` (e.g. `min-h-0 flex-1 overflow-y-auto`
    * for a fixed-height table whose body scrolls under a sticky header).
    */
   containerClassName?: string
 }
 
-function Table(props: React.ComponentProps<typeof TableImpl>) {
+function Table({ locale, messages, ...props }: TableProps) {
   // The component's own settings reach everything it renders (parts, children, overlays)
   return (
-    <LiquidGlassConfig
+    <LiquidGlassComponentConfig
       glass={props.glass}
+      component="table"
+      locale={locale}
+      messages={messages}
     >
       <TableImpl {...props} />
-    </LiquidGlassConfig>
+    </LiquidGlassComponentConfig>
   )
 }
 
@@ -45,11 +335,107 @@ function TableImpl({
   className,
   glass,
   surface: surfaceProp,
+  defaultView,
+  showViewToggle = false,
+  gridColumns,
   containerClassName,
   children,
   ...props
-}: TableProps) {
+}: Omit<TableProps, "locale" | "messages">) {
   const { surface, isGlass, opaque } = useGlassPanel(glass, surfaceProp)
+  const isMobile = useIsMobile()
+  const t = useLiquidGlassTranslation("table", TABLE_MESSAGES)
+
+  const [userView, setUserView] = React.useState<TableView | null>(null)
+  const prevDefaultViewRef = React.useRef(defaultView)
+  if (defaultView !== prevDefaultViewRef.current) {
+    prevDefaultViewRef.current = defaultView
+    if (userView !== null) {
+      setUserView(null)
+    }
+  }
+  const view: TableView = userView ?? defaultView ?? (isMobile ? "grid" : "list")
+
+  const columns = React.useMemo(
+    () => (view === "grid" ? extractHeaderColumns(children) : []),
+    [view, children]
+  )
+
+  const contextValue = React.useMemo<TableContextValue>(
+    () => ({
+      view,
+      glass,
+      surface: surfaceProp,
+      columns,
+      gridColumns,
+    }),
+    [view, glass, surfaceProp, columns, gridColumns]
+  )
+
+  const currentViewLabel = view === "grid" ? t.gridView : t.listView
+
+  const viewToggle = showViewToggle ? (
+    <div data-slot="table-toolbar" className="flex items-center justify-end">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={currentViewLabel}
+            >
+              {view === "grid" ? <LayoutGridIcon /> : <ListIcon />}
+              <span className="hidden md:inline">{currentViewLabel}</span>
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="end" title={t.view}>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="max-md:hidden">
+              {t.view}
+            </DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={view}
+              onValueChange={(next) => {
+                if (next === "list" || next === "grid") setUserView(next)
+              }}
+            >
+              <DropdownMenuRadioItem value="list" closeOnClick>
+                <ListIcon />
+                {t.listView}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="grid" closeOnClick>
+                <LayoutGridIcon />
+                {t.gridView}
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  ) : null
+
+  if (view === "grid") {
+    return (
+      <TableContext.Provider value={contextValue}>
+        <div
+          data-slot="table-wrapper"
+          data-view="grid"
+          className={cn("flex w-full flex-col gap-3", containerClassName)}
+        >
+          {viewToggle}
+          <div
+            data-slot="table"
+            data-view="grid"
+            className={cn("flex w-full flex-col gap-3", className)}
+            {...(props as React.ComponentProps<"div">)}
+          >
+            {children}
+          </div>
+        </div>
+      </TableContext.Provider>
+    )
+  }
 
   const table = (
     <div
@@ -58,6 +444,7 @@ function TableImpl({
     >
       <table
         data-slot="table"
+        data-view="list"
         className={cn("w-full caption-bottom text-[15px] md:text-[13px]", className)}
         {...props}
       >
@@ -66,10 +453,8 @@ function TableImpl({
     </div>
   )
 
-  if (!isGlass) return table
-
-  // The glass layer sits outside the scroller so it never scrolls away
-  return (
+  const surfaceTable = isGlass ? (
+    // The glass layer sits outside the scroller so it never scrolls away
     <div
       data-slot="table-glass"
       data-glass="true"
@@ -85,10 +470,32 @@ function TableImpl({
         <OverGlass opaque={opaque}>{table}</OverGlass>
       </LiquidOpaqueSurface>
     </div>
+  ) : (
+    table
+  )
+
+  return (
+    <TableContext.Provider value={contextValue}>
+      {showViewToggle ? (
+        <div
+          data-slot="table-wrapper"
+          data-view="list"
+          className="flex w-full flex-col gap-3"
+        >
+          {viewToggle}
+          {surfaceTable}
+        </div>
+      ) : (
+        surfaceTable
+      )}
+    </TableContext.Provider>
   )
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
+  const { view } = React.useContext(TableContext)
+  if (view === "grid") return null
+
   return (
     <thead
       data-slot="table-header"
@@ -98,17 +505,63 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   )
 }
 
-function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+function TableBody({
+  className,
+  style,
+  children,
+  ...props
+}: React.ComponentProps<"tbody">) {
+  const { view, gridColumns } = React.useContext(TableContext)
+
+  if (view === "grid") {
+    const items = flattenChildren(children)
+    const isTree = items.some(
+      (item) =>
+        React.isValidElement<{ depth?: unknown }>(item) &&
+        typeof item.props.depth === "number" &&
+        item.props.depth > 0
+    )
+    return (
+      <div
+        data-slot="table-body"
+        data-view="grid"
+        style={{ ...gridColumnsStyle(gridColumns), ...style }}
+        className={cn(GRID_BODY_CLASS, className)}
+        {...(props as React.ComponentProps<"div">)}
+      >
+        {isTree ? renderGridTree(nestRowsByDepth(items)) : children}
+      </div>
+    )
+  }
+
   return (
     <tbody
       data-slot="table-body"
+      style={style}
       className={cn("[&_tr:last-child]:border-0", className)}
       {...props}
-    />
+    >
+      {children}
+    </tbody>
   )
 }
 
-function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
+function TableFooter({ className, children, ...props }: React.ComponentProps<"tfoot">) {
+  const { view } = React.useContext(TableContext)
+
+  if (view === "grid") {
+    return (
+      <div
+        data-slot="table-footer"
+        data-view="grid"
+        className={cn("flex w-full flex-col gap-2", className)}
+        {...(props as React.ComponentProps<"div">)}
+      >
+        {children}
+      </div>
+    )
+  }
+
   return (
     <tfoot
       data-slot="table-footer"
@@ -117,11 +570,191 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </tfoot>
   )
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+/** A block of fields in a grid card, set off from the title and other blocks by a hairline. */
+const GRID_SECTION_CLASS =
+  "border-t border-black/[0.06] px-(--card-spacing) pt-2.5 dark:border-white/[0.08]"
+const GRID_FIELDS_CLASS =
+  "grid grid-cols-1 gap-2 @[260px]/table-card:grid-cols-2 @[260px]/table-card:gap-x-4 @[260px]/table-card:gap-y-2.5"
+
+export interface TableRowProps extends React.ComponentProps<"tr"> {
+  /**
+   * Tree level (0 for top-level rows). Indents `TableExpandButton` in list view; in grid
+   * view rows nest under the nearest shallower row before them.
+   */
+  depth?: number
+}
+
+function TableRow({ depth, ...props }: TableRowProps) {
+  return (
+    <TableRowContext.Provider value={{ depth: depth ?? 0 }}>
+      <TableRowImpl data-depth={depth} {...props} />
+    </TableRowContext.Provider>
+  )
+}
+
+function TableRowImpl({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"tr">) {
+  const { view, glass, surface, columns } = React.useContext(TableContext)
+  const sectionId = React.useId()
+
+  if (view === "grid") {
+    const items = flattenChildren(children)
+    const cells: { element: React.ReactElement<TableCellProps>; colIndex: number }[] = []
+    let colIndex = 0
+    for (const item of items) {
+      if (React.isValidElement<TableCellProps>(item) && item.type === TableCell) {
+        // Empty cells (padding in a totals row, a missing value) add nothing to a card;
+        // they still take up their columns so later fields keep the right names.
+        if (!isBlank(item.props.children)) cells.push({ element: item, colIndex })
+        colIndex += item.props.colSpan ?? 1
+      }
+    }
+
+    const isSelected =
+      (props as Record<string, unknown>)["data-state"] === "selected"
+
+    // Full-width single-cell row (e.g. empty state or summary span)
+    if (cells.length === 1 && (cells[0].element.props.colSpan ?? 1) > 1) {
+      return (
+        <Card
+          size="sm"
+          glass={glass}
+          surface={surface}
+          data-slot="table-row"
+          data-view="grid"
+          className={cn(
+            "col-span-full items-center justify-center text-center",
+            className
+          )}
+          {...(props as React.ComponentProps<"div">)}
+        >
+          <TableGridCellContext.Provider
+            value={{ label: undefined, primary: false, fullWidth: true }}
+          >
+            {cells[0].element}
+          </TableGridCellContext.Provider>
+        </Card>
+      )
+    }
+
+    // Same as DataTable: the first cell shown in the card is its title.
+    const [primaryEntry, ...secondaryEntries] = cells
+
+    // Multi-row headers: neighbouring fields under the same group headers form one
+    // section, titled by those headers (outermost first).
+    const sections: {
+      key: string
+      groups: TableHeaderCell[]
+      entries: typeof secondaryEntries
+    }[] = []
+    for (const entry of secondaryEntries) {
+      const groups = columns[entry.colIndex]?.groups ?? []
+      const key = groups.map((group) => group.id).join("|")
+      const last = sections[sections.length - 1]
+      if (last && last.key === key) last.entries.push(entry)
+      else sections.push({ key, groups, entries: [entry] })
+    }
+
+    const renderFields = (entries: typeof secondaryEntries) =>
+      entries.map((entry, index) => (
+        <TableGridCellContext.Provider
+          key={entry.element.key ?? `${entry.colIndex}:${index}`}
+          value={{
+            label: entry.element.props.label ?? columns[entry.colIndex]?.label,
+            primary: false,
+            fullWidth: false,
+          }}
+        >
+          {entry.element}
+        </TableGridCellContext.Provider>
+      ))
+
+    return (
+      <Card
+        size="sm"
+        glass={glass}
+        surface={surface}
+        data-slot="table-row"
+        data-view="grid"
+        className={cn(
+          "group/table-card gap-2.5 transition-[box-shadow,transform] duration-150",
+          className
+        )}
+        {...(props as React.ComponentProps<"div">)}
+      >
+        {isSelected ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-(--liquid-blue)/[0.08] ring-2 ring-inset ring-(--liquid-blue)/75 dark:bg-(--liquid-blue)/[0.14]"
+          />
+        ) : null}
+        <div className="@container/table-card relative z-10 flex min-w-0 flex-1 flex-col gap-2.5">
+          {primaryEntry ? (
+            <div className="min-w-0 px-(--card-spacing)">
+              <TableGridCellContext.Provider
+                value={{
+                  label:
+                    primaryEntry.element.props.label ??
+                    columns[primaryEntry.colIndex]?.label,
+                  primary: true,
+                  fullWidth: false,
+                }}
+              >
+                {primaryEntry.element}
+              </TableGridCellContext.Provider>
+            </div>
+          ) : null}
+          {sections.map((section, index) =>
+            section.groups.length === 0 ? (
+              <div
+                key={index}
+                className={cn(GRID_SECTION_CLASS, GRID_FIELDS_CLASS)}
+              >
+                {renderFields(section.entries)}
+              </div>
+            ) : (
+              <div
+                key={index}
+                role="group"
+                aria-labelledby={`${sectionId}-${index}`}
+                data-slot="table-card-section"
+                className={GRID_SECTION_CLASS}
+              >
+                <div
+                  id={`${sectionId}-${index}`}
+                  className="mb-2 truncate text-[12.5px] leading-snug font-semibold text-foreground md:text-[11.5px]"
+                >
+                  {section.groups.map((group, groupIndex) => (
+                    <React.Fragment key={group.id}>
+                      {groupIndex > 0 ? (
+                        <span aria-hidden="true" className="mx-1 text-muted-foreground">
+                          ·
+                        </span>
+                      ) : null}
+                      {group.label}
+                    </React.Fragment>
+                  ))}
+                </div>
+                <div className={GRID_FIELDS_CLASS}>
+                  {renderFields(section.entries)}
+                </div>
+              </div>
+            )
+          )}
+        </div>
+      </Card>
+    )
+  }
+
   return (
     <tr
       data-slot="table-row"
@@ -132,7 +765,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </tr>
   )
 }
 
@@ -151,23 +786,404 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+export interface TableCellProps extends React.ComponentProps<"td"> {
+  /**
+   * Field name in grid view; defaults to the header above the cell. Empty cells are left
+   * out of the card, and the first cell shown becomes the card title.
+   */
+  label?: React.ReactNode
+}
+
+function TableCell({
+  className,
+  label,
+  colSpan,
+  rowSpan,
+  children,
+  ...props
+}: TableCellProps) {
+  const { view } = React.useContext(TableContext)
+  const gridSlot = React.useContext(TableGridCellContext)
+
+  if (view === "grid" && gridSlot) {
+    const safeClassName = sanitizeGridCellClassName(className)
+
+    if (gridSlot.fullWidth) {
+      return (
+        <div
+          data-slot="table-cell"
+          data-view="grid"
+          className={cn("w-full px-(--card-spacing) py-2", safeClassName)}
+          {...(props as React.ComponentProps<"div">)}
+        >
+          {children}
+        </div>
+      )
+    }
+
+    if (gridSlot.primary) {
+      return (
+        <div
+          data-slot="table-cell"
+          data-view="grid"
+          data-primary="true"
+          className={cn(
+            "min-w-0 truncate font-heading text-[15px] leading-snug font-semibold tracking-[-0.015em] text-foreground md:text-[14px]",
+            safeClassName
+          )}
+          {...(props as React.ComponentProps<"div">)}
+        >
+          {children}
+        </div>
+      )
+    }
+
+    const resolvedLabel = label ?? gridSlot.label
+    return (
+      <div
+        data-slot="table-cell"
+        data-view="grid"
+        className="flex min-w-0 items-baseline justify-between gap-3 @[260px]/table-card:flex-col @[260px]/table-card:items-start @[260px]/table-card:gap-0.5"
+        {...(props as React.ComponentProps<"div">)}
+      >
+        {resolvedLabel !== undefined && resolvedLabel !== null && resolvedLabel !== "" ? (
+          <span className="shrink-0 text-[12px] leading-snug text-muted-foreground md:text-[11px]">
+            {resolvedLabel}
+          </span>
+        ) : null}
+        <span
+          className={cn(
+            "min-w-0 truncate text-end text-[13.5px] leading-snug text-foreground @[260px]/table-card:w-full @[260px]/table-card:text-start md:text-[12.5px]",
+            safeClassName
+          )}
+        >
+          {children}
+        </span>
+      </div>
+    )
+  }
+
   return (
     <td
       data-slot="table-cell"
+      colSpan={colSpan}
+      rowSpan={rowSpan}
       className={cn(
         "px-3 py-2.5 align-middle whitespace-nowrap md:px-2.5 md:py-1.5 [&:has([role=checkbox])]:pe-0 [&>[role=checkbox]]:align-middle",
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </td>
   )
+}
+
+export interface TableExpandButtonProps
+  extends Omit<React.ComponentProps<typeof Button>, "children" | "onClick"> {
+  expanded?: boolean
+  onExpandedChange?: (expanded: boolean) => void
+  /** Children are being loaded: shows a spinner and ignores clicks. */
+  loading?: boolean
+  /**
+   * Whether the row has (or may have) children. Leaf rows keep an empty slot of the same
+   * width in list view so names stay aligned.
+   * @default true
+   */
+  expandable?: boolean
+}
+
+/**
+ * Expand / collapse toggle for tree rows; put it before the name in the first cell. Indents
+ * itself by the row's `depth` in list view; in grid view the cards nest instead.
+ */
+function TableExpandButton({
+  expanded = false,
+  onExpandedChange,
+  loading = false,
+  expandable = true,
+  className,
+  style,
+  ...props
+}: TableExpandButtonProps) {
+  const { view } = React.useContext(TableContext)
+  const { depth } = React.useContext(TableRowContext)
+  const t = useLiquidGlassTranslation("table", TABLE_MESSAGES)
+  const reduceMotion = useLiquidReducedMotion()
+  const indent: React.CSSProperties | undefined =
+    view === "grid" ? undefined : { marginInlineStart: depth * TREE_INDENT }
+
+  if (!expandable) {
+    if (view === "grid") return null
+    return (
+      <span
+        aria-hidden="true"
+        data-slot="table-expand-placeholder"
+        className="inline-block size-7 shrink-0 align-middle md:size-6"
+        style={indent}
+      />
+    )
+  }
+
+  return (
+    <Button
+      {...props}
+      // Part of the row, not a standalone control: never a glass button of its own.
+      glass={false}
+      variant="ghost"
+      size="icon-xs"
+      data-slot="table-expand-button"
+      aria-label={expanded ? t.collapse : t.expand}
+      aria-expanded={expanded}
+      aria-busy={loading || undefined}
+      disabled={loading || props.disabled}
+      className={cn("shrink-0 align-middle text-muted-foreground", className)}
+      style={{ ...indent, ...style }}
+      onClick={() => onExpandedChange?.(!expanded)}
+    >
+      {loading ? (
+        <Spinner className="size-3.5" />
+      ) : (
+        <ChevronRightIcon
+          className={cn(
+            "size-3.5 transition-transform duration-200",
+            expanded ? "rotate-90" : "rtl:rotate-180",
+            reduceMotion && "transition-none"
+          )}
+        />
+      )}
+    </Button>
+  )
+}
+
+/** Expanded rows: `true` expands every row, otherwise row id → expanded. */
+export type TableTreeExpanded = true | Record<string, boolean>
+
+export interface UseTableTreeOptions<TData> {
+  /** Top-level rows. */
+  data: TData[]
+  getRowId: (row: TData) => string
+  /** Children already in the data. */
+  getSubRows?: (row: TData) => TData[] | undefined
+  /**
+   * Lazy loading: called the first time a row without loaded children is expanded. Return
+   * the children, or update `data` yourself and return nothing. If it rejects, the row stays
+   * collapsed and can be retried.
+   */
+  loadSubRows?: (row: TData) => Promise<TData[] | void> | TData[] | void
+  /**
+   * Whether a row can expand before its children are loaded. Defaults to
+   * `Boolean(row.hasChildren)` when `loadSubRows` is given. Rows with children can always expand.
+   */
+  getHasSubRows?: (row: TData) => boolean
+  /** @default `{}` with `loadSubRows` (nothing is fetched up front), otherwise `true` */
+  defaultExpanded?: TableTreeExpanded
+  expanded?: TableTreeExpanded
+  onExpandedChange?: (expanded: TableTreeExpanded) => void
+}
+
+export interface TableTreeRow<TData> {
+  id: string
+  original: TData
+  depth: number
+  parentId: string | null
+  expanded: boolean
+  expandable: boolean
+  loading: boolean
+  /** Spread onto `<TableExpandButton>`. */
+  expandProps: Required<
+    Pick<TableExpandButtonProps, "expanded" | "expandable" | "loading" | "onExpandedChange">
+  >
+  toggle: (expanded?: boolean) => void
+}
+
+function defaultHasChildren(row: unknown) {
+  return (
+    typeof row === "object" &&
+    row !== null &&
+    Boolean((row as { hasChildren?: unknown }).hasChildren)
+  )
+}
+
+/**
+ * Expand state and lazy loading for a tree rendered with `Table`. Returns the visible rows
+ * flattened in display order; render each as `<TableRow depth={row.depth}>` with a
+ * `<TableExpandButton {...row.expandProps} />` in its first cell.
+ */
+function useTableTree<TData>({
+  data,
+  getRowId,
+  getSubRows,
+  loadSubRows,
+  getHasSubRows,
+  defaultExpanded,
+  expanded: expandedProp,
+  onExpandedChange,
+}: UseTableTreeOptions<TData>) {
+  const [uncontrolled, setUncontrolled] = React.useState<TableTreeExpanded>(
+    () => defaultExpanded ?? (loadSubRows ? {} : true)
+  )
+  const expanded = expandedProp ?? uncontrolled
+  const [loadedRows, setLoadedRows] = React.useState<Map<string, TData[]>>(
+    () => new Map()
+  )
+  const [loadedIds, setLoadedIds] = React.useState<ReadonlySet<string>>(() => new Set())
+  const [loadingIds, setLoadingIds] = React.useState<ReadonlySet<string>>(() => new Set())
+
+  // Async loads finish after later renders: read the latest values through refs.
+  const latest = React.useRef({ expanded, onExpandedChange, loadSubRows, controlled: false })
+  latest.current = {
+    expanded,
+    onExpandedChange,
+    loadSubRows,
+    controlled: expandedProp !== undefined,
+  }
+  const inFlight = React.useRef(new Set<string>())
+  const mounted = React.useRef(true)
+  React.useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  const childrenOf = (row: TData, id: string): TData[] => {
+    const own = getSubRows?.(row)
+    if (own && own.length > 0) return own
+    return loadedRows.get(id) ?? own ?? []
+  }
+  const hasUnloaded = (row: TData, id: string, children: TData[]) =>
+    children.length === 0 &&
+    !loadedIds.has(id) &&
+    (getHasSubRows ? getHasSubRows(row) : loadSubRows ? defaultHasChildren(row) : false)
+
+  const commit = (next: TableTreeExpanded) => {
+    if (!latest.current.controlled) setUncontrolled(next)
+    latest.current.onExpandedChange?.(next)
+  }
+
+  /** `true` means "all": collapsing one row first lists every expandable row. */
+  const withRow = (current: TableTreeExpanded, id: string, open: boolean) => {
+    if (current !== true) return { ...current, [id]: open }
+    if (open) return current
+    const all: Record<string, boolean> = {}
+    const walk = (list: TData[]) => {
+      for (const row of list) {
+        const rowId = getRowId(row)
+        const children = childrenOf(row, rowId)
+        if (children.length > 0) {
+          all[rowId] = true
+          walk(children)
+        }
+      }
+    }
+    walk(data)
+    all[id] = false
+    return all
+  }
+
+  const load = (id: string, row: TData, expandAfter: boolean) => {
+    const loader = latest.current.loadSubRows
+    if (!loader || inFlight.current.has(id)) return
+    inFlight.current.add(id)
+    setLoadingIds((prev) => new Set(prev).add(id))
+    Promise.resolve()
+      .then(() => loader(row))
+      .then((result) => {
+        if (!mounted.current) return
+        if (Array.isArray(result)) setLoadedRows((prev) => new Map(prev).set(id, result))
+        setLoadedIds((prev) => new Set(prev).add(id))
+        const empty = Array.isArray(result) && result.length === 0
+        if (expandAfter && !empty) commit(withRow(latest.current.expanded, id, true))
+      })
+      .catch(() => {
+        // Stay collapsed so the user can retry.
+      })
+      .finally(() => {
+        inFlight.current.delete(id)
+        if (!mounted.current) return
+        setLoadingIds((prev) => {
+          const next = new Set(prev)
+          next.delete(id)
+          return next
+        })
+      })
+  }
+
+  const rows: TableTreeRow<TData>[] = []
+  const pending: { id: string; row: TData }[] = []
+  const walk = (list: TData[], depth: number, parentId: string | null) => {
+    for (const row of list) {
+      const id = getRowId(row)
+      const children = childrenOf(row, id)
+      const unloaded = hasUnloaded(row, id, children)
+      const wantsOpen = expanded === true || Boolean(expanded[id])
+      if (wantsOpen && unloaded) pending.push({ id, row })
+      const isExpanded = wantsOpen && children.length > 0
+      const loading = loadingIds.has(id)
+      const toggle = (open = !isExpanded) => {
+        if (open && unloaded) load(id, row, true)
+        else commit(withRow(latest.current.expanded, id, open))
+      }
+      const expandable = children.length > 0 || unloaded
+      rows.push({
+        id,
+        original: row,
+        depth,
+        parentId,
+        expanded: isExpanded,
+        expandable,
+        loading,
+        expandProps: {
+          expanded: isExpanded,
+          expandable,
+          loading,
+          onExpandedChange: toggle,
+        },
+        toggle,
+      })
+      if (isExpanded) walk(children, depth + 1, id)
+    }
+  }
+  walk(data, 0, null)
+
+  // Rows expanded from the start (defaultExpanded / controlled) whose children aren't loaded.
+  const pendingKey = pending.map((item) => item.id).join("|")
+  const pendingRef = React.useRef(pending)
+  pendingRef.current = pending
+  React.useEffect(() => {
+    for (const { id, row } of pendingRef.current) load(id, row, false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingKey])
+
+  return {
+    /** Visible rows in display order. */
+    rows,
+    expanded,
+    setExpanded: commit,
+  }
 }
 
 function TableCaption({
   className,
   ...props
 }: React.ComponentProps<"caption">) {
+  const { view } = React.useContext(TableContext)
+
+  if (view === "grid") {
+    return (
+      <div
+        data-slot="table-caption"
+        data-view="grid"
+        className={cn(
+          "order-last text-center text-[13px] text-muted-foreground md:text-[11.5px]",
+          className
+        )}
+        {...(props as React.ComponentProps<"div">)}
+      />
+    )
+  }
+
   return (
     <caption
       data-slot="table-caption"
@@ -186,4 +1202,6 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  TableExpandButton,
+  useTableTree,
 }

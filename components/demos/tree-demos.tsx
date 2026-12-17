@@ -442,3 +442,90 @@ export function TreeSortableDemo({ glass = true }: { glass?: boolean }) {
     </Card>
   );
 }
+
+interface LazyFileNode {
+  id: string;
+  name: string;
+  hasChildren?: boolean;
+  kind?: 'code' | 'image' | 'doc';
+}
+
+const LAZY_ROOTS: LazyFileNode[] = [
+  { id: 'design', name: 'Design Assets', hasChildren: true },
+  { id: 'engineering', name: 'Engineering', hasChildren: true },
+  { id: 'archives', name: 'Archives (Empty)', hasChildren: true },
+  { id: 'release-notes.md', name: 'Release Notes.md', kind: 'doc' },
+];
+
+const REMOTE_CHILDREN: Record<string, LazyFileNode[]> = {
+  design: [
+    { id: 'design/icons', name: 'Icons', hasChildren: true },
+    { id: 'design/brand', name: 'Brand Kit', hasChildren: true },
+    { id: 'design/tokens.json', name: 'tokens.json', kind: 'code' },
+  ],
+  'design/icons': [
+    { id: 'design/icons/app-icon.svg', name: 'app-icon.svg', kind: 'image' },
+    { id: 'design/icons/glyphs.svg', name: 'glyphs.svg', kind: 'image' },
+  ],
+  'design/brand': [
+    { id: 'design/brand/logo-light.png', name: 'logo-light.png', kind: 'image' },
+    { id: 'design/brand/logo-dark.png', name: 'logo-dark.png', kind: 'image' },
+  ],
+  engineering: [
+    { id: 'engineering/sdk', name: 'SDK', hasChildren: true },
+    { id: 'engineering/api-spec.md', name: 'api-spec.md', kind: 'doc' },
+    { id: 'engineering/schema.ts', name: 'schema.ts', kind: 'code' },
+  ],
+  'engineering/sdk': [
+    { id: 'engineering/sdk/client.ts', name: 'client.ts', kind: 'code' },
+    { id: 'engineering/sdk/types.ts', name: 'types.ts', kind: 'code' },
+  ],
+  archives: [],
+};
+
+function fetchRemoteChildren(id: string): Promise<LazyFileNode[]> {
+  return new Promise((resolve) => {
+    window.setTimeout(() => resolve(REMOTE_CHILDREN[id] ?? []), 600);
+  });
+}
+
+export function TreeLazyDemo({ glass = true }: { glass?: boolean }) {
+  const [selected, setSelected] = React.useState<string | null>(null);
+
+  return (
+    <Card glass={glass} className="w-full max-w-xs gap-3">
+      <CardHeader>
+        <CardTitle>Cloud Drive</CardTitle>
+        <CardDescription className="truncate font-mono text-[11px]">
+          {selected ?? 'Expand a folder to load children'}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="px-2.5 md:px-2">
+        <Tree
+          aria-label="Cloud drive files"
+          data={LAZY_ROOTS}
+          loadData={(node) => fetchRemoteChildren(node.id)}
+          selectedId={selected}
+          onSelect={(id) => setSelected(id)}
+          getSelectable={(node) => !node.hasChildren}
+          showSelectedCheck={false}
+          renderIcon={(node, { expanded }) =>
+            node.hasChildren ? (
+              expanded ? (
+                <FolderOpenIcon />
+              ) : (
+                <FolderIcon />
+              )
+            ) : node.kind === 'image' ? (
+              <ImageIcon className="text-(--liquid-green)" />
+            ) : node.kind === 'doc' ? (
+              <FileTextIcon className="text-muted-foreground" />
+            ) : (
+              <FileCodeIcon className="text-muted-foreground" />
+            )
+          }
+        />
+      </CardContent>
+    </Card>
+  );
+}

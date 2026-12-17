@@ -5,7 +5,10 @@ keywords:
   - Таблица
   - Таблица данных
   - Список
+  - Сетка
+  - Карточки
   - Список Finder
+  - Многоуровневые заголовки
 ---
 
 Полностью совместим со стандартным JSX API shadcn/ui (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`):
@@ -14,6 +17,7 @@ keywords:
 - **Выбранные строки**: `data-state="selected"` на `TableRow` применяет мягкий акцентный оттенок темы.
 - **Заголовки**: Мелкий полужирный вторичный текст (13px на мобильных ↔ 11.5px на десктопе).
 - **Liquid Glass по умолчанию**: По умолчанию обёрнута в скруглённую панель Liquid Glass (подложка остаётся за пределами контейнера горизонтальной прокрутки и никогда не уезжает); передайте `glass={false}` для таблицы без подложки.
+- **Режимы «Список» и «Сетка»**: По умолчанию `'list'`; передайте `defaultView="grid"` для отображения строк в виде адаптивных карточек Liquid Glass (`4 / 2 / 1` колонки для десктопа / планшета / мобильного по умолчанию, настраивается через `gridColumns`) с адаптивной внутренней разметкой. `showViewToggle` добавляет выпадающее меню выбора вида (иконка + название на десктопе, только иконка на мобильных).
 
 <ComponentPreview name="table-demo" />
 
@@ -28,9 +32,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## Многоуровневые заголовки
+
+Добавьте в `TableHeader` несколько `TableRow`: `colSpan` у `TableHead` объединяет столбцы в группу, а `rowSpan` растягивает столбец без группы на несколько строк — та же разметка, что и у обычной `<table>`.
+
+- **Список**: браузер раскладывает таблицу как обычно. Чтобы выровнять заголовок группы по центру, добавьте `className="text-center"`.
+- **Сетка**: названием поля служит самый нижний заголовок над столбцом. Соседние поля одной группы собираются в карточке в раздел с названием группы (вложенные группы соединяются через «·»), поля вне групп выделяются в отдельный раздел. Пустые ячейки заголовка группой не считаются, а `label` у `TableCell` по-прежнему заменяет название поля.
+
+<ComponentPreview name="table-grouped-header" />
+
+## Дерево
+
+Table только отображает данные, а состояние раскрытия и ленивую загрузку ведёт `useTableTree()`. Он возвращает видимые строки в порядке показа: выводите каждую как `<TableRow depth={row.depth}>` с `<TableExpandButton {...row.expandProps} />` в первой ячейке.
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // ленивая загрузка, необязательно
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **Список**: `TableExpandButton` получает отступ по `depth`; у листовых строк остаётся пустое место той же ширины, чтобы названия были выровнены.
+- **Сетка**: строка с раскрытыми потомками занимает всю ширину, а потомки вкладываются под неё с направляющей линией; у листовых карточек пустого места нет.
+- **Ленивая загрузка**: `loadSubRows` вызывается при первом раскрытии строки, потомки которой ещё не загружены; в это время на кнопке крутится индикатор. Верните потомков или сами обновите `data` и ничего не возвращайте. При ошибке строка остаётся свёрнутой, и попытку можно повторить; уже загруженные потомки повторно не запрашиваются. С `loadSubRows` всё изначально свёрнуто, без него — раскрыто (`defaultExpanded`). Можно ли раскрыть строку до загрузки, решает `getHasSubRows` (по умолчанию `row.hasChildren`).
+- Можно обойтись и без хука: ведите состояние сами и передавайте `depth` в `TableRow`, а `expanded` / `onExpandedChange` / `loading` / `expandable` — в `TableExpandButton`.
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | Свойство | Тип | По умолчанию | Описание |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Материал Liquid Glass, реагирующий на оттенок стекла; `false` рендерит вариант без подложки / непрозрачный. Автоматически переключается на Over-Glass на стеклянных поверхностях |
 | `surface` | `'default' \| 'over-glass'` | Определяется автоматически | Вручную переопределяет контекст внешней поверхности |
+| `defaultView` | `'list' \| 'grid'` | Десктоп `'list'` / Мобильные `'grid'` | Начальный (или фиксированный при `showViewToggle={false}`) режим: `'list'` или `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Показать выпадающее меню «Список / Сетка» над таблицей (иконка и название на десктопе, на мобильных только иконка) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Количество колонок в строке по брейкпоинтам устройств в режиме сетки |
+| `TableCell` (`label`) | `ReactNode` | — | Название поля в режиме сетки (по умолчанию — заголовок над ячейкой). Пустые ячейки в карточку не попадают; первая показанная ячейка становится заголовком |
+| `TableRow` (`depth`) | `number` | `0` | Уровень в дереве (`0` — верхний). В списке задаёт отступ `TableExpandButton`, в сетке вкладывает карточки |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Кнопка раскрытия строк дерева; при `expandable={false}` остаётся пустое место той же ширины |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | Состояние раскрытия и ленивая загрузка; возвращает `{ rows, expanded, setExpanded }`, у каждой строки есть `depth`, `expanded`, `loading` и `expandProps` |
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`Table` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.table` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<TableMessages>` | Переопределения текстов поверх встроенных и глобального `messages.table` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `view` | Вид |
+| `listView` | Список |
+| `gridView` | Сетка |
+| `expand` | Развернуть |
+| `collapse` | Свернуть |

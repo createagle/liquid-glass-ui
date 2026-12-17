@@ -11,6 +11,7 @@ keywords:
   - tabella ad albero
   - TanStack Table
   - Block
+  - Intestazioni raggruppate
 ---
 
 `DataTable` è un blocco multifile (`registry:block`) che riunisce il layout amministrativo più comune — **Barra strumenti + Tabella + Paginazione**:
@@ -41,17 +42,67 @@ I file sorgenti vengono installati in `components/blocks/data-table/` (secondo `
 
 `DataTable` è indipendente dal router e dal protocollo: comunica solo tramite `pagination` / `sorting` / `columnFilters` e `onChange(query)`. Nelle tue pagine serializza e deserializza `DataTableQuery` con il router o la libreria di stato preferita (`useSearchParams`, `nuqs` o loader di rotta).
 
+## Riordinamento righe tramite trascinamento
+
+Passa `sortable` e `onSort` su tabelle piatte o ad albero per aggiungere una colonna iniziale con la maniglia di trascinamento. Supporta puntatore, touch e tastiera (Spazio o Invio sulla maniglia per prendere la riga, frecce per spostarla, Spazio o Invio per rilasciarla, Esc per annullare). Mantenere `onSort` impostando `sortable={false}` (ad esempio durante il filtro) nasconde la maniglia senza rimontare la tabella:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Tabella ad albero
 
 Passa `getSubRows` per abilitare righe gerarchiche ad albero (espanse per default, mantenendo chiuse quelle compresse dall’utente). Passa `showPageOptions={false}` per tabelle non paginate per mostrare solo il conteggio totale. Abbina `sortable`, `canDropIn` e `onSort` per supportare il trascinamento tra cartelle (rilascia al centro della riga per annidare; soffermarsi su una cartella chiusa la espande):
 
 <ComponentPreview name="data-table-tree" />
 
-## Riordinamento righe tramite trascinamento
+## Intestazioni raggruppate
 
-Passa `sortable` e `onSort` su tabelle piatte o ad albero per aggiungere una colonna iniziale con la maniglia di trascinamento. Supporta puntatore, touch e tastiera (Spazio o Invio sulla maniglia per prendere la riga, frecce per spostarla, Spazio o Invio per rilasciarla, Esc per annullare). Mantenere `onSort` impostando `sortable={false}` (ad esempio durante il filtro) nasconde la maniglia senza rimontare la tabella:
+Annida colonne figlie in `columns` di una definizione di colonna (una colonna di gruppo di TanStack Table) per ottenere intestazioni su più righe:
 
-<ComponentPreview name="data-table-sortable" />
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- Le colonne senza gruppo occupano tutte le righe dell’intestazione, i titoli dei gruppi sono centrati e la larghezza delle colonne segue sempre il loro `size`.
+- Ordinamento, filtri e menu delle colonne agiscono sulle colonne foglia; se tutte le colonne di un gruppo sono nascoste, scompare anche il titolo del gruppo.
+- Nella vista griglia, i campi vicini dello stesso gruppo formano una sezione della scheda intitolata con il gruppo (i gruppi annidati sono uniti da «·»). Il nome del gruppo viene da `meta.title` o da un `header` testuale.
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## Riga dei totali
+
+Passa `summary` per aggiungere una riga dei totali scritta con `TableRow` / `TableCell` di Table, così una cella può occupare più colonne con `colSpan`:
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>Totale pagina</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- Nella vista elenco si trova nel piè di pagina della tabella; nella vista griglia diventa una scheda sotto le altre, con la prima cella come titolo e gli altri campi nominati secondo la loro colonna (raggruppati come le altre schede).
+- Se la tabella ha un’altezza fissa, la riga resta ancorata in fondo alla vista elenco e, come l’intestazione fissa, prende uno sfondo solo mentre ci sono righe che scorrono sotto.
+- `colSpan` conta le colonne visibili di `columns`; la colonna della maniglia di trascinamento di una tabella `sortable` viene aggiunta automaticamente.
+- Le colonne possono essere nascoste dalla barra degli strumenti, quindi conviene passare una funzione: riceve le colonne visibili e gli span si adeguano. Le celle vuote di riempimento non compaiono nella scheda.
 
 ## Comportamento responsive
 
@@ -85,8 +136,23 @@ Passa `sortable` e `onSort` su tabelle piatte o ad albero per aggiungere una col
 | `onSort` | `(event: DataTableSortEvent) => void` | — | Chiamato al rilascio con `{ id, fromParentId, toParentId, targetId, position }` (`null` alla radice o su tabelle piatte; in cartella vuota `targetId: null` e `position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | `locale` globale | Lingua UI di questa istanza; sovrascrive `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Testo predefinito | Sovrascritture di testo unite in profondità con il testo predefinito e `messages.dataTable` globale |
+| `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Modalità iniziale (o fissa se `showViewToggle` è `false`): tabella `'list'` o schede `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Mostra il menu a discesa Elenco / Griglia nella barra strumenti (icona + nome su desktop, solo icona su mobile) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Colonne per riga in base al breakpoint dispositivo in modalità griglia |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Scheda automatica | Renderer personalizzato per le schede in modalità griglia; per default genera una scheda reattiva dalle colonne visibili |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Riga dei totali: `TableRow` / `TableCell` con `colSpan`; nel piè di pagina in vista elenco, una scheda in vista griglia. La forma a funzione riceve le colonne visibili |
 | `glass` | `boolean` | `true` | Materiale Liquid Glass per tabella e barra; `false` rende 100% opaco |
 | `className` | `string` | — | Classe CSS del contenitore radice |
+
+### `DataTableColumnMeta`
+
+Si imposta per colonna nel `meta` della definizione di colonna.
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | Nome della colonna nel menu delle colonne, in quello di ordinamento e nelle schede (`header` può essere una funzione, da cui non si ricava testo) |
+| `align` | `'start' \| 'center' \| 'end'` | Allineamento delle celle nella vista elenco; `start` / `end` seguono la direzione del testo. Vale per testo e contenuto in linea (allinea tu un contenitore flex di blocco) |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | Allineamento dell’intestazione; se omesso segue `align`, le intestazioni di gruppo sono `center` per impostazione predefinita |
 
 ### `DataFilterOption`
 

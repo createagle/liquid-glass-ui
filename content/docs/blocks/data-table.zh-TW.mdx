@@ -14,6 +14,7 @@ keywords:
   - TanStack Table
   - 區塊
   - Block
+  - 多表頭
 ---
 
 `DataTable` 是一個多檔案區塊（`registry:block`），把後台列表頁最常用的「工具欄 + 表格 + 分頁」打包在一起：
@@ -44,17 +45,67 @@ npx shadcn@latest add @liquid-glass/data-table
 
 `DataTable` 不綁定具體的路由庫或參數格式，只通過 `pagination` / `sorting` / `columnFilters` 與 `onChange(query)` 與外部通信。在真實業務頁裡，你可以按自己的後端接口約定（例如 `useSearchParams`、`nuqs` 或路由 loader）自行讀寫 URL 參數並轉成 `DataTableQuery`。
 
+## 列拖曳排序
+
+在平鋪表格或樹形表格上傳入 `sortable` 與 `onSort`，會在每列最前面自動加入拖動手把欄，支援滑鼠、觸控與鍵盤排序（聚焦手把後按空白鍵或 Enter 拿起、方向鍵移動、再按空白鍵或 Enter 放下、按 Esc 取消）。篩選或排序時只需將 `sortable` 設為 `false` 而保留 `onSort`，即可隱藏手把且不重新掛載表格：
+
+<ComponentPreview name="data-table-sortable" />
+
 ## 樹形表
 
 傳入 `getSubRows` 即為樹形表（默認全部展開，翻頁／刷新後保留用戶手動收起的行）；不分頁的表用 `showPageOptions={false}` 只保留總數。搭配 `sortable`、`canDropIn` 與 `onSort` 即可支援跨目錄拖動排序（拖到列中部放入目錄，懸停在收起的目錄上會自動展開）：
 
 <ComponentPreview name="data-table-tree" />
 
-## 列拖曳排序
+## 多表頭
 
-在平鋪表格或樹形表格上傳入 `sortable` 與 `onSort`，會在每列最前面自動加入拖動手把欄，支援滑鼠、觸控與鍵盤排序（聚焦手把後按空白鍵或 Enter 拿起、方向鍵移動、再按空白鍵或 Enter 放下、按 Esc 取消）。篩選或排序時只需將 `sortable` 設為 `false` 而保留 `onSort`，即可隱藏手把且不重新掛載表格：
+在欄定義裡用 `columns` 巢狀子欄（TanStack Table 的分組欄），即可得到多行表頭：
 
-<ComponentPreview name="data-table-sortable" />
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- 不分組的欄自動跨行合併，分組標題置中；欄寬仍按各欄的 `size` 分配。
+- 排序、篩選與「顯示欄」都作用於葉子欄；一個分組的子欄全部隱藏後，分組標題隨之消失。
+- 網格檢視中，同一分組下相鄰的欄位在卡片裡合成一段，以分組名稱作段標題（多層分組用「·」連接）。分組名稱取 `meta.title` 或字串 `header`。
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## 合計列
+
+傳入 `summary` 即可加一列合計，用 Table 的 `TableRow` / `TableCell` 書寫，儲存格可用 `colSpan` 跨欄：
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>本頁合計</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- 列表檢視放在表尾；網格檢視在卡片下方顯示為一張卡片，第一格為卡片標題，其餘欄位以所在欄的標題命名（多表頭時同樣分段）。
+- 表格有固定高度時，合計列在列表檢視中固定於底部；和固定的表頭一樣，只有下面還有列捲過時才加底色。
+- `colSpan` 按 `columns` 中的可見欄計算；`sortable` 表格的拖曳把手欄會自動補上。
+- 使用者可以在工具列隱藏欄，建議傳函式：它會收到目前可見的欄，跨欄數隨之變化。用於佔位的空儲存格不會出現在卡片中。
 
 ## 雙端響應式差異
 
@@ -88,8 +139,23 @@ npx shadcn@latest add @liquid-glass/data-table
 | `onSort` | `(event: DataTableSortEvent) => void` | — | 拖動放手後回呼，傳入 `{ id, fromParentId, toParentId, targetId, position }`（頂層或平鋪表父目錄為 `null`，拖入空目錄時 `targetId` 為 `null`、`position` 為 `"next"`） |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.dataTable` 之上 |
+| `defaultView` | `'list' \| 'grid'` | 桌面 `'list'` / 行動 `'grid'` | 初始（或未開啟切換時固定的）展示形態：`'list'` 表格列表或 `'grid'` 響應式卡片網格 |
+| `showViewToggle` | `boolean` | `false` | 是否在工具欄顯示列表 / 網格切換下拉選單（桌面顯示圖示與目前檢視名，行動端僅圖示） |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 網格模式下各裝置斷點每列卡片數量 |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動產生卡片 | 網格模式下自訂每張卡片的渲染；不傳時依可見欄自動產生響應式液態玻璃卡片 |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計列：用 `TableRow` / `TableCell`（可 `colSpan`）書寫，列表檢視在表尾、網格檢視為卡片；傳函式時收到目前可見的欄 |
 | `glass` | `boolean` | `true` | 表格面板與工具欄的液態玻璃材質；`false` 為 100% 不透明，未傳時繼承所在表面 |
 | `className` | `string` | — | 根容器類名 |
+
+### `DataTableColumnMeta`
+
+寫在欄定義的 `meta` 中，按欄設定。
+
+| 屬性 | 類型 | 說明 |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | 「顯示欄」與排序選單、卡片中使用的欄名（`header` 可以是函式，從中拿不到文字） |
+| `align` | `'start' \| 'center' \| 'end'` | 列表檢視中儲存格的對齊方式，`start` / `end` 隨文字方向；作用於文字與行內內容（區塊層級的 flex 容器請在容器上自行對齊） |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | 表頭的對齊方式；不傳時跟隨 `align`，分組表頭預設 `center` |
 
 ### `DataFilterOption`
 

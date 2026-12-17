@@ -34,6 +34,7 @@ const items = [
   ["sheet", "sheet", "SHEET_MESSAGES", "SheetMessages", ["Sheet"]],
   ["sidebar", "sidebar", "SIDEBAR_MESSAGES", "SidebarMessages", ["SidebarProvider"]],
   ["spinner", "spinner", "SPINNER_MESSAGES", "SpinnerMessages", ["Spinner"]],
+  ["table", "table", "TABLE_MESSAGES", "TableMessages", ["Table"]],
   ["toast", "toast", "TOAST_MESSAGES", "ToastMessages", ["Toaster"]],
   ["tree", "tree", "TREE_MESSAGES", "TreeMessages", ["Tree", "TreeSelect"]],
   ["upload", "upload", "UPLOAD_MESSAGES", "UploadMessages", ["Upload"]],

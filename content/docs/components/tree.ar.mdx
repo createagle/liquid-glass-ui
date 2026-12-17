@@ -9,6 +9,8 @@ keywords:
   - شجرة بمربّعات اختيار
   - محدّد متتالي
   - تسلسل هرمي
+  - التحميل الكسول
+  - غير متزامن
   - macOS 27
   - iOS 27
   - Liquid Glass
@@ -49,6 +51,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-sortable" />
 
+## التحميل الكسول
+
+مرّر `loadData` لجلب الأبناء عند الطلب عند توسيع عقدة (سطح المكتب) أو الدخول إليها (الجوّال). تعرض العقد التي تحمل `hasChildren: true` (أو تحدّدها `getHasChildren`) سهم التوسيع وتبدّله إلى `Spinner` أثناء التحميل. يمكنك إرجاع مصفوفة `T[]` من `loadData` لربطها تلقائيًا، أو تحديث `data` بنفسك وإرجاع `void`. تُخفي النتائج الفارغة السهم، وتُبقي الأخطاء العقدة مطويةً لإعادة المحاولة؛ ويدعم `TreeSelect` الخصائص نفسها ويحتفظ بالفروع المحمّلة عند إعادة الفتح:
+
+<ComponentPreview name="tree-lazy" />
+
 ## TreeSelect
 
 يدعم `value` المتحكّم به/غير المتحكّم به و`allowClear` و`size="sm"` و`disabled` وإرسال النماذج الأصلي عبر `name` / `required` (حقل مخفي). مرّر تسمية الحقل في `title` لعنوان الدرج السفلي على الجوّال.
@@ -71,8 +79,10 @@ npx shadcn@latest add @liquid-glass/tree
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | العقد الجذرية |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | قراءة معرّف العقدة وأبنائها |
+| `getHasChildren` | `(node) => boolean` | `Boolean(node.hasChildren)` | يحدّد إمكانية توسيع العقدة قبل تحميل أبنائها (مع `loadData`) |
+| `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | محمّل غير متزامن يُستدعى عند التوسيع أو الدخول؛ أرجع `T[]` للربط التلقائي أو حدّث `data` وأرجع `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | محتوى الصف |
-| `renderIcon` | `(node, { expanded }) => ReactNode` | — | الأيقونة البادئة (بلون التمييز افتراضيًا) |
+| `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | الأيقونة البادئة (بلون التمييز افتراضيًا) |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | تعطيل صف / منع اختيار عقدة |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | حالة التوسيع (عرض سطح المكتب؛ الجوّال يتنقّل بالمستويات) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | اختيار فردي؛ يُفعّل بتمرير أي من هذه الخصائص |
@@ -88,7 +98,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ### `TreeSelect`
 
-يقبل `data` و`getId` و`getChildren` و`getDisabled` و`getSelectable` و`renderLabel` و`renderIcon` و`defaultExpandedIds` و`disableMotion` مثل `Tree`، بالإضافة إلى:
+يقبل `data` و`getId` و`getChildren` و`getHasChildren` و`loadData` و`getDisabled` و`getSelectable` و`renderLabel` و`renderIcon` و`defaultExpandedIds` و`disableMotion` مثل `Tree`، بالإضافة إلى:
 
 | الخاصية | النوع | الافتراضي | الوصف |
 | :--- | :--- | :--- | :--- |

@@ -11,6 +11,7 @@ keywords:
   - tableau arborescent
   - TanStack Table
   - Block
+  - En-têtes groupés
 ---
 
 `DataTable` est un bloc multifichier (`registry:block`) regroupant la mise en page de liste d'administration la plus courante : **Barre d'outils + Tableau + Pagination** :
@@ -41,17 +42,67 @@ Les fichiers sources s'installent dans `components/blocks/data-table/` (selon `a
 
 `DataTable` est indépendant du routeur et du protocole : il communique uniquement via `pagination` / `sorting` / `columnFilters` et `onChange(query)`. Dans vos pages, sérialisez et désérialisez `DataTableQuery` avec votre routeur ou gestionnaire d'état préféré (`useSearchParams`, `nuqs`, loaders de route, etc.).
 
+## Réorganisation des lignes par glisser-déposer
+
+Passez `sortable` et `onSort` sur les tableaux plats ou arborescents pour ajouter une colonne de poignée de déplacement en début de ligne. Prend en charge la souris, le tactile et le clavier (Espace ou Entrée sur une poignée pour saisir la ligne, flèches pour déplacer, Espace ou Entrée pour déposer, Échap pour annuler). Conserver `onSort` tout en passant `sortable={false}` (par exemple pendant un filtrage) masque la poignée sans remonter le tableau :
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Tableau arborescent
 
 Passez `getSubRows` pour activer les lignes hiérarchiques en arbre (dépliées par défaut, en conservant les lignes repliées). Passez `showPageOptions={false}` sans pagination pour n’afficher que le total. Associez `sortable`, `canDropIn` et `onSort` pour le glisser-déposer inter-dossiers (déposez au centre d’une ligne pour l’imbriquer ; survoler un dossier replié l’ouvre automatiquement) :
 
 <ComponentPreview name="data-table-tree" />
 
-## Réorganisation des lignes par glisser-déposer
+## En-têtes groupés
 
-Passez `sortable` et `onSort` sur les tableaux plats ou arborescents pour ajouter une colonne de poignée de déplacement en début de ligne. Prend en charge la souris, le tactile et le clavier (Espace ou Entrée sur une poignée pour saisir la ligne, flèches pour déplacer, Espace ou Entrée pour déposer, Échap pour annuler). Conserver `onSort` tout en passant `sortable={false}` (par exemple pendant un filtrage) masque la poignée sans remonter le tableau :
+Imbriquez des colonnes enfants dans `columns` d’une définition de colonne (une colonne de groupe TanStack Table) pour obtenir un en-tête sur plusieurs lignes :
 
-<ComponentPreview name="data-table-sortable" />
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- Les colonnes hors groupe s’étendent sur toutes les lignes de l’en-tête, les titres de groupe sont centrés et la largeur de chaque colonne suit toujours sa `size`.
+- Le tri, les filtres et le menu des colonnes s’appliquent aux colonnes feuilles ; lorsque toutes les colonnes d’un groupe sont masquées, son titre disparaît aussi.
+- En vue grille, les champs voisins d’un même groupe forment une section de la carte, titrée par le groupe (les groupes imbriqués sont reliés par « · »). Le titre du groupe vient de `meta.title` ou d’un `header` textuel.
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## Ligne de total
+
+Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / `TableCell` de Table : une cellule peut couvrir plusieurs colonnes avec `colSpan`.
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>Total de la page</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- En vue liste, elle se place dans le pied du tableau ; en vue grille, elle devient une carte sous les autres, avec la première cellule comme titre et les autres champs nommés d’après leur colonne (regroupés comme les autres cartes).
+- Quand le tableau a une hauteur fixe, la ligne reste collée en bas de la vue liste et, comme l’en-tête collant, ne prend un fond que lorsque des lignes défilent dessous.
+- `colSpan` compte les colonnes visibles de `columns` ; la colonne de poignée d’un tableau `sortable` est ajoutée automatiquement.
+- Les colonnes peuvent être masquées depuis la barre d’outils : passez plutôt une fonction, qui reçoit les colonnes visibles, pour que les étendues suivent. Les cellules vides de remplissage n’apparaissent pas dans la carte.
 
 ## Comportement adaptatif
 
@@ -85,8 +136,23 @@ Passez `sortable` et `onSort` sur les tableaux plats ou arborescents pour ajoute
 | `onSort` | `(event: DataTableSortEvent) => void` | — | Appelé au relâchement avec `{ id, fromParentId, toParentId, targetId, position }` (`null` à la racine ou sur tableau plat ; `targetId: null` et `position: "next"` dans un dossier vide) |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Langue d'interface de cette instance ; remplace `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Texte intégré | Surcharges de texte fusionnées en profondeur avec le texte intégré et `messages.dataTable` global |
+| `defaultView` | `'list' \| 'grid'` | Bureau `'list'` / Mobile `'grid'` | Mode initial (ou fixe si `showViewToggle` vaut `false`) : tableau `'list'` ou cartes `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Affiche le menu déroulant Liste / Grille dans la barre d’outils (icône + nom sur bureau, icône seule sur mobile) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Nombre de colonnes par ligne selon le point de rupture en mode grille |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Carte générée | Rendu personnalisé de carte en mode grille ; sinon carte réactive générée à partir des colonnes visibles |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Ligne de total : `TableRow` / `TableCell` avec `colSpan` ; dans le pied du tableau en vue liste, une carte en vue grille. La forme fonction reçoit les colonnes visibles |
 | `glass` | `boolean` | `true` | Matériau Liquid Glass pour le tableau et la barre ; `false` rend 100 % opaque |
 | `className` | `string` | — | Classe CSS du conteneur racine |
+
+### `DataTableColumnMeta`
+
+À définir par colonne dans le `meta` de la définition de colonne.
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | Nom de colonne dans le menu des colonnes, le menu de tri et les cartes (`header` peut être une fonction, dont on ne peut pas tirer de texte) |
+| `align` | `'start' \| 'center' \| 'end'` | Alignement des cellules en vue liste ; `start` / `end` suivent le sens du texte. S’applique au texte et au contenu en ligne (alignez vous-même un conteneur flex de niveau bloc) |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | Alignement de l’en-tête ; suit `align` s’il est omis, les en-têtes de groupe sont `center` par défaut |
 
 ### `DataFilterOption`
 

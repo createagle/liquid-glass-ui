@@ -9,6 +9,8 @@ keywords:
   - Arbre à cases à cocher
   - Sélecteur en cascade
   - Hiérarchie
+  - Chargement différé
+  - Asynchrone
   - macOS 27
   - iOS 27
   - Liquid Glass
@@ -49,6 +51,12 @@ Passez `sortable` et `onSort` pour afficher une poignée de déplacement au déb
 
 <ComponentPreview name="tree-sortable" />
 
+## Chargement différé
+
+Passez `loadData` pour charger les enfants à la demande lorsqu’un nœud est déplié (bureau) ou ouvert (mobile). Les nœuds avec `hasChildren: true` (ou reconnus par `getHasChildren`) affichent un chevron remplacé par un `Spinner` pendant le chargement. Renvoyez un tableau `T[]` depuis `loadData` pour l’attacher automatiquement, ou mettez à jour `data` vous-même et résolvez `void`. Un résultat vide masque le chevron et une erreur laisse le nœud replié afin de réessayer ; `TreeSelect` accepte les mêmes props et conserve les branches chargées entre deux ouvertures :
+
+<ComponentPreview name="tree-lazy" />
+
 ## TreeSelect
 
 Prend en charge `value` contrôlé/non contrôlé, `allowClear`, `size="sm"`, `disabled` et la soumission native de formulaire via `name` / `required` (un champ masqué). Passez le libellé du champ en `title` pour l'en-tête du Drawer mobile.
@@ -71,8 +79,10 @@ Sur téléphone, `TreeSelect` dans un tiroir inférieur s’ouvre comme [page su
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | Nœuds racines |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | Lire l'id et les enfants d'un nœud |
+| `getHasChildren` | `(node) => boolean` | `Boolean(node.hasChildren)` | Indique qu’un nœud est dépliable avant le chargement de ses enfants (utilisé avec `loadData`) |
+| `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Chargeur asynchrone appelé une fois à l’ouverture ; renvoyez `T[]` pour attacher automatiquement ou mettez à jour `data` et résolvez `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Contenu de la ligne |
-| `renderIcon` | `(node, { expanded }) => ReactNode` | — | Icône initiale (teintée à la couleur d'accentuation par défaut) |
+| `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Icône initiale (teintée à la couleur d'accentuation par défaut) |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Désactiver une ligne / empêcher la sélection d'un nœud |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | État de déploiement (vue ordinateur ; mobile navigue par niveaux) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Sélection unique ; activée en passant l'une de ces props |
@@ -88,7 +98,7 @@ Sur téléphone, `TreeSelect` dans un tiroir inférieur s’ouvre comme [page su
 
 ### `TreeSelect`
 
-Accepte `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` et `disableMotion` comme `Tree`, plus :
+Accepte `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` et `disableMotion` comme `Tree`, plus :
 
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |

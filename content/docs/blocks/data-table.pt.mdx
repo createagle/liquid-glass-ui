@@ -11,6 +11,7 @@ keywords:
   - tabela em árvore
   - TanStack Table
   - Block
+  - Cabeçalhos agrupados
 ---
 
 `DataTable` é um bloco multiarquivo (`registry:block`) que reúne o layout administrativo mais comum — **Barra de ferramentas + Tabela + Paginação**:
@@ -41,17 +42,67 @@ Os arquivos-fonte são instalados em `components/blocks/data-table/` (conforme `
 
 `DataTable` é independente de roteador e protocolo: comunica-se apenas por `pagination` / `sorting` / `columnFilters` e `onChange(query)`. Nas páginas da sua aplicação, serialize e desserialize `DataTableQuery` com seu roteador ou biblioteca de estado preferida (`useSearchParams`, `nuqs` ou loaders de rota).
 
+## Reordenação de linhas por arraste
+
+Passe `sortable` e `onSort` em tabelas planas ou em árvore para adicionar uma coluna inicial com alça de arraste. Suporta ponteiro, toque e teclado (Espaço ou Enter na alça para pegar a linha, setas para mover, Espaço ou Enter para soltar e Esc para cancelar). Manter `onSort` enquanto alterna `sortable={false}` (por exemplo ao filtrar) oculta a alça sem remontar a tabela:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Tabela em árvore
 
 Passe `getSubRows` para ativar linhas hierárquicas em árvore (expandidas por padrão, preservando as recolhidas). Passe `showPageOptions={false}` em tabelas sem paginação para exibir apenas o total. Combine com `sortable`, `canDropIn` e `onSort` para arrastar e reordenar entre pastas (solte no centro de uma linha para aninhar; pausar sobre uma pasta recolhida a expande):
 
 <ComponentPreview name="data-table-tree" />
 
-## Reordenação de linhas por arraste
+## Cabeçalhos agrupados
 
-Passe `sortable` e `onSort` em tabelas planas ou em árvore para adicionar uma coluna inicial com alça de arraste. Suporta ponteiro, toque e teclado (Espaço ou Enter na alça para pegar a linha, setas para mover, Espaço ou Enter para soltar e Esc para cancelar). Manter `onSort` enquanto alterna `sortable={false}` (por exemplo ao filtrar) oculta a alça sem remontar a tabela:
+Aninhe colunas filhas em `columns` de uma definição de coluna (uma coluna de grupo do TanStack Table) para obter cabeçalhos de várias linhas:
 
-<ComponentPreview name="data-table-sortable" />
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- Colunas fora de grupos ocupam todas as linhas do cabeçalho, os títulos de grupo ficam centralizados e a largura de cada coluna continua seguindo seu `size`.
+- Ordenação, filtros e o menu de colunas atuam nas colunas folha; quando todas as filhas de um grupo ficam ocultas, o título do grupo também some.
+- Na visualização em grade, campos vizinhos do mesmo grupo formam uma seção do cartão, com o nome do grupo como título (grupos aninhados são unidos por “·”). O nome do grupo vem de `meta.title` ou de um `header` de texto.
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## Linha de totais
+
+Passe `summary` para adicionar uma linha de totais escrita com `TableRow` / `TableCell` do Table, para que uma célula possa ocupar várias colunas com `colSpan`:
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>Total da página</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- Na visualização em lista ela fica no rodapé da tabela; na grade, aparece como um cartão abaixo dos demais, com a primeira célula como título e os outros campos nomeados pela coluna (agrupados como nos outros cartões).
+- Quando a tabela tem altura fixa, a linha fica presa ao fim da visualização em lista e, como o cabeçalho fixo, só ganha fundo enquanto há linhas rolando por baixo.
+- `colSpan` conta as colunas visíveis de `columns`; a coluna da alça de arraste de uma tabela `sortable` é preenchida automaticamente.
+- As colunas podem ser ocultadas pela barra de ferramentas, então prefira passar uma função: ela recebe as colunas visíveis e as extensões acompanham. Células vazias de preenchimento não aparecem no cartão.
 
 ## Comportamento responsivo
 
@@ -85,8 +136,23 @@ Passe `sortable` e `onSort` em tabelas planas ou em árvore para adicionar uma c
 | `onSort` | `(event: DataTableSortEvent) => void` | — | Chamado ao soltar com `{ id, fromParentId, toParentId, targetId, position }` (`null` na raiz ou em tabelas planas; em pasta vazia, `targetId: null` e `position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interface desta instância; sobrescreve `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Texto padrão | Sobrescritas de texto mescladas em profundidade com o texto padrão e `messages.dataTable` global |
+| `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Modo inicial (ou fixo quando `showViewToggle` é `false`): tabela `'list'` ou cartões `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Exibe o menu suspenso Lista / Grade na barra (ícone + nome no desktop, só ícone no mobile) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Quantidade de colunas por linha conforme o breakpoint no modo grade |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Cartão automático | Renderizador personalizado de cartão no modo grade; padrão gera um cartão responsivo das colunas visíveis |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Linha de totais: `TableRow` / `TableCell` com `colSpan`; no rodapé na visualização em lista e como cartão na grade. A forma de função recebe as colunas visíveis |
 | `glass` | `boolean` | `true` | Material Liquid Glass para tabela e barra; `false` renderiza 100% opaco |
 | `className` | `string` | — | Classe CSS do contêiner raiz |
+
+### `DataTableColumnMeta`
+
+Definido por coluna no `meta` da definição de coluna.
+
+| Prop | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | Nome da coluna no menu de colunas, no de ordenação e nos cartões (`header` pode ser uma função, da qual não se obtém texto) |
+| `align` | `'start' \| 'center' \| 'end'` | Alinhamento das células na visualização em lista; `start` / `end` seguem a direção do texto. Vale para texto e conteúdo em linha (alinhe você mesmo um contêiner flex de bloco) |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | Alinhamento do cabeçalho; segue `align` quando omitido, e cabeçalhos de grupo usam `center` por padrão |
 
 ### `DataFilterOption`
 

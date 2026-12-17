@@ -132,7 +132,13 @@ function MdxCard({
 function MdxTable({ className, ...props }: React.ComponentProps<'table'>) {
   return (
     <div className="not-prose my-5">
-      <Table glass={false} surface="default" className={className} {...props} />
+      <Table
+        defaultView="list"
+        glass={false}
+        surface="default"
+        className={className}
+        {...props}
+      />
     </div>
   );
 }

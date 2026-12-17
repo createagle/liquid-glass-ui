@@ -6,7 +6,10 @@ keywords:
   - 表格
   - 資料表
   - 列表
+  - 網格
+  - 卡片檢視
   - Finder 列表
+  - 多表頭
 ---
 
 完全相容 shadcn/ui 標準 JSX API（`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`）：
@@ -15,6 +18,7 @@ keywords:
 - **選中行**：在 `TableRow` 上設定 `data-state="selected"` 顯示主題強調色淺底。
 - **表頭**：小號半粗體次要文字（行動端 13px ↔ 桌面端 11.5px）。
 - **預設液態玻璃**：表格預設放在圓角液態玻璃面板中（玻璃層位於橫向捲動容器之外，不會隨捲動移走）；傳入 `glass={false}` 改為無背景表格。
+- **列表 / 網格卡片檢視**：預設為 `'list'`，傳入 `defaultView="grid"` 將每列渲染為響應式液態玻璃卡片（預設依桌面 / 平板 / 手機斷點自動排為 `4 / 2 / 1` 欄，可用 `gridColumns` 設定；卡片內部依寬度自適應排版）；傳入 `showViewToggle` 顯示下拉檢視切換按鈕（桌面顯示圖示與目前檢視名稱，行動端僅顯示圖示）。
 
 <ComponentPreview name="table-demo" />
 
@@ -29,9 +33,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## 多表頭
+
+在 `TableHeader` 中寫多行 `TableRow`，用 `TableHead` 的 `colSpan` 合併分組、`rowSpan` 讓不分組的欄跨行，寫法與原生 `<table>` 相同。
+
+- **表格檢視**：由瀏覽器按原生表格排版；分組標題加 `className="text-center"` 即可置中。
+- **卡片檢視**：每欄的欄位名稱取它上方最下面一格表頭；同一分組下相鄰的欄位在卡片裡合成一段，以分組名稱作段標題（多層分組用「·」連接），不屬於任何分組的欄位單獨成段。內容為空的表頭儲存格不算分組，`TableCell` 的 `label` 仍可覆寫欄位名稱。
+
+<ComponentPreview name="table-grouped-header" />
+
+## 樹狀結構
+
+Table 只負責呈現，展開狀態與延遲載入交給 `useTableTree()`：它按顯示順序回傳目前可見的列，逐列算繪為 `<TableRow depth={row.depth}>`，並在第一格放 `<TableExpandButton {...row.expandProps} />`。
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // 延遲載入，可選
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **表格檢視**：`TableExpandButton` 依 `depth` 縮排；葉節點列保留同寬的空位，名稱保持對齊。
+- **卡片檢視**：展開了子項的列佔滿整列，子項巢狀於下方並帶左側引導線；葉節點卡片不留空位。
+- **延遲載入**：第一次展開子項尚未載入的列時呼叫 `loadSubRows`，期間按鈕顯示載入圈；回傳子項陣列即可，也可以自行更新 `data` 後不回傳。失敗時保持收合，可再次點按重試；已載入的子項再次展開不會重複請求。傳了 `loadSubRows` 時預設全部收合，否則預設全部展開（`defaultExpanded`）；列在載入前能否展開由 `getHasSubRows` 判斷，預設讀取 `row.hasChildren`。
+- 也可以不用這個 Hook：自行管理狀態，向 `TableRow` 傳 `depth`，向 `TableExpandButton` 傳 `expanded` / `onExpandedChange` / `loading` / `expandable`。
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |
+| `defaultView` | `'list' \| 'grid'` | 桌面 `'list'` / 行動 `'grid'` | 初始（或未開啟切換時固定的）展示形態：`'list'` 表格列表或 `'grid'` 響應式卡片網格 |
+| `showViewToggle` | `boolean` | `false` | 是否在上方顯示列表 / 網格切換下拉選單（桌面顯示圖示與目前檢視名，行動端僅圖示） |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 網格模式下各裝置斷點每列卡片數量 |
+| `TableCell` (`label`) | `ReactNode` | — | 卡片檢視中的欄位名稱，預設取儲存格上方的表頭。空儲存格不在卡片中顯示，第一個顯示的儲存格為卡片標題 |
+| `TableRow` (`depth`) | `number` | `0` | 樹狀層級（`0` 為頂層）：表格檢視中讓 `TableExpandButton` 縮排，卡片檢視中巢狀卡片 |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | 樹狀列的展開按鈕；`expandable={false}` 時保留同寬空位 |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | 管理展開狀態與延遲載入，回傳 `{ rows, expanded, setExpanded }`，每列帶 `depth`、`expanded`、`loading` 與 `expandProps` |
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`Table` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.table` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<TableMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.table` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `view` | 檢視 |
+| `listView` | 列表 |
+| `gridView` | 網格 |
+| `expand` | 展開 |
+| `collapse` | 收合 |

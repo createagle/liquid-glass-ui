@@ -9,6 +9,8 @@ keywords:
   - Checkbox Tree
   - Cascader
   - Hierarchy
+  - Lazy Loading
+  - Async
   - macOS 27
   - iOS 27
   - Liquid Glass
@@ -49,6 +51,12 @@ Pass `sortable` and `onSort` to show a leading drag handle on each draggable row
 
 <ComponentPreview name="tree-sortable" />
 
+## Lazy Loading
+
+Pass `loadData` to fetch children on demand when a node is expanded (desktop) or drilled into (mobile). Nodes with `hasChildren: true` (or matched by `getHasChildren`) show a disclosure chevron and switch it to a `Spinner` while loading. Return the child array from `loadData` to let `Tree` attach it automatically, or update `data` yourself and resolve `void`. Empty results clear the chevron, and rejected promises keep the node collapsed so it can be retried; `TreeSelect` supports the same props and caches loaded branches across reopenings:
+
+<ComponentPreview name="tree-lazy" />
+
 ## TreeSelect
 
 Supports controlled / uncontrolled `value`, `allowClear`, `size="sm"`, `disabled`, and native form submission through `name` / `required` (a hidden input). Pass the field label as `title` for the mobile Drawer header.
@@ -71,8 +79,10 @@ On phones, `TreeSelect` inside a bottom drawer opens as the [next page of that d
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | Root nodes |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | Read the id and children of a node |
+| `getHasChildren` | `(node) => boolean` | `Boolean(node.hasChildren)` | Marks a node as expandable before its children are loaded (used with `loadData`) |
+| `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Async loader invoked once on expand / drill-down; return `T[]` to attach automatically or update `data` and resolve `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Row content |
-| `renderIcon` | `(node, { expanded }) => ReactNode` | — | Leading icon (accent-tinted by default) |
+| `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Leading icon (accent-tinted by default) |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Disable a row / keep a node from being selected |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Expansion state (desktop outline; mobile drills down instead) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Single selection; enabled by passing any of them |
@@ -88,7 +98,7 @@ On phones, `TreeSelect` inside a bottom drawer opens as the [next page of that d
 
 ### `TreeSelect`
 
-Accepts `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` and `disableMotion` like `Tree`, plus:
+Accepts `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` and `disableMotion` like `Tree`, plus:
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

@@ -5,7 +5,10 @@ keywords:
   - Tableau
   - Tableau de données
   - Liste
+  - Grille
+  - Cartes
   - Liste Finder
+  - En-têtes groupés
 ---
 
 Entièrement compatible avec l'API JSX standard de shadcn/ui (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`) :
@@ -14,6 +17,7 @@ Entièrement compatible avec l'API JSX standard de shadcn/ui (`Table` / `TableHe
 - **Lignes sélectionnées** : `data-state="selected"` sur `TableRow` applique une douce teinte de couleur d'accentuation du thème.
 - **En-têtes** : Petit texte secondaire semi-gras (13px sur mobile ↔ 11.5px sur ordinateur).
 - **Liquid Glass par défaut** : Enveloppé par défaut dans un panneau Liquid Glass arrondi (l'arrière-plan reste hors du conteneur de défilement horizontal pour ne jamais défiler avec le contenu) ; passez `glass={false}` pour un tableau sans fond.
+- **Vues Liste et Grille** : `'list'` par défaut ; passez `defaultView="grid"` pour afficher chaque ligne en carte Liquid Glass réactive (`4 / 2 / 1` colonnes sur bureau / tablette / mobile par défaut, personnalisable via `gridColumns`) avec contenu adaptatif. Passez `showViewToggle` pour afficher le menu déroulant de vue (icône + libellé sur bureau, icône seule sur mobile).
 
 <ComponentPreview name="table-demo" />
 
@@ -28,9 +32,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## En-têtes groupés
+
+Écrivez plusieurs `TableRow` dans `TableHeader`, utilisez `colSpan` sur un `TableHead` pour regrouper des colonnes et `rowSpan` pour qu’une colonne hors groupe s’étende sur plusieurs lignes : le même balisage qu’une `<table>` native.
+
+- **Vue liste** : le navigateur la met en page comme n’importe quel tableau natif. Ajoutez `className="text-center"` pour centrer le titre d’un groupe.
+- **Vue grille** : le nom de chaque champ est l’en-tête le plus bas au-dessus de sa colonne. Les champs voisins d’un même groupe forment une section de la carte, titrée par le groupe (les groupes imbriqués sont reliés par « · ») ; les champs hors groupe ont leur propre section. Les cellules d’en-tête vides ne comptent pas comme groupe, et `label` sur un `TableCell` remplace toujours le nom du champ.
+
+<ComponentPreview name="table-grouped-header" />
+
+## Arborescence
+
+Table se contente d’afficher ; `useTableTree()` gère l’état déplié et le chargement différé. Il renvoie les lignes visibles dans l’ordre d’affichage : rendez chacune en `<TableRow depth={row.depth}>` avec `<TableExpandButton {...row.expandProps} />` dans sa première cellule.
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // chargement différé, facultatif
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **Vue liste** : `TableExpandButton` se décale selon `depth` ; les lignes feuilles gardent un emplacement vide de même largeur pour aligner les noms.
+- **Vue grille** : une ligne dont les enfants sont dépliés occupe toute la largeur et ses enfants s’imbriquent dessous avec une ligne de repère ; les cartes feuilles n’ont pas d’emplacement vide.
+- **Chargement différé** : `loadSubRows` est appelé la première fois qu’on déplie une ligne dont les enfants ne sont pas chargés, avec un indicateur sur le bouton pendant ce temps. Renvoyez les enfants, ou mettez `data` à jour vous-même sans rien renvoyer. En cas d’échec, la ligne reste repliée et peut être retentée ; les enfants déjà chargés ne sont pas redemandés. Avec `loadSubRows`, tout commence replié, sinon déplié (`defaultExpanded`). `getHasSubRows` indique si une ligne peut se déplier avant chargement (par défaut `row.hasChildren`).
+- Vous pouvez aussi vous passer du hook : gérez l’état vous-même et passez `depth` à `TableRow` et `expanded` / `onExpandedChange` / `loading` / `expandable` à `TableExpandButton`.
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` affiche une variante sans fond / opaque. Bascule automatiquement en Over-Glass sur les surfaces en verre |
 | `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Remplace manuellement le contexte de la surface hôte |
+| `defaultView` | `'list' \| 'grid'` | Bureau `'list'` / Mobile `'grid'` | Mode initial (ou fixe si `showViewToggle` vaut `false`) : tableau `'list'` ou cartes `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Affiche le menu déroulant Liste / Grille au-dessus du tableau (icône + nom sur bureau, icône seule sur mobile) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Nombre de colonnes par ligne selon le point de rupture en mode grille |
+| `TableCell` (`label`) | `ReactNode` | — | Nom du champ en vue grille (par défaut l’en-tête au-dessus de la cellule). Les cellules vides n’apparaissent pas dans la carte ; la première cellule affichée en est le titre |
+| `TableRow` (`depth`) | `number` | `0` | Niveau dans l’arbre (`0` = racine). Décale `TableExpandButton` en vue liste, imbrique les cartes en vue grille |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Bouton de dépliage des lignes d’arbre ; `expandable={false}` laisse un emplacement vide de même largeur |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | État déplié et chargement différé ; renvoie `{ rows, expanded, setExpanded }`, chaque ligne ayant `depth`, `expanded`, `loading` et `expandProps` |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Table` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.table` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<TableMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.table` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `view` | Affichage |
+| `listView` | Liste |
+| `gridView` | Grille |
+| `expand` | Déplier |
+| `collapse` | Replier |

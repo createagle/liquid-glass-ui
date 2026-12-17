@@ -9,6 +9,8 @@ keywords:
   - 아웃라인 뷰
   - 체크박스
   - 계층
+  - 지연 로딩
+  - 비동기 로딩
   - macOS 27
   - iOS 27
   - Liquid Glass
@@ -49,6 +51,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-sortable" />
 
+## 지연 로딩
+
+`loadData`를 전달하면 노드를 펼치거나(데스크톱) 다음 단계로 들어갈 때(모바일) 자식 노드를 비동기로 불러옵니다. `hasChildren: true`이거나 `getHasChildren`이 `true`인 노드는 펼침 화살표를 표시하고 로딩 중에는 그 자리에서 `Spinner`로 바뀝니다. `loadData`에서 자식 배열 `T[]`를 반환하면 자동으로 연결되며, 직접 `data`를 갱신하고 `void`를 반환할 수도 있습니다. 빈 배열이면 화살표가 사라지고, 실패하면 접힌 상태를 유지해 다시 시도할 수 있습니다. `TreeSelect`도 동일한 속성을 지원하며 다시 열 때 이미 불러온 가지를 유지합니다:
+
+<ComponentPreview name="tree-lazy" />
+
 ## TreeSelect
 
 제어/비제어 `value`, `allowClear`, `size="sm"`, `disabled`, `name` / `required`를 통한 폼 제출(hidden input)을 지원합니다. `title`은 모바일 Drawer 제목입니다.
@@ -71,8 +79,10 @@ npx shadcn@latest add @liquid-glass/tree
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | 루트 노드 |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | id와 자식 노드 읽기 |
+| `getHasChildren` | `(node) => boolean` | `Boolean(node.hasChildren)` | 자식이 아직 로드되지 않은 노드의 펼침 가능 여부(`loadData`와 함께 사용) |
+| `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | 펼치기/드릴다운 시 한 번 호출되는 비동기 로더(`T[]` 반환 시 자동 연결, 직접 `data` 갱신 시 `void`) |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | 행 내용 |
-| `renderIcon` | `(node, { expanded }) => ReactNode` | — | 앞쪽 아이콘(기본은 강조색) |
+| `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | 앞쪽 아이콘(기본은 강조색) |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | 행 비활성 / 선택 불가 |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 펼침 상태(데스크톱 아웃라인 전용, 모바일은 단계별 이동) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 단일 선택. 하나라도 전달하면 활성화 |
@@ -88,7 +98,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ### `TreeSelect`
 
-`Tree`와 같은 `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds`, `disableMotion`에 더해:
+`Tree`와 같은 `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds`, `disableMotion`에 더해:
 
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |

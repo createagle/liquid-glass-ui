@@ -5,7 +5,10 @@ keywords:
   - Tabella
   - Tabella dati
   - Elenco
+  - Griglia
+  - Schede
   - Elenco Finder
+  - Intestazioni raggruppate
 ---
 
 Completamente compatibile con l'API JSX standard di shadcn/ui (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`):
@@ -14,6 +17,7 @@ Completamente compatibile con l'API JSX standard di shadcn/ui (`Table` / `TableH
 - **Righe selezionate**: `data-state="selected"` su `TableRow` applica una morbida tinta del colore d'accento del tema.
 - **Intestazioni**: Testo secondario piccolo in semigrassetto (13px su mobile ↔ 11.5px su desktop).
 - **Liquid Glass predefinito**: Racchiusa per impostazione predefinita in un pannello Liquid Glass arrotondato (lo sfondo resta fuori dal contenitore di scorrimento orizzontale così da non scorrere via); passa `glass={false}` per una tabella senza sfondo.
+- **Viste Elenco e Griglia**: Predefinita `'list'`; passa `defaultView="grid"` per visualizzare ogni riga come scheda Liquid Glass reattiva (`4 / 2 / 1` colonne su desktop / tablet / mobile per default, configurabili con `gridColumns`) con interno adattivo. Passa `showViewToggle` per mostrare il menu a discesa di vista (icona + nome su desktop, solo icona su mobile).
 
 <ComponentPreview name="table-demo" />
 
@@ -28,9 +32,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## Intestazioni raggruppate
+
+Scrivi più `TableRow` dentro `TableHeader`, usa `colSpan` su un `TableHead` per raggruppare le colonne e `rowSpan` per far occupare più righe a una colonna senza gruppo: lo stesso markup di una `<table>` nativa.
+
+- **Vista elenco**: il browser la impagina come qualsiasi tabella nativa. Aggiungi `className="text-center"` per centrare il titolo di un gruppo.
+- **Vista griglia**: il nome di ogni campo è l’intestazione più in basso sopra la sua colonna. I campi vicini dello stesso gruppo formano una sezione della scheda, intitolata con il gruppo (i gruppi annidati sono uniti da «·»); i campi fuori da ogni gruppo hanno una sezione propria. Le celle di intestazione vuote non contano come gruppo, e `label` su un `TableCell` sostituisce comunque il nome del campo.
+
+<ComponentPreview name="table-grouped-header" />
+
+## Albero
+
+Table si limita a mostrare; lo stato di espansione e il caricamento differito li gestisce `useTableTree()`. Restituisce le righe visibili in ordine di visualizzazione: renderizza ciascuna come `<TableRow depth={row.depth}>` con `<TableExpandButton {...row.expandProps} />` nella prima cella.
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // caricamento differito, facoltativo
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **Vista elenco**: `TableExpandButton` rientra in base a `depth`; le righe foglia mantengono uno spazio vuoto della stessa larghezza per allineare i nomi.
+- **Vista griglia**: una riga con figli espansi occupa tutta la larghezza e i figli si annidano sotto con una linea guida; le schede foglia non lasciano spazi vuoti.
+- **Caricamento differito**: `loadSubRows` viene chiamato la prima volta che si espande una riga i cui figli non sono ancora caricati, con un indicatore sul pulsante nel frattempo. Restituisci i figli, oppure aggiorna tu `data` e non restituire nulla. Se fallisce la riga resta compressa e si può riprovare; i figli già caricati non vengono richiesti di nuovo. Con `loadSubRows` tutto parte compresso, altrimenti espanso (`defaultExpanded`). `getHasSubRows` stabilisce se una riga è espandibile prima del caricamento (predefinito `row.hasChildren`).
+- Puoi anche fare a meno dell’hook: gestisci tu lo stato e passa `depth` a `TableRow` e `expanded` / `onExpandedChange` / `loading` / `expandable` a `TableExpandButton`.
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | Prop | Tipo | Predefinito | Descrizione |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Materiale Liquid Glass che reagisce alla tinta del vetro; `false` renderizza una variante senza sfondo / opaca. Passa automaticamente a Over-Glass su superfici in vetro |
 | `surface` | `'default' \| 'over-glass'` | Rilevato automaticamente | Sovrascrive manualmente il contesto della superficie contenitore |
+| `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Modalità iniziale (o fissa se `showViewToggle` è `false`): tabella `'list'` o schede `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Mostra il menu a discesa Elenco / Griglia sopra la tabella (icona + nome su desktop, solo icona su mobile) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Colonne per riga in base al breakpoint dispositivo in modalità griglia |
+| `TableCell` (`label`) | `ReactNode` | — | Nome del campo nella vista griglia (predefinito: l’intestazione sopra la cella). Le celle vuote non compaiono nella scheda; la prima cella mostrata ne è il titolo |
+| `TableRow` (`depth`) | `number` | `0` | Livello nell’albero (`0` = radice). Fa rientrare `TableExpandButton` nella vista elenco e annida le schede nella griglia |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Pulsante di espansione delle righe dell’albero; `expandable={false}` lascia uno spazio vuoto della stessa larghezza |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | Stato di espansione e caricamento differito; restituisce `{ rows, expanded, setExpanded }`, ogni riga con `depth`, `expanded`, `loading` ed `expandProps` |
+
+{/* i18n:auto */}
+
+## Lingua e testi
+
+`Table` accetta `locale` e `messages`, applicati a tutte le parti e agli overlay aperti, con priorità rispetto a `<LiquidGlassProvider locale messages>`. Per sovrascrivere i testi globalmente usa `messages.table` sul provider. Vedi [Internazionalizzazione](/it/docs/i18n).
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Lingua dell’interfaccia di questo componente (qualsiasi tag BCP 47; fallback in inglese se non supportata) |
+| `messages` | `Partial<TableMessages>` | Sovrascritture di testo unite ai testi integrati e al `messages.table` globale |
+
+| Chiave | Testo integrato (Italiano) |
+| :--- | :--- |
+| `view` | Vista |
+| `listView` | Elenco |
+| `gridView` | Griglia |
+| `expand` | Espandi |
+| `collapse` | Comprimi |

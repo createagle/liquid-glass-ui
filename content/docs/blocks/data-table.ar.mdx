@@ -11,6 +11,7 @@ keywords:
   - جدول شجري
   - TanStack Table
   - Block
+  - رؤوس متعددة المستويات
 ---
 
 `DataTable` قالب متعدد الملفات (`registry:block`) يجمع التخطيط الأكثر شيوعاً لقوائم الإدارة — **شريط الأدوات + الجدول + الترقيم**:
@@ -41,17 +42,67 @@ npx shadcn@latest add @liquid-glass/data-table
 
 يعمل `DataTable` باستقلالية عن الموجّه والبروتوكول؛ فهو يتواصل حصراً عبر `pagination` / `sorting` / `columnFilters` و`onChange(query)`. يمكنك تحويل `DataTableQuery` من وإلى معاملات URL باستخدام `useSearchParams` أو `nuqs` أو محمّلات المسارات.
 
+## إعادة ترتيب الصفوف بالسحب والإفلات
+
+مرّر `sortable` و`onSort` على الجداول المسطّحة أو الشجرية لإضافة عمود مقبض سحب في بداية كل صف. يدعم المؤشر واللمس ولوحة المفاتيح (اضغط Space أو Enter على المقبض لالتقاط الصف، ومفاتيح الأسهم لتحريكه، وSpace أو Enter لإفلاته، وEsc للإلغاء). الإبقاء على `onSort` مع تبديل `sortable={false}` (أثناء التصفية مثلًا) يُخفي المقبض دون إعادة تحميل الجدول:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## الجدول الشجري
 
 مرّر `getSubRows` لتفعيل الصفوف الشجرية المتداخلة (مفتوحة افتراضيًا مع حفظ الصفوف المطوية). مرّر `showPageOptions={false}` للجداول غير المرقّمة لعرض العدد الإجمالي فقط. ومع `sortable` و`canDropIn` و`onSort` يدعم السحب والنقل بين المجلدات (الإفلات في منتصف الصف يُدرجه داخل المجلد، والتوقف فوق مجلد مطوي يوسّعه تلقائيًا):
 
 <ComponentPreview name="data-table-tree" />
 
-## إعادة ترتيب الصفوف بالسحب والإفلات
+## رؤوس متعددة المستويات
 
-مرّر `sortable` و`onSort` على الجداول المسطّحة أو الشجرية لإضافة عمود مقبض سحب في بداية كل صف. يدعم المؤشر واللمس ولوحة المفاتيح (اضغط Space أو Enter على المقبض لالتقاط الصف، ومفاتيح الأسهم لتحريكه، وSpace أو Enter لإفلاته، وEsc للإلغاء). الإبقاء على `onSort` مع تبديل `sortable={false}` (أثناء التصفية مثلًا) يُخفي المقبض دون إعادة تحميل الجدول:
+ضع أعمدة فرعية داخل `columns` في تعريف العمود (عمود مجموعة في TanStack Table) لتحصل على رأس من عدة صفوف:
 
-<ComponentPreview name="data-table-sortable" />
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- تمتد الأعمدة غير المجمّعة على كل صفوف الرأس، وتتوسّط عناوين المجموعات، ويبقى عرض كل عمود تابعًا لقيمة `size`.
+- يعمل الفرز والتصفية وقائمة الأعمدة على الأعمدة الطرفية، وإذا أُخفيت كل أعمدة مجموعة اختفى عنوانها أيضًا.
+- في عرض الشبكة تتجمّع الحقول المتجاورة من المجموعة نفسها في قسم واحد من البطاقة عنوانه اسم المجموعة (وتُربط المجموعات المتداخلة بـ «·»). يُؤخذ اسم المجموعة من `meta.title` أو من `header` نصي.
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## صف الإجمالي
+
+مرّر `summary` لإضافة صف إجمالي يُكتب باستخدام `TableRow` / `TableCell` من Table، بحيث يمكن للخلية أن تمتد على عدة أعمدة عبر `colSpan`:
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>إجمالي الصفحة</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- في عرض القائمة يوضع في تذييل الجدول، وفي عرض الشبكة يظهر بطاقةً أسفل البطاقات الأخرى، تكون الخلية الأولى عنوانها وتُسمّى بقية الحقول بعناوين أعمدتها (وتُجمّع كما في البطاقات الأخرى).
+- عندما يكون ارتفاع الجدول ثابتًا يلتصق الصف بأسفل عرض القائمة، ومثل الرأس الثابت لا تظهر له خلفية إلا حين تمر صفوف من تحته.
+- يُحسب `colSpan` وفق الأعمدة الظاهرة في `columns`، ويُضاف عمود مقبض السحب في الجداول `sortable` تلقائيًا.
+- يمكن إخفاء الأعمدة من شريط الأدوات، لذا يُفضَّل تمرير دالة: تتلقى الأعمدة الظاهرة حاليًا فيتغيّر الامتداد معها. لا تظهر خلايا الحشو الفارغة في البطاقة.
 
 ## السلوك المتجاوب
 
@@ -85,8 +136,23 @@ npx shadcn@latest add @liquid-glass/data-table
 | `onSort` | `(event: DataTableSortEvent) => void` | — | يُستدعى عند الإفلات بـ `{ id, fromParentId, toParentId, targetId, position }` (`null` للمستوى الأعلى أو الجداول المسطّحة؛ وفي مجلد فارغ يكون `targetId: null` و`position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | النصوص المدمجة | تخصيص النصوص مع دمج عميق فوق النصوص المدمجة و`messages.dataTable` العام |
+| `defaultView` | `'list' \| 'grid'` | سطح المكتب `'list'` / الجوّال `'grid'` | نمط العرض الابتدائي (أو الثابت عند تعطيل `showViewToggle`): `'list'` أو `'grid'` |
+| `showViewToggle` | `boolean` | `false` | إظهار قائمة منسدلة لتبديل القائمة / الشبكة في شريط الأدوات (أيقونة واسم على سطح المكتب وأيقونة فقط على الجوّال) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | عدد الأعمدة في الصف حسب نقاط توقّف الأجهزة في وضع الشبكة |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | بطاقة تلقائية | دالة تخصيص رسم البطاقة في وضع الشبكة؛ افتراضيًا تُبنى بطاقة متجاوبة من الأعمدة الظاهرة |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | صف الإجمالي: `TableRow` / `TableCell` مع `colSpan`؛ في تذييل الجدول بعرض القائمة وبطاقة في عرض الشبكة. تتلقى صيغة الدالة الأعمدة الظاهرة |
 | `glass` | `boolean` | `true` | خامة Liquid Glass للجدول وشريط الأدوات؛ `false` يعرضه معتماً 100% |
 | `className` | `string` | — | فئة CSS للحاوية الجذرية |
+
+### `DataTableColumnMeta`
+
+يُضبط لكل عمود في `meta` ضمن تعريف العمود.
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | اسم العمود في قائمة الأعمدة وقائمة الفرز والبطاقات (قد يكون `header` دالة لا يُستخرج منها نص) |
+| `align` | `'start' \| 'center' \| 'end'` | محاذاة الخلايا في عرض القائمة، ويتبع `start` / `end` اتجاه النص. تؤثر في النص والمحتوى السطري (حاذِ حاوية flex الكتلية بنفسك) |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | محاذاة الرأس؛ تتبع `align` إن لم تُحدَّد، وتتوسّط رؤوس المجموعات افتراضيًا (`center`) |
 
 ### `DataFilterOption`
 

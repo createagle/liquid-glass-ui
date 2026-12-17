@@ -5,7 +5,10 @@ keywords:
   - Table
   - 테이블
   - 데이터 테이블
+  - 그리드
+  - 카드 그리드
   - Finder 목록
+  - 다중 헤더
 ---
 
 표준 shadcn/ui JSX API(`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`)와 완벽히 호환됩니다:
@@ -14,6 +17,7 @@ keywords:
 - **선택된 행**: `TableRow`에 `data-state="selected"`를 설정하면 연한 테마 강조색 배경이 적용됩니다.
 - **헤더**: 작은 세미볼드 보조 텍스트(모바일 13px ↔ 데스크톱 11.5px).
 - **기본 Liquid Glass**: 기본적으로 둥근 Liquid Glass 패널로 감싸지며(가로 스크롤 컨테이너 바깥에 배경 레이어 유지) `glass={false}`로 배경 없는 테이블로 전환할 수 있습니다.
+- **목록 / 그리드 카드 보기**: 기본값은 `'list'`이며 `defaultView="grid"`로 각 행을 반응형 Liquid Glass 카드로 렌더링합니다(기본 데스크톱 / 태블릿 / 모바일 `4 / 2 / 1`열, `gridColumns`로 설정 가능, 카드 내부도 너비에 따라 자동 배치). `showViewToggle`을 전달하면 드롭다운 보기 전환 버튼이 표시됩니다(데스크톱은 아이콘+이름, 모바일은 아이콘만).
 
 <ComponentPreview name="table-demo" />
 
@@ -28,9 +32,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## 다중 헤더
+
+`TableHeader` 안에 `TableRow`를 여러 개 쓰고, `TableHead`의 `colSpan`으로 열을 그룹으로 묶고 `rowSpan`으로 그룹에 속하지 않는 열이 여러 행에 걸치게 합니다. 기본 `<table>`과 같은 방식입니다.
+
+- **목록 보기**: 브라우저가 일반 표처럼 배치합니다. 그룹 제목은 `className="text-center"`로 가운데 정렬할 수 있습니다.
+- **그리드 보기**: 각 열의 필드 이름은 그 열 위에 있는 가장 아래쪽 헤더입니다. 같은 그룹에 속한 인접 필드는 카드 안에서 하나의 섹션으로 묶이고 그룹 이름이 섹션 제목이 됩니다(중첩 그룹은 '·'로 연결). 어떤 그룹에도 속하지 않는 필드는 별도의 섹션이 됩니다. 비어 있는 헤더 셀은 그룹으로 보지 않으며, `TableCell`의 `label`로 필드 이름을 덮어쓸 수도 있습니다.
+
+<ComponentPreview name="table-grouped-header" />
+
+## 트리 구조
+
+Table은 표시만 담당하고, 펼침 상태와 지연 로딩은 `useTableTree()`가 관리합니다. 표시 순서대로 보이는 행을 반환하므로 각 행을 `<TableRow depth={row.depth}>`로 렌더링하고 첫 번째 셀에 `<TableExpandButton {...row.expandProps} />`를 넣습니다.
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // 지연 로딩, 선택
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **목록 보기**: `TableExpandButton`이 `depth`만큼 들여쓰기됩니다. 말단 행에는 같은 너비의 빈 자리가 남아 이름이 정렬됩니다.
+- **그리드 보기**: 하위 항목을 펼친 행은 전체 너비를 차지하고, 하위 항목이 안내선과 함께 그 아래에 중첩됩니다. 말단 카드에는 빈 자리가 없습니다.
+- **지연 로딩**: 하위 항목이 아직 로드되지 않은 행을 처음 펼칠 때 `loadSubRows`가 호출되며, 그동안 버튼에 로딩 표시가 나타납니다. 하위 항목 배열을 반환하거나, 직접 `data`를 갱신하고 아무것도 반환하지 않아도 됩니다. 실패하면 접힌 상태로 남아 다시 눌러 재시도할 수 있고, 이미 로드한 하위 항목은 다시 펼쳐도 다시 요청하지 않습니다. `loadSubRows`를 전달하면 처음에는 모두 접혀 있고, 그렇지 않으면 모두 펼쳐져 있습니다(`defaultExpanded`). 로드 전에 펼칠 수 있는지는 `getHasSubRows`로 판단하며 기본값은 `row.hasChildren`입니다.
+- Hook 없이 직접 상태를 관리하고 `TableRow`에 `depth`를, `TableExpandButton`에 `expanded` / `onExpandedChange` / `loading` / `expandable`을 전달해도 됩니다.
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 전역 투명도 연동 Liquid Glass. `false`는 배경 없는 불투명 버전. 유리 표면 위에서는 자동 Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | 자동 감지 | 표면 컨텍스트 수동 지정 |
+| `defaultView` | `'list' \| 'grid'` | 데스크톱 `'list'` / 모바일 `'grid'` | 초기(또는 전환 버튼 숨김 시 고정) 표시 모드: `'list'` 테이블 또는 `'grid'` 반응형 카드 |
+| `showViewToggle` | `boolean` | `false` | 상단에 목록 / 그리드 전환 드롭다운 표시 여부(데스크톱은 아이콘+이름, 모바일은 아이콘만) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 그리드 모드에서 기기 중단점별 한 줄 카드 개수 |
+| `TableCell` (`label`) | `ReactNode` | — | 그리드 보기의 필드 이름(기본값은 셀 위의 헤더). 빈 셀은 카드에 표시되지 않으며, 처음 표시되는 셀이 카드 제목이 됩니다 |
+| `TableRow` (`depth`) | `number` | `0` | 트리 단계(`0`이 최상위). 목록 보기에서는 `TableExpandButton`을 들여쓰고, 그리드 보기에서는 카드를 중첩합니다 |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | 트리 행의 펼침 버튼. `expandable={false}`이면 같은 너비의 빈 자리를 남깁니다 |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | 펼침 상태와 지연 로딩을 관리하고 `{ rows, expanded, setExpanded }`를 반환합니다. 각 행에는 `depth`, `expanded`, `loading`, `expandProps`가 있습니다 |
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`Table`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.table`에 지정하세요. 자세한 내용은 [다국어](/ko/docs/i18n)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<TableMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.table` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `view` | 보기 |
+| `listView` | 목록 |
+| `gridView` | 그리드 |
+| `expand` | 펼치기 |
+| `collapse` | 접기 |

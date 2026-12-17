@@ -49,24 +49,33 @@ export interface SortableRowMeta {
   parentId: string | null
   depth: number
   childrenIds: string[]
+  hasUnloadedChildren?: boolean
   expanded: boolean
   canDropIn: boolean
+}
+
+type DropRect = {
+  left: number
+  right: number
+  top: number
+  bottom: number
+  width: number
+  height: number
 }
 
 type TableDropIndicator =
   | {
       kind: "before" | "after"
+      axis: "vertical" | "horizontal"
       rowId: string
       depth: number
-      rowTop: number
-      rowBottom: number
+      rect: DropRect
       event: DataTableSortEvent
     }
   | {
       kind: "inside"
       rowId: string
-      rowTop: number
-      rowBottom: number
+      rect: DropRect
       event: DataTableSortEvent
     }
 
@@ -123,6 +132,7 @@ export function SortableRows({
   rootIds,
   metaMap,
   isTree,
+  layout = "list",
   disabled,
   onSort,
   onAutoExpand,
@@ -135,6 +145,7 @@ export function SortableRows({
   rootIds: string[]
   metaMap: Map<string, SortableRowMeta>
   isTree: boolean
+  layout?: "list" | "grid"
   disabled: boolean
   onSort: (event: DataTableSortEvent) => void
   onAutoExpand?: (rowId: string) => void
@@ -154,7 +165,7 @@ export function SortableRows({
   const activeDragIdRef = React.useRef<string | null>(null)
   const dropIndicatorRef = React.useRef<TableDropIndicator | null>(null)
   const lastPointerRef = React.useRef<{ x: number; y: number } | null>(null)
-  const lastCenterYRef = React.useRef<number | null>(null)
+  const lastCenterRef = React.useRef<{ x: number; y: number } | null>(null)
 
   const draggedSubtreeIds = React.useMemo(() => {
     const set = new Set<string>()
@@ -187,9 +198,13 @@ export function SortableRows({
         (prev !== null &&
           next !== null &&
           prev.kind === next.kind &&
+          ("axis" in prev ? prev.axis : null) ===
+            ("axis" in next ? next.axis : null) &&
           prev.rowId === next.rowId &&
-          prev.rowTop === next.rowTop &&
-          prev.rowBottom === next.rowBottom &&
+          prev.rect.top === next.rect.top &&
+          prev.rect.bottom === next.rect.bottom &&
+          prev.rect.left === next.rect.left &&
+          prev.rect.right === next.rect.right &&
           ("depth" in prev ? prev.depth : null) ===
             ("depth" in next ? next.depth : null) &&
           prev.event.toParentId === next.event.toParentId &&
@@ -205,7 +220,8 @@ export function SortableRows({
   const computeDropIndicator = React.useCallback(
     (
       overId: string,
-      overRect: { top: number; bottom: number; height: number },
+      overRect: DropRect,
+      pointX: number,
       pointY: number,
       deltaX: number
     ): TableDropIndicator | null => {
@@ -220,6 +236,160 @@ export function SortableRows({
       }
 
       const canDropIntoOver = isTree && overMeta.canDropIn && overId !== activeId
+
+      if (layout === "grid") {
+        if (overId === activeId) return null
+
+        const wrapWidth = wrapperRef.current?.getBoundingClientRect().width ?? 0
+        const isFullWidth =
+          (isTree && overMeta.expanded && overMeta.childrenIds.length > 0) ||
+          (wrapWidth > 0 && overRect.width >= wrapWidth * 0.7)
+        const axis: "vertical" | "horizontal" = isFullWidth
+          ? "vertical"
+          : "horizontal"
+
+        const ratio =
+          axis === "vertical"
+            ? (pointY - overRect.top) / Math.max(overRect.height, 1)
+            : rtl
+              ? (overRect.right - pointX) / Math.max(overRect.width, 1)
+              : (pointX - overRect.left) / Math.max(overRect.width, 1)
+
+        const zone: "start" | "middle" | "end" = canDropIntoOver
+          ? ratio < 0.25
+            ? "start"
+            : ratio > 0.75
+              ? "end"
+              : "middle"
+          : ratio < 0.5
+            ? "start"
+            : "end"
+
+        if (zone === "start") {
+          const event: DataTableSortEvent = {
+            id: activeId,
+            fromParentId: activeMeta.parentId,
+            toParentId: overMeta.parentId,
+            targetId: overId,
+            position: "prev",
+          }
+          if (
+            isNoOpTableMove(
+              event.id,
+              event.fromParentId,
+              event.toParentId,
+              event.targetId,
+              event.position,
+              getSiblings
+            )
+          ) {
+            return null
+          }
+          return {
+            kind: "before",
+            axis,
+            rowId: overId,
+            depth: overMeta.depth,
+            rect: overRect,
+            event,
+          }
+        }
+
+        if (zone === "middle") {
+          const children = overMeta.childrenIds
+          const lastChild =
+            children.length > 0 ? children[children.length - 1] : null
+          if (lastChild === activeId) return null
+          const event: DataTableSortEvent = {
+            id: activeId,
+            fromParentId: activeMeta.parentId,
+            toParentId: overId,
+            targetId: lastChild,
+            position: "next",
+          }
+          if (
+            isNoOpTableMove(
+              event.id,
+              event.fromParentId,
+              event.toParentId,
+              event.targetId,
+              event.position,
+              getSiblings
+            )
+          ) {
+            return null
+          }
+          return {
+            kind: "inside",
+            rowId: overId,
+            rect: overRect,
+            event,
+          }
+        }
+
+        // zone === "end"
+        const isExpandedHere =
+          isTree && overMeta.childrenIds.length > 0 && overMeta.expanded
+        if (isExpandedHere) {
+          if (!overMeta.canDropIn) return null
+          const event: DataTableSortEvent = {
+            id: activeId,
+            fromParentId: activeMeta.parentId,
+            toParentId: overId,
+            targetId: overMeta.childrenIds[0],
+            position: "prev",
+          }
+          if (
+            isNoOpTableMove(
+              event.id,
+              event.fromParentId,
+              event.toParentId,
+              event.targetId,
+              event.position,
+              getSiblings
+            )
+          ) {
+            return null
+          }
+          return {
+            kind: "after",
+            axis: "vertical",
+            rowId: overId,
+            depth: overMeta.depth + 1,
+            rect: overRect,
+            event,
+          }
+        }
+
+        const event: DataTableSortEvent = {
+          id: activeId,
+          fromParentId: activeMeta.parentId,
+          toParentId: overMeta.parentId,
+          targetId: overId,
+          position: "next",
+        }
+        if (
+          isNoOpTableMove(
+            event.id,
+            event.fromParentId,
+            event.toParentId,
+            event.targetId,
+            event.position,
+            getSiblings
+          )
+        ) {
+          return null
+        }
+        return {
+          kind: "after",
+          axis,
+          rowId: overId,
+          depth: overMeta.depth,
+          rect: overRect,
+          event,
+        }
+      }
+
       const ratio = (pointY - overRect.top) / Math.max(overRect.height, 1)
       const zone: "top" | "middle" | "bottom" = canDropIntoOver
         ? ratio < 0.25
@@ -280,10 +450,10 @@ export function SortableRows({
         }
         return {
           kind: "after",
+          axis: "vertical",
           rowId: overId,
           depth: anchorMeta.depth,
-          rowTop: overRect.top,
-          rowBottom: overRect.bottom,
+          rect: overRect,
           event,
         }
       }
@@ -310,10 +480,10 @@ export function SortableRows({
         }
         return {
           kind: "before",
+          axis: "vertical",
           rowId: overId,
           depth: overMeta.depth,
-          rowTop: overRect.top,
-          rowBottom: overRect.bottom,
+          rect: overRect,
           event,
         }
       }
@@ -345,8 +515,7 @@ export function SortableRows({
         return {
           kind: "inside",
           rowId: overId,
-          rowTop: overRect.top,
-          rowBottom: overRect.bottom,
+          rect: overRect,
           event,
         }
       }
@@ -377,10 +546,10 @@ export function SortableRows({
         }
         return {
           kind: "after",
+          axis: "vertical",
           rowId: overId,
           depth: overMeta.depth + 1,
-          rowTop: overRect.top,
-          rowBottom: overRect.bottom,
+          rect: overRect,
           event,
         }
       }
@@ -423,14 +592,14 @@ export function SortableRows({
       }
       return {
         kind: "after",
+        axis: "vertical",
         rowId: overId,
         depth: anchorMeta.depth,
-        rowTop: overRect.top,
-        rowBottom: overRect.bottom,
+        rect: overRect,
         event,
       }
     },
-    [metaMap, isTree, rtl, getSiblings]
+    [metaMap, isTree, layout, rtl, getSiblings, wrapperRef]
   )
 
   const keyboardCoordinateGetter = React.useCallback<KeyboardCoordinateGetter>(
@@ -441,6 +610,142 @@ export function SortableRows({
 
       const inlineBackKey = rtl ? "ArrowRight" : "ArrowLeft"
       const inlineForwardKey = rtl ? "ArrowLeft" : "ArrowRight"
+
+      if (layout === "grid") {
+        const isForward =
+          event.code === "ArrowDown" || event.code === inlineForwardKey
+        const isBackward =
+          event.code === "ArrowUp" || event.code === inlineBackKey
+        if (!isForward && !isBackward) return undefined
+        event.preventDefault()
+
+        const activeId = String(active.id)
+        const subtree = draggedSubtreeRef.current
+        const items: {
+          id: string
+          rect: ClientRect
+          meta: SortableRowMeta | undefined
+        }[] = []
+        for (const [containerId] of droppableContainers) {
+          const id = String(containerId)
+          if (id === activeId || subtree.has(id)) continue
+          const rect = droppableRects.get(containerId)
+          if (!rect || rect.height === 0) continue
+          items.push({ id, rect, meta: metaMap.get(id) })
+        }
+        items.sort((a, b) => {
+          if (Math.abs(a.rect.top - b.rect.top) > 16) {
+            return a.rect.top - b.rect.top
+          }
+          return rtl ? b.rect.left - a.rect.left : a.rect.left - b.rect.left
+        })
+
+        const wrapWidth = wrapperRef.current?.getBoundingClientRect().width ?? 0
+        const stops: { x: number; y: number }[] = []
+        let prevKey = ""
+        for (const item of items) {
+          const isFullWidth =
+            (isTree &&
+              item.meta?.expanded &&
+              item.meta.childrenIds.length > 0) ||
+            (wrapWidth > 0 && item.rect.width >= wrapWidth * 0.7)
+          const cx = item.rect.left + item.rect.width / 2
+          const cy = item.rect.top + item.rect.height / 2
+          const canNest = Boolean(isTree && item.meta?.canDropIn)
+          const candidates: { x: number; y: number }[] = isFullWidth
+            ? canNest
+              ? [
+                  { x: cx, y: item.rect.top + item.rect.height * 0.12 },
+                  { x: cx, y: cy },
+                  { x: cx, y: item.rect.top + item.rect.height * 0.88 },
+                ]
+              : [
+                  { x: cx, y: item.rect.top + item.rect.height * 0.2 },
+                  { x: cx, y: item.rect.top + item.rect.height * 0.8 },
+                ]
+            : canNest
+              ? [
+                  {
+                    x: rtl
+                      ? item.rect.right - item.rect.width * 0.12
+                      : item.rect.left + item.rect.width * 0.12,
+                    y: cy,
+                  },
+                  { x: cx, y: cy },
+                  {
+                    x: rtl
+                      ? item.rect.right - item.rect.width * 0.88
+                      : item.rect.left + item.rect.width * 0.88,
+                    y: cy,
+                  },
+                ]
+              : [
+                  {
+                    x: rtl
+                      ? item.rect.right - item.rect.width * 0.2
+                      : item.rect.left + item.rect.width * 0.2,
+                    y: cy,
+                  },
+                  {
+                    x: rtl
+                      ? item.rect.right - item.rect.width * 0.8
+                      : item.rect.left + item.rect.width * 0.8,
+                    y: cy,
+                  },
+                ]
+
+          for (const pt of candidates) {
+            const drop = computeDropIndicator(item.id, item.rect, pt.x, pt.y, 0)
+            if (!drop) continue
+            const slotKey =
+              drop.kind === "inside"
+                ? `in:${drop.event.toParentId}`
+                : (() => {
+                    const siblings = getSiblings(drop.event.toParentId).filter(
+                      (s) => s !== activeId
+                    )
+                    const idx =
+                      drop.event.targetId === null
+                        ? siblings.length
+                        : siblings.indexOf(drop.event.targetId) +
+                          (drop.event.position === "next" ? 1 : 0)
+                    return `${drop.event.toParentId ?? "\u0000"}:${idx}`
+                  })()
+            if (slotKey === prevKey) continue
+            prevKey = slotKey
+            stops.push(pt)
+          }
+        }
+        if (stops.length === 0) return undefined
+
+        const currentCenterX = collisionRect.left + collisionRect.width / 2
+        const currentCenterY = collisionRect.top + collisionRect.height / 2
+        const offsetX = currentCenterX - currentCoordinates.x
+        const offsetY = currentCenterY - currentCoordinates.y
+
+        let closestIndex = 0
+        let closestDist = Infinity
+        stops.forEach((pt, idx) => {
+          const d = Math.hypot(pt.x - currentCenterX, pt.y - currentCenterY)
+          if (d < closestDist) {
+            closestDist = d
+            closestIndex = idx
+          }
+        })
+        const nextIndex = isForward
+          ? closestDist < 6
+            ? Math.min(stops.length - 1, closestIndex + 1)
+            : closestIndex
+          : closestDist < 6
+            ? Math.max(0, closestIndex - 1)
+            : closestIndex
+        const target = stops[nextIndex]
+        if (!target) return undefined
+        return {
+          x: target.x - offsetX,
+          y: target.y - offsetY,
+        }
+      }
 
       if (
         isTree &&
@@ -494,7 +799,13 @@ export function SortableRows({
               ]
 
         for (const y of candidates) {
-          const drop = computeDropIndicator(row.id, row.rect, y, 0)
+          const drop = computeDropIndicator(
+            row.id,
+            row.rect,
+            row.rect.left + row.rect.width / 2,
+            y,
+            0
+          )
           if (!drop) continue
           // Deduplicate consecutive stops that represent the same gap under the same parent
           const slotKey =
@@ -531,7 +842,7 @@ export function SortableRows({
         y: nextStop - offsetY,
       }
     },
-    [isTree, rtl, metaMap, computeDropIndicator, getSiblings]
+    [isTree, layout, rtl, metaMap, computeDropIndicator, getSiblings, wrapperRef]
   )
 
   const sensors = useSensors(
@@ -543,14 +854,15 @@ export function SortableRows({
   const tableCollisionDetection: CollisionDetection = React.useCallback(
     (args) => {
       lastPointerRef.current = args.pointerCoordinates
+      const centerX = args.collisionRect.left + args.collisionRect.width / 2
       const centerY = args.collisionRect.top + args.collisionRect.height / 2
-      lastCenterYRef.current = centerY
+      lastCenterRef.current = { x: centerX, y: centerY }
       const pointY = args.pointerCoordinates
         ? args.pointerCoordinates.y
         : centerY
       const pointX = args.pointerCoordinates
         ? args.pointerCoordinates.x
-        : args.collisionRect.left + args.collisionRect.width / 2
+        : centerX
 
       let minTop = Infinity
       let maxBottom = -Infinity
@@ -567,12 +879,29 @@ export function SortableRows({
         if (rect.left < minLeft) minLeft = rect.left
         if (rect.right > maxRight) maxRight = rect.right
 
-        const dist =
-          pointY < rect.top
-            ? rect.top - pointY
-            : pointY > rect.bottom
-              ? pointY - rect.bottom
-              : 0
+        let dist: number
+        if (layout === "grid") {
+          const dx =
+            pointX < rect.left
+              ? rect.left - pointX
+              : pointX > rect.right
+                ? pointX - rect.right
+                : 0
+          const dy =
+            pointY < rect.top
+              ? rect.top - pointY
+              : pointY > rect.bottom
+                ? pointY - rect.bottom
+                : 0
+          dist = Math.hypot(dx, dy)
+        } else {
+          dist =
+            pointY < rect.top
+              ? rect.top - pointY
+              : pointY > rect.bottom
+                ? pointY - rect.bottom
+                : 0
+        }
         if (dist < bestDist) {
           bestDist = dist
           bestId = container.id
@@ -580,19 +909,21 @@ export function SortableRows({
       }
 
       if (bestId === null) return []
+      const padY = layout === "grid" ? 48 : 40
+      const padX = layout === "grid" ? 48 : 96
       if (
         args.pointerCoordinates &&
-        (pointY < minTop - 40 ||
-          pointY > maxBottom + 40 ||
-          pointX < minLeft - 96 ||
-          pointX > maxRight + 96)
+        (pointY < minTop - padY ||
+          pointY > maxBottom + padY ||
+          pointX < minLeft - padX ||
+          pointX > maxRight + padX)
       ) {
         return []
       }
 
       return [{ id: bestId }]
     },
-    []
+    [layout]
   )
 
   // Auto-expand collapsed tree rows after hovering inside them during drag.
@@ -601,7 +932,13 @@ export function SortableRows({
   React.useEffect(() => {
     if (!autoExpandId || !onAutoExpand) return
     const meta = metaMap.get(autoExpandId)
-    if (!meta || meta.childrenIds.length === 0 || meta.expanded) return
+    if (
+      !meta ||
+      (meta.childrenIds.length === 0 && !meta.hasUnloadedChildren) ||
+      meta.expanded
+    ) {
+      return
+    }
     const timer = window.setTimeout(() => onAutoExpand(autoExpandId), 550)
     return () => window.clearTimeout(timer)
   }, [autoExpandId, metaMap, onAutoExpand])
@@ -611,7 +948,7 @@ export function SortableRows({
     setActiveDragId(null)
     updateDropIndicator(null)
     lastPointerRef.current = null
-    lastCenterYRef.current = null
+    lastCenterRef.current = null
   }, [updateDropIndicator])
 
   const onDragStart = ({ active }: DragStartEvent) => {
@@ -626,12 +963,16 @@ export function SortableRows({
       updateDropIndicator(null)
       return
     }
+    const pointX =
+      lastPointerRef.current?.x ??
+      lastCenterRef.current?.x ??
+      over.rect.left + over.rect.width / 2
     const pointY =
       lastPointerRef.current?.y ??
-      lastCenterYRef.current ??
+      lastCenterRef.current?.y ??
       over.rect.top + over.rect.height / 2
     updateDropIndicator(
-      computeDropIndicator(String(over.id), over.rect, pointY, delta.x)
+      computeDropIndicator(String(over.id), over.rect, pointX, pointY, delta.x)
     )
   }
 
@@ -640,8 +981,11 @@ export function SortableRows({
       ? computeDropIndicator(
           String(over.id),
           over.rect,
+          lastPointerRef.current?.x ??
+            lastCenterRef.current?.x ??
+            over.rect.left + over.rect.width / 2,
           lastPointerRef.current?.y ??
-            lastCenterYRef.current ??
+            lastCenterRef.current?.y ??
             over.rect.top + over.rect.height / 2,
           delta.x
         )
@@ -680,14 +1024,27 @@ export function SortableRows({
   const indicatorOverlay = React.useMemo(() => {
     if (!dropIndicator || !wrapperRef.current) return null
     const wrapRect = wrapperRef.current.getBoundingClientRect()
+    const { rect } = dropIndicator
+
     if (dropIndicator.kind === "inside") {
-      const top = Math.max(0, dropIndicator.rowTop - wrapRect.top)
-      const bottom = Math.min(
-        wrapRect.height,
-        dropIndicator.rowBottom - wrapRect.top
-      )
+      const top = Math.max(0, rect.top - wrapRect.top)
+      const bottom = Math.min(wrapRect.height, rect.bottom - wrapRect.top)
       const height = bottom - top
       if (height <= 0) return null
+      if (layout === "grid") {
+        const left = Math.max(0, rect.left - wrapRect.left)
+        const right = Math.min(wrapRect.width, rect.right - wrapRect.left)
+        const width = right - left
+        if (width <= 0) return null
+        return (
+          <div
+            aria-hidden
+            data-slot="data-table-drop-inside"
+            className="pointer-events-none absolute z-20 rounded-[20px] bg-(--liquid-blue)/[0.08] ring-2 ring-inset ring-(--liquid-blue) md:rounded-[16px] dark:bg-(--liquid-blue)/[0.14]"
+            style={{ top, left, width, height }}
+          />
+        )
+      }
       return (
         <div
           aria-hidden
@@ -698,10 +1055,53 @@ export function SortableRows({
       )
     }
 
+    if (layout === "grid") {
+      if (dropIndicator.axis === "horizontal") {
+        const top = Math.max(0, rect.top - wrapRect.top)
+        const bottom = Math.min(wrapRect.height, rect.bottom - wrapRect.top)
+        const height = bottom - top
+        if (height <= 0) return null
+        const isStartEdge = dropIndicator.kind === "before"
+        const rawX = (rtl ? !isStartEdge : isStartEdge)
+          ? rect.left - wrapRect.left - 6
+          : rect.right - wrapRect.left + 6
+        const lineX = Math.max(3, Math.min(wrapRect.width - 3, rawX))
+        return (
+          <div
+            aria-hidden
+            data-slot="data-table-drop-line"
+            className="pointer-events-none absolute z-20 flex w-0 -translate-x-1/2 flex-col items-center"
+            style={{ top, left: lineX, height }}
+          >
+            <span className="size-[7px] shrink-0 rounded-full border-2 border-(--liquid-blue) bg-background" />
+            <span className="w-[2px] flex-1 rounded-full bg-(--liquid-blue)" />
+          </div>
+        )
+      }
+
+      const rawY =
+        (dropIndicator.kind === "before" ? rect.top - 6 : rect.bottom + 6) -
+        wrapRect.top
+      const lineY = Math.max(3, Math.min(wrapRect.height - 3, rawY))
+      const left = Math.max(0, rect.left - wrapRect.left)
+      const right = Math.min(wrapRect.width, rect.right - wrapRect.left)
+      const width = right - left
+      if (width <= 0) return null
+      return (
+        <div
+          aria-hidden
+          data-slot="data-table-drop-line"
+          className="pointer-events-none absolute z-20 flex h-0 items-center"
+          style={{ top: lineY, left, width }}
+        >
+          <span className="size-[7px] shrink-0 rounded-full border-2 border-(--liquid-blue) bg-background" />
+          <span className="h-[2px] flex-1 rounded-full bg-(--liquid-blue)" />
+        </div>
+      )
+    }
+
     const lineY =
-      (dropIndicator.kind === "before"
-        ? dropIndicator.rowTop
-        : dropIndicator.rowBottom) - wrapRect.top
+      (dropIndicator.kind === "before" ? rect.top : rect.bottom) - wrapRect.top
     if (lineY < 0 || lineY > wrapRect.height) return null
     const startOffset = isTree ? 40 + dropIndicator.depth * 20 + 8 : 8
     return (
@@ -719,7 +1119,7 @@ export function SortableRows({
         <span className="h-[2px] flex-1 rounded-full bg-(--liquid-blue)" />
       </div>
     )
-  }, [dropIndicator, wrapperRef, isTree])
+  }, [dropIndicator, wrapperRef, isTree, layout, rtl])
 
   const activeDescendantCount = Math.max(0, draggedSubtreeIds.size - 1)
   const overlayPortal =
@@ -816,6 +1216,65 @@ export function SortableTableRow({
       >
         {children}
       </TableRow>
+    </RowDragContext.Provider>
+  )
+}
+
+/** Sortable grid card wrapper registering as both draggable (via its handle) and a drop target. */
+export function SortableGridItem({
+  id,
+  disabled = false,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  id: string
+  disabled?: boolean
+}) {
+  const {
+    setNodeRef: setDragRef,
+    setActivatorNodeRef,
+    attributes,
+    listeners,
+    isDragging,
+  } = useDraggable({ id, disabled })
+  const { setNodeRef: setDropRef } = useDroppable({ id })
+  const { draggedSubtreeIds, insideRowId } = React.useContext(
+    TableDragStateContext
+  )
+
+  const setItemRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      setDragRef(node)
+      setDropRef(node)
+    },
+    [setDragRef, setDropRef]
+  )
+
+  const inDraggedSubtree = isDragging || draggedSubtreeIds.has(id)
+  const isDropInside = insideRowId === id
+
+  const dragValue = React.useMemo<RowDrag>(
+    () => ({ setActivatorNodeRef, attributes, listeners, disabled }),
+    [setActivatorNodeRef, attributes, listeners, disabled]
+  )
+
+  return (
+    <RowDragContext.Provider value={dragValue}>
+      <div
+        ref={setItemRef}
+        data-slot="data-table-grid-item"
+        data-dragging={inDraggedSubtree ? "" : undefined}
+        data-drop-inside={isDropInside ? "" : undefined}
+        className={cn(
+          "flex min-w-0 flex-col",
+          inDraggedSubtree && "opacity-45",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </div>
     </RowDragContext.Provider>
   )
 }

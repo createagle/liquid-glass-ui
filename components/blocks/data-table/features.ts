@@ -12,15 +12,26 @@ import {
   type ColumnDef,
   type Header,
   type PaginationState,
+  type Row,
   type RowData,
   type SortingState,
   type Table,
 } from "@tanstack/react-table"
 
+export type DataTableAlign = "start" | "center" | "end"
+
 /** 列定义里 `meta` 的形状。 */
 export interface DataTableColumnMeta {
   /** 「显示列」菜单里用的列名：header 可以是函数，从它拿不到文字。 */
   title?: React.ReactNode
+  /**
+   * 单元格的对齐方式（列表视图），`start` / `end` 随文字方向（RTL 下左右互换）。
+   * 作用于单元格里的文字与行内元素；内容是块级的 flex 容器时，请在容器上自己对齐。
+   * @default "start"
+   */
+  align?: DataTableAlign
+  /** 表头的对齐方式；不传时跟随 `align`，分组表头默认居中。 */
+  headerAlign?: DataTableAlign
 }
 
 /**
@@ -59,6 +70,10 @@ export type DataTableHeader<TData extends RowData> = Header<
   DataTableFeatures,
   TData,
   unknown
+>
+export type DataTableRow<TData extends RowData> = Row<
+  DataTableFeatures,
+  TData
 >
 
 export interface DateRangeValue {

@@ -1729,15 +1729,24 @@
         {
           "path": "components/ui/table.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
         }
       ],
       "dependencies": [
-        "cn"
+        "cn",
+        "lucide-react"
       ],
       "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/button.json",
+        "https://liquid-glass-ui.createagle.top/r/card.json",
+        "https://liquid-glass-ui.createagle.top/r/dropdown-menu.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
+        "https://liquid-glass-ui.createagle.top/r/spinner.json"
       ]
     },
     {
@@ -1938,7 +1947,8 @@
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
         "https://liquid-glass-ui.createagle.top/r/popover.json",
         "https://liquid-glass-ui.createagle.top/r/radio-group.json",
-        "https://liquid-glass-ui.createagle.top/r/select.json"
+        "https://liquid-glass-ui.createagle.top/r/select.json",
+        "https://liquid-glass-ui.createagle.top/r/spinner.json"
       ]
     },
     {
@@ -2126,6 +2136,7 @@
         "https://liquid-glass-ui.createagle.top/r/button-group.json",
         "https://liquid-glass-ui.createagle.top/r/button.json",
         "https://liquid-glass-ui.createagle.top/r/calendar.json",
+        "https://liquid-glass-ui.createagle.top/r/card.json",
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/dropdown-menu.json",
         "https://liquid-glass-ui.createagle.top/r/empty.json",
@@ -2906,7 +2917,7 @@
         "editor",
         "form"
       ],
-      "docs": "Import from \"@/components/blocks/vellum\". `value` / `onChange` use ProseMirror JSON strings. Pass a `fileStorageAdapter` (`upload` + `resolve`; every callback receives the `nodeType`) to enable uploads; the document stores only the durable value. Image and diagram nodes embed their whole resource inline or upload it (diagrams as one JSON file), set by `resourceMode` and switchable per node from the block menu. UI text follows `<LiquidGlassProvider locale>`. draw.io needs network access to embed.diagrams.net.",
+      "docs": "Import from \"@/components/blocks/vellum\". `value` / `onChange` use ProseMirror JSON strings. Pass a `fileStorageAdapter` (`upload` + `resolve`; every callback receives the `nodeType`) to enable uploads; the document stores only the durable value. Throw `VellumStorageError` from an adapter callback (e.g. no permission in `resolve`) to show its message in place; other errors show built-in text. Image and diagram nodes embed their whole resource inline or upload it (diagrams as one JSON file), set by `resourceMode` and switchable per node from the block menu. UI text follows `<LiquidGlassProvider locale>`. draw.io needs network access to embed.diagrams.net.",
       "dependencies": [
         "@excalidraw/excalidraw@^0.18.1",
         "@iconify/react",

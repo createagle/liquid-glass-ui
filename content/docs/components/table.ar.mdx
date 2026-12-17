@@ -5,7 +5,10 @@ keywords:
   - جدول
   - جدول بيانات
   - قائمة
+  - شبكة
+  - بطاقات
   - قائمة Finder
+  - رؤوس متعددة المستويات
 ---
 
 متوافق تمامًا مع واجهة JSX القياسية في shadcn/ui (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`):
@@ -14,6 +17,7 @@ keywords:
 - **الصفوف المحدّدة**: يطبّق `data-state="selected"` على `TableRow` صبغة تمييز ناعمة من السمة.
 - **الرؤوس**: نص ثانوي صغير شبه عريض (13px على الجوّال ↔ 11.5px على سطح المكتب).
 - **Liquid Glass افتراضيًا**: مغلّف افتراضيًا داخل لوحة Liquid Glass مستديرة (تبقى الخلفية خارج حاوية التمرير الأفقي كي لا تنزلق مع التمرير)؛ مرّر `glass={false}` لجدول بدون خلفية.
+- **عرض القائمة والشبكة**: الافتراضي `'list'`؛ مرّر `defaultView="grid"` لعرض كل صف كبطاقة Liquid Glass متجاوبة (`4 / 2 / 1` أعمدة لسطح المكتب / الجهاز اللوحي / الجوّال افتراضيًا وقابلة للتخصيص عبر `gridColumns`) بمحتوى متجاوب. ومرّر `showViewToggle` لإظهار قائمة منسدلة لتبديل العرض (أيقونة واسم العرض على سطح المكتب، وأيقونة فقط على الجوّال).
 
 <ComponentPreview name="table-demo" />
 
@@ -28,9 +32,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## رؤوس متعددة المستويات
+
+اكتب عدة `TableRow` داخل `TableHeader`، واستخدم `colSpan` في `TableHead` لتجميع الأعمدة و`rowSpan` ليمتد العمود غير المجمّع على عدة صفوف، وهي الطريقة نفسها في `<table>` الأصلي.
+
+- **عرض القائمة**: يرتّبه المتصفح كأي جدول أصلي. أضف `className="text-center"` لتوسيط عنوان المجموعة.
+- **عرض الشبكة**: اسم كل حقل هو أدنى رأس فوق عموده. تتجمّع الحقول المتجاورة من المجموعة نفسها في قسم واحد من البطاقة عنوانه اسم المجموعة (وتُربط المجموعات المتداخلة بـ «·»)، أمّا الحقول التي لا تنتمي إلى أي مجموعة فتأخذ قسمًا خاصًا بها. لا تُعدّ خلايا الرأس الفارغة مجموعة، ويظل `label` في `TableCell` يستبدل اسم الحقل.
+
+<ComponentPreview name="table-grouped-header" />
+
+## البنية الشجرية
+
+يكتفي Table بالعرض، أمّا حالة التوسيع والتحميل الكسول فيديرهما `useTableTree()`. يعيد الصفوف الظاهرة بترتيب العرض، فاعرض كل صف بوصفه `<TableRow depth={row.depth}>` وضع `<TableExpandButton {...row.expandProps} />` في خليته الأولى.
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // تحميل كسول، اختياري
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **عرض القائمة**: يُزاح `TableExpandButton` بحسب `depth`، وتحتفظ الصفوف الطرفية بفراغ بالعرض نفسه لتبقى الأسماء محاذية.
+- **عرض الشبكة**: يمتد الصف الذي وُسّعت عناصره الفرعية على العرض كله، وتتداخل العناصر الفرعية تحته مع خط إرشادي، ولا تترك البطاقات الطرفية فراغًا.
+- **التحميل الكسول**: يُستدعى `loadSubRows` عند أول توسيع لصف لم تُحمَّل عناصره الفرعية بعد، ويظهر مؤشر تحميل على الزر في أثناء ذلك. أعد العناصر الفرعية، أو حدّث `data` بنفسك دون إعادة شيء. إذا فشل يبقى الصف مطويًا ويمكن إعادة المحاولة، ولا يُعاد طلب العناصر المحمّلة مسبقًا. مع `loadSubRows` يبدأ كل شيء مطويًا، ومن دونه موسّعًا (`defaultExpanded`). يحدد `getHasSubRows` إن كان الصف قابلًا للتوسيع قبل التحميل (الافتراضي `row.hasChildren`).
+- يمكنك أيضًا الاستغناء عن الـ Hook: أدر الحالة بنفسك ومرّر `depth` إلى `TableRow`، و`expanded` / `onExpandedChange` / `loading` / `expandable` إلى `TableExpandButton`.
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | الخاصية | النوع | الافتراضي | الوصف |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | خامة Liquid Glass تتفاعل مع صبغة الزجاج؛ القيمة `false` تعرض نمطًا بلا خلفية / معتمًا. يتحوّل تلقائيًا إلى Over-Glass فوق الأسطح الزجاجية |
 | `surface` | `'default' \| 'over-glass'` | كشف تلقائي | تجاوز سياق السطح الحاضن يدويًا |
+| `defaultView` | `'list' \| 'grid'` | سطح المكتب `'list'` / الجوّال `'grid'` | نمط العرض الابتدائي (أو الثابت عند تعطيل `showViewToggle`): `'list'` أو `'grid'` |
+| `showViewToggle` | `boolean` | `false` | إظهار قائمة منسدلة لتبديل القائمة / الشبكة أعلى الجدول (أيقونة واسم على سطح المكتب وأيقونة فقط على الجوّال) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | عدد الأعمدة في الصف حسب نقاط توقّف الأجهزة في وضع الشبكة |
+| `TableCell` (`label`) | `ReactNode` | — | اسم الحقل في عرض الشبكة (افتراضيًا الرأس الذي فوق الخلية). لا تظهر الخلايا الفارغة في البطاقة، وأول خلية معروضة هي عنوانها |
+| `TableRow` (`depth`) | `number` | `0` | مستوى الشجرة (`0` للأعلى). يُزيح `TableExpandButton` في عرض القائمة ويُداخل البطاقات في عرض الشبكة |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | زر التوسيع لصفوف الشجرة؛ مع `expandable={false}` يبقى فراغ بالعرض نفسه |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | يدير حالة التوسيع والتحميل الكسول، ويعيد `{ rows, expanded, setExpanded }`، ولكل صف `depth` و`expanded` و`loading` و`expandProps` |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Table` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.table` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<TableMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.table` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `view` | العرض |
+| `listView` | قائمة |
+| `gridView` | شبكة |
+| `expand` | توسيع |
+| `collapse` | طي |

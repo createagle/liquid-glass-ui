@@ -5,7 +5,10 @@ keywords:
   - Tabelle
   - Datentabelle
   - Liste
+  - Raster
+  - Kartenansicht
   - "Finder-Liste"
+  - Gruppierte Kopfzeilen
 ---
 
 Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`Table` / `TableHeader` / `TableBody` / `TableFooter` / `TableRow` / `TableHead` / `TableCell` / `TableCaption`):
@@ -14,6 +17,7 @@ Vollständig kompatibel mit der Standard-shadcn/ui-JSX-API (`Table` / `TableHead
 - **Ausgewählte Zeilen**: `data-state="selected"` auf `TableRow` wendet eine sanfte Akzenttönung des Themes an.
 - **Spaltenköpfe**: Kleiner halbfetter Sekundärtext (13px auf Mobilgeräten ↔ 11.5px auf dem Desktop).
 - **Standardmäßig Liquid Glass**: Standardmäßig in ein abgerundetes Liquid-Glass-Panel eingebettet (der Hintergrund bleibt außerhalb des horizontalen Scroll-Containers, sodass er nie wegscrollt); übergeben Sie `glass={false}` für eine Tabelle ohne Hintergrund.
+- **Listen- & Rasteransicht**: Standardmäßig `'list'`; `defaultView="grid"` rendert jede Zeile als responsive Liquid-Glass-Karte (standardmäßig `4 / 2 / 1` Spalten auf Desktop / Tablet / Mobil, anpassbar über `gridColumns`) mit container-responsivem Kartenlayout. Mit `showViewToggle` erscheint ein Ansichts-Dropdown (Symbol + Name auf Desktop, nur Symbol mobil).
 
 <ComponentPreview name="table-demo" />
 
@@ -28,9 +32,78 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/table
 ```
 
+## Gruppierte Kopfzeilen
+
+Schreiben Sie mehrere `TableRow` in `TableHeader`, fassen Sie Spalten mit `colSpan` auf einem `TableHead` zu Gruppen zusammen und lassen Sie eine Spalte ohne Gruppe mit `rowSpan` über mehrere Zeilen reichen – dasselbe Markup wie bei einer nativen `<table>`.
+
+- **Listenansicht**: Der Browser setzt sie wie jede native Tabelle. Mit `className="text-center"` wird ein Gruppentitel zentriert.
+- **Rasteransicht**: Der Feldname jeder Spalte ist die unterste Kopfzelle darüber. Benachbarte Felder derselben Gruppe bilden in der Karte einen Abschnitt mit dem Gruppennamen als Überschrift (verschachtelte Gruppen werden mit „·“ verbunden); Felder ohne Gruppe erhalten einen eigenen Abschnitt. Leere Kopfzellen zählen nicht als Gruppe, und `label` an einer `TableCell` überschreibt weiterhin den Feldnamen.
+
+<ComponentPreview name="table-grouped-header" />
+
+## Baumstruktur
+
+Table stellt nur dar; Aufklappzustand und verzögertes Laden übernimmt `useTableTree()`. Es liefert die sichtbaren Zeilen in Anzeigereihenfolge: Rendern Sie jede als `<TableRow depth={row.depth}>` mit `<TableExpandButton {...row.expandProps} />` in der ersten Zelle.
+
+```tsx
+const tree = useTableTree({
+  data,
+  getRowId: (item) => item.id,
+  getSubRows: (item) => item.children,
+  loadSubRows: (item) => fetchChildren(item.id), // verzögertes Laden, optional
+});
+
+<TableBody>
+  {tree.rows.map((row) => (
+    <TableRow key={row.id} depth={row.depth}>
+      <TableCell>
+        <div className="flex items-center gap-1.5">
+          <TableExpandButton {...row.expandProps} />
+          {row.original.name}
+        </div>
+      </TableCell>
+      {/* … */}
+    </TableRow>
+  ))}
+</TableBody>
+```
+
+- **Listenansicht**: `TableExpandButton` rückt nach `depth` ein; Blattzeilen behalten einen gleich breiten Leerplatz, damit die Namen bündig bleiben.
+- **Rasteransicht**: Eine Zeile mit aufgeklappten Kindern nimmt die volle Breite ein, die Kinder liegen eingerückt mit Führungslinie darunter; Blattkarten haben keinen Leerplatz.
+- **Verzögertes Laden**: `loadSubRows` wird beim ersten Aufklappen einer Zeile ohne geladene Kinder aufgerufen; währenddessen zeigt der Button einen Ladeindikator. Geben Sie die Kinder zurück oder aktualisieren Sie `data` selbst und geben nichts zurück. Schlägt es fehl, bleibt die Zeile zugeklappt und kann erneut versucht werden; bereits geladene Kinder werden nicht erneut abgefragt. Mit `loadSubRows` ist anfangs alles zugeklappt, sonst aufgeklappt (`defaultExpanded`). `getHasSubRows` entscheidet, ob eine Zeile vor dem Laden aufklappbar ist (Standard: `row.hasChildren`).
+- Es geht auch ohne den Hook: Verwalten Sie den Zustand selbst und übergeben Sie `depth` an `TableRow` sowie `expanded` / `onExpandedChange` / `loading` / `expandable` an `TableExpandButton`.
+
+<ComponentPreview name="table-tree" />
+
 ## Props API
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid-Glass-Material, das auf die Glastönung reagiert; `false` rendert eine Variante ohne Hintergrund / opak. Schaltet auf Glasflächen automatisch auf Over-Glass um |
 | `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Überschreibt den umgebenden Oberflächenkontext manuell |
+| `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobil `'grid'` | Anfänglicher (oder fester, wenn `showViewToggle` `false` ist) Ansichtsmodus: `'list'` oder `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Zeigt das Listen-/Raster-Dropdown oberhalb der Tabelle (Symbol + Name am Desktop, nur Symbol mobil) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Anzahl der Spalten pro Zeile je Geräte-Breakpoint im Rastermodus |
+| `TableCell` (`label`) | `ReactNode` | — | Feldname in der Rasteransicht (standardmäßig die Kopfzelle darüber). Leere Zellen erscheinen nicht in der Karte; die erste angezeigte Zelle ist der Kartentitel |
+| `TableRow` (`depth`) | `number` | `0` | Baumebene (`0` = oberste). Rückt `TableExpandButton` in der Listenansicht ein und verschachtelt Karten in der Rasteransicht |
+| `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Aufklapp-Button für Baumzeilen; `expandable={false}` lässt einen gleich breiten Leerplatz |
+| `useTableTree` (`data` / `getRowId` / `getSubRows` / `loadSubRows` / `getHasSubRows` / `defaultExpanded` / `expanded` / `onExpandedChange`) | Hook | — | Aufklappzustand und verzögertes Laden; liefert `{ rows, expanded, setExpanded }`, jede Zeile mit `depth`, `expanded`, `loading` und `expandProps` |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Table` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.table` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<TableMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.table` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `view` | Ansicht |
+| `listView` | Liste |
+| `gridView` | Raster |
+| `expand` | Aufklappen |
+| `collapse` | Zuklappen |

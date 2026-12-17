@@ -8,6 +8,8 @@ import {
   ChevronRightIcon,
   Columns3Icon,
   FunnelIcon,
+  LayoutGridIcon,
+  ListIcon,
   RefreshCwIcon,
   SearchIcon,
   XIcon,
@@ -23,6 +25,8 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -39,6 +43,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import type { TableView } from "@/components/ui/table"
 
 import { FilterForm, isEmptyFilter } from "./data-table-filter"
 import type {
@@ -318,6 +323,9 @@ export function DataTableToolbar<TData extends RowData>({
   extraBars,
   refresh,
   loading,
+  view = "list",
+  showViewToggle = false,
+  onViewChange,
 }: {
   table: DataTableInstance<TData>
   draftFilters: ColumnFiltersState
@@ -326,6 +334,9 @@ export function DataTableToolbar<TData extends RowData>({
   extraBars?: React.ReactNode
   refresh?: () => void
   loading?: boolean
+  view?: TableView
+  showViewToggle?: boolean
+  onViewChange?: (view: TableView) => void
 }) {
   "use no memo"
   const t = useDataTableMessages()
@@ -353,6 +364,46 @@ export function DataTableToolbar<TData extends RowData>({
 
       <div className="ms-auto flex shrink-0 items-center gap-2">
         {extraBars}
+        {showViewToggle && onViewChange ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label={view === "grid" ? t.gridView : t.listView}
+                >
+                  {view === "grid" ? <LayoutGridIcon /> : <ListIcon />}
+                  <span className="hidden md:inline">
+                    {view === "grid" ? t.gridView : t.listView}
+                  </span>
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="end" title={t.view}>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="max-md:hidden">
+                  {t.view}
+                </DropdownMenuLabel>
+                <DropdownMenuRadioGroup
+                  value={view}
+                  onValueChange={(next) => {
+                    if (next === "list" || next === "grid") onViewChange(next)
+                  }}
+                >
+                  <DropdownMenuRadioItem value="list" closeOnClick>
+                    <ListIcon />
+                    {t.listView}
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="grid" closeOnClick>
+                    <LayoutGridIcon />
+                    {t.gridView}
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
         {refresh && (
           <Button
             variant="outline"

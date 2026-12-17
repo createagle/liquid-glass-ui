@@ -11,6 +11,7 @@ keywords:
   - 트리 테이블
   - TanStack Table
   - 블록
+  - 다중 헤더
 ---
 
 `DataTable`은 관리자 목록 페이지의 핵심 구성인 **툴바 + 테이블 + 페이지네이션**을 하나로 묶은 멀티 파일 블록(`registry:block`)입니다:
@@ -41,17 +42,67 @@ npx shadcn@latest add @liquid-glass/data-table
 
 `DataTable`은 특정 라우터나 쿼리 형식에 종속되지 않으며 `pagination` / `sorting` / `columnFilters`와 `onChange(query)`로만 통신합니다. 프로젝트의 백엔드 및 라우터 규칙(`useSearchParams`, `nuqs` 등)에 맞춰 `DataTableQuery`를 자유롭게 직렬화해 연동할 수 있습니다.
 
+## 행 드래그 앤 드롭 정렬
+
+일반 테이블 또는 트리 테이블에 `sortable`과 `onSort`를 전달하면 각 행 앞에 드래그 핸들 열이 추가됩니다. 마우스, 터치, 키보드 정렬을 지원합니다(핸들에서 Space 또는 Enter로 집고, 방향키로 이동한 뒤 다시 Space 또는 Enter로 놓기, Esc로 취소). 필터링 중에는 `onSort`를 유지한 채 `sortable={false}`로 전환하면 테이블을 다시 마운트하지 않고 핸들만 숨길 수 있습니다:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## 트리 테이블
 
 `getSubRows`를 전달하면 계층형 트리 테이블로 동작합니다(기본 전체 펼침). 페이지네이션이 필요 없는 테이블은 `showPageOptions={false}`로 총 건수만 남길 수 있습니다. `sortable`, `canDropIn`, `onSort`를 함께 사용하면 디렉터리 간 드래그 정렬도 지원합니다(행 중앙에 놓아 폴더로 이동, 접힌 폴더 위에 머무르면 자동 펼침):
 
 <ComponentPreview name="data-table-tree" />
 
-## 행 드래그 앤 드롭 정렬
+## 다중 헤더
 
-일반 테이블 또는 트리 테이블에 `sortable`과 `onSort`를 전달하면 각 행 앞에 드래그 핸들 열이 추가됩니다. 마우스, 터치, 키보드 정렬을 지원합니다(핸들에서 Space 또는 Enter로 집고, 방향키로 이동한 뒤 다시 Space 또는 Enter로 놓기, Esc로 취소). 필터링 중에는 `onSort`를 유지한 채 `sortable={false}`로 전환하면 테이블을 다시 마운트하지 않고 핸들만 숨길 수 있습니다:
+열 정의의 `columns`에 하위 열을 중첩하면(TanStack Table의 그룹 열) 여러 행으로 된 헤더가 됩니다:
 
-<ComponentPreview name="data-table-sortable" />
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- 그룹에 속하지 않는 열은 헤더 행을 가로질러 병합되고 그룹 제목은 가운데 정렬됩니다. 열 너비는 계속 각 열의 `size`를 따릅니다.
+- 정렬, 필터, 열 표시 메뉴는 말단 열에 적용됩니다. 그룹의 하위 열을 모두 숨기면 그룹 제목도 함께 사라집니다.
+- 그리드 보기에서는 같은 그룹의 인접 필드가 카드 안에서 하나의 섹션으로 묶이고 그룹 이름이 섹션 제목이 됩니다(중첩 그룹은 '·'로 연결). 그룹 이름은 `meta.title` 또는 문자열 `header`에서 가져옵니다.
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## 합계 행
+
+`summary`를 전달하면 합계 행을 추가할 수 있습니다. Table의 `TableRow` / `TableCell`로 작성하며 `colSpan`으로 여러 열에 걸칠 수 있습니다:
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>페이지 합계</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- 목록 보기에서는 표 바닥글에 놓이고, 그리드 보기에서는 카드들 아래에 카드 하나로 표시됩니다. 첫 번째 셀이 카드 제목이 되고 나머지 필드는 해당 열의 제목으로 이름이 붙습니다(다중 헤더의 섹션 구분도 같습니다).
+- 표 높이가 고정되어 있으면 합계 행은 목록 보기 하단에 고정됩니다. 고정 헤더와 마찬가지로 아래로 행이 스크롤될 때만 배경이 생깁니다.
+- `colSpan`은 `columns`의 표시 중인 열을 기준으로 셉니다. `sortable` 표의 드래그 핸들 열은 자동으로 채워집니다.
+- 열은 도구 모음에서 숨길 수 있으므로 함수로 전달하는 것을 권장합니다. 현재 표시 중인 열을 받으므로 걸치는 열 수가 함께 바뀝니다. 자리만 채우는 빈 셀은 카드에 나타나지 않습니다.
 
 ## 반응형 차이
 
@@ -85,8 +136,23 @@ npx shadcn@latest add @liquid-glass/data-table
 | `onSort` | `(event: DataTableSortEvent) => void` | — | 드롭 시 `{ id, fromParentId, toParentId, targetId, position }` 전달(최상위/일반 테이블 부모는 `null`, 빈 폴더 이동 시 `targetId: null`, `position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
 | `messages` | `Partial<DataTableMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.dataTable` 위에 깊은 병합 |
+| `defaultView` | `'list' \| 'grid'` | 데스크톱 `'list'` / 모바일 `'grid'` | 초기(또는 전환 버튼 숨김 시 고정) 표시 모드: `'list'` 테이블 또는 `'grid'` 반응형 카드 |
+| `showViewToggle` | `boolean` | `false` | 툴바에 목록 / 그리드 전환 드롭다운 표시 여부(데스크톱은 아이콘+이름, 모바일은 아이콘만) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 그리드 모드에서 기기 중단점별 한 줄 카드 개수 |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 자동 생성 카드 | 그리드 모드 커스텀 카드 렌더러(미지정 시 표시 열 기반 반응형 카드 자동 생성) |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 합계 행: `TableRow` / `TableCell`(`colSpan` 가능)로 작성하며 목록 보기에서는 바닥글, 그리드 보기에서는 카드. 함수로 전달하면 표시 중인 열을 받습니다 |
 | `glass` | `boolean` | `true` | Liquid Glass 재질 (`false` 시 100% 불투명) |
 | `className` | `string` | — | 루트 컨테이너 클래스명 |
+
+### `DataTableColumnMeta`
+
+열 정의의 `meta`에 열마다 지정합니다.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | 열 표시 메뉴, 정렬 메뉴, 카드에서 쓰는 열 이름(`header`가 함수이면 텍스트를 얻을 수 없음) |
+| `align` | `'start' \| 'center' \| 'end'` | 목록 보기의 셀 정렬. `start` / `end`는 텍스트 방향을 따릅니다. 텍스트와 인라인 요소에 적용됩니다(블록 수준 flex 컨테이너는 직접 정렬하세요) |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | 헤더 정렬. 생략하면 `align`을 따르며, 그룹 헤더의 기본값은 `center` |
 
 ### `DataFilterOption`
 

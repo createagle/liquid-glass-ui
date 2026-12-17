@@ -10,6 +10,8 @@ import {
   CloudIcon,
   CopyIcon,
   EllipsisIcon,
+  FileTextIcon,
+  FolderIcon,
   InboxIcon,
   InfoIcon,
   PencilIcon,
@@ -56,7 +58,9 @@ import {
   TableCell,
   TableHead,
   TableHeader,
+  TableExpandButton,
   TableRow,
+  useTableTree,
 } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -242,8 +246,8 @@ export function TableDemo({ glass = true }: { glass?: boolean }) {
   const [selected, setSelected] = React.useState(0);
 
   return (
-    <div className="w-full max-w-xl">
-      <Table glass={glass}>
+    <div className="w-full max-w-4xl">
+      <Table glass={glass} showViewToggle>
         <TableCaption>Recent items in iCloud Drive</TableCaption>
         <TableHeader>
           <TableRow>
@@ -266,13 +270,176 @@ export function TableDemo({ glass = true }: { glass?: boolean }) {
                 {file.kind}
               </TableCell>
               <TableCell className="text-end tabular-nums">
-                {file.size}
+                <span dir="ltr">{file.size}</span>
               </TableCell>
               <TableCell className="hidden text-muted-foreground sm:table-cell">
                 {file.date}
               </TableCell>
             </TableRow>
           ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+const TEAM = [
+  {
+    name: 'Mia Chen',
+    email: 'mia@studio.dev',
+    phone: '+1 415 555 0142',
+    city: 'San Francisco',
+    floor: '12',
+    status: 'Active',
+  },
+  {
+    name: 'Leo Martin',
+    email: 'leo@studio.dev',
+    phone: '+33 1 55 50 12 34',
+    city: 'Paris',
+    floor: '3',
+    status: 'Away',
+  },
+  {
+    name: 'Aiko Tanaka',
+    email: 'aiko@studio.dev',
+    phone: '+81 3 5550 0198',
+    city: 'Tokyo',
+    floor: '8',
+    status: 'Active',
+  },
+];
+
+export function TableGroupedHeaderDemo({ glass = true }: { glass?: boolean }) {
+  return (
+    <div className="w-full max-w-4xl">
+      <Table glass={glass} showViewToggle>
+        <TableHeader>
+          <TableRow>
+            <TableHead rowSpan={2}>Name</TableHead>
+            <TableHead colSpan={2} className="text-center">
+              Contact
+            </TableHead>
+            <TableHead colSpan={2} className="text-center">
+              Office
+            </TableHead>
+            <TableHead rowSpan={2}>Status</TableHead>
+          </TableRow>
+          <TableRow>
+            <TableHead>Email</TableHead>
+            <TableHead>Phone</TableHead>
+            <TableHead>City</TableHead>
+            <TableHead className="text-end">Floor</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {TEAM.map((person) => (
+            <TableRow key={person.email}>
+              <TableCell className="font-medium">{person.name}</TableCell>
+              <TableCell className="text-muted-foreground">{person.email}</TableCell>
+              <TableCell className="text-muted-foreground tabular-nums">
+                <span dir="ltr">{person.phone}</span>
+              </TableCell>
+              <TableCell>{person.city}</TableCell>
+              <TableCell className="text-end tabular-nums">{person.floor}</TableCell>
+              <TableCell className="text-muted-foreground">{person.status}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+interface DriveItem {
+  id: string;
+  name: string;
+  kind: string;
+  size?: string;
+  modified: string;
+  children?: DriveItem[];
+  /** The folder has contents that are fetched on first expand. */
+  hasChildren?: boolean;
+}
+
+const DRIVE: DriveItem[] = [
+  {
+    id: 'design',
+    name: 'Design',
+    kind: 'Folder',
+    modified: 'Today',
+    children: [
+      { id: 'design/glass', name: 'Liquid Glass.sketch', kind: 'Sketch Document', size: '48.2 MB', modified: 'Today' },
+      {
+        id: 'design/icons',
+        name: 'Icons',
+        kind: 'Folder',
+        modified: 'Yesterday',
+        children: [
+          { id: 'design/icons/app', name: 'App Icon.png', kind: 'PNG Image', size: '1.2 MB', modified: 'Yesterday' },
+          { id: 'design/icons/symbols', name: 'Symbols.svg', kind: 'SVG Image', size: '86 KB', modified: 'Yesterday' },
+        ],
+      },
+    ],
+  },
+  { id: 'archive', name: 'Archive', kind: 'Folder', modified: 'Last week', hasChildren: true },
+  { id: 'notes', name: 'Release Notes.md', kind: 'Markdown', size: '12 KB', modified: 'Today' },
+];
+
+/** Stands in for a request that lists a folder. */
+function fetchFolder(item: DriveItem): Promise<DriveItem[]> {
+  return new Promise((resolve) =>
+    setTimeout(
+      () =>
+        resolve([
+          { id: `${item.id}/2025`, name: 'Reports 2025.pdf', kind: 'PDF Document', size: '3.4 MB', modified: 'Jan 12' },
+          { id: `${item.id}/2024`, name: 'Reports 2024.pdf', kind: 'PDF Document', size: '2.9 MB', modified: 'Jan 8' },
+        ]),
+      900
+    )
+  );
+}
+
+export function TableTreeDemo({ glass = true }: { glass?: boolean }) {
+  const tree = useTableTree({
+    data: DRIVE,
+    getRowId: (item) => item.id,
+    getSubRows: (item) => item.children,
+    loadSubRows: fetchFolder,
+    defaultExpanded: { design: true },
+  });
+
+  return (
+    <div className="w-full max-w-4xl">
+      <Table glass={glass} showViewToggle>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Kind</TableHead>
+            <TableHead className="text-end">Size</TableHead>
+            <TableHead>Date Modified</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tree.rows.map((row) => {
+            const Icon = row.original.kind === 'Folder' ? FolderIcon : FileTextIcon;
+            return (
+              <TableRow key={row.id} depth={row.depth}>
+                <TableCell className="font-medium">
+                  <div className="flex items-center gap-1.5">
+                    <TableExpandButton {...row.expandProps} />
+                    <Icon className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="truncate">{row.original.name}</span>
+                  </div>
+                </TableCell>
+                <TableCell className="text-muted-foreground">{row.original.kind}</TableCell>
+                <TableCell className="text-end tabular-nums">
+                  <span dir="ltr">{row.original.size ?? '—'}</span>
+                </TableCell>
+                <TableCell className="text-muted-foreground">{row.original.modified}</TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>

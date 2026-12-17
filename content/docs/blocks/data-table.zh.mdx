@@ -11,9 +11,12 @@ keywords:
   - 筛选
   - 过滤
   - 树形表
+  - 网格视图
+  - 卡片视图
   - TanStack Table
   - 区块
   - Block
+  - 多表头
 ---
 
 `DataTable` 是一个多文件区块（`registry:block`），把后台列表页最常用的「工具栏 + 表格 + 分页」打包在一起：
@@ -22,6 +25,7 @@ keywords:
 - **筛选草稿**：列头漏斗和「筛选」面板只修改草稿，点「查询」才生效；条件没变时点「查询」等同于刷新。
 - **液态玻璃**：表格放在 `medium` 档玻璃面板中，翻页按钮合成一枚共享玻璃胶囊（`ButtonGroup`）；`glass={false}` 时整块（表格、工具栏按钮、弹出层）一起变为 100% 不透明。
 - **固定高度滚动**：父级给定高度时撑满父级，表体自己滚动、表头吸顶；不给高度时随内容撑开。
+- **列表 / 网格卡片视图**：不传 `defaultView` 时桌面端（`>= 768px`）默认 `'list'`、移动端（`< 768px`）默认 `'grid'`，也可显式指定 `'list'` 或 `'grid'`。网格模式与列表模式保持完整功能对齐：每条记录渲染为响应式的液态玻璃卡片（默认按桌面 / 平板 / 手机断点自动排为 `4 / 2 / 1` 列，可用 `gridColumns` 配置，也支持 `renderCard` 自定义卡片）；树形表展开后以「全宽父级 + 左侧层级引导线 + 嵌套子级网格」清晰展示层级；支持二维卡片拖拽排序与跨目录拖入（含键盘与悬停自动展开），并提供全选与排序控制。传入 `showViewToggle` 在工具栏显示视图切换下拉菜单（桌面显示图标与当前视图名，移动端仅图标）。
 
 下方预览上下并排展示默认液态玻璃（`glass`）与 100% 不透明（`glass={false}`）两种材质：
 
@@ -44,17 +48,67 @@ npx shadcn@latest add @liquid-glass/data-table
 
 `DataTable` 不绑定具体的路由库或参数格式，只通过 `pagination` / `sorting` / `columnFilters` 与 `onChange(query)` 与外部通信。在真实业务页里，你可以按自己的后端接口约定（例如 `useSearchParams`、`nuqs` 或路由 loader）自行读写 URL 参数并转成 `DataTableQuery`。
 
-## 树形表
-
-传入 `getSubRows` 即为树形表（默认全部展开，翻页 / 刷新后保留用户手动收起的行）；不分页的表用 `showPageOptions={false}` 只保留总数。配合 `sortable`、`canDropIn` 与 `onSort` 即可支持跨目录拖拽排序（拖到行中部放入目录，悬停在收起的目录上会自动展开）：
-
-<ComponentPreview name="data-table-tree" />
-
 ## 行拖拽排序
 
 在平铺表格或树形表格上传入 `sortable` 与 `onSort`，会在每行最前面自动加入拖动手柄列，支持鼠标、触屏与键盘排序（聚焦手柄后按空格或回车拿起、方向键移动、再按空格或回车放下、按 Esc 取消）。筛选或排序时只需将 `sortable` 设为 `false` 而保留 `onSort`，即可隐藏手柄且不重新挂载表格：
 
 <ComponentPreview name="data-table-sortable" />
+
+## 树形表与懒加载
+
+传入 `getSubRows` 即为树形表（未传 `loadSubRows` 时默认全部展开，翻页 / 刷新后保留用户手动收起的行）；不分页的表用 `showPageOptions={false}` 只保留总数。配合 `getHasSubRows` 与 `loadSubRows` 可实现按需展开异步加载子行（直接返回子行数组由组件自动挂载，或自行更新 `data` 并返回 `void`；请求失败时保持收起并可再次重试）。树形列内使用 `<DataTableExpandButton row={row} />` 即可自动呈现展开箭头与行级加载 Spinner（也可用 `useDataTableRowLoading(row.id)` 读取加载状态）。搭配 `sortable`、`canDropIn` 与 `onSort` 即可支持跨目录拖拽排序（悬停在收起或未加载的目录上会自动懒加载并展开）：
+
+<ComponentPreview name="data-table-tree" />
+
+## 多表头
+
+在列定义里用 `columns` 嵌套子列（TanStack Table 的分组列），即可得到多行表头：
+
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- 不分组的列自动跨行合并，分组标题居中；列宽仍按各列的 `size` 分配。
+- 排序、筛选与「显示列」都作用于叶子列；一个分组的子列全部隐藏后，分组标题随之消失。
+- 网格视图中，同一分组下相邻的字段在卡片里合成一段，以分组名作段标题（多层分组用「·」连接）。分组名取 `meta.title` 或字符串 `header`。
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## 合计行
+
+传入 `summary` 即可加一行合计，用 Table 的 `TableRow` / `TableCell` 书写，单元格可用 `colSpan` 跨列：
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>本页合计</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- 列表视图放在表尾；网格视图在卡片下方显示为一张卡片，第一格为卡片标题，其余字段以所在列的标题命名（多表头时同样分段）。
+- 表格有固定高度时，合计行在列表视图中吸底；和吸顶表头一样，只有下面还有行滚过时才加底色。
+- `colSpan` 按 `columns` 中的可见列计算；`sortable` 表格的拖动手柄列会自动补上。
+- 用户可以在工具栏隐藏列，建议传函数：它会收到当前可见的列，跨列数随之变化。用于占位的空单元格不会出现在卡片中。
 
 ## 双端响应式差异
 
@@ -81,6 +135,10 @@ npx shadcn@latest add @liquid-glass/data-table
 | `extraBars` | `ReactNode` | — | 工具栏右侧的额外按钮（如「新建」） |
 | `refresh` | `() => void` | — | 显示刷新按钮；条件未变时点「查询」也会调用 |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 树形表的子行 |
+| `getHasSubRows` | `(row) => boolean` | 传 `loadSubRows` 时默认 `Boolean(row.hasChildren)` | 树形懒加载：判断某行在子行尚未加载前是否可展开；已有子行的节点始终可展开 |
+| `loadSubRows` | `(row) => Promise<TData[] \| void> \| TData[] \| void` | — | 树形懒加载：首次展开未加载节点时调用；返回子行数组自动挂载，或自行更新 `data` 并返回 `void` |
+| `defaultExpanded` | `ExpandedState` | 传 `loadSubRows` 时为 `{}`，否则为 `true` | 树形表的初始展开状态 |
+| `expanded` / `onExpandedChange` | `ExpandedState` / `(expanded) => void` | — | 受控展开状态与变化回调 |
 | `showPageOptions` | `boolean` | `true` | 是否显示每页条数与翻页控件 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 「每页条数」选项 |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | 开启行拖动排序（每行最前面显示拖动手柄，支持鼠标、触屏与键盘，同时支持平铺表与树形表跨目录移动） |
@@ -88,8 +146,23 @@ npx shadcn@latest add @liquid-glass/data-table
 | `onSort` | `(event: DataTableSortEvent) => void` | — | 拖动松手后回调，传入 `{ id, fromParentId, toParentId, targetId, position }`（顶层或平铺表父目录为 `null`，拖入空目录时 `targetId` 为 `null`、`position` 为 `'next'`） |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 该实例的界面语言，优先于 `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | 内置文案 | 覆盖文案，深合并在内置文案与全局 `messages.dataTable` 之上 |
+| `defaultView` | `'list' \| 'grid'` | 桌面 `'list'` / 移动 `'grid'` | 初始（或未开启切换时固定的）展示形态：`'list'` 表格列表或 `'grid'` 响应式卡片网格 |
+| `showViewToggle` | `boolean` | `false` | 是否在工具栏显示列表 / 网格切换下拉菜单（桌面显示图标与当前视图名，移动端仅显示图标） |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 网格模式下各设备断点每行卡片数量 |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自动生成卡片 | 网格模式下自定义每张卡片的渲染；不传时按可见列自动生成响应式液态玻璃卡片 |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合计行：用 `TableRow` / `TableCell`（可 `colSpan`）书写，列表视图在表尾、网格视图为卡片；传函数时收到当前可见的列 |
 | `glass` | `boolean` | `true` | 表格面板与工具栏的液态玻璃材质；`false` 为 100% 不透明，未传时继承所在表面 |
 | `className` | `string` | — | 根容器类名 |
+
+### `DataTableColumnMeta`
+
+写在列定义的 `meta` 中，按列设置。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | 「显示列」与排序菜单、卡片中使用的列名（`header` 可以是函数，从中拿不到文字） |
+| `align` | `'start' \| 'center' \| 'end'` | 列表视图中单元格的对齐方式，`start` / `end` 随文字方向；作用于文字与行内内容（块级 flex 容器请在容器上自行对齐） |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | 表头的对齐方式；不传时跟随 `align`，分组表头默认 `center` |
 
 ### `DataFilterOption`
 

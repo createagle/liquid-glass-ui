@@ -9,6 +9,8 @@ keywords:
   - "Checkbox-Baum"
   - Kaskadenauswahl
   - Hierarchie
+  - Lazy Loading
+  - Asynchron
   - macOS 27
   - iOS 27
   - Liquid Glass
@@ -49,6 +51,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-sortable" />
 
+## Lazy Loading
+
+Übergeben Sie `loadData`, um Kindknoten erst beim Aufklappen (Desktop) oder Öffnen einer Ebene (Mobil) nachzuladen. Knoten mit `hasChildren: true` (oder per `getHasChildren`) zeigen einen Pfeil, der während des Ladens durch einen `Spinner` ersetzt wird. Geben Sie ein `T[]`-Array zurück, damit `Tree` die Kinder automatisch anhängt, oder aktualisieren Sie `data` selbst und lösen `void` auf. Leere Ergebnisse entfernen den Pfeil, Fehler lassen den Knoten zugeklappt für einen erneuten Versuch; `TreeSelect` unterstützt dieselben Props und behält geladene Zweige beim erneuten Öffnen bei:
+
+<ComponentPreview name="tree-lazy" />
+
 ## TreeSelect
 
 Unterstützt gesteuertes / ungesteuertes `value`, `allowClear`, `size="sm"`, `disabled` sowie native Formularübermittlung über `name` / `required` (verstecktes Input-Feld). Übergeben Sie das Feldlabel als `title` für die Kopfzeile des mobilen Drawers.
@@ -71,8 +79,10 @@ Auf Smartphones öffnet sich `TreeSelect` in einem unteren Drawer als [nächste 
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | Wurzelknoten |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | ID und Kinder eines Knotens auslesen |
+| `getHasChildren` | `(node) => boolean` | `Boolean(node.hasChildren)` | Markiert einen Knoten als aufklappbar, bevor seine Kinder geladen sind (mit `loadData`) |
+| `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Asynchroner Loader beim Aufklappen / Drill-down; gibt `T[]` zum automatischen Anhängen zurück oder aktualisiert `data` und löst `void` auf |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Zeileninhalt |
-| `renderIcon` | `(node, { expanded }) => ReactNode` | — | Vorangestelltes Symbol (standardmäßig akzentgetönt) |
+| `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Vorangestelltes Symbol (standardmäßig akzentgetönt) |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Zeile deaktivieren / Auswahl eines Knotens verhindern |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Aufklappzustand (Desktop-Gliederung; Mobil navigiert per Drill-down) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Einzelauswahl; wird durch Angabe einer dieser Props aktiviert |
@@ -88,7 +98,7 @@ Auf Smartphones öffnet sich `TreeSelect` in einem unteren Drawer als [nächste 
 
 ### `TreeSelect`
 
-Akzeptiert `data`, `getId`, `getChildren`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` und `disableMotion` wie `Tree`, plus:
+Akzeptiert `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` und `disableMotion` wie `Tree`, plus:
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |

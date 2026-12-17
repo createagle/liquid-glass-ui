@@ -11,6 +11,7 @@ keywords:
   - tabla en árbol
   - TanStack Table
   - Block
+  - Encabezados agrupados
 ---
 
 `DataTable` es un bloque multiarchivo (`registry:block`) que reúne el diseño de lista administrativa más habitual: **Barra de herramientas + Tabla + Paginación**:
@@ -41,17 +42,67 @@ Los archivos fuente se instalan en `components/blocks/data-table/` (según `alia
 
 `DataTable` es independiente del router y del protocolo: se comunica exclusivamente mediante `pagination` / `sorting` / `columnFilters` y `onChange(query)`. En las páginas de tu aplicación, serializa y deserializa `DataTableQuery` con tu router o biblioteca de estado preferida (como `useSearchParams`, `nuqs` o loaders de ruta).
 
+## Reordenación de filas por arrastre
+
+Pasa `sortable` y `onSort` en tablas planas o de árbol para añadir una columna inicial con asas de arrastre. Soporta puntero, táctil y teclado (pulsa Espacio o Enter en el asa para levantar la fila, las flechas para moverla, Espacio o Enter para soltarla y Esc para cancelar). Mantener `onSort` mientras cambias `sortable={false}` (por ejemplo al filtrar) oculta el asa sin volver a montar la tabla:
+
+<ComponentPreview name="data-table-sortable" />
+
 ## Tabla en árbol
 
 Pasa `getSubRows` para habilitar filas jerárquicas en árbol (expandidas por defecto, conservando las contraídas por el usuario). Usa `showPageOptions={false}` en tablas sin paginación para mostrar solo el total. Combínalo con `sortable`, `canDropIn` y `onSort` para mover y reordenar entre carpetas (suelta en el centro de una fila para anidar dentro; mantener sobre una carpeta contraída la expande):
 
 <ComponentPreview name="data-table-tree" />
 
-## Reordenación de filas por arrastre
+## Encabezados agrupados
 
-Pasa `sortable` y `onSort` en tablas planas o de árbol para añadir una columna inicial con asas de arrastre. Soporta puntero, táctil y teclado (pulsa Espacio o Enter en el asa para levantar la fila, las flechas para moverla, Espacio o Enter para soltarla y Esc para cancelar). Mantener `onSort` mientras cambias `sortable={false}` (por ejemplo al filtrar) oculta el asa sin volver a montar la tabla:
+Anida columnas hijas en `columns` dentro de una definición de columna (una columna de grupo de TanStack Table) para obtener encabezados de varias filas:
 
-<ComponentPreview name="data-table-sortable" />
+```tsx
+const columns: DataTableColumnDef<Member>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  {
+    id: 'contact',
+    header: 'Contact',
+    columns: [
+      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: 'phone', header: 'Phone' },
+    ],
+  },
+  { accessorKey: 'status', header: 'Status' },
+];
+```
+
+- Las columnas sin grupo ocupan todas las filas del encabezado, los títulos de grupo se centran y el ancho de cada columna sigue su `size`.
+- La ordenación, los filtros y el menú de columnas actúan sobre las columnas hoja; si se ocultan todas las hijas de un grupo, también desaparece su título.
+- En la vista de cuadrícula, los campos contiguos del mismo grupo forman una sección de la tarjeta titulada con el grupo (los grupos anidados se unen con «·»). El título del grupo se toma de `meta.title` o de un `header` de texto.
+
+<ComponentPreview name="data-table-grouped-header" />
+
+## Fila de totales
+
+Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableCell` de Table, de modo que una celda puede ocupar varias columnas con `colSpan`:
+
+```tsx
+<DataTable
+  // …
+  summary={(columns) => {
+    const amountAt = columns.findIndex((column) => column.id === 'amount');
+    return (
+      <TableRow>
+        <TableCell colSpan={amountAt}>Total de la página</TableCell>
+        <TableCell>{currency.format(pageTotal)}</TableCell>
+        <TableCell colSpan={columns.length - amountAt - 1} />
+      </TableRow>
+    );
+  }}
+/>
+```
+
+- En la vista de lista va en el pie de la tabla; en la de cuadrícula se muestra como una tarjeta bajo las demás, con la primera celda como título y los demás campos nombrados según su columna (agrupados igual que las otras tarjetas).
+- Si la tabla tiene altura fija, la fila se queda fija abajo en la vista de lista y, como el encabezado fijo, solo recibe fondo mientras hay filas desplazándose por debajo.
+- `colSpan` cuenta las columnas visibles de `columns`; la columna del asa de arrastre de una tabla `sortable` se añade automáticamente.
+- Las columnas se pueden ocultar desde la barra de herramientas, así que conviene pasar una función: recibe las columnas visibles y los anchos las siguen. Las celdas vacías de relleno no aparecen en la tarjeta.
 
 ## Comportamiento adaptable
 
@@ -85,8 +136,23 @@ Pasa `sortable` y `onSort` en tablas planas o de árbol para añadir una columna
 | `onSort` | `(event: DataTableSortEvent) => void` | — | Se llama al soltar con `{ id, fromParentId, toParentId, targetId, position }` (`null` en la raíz o tablas planas; en una carpeta vacía, `targetId: null` y `position: "next"`) |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interfaz de esta instancia; sobrescribe `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<DataTableMessages>` | Texto integrado | Sobrescrituras de texto, fusionadas en profundidad sobre el texto integrado y `messages.dataTable` global |
+| `defaultView` | `'list' \| 'grid'` | Escritorio `'list'` / Móvil `'grid'` | Modo inicial (o fijo si `showViewToggle` es `false`): tabla `'list'` o tarjetas `'grid'` |
+| `showViewToggle` | `boolean` | `false` | Muestra el menú desplegable Lista / Cuadrícula en la barra (icono + nombre en escritorio, solo icono en móvil) |
+| `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Número de columnas por fila según el punto de ruptura en modo cuadrícula |
+| `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Tarjeta automática | Renderizador personalizado de tarjetas; por defecto crea una tarjeta adaptable con las columnas visibles |
+| `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Fila de totales: `TableRow` / `TableCell` con `colSpan`; en el pie de la tabla en vista de lista y como tarjeta en cuadrícula. La forma de función recibe las columnas visibles |
 | `glass` | `boolean` | `true` | Material Liquid Glass para la tabla y la barra; `false` renderiza 100% opaco |
 | `className` | `string` | — | Nombre de clase del contenedor raíz |
+
+### `DataTableColumnMeta`
+
+Se define por columna en el `meta` de la definición de columna.
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `title` | `ReactNode` | Nombre de la columna en el menú de columnas, el de ordenación y las tarjetas (`header` puede ser una función, de la que no se obtiene texto) |
+| `align` | `'start' \| 'center' \| 'end'` | Alineación de las celdas en la vista de lista; `start` / `end` siguen la dirección del texto. Afecta al texto y al contenido en línea (alinea tú mismo un contenedor flex de bloque) |
+| `headerAlign` | `'start' \| 'center' \| 'end'` | Alineación del encabezado; si se omite sigue a `align`, y los encabezados de grupo usan `center` |
 
 ### `DataFilterOption`
 

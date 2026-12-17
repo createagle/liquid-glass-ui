@@ -12,6 +12,8 @@ keywords:
   - 半選
   - 級聯
   - 層級
+  - 懶載入
+  - 非同步載入
   - macOS 27
   - iOS 27
   - Liquid Glass
@@ -52,6 +54,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-sortable" />
 
+## 懶載入
+
+傳入 `loadData` 後，展開節點（桌面端）或點擊進入下一層（行動端）時按需非同步載入子節點。節點帶有 `hasChildren: true`（或由 `getHasChildren` 回傳 `true`）時會顯示展開箭頭，載入期間原地切換為 `Spinner`。`loadData` 可直接回傳 `T[]` 由元件自動掛載，也可自行更新 `data` 後 resolve `void`。回傳空陣列會自動隱藏箭頭，請求失敗則保持收起狀態以便重試；`TreeSelect` 同樣支援這兩個屬性，並在彈窗重新開啟時保留已載入的分支：
+
+<ComponentPreview name="tree-lazy" />
+
 ## TreeSelect 樹形選擇
 
 支援受控 / 非受控 `value`、`allowClear` 清空、`size="sm"`、`disabled`，並可透過 `name` / `required` 參與原生表單提交（隱藏 input）。`title` 傳字段名，作為行動端 Drawer 的標題。
@@ -74,8 +82,10 @@ npx shadcn@latest add @liquid-glass/tree
 | :--- | :--- | :--- | :--- |
 | `data` | `T[]` | — | 根節點 |
 | `getId` / `getChildren` | `(node) => string` / `(node) => T[]` | `node.id` / `node.children` | 讀取節點 id 與子節點 |
+| `getHasChildren` | `(node) => boolean` | `Boolean(node.hasChildren)` | 標記節點在子節點尚未載入前是否可展開（搭配 `loadData` 使用） |
+| `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | 展開或進入下一層時按需載入子節點；回傳 `T[]` 自動掛載，或自行更新 `data` 並 resolve `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | 行內容 |
-| `renderIcon` | `(node, { expanded }) => ReactNode` | — | 行首圖標（預設強調色） |
+| `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | 行首圖標（預設強調色） |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | 停用某行 / 讓節點不可選 |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 展開狀態（桌面端大綱；行動端為逐級進入） |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 單選；傳入任意一個即開啓 |
@@ -91,7 +101,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ### `TreeSelect`
 
-與 `Tree` 一樣接收 `data`、`getId`、`getChildren`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`disableMotion`，另有：
+與 `Tree` 一樣接收 `data`、`getId`、`getChildren`、`getHasChildren`、`loadData`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`disableMotion`，另有：
 
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
