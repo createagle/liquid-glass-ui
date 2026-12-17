@@ -14,12 +14,14 @@ keywords:
   - TanStack Table
   - Block
   - Grouped Headers
+  - Multi-column sort
 ---
 
 `DataTable` is a multi-file block (`registry:block`) bundling the most common admin list layout — **Toolbar + Table + Pagination**:
 
 - **Server-side mode**: Pagination, sorting, and filtering are owned by the page (typically synced with URL query params). The table renders the current page and emits user changes through `onChange`.
 - **Draft filters**: Both column-header filter popovers and the toolbar filter panel edit a local draft; changes are only submitted when clicking **Search** (clicking Search with unchanged filters triggers `refresh`).
+- **Multi-column sort**: Sorting another column adds it after the current ones (earlier choices take priority) and the `sorting` array follows that order. With two or more sorted columns, each header's sort button shows its priority, and “Clear sorting” removes only that column. In the grid view the Sort menu has two levels: pick a field, then ascending or descending.
 - **Liquid Glass**: The table sits inside a `medium` glass panel with pagination controls unified into a shared glass capsule (`ButtonGroup`). Passing `glass={false}` switches the entire block (table, toolbar buttons, popovers) to 100% opaque.
 - **Fixed-height scrolling**: When placed in a fixed-height flex container, the table fills available space with an independently scrollable body and sticky header; otherwise it grows naturally with content.
 - **List & Grid card views**: Defaults to `'list'` on desktop (`>= 768px`) and `'grid'` on mobile (`< 768px`), or pass `defaultView` to force one. Grid mode keeps full feature parity with list view — responsive Liquid Glass cards (`4 / 2 / 1` columns across desktop / tablet / mobile by default, configurable via `gridColumns`, or customize with `renderCard`), nested folder groups with hierarchy guide rails for tree rows, 2D pointer / touch / keyboard drag-and-drop (including cross-folder moves), plus select-all and column sort controls. Pass `showViewToggle` to show a view dropdown in the toolbar (icon + active view name on desktop, icon only on mobile).

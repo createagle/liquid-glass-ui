@@ -90,7 +90,12 @@ function extractPlainTitle(node: React.ReactNode): string {
   if (Array.isArray(node)) {
     return node.map(extractPlainTitle).join("").trim()
   }
-  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+  if (
+    React.isValidElement<{ children?: React.ReactNode; "aria-hidden"?: unknown }>(node)
+  ) {
+    // Decorative marks next to the label (state icons, counts) aren't part of the title.
+    const hidden = node.props["aria-hidden"]
+    if (hidden === true || hidden === "true") return ""
     return extractPlainTitle(node.props.children)
   }
   return ""

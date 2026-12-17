@@ -32,7 +32,12 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -965,6 +970,8 @@ export function DataTable<TData extends RowData>({
                     )}
 
                     {sortableColumns.length > 0 ? (
+                      // 多列排序，两级菜单：先选字段，再选顺序；先排序的字段优先，
+                      // 字段旁标出顺序与（多列时）优先级。
                       <DropdownMenu>
                         <DropdownMenuTrigger
                           render={
@@ -982,11 +989,19 @@ export function DataTable<TData extends RowData>({
                               ) : (
                                 <ArrowUpDownIcon />
                               )}
-                              <span>
+                              <span className="truncate">
                                 {activeSortColumn
                                   ? getColumnTitle(activeSortColumn)
                                   : t.sort}
                               </span>
+                              {sorting.length > 1 ? (
+                                <span
+                                  dir="ltr"
+                                  className="text-muted-foreground tabular-nums"
+                                >
+                                  +{sorting.length - 1}
+                                </span>
+                              ) : null}
                             </Button>
                           }
                         />
@@ -999,36 +1014,53 @@ export function DataTable<TData extends RowData>({
                               const label = getColumnTitle(column)
                               const dir = column.getIsSorted()
                               return (
-                                <React.Fragment key={column.id}>
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      column.toggleSorting(false, false)
-                                    }
-                                    className={cn(
-                                      dir === "asc" &&
-                                        "font-medium text-(--liquid-blue)"
-                                    )}
-                                  >
-                                    <ArrowUpIcon />
-                                    <span className="truncate">
-                                      {label} · {t.asc}
-                                    </span>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      column.toggleSorting(true, false)
-                                    }
-                                    className={cn(
-                                      dir === "desc" &&
-                                        "font-medium text-(--liquid-blue)"
-                                    )}
-                                  >
-                                    <ArrowDownIcon />
-                                    <span className="truncate">
-                                      {label} · {t.desc}
-                                    </span>
-                                  </DropdownMenuItem>
-                                </React.Fragment>
+                                <DropdownMenuSub key={column.id}>
+                                  <DropdownMenuSubTrigger>
+                                    <span className="min-w-0 flex-1 truncate">{label}</span>
+                                    {dir ? (
+                                      // aria-hidden：手机端用菜单项文字作下一页标题，不要带上这些标记。
+                                      <span
+                                        aria-hidden="true"
+                                        className="flex shrink-0 items-center gap-0.5 text-(--liquid-blue) in-data-highlighted:text-white in-data-popup-open:text-white"
+                                      >
+                                        {dir === "desc" ? <ArrowDownIcon /> : <ArrowUpIcon />}
+                                        {sorting.length > 1 ? (
+                                          <span dir="ltr" className="text-[11px] font-semibold tabular-nums">
+                                            {column.getSortIndex() + 1}
+                                          </span>
+                                        ) : null}
+                                      </span>
+                                    ) : null}
+                                  </DropdownMenuSubTrigger>
+                                  <DropdownMenuSubContent>
+                                    <DropdownMenuRadioGroup
+                                      value={dir || ""}
+                                      onValueChange={(value) =>
+                                        column.toggleSorting(value === "desc", true)
+                                      }
+                                    >
+                                      <DropdownMenuRadioItem value="asc">
+                                        <ArrowUpIcon />
+                                        {t.asc}
+                                      </DropdownMenuRadioItem>
+                                      <DropdownMenuRadioItem value="desc">
+                                        <ArrowDownIcon />
+                                        {t.desc}
+                                      </DropdownMenuRadioItem>
+                                    </DropdownMenuRadioGroup>
+                                    {dir ? (
+                                      <>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                          onClick={() => column.clearSorting()}
+                                        >
+                                          <XIcon />
+                                          {t.clearSort}
+                                        </DropdownMenuItem>
+                                      </>
+                                    ) : null}
+                                  </DropdownMenuSubContent>
+                                </DropdownMenuSub>
                               )
                             })}
                           </DropdownMenuGroup>
@@ -1166,6 +1198,7 @@ export function DataTable<TData extends RowData>({
                                   filterOption={
                                     isGroup ? undefined : options?.[header.column.id]
                                   }
+                                  multiSorted={sorting.length > 1}
                                   className={HEADER_JUSTIFY[headerAlign]}
                                 />
                               )}

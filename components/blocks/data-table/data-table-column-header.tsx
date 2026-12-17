@@ -15,6 +15,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
@@ -31,10 +34,13 @@ const headerActionActiveClassName =
 export function DataTableColumnHeader<TData extends RowData>({
   header,
   filterOption,
+  multiSorted = false,
   className,
 }: {
   header: DataTableHeader<TData>
   filterOption?: DataFilterOption
+  /** 有两列以上在排序：在排序按钮上标出这一列的优先级。 */
+  multiSorted?: boolean
   className?: string
 }) {
   "use no memo"
@@ -48,6 +54,7 @@ export function DataTableColumnHeader<TData extends RowData>({
         ? ArrowUpIcon
         : ChevronsUpDownIcon
 
+  const showPriority = multiSorted && Boolean(sorted)
   const filterLabel = t.filter
   const sortLabel = t.sort
 
@@ -87,27 +94,42 @@ export function DataTableColumnHeader<TData extends RowData>({
                 aria-label={sortLabel}
                 className={cn(
                   headerActionClassName,
-                  sorted && headerActionActiveClassName
+                  sorted && headerActionActiveClassName,
+                  showPriority && "w-auto gap-0.5 px-1"
                 )}
               />
             }
           >
             <SortIcon className="size-3.5" />
+            {showPriority ? (
+              <span dir="ltr" className="text-[10px] leading-none font-semibold tabular-nums">
+                {column.getSortIndex() + 1}
+              </span>
+            ) : null}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="md:min-w-36" title={sortLabel}>
-            <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
-              <ArrowUpIcon />
-              {t.asc}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
-              <ArrowDownIcon />
-              {t.desc}
-            </DropdownMenuItem>
+            {/* 多列排序：这里只改这一列，其他列的排序保留，先选的优先。 */}
+            <DropdownMenuRadioGroup
+              value={sorted || ""}
+              onValueChange={(value) => column.toggleSorting(value === "desc", true)}
+            >
+              <DropdownMenuRadioItem value="asc" closeOnClick>
+                <ArrowUpIcon />
+                {t.asc}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="desc" closeOnClick>
+                <ArrowDownIcon />
+                {t.desc}
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
             {sorted && (
-              <DropdownMenuItem onClick={() => column.clearSorting()}>
-                <XIcon />
-                {t.clearSort}
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => column.clearSorting()}>
+                  <XIcon />
+                  {t.clearSort}
+                </DropdownMenuItem>
+              </>
             )}
           </DropdownMenuContent>
         </DropdownMenu>
