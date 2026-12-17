@@ -1690,6 +1690,19 @@ export const DEMO_REGISTRY = {
     mobileHeight: 900,
     tabletHeight: 820,
   },
+  'data-table-pinned': {
+    title: '固定列表格',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTablePinnedDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTablePinnedDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/data-table',
+    mobileHeight: 560,
+    tabletHeight: 540,
+  },
   'table-demo': {
     title: '文件列表表格',
     component: dynamic(() =>

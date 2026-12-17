@@ -2,7 +2,12 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import {
+  BookOpenIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PanelLeftIcon,
+} from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
@@ -31,6 +36,8 @@ export const CHAPTER_LIST_MIN_SIZE = 20
 export const CHAPTER_LIST_MAX_SIZE = 60
 /** Space (px) between the two phone pages while one pushes the other. */
 const PAGE_GAP = 12
+/** Extra drag distance (px) past the minimum / collapsed edge before snapping (same as SettingsSplit / Sidebar). */
+const SNAP = 32
 /** Edge swipe on phones: share of the width, or speed (px/ms), past which releasing goes back. */
 const SWIPE_DISTANCE = 0.35
 const SWIPE_VELOCITY = 0.5
@@ -70,6 +77,14 @@ export interface ChapterSplitContextValue {
   view: ChapterSplitView
   /** Below the `768px` breakpoint, where only one pane is shown at a time. */
   isMobile: boolean
+  /** Whether the desktop list pane can be completely collapsed. */
+  collapsible: boolean
+  /** Whether the desktop list pane is currently collapsed (`width: 0`). */
+  collapsed: boolean
+  /** Sets the desktop list pane's collapsed state (no-op when `collapsible` is `false`). */
+  setCollapsed: (collapsed: boolean) => void
+  /** Toggles the desktop list pane between collapsed and expanded. */
+  toggleCollapsed: () => void
   /**
    * Call after the user picks something in the list pane (a list row, a tree
    * node, a search result…): on phones it pushes the content page in.
@@ -141,6 +156,17 @@ export interface ChapterSplitProps
   minSize?: number
   maxSize?: number
   /**
+   * Whether the desktop list pane can be completely collapsed (`0px`) via the
+   * divider handle or `ChapterSplitToggleButton`.
+   * @default true
+   */
+  collapsible?: boolean
+  /** Completely collapses the list pane on desktop (controlled). */
+  collapsed?: boolean
+  defaultCollapsed?: boolean
+  /** Fires whenever the desktop list pane collapses or expands; persist it to restore on reload. */
+  onCollapsedChange?: (collapsed: boolean) => void
+  /**
    * Liquid Glass panes; `false` renders them 100% opaque. Unset, it is
    * inherited from the surrounding surface.
    * @default true
@@ -190,6 +216,10 @@ function ChapterSplitRoot({
   onSizeChange,
   minSize = CHAPTER_LIST_MIN_SIZE,
   maxSize = CHAPTER_LIST_MAX_SIZE,
+  collapsible = true,
+  collapsed: collapsedProp,
+  defaultCollapsed = false,
+  onCollapsedChange,
   disableMotion: disableMotionProp,
   className,
   style,
@@ -213,6 +243,23 @@ function ChapterSplitRoot({
     clampSize(defaultSize),
     onSizeChange
   )
+  const [rawCollapsed, setRawCollapsed] = useControllable(
+    collapsedProp,
+    defaultCollapsed,
+    onCollapsedChange
+  )
+  const collapsed = collapsible && rawCollapsed
+  const setCollapsed = React.useCallback(
+    (next: boolean) => {
+      if (!collapsible) return
+      setRawCollapsed(next)
+    },
+    [collapsible, setRawCollapsed]
+  )
+  const toggleCollapsed = React.useCallback(() => {
+    if (!collapsible) return
+    setRawCollapsed(!collapsed)
+  }, [collapsible, collapsed, setRawCollapsed])
 
   const rootRef = React.useRef<HTMLDivElement>(null)
   const listPaneRef = React.useRef<HTMLElement>(null)
@@ -270,25 +317,32 @@ function ChapterSplitRoot({
   const sizeRef = React.useRef(size)
   sizeRef.current = size
   const dragRef = React.useRef<{
+    /** Measured from this point and pixel width; reset after every collapse / expand. */
     x: number
     /** `-1` in right-to-left layouts, where the list sits on the right. */
     sign: 1 | -1
-    size: number
-    width: number
+    widthPx: number
+    containerWidth: number
+    expanded: boolean
     moved: boolean
+    resized: boolean
   } | null>(null)
+  // The browser still dispatches a click after pointerup; a drag must not count as one.
+  const suppressClickRef = React.useRef(false)
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
-    const width = rootRef.current?.getBoundingClientRect().width ?? 0
-    if (width === 0) return
+    const containerWidth = rootRef.current?.getBoundingClientRect().width ?? 0
+    if (containerWidth === 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
     dragRef.current = {
       x: event.clientX,
       sign: isRtl(event.currentTarget) ? -1 : 1,
-      size: sizeRef.current,
-      width,
+      widthPx: collapsed ? 0 : (sizeRef.current / 100) * containerWidth,
+      containerWidth,
+      expanded: !collapsed,
       moved: false,
+      resized: false,
     }
   }
 
@@ -301,32 +355,76 @@ function ChapterSplitRoot({
       drag.moved = true
       setResizing(true)
     }
-    // Live size while dragging; `onSizeChange` fires once on release.
-    sizeRef.current = clampSize(drag.size + (offset / drag.width) * 100)
-    setSize(sizeRef.current, false)
+    const minPx = (minSize / 100) * drag.containerWidth
+    const nextPx = drag.widthPx + offset
+    if (drag.expanded) {
+      if (collapsible && nextPx < minPx - SNAP) {
+        setCollapsed(true)
+        Object.assign(drag, {
+          x: event.clientX,
+          widthPx: 0,
+          expanded: false,
+        })
+      } else {
+        // Live size while dragging; `onSizeChange` fires once on release.
+        sizeRef.current = clampSize((nextPx / drag.containerWidth) * 100)
+        drag.resized = true
+        setSize(sizeRef.current, false)
+      }
+    } else if (collapsible && nextPx > SNAP) {
+      sizeRef.current = clampSize(minSize)
+      drag.resized = true
+      setSize(sizeRef.current, false)
+      setCollapsed(false)
+      Object.assign(drag, {
+        x: event.clientX,
+        widthPx: minPx,
+        expanded: true,
+      })
+    }
   }
 
   const handlePointerEnd = () => {
     const drag = dragRef.current
     dragRef.current = null
     if (!drag?.moved) return
+    suppressClickRef.current = true
     setResizing(false)
-    setSize(sizeRef.current)
+    if (drag.resized) setSize(sizeRef.current)
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    let target: number | undefined
-    if (event.key === "Home") target = minSize
-    else if (event.key === "End") target = maxSize
-    else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    if (collapsible && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault()
+      toggleCollapsed()
+      return
+    }
+    if (event.key === "Home") {
+      event.preventDefault()
+      if (collapsed) return
+      if (collapsible && size <= minSize) setCollapsed(true)
+      else setSize(clampSize(minSize))
+      return
+    }
+    if (event.key === "End") {
+      event.preventDefault()
+      if (collapsed) setCollapsed(false)
+      setSize(clampSize(maxSize))
+      return
+    }
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault()
       const step = event.shiftKey ? 10 : 2
       const widens =
         event.key === (isRtl(event.currentTarget) ? "ArrowLeft" : "ArrowRight")
-      target = size + (widens ? step : -step)
+      if (collapsed) {
+        if (widens) setCollapsed(false)
+        return
+      }
+      const next = size + (widens ? step : -step)
+      if (collapsible && next < minSize) setCollapsed(true)
+      else setSize(clampSize(next))
     }
-    if (target === undefined) return
-    event.preventDefault()
-    setSize(clampSize(target))
   }
 
   // ── Phone edge swipe back ────────────────────────────────────────────────
@@ -404,8 +502,26 @@ function ChapterSplitRoot({
   }
 
   const navigation = React.useMemo<ChapterSplitContextValue>(
-    () => ({ view, isMobile, showContent, showList }),
-    [view, isMobile, showContent, showList]
+    () => ({
+      view,
+      isMobile,
+      collapsible,
+      collapsed,
+      setCollapsed,
+      toggleCollapsed,
+      showContent,
+      showList,
+    }),
+    [
+      view,
+      isMobile,
+      collapsible,
+      collapsed,
+      setCollapsed,
+      toggleCollapsed,
+      showContent,
+      showList,
+    ]
   )
 
   return (
@@ -428,6 +544,7 @@ function ChapterSplitRoot({
           ref={rootRef}
           data-slot="chapter-split"
           data-view={view}
+          data-collapsed={collapsed || undefined}
           data-resizing={resizing || undefined}
           style={
             { "--chapter-split-size": `${size}%`, ...style } as React.CSSProperties
@@ -445,19 +562,32 @@ function ChapterSplitRoot({
             tabIndex={0}
             aria-orientation="vertical"
             aria-controls={listId}
+            aria-expanded={collapsible ? !collapsed : undefined}
             aria-label={text.resize}
-            aria-valuenow={Math.round(size)}
-            aria-valuemin={minSize}
+            aria-valuenow={collapsed ? 0 : Math.round(size)}
+            aria-valuemin={collapsible ? 0 : minSize}
             aria-valuemax={maxSize}
             title={text.resize}
             data-slot="chapter-split-handle"
+            data-collapsed={collapsed || undefined}
             data-resizing={resizing || undefined}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerEnd}
             onPointerCancel={handlePointerEnd}
             onKeyDown={handleKeyDown}
-            onDoubleClick={() => setSize(clampSize(defaultSize))}
+            onClick={(event) => {
+              if (!collapsible) return
+              event.preventDefault()
+              if (suppressClickRef.current) {
+                suppressClickRef.current = false
+                return
+              }
+              toggleCollapsed()
+            }}
+            onDoubleClick={() => {
+              if (!collapsible) setSize(clampSize(defaultSize))
+            }}
             // Same grip as Sidebar / SettingsSplit: a resting bar that turns accent and grows on hover / drag.
             // `order` keeps it between the panes whatever order they are written in.
             className="group/handle hidden w-3 shrink-0 cursor-col-resize touch-none items-center justify-center outline-none md:order-2 md:flex"
@@ -582,6 +712,7 @@ export function ChapterSplitList({
   children,
   ...props
 }: ChapterSplitListProps) {
+  const { collapsed, isMobile } = useChapterSplit()
   const {
     text,
     reduceMotion,
@@ -601,6 +732,8 @@ export function ChapterSplitList({
       id={listId}
       glass={glass}
       data-slot="chapter-split-list"
+      data-collapsed={collapsed || undefined}
+      aria-hidden={collapsed && !isMobile ? true : undefined}
       aria-labelledby={heading !== null ? headingId : undefined}
       style={
         swipe
@@ -613,10 +746,15 @@ export function ChapterSplitList({
           : style
       }
       className={cn(
-        "md:order-1 md:w-(--chapter-split-size) md:shrink-0",
+        "md:order-1 md:shrink-0",
+        collapsed
+          ? "md:pointer-events-none md:invisible md:w-0 md:opacity-0"
+          : "md:w-(--chapter-split-size)",
         !resizing &&
           !reduceMotion &&
-          "md:transition-[width] md:duration-200 md:ease-[cubic-bezier(0.22,1,0.36,1)]",
+          (collapsed
+            ? "md:transition-[width,opacity,visibility] md:duration-200 md:ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "md:transition-[width,opacity] md:duration-200 md:ease-[cubic-bezier(0.22,1,0.36,1)]"),
         pageClassName,
         className
       )}
@@ -697,6 +835,7 @@ export function ChapterSplitContent({
   children,
   ...props
 }: ChapterSplitContentProps) {
+  const { collapsible } = useChapterSplit()
   const {
     reduceMotion,
     swipe,
@@ -747,6 +886,7 @@ export function ChapterSplitContent({
         )}
       >
         <ChapterSplitBackButton />
+        {collapsible ? <ChapterSplitToggleButton className="-ms-1.5" /> : null}
         <div className="min-w-0 flex-1 text-center md:text-start">
           {hasTitle ? (
             <h2
@@ -836,6 +976,47 @@ export function ChapterSplitBackButton({
       {...props}
     >
       {children ?? <ChevronLeftIcon className="size-5 rtl:rotate-180" />}
+    </Button>
+  )
+}
+
+export type ChapterSplitToggleButtonProps = React.ComponentProps<typeof Button>
+
+/**
+ * Desktop sidebar toggle button (collapses or expands `ChapterSplitList` to
+ * `0px`). Rendered automatically in the built-in `ChapterSplitContent` header
+ * when `collapsible` is `true`, and exported for custom headers (`header={false}`).
+ * Hidden on phones, where `ChapterSplitBackButton` handles navigation.
+ */
+export function ChapterSplitToggleButton({
+  variant = "ghost",
+  size = "icon-sm",
+  className,
+  onClick,
+  children,
+  ...props
+}: ChapterSplitToggleButtonProps) {
+  const { collapsible, collapsed, toggleCollapsed } = useChapterSplit()
+  const { text, listId } = usePaneContext("ChapterSplitToggleButton")
+  if (!collapsible) return null
+  const label = collapsed ? text.expand : text.collapse
+  return (
+    <Button
+      variant={variant}
+      size={size}
+      data-slot="chapter-split-toggle"
+      aria-controls={listId}
+      aria-expanded={!collapsed}
+      aria-label={label}
+      title={label}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) toggleCollapsed()
+      }}
+      className={cn("hidden shrink-0 md:inline-flex", className)}
+      {...props}
+    >
+      {children ?? <PanelLeftIcon className="rtl:rotate-180" />}
     </Button>
   )
 }

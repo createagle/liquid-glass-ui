@@ -8,12 +8,15 @@ export {
   type DataTableView,
 } from "./data-table"
 export type {
+  ColumnPinningPosition,
+  ColumnPinningState,
   DataFilterOption,
   DataFilterOptions,
   DataTableAlign,
   DataTableColumn,
   DataTableColumnDef,
   DataTableColumnMeta,
+  DataTableColumnPinning,
   DataTableInstance,
   DataTableQuery,
   DataTableRow,

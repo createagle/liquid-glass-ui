@@ -2211,13 +2211,15 @@
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/button-group.json",
         "https://liquid-glass-ui.createagle.top/r/button.json",
+        "https://liquid-glass-ui.createagle.top/r/chapter-split.json",
         "https://liquid-glass-ui.createagle.top/r/dialog.json",
         "https://liquid-glass-ui.createagle.top/r/input-group.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
         "https://liquid-glass-ui.createagle.top/r/spinner.json",
-        "https://liquid-glass-ui.createagle.top/r/tabs.json"
+        "https://liquid-glass-ui.createagle.top/r/tabs.json",
+        "https://liquid-glass-ui.createagle.top/r/tree.json"
       ]
     },
     {

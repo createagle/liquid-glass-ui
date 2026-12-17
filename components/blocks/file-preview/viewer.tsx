@@ -10,9 +10,18 @@ import {
   type PreviewToolbarRenderContext,
 } from "@open-file-viewer/core"
 import {
+  ArchiveIcon,
+  BoxIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  DatabaseIcon,
   DownloadIcon,
+  FileCodeIcon,
+  FileIcon,
+  FileTextIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  ImageIcon,
   Maximize2Icon,
   Minimize2Icon,
   PrinterIcon,
@@ -25,6 +34,12 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 
+import {
+  ChapterSplit,
+  ChapterSplitContent,
+  ChapterSplitList,
+  useChapterSplit,
+} from "@/components/blocks/chapter-split"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import {
@@ -35,6 +50,7 @@ import {
 } from "@/components/ui/input-group"
 import { useLiquidGlassLocale } from "@/components/ui/liquid-glass-provider"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tree } from "@/components/ui/tree"
 
 import {
   isSafePreviewSource,
@@ -64,11 +80,21 @@ const COPY_ICON = svgMask(
 )
 
 /**
- * Archive sidebar: the library draws emoji per extension. Each icon is tagged
- * with a kind (`data-kind`) and drawn as a Lucide icon in an Apple system
- * color instead. Kinds follow open-file-viewer's six format groups.
+ * Archive sidebar: the library lists archive files flat with emoji icons. We
+ * bridge `.ofv-archive-tree` to our `<Tree>` component and classify each entry
+ * into open-file-viewer's six format groups for Apple system-colored Lucide icons.
  */
-const FILE_KINDS: Record<string, readonly string[]> = {
+type ArchiveFileKind =
+  | "folder"
+  | "document"
+  | "media"
+  | "code"
+  | "engineering"
+  | "archive"
+  | "data"
+  | "file"
+
+const FILE_KINDS: Record<Exclude<ArchiveFileKind, "folder" | "file">, readonly string[]> = {
   // PDF / Office
   document: [
     "pdf",
@@ -236,12 +262,17 @@ const FILE_KINDS: Record<string, readonly string[]> = {
     "webarchive",
   ],
 }
-const KIND_BY_EXTENSION = new Map(
-  Object.entries(FILE_KINDS).flatMap(([kind, extensions]) =>
+const KIND_BY_EXTENSION = new Map<string, ArchiveFileKind>(
+  (
+    Object.entries(FILE_KINDS) as [
+      Exclude<ArchiveFileKind, "folder" | "file">,
+      readonly string[],
+    ][]
+  ).flatMap(([kind, extensions]) =>
     extensions.map((extension) => [extension, kind] as const)
   )
 )
-function fileKind(name: string, isFolder: boolean) {
+function fileKind(name: string, isFolder: boolean): ArchiveFileKind {
   if (isFolder) return "folder"
   const extension = name.includes(".")
     ? name.split(".").pop()!.toLowerCase()
@@ -249,67 +280,48 @@ function fileKind(name: string, isFolder: boolean) {
   return KIND_BY_EXTENSION.get(extension) ?? "file"
 }
 
-const FILE_PATH =
-  '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>'
-const KIND_ICONS: Record<string, { icon: string; color: string }> = {
-  // lucide: folder
-  folder: {
-    icon: svgMask(
-      '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>'
-    ),
-    color: "#00c0e8",
-  },
-  // lucide: file-text
-  document: {
-    icon: svgMask(
-      `${FILE_PATH}<path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>`
-    ),
-    color: "var(--liquid-blue, #0088ff)",
-  },
-  // lucide: image
-  media: {
-    icon: svgMask(
-      '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>'
-    ),
-    color: "#cb30e0",
-  },
-  // lucide: file-code
-  code: {
-    icon: svgMask(
-      `${FILE_PATH}<path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/>`
-    ),
-    color: "#6155f5",
-  },
-  // lucide: box
-  engineering: {
-    icon: svgMask(
-      '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'
-    ),
-    color: "#ff8d28",
-  },
-  // lucide: archive
-  archive: {
-    icon: svgMask(
-      '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>'
-    ),
-    color: "#a2845e",
-  },
-  // lucide: database
-  data: {
-    icon: svgMask(
-      '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>'
-    ),
-    color: "#34c759",
-  },
-  // lucide: file
-  file: { icon: svgMask(FILE_PATH), color: "#8e8e93" },
+const ARCHIVE_KIND_COLORS: Record<ArchiveFileKind, string> = {
+  folder: "#00c0e8",
+  document: "var(--liquid-blue, #0088ff)",
+  media: "#cb30e0",
+  code: "#6155f5",
+  engineering: "#ff8d28",
+  archive: "#a2845e",
+  data: "#34c759",
+  file: "#8e8e93",
 }
-const ARCHIVE_ICON_CSS = Object.entries(KIND_ICONS)
-  .map(
-    ([kind, { icon, color }]) =>
-      `[data-slot="file-preview"] .ofv-archive-item-icon[data-kind="${kind}"] { --fp-icon: ${icon}; color: ${color}; }`
-  )
-  .join("\n")
+
+function ArchiveNodeIcon({
+  kind,
+  expanded,
+}: {
+  kind: ArchiveFileKind
+  expanded: boolean
+}) {
+  const style = { color: ARCHIVE_KIND_COLORS[kind] }
+  switch (kind) {
+    case "folder":
+      return expanded ? (
+        <FolderOpenIcon style={style} />
+      ) : (
+        <FolderIcon style={style} />
+      )
+    case "document":
+      return <FileTextIcon style={style} />
+    case "media":
+      return <ImageIcon style={style} />
+    case "code":
+      return <FileCodeIcon style={style} />
+    case "engineering":
+      return <BoxIcon style={style} />
+    case "archive":
+      return <ArchiveIcon style={style} />
+    case "data":
+      return <DatabaseIcon style={style} />
+    default:
+      return <FileIcon style={style} />
+  }
+}
 
 const VIEWER_THEME_CSS = `
 [data-slot="file-preview"] .ofv-root {
@@ -419,25 +431,33 @@ const VIEWER_THEME_CSS = `
   background: var(--ofv-accent-soft);
   color: var(--ofv-accent);
 }
-/* Collapsed archive sidebar: the hidden title is 0px wide but the header's
-   8px gap remains, pushing the toggle 4px off center. */
-[data-slot="file-preview"] .ofv-archive-layout.is-sidebar-collapsed .ofv-archive-header { gap: 0; }
-[data-slot="file-preview"] .ofv-archive-item-icon[data-kind] {
-  position: relative;
-  height: 18px;
-  font-size: 0;
+/* Native archive layout is replaced by our ChapterSplit + Tree via a portal. */
+[data-slot="file-preview"] .ofv-archive:has(> [data-slot="file-preview-archive-host"]) {
+  padding: 10px;
+  background: transparent;
 }
-[data-slot="file-preview"] .ofv-archive-item-icon[data-kind]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 17px;
-  height: 17px;
-  background-color: currentColor;
-  mask: var(--fp-icon) center / contain no-repeat;
+@media (min-width: 768px) {
+  [data-slot="file-preview"] .ofv-archive:has(> [data-slot="file-preview-archive-host"]) {
+    padding: 12px;
+  }
 }
-${ARCHIVE_ICON_CSS}
+[data-slot="file-preview"] .ofv-archive-layout[data-fp-archive-replaced] {
+  display: none !important;
+}
+[data-slot="file-preview"] [data-slot="file-preview-archive-host"] {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+[data-slot="file-preview"] [data-slot="file-preview-archive-host"] [data-slot="chapter-split-body"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+[data-slot="file-preview"] [data-slot="file-preview-archive-host"] .ofv-archive-main {
+  height: 100%;
+}
 /* Native sheet / XMind tablists are bridged to our Tabs component via portals. */
 [data-slot="file-preview"] :is(.ofv-tabs, .ofv-xmind-tabs)[data-fp-tabs-replaced] {
   display: none !important;
@@ -541,6 +561,137 @@ function areTabGroupsEqual(a: ViewerTabGroup[], b: ViewerTabGroup[]) {
   return true
 }
 
+interface ArchiveTreeNode {
+  id: string
+  name: string
+  path: string
+  kind: ArchiveFileKind
+  isFolder: boolean
+  button?: HTMLButtonElement
+  children?: ArchiveTreeNode[]
+}
+
+interface ViewerArchiveView {
+  id: string
+  container: HTMLDivElement
+  mainPanel: HTMLElement
+  nodes: ArchiveTreeNode[]
+  nodeById: Map<string, ArchiveTreeNode>
+  fileCount: number
+  activeId: string | null
+  ariaLabel?: string
+}
+
+function normalizeArchivePath(raw: string): string[] {
+  const normalized = raw
+    .replace(/\\/g, "/")
+    .replace(/^(?:\.\/|\/)+/, "")
+    .replace(/\/+/g, "/")
+    .replace(/\/+$/, "")
+  const parts = normalized
+    .split("/")
+    .filter((part) => part.length > 0 && part !== ".")
+  return parts.length > 0 ? parts : [raw || "file"]
+}
+
+function buildArchiveTree(
+  buttons: HTMLButtonElement[],
+  paths: string[]
+): {
+  nodes: ArchiveTreeNode[]
+  buttonToId: Map<HTMLButtonElement, string>
+  nodeById: Map<string, ArchiveTreeNode>
+} {
+  const roots: ArchiveTreeNode[] = []
+  const folders = new Map<string, ArchiveTreeNode>()
+  const fileCounts = new Map<string, number>()
+  const buttonToId = new Map<HTMLButtonElement, string>()
+  const nodeById = new Map<string, ArchiveTreeNode>()
+
+  for (let i = 0; i < buttons.length; i++) {
+    const button = buttons[i]
+    const rawPath = paths[i]
+    const segments = normalizeArchivePath(rawPath)
+    let siblings = roots
+
+    for (let depth = 0; depth < segments.length - 1; depth++) {
+      const dirKey = segments.slice(0, depth + 1).join("/")
+      let folder = folders.get(dirKey)
+      if (!folder) {
+        folder = {
+          id: `dir:${dirKey}`,
+          name: segments[depth],
+          path: dirKey,
+          kind: "folder",
+          isFolder: true,
+          children: [],
+        }
+        folders.set(dirKey, folder)
+        nodeById.set(folder.id, folder)
+        siblings.push(folder)
+      }
+      siblings = folder.children!
+    }
+
+    const fileName = segments[segments.length - 1]
+    const normalizedPath = segments.join("/")
+    const count = (fileCounts.get(normalizedPath) ?? 0) + 1
+    fileCounts.set(normalizedPath, count)
+    const fileId =
+      count === 1
+        ? `file:${normalizedPath}`
+        : `file:${normalizedPath}#${count}`
+
+    const fileNode: ArchiveTreeNode = {
+      id: fileId,
+      name: fileName,
+      path: rawPath || normalizedPath,
+      kind: fileKind(fileName, false),
+      isFolder: false,
+      button,
+    }
+    siblings.push(fileNode)
+    buttonToId.set(button, fileId)
+    nodeById.set(fileId, fileNode)
+  }
+
+  const sortNodes = (nodes: ArchiveTreeNode[]) => {
+    nodes.sort((a, b) => {
+      if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1
+      return a.name.localeCompare(b.name, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      })
+    })
+    for (const node of nodes) {
+      if (node.children) sortNodes(node.children)
+    }
+  }
+  sortNodes(roots)
+
+  return { nodes: roots, buttonToId, nodeById }
+}
+
+function areArchiveViewsEqual(a: ViewerArchiveView[], b: ViewerArchiveView[]) {
+  if (a.length !== b.length) return false
+  for (let i = 0; i < a.length; i++) {
+    const ga = a[i]
+    const gb = b[i]
+    if (
+      ga.id !== gb.id ||
+      ga.container !== gb.container ||
+      ga.mainPanel !== gb.mainPanel ||
+      ga.nodes !== gb.nodes ||
+      ga.fileCount !== gb.fileCount ||
+      ga.activeId !== gb.activeId ||
+      ga.ariaLabel !== gb.ariaLabel
+    ) {
+      return false
+    }
+  }
+  return true
+}
+
 export default function Viewer({
   source,
   name,
@@ -571,6 +722,9 @@ export default function Viewer({
   const hostRef = React.useRef<HTMLDivElement>(null)
   const [ctx, setCtx] = React.useState<PreviewToolbarRenderContext | null>(null)
   const [tabGroups, setTabGroups] = React.useState<ViewerTabGroup[]>([])
+  const [archiveViews, setArchiveViews] = React.useState<ViewerArchiveView[]>(
+    []
+  )
   const [failure, setFailure] = React.useState<string | null>(null)
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
@@ -748,14 +902,158 @@ export default function Viewer({
       )
     }
 
+    // Bridge native archive layouts (`.ofv-archive-layout`) to our React
+    // `<ChapterSplit>` + `<Tree>` via sibling portal hosts: the native layout
+    // stays hidden (driving extraction when a leaf button is clicked), while
+    // `.ofv-archive-main` is mounted into `<ChapterSplitContent>`.
+    const trackedArchives = new Map<
+      HTMLElement,
+      {
+        id: string
+        container: HTMLDivElement
+        mainPanel: HTMLElement
+        buttons: HTMLButtonElement[]
+        paths: string[]
+        nodes: ArchiveTreeNode[]
+        buttonToId: Map<HTMLButtonElement, string>
+        nodeById: Map<string, ArchiveTreeNode>
+      }
+    >()
+    let nextArchiveId = 0
+
+    const restoreArchive = (
+      layout: HTMLElement,
+      entry: {
+        container: HTMLDivElement
+        mainPanel: HTMLElement
+      }
+    ) => {
+      if (layout.isConnected && entry.mainPanel.parentElement !== layout) {
+        layout.append(entry.mainPanel)
+      }
+      entry.container.remove()
+      delete layout.dataset.fpArchiveReplaced
+      layout.removeAttribute("aria-hidden")
+    }
+
+    const syncArchiveViews = () => {
+      if (disposed) return
+      const found = new Set(
+        host.querySelectorAll<HTMLElement>(".ofv-archive-layout")
+      )
+
+      for (const [layout, entry] of trackedArchives) {
+        if (!found.has(layout) || !layout.isConnected) {
+          restoreArchive(layout, entry)
+          trackedArchives.delete(layout)
+        }
+      }
+
+      const nextViews: ViewerArchiveView[] = []
+      for (const layout of found) {
+        const nativeTree = layout.querySelector<HTMLElement>(".ofv-archive-tree")
+        const buttons = nativeTree
+          ? Array.from(
+              nativeTree.querySelectorAll<HTMLButtonElement>(
+                "button.ofv-archive-item"
+              )
+            )
+          : []
+        if (buttons.length === 0) {
+          const stale = trackedArchives.get(layout)
+          if (stale) {
+            restoreArchive(layout, stale)
+            trackedArchives.delete(layout)
+          }
+          continue
+        }
+
+        const paths = buttons.map(
+          (button) =>
+            button.title ||
+            button.querySelector(".ofv-archive-item-name")?.textContent?.trim() ||
+            ""
+        )
+
+        let entry = trackedArchives.get(layout)
+        if (!entry) {
+          const mainPanel = layout.querySelector<HTMLElement>(".ofv-archive-main")
+          if (!mainPanel) continue
+          const container = document.createElement("div")
+          container.dataset.slot = "file-preview-archive-host"
+          layout.before(container)
+          layout.dataset.fpArchiveReplaced = "true"
+          layout.setAttribute("aria-hidden", "true")
+          const built = buildArchiveTree(buttons, paths)
+          entry = {
+            id: `fp-archive-${++nextArchiveId}`,
+            container,
+            mainPanel,
+            buttons,
+            paths,
+            nodes: built.nodes,
+            buttonToId: built.buttonToId,
+            nodeById: built.nodeById,
+          }
+          trackedArchives.set(layout, entry)
+        } else {
+          if (entry.container.parentElement !== layout.parentElement) {
+            layout.before(entry.container)
+          }
+          const unchanged =
+            entry.buttons.length === buttons.length &&
+            entry.buttons.every(
+              (button, index) =>
+                button === buttons[index] && entry!.paths[index] === paths[index]
+            )
+          if (!unchanged) {
+            const built = buildArchiveTree(buttons, paths)
+            entry.buttons = buttons
+            entry.paths = paths
+            entry.nodes = built.nodes
+            entry.buttonToId = built.buttonToId
+            entry.nodeById = built.nodeById
+          }
+        }
+
+        const activeButton = buttons.find(
+          (button) =>
+            button.getAttribute("aria-current") === "true" ||
+            button.classList.contains("is-active")
+        )
+        const activeId = activeButton
+          ? (entry.buttonToId.get(activeButton) ?? null)
+          : null
+
+        nextViews.push({
+          id: entry.id,
+          container: entry.container,
+          mainPanel: entry.mainPanel,
+          nodes: entry.nodes,
+          nodeById: entry.nodeById,
+          fileCount: buttons.length,
+          activeId,
+          ariaLabel: name || undefined,
+        })
+      }
+
+      setArchiveViews((prev) =>
+        areArchiveViewsEqual(prev, nextViews) ? prev : nextViews
+      )
+    }
+
     // Decorate what the library draws: the code view's buttons show icons only,
-    // so give them their label as a tooltip; tag archive icons with a file kind;
-    // bridge native tablists to our Tabs component.
+    // so give them their label as a tooltip; bridge native tablists and archive
+    // layouts to our Tabs and ChapterSplit + Tree components.
     const observer = new MutationObserver((records) => {
       const relevant = records.some((record) => {
         const node = record.target
         const el = node instanceof HTMLElement ? node : node.parentElement
-        return !el?.closest('[data-slot="file-preview-tabs-host"]')
+        if (!el) return true
+        if (el.closest('[data-slot="file-preview-tabs-host"]')) return false
+        if (el.closest(".ofv-archive-main")) return true
+        if (el.closest('[data-slot="file-preview-archive-host"]')) return false
+        return true
       })
       if (!relevant) return
 
@@ -764,26 +1062,17 @@ export default function Viewer({
         .forEach((button) => {
           button.title = button.textContent ?? ""
         })
-      host
-        .querySelectorAll<HTMLElement>(
-          ".ofv-archive-item-icon:not([data-kind])"
-        )
-        .forEach((icon) => {
-          const name = icon.parentElement?.title ?? ""
-          // Folders end in "/" in archive listings, and get the 📁 emoji.
-          const isFolder =
-            name.endsWith("/") || icon.textContent === "\u{1F4C1}"
-          icon.dataset.kind = fileKind(name, isFolder)
-        })
       syncTabGroups()
+      syncArchiveViews()
     })
     observer.observe(host, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["aria-selected", "class"],
+      attributeFilter: ["aria-selected", "aria-current", "class"],
     })
     syncTabGroups()
+    syncArchiveViews()
 
     return () => {
       disposed = true
@@ -796,6 +1085,11 @@ export default function Viewer({
       }
       trackedTablists.clear()
       setTabGroups([])
+      for (const [layout, entry] of trackedArchives) {
+        restoreArchive(layout, entry)
+      }
+      trackedArchives.clear()
+      setArchiveViews([])
       clearTimeout(timerRef.current)
       viewer.destroy()
       setCtx(null)
@@ -879,7 +1173,137 @@ export default function Viewer({
             )
           : null
       )}
+      {archiveViews.map((group) =>
+        group.container.isConnected
+          ? createPortal(
+              <ArchiveSplitView
+                group={group}
+                archiveName={name}
+                glass={glass}
+                onSelectFile={(id, button) => {
+                  if (group.activeId === id) return
+                  setArchiveViews((prev) =>
+                    prev.map((entry) =>
+                      entry.id === group.id
+                        ? { ...entry, activeId: id }
+                        : entry
+                    )
+                  )
+                  button.click()
+                }}
+              />,
+              group.container,
+              group.id
+            )
+          : null
+      )}
     </>
+  )
+}
+
+function ArchiveMainMount({ mainPanel }: { mainPanel: HTMLElement }) {
+  const slotRef = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    const slot = slotRef.current
+    if (!slot) return
+    if (mainPanel.parentElement !== slot) {
+      slot.append(mainPanel)
+    }
+  }, [mainPanel])
+  return (
+    <div
+      ref={slotRef}
+      data-slot="file-preview-archive-main-slot"
+      className="flex h-full min-h-0 min-w-0 flex-1 flex-col"
+    />
+  )
+}
+
+function ArchiveTreeList({
+  group,
+  glass,
+  onSelectFile,
+}: {
+  group: ViewerArchiveView
+  glass?: boolean
+  onSelectFile: (id: string, button: HTMLButtonElement) => void
+}) {
+  const { showContent } = useChapterSplit()
+  return (
+    <Tree<ArchiveTreeNode>
+      data={group.nodes}
+      glass={glass}
+      selectedId={group.activeId}
+      showSelectedCheck={false}
+      getSelectable={(node) => !node.isFolder}
+      renderIcon={(node, { expanded }) => (
+        <ArchiveNodeIcon kind={node.kind} expanded={expanded} />
+      )}
+      renderLabel={(node) => (
+        <span className="block truncate" title={node.path}>
+          {node.name}
+        </span>
+      )}
+      onSelect={(id, node) => {
+        if (!node.button) return
+        onSelectFile(id, node.button)
+        showContent()
+      }}
+      aria-label={group.ariaLabel}
+    />
+  )
+}
+
+function ArchiveSplitView({
+  group,
+  archiveName,
+  glass,
+  onSelectFile,
+}: {
+  group: ViewerArchiveView
+  archiveName: string
+  glass?: boolean
+  onSelectFile: (id: string, button: HTMLButtonElement) => void
+}) {
+  const activeNode = group.activeId ? group.nodeById.get(group.activeId) : null
+  return (
+    <ChapterSplit
+      defaultView="list"
+      defaultSize={30}
+      minSize={18}
+      maxSize={55}
+      glass={glass}
+      className="h-full min-h-0 w-full"
+    >
+      <ChapterSplitList
+        title={
+          archiveName ? (
+            <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
+              <span className="truncate">{archiveName}</span>
+              <span
+                dir="ltr"
+                className="shrink-0 text-[13px] font-normal text-muted-foreground tabular-nums md:text-[12px]"
+              >
+                ({group.fileCount})
+              </span>
+            </span>
+          ) : undefined
+        }
+      >
+        <ArchiveTreeList
+          group={group}
+          glass={glass}
+          onSelectFile={onSelectFile}
+        />
+      </ChapterSplitList>
+      <ChapterSplitContent
+        title={activeNode?.name ?? archiveName}
+        scrollKey={group.activeId}
+        className="min-h-0"
+      >
+        <ArchiveMainMount mainPanel={group.mainPanel} />
+      </ChapterSplitContent>
+    </ChapterSplit>
   )
 }
 

@@ -6,6 +6,8 @@ import {
   functionalUpdate,
   useTable,
   type ColumnFiltersState,
+  type ColumnPinningPosition,
+  type ColumnPinningState,
   type ColumnVisibilityState,
   type ExpandedState,
   type PaginationState,
@@ -87,6 +89,8 @@ import {
   type DataTableAlign,
   type DataTableColumn,
   type DataTableColumnDef,
+  type DataTableColumnPinning,
+  type DataTableHeader,
   type DataTableQuery,
   type DataTableRow,
 } from "./features"
@@ -180,6 +184,15 @@ function toFilterMap(filters: ColumnFiltersState) {
   return Object.fromEntries(filters.map((filter) => [filter.id, filter.value]))
 }
 
+function normalizePinning(
+  pinning?: DataTableColumnPinning
+): ColumnPinningState {
+  return {
+    start: pinning?.start ? [...pinning.start] : [],
+    end: pinning?.end ? [...pinning.end] : [],
+  }
+}
+
 export type DataTableView = TableView
 export type DataTableGridColumns = TableGridColumns
 
@@ -207,6 +220,18 @@ export interface DataTableProps<TData extends RowData> {
   /** 传了才能勾选行。选中状态也由页面掌管，翻页后仍然保留。 */
   rowSelection?: RowSelectionState
   onRowSelectionChange?: (selection: RowSelectionState) => void
+  /**
+   * 是否允许用户在列头菜单中固定 / 取消固定列。
+   * 传入了 `defaultColumnPinning` / `columnPinning` / `onColumnPinningChange` 时默认为 `true`，否则默认为 `false`；
+   * 显式传 `false` 可保留固定列但禁止用户修改。
+   */
+  enableColumnPinning?: boolean
+  /** 初始固定列（非受控），使用逻辑方向 `start`（LTR 左侧）/ `end`（LTR 右侧）。 */
+  defaultColumnPinning?: DataTableColumnPinning
+  /** 受控固定列状态；与 `onColumnPinningChange` 搭配使用。 */
+  columnPinning?: DataTableColumnPinning
+  /** 固定列变化回调。 */
+  onColumnPinningChange?: (pinning: ColumnPinningState) => void
   filterOptions?: DataFilterOptions<TData>
   /** 工具栏右侧的额外按钮，比如「新增」。 */
   extraBars?: React.ReactNode
@@ -316,6 +341,10 @@ export function DataTable<TData extends RowData>({
   onChange,
   rowSelection,
   onRowSelectionChange,
+  enableColumnPinning,
+  defaultColumnPinning,
+  columnPinning: columnPinningProp,
+  onColumnPinningChange,
   filterOptions,
   extraBars,
   refresh,
@@ -359,6 +388,18 @@ export function DataTable<TData extends RowData>({
     userView ?? defaultView ?? (isMobile ? "grid" : "list")
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>({})
+  const [uncontrolledPinning, setUncontrolledPinning] =
+    React.useState<ColumnPinningState>(() =>
+      normalizePinning(defaultColumnPinning)
+    )
+  const isPinningControlled = columnPinningProp !== undefined
+  const rawPinning = isPinningControlled
+    ? normalizePinning(columnPinningProp)
+    : uncontrolledPinning
+  const hasPinningConfig = Boolean(
+    defaultColumnPinning || columnPinningProp || onColumnPinningChange
+  )
+  const canInteractPinning = enableColumnPinning ?? hasPinningConfig
   const [uncontrolledExpanded, setUncontrolledExpanded] =
     React.useState<ExpandedState>(
       () => defaultExpanded ?? (loadSubRows ? {} : true)
@@ -626,12 +667,39 @@ export function DataTable<TData extends RowData>({
           size: 40,
           enableHiding: false,
           enableSorting: false,
+          enablePinning: false,
           header: () => null,
           cell: () => <RowDragHandle label={t.dragHandle} />,
         },
         ...columns,
       ]
     : columns
+
+  // 有起始固定列时，拖动手柄列一并留在最前面，避免被固定列挤到中间。
+  const effectivePinning: ColumnPinningState =
+    showDragColumn && rawPinning.start.length > 0
+      ? {
+          start: [
+            DRAG_COLUMN_ID,
+            ...rawPinning.start.filter((id) => id !== DRAG_COLUMN_ID),
+          ],
+          end: rawPinning.end.filter((id) => id !== DRAG_COLUMN_ID),
+        }
+      : rawPinning
+
+  const handleColumnPinningChange = (
+    updater:
+      | ColumnPinningState
+      | ((old: ColumnPinningState) => ColumnPinningState)
+  ) => {
+    const rawNext = functionalUpdate(updater, effectivePinning)
+    const next: ColumnPinningState = {
+      start: rawNext.start.filter((id) => id !== DRAG_COLUMN_ID),
+      end: rawNext.end.filter((id) => id !== DRAG_COLUMN_ID),
+    }
+    if (!isPinningControlled) setUncontrolledPinning(next)
+    onColumnPinningChange?.(next)
+  }
 
   const table = useTable({
     features: dataTableFeatures,
@@ -648,6 +716,7 @@ export function DataTable<TData extends RowData>({
       columnFilters: draftFilters,
       rowSelection: selection,
       columnVisibility,
+      columnPinning: effectivePinning,
       expanded,
     },
     onPaginationChange: (updater) =>
@@ -662,6 +731,7 @@ export function DataTable<TData extends RowData>({
     onRowSelectionChange: (updater) =>
       onRowSelectionChange?.(functionalUpdate(updater, selection)),
     onColumnVisibilityChange: setColumnVisibility,
+    onColumnPinningChange: handleColumnPinningChange,
     onExpandedChange: handleExpandedChange,
     // 默认会在数据变化时把展开状态重置成全收起；树形表要保持当前展开状态，
     // 翻页、刷新或懒加载子行后不丢失用户的展开与收起操作。
@@ -672,9 +742,36 @@ export function DataTable<TData extends RowData>({
     rowCount: total,
     enableMultiSort: true,
     enableRowSelection: selectable,
+    enableColumnPinning: canInteractPinning,
   })
 
   const totalSize = table.getTotalSize()
+  const visibleLeafColumns = table.getVisibleLeafColumns()
+  const startPinnedColumns = visibleLeafColumns.filter(
+    (column) => column.getIsPinned() === "start"
+  )
+  const endPinnedColumns = visibleLeafColumns.filter(
+    (column) => column.getIsPinned() === "end"
+  )
+  const hasPinnedColumns =
+    startPinnedColumns.length > 0 || endPinnedColumns.length > 0
+  const lastStartPinnedId =
+    startPinnedColumns[startPinnedColumns.length - 1]?.id
+  const firstEndPinnedId = endPinnedColumns[0]?.id
+  const pinnedTotalSize = [...startPinnedColumns, ...endPinnedColumns].reduce(
+    (sum, column) => sum + column.getSize(),
+    0
+  )
+  const centerTotalSize = totalSize - pinnedTotalSize
+  const getColWidth = (column: DataTableColumn<TData>) => {
+    if (!hasPinnedColumns || centerTotalSize <= 0) {
+      return `${(column.getSize() / totalSize) * 100}%`
+    }
+    if (column.getIsPinned()) return `${column.getSize()}px`
+    return `calc((100% - ${pinnedTotalSize}px) * ${column.getSize() / centerTotalSize})`
+  }
+  const pinningKey = `${effectivePinning.start.join(",")}|${effectivePinning.end.join(",")}`
+  const visibilityKey = visibleLeafColumns.map((column) => column.id).join(",")
   const rows = table.getRowModel().rows
   const options = filterOptions as
     | Record<string, DataFilterOption | undefined>
@@ -742,7 +839,7 @@ export function DataTable<TData extends RowData>({
                     CELL_ALIGN[cell.column.columnDef.meta?.align ?? "start"]
                   )}
                   style={{
-                    width: `${(cell.column.getSize() / totalSize) * 100}%`,
+                    width: getColWidth(cell.column),
                   }}
                 >
                   {cell.column.id === DRAG_COLUMN_ID ? (
@@ -840,7 +937,7 @@ export function DataTable<TData extends RowData>({
     const content = box.querySelector("table")
     if (content) observer.observe(content)
     return () => observer.disconnect()
-  }, [currentView, hasSummary])
+  }, [currentView, hasSummary, pinningKey, visibilityKey])
 
   const renderGridLevel = (
     levelRows: DataTableRow<TData>[],
@@ -1158,20 +1255,20 @@ export function DataTable<TData extends RowData>({
                   style={{ minWidth: totalSize }}
                 >
                   {/* 列宽写在 <col> 上：table-fixed 只看第一行表头，第一行是跨列的分组时，
-                      浏览器会把分组宽度平均分给其中各列。 */}
+                      浏览器会把分组宽度平均分给其中各列。有固定列时固定列取精确像素宽，保证 sticky 偏移对齐。 */}
                   <colgroup>
-                    {table.getVisibleLeafColumns().map((column) => (
+                    {visibleLeafColumns.map((column) => (
                       <col
                         key={column.id}
                         style={{
-                          width: `${(column.getSize() / totalSize) * 100}%`,
+                          width: getColWidth(column),
                         }}
                       />
                     ))}
                   </colgroup>
                   {/* 表头吸顶。静止时不画底色：玻璃面板自己有一层，再叠一层会比其余部分深一截；
-                      有行滑到下面时才模糊它们、加上底色，文字不会互相透出。 */}
-                  <TableHeader className="sticky top-0 z-10 in-data-liquid-glass-opaque:bg-(--liquid-surface-sheet) in-data-scrolled:bg-(--liquid-surface-sheet) in-data-scrolled:backdrop-blur-md [&_tr]:border-0">
+                      底色画在各 <th> 上而非 <thead> 上，固定列同时吸顶与吸边时才不会叠两层底色。 */}
+                  <TableHeader className="sticky top-0 z-20 [&_tr]:border-0">
                     {table.getHeaderGroups().map((headerGroup) => (
                       <TableRow key={headerGroup.id} className="hover:bg-transparent">
                         {headerGroup.headers.map((header) => {
@@ -1184,13 +1281,23 @@ export function DataTable<TData extends RowData>({
                             meta?.headerAlign ??
                             meta?.align ??
                             (isGroup ? "center" : "start")
+                          const pin = getPinnedHeaderStyle(
+                            header,
+                            lastStartPinnedId,
+                            firstEndPinnedId
+                          )
                           return (
                             <TableHead
                               key={header.id}
                               colSpan={header.colSpan}
                               rowSpan={header.rowSpan > 1 ? header.rowSpan : undefined}
+                              data-pinned={pin.pinned || undefined}
+                              style={pin.style}
                               // 分隔线画成内阴影，边框跟着滚会断。
-                              className="shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12)] dark:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14)]"
+                              className={cn(
+                                "group/th in-data-liquid-glass-opaque:bg-(--liquid-surface-sheet) in-data-scrolled:bg-(--liquid-surface-sheet) in-data-scrolled:backdrop-blur-md",
+                                pin.className
+                              )}
                             >
                               {header.isPlaceholder && header.rowSpan <= 1 ? null : (
                                 <DataTableColumnHeader
@@ -1199,6 +1306,7 @@ export function DataTable<TData extends RowData>({
                                     isGroup ? undefined : options?.[header.column.id]
                                   }
                                   multiSorted={sorting.length > 1}
+                                  pinningEnabled={canInteractPinning && !isGroup}
                                   className={HEADER_JUSTIFY[headerAlign]}
                                 />
                               )}
@@ -1211,20 +1319,30 @@ export function DataTable<TData extends RowData>({
                   <TableBody>
                     {rows.length > 0 ? (
                       rows.map((row) => {
-                        const cells = row.getVisibleCells().map((cell) => (
-                          <TableCell
-                            key={cell.id}
-                            className={cn(
-                              "truncate",
-                              CELL_ALIGN[cell.column.columnDef.meta?.align ?? "start"]
-                            )}
-                          >
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
-                          </TableCell>
-                        ))
+                        const cells = row.getVisibleCells().map((cell) => {
+                          const pin = getPinnedCellStyle(
+                            cell.column,
+                            lastStartPinnedId,
+                            firstEndPinnedId
+                          )
+                          return (
+                            <TableCell
+                              key={cell.id}
+                              data-pinned={pin.pinned || undefined}
+                              style={pin.style}
+                              className={cn(
+                                "truncate",
+                                CELL_ALIGN[cell.column.columnDef.meta?.align ?? "start"],
+                                pin.className
+                              )}
+                            >
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
+                            </TableCell>
+                          )
+                        })
                         const state = row.getIsSelected() ? "selected" : undefined
                         const rowLoading = loadingRowIds.has(row.id)
                           ? ""
@@ -1278,13 +1396,13 @@ export function DataTable<TData extends RowData>({
                   {summaryRows ? (
                     // 合计行吸底，做法同表头：下面还有行被盖住时才加底色与模糊；
                     // 分隔线同样画成内阴影。底色加 !，否则压不过 TableFooter 自带的 dark: 底色。
-                    <TableFooter className="sticky bottom-0 z-10 border-0 in-data-liquid-glass-opaque:bg-(--liquid-surface-sheet)! in-data-scroll-more:bg-(--liquid-surface-sheet)! in-data-scroll-more:backdrop-blur-md [&_td]:shadow-[inset_0_0.5px_0_rgba(0,0,0,0.12)] dark:[&_td]:shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14)] [&_tr]:border-0">
+                    <TableFooter className="sticky bottom-0 z-20 border-0 in-data-liquid-glass-opaque:bg-(--liquid-surface-sheet)! in-data-scroll-more:bg-(--liquid-surface-sheet)! in-data-scroll-more:backdrop-blur-md [&_td]:shadow-[inset_0_0.5px_0_rgba(0,0,0,0.12)] dark:[&_td]:shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14)] [&_tr]:border-0">
                       {summaryRows}
                     </TableFooter>
                   ) : null}
                 </Table>
                 {loading && (
-                  <div className="absolute inset-0 z-20 grid place-items-center rounded-[22px] bg-white/35 md:rounded-[14px] dark:bg-black/30">
+                  <div className="absolute inset-0 z-30 grid place-items-center rounded-[22px] bg-white/35 md:rounded-[14px] dark:bg-black/30">
                     <Spinner className="size-6" />
                   </div>
                 )}
@@ -1373,13 +1491,113 @@ const HEADER_JUSTIFY: Record<DataTableAlign, string | undefined> = {
   end: "justify-end",
 }
 
-/** 表头吸顶、合计行吸底：分别在上面 / 下面有行被盖住时才加底色。 */
+/** 吸顶表头、吸底合计行与左右固定列：只在对应方向有内容被盖住时才加底色与边界阴影。 */
 function syncScrollEdges(box: HTMLElement) {
   box.toggleAttribute("data-scrolled", box.scrollTop > 0)
   box.toggleAttribute(
     "data-scroll-more",
     box.scrollTop + box.clientHeight < box.scrollHeight - 1
   )
+  const maxScrollX = Math.max(0, box.scrollWidth - box.clientWidth)
+  const scrollX = Math.min(maxScrollX, Math.abs(box.scrollLeft))
+  box.toggleAttribute("data-scroll-start", maxScrollX > 1 && scrollX > 1)
+  box.toggleAttribute(
+    "data-scroll-end",
+    maxScrollX > 1 && scrollX < maxScrollX - 1
+  )
+}
+
+const HEAD_BASE_SHADOW =
+  "shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12)] dark:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14)]"
+const HEAD_START_EDGE_SHADOW =
+  "in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12),inset_-0.5px_0_0_rgba(0,0,0,0.12),6px_0_12px_-6px_rgba(0,0,0,0.14)] dark:in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14),inset_-0.5px_0_0_rgba(255,255,255,0.14),6px_0_12px_-6px_rgba(0,0,0,0.45)] rtl:in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12),inset_0.5px_0_0_rgba(0,0,0,0.12),-6px_0_12px_-6px_rgba(0,0,0,0.14)] rtl:dark:in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14),inset_0.5px_0_0_rgba(255,255,255,0.14),-6px_0_12px_-6px_rgba(0,0,0,0.45)]"
+const HEAD_END_EDGE_SHADOW =
+  "in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12),inset_0.5px_0_0_rgba(0,0,0,0.12),-6px_0_12px_-6px_rgba(0,0,0,0.14)] dark:in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14),inset_0.5px_0_0_rgba(255,255,255,0.14),-6px_0_12px_-6px_rgba(0,0,0,0.45)] rtl:in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12),inset_-0.5px_0_0_rgba(0,0,0,0.12),6px_0_12px_-6px_rgba(0,0,0,0.14)] rtl:dark:in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14),inset_-0.5px_0_0_rgba(255,255,255,0.14),6px_0_12px_-6px_rgba(0,0,0,0.45)]"
+const CELL_START_ROW_SHADOW =
+  "in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.08)] dark:in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.1)] in-data-liquid-glass-opaque:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.08)] dark:in-data-liquid-glass-opaque:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.1)] [tr:last-child_&]:shadow-none!"
+const CELL_END_ROW_SHADOW =
+  "in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.08)] dark:in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.1)] in-data-liquid-glass-opaque:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.08)] dark:in-data-liquid-glass-opaque:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.1)] [tr:last-child_&]:shadow-none!"
+const CELL_START_EDGE_SHADOW =
+  "in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.08),inset_-0.5px_0_0_rgba(0,0,0,0.12),6px_0_12px_-6px_rgba(0,0,0,0.14)] dark:in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.1),inset_-0.5px_0_0_rgba(255,255,255,0.14),6px_0_12px_-6px_rgba(0,0,0,0.45)] rtl:in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.08),inset_0.5px_0_0_rgba(0,0,0,0.12),-6px_0_12px_-6px_rgba(0,0,0,0.14)] rtl:dark:in-data-scroll-start:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.1),inset_0.5px_0_0_rgba(255,255,255,0.14),-6px_0_12px_-6px_rgba(0,0,0,0.45)] [tr:last-child_&]:in-data-scroll-start:shadow-[inset_-0.5px_0_0_rgba(0,0,0,0.12),6px_0_12px_-6px_rgba(0,0,0,0.14)]! dark:[tr:last-child_&]:in-data-scroll-start:shadow-[inset_-0.5px_0_0_rgba(255,255,255,0.14),6px_0_12px_-6px_rgba(0,0,0,0.45)]! rtl:[tr:last-child_&]:in-data-scroll-start:shadow-[inset_0.5px_0_0_rgba(0,0,0,0.12),-6px_0_12px_-6px_rgba(0,0,0,0.14)]! rtl:dark:[tr:last-child_&]:in-data-scroll-start:shadow-[inset_0.5px_0_0_rgba(255,255,255,0.14),-6px_0_12px_-6px_rgba(0,0,0,0.45)]!"
+const CELL_END_EDGE_SHADOW =
+  "in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.08),inset_0.5px_0_0_rgba(0,0,0,0.12),-6px_0_12px_-6px_rgba(0,0,0,0.14)] dark:in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.1),inset_0.5px_0_0_rgba(255,255,255,0.14),-6px_0_12px_-6px_rgba(0,0,0,0.45)] rtl:in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.08),inset_-0.5px_0_0_rgba(0,0,0,0.12),6px_0_12px_-6px_rgba(0,0,0,0.14)] rtl:dark:in-data-scroll-end:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.1),inset_-0.5px_0_0_rgba(255,255,255,0.14),6px_0_12px_-6px_rgba(0,0,0,0.45)] [tr:last-child_&]:in-data-scroll-end:shadow-[inset_0.5px_0_0_rgba(0,0,0,0.12),-6px_0_12px_-6px_rgba(0,0,0,0.14)]! dark:[tr:last-child_&]:in-data-scroll-end:shadow-[inset_0.5px_0_0_rgba(255,255,255,0.14),-6px_0_12px_-6px_rgba(0,0,0,0.45)]! rtl:[tr:last-child_&]:in-data-scroll-end:shadow-[inset_-0.5px_0_0_rgba(0,0,0,0.12),6px_0_12px_-6px_rgba(0,0,0,0.14)]! rtl:dark:[tr:last-child_&]:in-data-scroll-end:shadow-[inset_-0.5px_0_0_rgba(255,255,255,0.14),6px_0_12px_-6px_rgba(0,0,0,0.45)]!"
+
+function getPinnedHeaderStyle<TData extends RowData>(
+  header: DataTableHeader<TData>,
+  lastStartPinnedId: string | undefined,
+  firstEndPinnedId: string | undefined
+): {
+  pinned: ColumnPinningPosition
+  style?: React.CSSProperties
+  className: string
+} {
+  const leafHeaders = header.getLeafHeaders()
+  const firstLeaf = leafHeaders[0]?.column
+  const lastLeaf = leafHeaders[leafHeaders.length - 1]?.column
+  const pinned: ColumnPinningPosition =
+    leafHeaders.length > 0 &&
+    leafHeaders.every((item) => item.column.getIsPinned() === "start")
+      ? "start"
+      : leafHeaders.length > 0 &&
+          leafHeaders.every((item) => item.column.getIsPinned() === "end")
+        ? "end"
+        : false
+
+  if (!pinned || !firstLeaf || !lastLeaf) {
+    return { pinned: false, className: HEAD_BASE_SHADOW }
+  }
+  const isLastStart = pinned === "start" && lastLeaf.id === lastStartPinnedId
+  const isFirstEnd = pinned === "end" && firstLeaf.id === firstEndPinnedId
+  return {
+    pinned,
+    style:
+      pinned === "start"
+        ? { insetInlineStart: `${firstLeaf.getStart("start")}px` }
+        : { insetInlineEnd: `${lastLeaf.getAfter("end")}px` },
+    className: cn(
+      "sticky z-[2]",
+      HEAD_BASE_SHADOW,
+      pinned === "start"
+        ? "in-data-scroll-start:bg-(--liquid-surface-sheet) in-data-scroll-start:backdrop-blur-md"
+        : "in-data-scroll-end:bg-(--liquid-surface-sheet) in-data-scroll-end:backdrop-blur-md",
+      isLastStart && HEAD_START_EDGE_SHADOW,
+      isFirstEnd && HEAD_END_EDGE_SHADOW
+    ),
+  }
+}
+
+function getPinnedCellStyle<TData extends RowData>(
+  column: DataTableColumn<TData>,
+  lastStartPinnedId: string | undefined,
+  firstEndPinnedId: string | undefined
+): {
+  pinned: ColumnPinningPosition
+  style?: React.CSSProperties
+  className?: string
+} {
+  const pinned = column.getIsPinned()
+  if (!pinned) return { pinned: false }
+  const isLastStart = pinned === "start" && column.id === lastStartPinnedId
+  const isFirstEnd = pinned === "end" && column.id === firstEndPinnedId
+  return {
+    pinned,
+    style:
+      pinned === "start"
+        ? { insetInlineStart: `${column.getStart("start")}px` }
+        : { insetInlineEnd: `${column.getAfter("end")}px` },
+    className: cn(
+      "sticky z-[1] in-data-liquid-glass-opaque:bg-(--liquid-surface-sheet) in-data-liquid-glass-opaque:in-data-[state=selected]:bg-[color-mix(in_srgb,var(--liquid-blue)_12%,var(--liquid-surface-sheet))]",
+      pinned === "start"
+        ? "in-data-scroll-start:bg-(--liquid-surface-sheet) in-data-scroll-start:backdrop-blur-md in-data-scroll-start:in-data-[state=selected]:bg-[color-mix(in_srgb,var(--liquid-blue)_12%,var(--liquid-surface-sheet))]"
+        : "in-data-scroll-end:bg-(--liquid-surface-sheet) in-data-scroll-end:backdrop-blur-md in-data-scroll-end:in-data-[state=selected]:bg-[color-mix(in_srgb,var(--liquid-blue)_12%,var(--liquid-surface-sheet))]",
+      isLastStart
+        ? CELL_START_EDGE_SHADOW
+        : pinned === "start" && CELL_START_ROW_SHADOW,
+      isFirstEnd
+        ? CELL_END_EDGE_SHADOW
+        : pinned === "end" && CELL_END_ROW_SHADOW
+    ),
+  }
 }
 
 /** 在合计行（`TableRow`，可包在 Fragment 里）最前面补一格，对齐拖动手柄列；空格不会出现在卡片里。 */

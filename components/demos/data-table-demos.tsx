@@ -828,3 +828,147 @@ export function DataTableGroupedHeaderDemo({ glass = true }: { glass?: boolean }
     </div>
   );
 }
+
+interface PinnedRecord {
+  id: string;
+  name: string;
+  department: string;
+  role: string;
+  email: string;
+  phone: string;
+  city: string;
+  floor: number;
+  status: 'Active' | 'Leave';
+}
+
+const PINNED_RECORDS: PinnedRecord[] = [
+  { id: 'p-1', name: 'Lin Mei', department: 'Design Systems', role: 'Staff Designer', email: 'lin@example.com', phone: '+86 138-0010-2030', city: 'Shanghai', floor: 12, status: 'Active' },
+  { id: 'p-2', name: 'Ethan Wu', department: 'Core UI', role: 'Frontend Lead', email: 'ethan@example.com', phone: '+1 415-555-0192', city: 'San Francisco', floor: 4, status: 'Active' },
+  { id: 'p-3', name: 'Sora Sato', department: 'Platform', role: 'Systems Engineer', email: 'sora@example.com', phone: '+81 3-5555-0148', city: 'Tokyo', floor: 9, status: 'Leave' },
+  { id: 'p-4', name: 'Clara Rossi', department: 'Product', role: 'Design Engineer', email: 'clara@example.com', phone: '+39 02-5550-1284', city: 'Milan', floor: 3, status: 'Active' },
+  { id: 'p-5', name: 'Nadia Benali', department: 'Motion', role: 'Interaction Designer', email: 'nadia@example.com', phone: '+33 1-42-68-53-00', city: 'Paris', floor: 6, status: 'Active' },
+  { id: 'p-6', name: 'David Park', department: 'Infrastructure', role: 'Architect', email: 'david@example.com', phone: '+82 2-555-0188', city: 'Seoul', floor: 15, status: 'Active' },
+];
+
+export function DataTablePinnedDemo({ glass = true }: { glass?: boolean }) {
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+
+  const columns = React.useMemo<DataTableColumnDef<PinnedRecord>[]>(
+    () => [
+      {
+        id: 'select',
+        size: 44,
+        enableHiding: false,
+        enableSorting: false,
+        enablePinning: false,
+        header: ({ table }) => (
+          <Checkbox
+            aria-label="Select all"
+            checked={table.getIsAllPageRowsSelected()}
+            indeterminate={table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()}
+            onCheckedChange={(checked) => table.toggleAllPageRowsSelected(!!checked)}
+          />
+        ),
+        cell: ({ row }) => (
+          <Checkbox
+            aria-label={`Select ${row.original.name}`}
+            checked={row.getIsSelected()}
+            onCheckedChange={(checked) => row.toggleSelected(!!checked)}
+          />
+        ),
+      },
+      { accessorKey: 'name', header: 'Name', size: 150, meta: { title: 'Name' } },
+      { accessorKey: 'department', header: 'Department', size: 160, meta: { title: 'Department' } },
+      { accessorKey: 'role', header: 'Role', size: 170, enableSorting: false, meta: { title: 'Role' } },
+      { accessorKey: 'email', header: 'Email', size: 190, enableSorting: false, meta: { title: 'Email' } },
+      {
+        accessorKey: 'phone',
+        header: 'Phone',
+        size: 170,
+        enableSorting: false,
+        meta: { title: 'Phone' },
+        cell: ({ row }) => (
+          <span dir="ltr" className="tabular-nums text-muted-foreground">
+            {row.original.phone}
+          </span>
+        ),
+      },
+      { accessorKey: 'city', header: 'City', size: 140, enableSorting: false, meta: { title: 'City' } },
+      {
+        accessorKey: 'floor',
+        header: 'Floor',
+        size: 90,
+        meta: { title: 'Floor', align: 'end' },
+        cell: ({ row }) => <span className="tabular-nums">{row.original.floor}</span>,
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        size: 100,
+        enableSorting: false,
+        meta: { title: 'Status' },
+        cell: ({ row }) => (
+          <Badge size="sm" variant={row.original.status === 'Active' ? 'default' : 'outline'}>
+            {row.original.status}
+          </Badge>
+        ),
+      },
+      {
+        id: 'actions',
+        header: 'Actions',
+        size: 96,
+        enableHiding: false,
+        enableSorting: false,
+        meta: { title: 'Actions', align: 'end' },
+        cell: ({ row }) => (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button variant="ghost" size="icon-xs" aria-label={`Actions for ${row.original.name}`} />
+              }
+            >
+              <MoreHorizontalIcon className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => navigator.clipboard?.writeText(row.original.email)}>
+                <CopyIcon />
+                Copy email
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      },
+    ],
+    []
+  );
+
+  const data = React.useMemo(() => {
+    const sort = sorting[0];
+    if (!sort) return PINNED_RECORDS;
+    const key = sort.id as keyof PinnedRecord;
+    return [...PINNED_RECORDS].sort((a, b) => {
+      const result = a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0;
+      return sort.desc ? -result : result;
+    });
+  }, [sorting]);
+
+  return (
+    <div className="flex w-full flex-col">
+      <DataTable
+        glass={glass}
+        columns={columns}
+        data={data}
+        total={data.length}
+        getRowId={(row) => row.id}
+        defaultView="list"
+        sorting={sorting}
+        onChange={(query) => setSorting(query.sorting)}
+        rowSelection={rowSelection}
+        onRowSelectionChange={setRowSelection}
+        defaultColumnPinning={{ start: ['select', 'name'], end: ['actions'] }}
+        showPageOptions={false}
+      />
+    </div>
+  );
+}

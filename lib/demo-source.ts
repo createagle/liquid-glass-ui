@@ -41,6 +41,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 900,
     tabletHeight: 820,
   },
+  'data-table-pinned': {
+    title: 'Pinned Columns Data Table',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTablePinnedDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/data-table',
+    mobileHeight: 560,
+    tabletHeight: 540,
+  },
   'button-liquid-hero': {
     title: 'Liquid Glass Button',
     filePath: 'components/demos/button-demos.tsx',

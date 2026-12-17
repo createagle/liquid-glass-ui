@@ -1,5 +1,6 @@
 import {
   columnFilteringFeature,
+  columnPinningFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   createExpandedRowModel,
@@ -10,6 +11,8 @@ import {
   tableFeatures,
   type Column,
   type ColumnDef,
+  type ColumnPinningPosition,
+  type ColumnPinningState,
   type Header,
   type PaginationState,
   type Row,
@@ -41,6 +44,7 @@ export interface DataTableColumnMeta {
  */
 export const dataTableFeatures = tableFeatures({
   columnFilteringFeature,
+  columnPinningFeature,
   rowSortingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
@@ -52,6 +56,8 @@ export const dataTableFeatures = tableFeatures({
 })
 
 export type DataTableFeatures = typeof dataTableFeatures
+export type DataTableColumnPinning = Partial<ColumnPinningState>
+export type { ColumnPinningPosition, ColumnPinningState }
 
 /** 一张表里各列的值类型不同，统一用 any 收口，单列里的类型由 accessor 推出。 */
 export type DataTableColumnDef<TData extends RowData> =

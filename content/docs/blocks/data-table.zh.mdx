@@ -87,6 +87,23 @@ const columns: DataTableColumnDef<Member>[] = [
 
 <ComponentPreview name="data-table-grouped-header" />
 
+## 固定列
+
+通过 `defaultColumnPinning`（或受控 `columnPinning` + `onColumnPinningChange`）按逻辑方向 `start`（LTR 左侧）/ `end`（LTR 右侧）固定列，宽表横向滚动时关键列与操作列始终保持可见：
+
+```tsx
+<DataTable
+  // …
+  defaultColumnPinning={{ start: ['select', 'name'], end: ['actions'] }}
+/>
+```
+
+- 仅当对应方向有列滚到固定列下方时才叠加柔雾底色与边界分隔阴影，静止时保持通透无叠色。
+- 悬停列头（触屏常显）可通过图钉菜单实时切换「固定到左侧 / 固定到右侧 / 取消固定」；传入 `enableColumnPinning={false}` 可锁定固定列并隐藏菜单，也可在单列定义中设置 `enablePinning: false`。
+- 开启 `sortable` 且存在起始固定列时，拖动手柄列会自动固定在最前面。
+
+<ComponentPreview name="data-table-pinned" />
+
 ## 合计行
 
 传入 `summary` 即可加一行合计，用 Table 的 `TableRow` / `TableCell` 书写，单元格可用 `colSpan` 跨列：
@@ -133,6 +150,9 @@ const columns: DataTableColumnDef<Member>[] = [
 | `pagination` / `sorting` / `columnFilters` | TanStack 状态 | 第 1 页 · 10 条 / 无 / 无 | 页面掌管的已生效条件 |
 | `onChange` | `(query: DataTableQuery) => void` | — | 翻页、排序、点「查询」时回调；筛选变化时自动回到第一页 |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | 传入 `onRowSelectionChange` 才能勾选行，跨页保留 |
+| `enableColumnPinning` | `boolean` | 传入固定列相关属性时默认 `true`，否则 `false` | 是否在列头显示固定列菜单供用户运行时固定/取消固定；显式传 `false` 可锁定固定列 |
+| `defaultColumnPinning` | `{ start?: string[]; end?: string[] }` | — | 初始固定列（非受控），使用逻辑方向 `start` / `end` |
+| `columnPinning` / `onColumnPinningChange` | `DataTableColumnPinning` / `(pinning: ColumnPinningState) => void` | — | 受控固定列状态与变化回调 |
 | `filterOptions` | `DataFilterOptions<TData>` | — | 键为列 id；`type` 为 `input` / `select` / `dateRange` |
 | `extraBars` | `ReactNode` | — | 工具栏右侧的额外按钮（如「新建」） |
 | `refresh` | `() => void` | — | 显示刷新按钮；条件未变时点「查询」也会调用 |

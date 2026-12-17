@@ -84,6 +84,23 @@ const columns: DataTableColumnDef<Member>[] = [
 
 <ComponentPreview name="data-table-grouped-header" />
 
+## Column Pinning
+
+Pass `defaultColumnPinning` (or controlled `columnPinning` + `onColumnPinningChange`) using logical directions `start` (left in LTR) and `end` (right in LTR) to pin columns while scrolling horizontally:
+
+```tsx
+<DataTable
+  // …
+  defaultColumnPinning={{ start: ['select', 'name'], end: ['actions'] }}
+/>
+```
+
+- Pinned columns stick to the leading or trailing edge with a frosted backdrop and boundary shadow only while content scrolls beneath them.
+- Hovering a column header (or tapping on touch) reveals a pin menu to pin to start/end or unpin at runtime; pass `enableColumnPinning={false}` to lock pinned columns in place, or set `enablePinning: false` on individual columns.
+- In `sortable` tables, the leading drag-handle column automatically stays ahead of start-pinned columns.
+
+<ComponentPreview name="data-table-pinned" />
+
 ## Summary Row
 
 Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from Table so a cell can span columns with `colSpan`:
@@ -130,6 +147,9 @@ Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from T
 | `pagination` / `sorting` / `columnFilters` | TanStack state | Page 1 · 10 rows / none / none | Controlled active query state owned by the page |
 | `onChange` | `(query: DataTableQuery) => void` | — | Fired on pagination, sorting, or clicking Search (resets `pageIndex` to `0` when filters change) |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Pass `onRowSelectionChange` to enable cross-page row selection |
+| `enableColumnPinning` | `boolean` | `true` when pinning props are passed, else `false` | Show the pin menu on column headers so users can pin/unpin columns at runtime; pass `false` to lock pinned columns |
+| `defaultColumnPinning` | `{ start?: string[]; end?: string[] }` | — | Initial pinned columns (uncontrolled), using logical `start` / `end` directions |
+| `columnPinning` / `onColumnPinningChange` | `DataTableColumnPinning` / `(pinning: ColumnPinningState) => void` | — | Controlled pinned columns state and change callback |
 | `filterOptions` | `DataFilterOptions<TData>` | — | Map of column ID to filter config (`input` / `select` / `dateRange`) |
 | `extraBars` | `ReactNode` | — | Extra actions on the right side of the toolbar (e.g. "Create") |
 | `refresh` | `() => void` | — | Shows the Refresh button; also invoked when clicking Search with unchanged filters |

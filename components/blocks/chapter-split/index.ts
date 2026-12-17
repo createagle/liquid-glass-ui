@@ -10,6 +10,7 @@ export {
   ChapterSplitItem,
   ChapterSplitList,
   ChapterSplitPager,
+  ChapterSplitToggleButton,
   useChapterSplit,
   type ChapterSplitBackButtonProps,
   type ChapterSplitContentProps,
@@ -22,6 +23,7 @@ export {
   type ChapterSplitPagerLink,
   type ChapterSplitPagerProps,
   type ChapterSplitProps,
+  type ChapterSplitToggleButtonProps,
   type ChapterSplitView,
 } from "./chapter-split"
 export {

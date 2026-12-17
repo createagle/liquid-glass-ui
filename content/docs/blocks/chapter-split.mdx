@@ -157,6 +157,8 @@ Entries with `href` render as links through `linkComponent`. Drive `view` from t
 | `view` / `defaultView` / `onViewChange` | `"list" \| "content"` | `"list"` | Page shown on phones; `showContent()` switches to `"content"`, the back button and edge swipe return to `"list"` |
 | `size` / `defaultSize` / `onSizeChange` | `number` | `32` | Width of the list pane in percent (desktop); `onSizeChange` fires when a drag ends |
 | `minSize` / `maxSize` | `number` | `20` / `60` | Drag range in percent |
+| `collapsible` | `boolean` | `true` | Allows collapsing the desktop list pane completely (`0px`) via the divider handle or `ChapterSplitToggleButton` |
+| `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | Collapsed state of the desktop list pane (controlled / uncontrolled) |
 | `glass` | `boolean` | `true` | Liquid Glass panes; `glass={false}` renders them 100% opaque |
 | `disableMotion` | `boolean` | `false` | Turns off the divider and page-push transitions (phone pages cross-fade); an edge swipe still follows the finger |
 | `locale` | `LiquidGlassLocaleInput` | global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
@@ -190,6 +192,9 @@ Returns the navigation of the surrounding `ChapterSplit`:
 | :--- | :--- | :--- |
 | `view` | `ChapterSplitView` | Page shown on phones |
 | `isMobile` | `boolean` | Below the `768px` breakpoint |
+| `collapsible` | `boolean` | Whether the desktop list pane can be completely collapsed |
+| `collapsed` | `boolean` | Whether the desktop list pane is currently collapsed (`0px`) |
+| `setCollapsed` / `toggleCollapsed` | `(next: boolean) => void` / `() => void` | Collapse or expand the desktop list pane |
 | `showContent` | `() => void` | Call when an entry is picked: pushes the content page in on phones |
 | `showList` | `() => void` | Back to the list page on phones |
 
@@ -204,6 +209,7 @@ Optional; use them, mix them with your own markup, or skip them.
 | `ChapterSplitPager` | `previous` / `next`: `{ title, href?, onSelect? }`, `linkComponent` | Previous / next links at the end of the content |
 | `ChapterSplitEmpty` | `icon` `children` | Placeholder while nothing is open (text defaults to the built-in `empty`) |
 | `ChapterSplitBackButton` | `Button` props | The round back button of the phone content page, for a custom header; goes back to the list unless `onClick` calls `preventDefault()`, hidden on desktop |
+| `ChapterSplitToggleButton` | `Button` props | Desktop sidebar toggle button (`PanelLeftIcon`), automatically shown in the built-in content header when `collapsible` is `true` and exported for custom headers; hidden on phones |
 
 {/* i18n:auto */}
 
@@ -220,7 +226,9 @@ Optional; use them, mix them with your own markup, or skip them.
 | :--- | :--- |
 | `contents` | Contents |
 | `back` | Back to contents |
-| `resize` | Drag to resize, double-click to reset |
+| `resize` | Drag to resize, click to collapse or expand |
+| `collapse` | Collapse sidebar |
+| `expand` | Expand sidebar |
 | `previous` | Previous |
 | `next` | Next |
 | `empty` | Select a chapter to start reading |
