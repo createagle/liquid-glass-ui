@@ -145,7 +145,6 @@ Para milhares de linhas carregadas de uma vez sem paginação, passe `virtualize
 ```
 
 - A tabela precisa de uma altura limitada (um pai `flex flex-col` com altura fixa) para que o corpo role; sem ela o corpo cresce com o conteúdo e todas as linhas são renderizadas.
-- A tabela inteira é renderizada como `glass={false}` (100% opaca) e a prop `glass` é ignorada.
 - As alturas de linhas, linhas de detalhes e linhas de **Carregar mais** são medidas ao renderizar; se variarem muito, ajuste as estimativas com `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
 - A visualização em lista suporta árvores, detalhes de linha e **Carregar mais**; a de grade só virtualiza tabelas planas (os cartões em árvore são renderizados normalmente).
 - A reordenação por arrastar fica desativada (`sortable` / `onSort` não têm efeito).
@@ -231,7 +230,7 @@ Passe `summary` para adicionar uma linha de totais escrita com `TableRow` / `Tab
 | `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Carregamento sob demanda da árvore: chamado na primeira expansão de um nó não carregado. Devolva as sublinhas para montá-las, ou atualize `data` e devolva `void`; devolva `{ rows, hasMore }` para carregar em lotes |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Detalhes da linha: largura total abaixo da linha na lista, rodapé do cartão na grade |
 | `getRowCanExpand` | `(row) => boolean` | todas | Com `renderExpandedRow`: quais linhas podem expandir os detalhes |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Rolagem virtual: só renderiza as linhas próximas da área visível. Exige altura limitada; deixa a tabela opaca e desativa a reordenação |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Rolagem virtual: só renderiza as linhas próximas da área visível. Exige altura limitada; desativa a reordenação |
 | `showPageOptions` | `boolean` | `true` | Exibir seletor de tamanho de página e botões de paginação |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tamanhos de página disponíveis |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Exibe uma alça de arraste por linha para reordenar com ponteiro, toque e teclado (tabelas planas e em árvore entre pastas) |
@@ -244,7 +243,7 @@ Passe `summary` para adicionar uma linha de totais escrita com `TableRow` / `Tab
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Quantidade de colunas por linha conforme o breakpoint no modo grade |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Cartão automático | Renderizador personalizado de cartão no modo grade; padrão gera um cartão responsivo das colunas visíveis |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Linha de totais: `TableRow` / `TableCell` com `colSpan`; no rodapé na visualização em lista e como cartão na grade. A forma de função recebe as colunas visíveis |
-| `glass` | `boolean` | `true` | Material Liquid Glass para tabela e barra; `false` renderiza 100% opaco; sempre `false` com `virtualize` |
+| `glass` | `boolean` | `true` | Material Liquid Glass para tabela e barra; `false` renderiza 100% opaco |
 | `className` | `string` | — | Classe CSS do contêiner raiz |
 
 ### `DataTableColumnMeta`

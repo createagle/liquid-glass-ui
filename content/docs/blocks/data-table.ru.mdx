@@ -145,7 +145,6 @@ const columns: DataTableColumnDef<Shipment>[] = [
 ```
 
 - Таблице нужна ограниченная высота (родитель `flex flex-col` с фиксированной высотой), чтобы прокручивалось тело; без неё тело растёт вместе с содержимым и отрисовываются все строки.
-- Вся таблица отрисовывается как `glass={false}` (полностью непрозрачной), свойство `glass` игнорируется.
 - Высоты строк, строк подробностей и строк «Загрузить ещё» измеряются при отрисовке; если они сильно различаются, уточните оценки через `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
 - Режим списка поддерживает деревья, подробности строк и «Загрузить ещё»; режим сетки виртуализирует только плоские таблицы (карточки дерева отрисовываются как обычно).
 - Перестановка строк перетаскиванием отключается (`sortable` / `onSort` не действуют).
@@ -231,7 +230,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Ленивая загрузка дерева: вызывается при первом раскрытии незагруженного узла. Верните дочерние строки, чтобы подключить их, или обновите `data` сами и верните `void`; `{ rows, hasMore }` — загрузка порциями |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Подробности строки: на всю ширину под строкой в режиме списка, внизу карточки в режиме сетки |
 | `getRowCanExpand` | `(row) => boolean` | все | Вместе с `renderExpandedRow`: какие строки могут раскрывать подробности |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Виртуальная прокрутка: отрисовываются только строки рядом с видимой областью. Нужна ограниченная высота; таблица становится непрозрачной, перетаскивание отключается |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Виртуальная прокрутка: отрисовываются только строки рядом с видимой областью. Нужна ограниченная высота; перетаскивание отключается |
 | `showPageOptions` | `boolean` | `true` | Показывать выбор размера страницы и кнопки пагинации |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Доступные размеры страницы |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Показывает ручку перетаскивания в начале каждой строки для сортировки мышью, касанием и клавиатурой (плоские и древовидные таблицы с переносом между папками) |
@@ -244,7 +243,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Количество колонок в строке по брейкпоинтам устройств в режиме сетки |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Автокарточка | Пользовательский рендер карточки в режиме сетки; по умолчанию адаптивная карточка из видимых столбцов |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Итоговая строка: `TableRow` / `TableCell` с `colSpan`; в режиме списка — в подвале таблицы, в сетке — карточка. Функция получает видимые столбцы |
-| `glass` | `boolean` | `true` | Материал Liquid Glass для таблицы и тулбара; `false` делает блок 100% непрозрачным; при `virtualize` всегда `false` |
+| `glass` | `boolean` | `true` | Материал Liquid Glass для таблицы и тулбара; `false` делает блок 100% непрозрачным |
 | `className` | `string` | — | CSS-класс корневого контейнера |
 
 ### `DataTableColumnMeta`

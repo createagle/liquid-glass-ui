@@ -145,7 +145,6 @@ const columns: DataTableColumnDef<Shipment>[] = [
 ```
 
 - 테이블에 정해진 높이가 필요합니다(부모를 `flex flex-col`로 두고 높이 고정). 높이가 없으면 본문이 내용만큼 늘어나 모든 행이 렌더링됩니다.
-- 켜면 테이블 전체가 `glass={false}`(100% 불투명)로 렌더링되며 `glass` 속성은 무시됩니다.
 - 행, 상세 행, ‘더 불러오기’ 행의 높이는 렌더링할 때 실제로 측정합니다. 높이 차이가 크다면 `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`로 예상값을 조정하세요.
 - 목록 보기는 트리 테이블, 행 상세, ‘더 불러오기’를 지원합니다. 격자 보기는 평면 테이블만 가상화합니다(트리 카드는 평소대로 렌더링).
 - 끌어서 순서 바꾸기는 꺼집니다(`sortable` / `onSort`가 동작하지 않음).
@@ -231,7 +230,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | 트리 지연 로딩: 아직 불러오지 않은 노드를 처음 펼칠 때 호출. 하위 행 배열을 반환하면 자동으로 붙이고, `data`를 직접 갱신하면 `void` 반환. `{ rows, hasMore }`를 반환하면 나눠 불러오기 |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | 행 상세: 목록 보기에서는 행 아래 전체 너비로, 격자 보기에서는 카드 아래쪽에 표시 |
 | `getRowCanExpand` | `(row) => boolean` | 모든 행 | `renderExpandedRow`와 함께: 상세를 펼칠 수 있는 행 |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 가상 스크롤: 보이는 영역 근처의 행만 렌더링. 정해진 높이가 필요하며, 켜면 불투명해지고 끌어서 순서 바꾸기가 꺼짐 |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 가상 스크롤: 보이는 영역 근처의 행만 렌더링. 정해진 높이가 필요하며, 켜면 끌어서 순서 바꾸기가 꺼짐 |
 | `showPageOptions` | `boolean` | `true` | 페이지당 행 수 및 페이지 이동 컨트롤 표시 여부 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 페이지당 행 수 옵션 |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | 각 행 앞에 드래그 핸들을 표시하여 마우스·터치·키보드 정렬 활성화(일반 테이블 및 트리 테이블 디렉터리 간 이동 지원) |
@@ -244,7 +243,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 그리드 모드에서 기기 중단점별 한 줄 카드 개수 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 자동 생성 카드 | 그리드 모드 커스텀 카드 렌더러(미지정 시 표시 열 기반 반응형 카드 자동 생성) |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 합계 행: `TableRow` / `TableCell`(`colSpan` 가능)로 작성하며 목록 보기에서는 바닥글, 그리드 보기에서는 카드. 함수로 전달하면 표시 중인 열을 받습니다 |
-| `glass` | `boolean` | `true` | Liquid Glass 재질 (`false` 시 100% 불투명). `virtualize`를 켜면 항상 `false` |
+| `glass` | `boolean` | `true` | Liquid Glass 재질 (`false` 시 100% 불투명) |
 | `className` | `string` | — | 루트 컨테이너 클래스명 |
 
 ### `DataTableColumnMeta`

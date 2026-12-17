@@ -163,7 +163,6 @@ const columns: DataTableColumnDef<Shipment>[] = [
 ```
 
 - 表格需要确定的高度（父级 `flex flex-col` + 固定高度），由表体自己滚动；不给高度时表体随内容撑开，仍会全部渲染。
-- 开启后整块按 `glass={false}` 渲染为 100% 不透明，`glass` 属性不再生效。
 - 行、详情行与「加载更多」行的高度都按实际测量；高度差别大时，可用 `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}` 调整预估值。
 - 列表视图支持树形表、行详情与「加载更多」；网格视图只对平铺表虚拟化，树形表的卡片层级照常渲染。
 - 不能拖动排序（`sortable` / `onSort` 不生效）。
@@ -272,7 +271,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `expanded` / `onExpandedChange` | `ExpandedState` / `(expanded) => void` | — | 受控展开状态与变化回调 |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | 展开行详情：列表视图在行下方占满整行，网格视图显示在卡片底部 |
 | `getRowCanExpand` | `(row) => boolean` | 全部可以 | 配合 `renderExpandedRow`：哪些行可以展开详情 |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 虚拟滚动，只渲染可见区域附近的行；表格需要确定高度，开启后为不透明且不能拖动排序 |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 虚拟滚动，只渲染可见区域附近的行；表格需要确定高度，开启后不能拖动排序 |
 | `showPageOptions` | `boolean` | `true` | 是否显示每页条数与翻页控件 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 「每页条数」选项 |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | 开启行拖动排序（每行最前面显示拖动手柄，支持鼠标、触屏与键盘，同时支持平铺表与树形表跨目录移动） |
@@ -285,7 +284,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 网格模式下各设备断点每行卡片数量 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自动生成卡片 | 网格模式下自定义每张卡片的渲染；不传时按可见列自动生成响应式液态玻璃卡片 |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合计行：用 `TableRow` / `TableCell`（可 `colSpan`）书写，列表视图在表尾、网格视图为卡片；传函数时收到当前可见的列 |
-| `glass` | `boolean` | `true` | 表格面板与工具栏的液态玻璃材质；`false` 为 100% 不透明，未传时继承所在表面；开启 `virtualize` 时固定为 `false` |
+| `glass` | `boolean` | `true` | 表格面板与工具栏的液态玻璃材质；`false` 为 100% 不透明，未传时继承所在表面 |
 | `className` | `string` | — | 根容器类名 |
 
 ### `DataTableColumnMeta`

@@ -1743,6 +1743,8 @@ export const DEMO_REGISTRY = {
     ),
     filePath: 'components/demos/data-table-demos.tsx',
     exportName: 'DataTableVirtualizedDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
     mobileHeight: 680,
     tabletHeight: 660,
   },

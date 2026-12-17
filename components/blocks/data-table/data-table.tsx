@@ -27,7 +27,6 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 
-import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
@@ -332,7 +331,7 @@ export interface DataTableProps<TData extends RowData> {
   /**
    * 虚拟滚动：只渲染可见区域附近的行，适合一次载入几千上万行、不分页的表。
    * 表格需要确定的高度（父级 `flex flex-col` + 固定高度），否则表体随内容撑开，仍会全部渲染。
-   * 开启后整块按 `glass={false}` 渲染为不透明，并且不能拖动排序；网格视图只对平铺表虚拟化。
+   * 开启后不能拖动排序；网格视图只对平铺表虚拟化。
    * @default false
    */
   virtualize?: boolean | DataTableVirtualizeOptions
@@ -390,7 +389,7 @@ export interface DataTableProps<TData extends RowData> {
     | ((columns: DataTableColumn<TData>[]) => React.ReactNode)
   /**
    * 表格面板与工具栏按钮的 Liquid Glass 材质；`false` 为 100% 不透明。
-   * 未传时继承所在表面的材质；开启 `virtualize` 时固定为 `false`。
+   * 未传时继承所在表面的材质。
    * @default true
    */
   glass?: boolean
@@ -457,10 +456,9 @@ export function DataTable<TData extends RowData>({
       : virtualize
     : null
   const isVirtual = virtualOptions !== null
-  // 虚拟滚动时行不断挂载、卸载，玻璃的背景截图跟不上，整块改为不透明。
-  const inheritedGlass = useInheritedGlass(glassProp)
-  const glass = inheritedGlass && !isVirtual
-  const isMobile = useIsMobile()
+  const glass = useInheritedGlass(glassProp)
+  const isDesktop = useIsDesktopLayout()
+  const isMobile = isDesktop === false
   const t = useLiquidGlassTranslation("dataTable", DATA_TABLE_MESSAGES, {
     locale,
     messages: messagesProp,
@@ -473,8 +471,13 @@ export function DataTable<TData extends RowData>({
       setUserView(null)
     }
   }
-  const currentView: DataTableView =
-    userView ?? defaultView ?? (isMobile ? "grid" : "list")
+  const chosenView = userView ?? defaultView
+  const currentView: DataTableView = chosenView ?? (isMobile ? "grid" : "list")
+  // 没有指定视图、又还不知道视口宽度（服务端渲染的 HTML 与水合）时两种视图都渲染，
+  // 由 CSS 按 `md:` 断点只显示其一：手机上不会先显示列表视图再换成网格视图。
+  const viewPending = chosenView === undefined && isDesktop === null
+  const showsList = viewPending || currentView === "list"
+  const showsGrid = viewPending || currentView === "grid"
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>({})
   const [uncontrolledPinning, setUncontrolledPinning] =
@@ -1102,7 +1105,7 @@ export function DataTable<TData extends RowData>({
     closeUntil(0)
   }
 
-  const listVirtual = isVirtual && currentView === "list"
+  const listVirtual = isVirtual && showsList
   const [listHeadHeight, setListHeadHeight] = React.useState(0)
   const rowEstimate = virtualOptions?.estimateRowHeight ?? (isMobile ? 49 : 37)
   const listVirtualizer = useVirtualizer({
@@ -1163,7 +1166,7 @@ export function DataTable<TData extends RowData>({
     : 0
 
   // 网格视图：平铺表按「一行卡片」虚拟化；树形表的层级嵌套无法拆成等宽的行，照常渲染。
-  const gridVirtual = isVirtual && currentView === "grid" && !isTree
+  const gridVirtual = isVirtual && showsGrid && !isTree
   const gridScrollRef = React.useRef<HTMLDivElement>(null)
   const gridColumnCount = useGridColumnCount(gridColumns)
   const gridLines: DataTableRow<TData>[][] = []
@@ -1462,7 +1465,7 @@ export function DataTable<TData extends RowData>({
             extraBars={extraBars}
             refresh={refresh}
             loading={loading}
-            view={currentView}
+            view={viewPending ? null : currentView}
             showViewToggle={showViewToggle}
             onViewChange={setUserView}
           />
@@ -1481,9 +1484,12 @@ export function DataTable<TData extends RowData>({
             wrapperRef={sortWrapperRef}
             messages={t}
           >
-            {currentView === "grid" ? (
+            {showsGrid ? (
               <div
-                className="relative flex min-h-0 flex-col gap-2.5"
+                className={cn(
+                  "relative flex min-h-0 flex-col gap-2.5",
+                  viewPending && "md:hidden"
+                )}
                 aria-busy={loading}
               >
                 {selectHeader || sortableColumns.length > 0 ? (
@@ -1681,9 +1687,13 @@ export function DataTable<TData extends RowData>({
                   </div>
                 )}
               </div>
-            ) : (
+            ) : null}
+            {showsList ? (
               <div
-                className="relative flex min-h-0 flex-col"
+                className={cn(
+                  "relative flex min-h-0 flex-col",
+                  viewPending && "max-md:hidden"
+                )}
                 aria-busy={loading}
                 ref={listRef}
                 onScrollCapture={({ target }) => {
@@ -1811,7 +1821,7 @@ export function DataTable<TData extends RowData>({
                   </div>
                 )}
               </div>
-            )}
+            ) : null}
           </MaybeSortableRows>
 
           <DataTablePagination
@@ -1857,6 +1867,25 @@ function getGridBreakpoint(): keyof DataTableGridColumns {
   if (window.matchMedia(DESKTOP_QUERY).matches) return "desktop"
   if (window.matchMedia(TABLET_QUERY).matches) return "tablet"
   return "mobile"
+}
+
+function subscribeDesktopLayout(onChange: () => void) {
+  const query = window.matchMedia(TABLET_QUERY)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
+/**
+ * 是否为桌面布局（`md:` 断点，与 `useIsMobile()` 相同）。服务端渲染与水合时还不知道视口宽度，
+ * 返回 `null`；水合之后才挂载的表格第一次渲染就能拿到结果（`useIsMobile()` 要等 effect 执行后
+ * 才变为 `true`，手机上会先画出一帧列表视图）。
+ */
+function useIsDesktopLayout(): boolean | null {
+  return React.useSyncExternalStore(
+    subscribeDesktopLayout,
+    () => window.matchMedia(TABLET_QUERY).matches,
+    () => null
+  )
 }
 
 /** 网格视图当前每行的卡片数，与卡片网格的 `md:` / `lg:` 断点一致；虚拟滚动按它把卡片分行。 */

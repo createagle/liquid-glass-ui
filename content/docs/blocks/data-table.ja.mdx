@@ -145,7 +145,6 @@ const columns: DataTableColumnDef<Shipment>[] = [
 ```
 
 - 表には決まった高さが必要です（親を `flex flex-col` にして高さを固定）。高さがないと表本体が内容に合わせて伸び、すべての行が描画されます。
-- 有効にすると表全体が `glass={false}`（100% 不透明）で描画され、`glass` プロパティは無視されます。
 - 行・詳細行・「さらに読み込む」行の高さは描画時に実測します。高さの差が大きい場合は `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}` で見積もりを調整します。
 - リスト表示はツリーテーブル・行の詳細・「さらに読み込む」に対応します。グリッド表示はフラットな表だけを仮想化します（ツリーのカードは通常どおり描画）。
 - ドラッグによる並び替えは無効になります（`sortable` / `onSort` は効きません）。
@@ -231,7 +230,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | ツリーの遅延読み込み：未読み込みのノードを初めて展開したときに呼ばれる。子行の配列を返すと自動で追加、`data` を自分で更新するなら `void` を返す。`{ rows, hasMore }` を返すと分割読み込み |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | 行の詳細：リスト表示では行の下に全幅で、グリッド表示ではカード下部に表示 |
 | `getRowCanExpand` | `(row) => boolean` | すべての行 | `renderExpandedRow` と併用：詳細を展開できる行 |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 仮想スクロール。表示範囲付近の行だけを描画。決まった高さが必要で、有効時は不透明になりドラッグ並び替えは無効 |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 仮想スクロール。表示範囲付近の行だけを描画。決まった高さが必要で、有効時はドラッグ並び替えは無効 |
 | `showPageOptions` | `boolean` | `true` | 件数切替とページ送りボタンを表示するか |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 表示件数の選択肢 |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | 先頭にドラッグハンドル列を表示し、ポインター／タッチ／キーボードでの行並び替えを有効化（フラット・ツリー両対応） |
@@ -244,7 +243,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | グリッド表示時のブレイクポイント別列数 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動生成カード | グリッド表示時のカスタムカード描画。省略時は表示列からレスポンシブカードを自動生成 |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計行。`TableRow` / `TableCell`（`colSpan` 可）で書き、リスト表示ではフッター、グリッド表示ではカード。関数で渡すと表示中の列を受け取ります |
-| `glass` | `boolean` | `true` | Liquid Glass 材質（`false` で 100% 不透明）。`virtualize` 有効時は常に `false` |
+| `glass` | `boolean` | `true` | Liquid Glass 材質（`false` で 100% 不透明） |
 | `className` | `string` | — | ルートコンテナのクラス名 |
 
 ### `DataTableColumnMeta`

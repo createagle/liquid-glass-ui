@@ -145,7 +145,6 @@ Pour des milliers de lignes chargées d’un coup sans pagination, passez `virtu
 ```
 
 - Le tableau doit avoir une hauteur bornée (un parent `flex flex-col` de hauteur fixe) pour que son corps défile ; sinon le corps s’agrandit avec son contenu et toutes les lignes sont affichées.
-- Tout le tableau est rendu comme `glass={false}` (100 % opaque) et la prop `glass` est ignorée.
 - Les hauteurs des lignes, des lignes de détails et des lignes **Charger plus** sont mesurées au rendu ; si elles varient beaucoup, ajustez les estimations avec `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
 - La vue liste prend en charge les arbres, les détails de ligne et **Charger plus** ; la vue grille ne virtualise que les tableaux plats (les cartes d’arbre s’affichent normalement).
 - Le réordonnancement par glisser-déposer est désactivé (`sortable` / `onSort` sont sans effet).
@@ -231,7 +230,7 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 | `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Chargement différé de l’arbre : appelé au premier dépliage d’un nœud non chargé. Renvoyez les sous-lignes pour les monter, ou mettez `data` à jour et renvoyez `void` ; renvoyez `{ rows, hasMore }` pour charger par lots |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Détails de ligne : sous la ligne sur toute la largeur en vue liste, en bas de la carte en vue grille |
 | `getRowCanExpand` | `(row) => boolean` | toutes | Avec `renderExpandedRow` : lignes dont les détails sont dépliables |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Défilement virtuel : n’affiche que les lignes proches de la zone visible. Nécessite une hauteur bornée ; rend le tableau opaque et désactive le glisser-déposer |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Défilement virtuel : n’affiche que les lignes proches de la zone visible. Nécessite une hauteur bornée ; désactive le glisser-déposer |
 | `showPageOptions` | `boolean` | `true` | Afficher le sélecteur de taille de page et les boutons de pagination |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tailles de page disponibles |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Affiche une poignée par ligne pour réordonner au pointeur, au tactile et au clavier (tableaux plats et arborescents inter-dossiers) |
@@ -244,7 +243,7 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Nombre de colonnes par ligne selon le point de rupture en mode grille |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Carte générée | Rendu personnalisé de carte en mode grille ; sinon carte réactive générée à partir des colonnes visibles |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Ligne de total : `TableRow` / `TableCell` avec `colSpan` ; dans le pied du tableau en vue liste, une carte en vue grille. La forme fonction reçoit les colonnes visibles |
-| `glass` | `boolean` | `true` | Matériau Liquid Glass pour le tableau et la barre ; `false` rend 100 % opaque ; toujours `false` avec `virtualize` |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass pour le tableau et la barre ; `false` rend 100 % opaque |
 | `className` | `string` | — | Classe CSS du conteneur racine |
 
 ### `DataTableColumnMeta`

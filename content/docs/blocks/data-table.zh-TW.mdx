@@ -148,7 +148,6 @@ const columns: DataTableColumnDef<Shipment>[] = [
 ```
 
 - 表格需要確定的高度（父層 `flex flex-col` + 固定高度），由表身自行捲動；未給高度時表身隨內容撐開，仍會全部渲染。
-- 開啟後整塊按 `glass={false}` 渲染為 100% 不透明，`glass` 屬性不再生效。
 - 列、詳情列與「載入更多」列的高度都按實際量測；高度差別大時，可用 `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}` 調整預估值。
 - 清單檢視支援樹狀表、列詳情與「載入更多」；網格檢視只對平面表虛擬化，樹狀表的卡片層級照常渲染。
 - 無法拖曳排序（`sortable` / `onSort` 不生效）。
@@ -234,7 +233,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | 樹狀懶載入：首次展開未載入節點時呼叫；回傳子列陣列自動掛載，或自行更新 `data` 並回傳 `void`；回傳 `{ rows, hasMore }` 可分批載入 |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | 展開列詳情：清單檢視在列下方佔滿整列，網格檢視顯示在卡片底部 |
 | `getRowCanExpand` | `(row) => boolean` | 全部可以 | 搭配 `renderExpandedRow`：哪些列可以展開詳情 |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 虛擬捲動，只渲染可見區域附近的列；表格需要確定高度，開啟後為不透明且無法拖曳排序 |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 虛擬捲動，只渲染可見區域附近的列；表格需要確定高度，開啟後無法拖曳排序 |
 | `showPageOptions` | `boolean` | `true` | 是否顯示每頁條數與翻頁控件 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 「每頁條數」選項 |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | 開啟列拖動排序（每列最前面顯示拖動手把，支援滑鼠、觸控與鍵盤，同時支援平鋪表與樹形表跨目錄移動） |
@@ -247,7 +246,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 網格模式下各裝置斷點每列卡片數量 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動產生卡片 | 網格模式下自訂每張卡片的渲染；不傳時依可見欄自動產生響應式液態玻璃卡片 |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計列：用 `TableRow` / `TableCell`（可 `colSpan`）書寫，列表檢視在表尾、網格檢視為卡片；傳函式時收到目前可見的欄 |
-| `glass` | `boolean` | `true` | 表格面板與工具欄的液態玻璃材質；`false` 為 100% 不透明，未傳時繼承所在表面；開啟 `virtualize` 時固定為 `false` |
+| `glass` | `boolean` | `true` | 表格面板與工具欄的液態玻璃材質；`false` 為 100% 不透明，未傳時繼承所在表面 |
 | `className` | `string` | — | 根容器類名 |
 
 ### `DataTableColumnMeta`

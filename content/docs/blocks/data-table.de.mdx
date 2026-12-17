@@ -145,7 +145,6 @@ Für Tausende auf einmal geladene Zeilen ohne Seitenaufteilung übergib `virtual
 ```
 
 - Die Tabelle braucht eine begrenzte Höhe (ein `flex flex-col`-Elternelement mit fester Höhe), damit ihr Körper scrollt; ohne sie wächst der Körper mit dem Inhalt und alle Zeilen werden gerendert.
-- Die ganze Tabelle wird als `glass={false}` (100 % deckend) gerendert, die Prop `glass` wird ignoriert.
 - Die Höhen von Zeilen, Detailzeilen und **Mehr laden**-Zeilen werden beim Rendern gemessen; schwanken sie stark, passe die Schätzwerte mit `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}` an.
 - Die Listenansicht unterstützt Baumtabellen, Zeilendetails und **Mehr laden**; die Rasteransicht virtualisiert nur flache Tabellen (Baumkarten werden normal gerendert).
 - Das Umsortieren per Ziehen ist deaktiviert (`sortable` / `onSort` wirken nicht).
@@ -231,7 +230,7 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Verzögertes Laden im Baum: wird beim ersten Aufklappen eines nicht geladenen Knotens aufgerufen. Gib die Unterzeilen zurück, um sie einzuhängen, oder aktualisiere `data` selbst und gib `void` zurück; `{ rows, hasMore }` lädt stapelweise |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Zeilendetails: in der Listenansicht in voller Breite unter der Zeile, in der Rasteransicht unten in der Karte |
 | `getRowCanExpand` | `(row) => boolean` | alle | Mit `renderExpandedRow`: welche Zeilen ihre Details aufklappen können |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Virtuelles Scrollen: rendert nur Zeilen nahe dem sichtbaren Bereich. Braucht eine begrenzte Höhe; macht die Tabelle deckend und deaktiviert das Umsortieren |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Virtuelles Scrollen: rendert nur Zeilen nahe dem sichtbaren Bereich. Braucht eine begrenzte Höhe; deaktiviert das Umsortieren |
 | `showPageOptions` | `boolean` | `true` | Seitengrößen-Auswahl und Paginierungs-Buttons anzeigen |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Verfügbare Seitengrößen |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Zeigt einen Ziehgriff pro Zeile für Maus-, Touch- und Tastatursortierung (flache Tabellen und ordnerübergreifende Baumtabellen) |
@@ -244,7 +243,7 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Anzahl der Spalten pro Zeile je Geräte-Breakpoint im Rastermodus |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Automatische Karte | Benutzerdefinierter Karten-Renderer im Rastermodus; Standard ist eine responsive Karte aus den sichtbaren Spalten |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Summenzeile: `TableRow` / `TableCell` mit `colSpan`; in der Listenansicht im Tabellenfuß, in der Rasteransicht als Karte. Die Funktionsform erhält die sichtbaren Spalten |
-| `glass` | `boolean` | `true` | Liquid Glass-Material für Tabelle und Symbolleiste; `false` rendert 100 % deckend; mit `virtualize` immer `false` |
+| `glass` | `boolean` | `true` | Liquid Glass-Material für Tabelle und Symbolleiste; `false` rendert 100 % deckend |
 | `className` | `string` | — | CSS-Klasse des Root-Containers |
 
 ### `DataTableColumnMeta`

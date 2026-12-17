@@ -31,6 +31,7 @@
 - **禁止**设计 `platform="ios" | "macos"` prop 或 `PlatformProvider`！
 - 样式响应式统一使用 Tailwind 原生移动优先断点：**移动端（`< 768px`）默认 iOS 27，桌面端 `md:`（`>= 768px`）切换 macOS 27**。
 - 当桌面与移动端的 **DOM 结构或交互容器完全不同** 时（如 `Select` 切 `Drawer`、`Dialog` 切 `Drawer`、`Popover` 切 `Sheet/Drawer` 等），使用 shadcn 内置的 `useIsMobile()`（`hooks/use-mobile.ts`，`768px` 断点）。
+- **页面上直接显示**（不是打开才出现的浮层）且两端结构不同的内容不要只靠 `useIsMobile()`：它首次渲染恒为 `false`，服务端渲染的 HTML 也不知道视口宽度，手机上会先显示桌面布局再切换。参考 `DataTable` 的默认视图：`useSyncExternalStore` 读断点（服务端快照为 `null`），未知时两种布局都渲染、用 `md:hidden` / `max-md:hidden` 只显示其一，水合后只留一种（水合后才挂载的直接拿到结果）。两份会同时挂载，调用方传入的 `ref` 不能同时交给两份（另一份卸载时会把它置为 `null`），所以 `Table` 的 `ref` / `children` 不适用这种做法。
 
 ### 2.2 保持 shadcn 标准 API 简洁正交
 - **不要过度发明或平铺冗余 `variant`**。以 `Button` 为准：仅保留 shadcn 原生 6 个语义变体（`default | secondary | outline | ghost | destructive | link`），通过正交属性（如 `glass?: boolean`）叠加液态玻璃效果。

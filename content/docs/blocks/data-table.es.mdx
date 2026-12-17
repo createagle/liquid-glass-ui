@@ -145,7 +145,6 @@ Para miles de filas cargadas de una vez sin paginación, pasa `virtualize` y sol
 ```
 
 - La tabla necesita una altura acotada (un padre `flex flex-col` con altura fija) para que su cuerpo se desplace; sin ella el cuerpo crece con el contenido y se renderizan todas las filas.
-- Toda la tabla se renderiza como `glass={false}` (100 % opaca) y se ignora la prop `glass`.
 - Las alturas de filas, filas de detalle y filas de **Cargar más** se miden al renderizarse; si varían mucho, ajusta las estimaciones con `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
 - La vista de lista admite tablas en árbol, detalles de fila y **Cargar más**; la vista de cuadrícula solo virtualiza tablas planas (las tarjetas en árbol se renderizan como siempre).
 - Se desactiva la reordenación arrastrando (`sortable` / `onSort` no tienen efecto).
@@ -231,7 +230,7 @@ Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableC
 | `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Carga diferida del árbol: se llama la primera vez que se despliega un nodo sin cargar. Devuelve las subfilas para montarlas, o actualiza `data` tú mismo y devuelve `void`; devuelve `{ rows, hasMore }` para cargar por lotes |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Detalles de fila: ocupan la fila inferior en la vista de lista y el pie de la tarjeta en la de cuadrícula |
 | `getRowCanExpand` | `(row) => boolean` | todas | Con `renderExpandedRow`: qué filas pueden desplegar sus detalles |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Desplazamiento virtual: solo renderiza las filas cercanas a la zona visible. Requiere altura acotada; vuelve opaca la tabla y desactiva la reordenación |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Desplazamiento virtual: solo renderiza las filas cercanas a la zona visible. Requiere altura acotada; desactiva la reordenación |
 | `showPageOptions` | `boolean` | `true` | Si se muestran el selector de tamaño de página y los botones de paginación |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tamaños de página disponibles |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Muestra un asa de arrastre por fila para reordenar con puntero, táctil y teclado (compatible con tablas planas y de árbol entre carpetas) |
@@ -244,7 +243,7 @@ Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableC
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Número de columnas por fila según el punto de ruptura en modo cuadrícula |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Tarjeta automática | Renderizador personalizado de tarjetas; por defecto crea una tarjeta adaptable con las columnas visibles |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Fila de totales: `TableRow` / `TableCell` con `colSpan`; en el pie de la tabla en vista de lista y como tarjeta en cuadrícula. La forma de función recibe las columnas visibles |
-| `glass` | `boolean` | `true` | Material Liquid Glass para la tabla y la barra; `false` renderiza 100% opaco; siempre `false` con `virtualize` |
+| `glass` | `boolean` | `true` | Material Liquid Glass para la tabla y la barra; `false` renderiza 100% opaco |
 | `className` | `string` | — | Nombre de clase del contenedor raíz |
 
 ### `DataTableColumnMeta`

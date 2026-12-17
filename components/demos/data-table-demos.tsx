@@ -1046,7 +1046,7 @@ const logColumns: DataTableColumnDef<LogEntry>[] = [
   },
 ];
 
-export function DataTableVirtualizedDemo() {
+export function DataTableVirtualizedDemo({ glass = true }: { glass?: boolean }) {
   const logs = React.useMemo(() => createLogs(10_000), []);
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
   return (
@@ -1059,6 +1059,7 @@ export function DataTableVirtualizedDemo() {
         getRowId={(row) => row.id}
         rowSelection={rowSelection}
         onRowSelectionChange={setRowSelection}
+        glass={glass}
         virtualize
         showPageOptions={false}
         showViewToggle

@@ -2101,10 +2101,6 @@
           "target": "@components/blocks/data-table/data-table.tsx"
         },
         {
-          "path": "hooks/use-mobile.ts",
-          "type": "registry:hook"
-        },
-        {
           "path": "components/blocks/data-table/features.ts",
           "type": "registry:component",
           "target": "@components/blocks/data-table/features.ts"

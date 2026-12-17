@@ -145,7 +145,6 @@ const columns: DataTableColumnDef<Shipment>[] = [
 ```
 
 - يحتاج الجدول إلى ارتفاع محدد (عنصر أب `flex flex-col` بارتفاع ثابت) ليتمرر جسمه؛ بدونه يتمدد الجسم مع محتواه وتُعرض كل الصفوف.
-- يُعرض الجدول كله كما لو كان `glass={false}` (معتم 100%) وتُتجاهل الخاصية `glass`.
 - تُقاس ارتفاعات الصفوف وصفوف التفاصيل وصفوف «تحميل المزيد» عند عرضها؛ إن تفاوتت الارتفاعات كثيرًا فاضبط التقديرات عبر `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
 - يدعم عرض القائمة الجداول الشجرية وتفاصيل الصفوف و«تحميل المزيد»؛ أما عرض الشبكة فيطبّق التمرير الافتراضي على الجداول المسطحة فقط (تُعرض بطاقات الشجرة كالمعتاد).
 - تُعطَّل إعادة الترتيب بالسحب (لا أثر لـ `sortable` / `onSort`).
@@ -231,7 +230,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | التحميل الكسول للشجرة: تُستدعى عند أول توسيع لعنصر غير محمّل. أرجع مصفوفة الصفوف الفرعية لتُضاف تلقائيًا، أو حدّث `data` بنفسك وأرجع `void`؛ وأرجع `{ rows, hasMore }` للتحميل على دفعات |
 | `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | تفاصيل الصف: تمتد أسفل الصف في عرض القائمة، وتظهر أسفل البطاقة في عرض الشبكة |
 | `getRowCanExpand` | `(row) => boolean` | كل الصفوف | مع `renderExpandedRow`: الصفوف التي يمكن توسيع تفاصيلها |
-| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | التمرير الافتراضي: عرض الصفوف القريبة من المنطقة المرئية فقط. يحتاج إلى ارتفاع محدد، ويجعل الجدول معتمًا ويعطّل إعادة الترتيب بالسحب |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | التمرير الافتراضي: عرض الصفوف القريبة من المنطقة المرئية فقط. يحتاج إلى ارتفاع محدد، ويعطّل إعادة الترتيب بالسحب |
 | `showPageOptions` | `boolean` | `true` | عرض محدد حجم الصفحة وأزرار الترقيم |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | أحجام الصفحات المتاحة |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | إظهار مقبض سحب في بداية كل صف لإعادة الترتيب بالمؤشر أو اللمس أو لوحة المفاتيح (يدعم الجداول المسطّحة والشجرية والنقل بين المجلدات) |
@@ -244,7 +243,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | عدد الأعمدة في الصف حسب نقاط توقّف الأجهزة في وضع الشبكة |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | بطاقة تلقائية | دالة تخصيص رسم البطاقة في وضع الشبكة؛ افتراضيًا تُبنى بطاقة متجاوبة من الأعمدة الظاهرة |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | صف الإجمالي: `TableRow` / `TableCell` مع `colSpan`؛ في تذييل الجدول بعرض القائمة وبطاقة في عرض الشبكة. تتلقى صيغة الدالة الأعمدة الظاهرة |
-| `glass` | `boolean` | `true` | خامة Liquid Glass للجدول وشريط الأدوات؛ `false` يعرضه معتماً 100%؛ دائمًا `false` مع `virtualize` |
+| `glass` | `boolean` | `true` | خامة Liquid Glass للجدول وشريط الأدوات؛ `false` يعرضه معتماً 100% |
 | `className` | `string` | — | فئة CSS للحاوية الجذرية |
 
 ### `DataTableColumnMeta`

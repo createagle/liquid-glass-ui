@@ -319,7 +319,8 @@ export function DataTableToolbar<TData extends RowData>({
   extraBars?: React.ReactNode
   refresh?: () => void
   loading?: boolean
-  view?: TableView
+  /** `null`：还不知道视口宽度，跟随 `md:` 断点（手机网格、桌面列表）。 */
+  view?: TableView | null
   showViewToggle?: boolean
   onViewChange?: (view: TableView) => void
 }) {
@@ -356,9 +357,20 @@ export function DataTableToolbar<TData extends RowData>({
                 <Button
                   variant="outline"
                   size="sm"
-                  aria-label={view === "grid" ? t.gridView : t.listView}
+                  aria-label={
+                    view === "grid" ? t.gridView : view === "list" ? t.listView : t.view
+                  }
                 >
-                  {view === "grid" ? <LayoutGridIcon /> : <ListIcon />}
+                  {view === null ? (
+                    <>
+                      <LayoutGridIcon className="md:hidden" />
+                      <ListIcon className="max-md:hidden" />
+                    </>
+                  ) : view === "grid" ? (
+                    <LayoutGridIcon />
+                  ) : (
+                    <ListIcon />
+                  )}
                   <span className="hidden md:inline">
                     {view === "grid" ? t.gridView : t.listView}
                   </span>
