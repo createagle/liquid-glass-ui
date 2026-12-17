@@ -47,6 +47,8 @@ npx shadcn@latest add @liquid-glass/data-table
 
 `DataTable` 不綁定具體的路由庫或參數格式，只通過 `pagination` / `sorting` / `columnFilters` 與 `onChange(query)` 與外部通信。在真實業務頁裡，你可以按自己的後端接口約定（例如 `useSearchParams`、`nuqs` 或路由 loader）自行讀寫 URL 參數並轉成 `DataTableQuery`。
 
+目前頁超出最後一頁時（刪掉了最後一頁僅剩的資料、網址列裡的頁碼太大等），表格呼叫 `onChange(query, { replace: true })` 跳到最後一頁（沒有資料時是第一頁）。這時應取代目前的歷史記錄而不是新增一筆，否則點「上一頁」會回到超出的那一頁。只在 `total` 已知且 `loading` 為 `false` 時判斷，請求進行中留著顯示的舊資料不會讓頁碼跳錯。
+
 ## 列拖曳排序
 
 在平鋪表格或樹形表格上傳入 `sortable` 與 `onSort`，會在每列最前面自動加入拖動手把欄，支援滑鼠、觸控與鍵盤排序（聚焦手把後按空白鍵或 Enter 拿起、方向鍵移動、再按空白鍵或 Enter 放下、按 Esc 取消）。篩選或排序時只需將 `sortable` 設為 `false` 而保留 `onSort`，即可隱藏手把且不重新掛載表格：
@@ -58,6 +60,101 @@ npx shadcn@latest add @liquid-glass/data-table
 傳入 `getSubRows` 即為樹形表（默認全部展開，翻頁／刷新後保留用戶手動收起的行）；不分頁的表用 `showPageOptions={false}` 只保留總數。搭配 `sortable`、`canDropIn` 與 `onSort` 即可支援跨目錄拖動排序（拖到列中部放入目錄，懸停在收起的目錄上會自動展開）：
 
 <ComponentPreview name="data-table-tree" />
+
+## 樹狀表分頁
+
+樹狀表同樣支援伺服器端分頁，分頁只按**頂層列**計算：
+
+- 介面每次回傳一頁頂層列（連同子列一起回傳，或交給 `loadSubRows` 按需載入），`total` 傳**頂層列**的總數；把子列也算進去，頁數就會偏多。
+- 展開出來的子列不佔「每頁筆數」，一頁實際顯示的列數可能多於 `pageSize`。子列很多時，搭配下方的分批載入或虛擬捲動。
+- 展開狀態按列 id 記住，翻頁、重新整理後保留。
+
+```tsx
+<DataTable
+  data={result.rows}   // 目前頁的頂層列
+  total={result.total} // 頂層列的總數
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## 子列分批載入
+
+某個節點下子列很多時，讓 `loadSubRows` 每次只回傳一批，並告訴表格還有沒有下一批：
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- 首次展開時 `offset` 為 `0`。回傳的 `hasMore` 為 `true` 時，子列末尾出現「載入更多」；點擊後再次呼叫，`offset` 為已載入的子列數，回傳的 `rows` 接在後面（依 `getRowId` 去重）。
+- 仍可直接回傳陣列（一次全部載入）；自行更新 `data` 時回傳 `{ hasMore }` 即可。
+- 「載入更多」與下一層子列的縮排對齊，欄位中每層縮排不是 `20px` 時用 CSS 變數 `--data-table-indent` 調整。請求失敗時按鈕保留，可再次點擊。
+
+<ComponentPreview name="data-table-load-more" />
+
+## 展開列詳情
+
+傳入 `renderExpandedRow` 後，列展開時在其下方顯示一塊詳情。展開按鈕同樣用 `<DataTableExpandButton row={row} />`，通常單獨放一欄：
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- 清單檢視中詳情佔滿整列，表格比視口寬時固定在可見區域；網格檢視顯示在卡片底部（自訂 `renderCard` 時需自行渲染，可用 `row.getIsExpanded()` 判斷）。
+- `getRowCanExpand` 決定哪些列可以展開，不能展開的列不顯示按鈕。預設全部收合，可用 `defaultExpanded` / `expanded` 指定。
+- 可與樹狀表同時使用：展開時先顯示詳情，再顯示子列。
+
+<ComponentPreview name="data-table-row-detail" />
+
+## 虛擬捲動
+
+一次載入數千上萬列、不分頁時，傳入 `virtualize`，只渲染可見區域附近的列：
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- 表格需要確定的高度（父層 `flex flex-col` + 固定高度），由表身自行捲動；未給高度時表身隨內容撐開，仍會全部渲染。
+- 開啟後整塊按 `glass={false}` 渲染為 100% 不透明，`glass` 屬性不再生效。
+- 列、詳情列與「載入更多」列的高度都按實際量測；高度差別大時，可用 `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}` 調整預估值。
+- 清單檢視支援樹狀表、列詳情與「載入更多」；網格檢視只對平面表虛擬化，樹狀表的卡片層級照常渲染。
+- 無法拖曳排序（`sortable` / `onSort` 不生效）。
+- 依賴 `@tanstack/react-virtual`，安裝區塊時會自動安裝。
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## 多表頭
 
@@ -124,16 +221,20 @@ const columns: DataTableColumnDef<Member>[] = [
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | 列定義；`meta.title` 用於「顯示列」菜單裡的列名，`size` 決定列寬比例 |
 | `data` | `TData[]` | — | 當前頁數據 |
-| `total` | `number` | — | 所有頁的總條數，分頁器據此計算頁數 |
+| `total` | `number \| undefined` | — | 所有頁的總筆數，分頁器據此計算頁數；樹狀表只算頂層列。尚未得知時傳 `undefined`（首次載入中、請求失敗）：分頁器沿用上一次的總數，也不據此修正頁碼 |
 | `getRowId` | `(row) => string` | — | 行 id，勾選狀態按它保留 |
 | `loading` | `boolean` | `false` | 顯示加載遮罩，刷新按鈕圖標旋轉 |
 | `pagination` / `sorting` / `columnFilters` | TanStack 狀態 | 第 1 頁 · 10 條 / 無 / 無 | 頁面掌管的已生效條件 |
-| `onChange` | `(query: DataTableQuery) => void` | — | 翻頁、排序、點「查詢」時回調；篩選變化時自動回到第一頁 |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | 翻頁、排序、點「查詢」時回調；篩選變化時自動回到第一頁。表格自動跳回最後一頁時 `details.replace` 為 `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | 傳入 `onRowSelectionChange` 才能勾選行，跨頁保留 |
 | `filterOptions` | `DataFilterOptions<TData>` | — | 鍵為列 id；`type` 為 `input` / `select` / `dateRange` |
 | `extraBars` | `ReactNode` | — | 工具欄右側的額外按鈕（如「新建」） |
 | `refresh` | `() => void` | — | 顯示刷新按鈕；條件未變時點「查詢」也會調用 |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 樹形表的子行 |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | 樹狀懶載入：首次展開未載入節點時呼叫；回傳子列陣列自動掛載，或自行更新 `data` 並回傳 `void`；回傳 `{ rows, hasMore }` 可分批載入 |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | 展開列詳情：清單檢視在列下方佔滿整列，網格檢視顯示在卡片底部 |
+| `getRowCanExpand` | `(row) => boolean` | 全部可以 | 搭配 `renderExpandedRow`：哪些列可以展開詳情 |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 虛擬捲動，只渲染可見區域附近的列；表格需要確定高度，開啟後為不透明且無法拖曳排序 |
 | `showPageOptions` | `boolean` | `true` | 是否顯示每頁條數與翻頁控件 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 「每頁條數」選項 |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | 開啟列拖動排序（每列最前面顯示拖動手把，支援滑鼠、觸控與鍵盤，同時支援平鋪表與樹形表跨目錄移動） |
@@ -146,7 +247,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 網格模式下各裝置斷點每列卡片數量 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動產生卡片 | 網格模式下自訂每張卡片的渲染；不傳時依可見欄自動產生響應式液態玻璃卡片 |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計列：用 `TableRow` / `TableCell`（可 `colSpan`）書寫，列表檢視在表尾、網格檢視為卡片；傳函式時收到目前可見的欄 |
-| `glass` | `boolean` | `true` | 表格面板與工具欄的液態玻璃材質；`false` 為 100% 不透明，未傳時繼承所在表面 |
+| `glass` | `boolean` | `true` | 表格面板與工具欄的液態玻璃材質；`false` 為 100% 不透明，未傳時繼承所在表面；開啟 `virtualize` 時固定為 `false` |
 | `className` | `string` | — | 根容器類名 |
 
 ### `DataTableColumnMeta`

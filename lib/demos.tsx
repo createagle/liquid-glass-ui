@@ -1175,6 +1175,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 640,
     tabletHeight: 480,
   },
+  'command-async': {
+    title: '异步远程搜索（Async Command）',
+    component: dynamic(() =>
+      import('@/components/demos/command-demos').then((m) => m.CommandAsyncDemo)
+    ),
+    filePath: 'components/demos/command-demos.tsx',
+    exportName: 'CommandAsyncDemo',
+    glassCompare: true,
+    mobileHeight: 520,
+    tabletHeight: 440,
+  },
   'combobox-liquid-hero': {
     title: '单选可搜索下拉框',
     component: dynamic(() =>
@@ -1219,6 +1230,17 @@ export const DEMO_REGISTRY = {
     glassCompare: true,
     mobileHeight: 640,
     tabletHeight: 480,
+  },
+  'combobox-async': {
+    title: '异步远程搜索与回显（Async Combobox）',
+    component: dynamic(() =>
+      import('@/components/demos/combobox-demos').then((m) => m.ComboboxAsyncDemo)
+    ),
+    filePath: 'components/demos/combobox-demos.tsx',
+    exportName: 'ComboboxAsyncDemo',
+    glassCompare: true,
+    mobileHeight: 520,
+    tabletHeight: 460,
   },
   'menubar-liquid-hero': {
     title: '液态玻璃菜单栏（macOS 27 ↔ iOS 27）',
@@ -1678,6 +1700,52 @@ export const DEMO_REGISTRY = {
     mobileHeight: 900,
     tabletHeight: 820,
   },
+  'data-table-tree-paginated': {
+    title: '树形表分页',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableTreePaginatedDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableTreePaginatedDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    mobileHeight: 900,
+    tabletHeight: 620,
+  },
+  'data-table-load-more': {
+    title: '子行分批加载',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableLoadMoreDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableLoadMoreDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    mobileHeight: 900,
+    tabletHeight: 660,
+  },
+  'data-table-row-detail': {
+    title: '展开行详情',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableRowDetailDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableRowDetailDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    mobileHeight: 900,
+    tabletHeight: 620,
+  },
+  'data-table-virtualized': {
+    title: '虚拟滚动（1 万行）',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableVirtualizedDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableVirtualizedDemo',
+    mobileHeight: 680,
+    tabletHeight: 660,
+  },
   'data-table-sortable': {
     title: '行拖拽排序表格',
     component: dynamic(() =>
@@ -1702,6 +1770,19 @@ export const DEMO_REGISTRY = {
     installCommand: 'npx shadcn@latest add @liquid-glass/data-table',
     mobileHeight: 560,
     tabletHeight: 540,
+  },
+  'data-table-filters': {
+    title: '多类型筛选表格',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableFiltersDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableFiltersDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/data-table',
+    mobileHeight: 620,
+    tabletHeight: 560,
   },
   'table-demo': {
     title: '文件列表表格',

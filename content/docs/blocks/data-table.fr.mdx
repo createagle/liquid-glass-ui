@@ -44,6 +44,8 @@ Les fichiers sources s'installent dans `components/blocks/data-table/` (selon `a
 
 `DataTable` est indépendant du routeur et du protocole : il communique uniquement via `pagination` / `sorting` / `columnFilters` et `onChange(query)`. Dans vos pages, sérialisez et désérialisez `DataTableQuery` avec votre routeur ou gestionnaire d'état préféré (`useSearchParams`, `nuqs`, loaders de route, etc.).
 
+Si la page courante dépasse la dernière page (les seules lignes de la dernière page ont été supprimées, ou l'URL contient un numéro de page trop grand), le tableau appelle `onChange(query, { replace: true })` pour aller à la dernière page (la première s'il n'y a aucune donnée). Remplacez l'entrée d'historique courante au lieu d'en ajouter une, sinon Retour ramène à la page hors limites. La vérification n'a lieu que lorsque `total` est connu et que `loading` vaut `false` : les anciennes lignes affichées pendant une requête ne provoquent jamais de mauvais saut.
+
 ## Réorganisation des lignes par glisser-déposer
 
 Passez `sortable` et `onSort` sur les tableaux plats ou arborescents pour ajouter une colonne de poignée de déplacement en début de ligne. Prend en charge la souris, le tactile et le clavier (Espace ou Entrée sur une poignée pour saisir la ligne, flèches pour déplacer, Espace ou Entrée pour déposer, Échap pour annuler). Conserver `onSort` tout en passant `sortable={false}` (par exemple pendant un filtrage) masque la poignée sans remonter le tableau :
@@ -55,6 +57,101 @@ Passez `sortable` et `onSort` sur les tableaux plats ou arborescents pour ajoute
 Passez `getSubRows` pour activer les lignes hiérarchiques en arbre (dépliées par défaut, en conservant les lignes repliées). Passez `showPageOptions={false}` sans pagination pour n’afficher que le total. Associez `sortable`, `canDropIn` et `onSort` pour le glisser-déposer inter-dossiers (déposez au centre d’une ligne pour l’imbriquer ; survoler un dossier replié l’ouvre automatiquement) :
 
 <ComponentPreview name="data-table-tree" />
+
+## Tableaux arborescents paginés
+
+Les tableaux arborescents prennent aussi en charge la pagination côté serveur. Les pages ne comptent que les **lignes de premier niveau** :
+
+- Votre API renvoie une page de lignes de premier niveau (avec leurs sous-lignes, ou laissez `loadSubRows` les charger) et `total` est le nombre de **lignes de premier niveau**. Compter aussi les sous-lignes donne trop de pages.
+- Les sous-lignes dépliées ne comptent pas dans la taille de page : une page peut donc afficher plus de lignes que `pageSize`. Si un nœud a beaucoup d’enfants, combinez avec le chargement par lots ou le défilement virtuel ci-dessous.
+- L’état déplié est conservé par identifiant de ligne, d’une page à l’autre et après actualisation.
+
+```tsx
+<DataTable
+  data={result.rows}   // lignes de premier niveau de cette page
+  total={result.total} // nombre de lignes de premier niveau
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## Charger les sous-lignes par lots
+
+Lorsqu’un nœud a beaucoup d’enfants, faites renvoyer un lot à la fois par `loadSubRows` en indiquant au tableau s’il en reste :
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- Au premier dépliage, `offset` vaut `0`. Si le résultat contient `hasMore: true`, une ligne **Charger plus** apparaît après les enfants ; un clic rappelle la fonction avec `offset` égal au nombre d’enfants déjà chargés et ajoute les `rows` renvoyées à la suite (sans doublons selon `getRowId`).
+- Renvoyer un tableau (tout charger d’un coup) fonctionne toujours ; si vous mettez `data` à jour vous-même, renvoyez `{ hasMore }`.
+- **Charger plus** est indenté comme le niveau d’enfants suivant. Si votre colonne n’indente pas de `20px` par niveau, réglez la variable CSS `--data-table-indent`. En cas d’échec, le bouton reste pour réessayer.
+
+<ComponentPreview name="data-table-load-more" />
+
+## Détails de ligne dépliables
+
+Passez `renderExpandedRow` pour afficher un panneau de détails sous une ligne dépliée. Utilisez `<DataTableExpandButton row={row} />` comme bouton, généralement dans une colonne dédiée :
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- En vue liste, le panneau occupe toute la ligne et reste dans la zone visible quand le tableau est plus large que la fenêtre ; en vue grille, il apparaît en bas de la carte (avec un `renderCard` personnalisé, affichez-le vous-même avec `row.getIsExpanded()`).
+- `getRowCanExpand` détermine les lignes dépliables ; les autres n’ont pas de bouton. Tout est replié au départ ; utilisez `defaultExpanded` / `expanded` pour changer cela.
+- Fonctionne avec les tableaux arborescents : une ligne dépliée affiche d’abord ses détails, puis ses sous-lignes.
+
+<ComponentPreview name="data-table-row-detail" />
+
+## Défilement virtuel
+
+Pour des milliers de lignes chargées d’un coup sans pagination, passez `virtualize` afin de n’afficher que les lignes proches de la zone visible :
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- Le tableau doit avoir une hauteur bornée (un parent `flex flex-col` de hauteur fixe) pour que son corps défile ; sinon le corps s’agrandit avec son contenu et toutes les lignes sont affichées.
+- Tout le tableau est rendu comme `glass={false}` (100 % opaque) et la prop `glass` est ignorée.
+- Les hauteurs des lignes, des lignes de détails et des lignes **Charger plus** sont mesurées au rendu ; si elles varient beaucoup, ajustez les estimations avec `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
+- La vue liste prend en charge les arbres, les détails de ligne et **Charger plus** ; la vue grille ne virtualise que les tableaux plats (les cartes d’arbre s’affichent normalement).
+- Le réordonnancement par glisser-déposer est désactivé (`sortable` / `onSort` sont sans effet).
+- Dépend de `@tanstack/react-virtual`, installé avec le bloc.
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## En-têtes groupés
 
@@ -121,16 +218,20 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | Définitions de colonnes ; `meta.title` nomme le menu Colonnes, `size` contrôle la proportion de largeur |
 | `data` | `TData[]` | — | Lignes de la page courante |
-| `total` | `number` | — | Nombre total de lignes toutes pages confondues |
+| `total` | `number \| undefined` | — | Nombre total de lignes toutes pages confondues. Passez `undefined` tant qu'il est inconnu (premier chargement, requête échouée) : la pagination conserve le dernier total et ne corrige pas la page ; pour les tableaux arborescents, ne comptez que les lignes de premier niveau |
 | `getRowId` | `(row) => string` | — | Identifiant unique de ligne pour conserver la sélection entre les pages |
 | `loading` | `boolean` | `false` | Affiche un voile de chargement et fait tourner l'icône Actualiser |
 | `pagination` / `sorting` / `columnFilters` | État TanStack | Page 1 · 10 lignes / aucun / aucun | État de requête contrôlé appartenant à la page |
-| `onChange` | `(query: DataTableQuery) => void` | — | Appelé lors de la pagination, du tri ou du clic sur Rechercher (réinitialise `pageIndex` à `0` si les filtres changent) |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Appelé lors de la pagination, du tri ou du clic sur Rechercher (réinitialise `pageIndex` à `0` si les filtres changent) ; `details.replace` vaut `true` quand le tableau revient lui-même à la dernière page |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passez `onRowSelectionChange` pour activer la sélection multi-pages |
 | `filterOptions` | `DataFilterOptions<TData>` | — | Table associant chaque ID de colonne à sa configuration de filtre (`input` / `select` / `dateRange`) |
 | `extraBars` | `ReactNode` | — | Actions supplémentaires à droite de la barre d'outils (ex. « Créer ») |
 | `refresh` | `() => void` | — | Affiche le bouton Actualiser ; également appelé en cliquant sur Rechercher sans changement |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accesseur pour les lignes imbriquées |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Chargement différé de l’arbre : appelé au premier dépliage d’un nœud non chargé. Renvoyez les sous-lignes pour les monter, ou mettez `data` à jour et renvoyez `void` ; renvoyez `{ rows, hasMore }` pour charger par lots |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Détails de ligne : sous la ligne sur toute la largeur en vue liste, en bas de la carte en vue grille |
+| `getRowCanExpand` | `(row) => boolean` | toutes | Avec `renderExpandedRow` : lignes dont les détails sont dépliables |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Défilement virtuel : n’affiche que les lignes proches de la zone visible. Nécessite une hauteur bornée ; rend le tableau opaque et désactive le glisser-déposer |
 | `showPageOptions` | `boolean` | `true` | Afficher le sélecteur de taille de page et les boutons de pagination |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tailles de page disponibles |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Affiche une poignée par ligne pour réordonner au pointeur, au tactile et au clavier (tableaux plats et arborescents inter-dossiers) |
@@ -143,7 +244,7 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Nombre de colonnes par ligne selon le point de rupture en mode grille |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Carte générée | Rendu personnalisé de carte en mode grille ; sinon carte réactive générée à partir des colonnes visibles |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Ligne de total : `TableRow` / `TableCell` avec `colSpan` ; dans le pied du tableau en vue liste, une carte en vue grille. La forme fonction reçoit les colonnes visibles |
-| `glass` | `boolean` | `true` | Matériau Liquid Glass pour le tableau et la barre ; `false` rend 100 % opaque |
+| `glass` | `boolean` | `true` | Matériau Liquid Glass pour le tableau et la barre ; `false` rend 100 % opaque ; toujours `false` avec `virtualize` |
 | `className` | `string` | — | Classe CSS du conteneur racine |
 
 ### `DataTableColumnMeta`

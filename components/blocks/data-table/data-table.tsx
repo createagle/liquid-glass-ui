@@ -15,10 +15,12 @@ import {
   type RowSelectionState,
   type SortingState,
 } from "@tanstack/react-table"
+import { useVirtualizer } from "@tanstack/react-virtual"
 import {
   ArrowDownIcon,
   ArrowUpDownIcon,
   ArrowUpIcon,
+  ChevronDownIcon,
   ChevronRightIcon,
   DatabaseIcon,
   XIcon,
@@ -114,6 +116,44 @@ function defaultGetHasSubRows(row: unknown): boolean {
   )
 }
 
+/** 展开行详情时，按行 id 给出详情区域的元素 id（该行没有详情时为 `undefined`），供展开按钮的 `aria-controls` 使用。 */
+const DataTableDetailIdContext = React.createContext<
+  ((rowId: string) => string | undefined) | null
+>(null)
+
+/** `loadSubRows` 的第二个参数。 */
+export interface DataTableLoadSubRowsContext {
+  /**
+   * 已加载的子行数：首次展开为 `0`，点「加载更多」时为当前子行数，
+   * 可直接作为分页接口的偏移量（`offset` / `skip`）。
+   */
+  offset: number
+}
+
+/**
+ * `loadSubRows` 分批返回子行：`rows` 追加到已加载的子行后面（自行更新 `data` 时可省略），
+ * `hasMore` 为 `true` 时在子行末尾显示「加载更多」。
+ */
+export interface DataTableSubRowsPage<TData> {
+  rows?: TData[]
+  hasMore?: boolean
+}
+
+export type DataTableSubRowsResult<TData> =
+  | TData[]
+  | DataTableSubRowsPage<TData>
+  | void
+
+/** `virtualize` 的细节配置。 */
+export interface DataTableVirtualizeOptions {
+  /** 列表视图中一行的预估高度（像素），首次渲染前用于计算滚动条；之后按实际高度修正。默认桌面 37、手机 49。 */
+  estimateRowHeight?: number
+  /** 网格视图中一行卡片的预估高度（像素）。@default 200 */
+  estimateCardHeight?: number
+  /** 可见区域上下各多渲染的行数。@default 8 */
+  overscan?: number
+}
+
 /** 查询树形表中指定行当前是否正在异步懒加载子行。 */
 export function useDataTableRowLoading(rowId: string): boolean {
   return React.useContext(DataTableLoadingRowsContext).has(rowId)
@@ -135,6 +175,7 @@ export function DataTableExpandButton<TData extends RowData>({
 }) {
   const t = useDataTableMessages()
   const isLoading = useDataTableRowLoading(row.id)
+  const detailId = React.useContext(DataTableDetailIdContext)
 
   if (!row.getCanExpand()) {
     if (!reserveSpace) return null
@@ -153,6 +194,7 @@ export function DataTableExpandButton<TData extends RowData>({
       size="icon-xs"
       aria-label={expanded ? t.collapse : t.expand}
       aria-expanded={expanded}
+      aria-controls={expanded ? detailId?.(row.id) : undefined}
       aria-busy={isLoading || undefined}
       disabled={isLoading}
       className={cn("shrink-0 text-muted-foreground", className)}
@@ -202,11 +244,26 @@ const DEFAULT_GRID_COLUMNS: Required<DataTableGridColumns> = {
   mobile: 1,
 }
 
+/** `onChange` 的第二个参数：这次变化的附加信息。 */
+export interface DataTableChangeDetails {
+  /**
+   * 为 `true` 时不是用户操作，而是表格自动纠正：当前页超出了最后一页（删掉了最后一页的数据、
+   * 地址栏里的页码太大等），跳到最后一页。条件存在地址栏时应替换当前历史记录而不是新增一条，
+   * 否则点「后退」会回到超出的那一页、又被跳回来。
+   */
+  replace: boolean
+}
+
 export interface DataTableProps<TData extends RowData> {
   columns: DataTableColumnDef<TData>[]
   data: TData[]
-  /** 总条数（所有页），分页器靠它算页数。 */
-  total: number
+  /**
+   * 总条数（所有页），分页器靠它算页数。
+   * 还不知道时传 `undefined`（首次加载中、请求失败）：分页器沿用上一次的总数，也不会据此纠正页码。
+   * 当前页超出最后一页时，表格通过 `onChange(query, { replace: true })` 跳到最后一页（没有数据时是第一页）；
+   * `loading` 期间不判断，所以请求进行中留着显示的上一次的数据不会让页码跳错。
+   */
+  total: number | undefined
   getRowId: (row: TData) => string
   loading?: boolean
   /**
@@ -216,7 +273,7 @@ export interface DataTableProps<TData extends RowData> {
   pagination?: PaginationState
   sorting?: SortingState
   columnFilters?: ColumnFiltersState
-  onChange?: (query: DataTableQuery) => void
+  onChange?: (query: DataTableQuery, details: DataTableChangeDetails) => void
   /** 传了才能勾选行。选中状态也由页面掌管，翻页后仍然保留。 */
   rowSelection?: RowSelectionState
   onRowSelectionChange?: (selection: RowSelectionState) => void
@@ -247,17 +304,38 @@ export interface DataTableProps<TData extends RowData> {
    * 树形懒加载：首次展开尚未加载子行的节点时调用。
    * 返回子行数组即可由 `DataTable` 自动挂载，也可自行更新 `data` 并返回 `void`；
    * Promise 失败时保持收起状态，用户可再次点击重试。
+   *
+   * 子行很多时可以分批：返回 `{ rows, hasMore: true }`，子行末尾会出现「加载更多」，
+   * 点击后再次调用，`context.offset` 为已加载的子行数，新返回的 `rows` 追加在后面。
    */
-  loadSubRows?: (row: TData) => Promise<TData[] | void> | TData[] | void
+  loadSubRows?: (
+    row: TData,
+    context: DataTableLoadSubRowsContext
+  ) => Promise<DataTableSubRowsResult<TData>> | DataTableSubRowsResult<TData>
   /**
-   * 树形表的初始展开状态。
-   * 传了 `loadSubRows` 时默认为 `{}`（全部收起，避免首屏触发所有节点请求），否则默认为 `true`（全部展开）。
+   * 初始展开状态。
+   * 传了 `loadSubRows` 或 `renderExpandedRow` 时默认为 `{}`（全部收起），否则默认为 `true`（树形表全部展开）。
    */
   defaultExpanded?: ExpandedState
   /** 受控展开状态；与 `onExpandedChange` 搭配使用。 */
   expanded?: ExpandedState
   /** 展开状态变化回调。 */
   onExpandedChange?: (expanded: ExpandedState) => void
+  /**
+   * 展开行详情：行展开后在下面显示这里返回的内容。列表视图占满整行（表格比视口宽时固定在可见区域），
+   * 网格视图显示在卡片底部（自定义 `renderCard` 时由你自己渲染）。
+   * 展开按钮用 `<DataTableExpandButton row={row} />` 放在任意列中；可与树形表同时使用。
+   */
+  renderExpandedRow?: (row: DataTableRow<TData>) => React.ReactNode
+  /** 配合 `renderExpandedRow`：哪些行可以展开详情，不传时所有行都可以。 */
+  getRowCanExpand?: (row: TData) => boolean
+  /**
+   * 虚拟滚动：只渲染可见区域附近的行，适合一次载入几千上万行、不分页的表。
+   * 表格需要确定的高度（父级 `flex flex-col` + 固定高度），否则表体随内容撑开，仍会全部渲染。
+   * 开启后整块按 `glass={false}` 渲染为不透明，并且不能拖动排序；网格视图只对平铺表虚拟化。
+   * @default false
+   */
+  virtualize?: boolean | DataTableVirtualizeOptions
   /** 不分页的表（比如树形表）隐藏分页控件，只留总数。 */
   showPageOptions?: boolean
   /** 「每页条数」下拉的选项。 */
@@ -312,7 +390,7 @@ export interface DataTableProps<TData extends RowData> {
     | ((columns: DataTableColumn<TData>[]) => React.ReactNode)
   /**
    * 表格面板与工具栏按钮的 Liquid Glass 材质；`false` 为 100% 不透明。
-   * 未传时继承所在表面的材质。
+   * 未传时继承所在表面的材质；开启 `virtualize` 时固定为 `false`。
    * @default true
    */
   glass?: boolean
@@ -354,6 +432,9 @@ export function DataTable<TData extends RowData>({
   defaultExpanded,
   expanded: expandedProp,
   onExpandedChange,
+  renderExpandedRow,
+  getRowCanExpand: getRowCanExpandProp,
+  virtualize = false,
   showPageOptions = true,
   pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
   sortable = false,
@@ -370,7 +451,15 @@ export function DataTable<TData extends RowData>({
   className,
 }: DataTableProps<TData>) {
   "use no memo"
-  const glass = useInheritedGlass(glassProp)
+  const virtualOptions: DataTableVirtualizeOptions | null = virtualize
+    ? virtualize === true
+      ? {}
+      : virtualize
+    : null
+  const isVirtual = virtualOptions !== null
+  // 虚拟滚动时行不断挂载、卸载，玻璃的背景截图跟不上，整块改为不透明。
+  const inheritedGlass = useInheritedGlass(glassProp)
+  const glass = inheritedGlass && !isVirtual
   const isMobile = useIsMobile()
   const t = useLiquidGlassTranslation("dataTable", DATA_TABLE_MESSAGES, {
     locale,
@@ -402,7 +491,7 @@ export function DataTable<TData extends RowData>({
   const canInteractPinning = enableColumnPinning ?? hasPinningConfig
   const [uncontrolledExpanded, setUncontrolledExpanded] =
     React.useState<ExpandedState>(
-      () => defaultExpanded ?? (loadSubRows ? {} : true)
+      () => defaultExpanded ?? (loadSubRows || renderExpandedRow ? {} : true)
     )
   const isExpandedControlled = expandedProp !== undefined
   const expanded = isExpandedControlled ? expandedProp : uncontrolledExpanded
@@ -422,10 +511,19 @@ export function DataTable<TData extends RowData>({
   const [loadedSubRows, setLoadedSubRows] = React.useState<
     Map<string, TData[]>
   >(() => new Map())
+  // 分批加载子行：还有下一批的行，以及正在加载下一批的行（转圈显示在「加载更多」上，不在展开按钮上）。
+  const [moreRowIds, setMoreRowIds] = React.useState<Set<string>>(
+    () => new Set()
+  )
+  const [loadingMoreIds, setLoadingMoreIds] = React.useState<Set<string>>(
+    () => new Set()
+  )
   const inFlightRef = React.useRef<Set<string>>(new Set())
   const mountedRef = React.useRef(true)
   const loadSubRowsRef = React.useRef(loadSubRows)
   loadSubRowsRef.current = loadSubRows
+  const getRowIdRef = React.useRef(getRowId)
+  getRowIdRef.current = getRowId
 
   React.useEffect(() => {
     mountedRef.current = true
@@ -448,13 +546,34 @@ export function DataTable<TData extends RowData>({
     setDraft({ key: appliedKey, filters: columnFilters })
   }
 
-  const emit = (next: Partial<DataTableQuery>) =>
-    onChange?.({
-      pagination,
-      sorting,
-      filters: toFilterMap(columnFilters),
-      ...next,
-    })
+  const emit = (next: Partial<DataTableQuery>, replace = false) =>
+    onChange?.(
+      {
+        pagination,
+        sorting,
+        filters: toFilterMap(columnFilters),
+        ...next,
+      },
+      { replace }
+    )
+
+  // 总数未知（加载中、请求失败）时沿用上一次的，分页器不会闪成 0 条、1 页。
+  const [knownTotal, setKnownTotal] = React.useState(total ?? 0)
+  if (total !== undefined && total !== knownTotal) setKnownTotal(total)
+  const rowCount = total ?? knownTotal
+
+  // 当前页超出最后一页时跳到最后一页（没有数据时是第一页）：删掉了最后一页仅剩的数据、
+  // 别人删了数据、地址栏里的页码太大。只认确定的总数：loading 期间显示的可能是上一次的数据。
+  const emitRef = React.useRef(emit)
+  emitRef.current = emit
+  const { pageIndex, pageSize } = pagination
+  React.useEffect(() => {
+    if (total === undefined || loading) return
+    const lastIndex = Math.max(0, Math.ceil(total / pageSize) - 1)
+    if (pageIndex > lastIndex) {
+      emitRef.current({ pagination: { pageIndex: lastIndex, pageSize } }, true)
+    }
+  }, [pageIndex, pageSize, total, loading])
 
   const search = () => {
     const filters = toFilterMap(draftFilters)
@@ -465,6 +584,8 @@ export function DataTable<TData extends RowData>({
   }
 
   const isTree = Boolean(getSubRows || loadSubRows)
+  const canShowDetail = (item: TData) =>
+    Boolean(renderExpandedRow) && (getRowCanExpandProp?.(item) ?? true)
   const sortWrapperRef = React.useRef<HTMLDivElement>(null)
   const listRef = React.useRef<HTMLDivElement>(null)
 
@@ -541,37 +662,74 @@ export function DataTable<TData extends RowData>({
     onExpandedChangeRef.current?.(next)
   }, [])
 
+  const resolveSubRowsRef = React.useRef(resolveSubRows)
+  resolveSubRowsRef.current = resolveSubRows
+
+  const toggleId = (
+    set: React.Dispatch<React.SetStateAction<Set<string>>>,
+    id: string,
+    on: boolean
+  ) =>
+    set((prev) => {
+      if (prev.has(id) === on) return prev
+      const next = new Set(prev)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
+
+  /**
+   * 调用 `loadSubRows`。`append` 为 `true` 时是「加载更多」：偏移量为已有子行数，新子行追加在后面，
+   * 转圈显示在「加载更多」按钮上。
+   */
   const loadRow = React.useCallback(
-    (id: string, node: TData, expandAfter: boolean) => {
+    (id: string, node: TData, expandAfter: boolean, append = false) => {
       const loader = loadSubRowsRef.current
       if (!loader) return false
-      if (inFlightRef.current.has(id)) return true
+      const flightKey = append ? `more:${id}` : id
+      if (inFlightRef.current.has(flightKey)) return true
 
-      inFlightRef.current.add(id)
-      setLoadingRowIds((prev) => {
-        const next = new Set(prev)
-        next.add(id)
-        return next
-      })
+      inFlightRef.current.add(flightKey)
+      const setLoading = append ? setLoadingMoreIds : setLoadingRowIds
+      toggleId(setLoading, id, true)
+      const offset = append
+        ? (resolveSubRowsRef.current(node)?.length ?? 0)
+        : 0
 
       Promise.resolve()
-        .then(() => loader(node))
+        .then(() => loader(node, { offset }))
         .then((result) => {
           if (!mountedRef.current) return
-          if (Array.isArray(result)) {
+          const rowsResult = Array.isArray(result) ? result : result?.rows
+          const hasMore =
+            !Array.isArray(result) && result ? Boolean(result.hasMore) : false
+          if (rowsResult) {
             setLoadedSubRows((prev) => {
               const next = new Map(prev)
-              next.set(id, result)
+              if (append) {
+                const base = prev.get(id) ?? resolveSubRowsRef.current(node) ?? []
+                const seen = new Set(base.map(getRowIdRef.current))
+                next.set(id, [
+                  ...base,
+                  ...rowsResult.filter(
+                    (item) => !seen.has(getRowIdRef.current(item))
+                  ),
+                ])
+              } else {
+                next.set(id, rowsResult)
+              }
               return next
             })
           }
+          toggleId(setMoreRowIds, id, hasMore)
           setLoadedRowIds((prev) => {
             if (prev.has(id)) return prev
             const next = new Set(prev)
             next.add(id)
             return next
           })
-          const knownEmpty = Array.isArray(result) && result.length === 0
+          const knownEmpty =
+            Array.isArray(rowsResult) && rowsResult.length === 0 && !hasMore
           if (expandAfter && !knownEmpty) {
             const cur = expandedRef.current
             if (cur !== true && !cur[id]) {
@@ -580,23 +738,21 @@ export function DataTable<TData extends RowData>({
           }
         })
         .catch(() => {
-          // 保持未加载与收起状态，便于用户重试。
+          // 保持未加载与收起状态（或保留「加载更多」），便于用户重试。
         })
         .finally(() => {
-          inFlightRef.current.delete(id)
+          inFlightRef.current.delete(flightKey)
           if (!mountedRef.current) return
-          setLoadingRowIds((prev) => {
-            if (!prev.has(id)) return prev
-            const next = new Set(prev)
-            next.delete(id)
-            return next
-          })
+          toggleId(setLoading, id, false)
         })
 
       return true
     },
     [commitExpanded]
   )
+
+  const loadMore = (row: DataTableRow<TData>) =>
+    loadRow(row.id, row.original, false, true)
 
   const handleExpandedChange = (
     updater: ExpandedState | ((old: ExpandedState) => ExpandedState)
@@ -655,8 +811,10 @@ export function DataTable<TData extends RowData>({
     }
   }, [expanded, data, loadedRowIds, loadedSubRows, loadSubRows, loadRow])
 
+  // 虚拟滚动时行会被卸载，拖动排序找不到目标，一并关闭。
+  const sortEnabled = Boolean(onSort) && !isVirtual
   const showDragColumn =
-    Boolean(onSort) &&
+    sortEnabled &&
     (typeof sortable === "function" ? sortTree.hasSortableRow : sortable)
 
   // 能拖动排序时，最前面加一列放拖动手柄
@@ -701,15 +859,25 @@ export function DataTable<TData extends RowData>({
     onColumnPinningChange?.(next)
   }
 
+  // 行模型只在 data 的引用变化时重算；loadSubRows 返回的子行存在组件里，挂上后换一个新引用。
+  const tableData = React.useMemo(
+    () => (loadedSubRows.size > 0 ? data.slice() : data),
+    [data, loadedSubRows]
+  )
+
   const table = useTable({
     features: dataTableFeatures,
     columns: tableColumns,
-    data,
+    data: tableData,
     getRowId: (row) => getRowId(row),
     getSubRows: isTree ? resolveSubRows : undefined,
-    getRowCanExpand: isTree
-      ? (row) => row.subRows.length > 0 || hasUnloadedSubRows(row.original)
-      : undefined,
+    getRowCanExpand:
+      isTree || renderExpandedRow
+        ? (row) =>
+            (isTree &&
+              (row.subRows.length > 0 || hasUnloadedSubRows(row.original))) ||
+            canShowDetail(row.original)
+        : undefined,
     state: {
       pagination,
       sorting,
@@ -739,7 +907,7 @@ export function DataTable<TData extends RowData>({
     manualPagination: true,
     manualSorting: true,
     manualFiltering: true,
-    rowCount: total,
+    rowCount,
     enableMultiSort: true,
     enableRowSelection: selectable,
     enableColumnPinning: canInteractPinning,
@@ -747,12 +915,15 @@ export function DataTable<TData extends RowData>({
 
   const totalSize = table.getTotalSize()
   const visibleLeafColumns = table.getVisibleLeafColumns()
-  const startPinnedColumns = visibleLeafColumns.filter(
-    (column) => column.getIsPinned() === "start"
-  )
-  const endPinnedColumns = visibleLeafColumns.filter(
-    (column) => column.getIsPinned() === "end"
-  )
+  // 按固定状态里的顺序取列：表头与单元格都按「左固定 → 中间 → 右固定」渲染，
+  // <col> 与 sticky 偏移须同序，否则宽度会套到别的列上，固定列之间漏出空隙。
+  const startPinnedColumns = table.getStartVisibleLeafColumns()
+  const endPinnedColumns = table.getEndVisibleLeafColumns()
+  const renderedLeafColumns = [
+    ...startPinnedColumns,
+    ...table.getCenterVisibleLeafColumns(),
+    ...endPinnedColumns,
+  ]
   const hasPinnedColumns =
     startPinnedColumns.length > 0 || endPinnedColumns.length > 0
   const lastStartPinnedId =
@@ -768,7 +939,9 @@ export function DataTable<TData extends RowData>({
       return `${(column.getSize() / totalSize) * 100}%`
     }
     if (column.getIsPinned()) return `${column.getSize()}px`
-    return `calc((100% - ${pinnedTotalSize}px) * ${column.getSize() / centerTotalSize})`
+    // 只写百分比：<col> 上混有 px 的 calc() 会被浏览器当成 auto（中间各列变成等宽）。
+    // 中间列合计 100%，固定列保持像素宽，浏览器把扣除固定列后的宽度按比例分给中间列。
+    return `${(column.getSize() / centerTotalSize) * 100}%`
   }
   const pinningKey = `${effectivePinning.start.join(",")}|${effectivePinning.end.join(",")}`
   const visibilityKey = visibleLeafColumns.map((column) => column.id).join(",")
@@ -892,6 +1065,124 @@ export function DataTable<TData extends RowData>({
     return map
   })()
 
+  // 展开行详情的元素 id，供展开按钮的 aria-controls 使用。
+  const baseId = React.useId()
+  const detailIdOf = (rowId: string) =>
+    `${baseId}-detail-${rowId.replace(/\s+/g, "_")}`
+  const isDetailShown = (row: DataTableRow<TData>) =>
+    row.getIsExpanded() && canShowDetail(row.original)
+  const getDetailId = renderExpandedRow
+    ? (rowId: string) => {
+        const row = rows.find((item) => item.id === rowId)
+        return row && canShowDetail(row.original) ? detailIdOf(rowId) : undefined
+      }
+    : null
+
+  // 列表视图的表体：数据行、展开的详情行，以及子行末尾的「加载更多」行排成一列，
+  // 虚拟滚动按这一列计算。某个父行的子树结束时（下一行不比它深）补上它的「加载更多」。
+  const listItems: DataTableListItem<TData>[] = []
+  {
+    const open: DataTableRow<TData>[] = []
+    const closeUntil = (depth: number) => {
+      while (open.length > 0 && open[open.length - 1].depth >= depth) {
+        const parent = open.pop()!
+        if (parent.getIsExpanded() && moreRowIds.has(parent.id)) {
+          listItems.push({ kind: "more", key: `${parent.id}::more`, row: parent })
+        }
+      }
+    }
+    for (const row of rows) {
+      if (isTree) closeUntil(row.depth)
+      listItems.push({ kind: "row", key: row.id, row })
+      if (isDetailShown(row)) {
+        listItems.push({ kind: "detail", key: `${row.id}::detail`, row })
+      }
+      if (isTree) open.push(row)
+    }
+    closeUntil(0)
+  }
+
+  const listVirtual = isVirtual && currentView === "list"
+  const [listHeadHeight, setListHeadHeight] = React.useState(0)
+  const rowEstimate = virtualOptions?.estimateRowHeight ?? (isMobile ? 49 : 37)
+  const listVirtualizer = useVirtualizer({
+    count: listVirtual ? listItems.length : 0,
+    enabled: listVirtual,
+    getScrollElement: () =>
+      listRef.current?.querySelector<HTMLElement>(
+        '[data-slot="table-container"]'
+      ) ?? null,
+    estimateSize: (index) => {
+      const kind = listItems[index]?.kind
+      return kind === "detail" ? 120 : kind === "more" ? 40 : rowEstimate
+    },
+    getItemKey: (index) => listItems[index]?.key ?? index,
+    overscan: virtualOptions?.overscan ?? 8,
+    // 表头在同一个滚动容器里，第一行从表头下面开始。
+    scrollMargin: listHeadHeight,
+  })
+
+  // 量出表头的高度（多表头、换行时会变），作为虚拟列表的起点。
+  React.useEffect(() => {
+    if (!listVirtual) return
+    const box = listRef.current?.querySelector<HTMLElement>(
+      '[data-slot="table-container"]'
+    )
+    const body = box?.querySelector("tbody")
+    if (!box || !body) return
+    const measure = () =>
+      setListHeadHeight(
+        Math.round(
+          body.getBoundingClientRect().top -
+            box.getBoundingClientRect().top +
+            box.scrollTop
+        )
+      )
+    measure()
+    const head = box.querySelector("thead")
+    const observer = new ResizeObserver(measure)
+    if (head) observer.observe(head)
+    return () => observer.disconnect()
+  }, [listVirtual, visibilityKey])
+
+  const listVirtualItems = listVirtual ? listVirtualizer.getVirtualItems() : null
+  const visibleListItems = listVirtualItems
+    ? listVirtualItems.flatMap((virtualItem) => {
+        const item = listItems[virtualItem.index]
+        return item ? [{ item, index: virtualItem.index }] : []
+      })
+    : listItems.map((item, index) => ({ item, index }))
+  const firstVirtual = listVirtualItems?.[0]
+  const lastVirtual = listVirtualItems?.[listVirtualItems.length - 1]
+  const listPadTop = firstVirtual ? firstVirtual.start - listHeadHeight : 0
+  const listPadBottom = lastVirtual
+    ? Math.max(
+        0,
+        listVirtualizer.getTotalSize() - (lastVirtual.end - listHeadHeight)
+      )
+    : 0
+
+  // 网格视图：平铺表按「一行卡片」虚拟化；树形表的层级嵌套无法拆成等宽的行，照常渲染。
+  const gridVirtual = isVirtual && currentView === "grid" && !isTree
+  const gridScrollRef = React.useRef<HTMLDivElement>(null)
+  const gridColumnCount = useGridColumnCount(gridColumns)
+  const gridLines: DataTableRow<TData>[][] = []
+  if (gridVirtual) {
+    const roots = rowsByParentId.get(null) ?? []
+    for (let i = 0; i < roots.length; i += gridColumnCount) {
+      gridLines.push(roots.slice(i, i + gridColumnCount))
+    }
+  }
+  const gridVirtualizer = useVirtualizer({
+    count: gridLines.length,
+    enabled: gridVirtual,
+    getScrollElement: () => gridScrollRef.current,
+    estimateSize: () => virtualOptions?.estimateCardHeight ?? 200,
+    getItemKey: (index) => gridLines[index]?.[0]?.id ?? index,
+    overscan: Math.max(2, Math.ceil((virtualOptions?.overscan ?? 8) / 2)),
+    gap: 12,
+  })
+
   const selectHeader = selectable
     ? table
         .getHeaderGroups()
@@ -939,6 +1230,33 @@ export function DataTable<TData extends RowData>({
     return () => observer.disconnect()
   }, [currentView, hasSummary, pinningKey, visibilityKey])
 
+  const renderGridCard = (row: DataTableRow<TData>) => {
+    const cardContent = renderCard ? (
+      renderCard(row)
+    ) : (
+      <DataTableGridCard
+        row={row}
+        glass={glass}
+        isTree={isTree}
+        showDragHandle={showDragColumn}
+        dragLabel={t.dragHandle}
+        detail={isDetailShown(row) ? renderExpandedRow?.(row) : undefined}
+        detailId={detailIdOf(row.id)}
+      />
+    )
+    return sortEnabled ? (
+      <SortableGridItem
+        key={row.id}
+        id={row.id}
+        disabled={!isRowSortable(row.original)}
+      >
+        {cardContent}
+      </SortableGridItem>
+    ) : (
+      <React.Fragment key={row.id}>{cardContent}</React.Fragment>
+    )
+  }
+
   const renderGridLevel = (
     levelRows: DataTableRow<TData>[],
     depth: number
@@ -947,35 +1265,12 @@ export function DataTable<TData extends RowData>({
       data-slot={depth === 0 ? "data-table-grid" : "data-table-grid-level"}
       data-depth={depth}
       style={gridColumnsStyle}
-      className="grid gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
+      className={GRID_LEVEL_CLASS}
     >
       {levelRows.map((row) => {
         const children = isTree ? (rowsByParentId.get(row.id) ?? []) : []
-        const hasExpandedChildren = children.length > 0
-        const cardContent = renderCard ? (
-          renderCard(row)
-        ) : (
-          <DataTableGridCard
-            row={row}
-            glass={glass}
-            isTree={isTree}
-            showDragHandle={showDragColumn}
-            dragLabel={t.dragHandle}
-          />
-        )
-        const wrappedCard = onSort ? (
-          <SortableGridItem
-            key={row.id}
-            id={row.id}
-            disabled={!isRowSortable(row.original)}
-          >
-            {cardContent}
-          </SortableGridItem>
-        ) : (
-          <React.Fragment key={row.id}>{cardContent}</React.Fragment>
-        )
-
-        if (!hasExpandedChildren) return wrappedCard
+        const wrappedCard = renderGridCard(row)
+        if (children.length === 0) return wrappedCard
 
         return (
           <div
@@ -991,12 +1286,159 @@ export function DataTable<TData extends RowData>({
               className="relative ms-3 border-s-2 border-black/[0.08] ps-3.5 md:ms-4 md:ps-4 dark:border-white/[0.12]"
             >
               {renderGridLevel(children, depth + 1)}
+              {moreRowIds.has(row.id) ? (
+                <div data-slot="data-table-load-more" className="mt-2">
+                  <DataTableLoadMoreButton
+                    loading={loadingMoreIds.has(row.id)}
+                    label={t.loadMore}
+                    onClick={() => loadMore(row)}
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
         )
       })}
     </div>
   )
+
+  const renderGridBody = () => {
+    if (!gridVirtual) return renderGridLevel(rowsByParentId.get(null) ?? [], 0)
+    const virtualLines = gridVirtualizer.getVirtualItems()
+    const first = virtualLines[0]
+    const last = virtualLines[virtualLines.length - 1]
+    return (
+      <div
+        data-slot="data-table-grid"
+        data-depth={0}
+        className="flex flex-col gap-3"
+        style={{
+          paddingTop: first ? first.start : 0,
+          paddingBottom: last
+            ? Math.max(0, gridVirtualizer.getTotalSize() - last.end)
+            : 0,
+        }}
+      >
+        {virtualLines.map((virtualLine) => (
+          <div
+            key={virtualLine.key}
+            data-index={virtualLine.index}
+            ref={gridVirtualizer.measureElement}
+            style={gridColumnsStyle}
+            className={GRID_LEVEL_CLASS}
+          >
+            {(gridLines[virtualLine.index] ?? []).map(renderGridCard)}
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  const renderListItem = ({
+    item,
+    index,
+  }: {
+    item: DataTableListItem<TData>
+    index: number
+  }) => {
+    const { row } = item
+    const measure = listVirtual
+      ? { "data-index": index, ref: listVirtualizer.measureElement }
+      : undefined
+    const colSpan = visibleLeafColumns.length
+
+    if (item.kind === "detail") {
+      return (
+        <TableRow
+          key={item.key}
+          data-slot="data-table-row-detail"
+          // 与展开的行同一层浅底色，看得出详情属于上面那一行。
+          className="bg-black/[0.03] hover:bg-black/[0.03] dark:bg-white/[0.04] dark:hover:bg-white/[0.04]"
+          {...measure}
+        >
+          <TableCell colSpan={colSpan} className="p-0 whitespace-normal md:p-0">
+            <div
+              id={detailIdOf(row.id)}
+              className="sticky start-0 w-(--data-table-viewport,100%) px-3 py-3 md:px-2.5 md:py-2.5"
+            >
+              {renderExpandedRow?.(row)}
+            </div>
+          </TableCell>
+        </TableRow>
+      )
+    }
+
+    if (item.kind === "more") {
+      return (
+        <TableRow
+          key={item.key}
+          data-slot="data-table-load-more"
+          className="hover:bg-transparent"
+          {...measure}
+        >
+          <TableCell colSpan={colSpan} className="py-1 md:py-1">
+            {/* 与下一层子行的缩进对齐；列里的缩进可用 --data-table-indent 调整（默认 20px）。 */}
+            <div
+              className="sticky start-3 w-max"
+              style={{
+                paddingInlineStart: `calc(var(--data-table-indent, 20px) * ${row.depth + 1})`,
+              }}
+            >
+              <DataTableLoadMoreButton
+                loading={loadingMoreIds.has(row.id)}
+                label={t.loadMore}
+                onClick={() => loadMore(row)}
+              />
+            </div>
+          </TableCell>
+        </TableRow>
+      )
+    }
+
+    const cells = row.getVisibleCells().map((cell) => {
+      const pin = getPinnedCellStyle(
+        cell.column,
+        lastStartPinnedId,
+        firstEndPinnedId
+      )
+      return (
+        <TableCell
+          key={cell.id}
+          data-pinned={pin.pinned || undefined}
+          style={pin.style}
+          className={cn(
+            "truncate",
+            CELL_ALIGN[cell.column.columnDef.meta?.align ?? "start"],
+            pin.className
+          )}
+        >
+          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+        </TableCell>
+      )
+    })
+    const state = row.getIsSelected() ? "selected" : undefined
+    const rowLoading = loadingRowIds.has(row.id) ? "" : undefined
+    return sortEnabled ? (
+      <SortableTableRow
+        key={item.key}
+        id={row.id}
+        disabled={!isRowSortable(row.original)}
+        data-state={state}
+        data-loading={rowLoading}
+      >
+        {cells}
+      </SortableTableRow>
+    ) : (
+      <TableRow
+        key={item.key}
+        data-state={state}
+        data-loading={rowLoading}
+        {...measure}
+      >
+        {cells}
+      </TableRow>
+    )
+  }
 
   return (
     <LiquidGlassComponentConfig
@@ -1005,6 +1447,7 @@ export function DataTable<TData extends RowData>({
       messages={messagesProp}
     >
       <DataTableLoadingRowsContext.Provider value={loadingRowIds}>
+      <DataTableDetailIdContext.Provider value={getDetailId}>
         <LiquidMaterial glass={glass}>
         <div
           data-slot="data-table"
@@ -1032,7 +1475,7 @@ export function DataTable<TData extends RowData>({
             isTree={isTree}
             layout={currentView}
             disabled={!showDragColumn}
-            onSort={onSort}
+            onSort={sortEnabled ? onSort : undefined}
             onAutoExpand={handleAutoExpand}
             renderOverlay={renderDragOverlay}
             wrapperRef={sortWrapperRef}
@@ -1179,11 +1622,12 @@ export function DataTable<TData extends RowData>({
                 ) : null}
 
                 <div
+                  ref={gridScrollRef}
                   data-slot="data-table-grid-container"
                   className="min-h-0 flex-1 overflow-y-auto p-0.5"
                 >
                   {rows.length > 0 ? (
-                    renderGridLevel(rowsByParentId.get(null) ?? [], 0)
+                    renderGridBody()
                   ) : (
                     <Card
                       size="sm"
@@ -1257,7 +1701,7 @@ export function DataTable<TData extends RowData>({
                   {/* 列宽写在 <col> 上：table-fixed 只看第一行表头，第一行是跨列的分组时，
                       浏览器会把分组宽度平均分给其中各列。有固定列时固定列取精确像素宽，保证 sticky 偏移对齐。 */}
                   <colgroup>
-                    {visibleLeafColumns.map((column) => (
+                    {renderedLeafColumns.map((column) => (
                       <col
                         key={column.id}
                         style={{
@@ -1318,55 +1762,15 @@ export function DataTable<TData extends RowData>({
                   </TableHeader>
                   <TableBody>
                     {rows.length > 0 ? (
-                      rows.map((row) => {
-                        const cells = row.getVisibleCells().map((cell) => {
-                          const pin = getPinnedCellStyle(
-                            cell.column,
-                            lastStartPinnedId,
-                            firstEndPinnedId
-                          )
-                          return (
-                            <TableCell
-                              key={cell.id}
-                              data-pinned={pin.pinned || undefined}
-                              style={pin.style}
-                              className={cn(
-                                "truncate",
-                                CELL_ALIGN[cell.column.columnDef.meta?.align ?? "start"],
-                                pin.className
-                              )}
-                            >
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext()
-                              )}
-                            </TableCell>
-                          )
-                        })
-                        const state = row.getIsSelected() ? "selected" : undefined
-                        const rowLoading = loadingRowIds.has(row.id)
-                          ? ""
-                          : undefined
-                        return onSort ? (
-                          <SortableTableRow
-                            key={row.id}
-                            id={row.id}
-                            disabled={!isRowSortable(row.original)}
-                            data-state={state}
-                            data-loading={rowLoading}
-                          >
-                            {cells}
-                          </SortableTableRow>
-                        ) : (
-                          <TableRow
-                            key={row.id}
-                            data-state={state}
-                            data-loading={rowLoading}
-                          >
-                            {cells}
-                          </TableRow>
-                        )
-                      })
+                      <>
+                        {listPadTop > 0 ? (
+                          <VirtualSpacer height={listPadTop} colSpan={visibleLeafColumns.length} />
+                        ) : null}
+                        {visibleListItems.map(renderListItem)}
+                        {listPadBottom > 0 ? (
+                          <VirtualSpacer height={listPadBottom} colSpan={visibleLeafColumns.length} />
+                        ) : null}
+                      </>
                     ) : (
                       <TableRow className="hover:bg-transparent">
                         <TableCell
@@ -1423,8 +1827,74 @@ export function DataTable<TData extends RowData>({
           />
         </div>
       </LiquidMaterial>
+      </DataTableDetailIdContext.Provider>
       </DataTableLoadingRowsContext.Provider>
     </LiquidGlassComponentConfig>
+  )
+}
+
+/** 列表视图表体中的一项：数据行、展开的详情行、子行末尾的「加载更多」行（`row` 为父行）。 */
+type DataTableListItem<TData extends RowData> = {
+  kind: "row" | "detail" | "more"
+  key: string
+  row: DataTableRow<TData>
+}
+
+const DESKTOP_QUERY = "(min-width: 1024px)"
+const TABLET_QUERY = "(min-width: 768px)"
+
+function subscribeGridBreakpoints(onChange: () => void) {
+  const queries = [DESKTOP_QUERY, TABLET_QUERY].map((query) =>
+    window.matchMedia(query)
+  )
+  for (const query of queries) query.addEventListener("change", onChange)
+  return () => {
+    for (const query of queries) query.removeEventListener("change", onChange)
+  }
+}
+
+function getGridBreakpoint(): keyof DataTableGridColumns {
+  if (window.matchMedia(DESKTOP_QUERY).matches) return "desktop"
+  if (window.matchMedia(TABLET_QUERY).matches) return "tablet"
+  return "mobile"
+}
+
+/** 网格视图当前每行的卡片数，与卡片网格的 `md:` / `lg:` 断点一致；虚拟滚动按它把卡片分行。 */
+function useGridColumnCount(gridColumns: DataTableGridColumns | undefined) {
+  const breakpoint = React.useSyncExternalStore(
+    subscribeGridBreakpoints,
+    getGridBreakpoint,
+    () => "desktop" as const
+  )
+  return Math.max(
+    1,
+    gridColumns?.[breakpoint] ?? DEFAULT_GRID_COLUMNS[breakpoint]
+  )
+}
+
+/** 子行末尾的「加载更多」按钮。 */
+function DataTableLoadMoreButton({
+  loading,
+  label,
+  onClick,
+}: {
+  loading: boolean
+  label: string
+  onClick: () => void
+}) {
+  return (
+    <Button
+      glass={false}
+      variant="ghost"
+      size="sm"
+      disabled={loading}
+      aria-busy={loading || undefined}
+      onClick={onClick}
+      className="text-(--liquid-blue) md:text-(--liquid-blue)"
+    >
+      {loading ? <Spinner className="size-3.5" /> : <ChevronDownIcon />}
+      {label}
+    </Button>
   )
 }
 
@@ -1493,6 +1963,8 @@ const HEADER_JUSTIFY: Record<DataTableAlign, string | undefined> = {
 
 /** 吸顶表头、吸底合计行与左右固定列：只在对应方向有内容被盖住时才加底色与边界阴影。 */
 function syncScrollEdges(box: HTMLElement) {
+  // 详情行与「加载更多」行占满整个表格宽度，内容按可见宽度排版并固定在可见区域。
+  box.style.setProperty("--data-table-viewport", `${box.clientWidth}px`)
   box.toggleAttribute("data-scrolled", box.scrollTop > 0)
   box.toggleAttribute(
     "data-scroll-more",
@@ -1615,6 +2087,19 @@ function prependSummaryCell(node: React.ReactNode): React.ReactNode {
   })
 }
 
+/** 卡片网格的一层：按断点排列每行卡片数。 */
+const GRID_LEVEL_CLASS =
+  "grid gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
+
+/** 虚拟滚动时代替未渲染的行撑起高度。 */
+function VirtualSpacer({ height, colSpan }: { height: number; colSpan: number }) {
+  return (
+    <tr aria-hidden="true" data-slot="data-table-virtual-spacer" className="border-0">
+      <td colSpan={colSpan} style={{ height, padding: 0 }} />
+    </tr>
+  )
+}
+
 /** 一段字段：与标题、其他段之间画一条细分隔线。 */
 const CARD_SECTION_CLASS =
   "border-t border-black/[0.06] px-(--card-spacing) pt-2.5 dark:border-white/[0.08]"
@@ -1642,6 +2127,8 @@ function DataTableGridCard<TData extends RowData>({
   showDragHandle = false,
   dragLabel,
   overlay = false,
+  detail,
+  detailId,
 }: {
   row: DataTableRow<TData>
   glass: boolean
@@ -1649,6 +2136,9 @@ function DataTableGridCard<TData extends RowData>({
   showDragHandle?: boolean
   dragLabel: string
   overlay?: boolean
+  /** 展开的行详情，显示在卡片底部。 */
+  detail?: React.ReactNode
+  detailId?: string
 }) {
   "use no memo"
   const selected = row.getIsSelected()
@@ -1807,6 +2297,16 @@ function DataTableGridCard<TData extends RowData>({
             </div>
           )
         })}
+
+        {detail !== undefined && detail !== null && detail !== false ? (
+          <div
+            id={detailId}
+            data-slot="data-table-card-detail"
+            className={cn(CARD_SECTION_CLASS, "min-w-0")}
+          >
+            {detail}
+          </div>
+        ) : null}
       </div>
     </Card>
   )

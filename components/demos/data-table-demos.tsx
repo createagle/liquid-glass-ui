@@ -13,6 +13,7 @@ import {
   FilePlus2Icon,
   FileTextIcon,
   FolderIcon,
+  ImageIcon,
   MoreHorizontalIcon,
   PlusIcon,
   Trash2Icon,
@@ -23,14 +24,19 @@ import {
   DataTable,
   DataTableExpandButton,
   type DataFilterOptions,
+  type DataFilterTreeNode,
   type DataTableColumnDef,
   type DataTableQuery,
   type DataTableSortEvent,
   type DateRangeValue,
+  type NumberRangeValue,
+  type SliderRangeValue,
+  type TimeRangeValue,
 } from '@/components/blocks/data-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -607,6 +613,461 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Tree table with server-side pagination: pages count top-level rows only   */
+/* -------------------------------------------------------------------------- */
+
+interface TeamNode {
+  id: string;
+  name: string;
+  role: string;
+  location: string;
+  members?: TeamNode[];
+}
+
+const TEAM_CITIES = ['Cupertino', 'Austin', 'London', 'Shanghai', 'Tokyo', 'Berlin'];
+const TEAM_NAMES = [
+  'Design Systems', 'Core OS', 'Graphics', 'Machine Learning', 'Health', 'Maps',
+  'Music', 'Pay', 'Privacy', 'Retail', 'Search', 'Developer Tools',
+];
+const PEOPLE = ['Ava Chen', 'Leo Park', 'Mia Rossi', 'Noah Kim', 'Zoe Martin', 'Ethan Li', 'Lily Wang', 'Omar Haddad'];
+
+// 36 teams (top-level rows), each with 2–5 members (sub-rows).
+const TEAMS: TeamNode[] = Array.from({ length: 36 }, (_, index) => {
+  const id = `team-${index + 1}`;
+  const name = `${TEAM_NAMES[index % TEAM_NAMES.length]} ${Math.floor(index / TEAM_NAMES.length) + 1}`;
+  return {
+    id,
+    name,
+    role: 'Team',
+    location: TEAM_CITIES[index % TEAM_CITIES.length],
+    members: Array.from({ length: 2 + (index % 4) }, (_, m) => ({
+      id: `${id}-m${m + 1}`,
+      name: PEOPLE[(index + m * 3) % PEOPLE.length],
+      role: m === 0 ? 'Manager' : 'Engineer',
+      location: TEAM_CITIES[(index + m) % TEAM_CITIES.length],
+    })),
+  };
+});
+
+/** Mock server: pages over top-level teams; members come along with their team. */
+function queryTeams({ pageIndex, pageSize }: PaginationState) {
+  return {
+    rows: TEAMS.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize),
+    // total counts top-level rows only, never sub-rows.
+    total: TEAMS.length,
+  };
+}
+
+const teamColumns: DataTableColumnDef<TeamNode>[] = [
+  {
+    accessorKey: 'name',
+    header: 'Name',
+    size: 260,
+    enableSorting: false,
+    meta: { title: 'Name' },
+    cell: ({ row }) => (
+      <div className="flex min-w-0 items-center gap-1.5" style={{ paddingInlineStart: row.depth * 20 }}>
+        <DataTableExpandButton row={row} />
+        <span className={cn('truncate', row.depth === 0 && 'font-medium')}>{row.original.name}</span>
+        {row.original.members ? (
+          <span className="shrink-0 text-muted-foreground tabular-nums">({row.original.members.length})</span>
+        ) : null}
+      </div>
+    ),
+  },
+  { accessorKey: 'role', header: 'Role', size: 120, enableSorting: false, meta: { title: 'Role' } },
+  { accessorKey: 'location', header: 'Location', size: 140, enableSorting: false, meta: { title: 'Location' } },
+];
+
+export function DataTableTreePaginatedDemo({ glass = true }: { glass?: boolean }) {
+  const [pagination, setPagination] = React.useState<PaginationState>({ pageIndex: 0, pageSize: 5 });
+  const [loading, setLoading] = React.useState(false);
+  const [result, setResult] = React.useState(() => queryTeams(pagination));
+
+  React.useEffect(() => {
+    setLoading(true);
+    const timer = window.setTimeout(() => {
+      setResult(queryTeams(pagination));
+      setLoading(false);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [pagination]);
+
+  return (
+    <div className="flex h-[520px] w-full flex-col">
+      <DataTable
+        glass={glass}
+        columns={teamColumns}
+        data={result.rows}
+        total={result.total}
+        getRowId={(row) => row.id}
+        getSubRows={(row) => row.members}
+        // Start collapsed; rows expanded by the user stay expanded when paging back.
+        defaultExpanded={{ 'team-1': true }}
+        loading={loading}
+        pagination={pagination}
+        pageSizeOptions={[5, 10, 20]}
+        onChange={(query) => setPagination(query.pagination)}
+        showViewToggle
+      />
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Lazy sub-rows in batches: loadSubRows returns { rows, hasMore }           */
+/* -------------------------------------------------------------------------- */
+
+interface AlbumNode {
+  id: string;
+  name: string;
+  kind: 'album' | 'photo';
+  count?: number;
+  size?: number;
+  hasChildren?: boolean;
+}
+
+const ALBUMS: AlbumNode[] = [
+  { id: 'album-trips', name: 'Trips', kind: 'album', count: 128, hasChildren: true },
+  { id: 'album-family', name: 'Family', kind: 'album', count: 46, hasChildren: true },
+  { id: 'album-screens', name: 'Screenshots', kind: 'album', count: 12, hasChildren: true },
+  { id: 'album-empty', name: 'Imports', kind: 'album', count: 0, hasChildren: true },
+];
+
+const PHOTO_BATCH = 20;
+
+/** Mock API: returns one batch of photos starting at `offset`. */
+async function fetchPhotos(album: AlbumNode, offset: number) {
+  await new Promise((resolve) => window.setTimeout(resolve, 500));
+  const total = album.count ?? 0;
+  const rows: AlbumNode[] = Array.from({ length: Math.max(0, Math.min(PHOTO_BATCH, total - offset)) }, (_, i) => {
+    const n = offset + i + 1;
+    return {
+      id: `${album.id}-${n}`,
+      name: `IMG_${String(n).padStart(4, '0')}.HEIC`,
+      kind: 'photo',
+      size: 1_200_000 + ((n * 7919) % 3_400_000),
+    };
+  });
+  return { rows, hasMore: offset + rows.length < total };
+}
+
+const albumColumns: DataTableColumnDef<AlbumNode>[] = [
+  {
+    accessorKey: 'name',
+    header: 'Name',
+    size: 300,
+    enableSorting: false,
+    meta: { title: 'Name' },
+    cell: ({ row }) => {
+      const Icon = row.original.kind === 'album' ? FolderIcon : ImageIcon;
+      return (
+        <div className="flex min-w-0 items-center gap-1.5" style={{ paddingInlineStart: row.depth * 20 }}>
+          <DataTableExpandButton row={row} />
+          <Icon
+            className={cn(
+              'size-4 shrink-0',
+              row.original.kind === 'album' ? 'text-(--liquid-blue)' : 'text-muted-foreground'
+            )}
+          />
+          <span className="truncate">{row.original.name}</span>
+        </div>
+      );
+    },
+  },
+  {
+    id: 'detail',
+    header: 'Items / Size',
+    size: 140,
+    enableSorting: false,
+    meta: { title: 'Items / Size', align: 'end' },
+    cell: ({ row }) => (
+      <span dir="ltr" className="tabular-nums text-muted-foreground">
+        {row.original.kind === 'album' ? `${row.original.count} items` : formatBytes(row.original.size)}
+      </span>
+    ),
+  },
+];
+
+export function DataTableLoadMoreDemo({ glass = true }: { glass?: boolean }) {
+  return (
+    <div className="flex h-[560px] w-full flex-col">
+      <DataTable
+        glass={glass}
+        columns={albumColumns}
+        data={ALBUMS}
+        total={ALBUMS.length}
+        getRowId={(row) => row.id}
+        // First call has offset 0; every "Load more" passes the number of photos already loaded.
+        loadSubRows={(album, { offset }) => fetchPhotos(album, offset)}
+        showPageOptions={false}
+        showViewToggle
+      />
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Expandable row details: renderExpandedRow                                 */
+/* -------------------------------------------------------------------------- */
+
+interface Shipment {
+  id: string;
+  customer: string;
+  city: string;
+  status: 'delivered' | 'in-transit' | 'processing';
+  items: { sku: string; name: string; qty: number; price: number }[];
+}
+
+const SHIPMENT_STATUS: Record<Shipment['status'], { label: string; variant: 'default' | 'secondary' | 'outline' }> = {
+  delivered: { label: 'Delivered', variant: 'default' },
+  'in-transit': { label: 'In transit', variant: 'secondary' },
+  processing: { label: 'Processing', variant: 'outline' },
+};
+
+const SHIPMENTS: Shipment[] = [
+  {
+    id: 'SHP-2041',
+    customer: 'Ava Chen',
+    city: 'Cupertino, CA',
+    status: 'delivered',
+    items: [
+      { sku: 'MBP-16', name: 'MacBook Pro 16″', qty: 1, price: 2499 },
+      { sku: 'MM-USB', name: 'Magic Mouse', qty: 1, price: 79 },
+    ],
+  },
+  {
+    id: 'SHP-2042',
+    customer: 'Leo Park',
+    city: 'Austin, TX',
+    status: 'in-transit',
+    items: [{ sku: 'IP-17P', name: 'iPhone 17 Pro', qty: 2, price: 1099 }],
+  },
+  {
+    id: 'SHP-2043',
+    customer: 'Mia Rossi',
+    city: 'London, UK',
+    status: 'processing',
+    items: [
+      { sku: 'IPAD-AIR', name: 'iPad Air 13″', qty: 1, price: 799 },
+      { sku: 'PENCIL-P', name: 'Apple Pencil Pro', qty: 1, price: 129 },
+      { sku: 'MK-FOLIO', name: 'Magic Keyboard Folio', qty: 1, price: 249 },
+    ],
+  },
+  { id: 'SHP-2044', customer: 'Noah Kim', city: 'Seoul, KR', status: 'processing', items: [] },
+  {
+    id: 'SHP-2045',
+    customer: 'Zoe Martin',
+    city: 'Berlin, DE',
+    status: 'delivered',
+    items: [{ sku: 'AW-U3', name: 'Apple Watch Ultra 3', qty: 1, price: 799 }],
+  },
+];
+
+const shipmentColumns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableSorting: false,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  {
+    accessorKey: 'id',
+    header: 'Shipment',
+    size: 120,
+    enableSorting: false,
+    meta: { title: 'Shipment' },
+    cell: ({ row }) => <span className="font-mono text-[13px] md:text-[12px]">{row.original.id}</span>,
+  },
+  { accessorKey: 'customer', header: 'Customer', size: 150, enableSorting: false, meta: { title: 'Customer' } },
+  { accessorKey: 'city', header: 'Destination', size: 160, enableSorting: false, meta: { title: 'Destination' } },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    size: 120,
+    enableSorting: false,
+    meta: { title: 'Status' },
+    cell: ({ row }) => (
+      <Badge size="sm" variant={SHIPMENT_STATUS[row.original.status].variant}>
+        {SHIPMENT_STATUS[row.original.status].label}
+      </Badge>
+    ),
+  },
+];
+
+function ShipmentDetail({ shipment }: { shipment: Shipment }) {
+  const total = shipment.items.reduce((sum, item) => sum + item.qty * item.price, 0);
+  return (
+    <div className="flex flex-col gap-2 text-[14px] md:text-[12.5px]">
+      <ul className="flex flex-col divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+        {shipment.items.map((item) => (
+          <li key={item.sku} className="flex items-center gap-3 py-1.5">
+            <span className="min-w-0 flex-1 truncate">{item.name}</span>
+            <span dir="ltr" className="font-mono text-muted-foreground">{item.sku}</span>
+            <span dir="ltr" className="w-10 text-end text-muted-foreground tabular-nums">×{item.qty}</span>
+            <span dir="ltr" className="w-20 text-end tabular-nums">{currency.format(item.qty * item.price)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="flex justify-end gap-3 font-medium">
+        <span className="text-muted-foreground">Total</span>
+        <span dir="ltr" className="tabular-nums">{currency.format(total)}</span>
+      </div>
+    </div>
+  );
+}
+
+export function DataTableRowDetailDemo({ glass = true }: { glass?: boolean }) {
+  return (
+    <div className="flex w-full flex-col">
+      <DataTable
+        glass={glass}
+        columns={shipmentColumns}
+        data={SHIPMENTS}
+        total={SHIPMENTS.length}
+        getRowId={(row) => row.id}
+        // Shipments without items have nothing to show.
+        getRowCanExpand={(row) => row.items.length > 0}
+        renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+        defaultExpanded={{ 'SHP-2043': true }}
+        showPageOptions={false}
+        showViewToggle
+      />
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Virtual scrolling: 10,000 rows, only the visible ones are rendered        */
+/* -------------------------------------------------------------------------- */
+
+interface LogEntry {
+  id: string;
+  time: Date;
+  level: 'info' | 'warn' | 'error';
+  service: string;
+  message: string;
+  duration: number;
+}
+
+const LOG_SERVICES = ['auth', 'billing', 'search', 'gateway', 'sync', 'media'];
+const LOG_MESSAGES = [
+  'Request completed',
+  'Cache miss, fetching from origin',
+  'Token refreshed',
+  'Slow query detected',
+  'Upstream timeout, retrying',
+  'Webhook delivered',
+  'Rate limit approaching',
+];
+
+function createLogs(count: number): LogEntry[] {
+  const start = new Date(2026, 11, 17, 9, 0, 0).getTime();
+  return Array.from({ length: count }, (_, i) => {
+    const seed = (i * 2654435761) % 1000;
+    return {
+      id: `log-${i + 1}`,
+      time: new Date(start + i * 1370),
+      level: seed < 40 ? 'error' : seed < 160 ? 'warn' : 'info',
+      service: LOG_SERVICES[i % LOG_SERVICES.length],
+      message: LOG_MESSAGES[seed % LOG_MESSAGES.length],
+      duration: 8 + (seed % 900),
+    };
+  });
+}
+
+const LOG_LEVEL_VARIANT: Record<LogEntry['level'], 'secondary' | 'outline' | 'destructive'> = {
+  info: 'secondary',
+  warn: 'outline',
+  error: 'destructive',
+};
+
+const logColumns: DataTableColumnDef<LogEntry>[] = [
+  {
+    id: 'select',
+    size: 44,
+    enableSorting: false,
+    enableHiding: false,
+    header: ({ table }) => (
+      <Checkbox
+        aria-label="Select all rows"
+        checked={table.getIsAllPageRowsSelected()}
+        indeterminate={table.getIsSomePageRowsSelected()}
+        onCheckedChange={(checked) => table.toggleAllPageRowsSelected(!!checked)}
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        aria-label={`Select log ${row.index + 1}`}
+        checked={row.getIsSelected()}
+        onCheckedChange={(checked) => row.toggleSelected(!!checked)}
+      />
+    ),
+  },
+  {
+    accessorKey: 'id',
+    header: '#',
+    size: 80,
+    enableSorting: false,
+    meta: { title: '#' },
+    cell: ({ row }) => <span className="tabular-nums text-muted-foreground">{row.index + 1}</span>,
+  },
+  {
+    accessorKey: 'time',
+    header: 'Time',
+    size: 110,
+    enableSorting: false,
+    meta: { title: 'Time' },
+    cell: ({ row }) => <span className="tabular-nums">{format(row.original.time, 'HH:mm:ss')}</span>,
+  },
+  {
+    accessorKey: 'level',
+    header: 'Level',
+    size: 90,
+    enableSorting: false,
+    meta: { title: 'Level' },
+    cell: ({ row }) => (
+      <Badge size="sm" variant={LOG_LEVEL_VARIANT[row.original.level]}>
+        {row.original.level.toUpperCase()}
+      </Badge>
+    ),
+  },
+  { accessorKey: 'service', header: 'Service', size: 110, enableSorting: false, meta: { title: 'Service' } },
+  { accessorKey: 'message', header: 'Message', size: 280, enableSorting: false, meta: { title: 'Message' } },
+  {
+    accessorKey: 'duration',
+    header: 'Duration',
+    size: 100,
+    enableSorting: false,
+    meta: { title: 'Duration', align: 'end' },
+    cell: ({ row }) => <span dir="ltr" className="tabular-nums text-muted-foreground">{row.original.duration} ms</span>,
+  },
+];
+
+export function DataTableVirtualizedDemo() {
+  const logs = React.useMemo(() => createLogs(10_000), []);
+  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  return (
+    // Virtual scrolling needs a bounded height: the table body becomes the scroll container.
+    <div className="flex h-[560px] w-full flex-col">
+      <DataTable
+        columns={logColumns}
+        data={logs}
+        total={logs.length}
+        getRowId={(row) => row.id}
+        rowSelection={rowSelection}
+        onRowSelectionChange={setRowSelection}
+        virtualize
+        showPageOptions={false}
+        showViewToggle
+      />
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Sortable table: drag handle row reordering (pointer, touch & keyboard)    */
 /* -------------------------------------------------------------------------- */
 
@@ -967,6 +1428,529 @@ export function DataTablePinnedDemo({ glass = true }: { glass?: boolean }) {
         rowSelection={rowSelection}
         onRowSelectionChange={setRowSelection}
         defaultColumnPinning={{ start: ['select', 'name'], end: ['actions'] }}
+        showPageOptions={false}
+      />
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Rich filter types demo: text, numeric, choice, date/time, tree & custom   */
+/* -------------------------------------------------------------------------- */
+
+interface ProductRecord {
+  id: string;
+  name: string;
+  tags: string[];
+  category: string;
+  status: 'published' | 'draft' | 'review' | 'archived';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  owner: string;
+  region: 'NA' | 'EU' | 'APAC';
+  price: number;
+  progress: number;
+  rating: number;
+  featured: boolean;
+  inStock: boolean;
+  color: string;
+  releaseMonth: string;
+  launchYear: number;
+  updatedAt: Date;
+  window: string;
+}
+
+const CATEGORY_TREE: DataFilterTreeNode[] = [
+  {
+    id: 'hardware',
+    label: 'Hardware',
+    children: [
+      { id: 'mac', label: 'Mac' },
+      { id: 'iphone', label: 'iPhone' },
+      { id: 'audio', label: 'Audio' },
+    ],
+  },
+  {
+    id: 'accessories',
+    label: 'Accessories',
+    children: [
+      { id: 'cases', label: 'Cases' },
+      { id: 'displays', label: 'Displays' },
+    ],
+  },
+];
+
+const CATEGORY_LABELS: Record<string, string> = {
+  hardware: 'Hardware',
+  mac: 'Mac',
+  iphone: 'iPhone',
+  audio: 'Audio',
+  accessories: 'Accessories',
+  cases: 'Cases',
+  displays: 'Displays',
+};
+
+const PRODUCT_RECORDS: ProductRecord[] = [
+  {
+    id: 'PRD-101',
+    name: 'MacBook Pro 16"',
+    tags: ['m5', 'pro', 'laptop'],
+    category: 'mac',
+    status: 'published',
+    priority: 'high',
+    owner: 'Maya Lin',
+    region: 'NA',
+    price: 2499,
+    progress: 96,
+    rating: 5,
+    featured: true,
+    inStock: true,
+    color: '#0088FF',
+    releaseMonth: '2026-10',
+    launchYear: 2026,
+    updatedAt: new Date(2026, 9, 14, 10, 30),
+    window: '09:30',
+  },
+  {
+    id: 'PRD-102',
+    name: 'iPhone 17 Pro',
+    tags: ['titanium', 'pro', '5g'],
+    category: 'iphone',
+    status: 'published',
+    priority: 'urgent',
+    owner: 'Ethan Chen',
+    region: 'APAC',
+    price: 1199,
+    progress: 100,
+    rating: 5,
+    featured: true,
+    inStock: true,
+    color: '#FF8D28',
+    releaseMonth: '2026-09',
+    launchYear: 2026,
+    updatedAt: new Date(2026, 8, 22, 14, 15),
+    window: '11:00',
+  },
+  {
+    id: 'PRD-103',
+    name: 'Studio Display XDR',
+    tags: ['5k', 'glass', 'desk'],
+    category: 'displays',
+    status: 'review',
+    priority: 'medium',
+    owner: 'Chloe Zhao',
+    region: 'EU',
+    price: 1599,
+    progress: 72,
+    rating: 4,
+    featured: false,
+    inStock: true,
+    color: '#6155F5',
+    releaseMonth: '2026-11',
+    launchYear: 2026,
+    updatedAt: new Date(2026, 10, 3, 16, 45),
+    window: '14:00',
+  },
+  {
+    id: 'PRD-104',
+    name: 'AirPods Max Studio',
+    tags: ['spatial', 'anc', 'audio'],
+    category: 'audio',
+    status: 'published',
+    priority: 'medium',
+    owner: 'Liam Wang',
+    region: 'NA',
+    price: 549,
+    progress: 88,
+    rating: 4,
+    featured: true,
+    inStock: false,
+    color: '#34C759',
+    releaseMonth: '2025-11',
+    launchYear: 2025,
+    updatedAt: new Date(2026, 9, 28, 9, 10),
+    window: '10:00',
+  },
+  {
+    id: 'PRD-105',
+    name: 'FineWoven MagSafe Case',
+    tags: ['magsafe', 'slim'],
+    category: 'cases',
+    status: 'draft',
+    priority: 'low',
+    owner: 'Ava Wu',
+    region: 'EU',
+    price: 59,
+    progress: 35,
+    rating: 3,
+    featured: false,
+    inStock: true,
+    color: '#FF2D55',
+    releaseMonth: '2026-12',
+    launchYear: 2026,
+    updatedAt: new Date(2026, 11, 2, 18, 20),
+    window: '16:30',
+  },
+  {
+    id: 'PRD-106',
+    name: 'Mac Studio Ultra',
+    tags: ['workstation', 'm5', 'pro'],
+    category: 'mac',
+    status: 'archived',
+    priority: 'low',
+    owner: 'Noah Zhou',
+    region: 'APAC',
+    price: 3999,
+    progress: 50,
+    rating: 5,
+    featured: false,
+    inStock: false,
+    color: '#00C0E8',
+    releaseMonth: '2025-06',
+    launchYear: 2025,
+    updatedAt: new Date(2026, 7, 19, 13, 0),
+    window: '13:15',
+  },
+];
+
+const OWNER_DIRECTORY = [
+  { id: 'u-maya', name: 'Maya Lin', role: 'Staff Designer' },
+  { id: 'u-ethan', name: 'Ethan Chen', role: 'Frontend Lead' },
+  { id: 'u-chloe', name: 'Chloe Zhao', role: 'Design Engineer' },
+  { id: 'u-liam', name: 'Liam Wang', role: 'Systems Architect' },
+  { id: 'u-ava', name: 'Ava Wu', role: 'Product Manager' },
+  { id: 'u-noah', name: 'Noah Zhou', role: 'iOS Engineer' },
+];
+
+const OWNER_NAME_MAP = Object.fromEntries(OWNER_DIRECTORY.map((u) => [u.id, u.name]));
+
+async function searchOwnerDirectory(keyword: string) {
+  await new Promise((resolve) => window.setTimeout(resolve, 260));
+  const q = keyword.trim().toLowerCase();
+  if (!q) return OWNER_DIRECTORY;
+  return OWNER_DIRECTORY.filter(
+    (u) => u.name.toLowerCase().includes(q) || u.role.toLowerCase().includes(q)
+  );
+}
+
+const PRODUCT_FILTERS: DataFilterOptions<ProductRecord> = {
+  name: { type: 'input', title: 'Product', placeholder: 'Search product name' },
+  tags: { type: 'tags', title: 'Tags', placeholder: 'e.g. pro, m5' },
+  category: {
+    type: 'treeSelect',
+    title: 'Category',
+    placeholder: 'Pick categories',
+    treeData: CATEGORY_TREE,
+    multiple: true,
+  },
+  status: {
+    type: 'multiSelect',
+    title: 'Status',
+    options: [
+      { value: 'published', label: 'Published' },
+      { value: 'review', label: 'In Review' },
+      { value: 'draft', label: 'Draft' },
+      { value: 'archived', label: 'Archived' },
+    ],
+  },
+  priority: {
+    type: 'chips',
+    title: 'Priority',
+    multiple: true,
+    options: [
+      { value: 'low', label: 'Low' },
+      { value: 'medium', label: 'Medium' },
+      { value: 'high', label: 'High' },
+      { value: 'urgent', label: 'Urgent' },
+    ],
+  },
+  owner: {
+    type: 'combobox',
+    title: 'Owner',
+    placeholder: 'Search remote owners…',
+    multiple: true,
+    valueKey: 'id',
+    labelKey: 'name',
+    descriptionKey: 'role',
+    fallbackLabel: OWNER_NAME_MAP,
+    onSearch: searchOwnerDirectory,
+  },
+  region: {
+    type: 'radio',
+    title: 'Region',
+    orientation: 'horizontal',
+    options: [
+      { value: 'NA', label: 'NA' },
+      { value: 'EU', label: 'EU' },
+      { value: 'APAC', label: 'APAC' },
+    ],
+  },
+  price: {
+    type: 'numberRange',
+    title: 'Price',
+    prefix: '$',
+    min: 0,
+    step: 50,
+  },
+  progress: {
+    type: 'sliderRange',
+    title: 'Completion',
+    min: 0,
+    max: 100,
+    step: 5,
+    formatNumber: (v) => `${v}%`,
+  },
+  rating: { type: 'rating', title: 'Rating', max: 5, atLeast: true },
+  featured: { type: 'boolean', title: 'Featured' },
+  inStock: { type: 'switch', title: 'In Stock', label: 'Only in-stock items' },
+  color: { type: 'color', title: 'Color' },
+  releaseMonth: { type: 'month', title: 'Release Month', minYear: 2024, maxYear: 2028 },
+  launchYear: { type: 'year', title: 'Launch Year', minYear: 2022, maxYear: 2028 },
+  updatedAt: { type: 'dateTimeRange', title: 'Updated At' },
+  window: { type: 'timeRange', title: 'Release Window' },
+  id: {
+    type: 'custom',
+    title: 'SKU Prefix',
+    description: 'Custom filter renderer: matches SKU prefix.',
+    formatValue: (value) => `Prefix: ${String(value)}`,
+    render: ({ value, onChange }) => (
+      <Input
+        dir="ltr"
+        className="font-mono"
+        placeholder="e.g. PRD-10"
+        value={typeof value === 'string' ? value : ''}
+        onChange={(event) => onChange(event.target.value.toUpperCase() || undefined)}
+      />
+    ),
+  },
+};
+
+function filterProducts(filters: ColumnFiltersState): ProductRecord[] {
+  return PRODUCT_RECORDS.filter((item) =>
+    filters.every(({ id, value }) => {
+      switch (id as keyof ProductRecord) {
+        case 'id':
+          return item.id.startsWith(String(value).toUpperCase());
+        case 'name':
+          return item.name.toLowerCase().includes(String(value).toLowerCase());
+        case 'tags': {
+          const list = value as string[];
+          return list.some((tag) =>
+            item.tags.some((t) => t.toLowerCase().includes(tag.toLowerCase()))
+          );
+        }
+        case 'category': {
+          const selected = value as string[];
+          return selected.includes(item.category);
+        }
+        case 'status':
+          return (value as string[]).includes(item.status);
+        case 'priority':
+          return (value as string[]).includes(item.priority);
+        case 'owner': {
+          const selectedIds = value as string[];
+          const names = selectedIds.map((uid) => OWNER_NAME_MAP[uid] ?? uid);
+          return names.includes(item.owner);
+        }
+        case 'region':
+          return item.region === value;
+        case 'price': {
+          const { min, max } = value as NumberRangeValue;
+          if (min !== undefined && item.price < min) return false;
+          if (max !== undefined && item.price > max) return false;
+          return true;
+        }
+        case 'progress': {
+          const [min, max] = value as SliderRangeValue;
+          return item.progress >= min && item.progress <= max;
+        }
+        case 'rating':
+          return item.rating >= (value as number);
+        case 'featured':
+          return item.featured === value;
+        case 'inStock':
+          return value ? item.inStock : true;
+        case 'color':
+          return item.color.toUpperCase() === String(value).toUpperCase();
+        case 'releaseMonth':
+          return item.releaseMonth === value;
+        case 'launchYear':
+          return item.launchYear === value;
+        case 'updatedAt': {
+          const { from, to } = value as DateRangeValue;
+          const time = item.updatedAt.getTime();
+          if (from && time < from.getTime()) return false;
+          if (to && time > to.getTime()) return false;
+          return true;
+        }
+        case 'window': {
+          const { from, to } = value as TimeRangeValue;
+          if (from && item.window < from) return false;
+          if (to && item.window > to) return false;
+          return true;
+        }
+        default:
+          return true;
+      }
+    })
+  );
+}
+
+export function DataTableFiltersDemo({ glass = true }: { glass?: boolean }) {
+  const [filters, setFilters] = React.useState<ColumnFiltersState>([]);
+
+  const columns = React.useMemo<DataTableColumnDef<ProductRecord>[]>(
+    () => [
+      { accessorKey: 'name', header: 'Product', size: 175, enableSorting: false, meta: { title: 'Product' } },
+      {
+        accessorKey: 'id',
+        header: 'SKU',
+        size: 105,
+        enableSorting: false,
+        meta: { title: 'SKU' },
+        cell: ({ row }) => <span className="font-mono text-[12px]">{row.original.id}</span>,
+      },
+      {
+        accessorKey: 'category',
+        header: 'Category',
+        size: 115,
+        enableSorting: false,
+        meta: { title: 'Category' },
+        cell: ({ row }) => CATEGORY_LABELS[row.original.category] ?? row.original.category,
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        size: 110,
+        enableSorting: false,
+        meta: { title: 'Status' },
+        cell: ({ row }) => (
+          <Badge size="sm" variant={row.original.status === 'published' ? 'default' : 'outline'}>
+            {row.original.status}
+          </Badge>
+        ),
+      },
+      {
+        accessorKey: 'priority',
+        header: 'Priority',
+        size: 100,
+        enableSorting: false,
+        meta: { title: 'Priority' },
+        cell: ({ row }) => (
+          <Badge size="sm" variant={row.original.priority === 'urgent' ? 'destructive' : 'secondary'}>
+            {row.original.priority}
+          </Badge>
+        ),
+      },
+      { accessorKey: 'owner', header: 'Owner', size: 120, enableSorting: false, meta: { title: 'Owner' } },
+      { accessorKey: 'region', header: 'Region', size: 88, enableSorting: false, meta: { title: 'Region' } },
+      {
+        accessorKey: 'price',
+        header: 'Price',
+        size: 105,
+        enableSorting: false,
+        meta: { title: 'Price', align: 'end' },
+        cell: ({ row }) => <span className="tabular-nums">{currency.format(row.original.price)}</span>,
+      },
+      {
+        accessorKey: 'progress',
+        header: 'Completion',
+        size: 110,
+        enableSorting: false,
+        meta: { title: 'Completion', align: 'end' },
+        cell: ({ row }) => <span className="tabular-nums">{row.original.progress}%</span>,
+      },
+      {
+        accessorKey: 'rating',
+        header: 'Rating',
+        size: 92,
+        enableSorting: false,
+        meta: { title: 'Rating' },
+        cell: ({ row }) => <span dir="ltr" className="tabular-nums">{row.original.rating} ★</span>,
+      },
+      {
+        accessorKey: 'tags',
+        header: 'Tags',
+        size: 150,
+        enableSorting: false,
+        meta: { title: 'Tags' },
+        cell: ({ row }) => (
+          <div className="flex flex-wrap gap-1">
+            {row.original.tags.map((tag) => (
+              <Badge key={tag} size="sm" variant="secondary">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        ),
+      },
+      {
+        accessorKey: 'color',
+        header: 'Color',
+        size: 110,
+        enableSorting: false,
+        meta: { title: 'Color' },
+        cell: ({ row }) => (
+          <span className="inline-flex items-center gap-1.5 font-mono text-[12px]">
+            <span
+              className="size-3 rounded-full border border-black/15"
+              style={{ backgroundColor: row.original.color }}
+            />
+            {row.original.color}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'featured',
+        header: 'Featured',
+        size: 95,
+        enableSorting: false,
+        meta: { title: 'Featured' },
+        cell: ({ row }) => (row.original.featured ? 'Yes' : 'No'),
+      },
+      {
+        accessorKey: 'inStock',
+        header: 'In Stock',
+        size: 95,
+        enableSorting: false,
+        meta: { title: 'In Stock' },
+        cell: ({ row }) => (row.original.inStock ? 'Yes' : 'No'),
+      },
+      { accessorKey: 'releaseMonth', header: 'Month', size: 100, enableSorting: false, meta: { title: 'Month' } },
+      { accessorKey: 'launchYear', header: 'Year', size: 84, enableSorting: false, meta: { title: 'Year' } },
+      { accessorKey: 'window', header: 'Window', size: 95, enableSorting: false, meta: { title: 'Window' } },
+      {
+        accessorKey: 'updatedAt',
+        header: 'Updated',
+        size: 150,
+        enableSorting: false,
+        meta: { title: 'Updated' },
+        cell: ({ row }) => (
+          <span className="tabular-nums text-muted-foreground">
+            {format(row.original.updatedAt, 'yyyy-MM-dd HH:mm')}
+          </span>
+        ),
+      },
+    ],
+    []
+  );
+
+  const data = React.useMemo(() => filterProducts(filters), [filters]);
+
+  return (
+    <div className="flex w-full flex-col">
+      <DataTable
+        glass={glass}
+        columns={columns}
+        data={data}
+        total={data.length}
+        getRowId={(row) => row.id}
+        defaultView="list"
+        columnFilters={filters}
+        filterOptions={PRODUCT_FILTERS}
+        defaultColumnPinning={{ start: ['name'] }}
+        onChange={(query) =>
+          setFilters(Object.entries(query.filters).map(([id, value]) => ({ id, value })))
+        }
         showPageOptions={false}
       />
     </div>

@@ -44,6 +44,8 @@ npx shadcn@latest add @liquid-glass/data-table
 
 `DataTable` は特定のルーターやクエリ形式に依存せず、`pagination` / `sorting` / `columnFilters` と `onChange(query)` のみで連携します。`useSearchParams` や `nuqs` など、プロジェクトの規約に合わせて `DataTableQuery` と URL を相互変換してください。
 
+現在のページが最終ページを超えた場合（最終ページに残っていた行を削除した、URL のページ番号が大きすぎるなど）、表は `onChange(query, { replace: true })` を呼んで最終ページ（データがなければ先頭ページ）へ移動します。履歴は追加せず置き換えてください。追加すると「戻る」で範囲外のページに戻ってしまいます。判定は `total` が分かっていて `loading` が `false` のときだけ行うため、リクエスト中に表示し続けている古いデータでページがずれることはありません。
+
 ## 行のドラッグ＆ドロップ並び替え
 
 フラットテーブルまたはツリーテーブルに `sortable` と `onSort` を渡すと、先頭にドラッグハンドル列が追加されます。ポインター・タッチ・キーボード操作に対応しています（ハンドルにフォーカスして Space または Enter で持ち上げ、矢印キーで移動、再度 Space / Enter で確定、Esc でキャンセル）。フィルター中などに `onSort` を渡したまま `sortable={false}` に切り替えると、テーブルを再マウントせずにハンドルだけ非表示にできます：
@@ -55,6 +57,101 @@ npx shadcn@latest add @liquid-glass/data-table
 `getSubRows` を渡すと階層ツリーテーブルになります（初期状態は全展開）。ページネーション不要な場合は `showPageOptions={false}` で総件数のみ表示できます。`sortable`・`canDropIn`・`onSort` を組み合わせると、フォルダ間のドラッグ＆ドロップ並び替えにも対応します（行の中央にドロップしてフォルダ内へ移動、折りたたまれたフォルダ上で自動展開）：
 
 <ComponentPreview name="data-table-tree" />
+
+## ツリーテーブルのページ分割
+
+ツリーテーブルもサーバー側のページ分割に対応します。ページは**トップレベルの行**だけで数えます：
+
+- API はトップレベルの行を 1 ページ分返し（子行も一緒に返すか、`loadSubRows` で必要に応じて読み込む）、`total` には**トップレベルの行**の総数を渡します。子行まで数えるとページ数が多くなりすぎます。
+- 展開した子行は「表示件数」に含まれないため、1 ページに `pageSize` より多くの行が表示されることがあります。子行が多い場合は、下の分割読み込みや仮想スクロールと組み合わせてください。
+- 展開状態は行 ID で記憶され、ページ移動や再読み込みの後も保たれます。
+
+```tsx
+<DataTable
+  data={result.rows}   // このページのトップレベル行
+  total={result.total} // トップレベル行の総数
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## 子行の分割読み込み
+
+子行が多いノードでは、`loadSubRows` で一度に 1 バッチだけ返し、続きがあるかを表に伝えます：
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- 最初に展開したときの `offset` は `0` です。`hasMore` が `true` なら子行の末尾に「さらに読み込む」が表示され、押すと読み込み済みの子行数を `offset` として再度呼び出し、返された `rows` を後ろに追加します（`getRowId` で重複を除去）。
+- 配列を返す（一度にすべて読み込む）書き方もそのまま使えます。`data` を自分で更新する場合は `{ hasMore }` だけを返します。
+- 「さらに読み込む」は次の階層の子行と同じだけインデントされます。列のインデントが 1 階層 `20px` でない場合は CSS 変数 `--data-table-indent` で調整します。失敗してもボタンが残り、再試行できます。
+
+<ComponentPreview name="data-table-load-more" />
+
+## 行の詳細を展開
+
+`renderExpandedRow` を渡すと、展開した行の下に詳細を表示します。展開ボタンには `<DataTableExpandButton row={row} />` を使い、通常は専用の列に置きます：
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- リスト表示では詳細が行の幅いっぱいに広がり、表がビューポートより広いときは見えている範囲に固定されます。グリッド表示ではカードの下部に表示されます（`renderCard` を使う場合は `row.getIsExpanded()` を見て自分で描画します）。
+- `getRowCanExpand` で展開できる行を決め、展開できない行にはボタンが表示されません。初期状態はすべて折りたたまれ、`defaultExpanded` / `expanded` で変更できます。
+- ツリーテーブルと併用できます。展開すると詳細、続いて子行が表示されます。
+
+<ComponentPreview name="data-table-row-detail" />
+
+## 仮想スクロール
+
+ページ分割せずに数千〜数万行を一度に読み込む場合は、`virtualize` を渡すと表示範囲付近の行だけを描画します：
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- 表には決まった高さが必要です（親を `flex flex-col` にして高さを固定）。高さがないと表本体が内容に合わせて伸び、すべての行が描画されます。
+- 有効にすると表全体が `glass={false}`（100% 不透明）で描画され、`glass` プロパティは無視されます。
+- 行・詳細行・「さらに読み込む」行の高さは描画時に実測します。高さの差が大きい場合は `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}` で見積もりを調整します。
+- リスト表示はツリーテーブル・行の詳細・「さらに読み込む」に対応します。グリッド表示はフラットな表だけを仮想化します（ツリーのカードは通常どおり描画）。
+- ドラッグによる並び替えは無効になります（`sortable` / `onSort` は効きません）。
+- `@tanstack/react-virtual` に依存し、ブロックと一緒にインストールされます。
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## 複数行ヘッダー
 
@@ -121,16 +218,20 @@ const columns: DataTableColumnDef<Member>[] = [
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | 列定義。`meta.title` は表示列メニュー名、`size` は幅比率 |
 | `data` | `TData[]` | — | 現在ページのデータ |
-| `total` | `number` | — | 全ページの総件数 |
+| `total` | `number \| undefined` | — | 全ページの総件数。不明な間（初回読み込み中・リクエスト失敗）は `undefined` を渡す。ページャーは直前の総件数を使い続け、ページ番号の補正も行わない。ツリーテーブルではトップレベルの行だけを数える |
 | `getRowId` | `(row) => string` | — | ページ跨ぎ選択を保持するための行 ID |
 | `loading` | `boolean` | `false` | ローディングオーバーレイを表示し更新アイコンを回転 |
 | `pagination` / `sorting` / `columnFilters` | TanStack 状態 | 1 ページ目・10 件 / なし / なし | ページ側が管理する適用済み条件 |
-| `onChange` | `(query: DataTableQuery) => void` | — | ページ変更・並び替え・「検索」時に発火（フィルター変更時は先頭ページへ戻す） |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | ページ変更・並び替え・「検索」時に発火（フィルター変更時は先頭ページへ戻す）。表が自動で最終ページへ戻すときは `details.replace` が `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | `onRowSelectionChange` 指定で行選択を有効化 |
 | `filterOptions` | `DataFilterOptions<TData>` | — | 列 ID ごとのフィルター定義（`input` / `select` / `dateRange`） |
 | `extraBars` | `ReactNode` | — | ツールバー右側の追加アクション |
 | `refresh` | `() => void` | — | 更新ボタンを表示（条件未変更時の検索でも呼び出し） |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | ツリー行の子要素取得関数 |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | ツリーの遅延読み込み：未読み込みのノードを初めて展開したときに呼ばれる。子行の配列を返すと自動で追加、`data` を自分で更新するなら `void` を返す。`{ rows, hasMore }` を返すと分割読み込み |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | 行の詳細：リスト表示では行の下に全幅で、グリッド表示ではカード下部に表示 |
+| `getRowCanExpand` | `(row) => boolean` | すべての行 | `renderExpandedRow` と併用：詳細を展開できる行 |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 仮想スクロール。表示範囲付近の行だけを描画。決まった高さが必要で、有効時は不透明になりドラッグ並び替えは無効 |
 | `showPageOptions` | `boolean` | `true` | 件数切替とページ送りボタンを表示するか |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 表示件数の選択肢 |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | 先頭にドラッグハンドル列を表示し、ポインター／タッチ／キーボードでの行並び替えを有効化（フラット・ツリー両対応） |
@@ -143,7 +244,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | グリッド表示時のブレイクポイント別列数 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動生成カード | グリッド表示時のカスタムカード描画。省略時は表示列からレスポンシブカードを自動生成 |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計行。`TableRow` / `TableCell`（`colSpan` 可）で書き、リスト表示ではフッター、グリッド表示ではカード。関数で渡すと表示中の列を受け取ります |
-| `glass` | `boolean` | `true` | Liquid Glass 材質（`false` で 100% 不透明） |
+| `glass` | `boolean` | `true` | Liquid Glass 材質（`false` で 100% 不透明）。`virtualize` 有効時は常に `false` |
 | `className` | `string` | — | ルートコンテナのクラス名 |
 
 ### `DataTableColumnMeta`

@@ -44,6 +44,8 @@ Die Quelldateien werden in `components/blocks/data-table/` installiert (gemäß 
 
 `DataTable` ist router- und protokollunabhängig: Die Kommunikation erfolgt ausschließlich über `pagination` / `sorting` / `columnFilters` sowie `onChange(query)`. Serialisieren und deserialisieren Sie `DataTableQuery` in Ihren Seiten mit dem gewünschten Router oder State-Tool (`useSearchParams`, `nuqs`, Route-Loader usw.).
 
+Liegt die aktuelle Seite hinter der letzten Seite (die einzigen Zeilen der letzten Seite wurden gelöscht oder die URL enthält eine zu große Seitenzahl), ruft die Tabelle `onChange(query, { replace: true })` auf und springt zur letzten Seite (zur ersten, wenn keine Daten vorhanden sind). Ersetzen Sie dann den aktuellen Verlaufseintrag, statt einen neuen anzulegen – sonst führt „Zurück“ wieder auf die ungültige Seite. Geprüft wird nur, wenn `total` bekannt ist und `loading` `false` ist; während einer Anfrage weiter angezeigte alte Zeilen lösen daher keinen falschen Sprung aus.
+
 ## Zeilen per Drag-and-Drop sortieren
 
 Übergeben Sie `sortable` und `onSort` bei flachen Tabellen oder Baumtabellen, um vorn eine Spalte mit Ziehpunkten einzufügen. Unterstützt Maus, Touch und Tastatur (Leertaste oder Enter auf dem Griff zum Aufnehmen, Pfeiltasten zum Verschieben, erneut Leertaste/Enter zum Ablegen, Esc zum Abbrechen). Wenn `onSort` gesetzt bleibt und `sortable={false}` umgeschaltet wird (z. B. beim Filtern), verschwindet der Griff ohne Neumontage der Tabelle:
@@ -55,6 +57,101 @@ Die Quelldateien werden in `components/blocks/data-table/` installiert (gemäß 
 Übergeben Sie `getSubRows` für hierarchische Baumzeilen (standardmäßig aufgeklappt, eingeklappte Zeilen bleiben erhalten). Mit `showPageOptions={false}` wird ohne Paginierung nur die Gesamtanzahl angezeigt. Zusammen mit `sortable`, `canDropIn` und `onSort` wird ordnerübergreifendes Drag-and-Drop unterstützt (in der Zeilenmitte ablegen zum Einordnen; eingeklappte Ordner öffnen sich beim Verweilen):
 
 <ComponentPreview name="data-table-tree" />
+
+## Baumtabellen mit Seitenaufteilung
+
+Auch Baumtabellen unterstützen serverseitige Seitenaufteilung. Gezählt werden nur die **Zeilen der obersten Ebene**:
+
+- Deine API liefert eine Seite Zeilen der obersten Ebene (mit ihren Unterzeilen, oder du überlässt diese `loadSubRows`), und `total` ist die Anzahl der **Zeilen der obersten Ebene**. Werden Unterzeilen mitgezählt, ergeben sich zu viele Seiten.
+- Aufgeklappte Unterzeilen zählen nicht zur Seitengröße, eine Seite kann also mehr Zeilen als `pageSize` zeigen. Bei vielen Kindknoten kombiniere das mit dem stapelweisen Laden oder dem virtuellen Scrollen unten.
+- Der Aufklappzustand wird pro Zeilen-ID gemerkt und bleibt beim Blättern und Aktualisieren erhalten.
+
+```tsx
+<DataTable
+  data={result.rows}   // Zeilen der obersten Ebene dieser Seite
+  total={result.total} // Anzahl der Zeilen der obersten Ebene
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## Unterzeilen stapelweise laden
+
+Hat ein Knoten viele Kinder, lass `loadSubRows` jeweils einen Stapel zurückgeben und der Tabelle mitteilen, ob noch mehr kommt:
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- Beim ersten Aufklappen ist `offset` gleich `0`. Enthält das Ergebnis `hasMore: true`, erscheint nach den Kindern **Mehr laden**; ein Klick ruft die Funktion erneut mit `offset` = Anzahl der bereits geladenen Kinder auf und hängt die zurückgegebenen `rows` an (Duplikate per `getRowId` entfernt).
+- Ein Array zurückzugeben (alles auf einmal laden) funktioniert weiterhin; aktualisierst du `data` selbst, gib `{ hasMore }` zurück.
+- **Mehr laden** wird wie die nächste Kinderebene eingerückt. Rückt deine Spalte nicht um `20px` pro Ebene ein, setze die CSS-Variable `--data-table-indent`. Schlägt die Anfrage fehl, bleibt die Schaltfläche für einen neuen Versuch.
+
+<ComponentPreview name="data-table-load-more" />
+
+## Aufklappbare Zeilendetails
+
+Übergib `renderExpandedRow`, um unter einer aufgeklappten Zeile ein Detailfeld anzuzeigen. Als Schalter dient `<DataTableExpandButton row={row} />`, meist in einer eigenen Spalte:
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- In der Listenansicht nimmt das Feld die ganze Zeile ein und bleibt im sichtbaren Bereich, wenn die Tabelle breiter als das Fenster ist; in der Rasteransicht erscheint es unten in der Karte (mit eigenem `renderCard` selbst rendern, über `row.getIsExpanded()`).
+- `getRowCanExpand` legt fest, welche Zeilen aufklappbar sind; die übrigen zeigen keine Schaltfläche. Anfangs ist alles zugeklappt; ändern lässt sich das mit `defaultExpanded` / `expanded`.
+- Funktioniert zusammen mit Baumtabellen: Eine aufgeklappte Zeile zeigt zuerst ihre Details, dann ihre Unterzeilen.
+
+<ComponentPreview name="data-table-row-detail" />
+
+## Virtuelles Scrollen
+
+Für Tausende auf einmal geladene Zeilen ohne Seitenaufteilung übergib `virtualize`; dann werden nur die Zeilen nahe dem sichtbaren Bereich gerendert:
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- Die Tabelle braucht eine begrenzte Höhe (ein `flex flex-col`-Elternelement mit fester Höhe), damit ihr Körper scrollt; ohne sie wächst der Körper mit dem Inhalt und alle Zeilen werden gerendert.
+- Die ganze Tabelle wird als `glass={false}` (100 % deckend) gerendert, die Prop `glass` wird ignoriert.
+- Die Höhen von Zeilen, Detailzeilen und **Mehr laden**-Zeilen werden beim Rendern gemessen; schwanken sie stark, passe die Schätzwerte mit `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}` an.
+- Die Listenansicht unterstützt Baumtabellen, Zeilendetails und **Mehr laden**; die Rasteransicht virtualisiert nur flache Tabellen (Baumkarten werden normal gerendert).
+- Das Umsortieren per Ziehen ist deaktiviert (`sortable` / `onSort` wirken nicht).
+- Hängt von `@tanstack/react-virtual` ab, das mit dem Block installiert wird.
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## Gruppierte Kopfzeilen
 
@@ -121,16 +218,20 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | Spaltendefinitionen; `meta.title` benennt das Spaltenmenü, `size` steuert die Breitenproportion |
 | `data` | `TData[]` | — | Zeilen der aktuellen Seite |
-| `total` | `number` | — | Gesamtanzahl der Zeilen über alle Seiten |
+| `total` | `number \| undefined` | — | Gesamtanzahl der Zeilen über alle Seiten. Solange sie unbekannt ist (erstes Laden, Anfrage fehlgeschlagen), `undefined` übergeben: Die Paginierung behält die letzte bekannte Anzahl und korrigiert die Seite nicht; bei Baumtabellen nur Zeilen der obersten Ebene zählen |
 | `getRowId` | `(row) => string` | — | Eindeutige Zeilen-ID für seitenübergreifende Auswahl |
 | `loading` | `boolean` | `false` | Zeigt ein Lade-Overlay und dreht das Aktualisieren-Symbol |
 | `pagination` / `sorting` / `columnFilters` | TanStack-Zustand | Seite 1 · 10 Zeilen / keine / keine | Kontrollierter Abfragezustand der Seite |
-| `onChange` | `(query: DataTableQuery) => void` | — | Wird bei Paginierung, Sortierung oder Klick auf Suchen ausgelöst (setzt `pageIndex` bei Filteränderung auf `0`) |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Wird bei Paginierung, Sortierung oder Klick auf Suchen ausgelöst (setzt `pageIndex` bei Filteränderung auf `0`); `details.replace` ist `true`, wenn die Tabelle selbst zur letzten Seite zurückspringt |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Übergeben Sie `onRowSelectionChange` für seitenübergreifende Zeilenauswahl |
 | `filterOptions` | `DataFilterOptions<TData>` | — | Zuordnung von Spalten-ID zur Filterkonfiguration (`input` / `select` / `dateRange`) |
 | `extraBars` | `ReactNode` | — | Zusätzliche Aktionen rechts in der Symbolleiste (z. B. „Erstellen“) |
 | `refresh` | `() => void` | — | Zeigt den Aktualisieren-Button; wird auch bei unveränderter Suche aufgerufen |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor für verschachtelte Baumzeilen |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Verzögertes Laden im Baum: wird beim ersten Aufklappen eines nicht geladenen Knotens aufgerufen. Gib die Unterzeilen zurück, um sie einzuhängen, oder aktualisiere `data` selbst und gib `void` zurück; `{ rows, hasMore }` lädt stapelweise |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Zeilendetails: in der Listenansicht in voller Breite unter der Zeile, in der Rasteransicht unten in der Karte |
+| `getRowCanExpand` | `(row) => boolean` | alle | Mit `renderExpandedRow`: welche Zeilen ihre Details aufklappen können |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Virtuelles Scrollen: rendert nur Zeilen nahe dem sichtbaren Bereich. Braucht eine begrenzte Höhe; macht die Tabelle deckend und deaktiviert das Umsortieren |
 | `showPageOptions` | `boolean` | `true` | Seitengrößen-Auswahl und Paginierungs-Buttons anzeigen |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Verfügbare Seitengrößen |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Zeigt einen Ziehgriff pro Zeile für Maus-, Touch- und Tastatursortierung (flache Tabellen und ordnerübergreifende Baumtabellen) |
@@ -143,7 +244,7 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Anzahl der Spalten pro Zeile je Geräte-Breakpoint im Rastermodus |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Automatische Karte | Benutzerdefinierter Karten-Renderer im Rastermodus; Standard ist eine responsive Karte aus den sichtbaren Spalten |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Summenzeile: `TableRow` / `TableCell` mit `colSpan`; in der Listenansicht im Tabellenfuß, in der Rasteransicht als Karte. Die Funktionsform erhält die sichtbaren Spalten |
-| `glass` | `boolean` | `true` | Liquid Glass-Material für Tabelle und Symbolleiste; `false` rendert 100 % deckend |
+| `glass` | `boolean` | `true` | Liquid Glass-Material für Tabelle und Symbolleiste; `false` rendert 100 % deckend; mit `virtualize` immer `false` |
 | `className` | `string` | — | CSS-Klasse des Root-Containers |
 
 ### `DataTableColumnMeta`

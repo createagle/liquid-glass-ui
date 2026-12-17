@@ -44,6 +44,8 @@ I file sorgenti vengono installati in `components/blocks/data-table/` (secondo `
 
 `DataTable` è indipendente dal router e dal protocollo: comunica solo tramite `pagination` / `sorting` / `columnFilters` e `onChange(query)`. Nelle tue pagine serializza e deserializza `DataTableQuery` con il router o la libreria di stato preferita (`useSearchParams`, `nuqs` o loader di rotta).
 
+Se la pagina corrente supera l'ultima (sono state eliminate le uniche righe dell'ultima pagina o l'URL contiene un numero di pagina troppo grande), la tabella chiama `onChange(query, { replace: true })` per passare all'ultima pagina (la prima se non ci sono dati). Sostituisci la voce corrente della cronologia invece di aggiungerne una nuova, altrimenti Indietro riporta alla pagina fuori intervallo. Il controllo avviene solo quando `total` è noto e `loading` è `false`, quindi le righe vecchie mostrate durante una richiesta non causano mai salti errati.
+
 ## Riordinamento righe tramite trascinamento
 
 Passa `sortable` e `onSort` su tabelle piatte o ad albero per aggiungere una colonna iniziale con la maniglia di trascinamento. Supporta puntatore, touch e tastiera (Spazio o Invio sulla maniglia per prendere la riga, frecce per spostarla, Spazio o Invio per rilasciarla, Esc per annullare). Mantenere `onSort` impostando `sortable={false}` (ad esempio durante il filtro) nasconde la maniglia senza rimontare la tabella:
@@ -55,6 +57,101 @@ Passa `sortable` e `onSort` su tabelle piatte o ad albero per aggiungere una col
 Passa `getSubRows` per abilitare righe gerarchiche ad albero (espanse per default, mantenendo chiuse quelle compresse dall’utente). Passa `showPageOptions={false}` per tabelle non paginate per mostrare solo il conteggio totale. Abbina `sortable`, `canDropIn` e `onSort` per supportare il trascinamento tra cartelle (rilascia al centro della riga per annidare; soffermarsi su una cartella chiusa la espande):
 
 <ComponentPreview name="data-table-tree" />
+
+## Tabelle ad albero paginate
+
+Anche le tabelle ad albero supportano la paginazione lato server. Le pagine contano solo le **righe di primo livello**:
+
+- La tua API restituisce una pagina di righe di primo livello (con le sottorighe, oppure lasciale a `loadSubRows`) e `total` è il numero di **righe di primo livello**. Contando anche le sottorighe le pagine risultano troppe.
+- Le sottorighe espanse non contano nella dimensione della pagina, quindi una pagina può mostrare più righe di `pageSize`. Se un nodo ha molti figli, combinalo con il caricamento a blocchi o lo scorrimento virtuale qui sotto.
+- Lo stato espanso è memorizzato per id di riga e resta dopo il cambio pagina e l’aggiornamento.
+
+```tsx
+<DataTable
+  data={result.rows}   // righe di primo livello di questa pagina
+  total={result.total} // numero di righe di primo livello
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## Caricare le sottorighe a blocchi
+
+Quando un nodo ha molti figli, fai restituire a `loadSubRows` un blocco alla volta e indica alla tabella se ce ne sono altri:
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- Alla prima espansione `offset` vale `0`. Se il risultato contiene `hasMore: true`, dopo i figli compare **Carica altri**; il clic richiama la funzione con `offset` pari al numero di figli già caricati e aggiunge in coda le `rows` restituite (senza duplicati secondo `getRowId`).
+- Restituire un array (caricare tutto in una volta) funziona ancora; se aggiorni tu `data`, restituisci `{ hasMore }`.
+- **Carica altri** ha lo stesso rientro del livello di figli successivo. Se la tua colonna non rientra di `20px` per livello, imposta la variabile CSS `--data-table-indent`. Se la richiesta fallisce il pulsante resta per riprovare.
+
+<ComponentPreview name="data-table-load-more" />
+
+## Dettagli di riga espandibili
+
+Passa `renderExpandedRow` per mostrare un pannello di dettagli sotto la riga espansa. Usa `<DataTableExpandButton row={row} />` come pulsante, di solito in una colonna dedicata:
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- Nella vista elenco il pannello occupa l’intera riga e resta nell’area visibile quando la tabella è più larga della finestra; nella vista griglia compare in fondo alla scheda (con un `renderCard` personalizzato, disegnalo tu usando `row.getIsExpanded()`).
+- `getRowCanExpand` stabilisce quali righe si possono espandere; le altre non mostrano il pulsante. All’inizio è tutto compresso; usa `defaultExpanded` / `expanded` per cambiarlo.
+- Funziona insieme alle tabelle ad albero: una riga espansa mostra prima i dettagli, poi le sottorighe.
+
+<ComponentPreview name="data-table-row-detail" />
+
+## Scorrimento virtuale
+
+Per migliaia di righe caricate in una volta senza paginazione, passa `virtualize` per disegnare solo le righe vicine all’area visibile:
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- La tabella ha bisogno di un’altezza limitata (un genitore `flex flex-col` ad altezza fissa) perché il corpo scorra; senza, il corpo cresce con il contenuto e vengono disegnate tutte le righe.
+- L’intera tabella viene resa come `glass={false}` (opaca al 100%) e la prop `glass` viene ignorata.
+- Le altezze di righe, righe di dettaglio e righe **Carica altri** vengono misurate al rendering; se variano molto, regola le stime con `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
+- La vista elenco supporta alberi, dettagli di riga e **Carica altri**; la vista griglia virtualizza solo tabelle piatte (le schede ad albero sono rese normalmente).
+- Il riordino per trascinamento è disattivato (`sortable` / `onSort` non hanno effetto).
+- Dipende da `@tanstack/react-virtual`, installato insieme al blocco.
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## Intestazioni raggruppate
 
@@ -121,16 +218,20 @@ Passa `summary` per aggiungere una riga dei totali scritta con `TableRow` / `Tab
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | Definizioni delle colonne; `meta.title` etichetta il menu Colonne, `size` controlla la proporzione di larghezza |
 | `data` | `TData[]` | — | Righe della pagina corrente |
-| `total` | `number` | — | Numero totale di righe su tutte le pagine |
+| `total` | `number \| undefined` | — | Numero totale di righe su tutte le pagine. Passa `undefined` finché è sconosciuto (primo caricamento, richiesta fallita): il paginatore mantiene l'ultimo totale noto e non corregge la pagina; nelle tabelle ad albero conta solo le righe di primo livello |
 | `getRowId` | `(row) => string` | — | ID univoco di riga per mantenere la selezione tra le pagine |
 | `loading` | `boolean` | `false` | Mostra un overlay di caricamento e fa ruotare l'icona Aggiorna |
 | `pagination` / `sorting` / `columnFilters` | Stato TanStack | Pagina 1 · 10 righe / nessuno / nessuno | Stato controllato della query attiva gestito dalla pagina |
-| `onChange` | `(query: DataTableQuery) => void` | — | Invocato su paginazione, ordinamento o clic su Cerca (reimposta `pageIndex` a `0` al cambio filtri) |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Invocato su paginazione, ordinamento o clic su Cerca (reimposta `pageIndex` a `0` al cambio filtri); `details.replace` è `true` quando è la tabella stessa a tornare all'ultima pagina |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passa `onRowSelectionChange` per abilitare la selezione righe multipagina |
 | `filterOptions` | `DataFilterOptions<TData>` | — | Mappa da ID colonna alla configurazione del filtro (`input` / `select` / `dateRange`) |
 | `extraBars` | `ReactNode` | — | Azioni aggiuntive a destra della barra strumenti (es. "Crea") |
 | `refresh` | `() => void` | — | Mostra il pulsante Aggiorna; invocato anche cliccando Cerca senza modifiche |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor per righe annidate ad albero |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Caricamento differito dell’albero: chiamata alla prima espansione di un nodo non caricato. Restituisci le sottorighe per montarle, oppure aggiorna `data` e restituisci `void`; `{ rows, hasMore }` carica a blocchi |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Dettagli di riga: a tutta larghezza sotto la riga nell’elenco, in fondo alla scheda nella griglia |
+| `getRowCanExpand` | `(row) => boolean` | tutte | Con `renderExpandedRow`: quali righe possono espandere i dettagli |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Scorrimento virtuale: disegna solo le righe vicine all’area visibile. Richiede un’altezza limitata; rende la tabella opaca e disattiva il riordino |
 | `showPageOptions` | `boolean` | `true` | Mostra selettore dimensione pagina e pulsanti di paginazione |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Dimensioni pagina disponibili |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Mostra una maniglia di trascinamento all’inizio di ogni riga per riordinare con puntatore, touch o tastiera (tabelle piatte e ad albero tra cartelle) |
@@ -143,7 +244,7 @@ Passa `summary` per aggiungere una riga dei totali scritta con `TableRow` / `Tab
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Colonne per riga in base al breakpoint dispositivo in modalità griglia |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Scheda automatica | Renderer personalizzato per le schede in modalità griglia; per default genera una scheda reattiva dalle colonne visibili |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Riga dei totali: `TableRow` / `TableCell` con `colSpan`; nel piè di pagina in vista elenco, una scheda in vista griglia. La forma a funzione riceve le colonne visibili |
-| `glass` | `boolean` | `true` | Materiale Liquid Glass per tabella e barra; `false` rende 100% opaco |
+| `glass` | `boolean` | `true` | Materiale Liquid Glass per tabella e barra; `false` rende 100% opaco; sempre `false` con `virtualize` |
 | `className` | `string` | — | Classe CSS del contenitore radice |
 
 ### `DataTableColumnMeta`

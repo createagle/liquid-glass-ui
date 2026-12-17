@@ -34,6 +34,34 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 900,
     tabletHeight: 820,
   },
+  'data-table-tree-paginated': {
+    title: 'Paginated Tree Table',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableTreePaginatedDemo',
+    mobileHeight: 900,
+    tabletHeight: 620,
+  },
+  'data-table-load-more': {
+    title: 'Load Sub-rows in Batches',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableLoadMoreDemo',
+    mobileHeight: 900,
+    tabletHeight: 660,
+  },
+  'data-table-row-detail': {
+    title: 'Expandable Row Details',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableRowDetailDemo',
+    mobileHeight: 900,
+    tabletHeight: 620,
+  },
+  'data-table-virtualized': {
+    title: 'Virtualized Data Table (10,000 rows)',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableVirtualizedDemo',
+    mobileHeight: 680,
+    tabletHeight: 660,
+  },
   'data-table-sortable': {
     title: 'Sortable Rows Data Table',
     filePath: 'components/demos/data-table-demos.tsx',
@@ -48,6 +76,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     installCommand: 'npx shadcn@latest add @liquid-glass/data-table',
     mobileHeight: 560,
     tabletHeight: 540,
+  },
+  'data-table-filters': {
+    title: 'Multi-type Filters Data Table',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableFiltersDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/data-table',
+    mobileHeight: 620,
+    tabletHeight: 560,
   },
   'button-liquid-hero': {
     title: 'Liquid Glass Button',
@@ -790,6 +826,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 640,
     tabletHeight: 480,
   },
+  'command-async': {
+    title: 'Async Command Search',
+    filePath: 'components/demos/command-demos.tsx',
+    exportName: 'CommandAsyncDemo',
+    mobileHeight: 520,
+    tabletHeight: 440,
+  },
   'combobox-liquid-hero': {
     title: 'Searchable Combobox',
     filePath: 'components/demos/combobox-demos.tsx',
@@ -818,6 +861,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     exportName: 'ComboboxInDrawerDemo',
     mobileHeight: 640,
     tabletHeight: 480,
+  },
+  'combobox-async': {
+    title: 'Async Combobox Search & Fallback',
+    filePath: 'components/demos/combobox-demos.tsx',
+    exportName: 'ComboboxAsyncDemo',
+    mobileHeight: 520,
+    tabletHeight: 460,
   },
   'menubar-liquid-hero': {
     title: 'Liquid Glass Menubar',

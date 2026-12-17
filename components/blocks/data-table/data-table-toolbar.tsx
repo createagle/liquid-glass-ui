@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import type { ColumnFiltersState, RowData } from "@tanstack/react-table"
-import { format } from "date-fns"
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -45,28 +44,19 @@ import {
 } from "@/components/ui/popover"
 import type { TableView } from "@/components/ui/table"
 
-import { FilterForm, isEmptyFilter } from "./data-table-filter"
+import {
+  FilterForm,
+  formatFilterLabel,
+  getFilterDescription,
+  getFilterPopoverClassName,
+  isEmptyFilter,
+} from "./data-table-filter"
 import type {
   DataFilterOption,
   DataFilterOptions,
   DataTableInstance,
-  DateRangeValue,
 } from "./features"
 import { useDataTableMessages } from "./messages"
-
-function filterLabel(option: DataFilterOption, value: unknown) {
-  switch (option.type) {
-    case "input":
-      return String(value)
-    case "select":
-      return option.options?.find((item) => item.value === value)?.label
-    case "dateRange": {
-      const { from, to } = value as DateRangeValue
-      const day = (date?: Date) => (date ? format(date, "yyyy-MM-dd") : "…")
-      return `${day(from)} – ${day(to)}`
-    }
-  }
-}
 
 /** 「显示列」：只列出有数据的列，操作列这类不能隐藏。 */
 function DataTableViewOptions<TData extends RowData>({
@@ -175,10 +165,7 @@ function DataTableFilterPanel<TData extends RowData>({
       />
       <PopoverContent
         align="start"
-        className={cn(
-          "md:w-80",
-          editingOption?.type === "dateRange" && "md:w-auto"
-        )}
+        className={getFilterPopoverClassName(editingOption, "md:w-80")}
       >
         {/* 手机端抽屉：字段列表与编辑页之间左右切换；桌面端不在抽屉里，不生效 */}
         <span ref={panelRef} hidden />
@@ -202,9 +189,7 @@ function DataTableFilterPanel<TData extends RowData>({
             >
               <PopoverTitle>{editingOption.title}</PopoverTitle>
               <PopoverDescription>
-                {editingOption.description ??
-                  editingOption.placeholder ??
-                  t.filterHints[editingOption.type]}
+                {getFilterDescription(editingOption, t)}
               </PopoverDescription>
             </PopoverHeader>
             <FilterForm
@@ -235,7 +220,7 @@ function DataTableFilterPanel<TData extends RowData>({
                 {t.filterPanelDescription}
               </PopoverDescription>
             </PopoverHeader>
-            <ul className="-mx-1 flex flex-col">
+            <ul className="-mx-1 flex flex-col overflow-y-auto overscroll-contain md:max-h-88">
               {fields.map(([id, option]) => {
                 const set = values.has(id)
                 return (
@@ -259,7 +244,7 @@ function DataTableFilterPanel<TData extends RowData>({
                           )}
                         >
                           {set
-                            ? filterLabel(option, values.get(id))
+                            ? formatFilterLabel(option, values.get(id), t)
                             : t.notSet}
                         </span>
                         <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/70 rtl:rotate-180" />

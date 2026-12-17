@@ -44,6 +44,8 @@ Los archivos fuente se instalan en `components/blocks/data-table/` (según `alia
 
 `DataTable` es independiente del router y del protocolo: se comunica exclusivamente mediante `pagination` / `sorting` / `columnFilters` y `onChange(query)`. En las páginas de tu aplicación, serializa y deserializa `DataTableQuery` con tu router o biblioteca de estado preferida (como `useSearchParams`, `nuqs` o loaders de ruta).
 
+Si la página actual queda más allá de la última (se borraron las únicas filas de la última página o la URL trae un número de página demasiado grande), la tabla llama a `onChange(query, { replace: true })` para ir a la última página (la primera si no hay datos). Sustituye la entrada actual del historial en lugar de añadir una nueva; si no, Atrás vuelve a la página fuera de rango. Solo se comprueba cuando `total` es conocido y `loading` es `false`, así que las filas antiguas que se muestran durante una petición nunca provocan un salto erróneo.
+
 ## Reordenación de filas por arrastre
 
 Pasa `sortable` y `onSort` en tablas planas o de árbol para añadir una columna inicial con asas de arrastre. Soporta puntero, táctil y teclado (pulsa Espacio o Enter en el asa para levantar la fila, las flechas para moverla, Espacio o Enter para soltarla y Esc para cancelar). Mantener `onSort` mientras cambias `sortable={false}` (por ejemplo al filtrar) oculta el asa sin volver a montar la tabla:
@@ -55,6 +57,101 @@ Pasa `sortable` y `onSort` en tablas planas o de árbol para añadir una columna
 Pasa `getSubRows` para habilitar filas jerárquicas en árbol (expandidas por defecto, conservando las contraídas por el usuario). Usa `showPageOptions={false}` en tablas sin paginación para mostrar solo el total. Combínalo con `sortable`, `canDropIn` y `onSort` para mover y reordenar entre carpetas (suelta en el centro de una fila para anidar dentro; mantener sobre una carpeta contraída la expande):
 
 <ComponentPreview name="data-table-tree" />
+
+## Tablas en árbol paginadas
+
+Las tablas en árbol también admiten paginación en el servidor. Las páginas cuentan solo las **filas de nivel superior**:
+
+- Tu API devuelve una página de filas de nivel superior (con sus subfilas, o deja que las cargue `loadSubRows`) y `total` es el número de **filas de nivel superior**. Si cuentas también las subfilas, saldrán demasiadas páginas.
+- Las subfilas desplegadas no cuentan para el tamaño de página, así que una página puede mostrar más filas que `pageSize`. Si un nodo tiene muchos hijos, combínalo con la carga por lotes o el desplazamiento virtual de abajo.
+- El estado desplegado se guarda por id de fila y se mantiene al cambiar de página o recargar.
+
+```tsx
+<DataTable
+  data={result.rows}   // filas de nivel superior de esta página
+  total={result.total} // número de filas de nivel superior
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## Cargar subfilas por lotes
+
+Cuando un nodo tiene muchos hijos, haz que `loadSubRows` devuelva un lote cada vez e indique a la tabla si quedan más:
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- Al desplegar por primera vez, `offset` es `0`. Si el resultado trae `hasMore: true`, aparece **Cargar más** tras los hijos; al pulsarlo se vuelve a llamar con `offset` igual al número de hijos ya cargados y las `rows` devueltas se añaden al final (sin duplicados según `getRowId`).
+- Devolver un array (cargarlo todo de una vez) sigue funcionando; si actualizas `data` tú mismo, devuelve `{ hasMore }`.
+- **Cargar más** se sangra como el siguiente nivel de hijos. Si tu columna no sangra `20px` por nivel, ajusta la variable CSS `--data-table-indent`. Si falla la petición, el botón se mantiene para reintentar.
+
+<ComponentPreview name="data-table-load-more" />
+
+## Detalles de fila desplegables
+
+Pasa `renderExpandedRow` para mostrar un panel de detalles bajo la fila al desplegarla. Usa `<DataTableExpandButton row={row} />` como botón, normalmente en una columna propia:
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- En la vista de lista el panel ocupa toda la fila y se queda en la zona visible cuando la tabla es más ancha que la ventana; en la vista de cuadrícula aparece al pie de la tarjeta (con un `renderCard` propio, dibújalo tú usando `row.getIsExpanded()`).
+- `getRowCanExpand` decide qué filas se pueden desplegar; las demás no muestran botón. Todo empieza plegado; usa `defaultExpanded` / `expanded` para cambiarlo.
+- Funciona junto con las tablas en árbol: una fila desplegada muestra primero sus detalles y después sus subfilas.
+
+<ComponentPreview name="data-table-row-detail" />
+
+## Desplazamiento virtual
+
+Para miles de filas cargadas de una vez sin paginación, pasa `virtualize` y solo se renderizan las filas cercanas a la zona visible:
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- La tabla necesita una altura acotada (un padre `flex flex-col` con altura fija) para que su cuerpo se desplace; sin ella el cuerpo crece con el contenido y se renderizan todas las filas.
+- Toda la tabla se renderiza como `glass={false}` (100 % opaca) y se ignora la prop `glass`.
+- Las alturas de filas, filas de detalle y filas de **Cargar más** se miden al renderizarse; si varían mucho, ajusta las estimaciones con `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
+- La vista de lista admite tablas en árbol, detalles de fila y **Cargar más**; la vista de cuadrícula solo virtualiza tablas planas (las tarjetas en árbol se renderizan como siempre).
+- Se desactiva la reordenación arrastrando (`sortable` / `onSort` no tienen efecto).
+- Depende de `@tanstack/react-virtual`, que se instala junto con el bloque.
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## Encabezados agrupados
 
@@ -121,16 +218,20 @@ Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableC
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | Definiciones de columna; `meta.title` etiqueta el menú Columnas y `size` controla la proporción de ancho |
 | `data` | `TData[]` | — | Filas de la página actual |
-| `total` | `number` | — | Recuento total de filas en todas las páginas |
+| `total` | `number \| undefined` | — | Recuento total de filas en todas las páginas. Pasa `undefined` mientras se desconoce (primera carga, petición fallida): el paginador conserva el último total y no corrige la página; en tablas en árbol cuenta solo las filas de nivel superior |
 | `getRowId` | `(row) => string` | — | ID único de fila para conservar la selección entre páginas |
 | `loading` | `boolean` | `false` | Muestra una capa de carga y hace girar el icono Actualizar |
 | `pagination` / `sorting` / `columnFilters` | Estado de TanStack | Página 1 · 10 filas / ninguno / ninguno | Estado controlado de la consulta activa propiedad de la página |
-| `onChange` | `(query: DataTableQuery) => void` | — | Se dispara al paginar, ordenar o pulsar Buscar (restablece `pageIndex` a `0` al cambiar los filtros) |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Se dispara al paginar, ordenar o pulsar Buscar (restablece `pageIndex` a `0` al cambiar los filtros); `details.replace` es `true` cuando la propia tabla vuelve a la última página |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Pasa `onRowSelectionChange` para habilitar la selección de filas entre páginas |
 | `filterOptions` | `DataFilterOptions<TData>` | — | Mapa de ID de columna a configuración de filtro (`input` / `select` / `dateRange`) |
 | `extraBars` | `ReactNode` | — | Acciones adicionales a la derecha de la barra de herramientas (p. ej., "Crear") |
 | `refresh` | `() => void` | — | Muestra el botón Actualizar; también se invoca al pulsar Buscar sin cambios en los filtros |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Descriptor de acceso para filas anidadas en árbol |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Carga diferida del árbol: se llama la primera vez que se despliega un nodo sin cargar. Devuelve las subfilas para montarlas, o actualiza `data` tú mismo y devuelve `void`; devuelve `{ rows, hasMore }` para cargar por lotes |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Detalles de fila: ocupan la fila inferior en la vista de lista y el pie de la tarjeta en la de cuadrícula |
+| `getRowCanExpand` | `(row) => boolean` | todas | Con `renderExpandedRow`: qué filas pueden desplegar sus detalles |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Desplazamiento virtual: solo renderiza las filas cercanas a la zona visible. Requiere altura acotada; vuelve opaca la tabla y desactiva la reordenación |
 | `showPageOptions` | `boolean` | `true` | Si se muestran el selector de tamaño de página y los botones de paginación |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Tamaños de página disponibles |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Muestra un asa de arrastre por fila para reordenar con puntero, táctil y teclado (compatible con tablas planas y de árbol entre carpetas) |
@@ -143,7 +244,7 @@ Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableC
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Número de columnas por fila según el punto de ruptura en modo cuadrícula |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Tarjeta automática | Renderizador personalizado de tarjetas; por defecto crea una tarjeta adaptable con las columnas visibles |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Fila de totales: `TableRow` / `TableCell` con `colSpan`; en el pie de la tabla en vista de lista y como tarjeta en cuadrícula. La forma de función recibe las columnas visibles |
-| `glass` | `boolean` | `true` | Material Liquid Glass para la tabla y la barra; `false` renderiza 100% opaco |
+| `glass` | `boolean` | `true` | Material Liquid Glass para la tabla y la barra; `false` renderiza 100% opaco; siempre `false` con `virtualize` |
 | `className` | `string` | — | Nombre de clase del contenedor raíz |
 
 ### `DataTableColumnMeta`

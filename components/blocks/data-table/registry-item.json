@@ -1,7 +1,7 @@
 {
   "title": "Data Table",
-  "description": "Liquid Glass data table on TanStack Table v9: server-side pagination / sorting / filters (text, select, date range), column visibility, row selection and tree rows.",
+  "description": "Liquid Glass data table on TanStack Table v9: server-side pagination, sorting, 26 filter types (text, tags, numbers, sliders, select, multi-select, async combobox, radio, chips, boolean, switch, dates, times, month/year, tree, color, rating, custom), column visibility, row selection, tree rows with batched loading, expandable row details and virtual scrolling.",
   "categories": ["table", "data"],
-  "dependencies": ["@tanstack/react-table@^9.3.1"],
+  "dependencies": ["@tanstack/react-table@^9.3.1", "@tanstack/react-virtual@^3.15.1"],
   "docs": "Import from \"@/components/blocks/data-table\". Pagination, sorting and filters are controlled by your page (e.g. URL query) and handed back through onChange."
 }

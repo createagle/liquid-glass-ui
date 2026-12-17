@@ -44,6 +44,8 @@ npx shadcn@latest add @liquid-glass/data-table
 
 `DataTable`은 특정 라우터나 쿼리 형식에 종속되지 않으며 `pagination` / `sorting` / `columnFilters`와 `onChange(query)`로만 통신합니다. 프로젝트의 백엔드 및 라우터 규칙(`useSearchParams`, `nuqs` 등)에 맞춰 `DataTableQuery`를 자유롭게 직렬화해 연동할 수 있습니다.
 
+현재 페이지가 마지막 페이지를 넘으면(마지막 페이지에 남은 행을 삭제했거나 URL의 페이지 번호가 너무 큰 경우 등) 표는 `onChange(query, { replace: true })`를 호출해 마지막 페이지(데이터가 없으면 첫 페이지)로 이동합니다. 이때는 기록을 추가하지 말고 현재 기록을 교체하세요. 그렇지 않으면 뒤로 가기가 범위를 벗어난 페이지로 돌아갑니다. `total`을 알고 있고 `loading`이 `false`일 때만 판단하므로 요청 중에 표시되는 이전 데이터 때문에 페이지가 잘못 이동하지 않습니다.
+
 ## 행 드래그 앤 드롭 정렬
 
 일반 테이블 또는 트리 테이블에 `sortable`과 `onSort`를 전달하면 각 행 앞에 드래그 핸들 열이 추가됩니다. 마우스, 터치, 키보드 정렬을 지원합니다(핸들에서 Space 또는 Enter로 집고, 방향키로 이동한 뒤 다시 Space 또는 Enter로 놓기, Esc로 취소). 필터링 중에는 `onSort`를 유지한 채 `sortable={false}`로 전환하면 테이블을 다시 마운트하지 않고 핸들만 숨길 수 있습니다:
@@ -55,6 +57,101 @@ npx shadcn@latest add @liquid-glass/data-table
 `getSubRows`를 전달하면 계층형 트리 테이블로 동작합니다(기본 전체 펼침). 페이지네이션이 필요 없는 테이블은 `showPageOptions={false}`로 총 건수만 남길 수 있습니다. `sortable`, `canDropIn`, `onSort`를 함께 사용하면 디렉터리 간 드래그 정렬도 지원합니다(행 중앙에 놓아 폴더로 이동, 접힌 폴더 위에 머무르면 자동 펼침):
 
 <ComponentPreview name="data-table-tree" />
+
+## 트리 테이블 페이지 나누기
+
+트리 테이블도 서버 측 페이지 나누기를 지원합니다. 페이지는 **최상위 행**만 기준으로 셉니다:
+
+- API는 최상위 행을 한 페이지씩 반환하고(하위 행을 함께 반환하거나 `loadSubRows`로 필요할 때 불러옴), `total`에는 **최상위 행**의 총수를 전달합니다. 하위 행까지 세면 페이지 수가 너무 많아집니다.
+- 펼친 하위 행은 ‘페이지당 행 수’에 포함되지 않으므로 한 페이지에 `pageSize`보다 많은 행이 보일 수 있습니다. 하위 행이 많다면 아래의 나눠 불러오기나 가상 스크롤과 함께 사용하세요.
+- 펼침 상태는 행 ID로 기억되어 페이지를 넘기거나 새로 고쳐도 유지됩니다.
+
+```tsx
+<DataTable
+  data={result.rows}   // 이 페이지의 최상위 행
+  total={result.total} // 최상위 행의 총수
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## 하위 행 나눠 불러오기
+
+하위 행이 많은 노드는 `loadSubRows`가 한 번에 한 묶음만 반환하고, 더 있는지 테이블에 알려 줍니다:
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- 처음 펼칠 때 `offset`은 `0`입니다. `hasMore`가 `true`이면 하위 행 끝에 ‘더 불러오기’가 나타나고, 누르면 이미 불러온 하위 행 수를 `offset`으로 다시 호출하여 반환된 `rows`를 뒤에 붙입니다(`getRowId`로 중복 제거).
+- 배열을 반환하는 방식(한 번에 모두 불러오기)도 그대로 쓸 수 있습니다. `data`를 직접 갱신한다면 `{ hasMore }`만 반환하세요.
+- ‘더 불러오기’는 다음 단계 하위 행과 같은 만큼 들여 씁니다. 열의 단계별 들여쓰기가 `20px`가 아니라면 CSS 변수 `--data-table-indent`로 조정합니다. 실패해도 버튼이 남아 다시 시도할 수 있습니다.
+
+<ComponentPreview name="data-table-load-more" />
+
+## 행 상세 펼치기
+
+`renderExpandedRow`를 전달하면 펼친 행 아래에 상세 내용을 표시합니다. 펼치기 버튼은 `<DataTableExpandButton row={row} />`를 사용하며 보통 별도 열에 둡니다:
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- 목록 보기에서는 상세가 행 전체 너비를 차지하고, 테이블이 뷰포트보다 넓으면 보이는 영역에 고정됩니다. 격자 보기에서는 카드 아래쪽에 표시됩니다(`renderCard`를 쓰면 `row.getIsExpanded()`로 직접 렌더링).
+- `getRowCanExpand`로 펼칠 수 있는 행을 정하며, 펼칠 수 없는 행에는 버튼이 없습니다. 처음에는 모두 접혀 있고 `defaultExpanded` / `expanded`로 바꿀 수 있습니다.
+- 트리 테이블과 함께 쓸 수 있습니다. 펼치면 상세가 먼저, 이어서 하위 행이 표시됩니다.
+
+<ComponentPreview name="data-table-row-detail" />
+
+## 가상 스크롤
+
+페이지 나누기 없이 수천~수만 행을 한 번에 불러온다면 `virtualize`를 전달해 보이는 영역 근처의 행만 렌더링합니다:
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- 테이블에 정해진 높이가 필요합니다(부모를 `flex flex-col`로 두고 높이 고정). 높이가 없으면 본문이 내용만큼 늘어나 모든 행이 렌더링됩니다.
+- 켜면 테이블 전체가 `glass={false}`(100% 불투명)로 렌더링되며 `glass` 속성은 무시됩니다.
+- 행, 상세 행, ‘더 불러오기’ 행의 높이는 렌더링할 때 실제로 측정합니다. 높이 차이가 크다면 `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`로 예상값을 조정하세요.
+- 목록 보기는 트리 테이블, 행 상세, ‘더 불러오기’를 지원합니다. 격자 보기는 평면 테이블만 가상화합니다(트리 카드는 평소대로 렌더링).
+- 끌어서 순서 바꾸기는 꺼집니다(`sortable` / `onSort`가 동작하지 않음).
+- `@tanstack/react-virtual`에 의존하며 블록과 함께 설치됩니다.
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## 다중 헤더
 
@@ -121,16 +218,20 @@ const columns: DataTableColumnDef<Member>[] = [
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | 열 정의 (`meta.title`은 표시 열 메뉴명, `size`는 너비 비율) |
 | `data` | `TData[]` | — | 현재 페이지 데이터 |
-| `total` | `number` | — | 전체 페이지 총 건수 |
+| `total` | `number \| undefined` | — | 전체 페이지 총 건수. 아직 모를 때(첫 로딩 중, 요청 실패)는 `undefined`를 전달하면 페이지네이터가 직전 총 건수를 유지하고 페이지 번호도 보정하지 않음. 트리 테이블에서는 최상위 행만 셉니다 |
 | `getRowId` | `(row) => string` | — | 페이지 이동 시 선택 상태를 유지하기 위한 행 ID |
 | `loading` | `boolean` | `false` | 로딩 오버레이 표시 및 새로고침 아이콘 회전 |
 | `pagination` / `sorting` / `columnFilters` | TanStack 상태 | 1페이지 · 10건 / 없음 / 없음 | 페이지에서 제어하는 적용 조건 |
-| `onChange` | `(query: DataTableQuery) => void` | — | 페이지 이동·정렬·검색 클릭 시 호출(필터 변경 시 1페이지로 초기화) |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | 페이지 이동·정렬·검색 클릭 시 호출(필터 변경 시 1페이지로 초기화). 표가 스스로 마지막 페이지로 되돌릴 때 `details.replace`가 `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | `onRowSelectionChange` 전달 시 행 선택 활성화 |
 | `filterOptions` | `DataFilterOptions<TData>` | — | 열 ID별 필터 구성 (`input` / `select` / `dateRange`) |
 | `extraBars` | `ReactNode` | — | 툴바 오른쪽 추가 액션 버튼 |
 | `refresh` | `() => void` | — | 새로고침 버튼 표시(조건 변경 없이 검색 클릭 시에도 호출) |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 트리 테이블 자식 행 조회 함수 |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | 트리 지연 로딩: 아직 불러오지 않은 노드를 처음 펼칠 때 호출. 하위 행 배열을 반환하면 자동으로 붙이고, `data`를 직접 갱신하면 `void` 반환. `{ rows, hasMore }`를 반환하면 나눠 불러오기 |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | 행 상세: 목록 보기에서는 행 아래 전체 너비로, 격자 보기에서는 카드 아래쪽에 표시 |
+| `getRowCanExpand` | `(row) => boolean` | 모든 행 | `renderExpandedRow`와 함께: 상세를 펼칠 수 있는 행 |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 가상 스크롤: 보이는 영역 근처의 행만 렌더링. 정해진 높이가 필요하며, 켜면 불투명해지고 끌어서 순서 바꾸기가 꺼짐 |
 | `showPageOptions` | `boolean` | `true` | 페이지당 행 수 및 페이지 이동 컨트롤 표시 여부 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 페이지당 행 수 옵션 |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | 각 행 앞에 드래그 핸들을 표시하여 마우스·터치·키보드 정렬 활성화(일반 테이블 및 트리 테이블 디렉터리 간 이동 지원) |
@@ -143,7 +244,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 그리드 모드에서 기기 중단점별 한 줄 카드 개수 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 자동 생성 카드 | 그리드 모드 커스텀 카드 렌더러(미지정 시 표시 열 기반 반응형 카드 자동 생성) |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 합계 행: `TableRow` / `TableCell`(`colSpan` 가능)로 작성하며 목록 보기에서는 바닥글, 그리드 보기에서는 카드. 함수로 전달하면 표시 중인 열을 받습니다 |
-| `glass` | `boolean` | `true` | Liquid Glass 재질 (`false` 시 100% 불투명) |
+| `glass` | `boolean` | `true` | Liquid Glass 재질 (`false` 시 100% 불투명). `virtualize`를 켜면 항상 `false` |
 | `className` | `string` | — | 루트 컨테이너 클래스명 |
 
 ### `DataTableColumnMeta`

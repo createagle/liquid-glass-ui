@@ -44,6 +44,8 @@ npx shadcn@latest add @liquid-glass/data-table
 
 يعمل `DataTable` باستقلالية عن الموجّه والبروتوكول؛ فهو يتواصل حصراً عبر `pagination` / `sorting` / `columnFilters` و`onChange(query)`. يمكنك تحويل `DataTableQuery` من وإلى معاملات URL باستخدام `useSearchParams` أو `nuqs` أو محمّلات المسارات.
 
+إذا تجاوزت الصفحة الحالية الصفحة الأخيرة (حُذفت الصفوف الوحيدة في الصفحة الأخيرة، أو يحتوي عنوان URL على رقم صفحة كبير جداً)، يستدعي الجدول `onChange(query, { replace: true })` للانتقال إلى الصفحة الأخيرة (أو الأولى إن لم توجد بيانات). استبدل إدخال السجل الحالي بدلاً من إضافة إدخال جديد، وإلا فسيعيدك زر الرجوع إلى الصفحة الخارجة عن النطاق. لا يتم التحقق إلا عندما يكون `total` معروفاً و`loading` بقيمة `false`، لذا لا تتسبب الصفوف القديمة المعروضة أثناء الطلب في انتقال خاطئ أبداً.
+
 ## إعادة ترتيب الصفوف بالسحب والإفلات
 
 مرّر `sortable` و`onSort` على الجداول المسطّحة أو الشجرية لإضافة عمود مقبض سحب في بداية كل صف. يدعم المؤشر واللمس ولوحة المفاتيح (اضغط Space أو Enter على المقبض لالتقاط الصف، ومفاتيح الأسهم لتحريكه، وSpace أو Enter لإفلاته، وEsc للإلغاء). الإبقاء على `onSort` مع تبديل `sortable={false}` (أثناء التصفية مثلًا) يُخفي المقبض دون إعادة تحميل الجدول:
@@ -55,6 +57,101 @@ npx shadcn@latest add @liquid-glass/data-table
 مرّر `getSubRows` لتفعيل الصفوف الشجرية المتداخلة (مفتوحة افتراضيًا مع حفظ الصفوف المطوية). مرّر `showPageOptions={false}` للجداول غير المرقّمة لعرض العدد الإجمالي فقط. ومع `sortable` و`canDropIn` و`onSort` يدعم السحب والنقل بين المجلدات (الإفلات في منتصف الصف يُدرجه داخل المجلد، والتوقف فوق مجلد مطوي يوسّعه تلقائيًا):
 
 <ComponentPreview name="data-table-tree" />
+
+## ترقيم صفحات الجداول الشجرية
+
+تدعم الجداول الشجرية ترقيم الصفحات من جهة الخادم أيضًا، وتُحسب الصفحات بحسب **صفوف المستوى الأعلى** فقط:
+
+- تُرجع واجهتك البرمجية صفحة واحدة من صفوف المستوى الأعلى (مع صفوفها الفرعية، أو اترك تحميلها لـ `loadSubRows`)، ويكون `total` عدد **صفوف المستوى الأعلى**. إن احتسبت الصفوف الفرعية أيضًا فسيزيد عدد الصفحات عن الصحيح.
+- لا تُحتسب الصفوف الفرعية الموسّعة ضمن عدد الصفوف في الصفحة، لذا قد تعرض الصفحة صفوفًا أكثر من `pageSize`. إن كانت الصفوف الفرعية كثيرة فاستخدم معه التحميل على دفعات أو التمرير الافتراضي أدناه.
+- تُحفظ حالة التوسيع بحسب معرّف الصف وتبقى بعد التنقل بين الصفحات والتحديث.
+
+```tsx
+<DataTable
+  data={result.rows}   // top-level rows of this page
+  total={result.total} // number of top-level rows
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## تحميل الصفوف الفرعية على دفعات
+
+عندما يحتوي عنصر على صفوف فرعية كثيرة، اجعل `loadSubRows` تُرجع دفعة واحدة في كل مرة وتُخبر الجدول هل بقي المزيد:
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- عند التوسيع الأول تكون قيمة `offset` هي `0`. إذا كانت `hasMore` تساوي `true` يظهر «تحميل المزيد» بعد الصفوف الفرعية، وعند النقر عليه تُستدعى الدالة مجددًا بقيمة `offset` تساوي عدد الصفوف الفرعية المحمّلة، وتُضاف `rows` المُرجعة بعدها (مع حذف المكرر بحسب `getRowId`).
+- ما زال إرجاع مصفوفة (تحميل الكل مرة واحدة) يعمل؛ وإن كنت تحدّث `data` بنفسك فأرجع `{ hasMore }` فقط.
+- تُزاح «تحميل المزيد» بمقدار إزاحة المستوى التالي من الصفوف الفرعية. إن لم تكن إزاحة العمود `20px` لكل مستوى فاضبط متغير CSS ‏`--data-table-indent`. عند فشل الطلب يبقى الزر لإعادة المحاولة.
+
+<ComponentPreview name="data-table-load-more" />
+
+## توسيع تفاصيل الصف
+
+مرّر `renderExpandedRow` لعرض لوحة تفاصيل أسفل الصف عند توسيعه. استخدم `<DataTableExpandButton row={row} />` زرًا للتوسيع، وعادة في عمود خاص به:
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- في عرض القائمة تمتد اللوحة على عرض الصف كله وتبقى ضمن المنطقة المرئية عندما يكون الجدول أعرض من نافذة العرض؛ وفي عرض الشبكة تظهر أسفل البطاقة (مع `renderCard` مخصص اعرضها بنفسك باستخدام `row.getIsExpanded()`).
+- تحدد `getRowCanExpand` الصفوف القابلة للتوسيع، ولا يظهر الزر في غيرها. تبدأ كل الصفوف مطوية، ويمكن تغيير ذلك بـ `defaultExpanded` / `expanded`.
+- يعمل مع الجداول الشجرية: يعرض الصف الموسّع تفاصيله أولًا ثم صفوفه الفرعية.
+
+<ComponentPreview name="data-table-row-detail" />
+
+## التمرير الافتراضي
+
+عند تحميل آلاف الصفوف دفعة واحدة دون ترقيم صفحات، مرّر `virtualize` لعرض الصفوف القريبة من المنطقة المرئية فقط:
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- يحتاج الجدول إلى ارتفاع محدد (عنصر أب `flex flex-col` بارتفاع ثابت) ليتمرر جسمه؛ بدونه يتمدد الجسم مع محتواه وتُعرض كل الصفوف.
+- يُعرض الجدول كله كما لو كان `glass={false}` (معتم 100%) وتُتجاهل الخاصية `glass`.
+- تُقاس ارتفاعات الصفوف وصفوف التفاصيل وصفوف «تحميل المزيد» عند عرضها؛ إن تفاوتت الارتفاعات كثيرًا فاضبط التقديرات عبر `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
+- يدعم عرض القائمة الجداول الشجرية وتفاصيل الصفوف و«تحميل المزيد»؛ أما عرض الشبكة فيطبّق التمرير الافتراضي على الجداول المسطحة فقط (تُعرض بطاقات الشجرة كالمعتاد).
+- تُعطَّل إعادة الترتيب بالسحب (لا أثر لـ `sortable` / `onSort`).
+- يعتمد على `@tanstack/react-virtual` الذي يُثبَّت مع الكتلة.
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## رؤوس متعددة المستويات
 
@@ -121,16 +218,20 @@ const columns: DataTableColumnDef<Member>[] = [
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | تعريفات الأعمدة؛ `meta.title` لتسمية قائمة الأعمدة و`size` لنسبة العرض |
 | `data` | `TData[]` | — | صفوف الصفحة الحالية |
-| `total` | `number` | — | العدد الإجمالي للصفوف عبر جميع الصفحات |
+| `total` | `number \| undefined` | — | العدد الإجمالي للصفوف عبر جميع الصفحات. مرّر `undefined` ما دام غير معروف (التحميل الأول أو فشل الطلب): يحتفظ شريط الترقيم بآخر إجمالي معروف ولا يصحّح الصفحة؛ في الجداول الشجرية تُحسب صفوف المستوى الأعلى فقط |
 | `getRowId` | `(row) => string` | — | معرّف فريد للصف لحفظ التحديد بين الصفحات |
 | `loading` | `boolean` | `false` | يعرض طبقة تحميل ويدير أيقونة التحديث |
 | `pagination` / `sorting` / `columnFilters` | حالة TanStack | الصفحة 1 · 10 صفوف / لا شيء / لا شيء | حالة الاستعلام النشطة التي تديرها الصفحة |
-| `onChange` | `(query: DataTableQuery) => void` | — | يُستدعى عند الترقيم أو الفرز أو النقر على بحث (يعيد `pageIndex` إلى `0` عند تغيّر الفلاتر) |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | يُستدعى عند الترقيم أو الفرز أو النقر على بحث (يعيد `pageIndex` إلى `0` عند تغيّر الفلاتر)؛ تكون `details.replace` بقيمة `true` عندما يعود الجدول بنفسه إلى الصفحة الأخيرة |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | مرّر `onRowSelectionChange` لتفعيل تحديد الصفوف عبر الصفحات |
 | `filterOptions` | `DataFilterOptions<TData>` | — | ربط معرّف العمود بإعدادات التصفية (`input` / `select` / `dateRange`) |
 | `extraBars` | `ReactNode` | — | إجراءات إضافية على طرف شريط الأدوات (مثل "إنشاء") |
 | `refresh` | `() => void` | — | يُظهر زر التحديث؛ ويُستدعى أيضاً عند النقر على بحث دون تغييرات |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | دالة جلب الصفوف الفرعية الشجرية |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | التحميل الكسول للشجرة: تُستدعى عند أول توسيع لعنصر غير محمّل. أرجع مصفوفة الصفوف الفرعية لتُضاف تلقائيًا، أو حدّث `data` بنفسك وأرجع `void`؛ وأرجع `{ rows, hasMore }` للتحميل على دفعات |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | تفاصيل الصف: تمتد أسفل الصف في عرض القائمة، وتظهر أسفل البطاقة في عرض الشبكة |
+| `getRowCanExpand` | `(row) => boolean` | كل الصفوف | مع `renderExpandedRow`: الصفوف التي يمكن توسيع تفاصيلها |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | التمرير الافتراضي: عرض الصفوف القريبة من المنطقة المرئية فقط. يحتاج إلى ارتفاع محدد، ويجعل الجدول معتمًا ويعطّل إعادة الترتيب بالسحب |
 | `showPageOptions` | `boolean` | `true` | عرض محدد حجم الصفحة وأزرار الترقيم |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | أحجام الصفحات المتاحة |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | إظهار مقبض سحب في بداية كل صف لإعادة الترتيب بالمؤشر أو اللمس أو لوحة المفاتيح (يدعم الجداول المسطّحة والشجرية والنقل بين المجلدات) |
@@ -143,7 +244,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | عدد الأعمدة في الصف حسب نقاط توقّف الأجهزة في وضع الشبكة |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | بطاقة تلقائية | دالة تخصيص رسم البطاقة في وضع الشبكة؛ افتراضيًا تُبنى بطاقة متجاوبة من الأعمدة الظاهرة |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | صف الإجمالي: `TableRow` / `TableCell` مع `colSpan`؛ في تذييل الجدول بعرض القائمة وبطاقة في عرض الشبكة. تتلقى صيغة الدالة الأعمدة الظاهرة |
-| `glass` | `boolean` | `true` | خامة Liquid Glass للجدول وشريط الأدوات؛ `false` يعرضه معتماً 100% |
+| `glass` | `boolean` | `true` | خامة Liquid Glass للجدول وشريط الأدوات؛ `false` يعرضه معتماً 100%؛ دائمًا `false` مع `virtualize` |
 | `className` | `string` | — | فئة CSS للحاوية الجذرية |
 
 ### `DataTableColumnMeta`

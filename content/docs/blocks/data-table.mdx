@@ -1,6 +1,6 @@
 ---
 title: DataTable
-description: An admin list block powered by TanStack Table v9 with server-side pagination, sorting, filtering (text, select, date range), column visibility, row selection, and tree rows in Apple 27 Liquid Glass.
+description: An admin list block powered by TanStack Table v9 with server-side pagination, sorting, 26 filter types (text, tags, numbers, sliders, select, multi-select, async combobox, radio, chips, tree, boolean, switch, date/time, color, rating, custom), column visibility, row selection, and tree rows in Apple 27 Liquid Glass.
 keywords:
   - DataTable
   - data table
@@ -43,9 +43,17 @@ npx shadcn@latest add @liquid-glass/data-table
 
 Source files install into `components/blocks/data-table/` (following `aliases.components` in `components.json`), automatically installing dependent components (`table`, `popover`, `select`, `calendar`, etc.) and `@tanstack/react-table@^9`.
 
+## Filter Types
+
+`filterOptions` supports 26 built-in filter types covering text, multi-keywords, numbers, ranges, sliders, single/multi choices, async remote search select (`combobox` / `multiSelect`), hierarchical trees, booleans, dates & times, colors, star ratings, and fully custom renderers. Open the toolbar **Filter** panel or click any column's funnel icon to edit draft conditions:
+
+<ComponentPreview name="data-table-filters" />
+
 ## Syncing with URL Search Params
 
 `DataTable` is router- and protocol-agnostic: it communicates strictly through `pagination` / `sorting` / `columnFilters` and `onChange(query)`. In your app pages, serialize and deserialize `DataTableQuery` using your preferred router or state library (such as `useSearchParams`, `nuqs`, or route loaders).
+
+When the current page is past the last page (the only rows on the last page were deleted, or the URL has a page number that is too large), the table calls `onChange(query, { replace: true })` to jump to the last page (the first page when there is no data). Replace the current history entry instead of pushing a new one, otherwise Back returns to the out-of-range page. This check only runs when `total` is known and `loading` is `false`, so stale rows kept on screen during a request never cause a wrong jump.
 
 ## Drag-and-Drop Row Reordering
 
@@ -58,6 +66,101 @@ Pass `sortable` and `onSort` on flat or tree tables to insert a leading drag han
 Pass `getSubRows` to enable hierarchical tree rows (expanded by default when `loadSubRows` is omitted, preserving user-collapsed rows across refreshes). Pass `getHasSubRows` and `loadSubRows` to load child rows on demand when expanding a folder (return the child array to attach automatically, or mutate `data` and resolve `void`; rejected promises stay collapsed for retry). Render `<DataTableExpandButton row={row} />` inside your tree column to automatically show expand/collapse chevrons and a loading spinner while fetching (or read row loading state via `useDataTableRowLoading(row.id)`). Pair with `sortable`, `canDropIn`, and `onSort` to support cross-directory drag-and-drop (hovering a collapsed or unloaded folder auto-expands and loads it):
 
 <ComponentPreview name="data-table-tree" />
+
+## Paginated Tree Tables
+
+Tree tables support server-side pagination too. Pages count **top-level rows** only:
+
+- Your API returns one page of top-level rows (with their sub-rows, or leave those to `loadSubRows`), and `total` is the number of **top-level rows**. Counting sub-rows as well makes the page count too high.
+- Expanded sub-rows don't count toward the page size, so a page can show more rows than `pageSize`. When nodes have many children, combine this with batched loading or virtual scrolling below.
+- Expanded state is kept by row id and survives paging and refreshing.
+
+```tsx
+<DataTable
+  data={result.rows}   // top-level rows of this page
+  total={result.total} // number of top-level rows
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## Loading Sub-rows in Batches
+
+When a node has many children, have `loadSubRows` return one batch at a time and tell the table whether there is more:
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- The first expand passes `offset: 0`. When the result has `hasMore: true`, a **Load more** row appears after the children; clicking it calls `loadSubRows` again with `offset` set to the number of children already loaded, and the returned `rows` are appended (deduplicated by `getRowId`).
+- Returning an array (load everything at once) still works; if you update `data` yourself, return `{ hasMore }`.
+- **Load more** is indented like the next level of children. If your column indents by something other than `20px` per level, set the CSS variable `--data-table-indent`. On failure the button stays so the user can retry.
+
+<ComponentPreview name="data-table-load-more" />
+
+## Expandable Row Details
+
+Pass `renderExpandedRow` to show a details panel under a row when it is expanded. Use `<DataTableExpandButton row={row} />` as the toggle, usually in a column of its own:
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- In list view the panel spans the whole row and stays in the visible area when the table is wider than the viewport; in grid view it appears at the bottom of the card (with a custom `renderCard`, render it yourself using `row.getIsExpanded()`).
+- `getRowCanExpand` decides which rows can expand; rows that can't show no button. Everything starts collapsed; use `defaultExpanded` / `expanded` to change that.
+- Works together with tree tables: an expanded row shows its details first, then its sub-rows.
+
+<ComponentPreview name="data-table-row-detail" />
+
+## Virtual Scrolling
+
+For thousands of rows loaded at once without pagination, pass `virtualize` to render only the rows near the visible area:
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- The table needs a bounded height (a `flex flex-col` parent with a fixed height) so its body scrolls; without one the body grows with its content and every row is rendered.
+- The whole table renders as `glass={false}` (100% opaque) and the `glass` prop is ignored.
+- Rows, detail rows and **Load more** rows are measured as they render; if heights vary a lot, tune the estimates with `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}`.
+- List view supports tree tables, row details and **Load more**; grid view virtualizes flat tables only (tree cards render as usual).
+- Drag-and-drop reordering is disabled (`sortable` / `onSort` have no effect).
+- Depends on `@tanstack/react-virtual`, installed together with the block.
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## Grouped Headers
 
@@ -141,23 +244,26 @@ Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from T
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | Column definitions; `meta.title` labels the Columns menu, `size` controls width proportion |
 | `data` | `TData[]` | — | Rows for the current page |
-| `total` | `number` | — | Total row count across all pages |
+| `total` | `number \| undefined` | — | Total rows across all pages, used by the pager; for tree tables count top-level rows only. Pass `undefined` while unknown (first load, failed request): the pager keeps the last known total and does not correct the page index |
 | `getRowId` | `(row) => string` | — | Unique row ID used to preserve selection across pages |
 | `loading` | `boolean` | `false` | Displays a loading overlay and spins the Refresh icon |
 | `pagination` / `sorting` / `columnFilters` | TanStack state | Page 1 · 10 rows / none / none | Controlled active query state owned by the page |
-| `onChange` | `(query: DataTableQuery) => void` | — | Fired on pagination, sorting, or clicking Search (resets `pageIndex` to `0` when filters change) |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Fired on pagination, sorting, or clicking Search (resets `pageIndex` to `0` when filters change); `details.replace` is `true` when the table itself jumps back to the last page |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Pass `onRowSelectionChange` to enable cross-page row selection |
 | `enableColumnPinning` | `boolean` | `true` when pinning props are passed, else `false` | Show the pin menu on column headers so users can pin/unpin columns at runtime; pass `false` to lock pinned columns |
 | `defaultColumnPinning` | `{ start?: string[]; end?: string[] }` | — | Initial pinned columns (uncontrolled), using logical `start` / `end` directions |
 | `columnPinning` / `onColumnPinningChange` | `DataTableColumnPinning` / `(pinning: ColumnPinningState) => void` | — | Controlled pinned columns state and change callback |
-| `filterOptions` | `DataFilterOptions<TData>` | — | Map of column ID to filter config (`input` / `select` / `dateRange`) |
+| `filterOptions` | `DataFilterOptions<TData>` | — | Map of column ID to filter config supporting 26 `type`s (see `DataFilterOption` below) |
 | `extraBars` | `ReactNode` | — | Extra actions on the right side of the toolbar (e.g. "Create") |
 | `refresh` | `() => void` | — | Shows the Refresh button; also invoked when clicking Search with unchanged filters |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor for nested tree rows |
 | `getHasSubRows` | `(row) => boolean` | `Boolean(row.hasChildren)` (when `loadSubRows` is set) | Whether a row can be expanded before its sub-rows are loaded; rows with existing sub-rows are always expandable |
-| `loadSubRows` | `(row) => Promise<TData[] \| void> \| TData[] \| void` | — | Async loader called once when expanding an unloaded tree row; return child rows to attach automatically or update `data` and resolve `void` |
-| `defaultExpanded` | `ExpandedState` | `{}` with `loadSubRows`, otherwise `true` | Initial expanded state for tree tables |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | Lazy tree loading: called the first time an unloaded node expands. Return the child rows to mount them, or update `data` yourself and return `void`; return `{ rows, hasMore }` to load in batches |
+| `defaultExpanded` | `ExpandedState` | `{}` with `loadSubRows` or `renderExpandedRow`, otherwise `true` | Initial expanded state |
 | `expanded` / `onExpandedChange` | `ExpandedState` / `(expanded) => void` | — | Controlled tree expansion state and change callback |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | Row details: spans the row below it in list view, sits at the bottom of the card in grid view |
+| `getRowCanExpand` | `(row) => boolean` | all rows | With `renderExpandedRow`: which rows can expand their details |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | Virtual scrolling: render only rows near the visible area. Needs a bounded height; makes the table opaque and disables drag reordering |
 | `showPageOptions` | `boolean` | `true` | Whether to render page-size selector and pagination buttons |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | Available page sizes |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | Show a leading drag handle per row for pointer, touch, and keyboard reordering (supports both flat and tree cross-directory sorting) |
@@ -170,7 +276,7 @@ Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from T
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Columns per row by device breakpoint in grid mode |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Auto-generated card | Custom card renderer in grid mode; defaults to a responsive Liquid Glass card built from visible columns |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Totals row: `TableRow` / `TableCell` with `colSpan`; in the table footer in list view, a card in grid view. The function form receives the visible columns |
-| `glass` | `boolean` | `true` | Liquid Glass material for the table and toolbar; `false` renders 100% opaque |
+| `glass` | `boolean` | `true` | Liquid Glass material for the table and toolbar; `false` renders 100% opaque; always `false` with `virtualize` |
 | `className` | `string` | — | Root container class name |
 
 ### `DataTableColumnMeta`
@@ -185,10 +291,43 @@ Set per column in `meta` of a column definition.
 
 ### `DataFilterOption`
 
+Base props shared by every filter type:
+
 | Prop | Type | Description |
 | :--- | :--- | :--- |
-| `type` | `'input' \| 'select' \| 'dateRange'` | Fuzzy text / single select / date range (`{ from?: Date; to?: Date }`) |
+| `type` | `DataFilterType` | Filter type (26 built-in types, listed below) |
 | `title` | `ReactNode` | Filter field label |
-| `description` | `string` | Helper text under the popover title (defaults to filter hint by type) |
-| `placeholder` | `string` | Placeholder for input / select controls |
-| `options` | `{ label; value }[]` | Choices for `select` filters |
+| `description` | `string` | Helper text under the popover title (defaults to `placeholder` or `messages.filterHints[type]`) |
+| `formatValue` | `(value: unknown) => ReactNode` | Custom summary renderer shown in the Filter panel row |
+| `popoverClassName` | `string` | Override the desktop popover width class (e.g. `md:w-96`, `md:w-auto`) |
+
+#### Supported Filter Types
+
+| Group | `type` | Value Type | Type-specific Options |
+| :--- | :--- | :--- | :--- |
+| **Text** | `input` | `string` | `placeholder` |
+| | `tags` | `string[]` | `placeholder`, `maxTags`, `separators` (press Enter or separator to add keywords) |
+| **Numeric** | `number` | `number` | `placeholder`, `min`, `max`, `step`, `prefix`, `suffix` |
+| | `numberRange` | `NumberRangeValue` (`{ min?: number; max?: number }`) | `min`, `max`, `step`, `minPlaceholder`, `maxPlaceholder`, `prefix`, `suffix` |
+| | `slider` | `number` | `min`, `max`, `step`, `ticks`, `formatNumber` |
+| | `sliderRange` | `SliderRangeValue` (`[number, number]`) | `min`, `max`, `step`, `ticks`, `formatNumber` |
+| **Choice** | `select` | `string` | `placeholder`, `options` |
+| | `multiSelect` | `string[]` | `options`, `onSearch` (debounced async search), `loading`, `debounceMs`, `fallbackLabel`, `searchable`, `searchPlaceholder` |
+| | `combobox` | `string \| string[]` | `placeholder`, `options`, `onSearch` (debounced async search), `loading`, `debounceMs`, `minChars`, `searchOnOpen`, `valueKey` (`'id'`, `'key'`, etc.), `labelKey`, `descriptionKey`, `renderOption`, `fallbackLabel`, `fallbackOptions`, `multiple` |
+| | `radio` | `string` | `options`, `orientation` (`'vertical' \| 'horizontal'`) |
+| | `chips` | `string \| string[]` | `options`, `multiple` (Apple 27 capsule toggle group) |
+| | `treeSelect` | `string \| string[]` | `treeData`, `multiple`, `checkStrictly`, `getId`, `getChildren`, `renderLabel`, `renderIcon`, `defaultExpandedIds`, `placeholder` |
+| **Boolean** | `boolean` | `boolean` | `trueLabel`, `falseLabel` (explicitly filters `true` or `false`; tap again to clear) |
+| | `switch` | `boolean` | `label`, `trueLabel` (`true` when toggled on; cleared when off) |
+| **Date & Time** | `date` | `Date` | Single-day calendar picker |
+| | `dateRange` | `DateRangeValue` (`{ from?: Date; to?: Date }`) | Start/end calendar range (dual-month desktop, single-month mobile; either end optional) |
+| | `dateMultiple` | `Date[]` | Multi-date calendar picker |
+| | `dateTime` | `Date` | Calendar + time input |
+| | `dateTimeRange` | `DateRangeValue` (`{ from?: Date; to?: Date }`) | Date range calendar + start/end time inputs |
+| | `time` | `string` (`"HH:mm"`) | `step` |
+| | `timeRange` | `TimeRangeValue` (`{ from?: string; to?: string }`) | `step` (either end optional) |
+| | `month` | `string` (`"YYYY-MM"`) | `minYear`, `maxYear` (cross-browser year stepper + 12-month grid) |
+| | `year` | `number` | `minYear`, `maxYear` (cross-browser 12-year grid) |
+| **Rich & Custom** | `color` | `string` (`"#RRGGBB"`) | `presets`, `placeholder` (spectrum + swatches + hex input) |
+| | `rating` | `number` | `max` (default `5`), `atLeast` (formats summary as `N+ ★`) |
+| | `custom` | `unknown` | `render({ value, onChange, onApply, onClear, isMobile })`, `isEmpty` |

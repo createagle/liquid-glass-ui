@@ -678,7 +678,8 @@
         "https://liquid-glass-ui.createagle.top/r/input-group.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
+        "https://liquid-glass-ui.createagle.top/r/spinner.json"
       ]
     },
     {
@@ -710,7 +711,8 @@
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
+        "https://liquid-glass-ui.createagle.top/r/spinner.json"
       ]
     },
     {
@@ -2066,7 +2068,7 @@
       "name": "data-table",
       "type": "registry:block",
       "title": "Data Table",
-      "description": "Liquid Glass data table on TanStack Table v9: server-side pagination / sorting / filters (text, select, date range), column visibility, row selection and tree rows.",
+      "description": "Liquid Glass data table on TanStack Table v9: server-side pagination, sorting, 26 filter types (text, tags, numbers, sliders, select, multi-select, async combobox, radio, chips, boolean, switch, dates, times, month/year, tree, color, rating, custom), column visibility, row selection, tree rows with batched loading, expandable row details and virtual scrolling.",
       "files": [
         {
           "path": "components/blocks/data-table/data-table-column-header.tsx",
@@ -2077,10 +2079,6 @@
           "path": "components/blocks/data-table/data-table-filter.tsx",
           "type": "registry:component",
           "target": "@components/blocks/data-table/data-table-filter.tsx"
-        },
-        {
-          "path": "hooks/use-mobile.ts",
-          "type": "registry:hook"
         },
         {
           "path": "components/blocks/data-table/data-table-pagination.tsx",
@@ -2101,6 +2099,10 @@
           "path": "components/blocks/data-table/data-table.tsx",
           "type": "registry:component",
           "target": "@components/blocks/data-table/data-table.tsx"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
         },
         {
           "path": "components/blocks/data-table/features.ts",
@@ -2127,6 +2129,7 @@
         "@base-ui/react",
         "@dnd-kit/core",
         "@tanstack/react-table@^9.3.1",
+        "@tanstack/react-virtual@^3.15.1",
         "cn",
         "date-fns",
         "lucide-react"
@@ -2137,18 +2140,27 @@
         "https://liquid-glass-ui.createagle.top/r/button.json",
         "https://liquid-glass-ui.createagle.top/r/calendar.json",
         "https://liquid-glass-ui.createagle.top/r/card.json",
+        "https://liquid-glass-ui.createagle.top/r/checkbox.json",
+        "https://liquid-glass-ui.createagle.top/r/color-picker.json",
+        "https://liquid-glass-ui.createagle.top/r/combobox.json",
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/dropdown-menu.json",
         "https://liquid-glass-ui.createagle.top/r/empty.json",
+        "https://liquid-glass-ui.createagle.top/r/input-group.json",
         "https://liquid-glass-ui.createagle.top/r/input.json",
         "https://liquid-glass-ui.createagle.top/r/item.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
         "https://liquid-glass-ui.createagle.top/r/popover.json",
+        "https://liquid-glass-ui.createagle.top/r/radio-group.json",
         "https://liquid-glass-ui.createagle.top/r/select.json",
+        "https://liquid-glass-ui.createagle.top/r/slider.json",
         "https://liquid-glass-ui.createagle.top/r/spinner.json",
-        "https://liquid-glass-ui.createagle.top/r/table.json"
+        "https://liquid-glass-ui.createagle.top/r/switch.json",
+        "https://liquid-glass-ui.createagle.top/r/table.json",
+        "https://liquid-glass-ui.createagle.top/r/toggle-group.json",
+        "https://liquid-glass-ui.createagle.top/r/tree.json"
       ]
     },
     {

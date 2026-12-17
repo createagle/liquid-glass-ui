@@ -1,6 +1,6 @@
 ---
 title: DataTable 数据表
-description: 基于 TanStack Table v9 的后台列表区块：服务端分页 / 排序 / 筛选（文本、下拉、日期范围）、显示列切换、行勾选、树形行，表格与工具栏为 Apple 27 液态玻璃。
+description: 基于 TanStack Table v9 的后台列表区块：服务端分页 / 排序 / 26 种筛选类型（文本、标签、数值、滑块、单选、多选、异步搜索选择、树形选择、开关、日期时间、颜色、星级与自定义等）、显示列切换、行勾选、树形行，表格与工具栏为 Apple 27 液态玻璃。
 keywords:
   - DataTable
   - 数据表
@@ -18,6 +18,12 @@ keywords:
   - Block
   - 多表头
   - 多列排序
+  - 树形分页
+  - 虚拟滚动
+  - 虚拟列表
+  - 展开行
+  - 行详情
+  - 加载更多
 ---
 
 `DataTable` 是一个多文件区块（`registry:block`），把后台列表页最常用的「工具栏 + 表格 + 分页」打包在一起：
@@ -46,9 +52,17 @@ npx shadcn@latest add @liquid-glass/data-table
 
 源码会装到 `components/blocks/data-table/`（`@components/blocks/…`，跟随项目 `components.json` 的 `aliases.components`），同时自动安装依赖的 `table`、`popover`、`select`、`calendar` 等组件与 `@tanstack/react-table@^9`。
 
+## 筛选类型
+
+`filterOptions` 支持 26 种开箱即用的筛选类型，覆盖文本、数值、区间、单选/多选、异步远程搜索选择（`combobox` / `multiSelect`）、布尔开关、日期/时间、树形层级、颜色、星级与完全自定义渲染。点击工具栏「筛选」按钮或任意列头的漏斗图标即可按列配置草稿条件：
+
+<ComponentPreview name="data-table-filters" />
+
 ## 与地址栏同步
 
 `DataTable` 不绑定具体的路由库或参数格式，只通过 `pagination` / `sorting` / `columnFilters` 与 `onChange(query)` 与外部通信。在真实业务页里，你可以按自己的后端接口约定（例如 `useSearchParams`、`nuqs` 或路由 loader）自行读写 URL 参数并转成 `DataTableQuery`。
+
+当前页超出最后一页时（删掉了最后一页仅剩的数据、地址栏里的页码太大等），表格调用 `onChange(query, { replace: true })` 跳到最后一页（没有数据时是第一页）。这时应替换当前历史记录而不是新增一条，否则点「后退」会回到超出的那一页。只在 `total` 已知且 `loading` 为 `false` 时判断，请求进行中留着显示的旧数据不会让页码跳错。
 
 ## 行拖拽排序
 
@@ -61,6 +75,101 @@ npx shadcn@latest add @liquid-glass/data-table
 传入 `getSubRows` 即为树形表（未传 `loadSubRows` 时默认全部展开，翻页 / 刷新后保留用户手动收起的行）；不分页的表用 `showPageOptions={false}` 只保留总数。配合 `getHasSubRows` 与 `loadSubRows` 可实现按需展开异步加载子行（直接返回子行数组由组件自动挂载，或自行更新 `data` 并返回 `void`；请求失败时保持收起并可再次重试）。树形列内使用 `<DataTableExpandButton row={row} />` 即可自动呈现展开箭头与行级加载 Spinner（也可用 `useDataTableRowLoading(row.id)` 读取加载状态）。搭配 `sortable`、`canDropIn` 与 `onSort` 即可支持跨目录拖拽排序（悬停在收起或未加载的目录上会自动懒加载并展开）：
 
 <ComponentPreview name="data-table-tree" />
+
+## 树形表分页
+
+树形表同样支持服务端分页，分页只按**顶层行**计算：
+
+- 接口每次返回一页顶层行（连同子行一起返回，或交给 `loadSubRows` 按需加载），`total` 传**顶层行**的总数；把子行也算进去，页数就会偏多。
+- 展开出来的子行不占「每页条数」，一页实际显示的行数可能多于 `pageSize`。子行很多时，配合下面的分批加载或虚拟滚动。
+- 展开状态按行 id 记住，翻页、刷新后保留。
+
+```tsx
+<DataTable
+  data={result.rows}   // 当前页的顶层行
+  total={result.total} // 顶层行的总数
+  getSubRows={(row) => row.members}
+  pagination={pagination}
+  onChange={(query) => setPagination(query.pagination)}
+/>
+```
+
+<ComponentPreview name="data-table-tree-paginated" />
+
+## 子行分批加载
+
+某个节点下子行很多时，让 `loadSubRows` 每次只返回一批，并告诉表格还有没有下一批：
+
+```tsx
+<DataTable
+  // …
+  loadSubRows={async (row, { offset }) => {
+    const res = await fetchChildren(row.id, { offset, limit: 20 })
+    return { rows: res.items, hasMore: offset + res.items.length < res.total }
+  }}
+/>
+```
+
+- 首次展开时 `offset` 为 `0`。返回的 `hasMore` 为 `true` 时，子行末尾出现「加载更多」；点击后再次调用，`offset` 为已加载的子行数，返回的 `rows` 追加在后面（按 `getRowId` 去重）。
+- 仍可直接返回数组（一次全部加载）；自行更新 `data` 时返回 `{ hasMore }` 即可。
+- 「加载更多」与下一层子行的缩进对齐，列里每层缩进不是 `20px` 时用 CSS 变量 `--data-table-indent` 调整。请求失败时按钮保留，可再次点击。
+
+<ComponentPreview name="data-table-load-more" />
+
+## 展开行详情
+
+传入 `renderExpandedRow` 后，行展开时在它下面显示一块详情。展开按钮同样用 `<DataTableExpandButton row={row} />`，通常单独放一列：
+
+```tsx
+const columns: DataTableColumnDef<Shipment>[] = [
+  {
+    id: 'expand',
+    size: 44,
+    enableHiding: false,
+    header: () => null,
+    cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
+  },
+  // …
+]
+
+<DataTable
+  // …
+  getRowCanExpand={(row) => row.items.length > 0}
+  renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
+/>
+```
+
+- 列表视图中详情占满整行，表格比视口宽时固定在可见区域；网格视图显示在卡片底部（自定义 `renderCard` 时需自己渲染，可用 `row.getIsExpanded()` 判断）。
+- `getRowCanExpand` 决定哪些行可以展开，不能展开的行不显示按钮。默认全部收起，可用 `defaultExpanded` / `expanded` 指定。
+- 可与树形表同时使用：展开时先显示详情，再显示子行。
+
+<ComponentPreview name="data-table-row-detail" />
+
+## 虚拟滚动
+
+一次载入几千上万行、不分页时，传入 `virtualize`，只渲染可见区域附近的行：
+
+```tsx
+<div className="flex h-[560px] flex-col">
+  <DataTable
+    columns={columns}
+    data={logs}
+    total={logs.length}
+    getRowId={(row) => row.id}
+    virtualize
+    showPageOptions={false}
+  />
+</div>
+```
+
+- 表格需要确定的高度（父级 `flex flex-col` + 固定高度），由表体自己滚动；不给高度时表体随内容撑开，仍会全部渲染。
+- 开启后整块按 `glass={false}` 渲染为 100% 不透明，`glass` 属性不再生效。
+- 行、详情行与「加载更多」行的高度都按实际测量；高度差别大时，可用 `virtualize={{ estimateRowHeight, estimateCardHeight, overscan }}` 调整预估值。
+- 列表视图支持树形表、行详情与「加载更多」；网格视图只对平铺表虚拟化，树形表的卡片层级照常渲染。
+- 不能拖动排序（`sortable` / `onSort` 不生效）。
+- 依赖 `@tanstack/react-virtual`，安装区块时会自动安装。
+
+<ComponentPreview name="data-table-virtualized" />
 
 ## 多表头
 
@@ -144,23 +253,26 @@ const columns: DataTableColumnDef<Member>[] = [
 | :--- | :--- | :--- | :--- |
 | `columns` | `DataTableColumnDef<TData>[]` | — | 列定义；`meta.title` 用于「显示列」菜单里的列名，`size` 决定列宽比例 |
 | `data` | `TData[]` | — | 当前页数据 |
-| `total` | `number` | — | 所有页的总条数，分页器据此计算页数 |
+| `total` | `number \| undefined` | — | 所有页的总条数，分页器据此计算页数；树形表只算顶层行。还不知道时传 `undefined`（首次加载中、请求失败）：分页器沿用上一次的总数，也不据此纠正页码 |
 | `getRowId` | `(row) => string` | — | 行 id，勾选状态按它保留 |
 | `loading` | `boolean` | `false` | 显示加载遮罩，刷新按钮图标旋转 |
 | `pagination` / `sorting` / `columnFilters` | TanStack 状态 | 第 1 页 · 10 条 / 无 / 无 | 页面掌管的已生效条件 |
-| `onChange` | `(query: DataTableQuery) => void` | — | 翻页、排序、点「查询」时回调；筛选变化时自动回到第一页 |
+| `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | 翻页、排序、点「查询」时回调；筛选变化时自动回到第一页。表格自动跳回最后一页时 `details.replace` 为 `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | 传入 `onRowSelectionChange` 才能勾选行，跨页保留 |
 | `enableColumnPinning` | `boolean` | 传入固定列相关属性时默认 `true`，否则 `false` | 是否在列头显示固定列菜单供用户运行时固定/取消固定；显式传 `false` 可锁定固定列 |
 | `defaultColumnPinning` | `{ start?: string[]; end?: string[] }` | — | 初始固定列（非受控），使用逻辑方向 `start` / `end` |
 | `columnPinning` / `onColumnPinningChange` | `DataTableColumnPinning` / `(pinning: ColumnPinningState) => void` | — | 受控固定列状态与变化回调 |
-| `filterOptions` | `DataFilterOptions<TData>` | — | 键为列 id；`type` 为 `input` / `select` / `dateRange` |
+| `filterOptions` | `DataFilterOptions<TData>` | — | 键为列 id；支持 26 种筛选 `type`（见下方 `DataFilterOption`） |
 | `extraBars` | `ReactNode` | — | 工具栏右侧的额外按钮（如「新建」） |
 | `refresh` | `() => void` | — | 显示刷新按钮；条件未变时点「查询」也会调用 |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 树形表的子行 |
 | `getHasSubRows` | `(row) => boolean` | 传 `loadSubRows` 时默认 `Boolean(row.hasChildren)` | 树形懒加载：判断某行在子行尚未加载前是否可展开；已有子行的节点始终可展开 |
-| `loadSubRows` | `(row) => Promise<TData[] \| void> \| TData[] \| void` | — | 树形懒加载：首次展开未加载节点时调用；返回子行数组自动挂载，或自行更新 `data` 并返回 `void` |
-| `defaultExpanded` | `ExpandedState` | 传 `loadSubRows` 时为 `{}`，否则为 `true` | 树形表的初始展开状态 |
+| `loadSubRows` | `(row, { offset }) => DataTableSubRowsResult \| Promise<DataTableSubRowsResult>` | — | 树形懒加载：首次展开未加载节点时调用；返回子行数组自动挂载，或自行更新 `data` 并返回 `void`；返回 `{ rows, hasMore }` 可分批加载 |
+| `defaultExpanded` | `ExpandedState` | 传 `loadSubRows` 或 `renderExpandedRow` 时为 `{}`，否则为 `true` | 初始展开状态 |
 | `expanded` / `onExpandedChange` | `ExpandedState` / `(expanded) => void` | — | 受控展开状态与变化回调 |
+| `renderExpandedRow` | `(row: DataTableRow<TData>) => ReactNode` | — | 展开行详情：列表视图在行下方占满整行，网格视图显示在卡片底部 |
+| `getRowCanExpand` | `(row) => boolean` | 全部可以 | 配合 `renderExpandedRow`：哪些行可以展开详情 |
+| `virtualize` | `boolean \| { estimateRowHeight?: number; estimateCardHeight?: number; overscan?: number }` | `false` | 虚拟滚动，只渲染可见区域附近的行；表格需要确定高度，开启后为不透明且不能拖动排序 |
 | `showPageOptions` | `boolean` | `true` | 是否显示每页条数与翻页控件 |
 | `pageSizeOptions` | `number[]` | `[10, 20, 30, 50]` | 「每页条数」选项 |
 | `sortable` | `boolean \| ((row) => boolean)` | `false` | 开启行拖动排序（每行最前面显示拖动手柄，支持鼠标、触屏与键盘，同时支持平铺表与树形表跨目录移动） |
@@ -173,7 +285,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 网格模式下各设备断点每行卡片数量 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自动生成卡片 | 网格模式下自定义每张卡片的渲染；不传时按可见列自动生成响应式液态玻璃卡片 |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合计行：用 `TableRow` / `TableCell`（可 `colSpan`）书写，列表视图在表尾、网格视图为卡片；传函数时收到当前可见的列 |
-| `glass` | `boolean` | `true` | 表格面板与工具栏的液态玻璃材质；`false` 为 100% 不透明，未传时继承所在表面 |
+| `glass` | `boolean` | `true` | 表格面板与工具栏的液态玻璃材质；`false` 为 100% 不透明，未传时继承所在表面；开启 `virtualize` 时固定为 `false` |
 | `className` | `string` | — | 根容器类名 |
 
 ### `DataTableColumnMeta`
@@ -188,10 +300,43 @@ const columns: DataTableColumnDef<Member>[] = [
 
 ### `DataFilterOption`
 
+所有类型共享以下基础属性：
+
 | 属性 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `type` | `'input' \| 'select' \| 'dateRange'` | 文本模糊匹配 / 单选 / 起止日期（值为 `{ from?: Date; to?: Date }`） |
+| `type` | `DataFilterType` | 筛选类型（共 26 种，见下表） |
 | `title` | `ReactNode` | 筛选项名称 |
-| `description` | `string` | 浮层标题下的说明，不传时用 `messages.filterHints` |
-| `placeholder` | `string` | 输入框 / 下拉框占位文字 |
-| `options` | `{ label; value }[]` | `select` 的选项 |
+| `description` | `string` | 浮层标题下的说明，不传时用 `placeholder` 或 `messages.filterHints[type]` |
+| `formatValue` | `(value: unknown) => ReactNode` | 覆盖筛选面板行尾的已选值展示 |
+| `popoverClassName` | `string` | 覆盖桌面端弹层宽度类名（如 `md:w-96` / `md:w-auto`） |
+
+#### 支持的筛选类型
+
+| 分类 | `type` | 筛选值类型 | 特有配置 |
+| :--- | :--- | :--- | :--- |
+| **文本** | `input` | `string` | `placeholder` |
+| | `tags` | `string[]` | `placeholder`、`maxTags`、`separators`（默认 `,`，回车或分隔符添加关键词） |
+| **数值** | `number` | `number` | `placeholder`、`min`、`max`、`step`、`prefix`、`suffix` |
+| | `numberRange` | `NumberRangeValue`（`{ min?: number; max?: number }`） | `min`、`max`、`step`、`minPlaceholder`、`maxPlaceholder`、`prefix`、`suffix` |
+| | `slider` | `number` | `min`、`max`、`step`、`ticks`、`formatNumber` |
+| | `sliderRange` | `SliderRangeValue`（`[number, number]`） | `min`、`max`、`step`、`ticks`、`formatNumber` |
+| **选择** | `select` | `string` | `placeholder`、`options` |
+| | `multiSelect` | `string[]` | `options`、`onSearch`（支持防抖异步搜索）、`loading`、`debounceMs`、`fallbackLabel`、`searchable`、`searchPlaceholder` |
+| | `combobox` | `string \| string[]` | `placeholder`、`options`、`onSearch`（防抖异步搜索）、`loading`、`debounceMs`、`minChars`、`searchOnOpen`、`valueKey`（支持 `'id'` / `'key'` 等）、`labelKey`、`descriptionKey`、`renderOption`、`fallbackLabel`、`fallbackOptions`、`multiple` |
+| | `radio` | `string` | `options`、`orientation`（`'vertical' \| 'horizontal'`） |
+| | `chips` | `string \| string[]` | `options`、`multiple`（Apple 27 胶囊标签组） |
+| | `treeSelect` | `string \| string[]` | `treeData`、`multiple`、`checkStrictly`、`getId`、`getChildren`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`placeholder` |
+| **布尔** | `boolean` | `boolean` | `trueLabel`、`falseLabel`（支持显式筛选 `true` / `false` 或再次点击取消） |
+| | `switch` | `boolean` | `label`、`trueLabel`（开启为 `true`，关闭即清除筛选） |
+| **日期时间** | `date` | `Date` | 单日历选择器 |
+| | `dateRange` | `DateRangeValue`（`{ from?: Date; to?: Date }`） | 起止日期范围（桌面双月 / 移动单月，可只选一端） |
+| | `dateMultiple` | `Date[]` | 离散多日期选择 |
+| | `dateTime` | `Date` | 日历 + 时间输入 |
+| | `dateTimeRange` | `DateRangeValue`（`{ from?: Date; to?: Date }`） | 起止日期 + 起止时间输入 |
+| | `time` | `string`（`"HH:mm"`） | `step` |
+| | `timeRange` | `TimeRangeValue`（`{ from?: string; to?: string }`） | `step`（可只填一端） |
+| | `month` | `string`（`"YYYY-MM"`） | `minYear`、`maxYear`（跨浏览器年份切换 + 12 月网格） |
+| | `year` | `number` | `minYear`、`maxYear`（跨浏览器 12 年网格） |
+| **特色与扩展** | `color` | `string`（`"#RRGGBB"`） | `presets`、`placeholder`（色谱 + 预设色块 + Hex 输入） |
+| | `rating` | `number` | `max`（默认 `5`）、`atLeast`（显示为 `N+ ★`） |
+| | `custom` | `unknown` | `render({ value, onChange, onApply, onClear, isMobile })`、`isEmpty` |
