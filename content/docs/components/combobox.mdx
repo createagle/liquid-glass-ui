@@ -46,6 +46,12 @@ Organize datasets with `<ComboboxGroup>`, `<ComboboxLabel>`, and `<ComboboxColle
 
 <ComponentPreview name="combobox-grouped" />
 
+## Async Remote Search & Fallback Display
+
+Pass `onSearch` to fetch remote options with built-in **debounce**, stale-request cancellation, and loading indicators (automatically bypassing redundant client filtering). Use `valueKey` (defaults to `"id"`, or `"key"`, `"code"`, etc.) with `labelKey` for object lists, and `fallbackLabel` / `fallbackItems` to display pre-populated values before any list has been fetched:
+
+<ComponentPreview name="combobox-async" />
+
 ## In a Drawer [#in-drawer]
 
 On phones, `Combobox` inside a bottom drawer opens as the [next page of that drawer](/docs/components/drawer#pages) instead of a second drawer on top. On desktop it stays floating. The outer panel here is a `Popover`, which becomes a bottom drawer on phones:
@@ -53,6 +59,20 @@ On phones, `Combobox` inside a bottom drawer opens as the [next page of that dra
 <ComponentPreview name="combobox-in-drawer" />
 
 ## Props API
+
+### `Combobox`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `onSearch` | `(query: string) => Promise<readonly Item[] \| void> \| readonly Item[] \| void` | — | Async or sync remote search callback; debounced with stale-request cancellation, manages fetched items & loading state automatically |
+| `loading` | `boolean` | `false` | External loading state override (merged with internal async state) |
+| `debounceMs` | `number` | `250` | Debounce delay in ms before calling `onSearch` |
+| `minChars` | `number` | `0` | Minimum characters required before calling `onSearch` |
+| `searchOnOpen` | `boolean` | `true` | Automatically call `onSearch('')` when opening the popup (when `minChars === 0`) |
+| `valueKey` | `string \| ((item: Item) => string)` | `'id'` | Field name or getter extracting the unique string key from object items (e.g. `'id'`, `'key'`, `'code'`) |
+| `labelKey` | `string \| ((item: Item) => string)` | `label` / `name` / `title` / `valueKey` | Field name or getter extracting the display label from object items |
+| `fallbackLabel` | `string \| Record<string, string> \| ((value: string) => string)` | — | Fallback display text when `value` is not yet in `items` (e.g. before any search request has fired) |
+| `fallbackItems` | `readonly Item[]` | — | Pre-loaded item object(s) seeded into the internal label cache before searching |
 
 ### `ComboboxInput`
 
@@ -96,3 +116,4 @@ On phones, `Combobox` inside a bottom drawer opens as the [next page of that dra
 | `clearSearch` | Clear search |
 | `removeTag` | Remove tag |
 | `done` | Done |
+| `loading` | Loading… |

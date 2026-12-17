@@ -43,6 +43,12 @@ npx shadcn@latest add @liquid-glass/command
 
 <ComponentPreview name="command-dialog" />
 
+## 异步远程搜索（Async）
+
+在 `<Command>` 上传入 `onSearch` 即可在用户输入时自动防抖查询远程结果（默认关闭 `cmdk` 本地重复过滤，并在 `<CommandInput>` 显示加载 `Spinner`、抑制加载中的空状态闪烁），可配合 `<CommandLoading>` 展示加载提示：
+
+<ComponentPreview name="command-async" />
+
 ## 在抽屉中使用 [#in-drawer]
 
 手机端在底部抽屉里打开 `CommandDialog` 时，它会成为[当前抽屉的下一页](/zh/docs/components/drawer#pages)，不再叠加第二个抽屉；桌面端仍是悬浮浮层。直接放在面板里的 `Command` 在桌面端是内嵌显示，需要悬浮时请用 `CommandDialog`。示例外层使用 `Popover`，它在手机端自动变为底部抽屉：
@@ -70,6 +76,10 @@ npx shadcn@latest add @liquid-glass/command
 | `mobileDrawer` | `boolean` | `true` | 独立使用时，移动端（`< 768px`）是否自动收折为搜索条并在底部 Drawer 中展开 |
 | `mobileTriggerPlaceholder` | `string` | `'搜索命令或应用…'` | 移动端收折搜索条的占位文案 |
 | `mobileTitle` | `React.ReactNode` | `'命令面板'` | 移动端底部抽屉的居中标题 |
+| `onSearch` | `(query: string) => Promise<void> \| void` | — | 异步或同步远程搜索回调；自动防抖、丢弃过期请求，并在未显式传 `shouldFilter` 时默认 `shouldFilter={false}` |
+| `loading` | `boolean` | `false` | 外部加载状态（在 `<CommandInput>` 中显示加载图标，并自动隐藏 `<CommandEmpty>`） |
+| `debounceMs` | `number` | `250` | 异步搜索防抖毫秒数 |
+| `minChars` | `number` | `0` | 触发 `onSearch` 的最少字符数 |
 
 {/* i18n:auto */}
 

@@ -238,3 +238,104 @@ export function ComboboxInDrawerDemo({ glass = true }: { glass?: boolean }) {
     </Popover>
   );
 }
+
+interface RemoteMember {
+  id: string;
+  key: string;
+  name: string;
+  role: string;
+}
+
+const REMOTE_MEMBERS: RemoteMember[] = [
+  { id: 'u-101', key: 'maya.lin', name: 'Maya Lin', role: 'Staff Designer' },
+  { id: 'u-102', key: 'ethan.chen', name: 'Ethan Chen', role: 'Frontend Lead' },
+  { id: 'u-103', key: 'chloe.zhao', name: 'Chloe Zhao', role: 'Design Engineer' },
+  { id: 'u-104', key: 'liam.wang', name: 'Liam Wang', role: 'Systems Architect' },
+  { id: 'u-105', key: 'ava.wu', name: 'Ava Wu', role: 'Product Manager' },
+  { id: 'u-106', key: 'noah.zhou', name: 'Noah Zhou', role: 'iOS Engineer' },
+];
+
+async function searchRemoteMembers(query: string): Promise<RemoteMember[]> {
+  await new Promise((resolve) => window.setTimeout(resolve, 350));
+  const q = query.trim().toLowerCase();
+  return q
+    ? REMOTE_MEMBERS.filter(
+        (m) =>
+          m.name.toLowerCase().includes(q) ||
+          m.role.toLowerCase().includes(q) ||
+          m.key.toLowerCase().includes(q)
+      )
+    : REMOTE_MEMBERS;
+}
+
+export function ComboboxAsyncDemo({ glass = true }: { glass?: boolean }) {
+  // Simulates an edit form initialized with only an ID/key before any list is fetched.
+  const [memberId, setMemberId] = React.useState<string | null>('u-101');
+  const [memberKey, setMemberKey] = React.useState<string | null>('ethan.chen');
+
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <Combobox<string, false, RemoteMember>
+          value={memberId}
+          onValueChange={(next) => setMemberId(next)}
+          onSearch={searchRemoteMembers}
+          debounceMs={300}
+          valueKey="id"
+          labelKey="name"
+          fallbackLabel="Maya Lin"
+        >
+          <ComboboxInput glass={glass} placeholder="Search remote members…" showClear />
+          <ComboboxContent glass={glass} mobileTitle="Assignee">
+            <ComboboxEmpty>No members found</ComboboxEmpty>
+            <ComboboxList>
+              {(member: RemoteMember) => (
+                <ComboboxItem key={member.id} value={member.id}>
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate font-medium">{member.name}</span>
+                    <span className="truncate text-[11px] text-muted-foreground">{member.role}</span>
+                  </div>
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+        <p className="px-1 text-xs text-muted-foreground">
+          Default <code className="font-mono">valueKey=&quot;id&quot;</code>:{' '}
+          <span className="font-mono">{memberId ?? 'null'}</span>
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Combobox<string, false, RemoteMember>
+          value={memberKey}
+          onValueChange={(next) => setMemberKey(next)}
+          onSearch={searchRemoteMembers}
+          debounceMs={300}
+          valueKey="key"
+          labelKey="name"
+          fallbackLabel={{ 'ethan.chen': 'Ethan Chen' }}
+        >
+          <ComboboxInput glass={glass} placeholder="Search by key…" showClear />
+          <ComboboxContent glass={glass} mobileTitle="Reviewer">
+            <ComboboxEmpty>No members found</ComboboxEmpty>
+            <ComboboxList>
+              {(member: RemoteMember) => (
+                <ComboboxItem key={member.key} value={member.key}>
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate font-medium">{member.name}</span>
+                    <span className="truncate text-[11px] text-muted-foreground">{member.role}</span>
+                  </div>
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+        <p className="px-1 text-xs text-muted-foreground">
+          Custom <code className="font-mono">valueKey=&quot;key&quot;</code>:{' '}
+          <span className="font-mono">{memberKey ?? 'null'}</span>
+        </p>
+      </div>
+    </div>
+  );
+}

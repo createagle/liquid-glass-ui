@@ -23,6 +23,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandLoading,
   CommandSeparator,
   CommandShortcut,
 } from '@/components/ui/command';
@@ -255,5 +256,69 @@ export function CommandInDrawerDemo({ glass = true }: { glass?: boolean }) {
         </CommandDialog>
       </PopoverContent>
     </Popover>
+  );
+}
+
+const REMOTE_DOCS = [
+  { id: 'doc-1', title: 'Liquid Glass Material Tokens', category: 'Foundations' },
+  { id: 'doc-2', title: 'DataTable 26 Filter Types', category: 'Blocks' },
+  { id: 'doc-3', title: 'Combobox Async Search & Fallback', category: 'Components' },
+  { id: 'doc-4', title: 'RTL & 12-Locale i18n Guide', category: 'Guides' },
+  { id: 'doc-5', title: 'DrawerPage Mobile Navigation', category: 'Patterns' },
+];
+
+export function CommandAsyncDemo({ glass = true }: { glass?: boolean }) {
+  const [results, setResults] = React.useState(REMOTE_DOCS);
+  const [loading, setLoading] = React.useState(false);
+  const [picked, setPicked] = React.useState<string | null>(null);
+
+  const handleSearch = async (query: string) => {
+    setLoading(true);
+    await new Promise((resolve) => window.setTimeout(resolve, 350));
+    const q = query.trim().toLowerCase();
+    setResults(
+      q
+        ? REMOTE_DOCS.filter(
+            (d) =>
+              d.title.toLowerCase().includes(q) ||
+              d.category.toLowerCase().includes(q)
+          )
+        : REMOTE_DOCS
+    );
+    setLoading(false);
+  };
+
+  return (
+    <div className="flex w-full max-w-md flex-col gap-2">
+      <Command glass={glass} onSearch={handleSearch} loading={loading}>
+        <CommandInput placeholder="Search remote docs…" />
+        <CommandList>
+          {loading ? (
+            <CommandLoading>Searching…</CommandLoading>
+          ) : (
+            <>
+              <CommandEmpty>No documents found.</CommandEmpty>
+              {results.length > 0 && (
+                <CommandGroup heading="Remote Results">
+                  {results.map((doc) => (
+                    <CommandItem
+                      key={doc.id}
+                      value={doc.id}
+                      onSelect={() => setPicked(doc.title)}
+                    >
+                      <span className="flex-1 truncate">{doc.title}</span>
+                      <span className="text-xs text-muted-foreground">{doc.category}</span>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              )}
+            </>
+          )}
+        </CommandList>
+      </Command>
+      {picked && (
+        <p className="px-1 text-xs text-muted-foreground">Selected: {picked}</p>
+      )}
+    </div>
   );
 }

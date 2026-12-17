@@ -29,21 +29,22 @@ export interface ComboboxMessages {
   clearSearch: string
   removeTag: string
   done: string
+  loading: string
 }
 
 const COMBOBOX_MESSAGES: Record<LiquidGlassLocale, ComboboxMessages> = {
-  en: { searchPlaceholder: "Search options…", selectPlaceholder: "Select…", multiplePlaceholder: "Tap to select…", addMorePlaceholder: "Add…", mobileTitleSingle: "Search & select", mobileTitleMultiple: "Select items", clearSelection: "Clear selection", clearSearch: "Clear search", removeTag: "Remove tag", done: "Done" },
-  "zh-CN": { searchPlaceholder: "搜索选项…", selectPlaceholder: "请选择…", multiplePlaceholder: "点击选择…", addMorePlaceholder: "添加…", mobileTitleSingle: "搜索并选择", mobileTitleMultiple: "选择多项", clearSelection: "清除已选", clearSearch: "清空搜索", removeTag: "移除标签", done: "完成" },
-  "zh-TW": { searchPlaceholder: "搜尋選項…", selectPlaceholder: "請選擇…", multiplePlaceholder: "點擊選擇…", addMorePlaceholder: "新增…", mobileTitleSingle: "搜尋並選擇", mobileTitleMultiple: "選擇多項", clearSelection: "清除已選", clearSearch: "清除搜尋", removeTag: "移除標籤", done: "完成" },
-  ja: { searchPlaceholder: "選択肢を検索…", selectPlaceholder: "選択してください…", multiplePlaceholder: "タップして選択…", addMorePlaceholder: "追加…", mobileTitleSingle: "検索して選択", mobileTitleMultiple: "複数選択", clearSelection: "選択をクリア", clearSearch: "検索をクリア", removeTag: "タグを削除", done: "完了" },
-  ko: { searchPlaceholder: "옵션 검색…", selectPlaceholder: "선택하세요…", multiplePlaceholder: "탭하여 선택…", addMorePlaceholder: "추가…", mobileTitleSingle: "검색 및 선택", mobileTitleMultiple: "다중 선택", clearSelection: "선택 지우기", clearSearch: "검색어 지우기", removeTag: "태그 제거", done: "완료" },
-  es: { searchPlaceholder: "Buscar opciones…", selectPlaceholder: "Seleccionar…", multiplePlaceholder: "Toca para seleccionar…", addMorePlaceholder: "Añadir…", mobileTitleSingle: "Buscar y seleccionar", mobileTitleMultiple: "Seleccionar elementos", clearSelection: "Borrar selección", clearSearch: "Borrar búsqueda", removeTag: "Eliminar etiqueta", done: "Listo" },
-  fr: { searchPlaceholder: "Rechercher…", selectPlaceholder: "Sélectionner…", multiplePlaceholder: "Appuyer pour choisir…", addMorePlaceholder: "Ajouter…", mobileTitleSingle: "Rechercher et choisir", mobileTitleMultiple: "Sélectionner", clearSelection: "Effacer la sélection", clearSearch: "Effacer la recherche", removeTag: "Supprimer l’étiquette", done: "Terminé" },
-  de: { searchPlaceholder: "Optionen suchen…", selectPlaceholder: "Auswählen…", multiplePlaceholder: "Zum Auswählen tippen…", addMorePlaceholder: "Hinzufügen…", mobileTitleSingle: "Suchen & auswählen", mobileTitleMultiple: "Elemente auswählen", clearSelection: "Auswahl löschen", clearSearch: "Suche löschen", removeTag: "Tag entfernen", done: "Fertig" },
-  pt: { searchPlaceholder: "Pesquisar opções…", selectPlaceholder: "Selecionar…", multiplePlaceholder: "Toque para selecionar…", addMorePlaceholder: "Adicionar…", mobileTitleSingle: "Pesquisar e selecionar", mobileTitleMultiple: "Selecionar itens", clearSelection: "Limpar seleção", clearSearch: "Limpar pesquisa", removeTag: "Remover etiqueta", done: "Concluir" },
-  ru: { searchPlaceholder: "Поиск вариантов…", selectPlaceholder: "Выберите…", multiplePlaceholder: "Нажмите для выбора…", addMorePlaceholder: "Добавить…", mobileTitleSingle: "Поиск и выбор", mobileTitleMultiple: "Выбор элементов", clearSelection: "Очистить выбор", clearSearch: "Очистить поиск", removeTag: "Удалить тег", done: "Готово" },
-  it: { searchPlaceholder: "Cerca opzioni…", selectPlaceholder: "Seleziona…", multiplePlaceholder: "Tocca per selezionare…", addMorePlaceholder: "Aggiungi…", mobileTitleSingle: "Cerca e seleziona", mobileTitleMultiple: "Seleziona elementi", clearSelection: "Cancella selezione", clearSearch: "Cancella ricerca", removeTag: "Rimuovi tag", done: "Fine" },
-  ar: { searchPlaceholder: "ابحث في الخيارات…", selectPlaceholder: "اختر…", multiplePlaceholder: "انقر للاختيار…", addMorePlaceholder: "إضافة…", mobileTitleSingle: "البحث والاختيار", mobileTitleMultiple: "تحديد عناصر", clearSelection: "مسح التحديد", clearSearch: "مسح البحث", removeTag: "إزالة الوسم", done: "تم" },
+  en: { searchPlaceholder: "Search options…", selectPlaceholder: "Select…", multiplePlaceholder: "Tap to select…", addMorePlaceholder: "Add…", mobileTitleSingle: "Search & select", mobileTitleMultiple: "Select items", clearSelection: "Clear selection", clearSearch: "Clear search", removeTag: "Remove tag", done: "Done", loading: "Loading…" },
+  "zh-CN": { searchPlaceholder: "搜索选项…", selectPlaceholder: "请选择…", multiplePlaceholder: "点击选择…", addMorePlaceholder: "添加…", mobileTitleSingle: "搜索并选择", mobileTitleMultiple: "选择多项", clearSelection: "清除已选", clearSearch: "清空搜索", removeTag: "移除标签", done: "完成", loading: "加载中…" },
+  "zh-TW": { searchPlaceholder: "搜尋選項…", selectPlaceholder: "請選擇…", multiplePlaceholder: "點擊選擇…", addMorePlaceholder: "新增…", mobileTitleSingle: "搜尋並選擇", mobileTitleMultiple: "選擇多項", clearSelection: "清除已選", clearSearch: "清除搜尋", removeTag: "移除標籤", done: "完成", loading: "載入中…" },
+  ja: { searchPlaceholder: "選択肢を検索…", selectPlaceholder: "選択してください…", multiplePlaceholder: "タップして選択…", addMorePlaceholder: "追加…", mobileTitleSingle: "検索して選択", mobileTitleMultiple: "複数選択", clearSelection: "選択をクリア", clearSearch: "検索をクリア", removeTag: "タグを削除", done: "完了", loading: "読み込み中…" },
+  ko: { searchPlaceholder: "옵션 검색…", selectPlaceholder: "선택하세요…", multiplePlaceholder: "탭하여 선택…", addMorePlaceholder: "추가…", mobileTitleSingle: "검색 및 선택", mobileTitleMultiple: "다중 선택", clearSelection: "선택 지우기", clearSearch: "검색어 지우기", removeTag: "태그 제거", done: "완료", loading: "불러오는 중…" },
+  es: { searchPlaceholder: "Buscar opciones…", selectPlaceholder: "Seleccionar…", multiplePlaceholder: "Toca para seleccionar…", addMorePlaceholder: "Añadir…", mobileTitleSingle: "Buscar y seleccionar", mobileTitleMultiple: "Seleccionar elementos", clearSelection: "Borrar selección", clearSearch: "Borrar búsqueda", removeTag: "Eliminar etiqueta", done: "Listo", loading: "Cargando…" },
+  fr: { searchPlaceholder: "Rechercher…", selectPlaceholder: "Sélectionner…", multiplePlaceholder: "Appuyer pour choisir…", addMorePlaceholder: "Ajouter…", mobileTitleSingle: "Rechercher et choisir", mobileTitleMultiple: "Sélectionner", clearSelection: "Effacer la sélection", clearSearch: "Effacer la recherche", removeTag: "Supprimer l’étiquette", done: "Terminé", loading: "Chargement…" },
+  de: { searchPlaceholder: "Optionen suchen…", selectPlaceholder: "Auswählen…", multiplePlaceholder: "Zum Auswählen tippen…", addMorePlaceholder: "Hinzufügen…", mobileTitleSingle: "Suchen & auswählen", mobileTitleMultiple: "Elemente auswählen", clearSelection: "Auswahl löschen", clearSearch: "Suche löschen", removeTag: "Tag entfernen", done: "Fertig", loading: "Wird geladen…" },
+  pt: { searchPlaceholder: "Pesquisar opções…", selectPlaceholder: "Selecionar…", multiplePlaceholder: "Toque para selecionar…", addMorePlaceholder: "Adicionar…", mobileTitleSingle: "Pesquisar e selecionar", mobileTitleMultiple: "Selecionar itens", clearSelection: "Limpar seleção", clearSearch: "Limpar pesquisa", removeTag: "Remover etiqueta", done: "Concluir", loading: "Carregando…" },
+  ru: { searchPlaceholder: "Поиск вариантов…", selectPlaceholder: "Выберите…", multiplePlaceholder: "Нажмите для выбора…", addMorePlaceholder: "Добавить…", mobileTitleSingle: "Поиск и выбор", mobileTitleMultiple: "Выбор элементов", clearSelection: "Очистить выбор", clearSearch: "Очистить поиск", removeTag: "Удалить тег", done: "Готово", loading: "Загрузка…" },
+  it: { searchPlaceholder: "Cerca opzioni…", selectPlaceholder: "Seleziona…", multiplePlaceholder: "Tocca per selezionare…", addMorePlaceholder: "Aggiungi…", mobileTitleSingle: "Cerca e seleziona", mobileTitleMultiple: "Seleziona elementi", clearSelection: "Cancella selezione", clearSearch: "Cancella ricerca", removeTag: "Rimuovi tag", done: "Fine", loading: "Caricamento…" },
+  ar: { searchPlaceholder: "ابحث في الخيارات…", selectPlaceholder: "اختر…", multiplePlaceholder: "انقر للاختيار…", addMorePlaceholder: "إضافة…", mobileTitleSingle: "البحث والاختيار", mobileTitleMultiple: "تحديد عناصر", clearSelection: "مسح التحديد", clearSearch: "مسح البحث", removeTag: "إزالة الوسم", done: "تم", loading: "جارٍ التحميل…" },
 }
 import {
   Drawer,
@@ -65,6 +66,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
+import { Spinner } from "@/components/ui/spinner"
 import {
   liquidFieldGlassClassName,
   LiquidOpaqueSurface,
@@ -142,6 +144,7 @@ interface ComboboxMobileContextValue {
   isSelected: (itemValue: unknown) => boolean
   placeholder: string
   setPlaceholder: (text: string) => void
+  loading: boolean
 }
 
 const ComboboxMobileContext =
@@ -216,23 +219,128 @@ function filterItemsByQuery(
   return result
 }
 
-function Combobox<Value, Multiple extends boolean | undefined = false>({
+function extractItemValue(
+  item: unknown,
+  valueKey?: string | ((item: unknown) => string)
+): string {
+  if (typeof valueKey === "function") return valueKey(item)
+  if (typeof item === "string" || typeof item === "number") return String(item)
+  if (item && typeof item === "object") {
+    const obj = item as Record<string, unknown>
+    const key = valueKey ?? "id"
+    if (obj[key] !== undefined && obj[key] !== null) return String(obj[key])
+    if (valueKey === undefined) {
+      if (obj.value !== undefined && obj.value !== null) return String(obj.value)
+      if (obj.key !== undefined && obj.key !== null) return String(obj.key)
+    }
+  }
+  return ""
+}
+
+function extractItemLabel(
+  item: unknown,
+  labelKey?: string | ((item: unknown) => string),
+  valueKey?: string | ((item: unknown) => string)
+): string {
+  if (typeof labelKey === "function") return labelKey(item)
+  if (typeof item === "string" || typeof item === "number") return String(item)
+  if (item && typeof item === "object") {
+    const obj = item as Record<string, unknown>
+    if (labelKey !== undefined && obj[labelKey] !== undefined && obj[labelKey] !== null) {
+      return String(obj[labelKey])
+    }
+    if (typeof obj.label === "string" || typeof obj.label === "number") {
+      return String(obj.label)
+    }
+    if (typeof obj.name === "string" || typeof obj.name === "number") {
+      return String(obj.name)
+    }
+    if (typeof obj.title === "string" || typeof obj.title === "number") {
+      return String(obj.title)
+    }
+  }
+  return extractItemValue(item, valueKey)
+}
+
+function resolveFallbackText(
+  key: string,
+  fallbackLabel?:
+    | string
+    | Record<string, string>
+    | ((value: string) => string)
+): string | undefined {
+  if (fallbackLabel === undefined) return undefined
+  if (typeof fallbackLabel === "function") return fallbackLabel(key)
+  if (typeof fallbackLabel === "object" && fallbackLabel !== null) {
+    return fallbackLabel[key]
+  }
+  return fallbackLabel
+}
+
+export interface ComboboxAsyncProps<Item = unknown> {
+  /**
+   * Async or sync remote search handler (debounced by `debounceMs`, with automatic
+   * stale-request cancellation). Returning an array (or `Promise<Item[]>`) lets
+   * `Combobox` manage fetched items and loading state automatically; returning `void`
+   * lets you drive `items` and `loading` externally.
+   */
+  onSearch?: (
+    query: string
+  ) => Promise<readonly Item[] | void> | readonly Item[] | void
+  /** External loading state override (merged with internal async `onSearch` pending state). */
+  loading?: boolean
+  /** Debounce delay in ms before calling `onSearch`. @default 250 */
+  debounceMs?: number
+  /** Minimum characters required before calling `onSearch`. @default 0 */
+  minChars?: number
+  /** Automatically call `onSearch("")` when opening the popup (when `minChars === 0`). @default true */
+  searchOnOpen?: boolean
+  /**
+   * Field name or getter extracting the unique string key from each object item
+   * (e.g. `"id"`, `"key"`, `"code"`). Defaults to `"id"` (falling back to `"value"` / `"key"`).
+   */
+  valueKey?: string | ((item: Item) => string)
+  /**
+   * Field name or getter extracting the display label from each object item.
+   * Defaults to `"label"` → `"name"` → `"title"` → `valueKey`.
+   */
+  labelKey?: string | ((item: Item) => string)
+  /**
+   * Fallback display text when `value` is not yet present in `items` (e.g. edit forms
+   * initialized with only an ID before any search request has fired). Accepts a string,
+   * lookup map (`Record<string, string>`), or `(value: string) => string`.
+   */
+  fallbackLabel?:
+    | string
+    | Record<string, string>
+    | ((value: string) => string)
+  /**
+   * Pre-loaded item object(s) seeded into the internal label cache before searching.
+   */
+  fallbackItems?: readonly Item[]
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function Combobox<Value, Multiple extends boolean | undefined = false, Item = any>({
   locale,
   messages,
   ...props
-}: ComboboxPrimitive.Root.Props<Value, Multiple> & LiquidGlassTextProps<ComboboxMessages>) {
+}: ComboboxPrimitive.Root.Props<Value, Multiple> &
+  ComboboxAsyncProps<Item> &
+  LiquidGlassTextProps<ComboboxMessages>) {
   return (
     <LiquidGlassComponentConfig
       component="combobox"
       locale={locale}
       messages={messages}
     >
-      <ComboboxRoot<Value, Multiple> {...props} />
+      <ComboboxRoot<Value, Multiple, Item> {...props} />
     </LiquidGlassComponentConfig>
   )
 }
 
-function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function ComboboxRoot<Value, Multiple extends boolean | undefined = false, Item = any>({
   children,
   items,
   value: controlledValue,
@@ -241,6 +349,17 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
+  onInputValueChange,
+  filter,
+  onSearch,
+  loading: externalLoading = false,
+  debounceMs = 250,
+  minChars = 0,
+  searchOnOpen = true,
+  valueKey,
+  labelKey,
+  fallbackLabel,
+  fallbackItems,
   multiple,
   disabled = false,
   name,
@@ -250,9 +369,10 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   itemToStringValue,
   isItemEqualToValue,
   ...props
-}: ComboboxPrimitive.Root.Props<Value, Multiple>) {
+}: ComboboxPrimitive.Root.Props<Value, Multiple> & ComboboxAsyncProps<Item>) {
   const isMobile = useIsMobile()
   const isMultiple = Boolean(multiple)
+  const hasAsyncSearch = Boolean(onSearch)
 
   const isValueControlled = controlledValue !== undefined
   const [uncontrolledValue, setUncontrolledValue] = React.useState<unknown>(
@@ -264,21 +384,148 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const currentOpen = isOpenControlled ? Boolean(controlledOpen) : uncontrolledOpen
 
-  const [search, setSearch] = React.useState("")
+  const [search, setSearchState] = React.useState("")
   const [placeholder, setPlaceholder] = React.useState("")
+  const [asyncItems, setAsyncItems] = React.useState<readonly Item[] | null>(
+    null
+  )
+  const [internalLoading, setInternalLoading] = React.useState(false)
+  const loading = externalLoading || internalLoading
+
+  const onSearchRef = React.useRef(onSearch)
+  onSearchRef.current = onSearch
+  const requestIdRef = React.useRef(0)
+  const timerRef = React.useRef<number | null>(null)
+  const mountedRef = React.useRef(true)
+
+  React.useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  const runAsyncSearch = React.useCallback(
+    (query: string) => {
+      const fn = onSearchRef.current
+      if (!fn) return
+      if (minChars > 0 && query.trim().length < minChars) {
+        requestIdRef.current++
+        setInternalLoading(false)
+        setAsyncItems([])
+        return
+      }
+      const reqId = ++requestIdRef.current
+      const outcome = fn(query)
+      if (outcome && typeof (outcome as Promise<unknown>).then === "function") {
+        setInternalLoading(true)
+        Promise.resolve(outcome)
+          .then((result) => {
+            if (!mountedRef.current || requestIdRef.current !== reqId) return
+            if (Array.isArray(result)) setAsyncItems(result)
+            setInternalLoading(false)
+          })
+          .catch(() => {
+            if (!mountedRef.current || requestIdRef.current !== reqId) return
+            setInternalLoading(false)
+          })
+      } else if (Array.isArray(outcome)) {
+        setAsyncItems(outcome)
+      }
+    },
+    [minChars]
+  )
+
+  const scheduleAsyncSearch = React.useCallback(
+    (query: string, immediate = false) => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      if (!onSearchRef.current) return
+      if (immediate || debounceMs <= 0) {
+        runAsyncSearch(query)
+        return
+      }
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null
+        runAsyncSearch(query)
+      }, debounceMs)
+    },
+    [debounceMs, runAsyncSearch]
+  )
+
+  const setSearch = React.useCallback(
+    (next: string) => {
+      setSearchState(next)
+      if (onSearchRef.current) scheduleAsyncSearch(next)
+    },
+    [scheduleAsyncSearch]
+  )
 
   const setOpen = React.useCallback(
-    (next: boolean) => {
+    (next: boolean, eventDetails?: unknown) => {
       if (disabled && next) return
       if (!isOpenControlled) {
         setUncontrolledOpen(next)
       }
-      if (!next) {
-        setSearch("")
+      if (next) {
+        if (onSearchRef.current && searchOnOpen && minChars === 0) {
+          scheduleAsyncSearch("", true)
+        }
+      } else {
+        setSearchState("")
+        if (timerRef.current !== null) {
+          window.clearTimeout(timerRef.current)
+          timerRef.current = null
+        }
       }
-      ;(onOpenChange as ((open: boolean) => void) | undefined)?.(next)
+      ;(
+        onOpenChange as
+          | ((open: boolean, details?: unknown) => void)
+          | undefined
+      )?.(next, eventDetails)
     },
-    [disabled, isOpenControlled, onOpenChange]
+    [disabled, isOpenControlled, minChars, onOpenChange, scheduleAsyncSearch, searchOnOpen]
+  )
+
+  const resolvedItems = (asyncItems ?? items) as
+    | ComboboxPrimitive.Root.Props<Value, Multiple>["items"]
+    | undefined
+
+  const valueKeyFn = valueKey as string | ((item: unknown) => string) | undefined
+  const labelKeyFn = labelKey as string | ((item: unknown) => string) | undefined
+
+  // Cache `key -> label` across searches so already-selected values retain their
+  // human-readable label even after a subsequent search replaces `items`.
+  const labelCacheRef = React.useRef<Map<string, string>>(new Map())
+
+  React.useMemo(() => {
+    const ingestList = (list: readonly unknown[] | undefined) => {
+      if (!list) return
+      for (const entry of list) {
+        if (isGroupObject(entry)) {
+          ingestList(entry.items)
+          continue
+        }
+        if (entry && typeof entry === "object") {
+          const key = extractItemValue(entry, valueKeyFn)
+          const label = extractItemLabel(entry, labelKeyFn, valueKeyFn)
+          if (key && label) labelCacheRef.current.set(key, label)
+        }
+      }
+    }
+    ingestList(fallbackItems as readonly unknown[] | undefined)
+    ingestList(items as readonly unknown[] | undefined)
+    ingestList(asyncItems as readonly unknown[] | undefined)
+  }, [asyncItems, fallbackItems, items, labelKeyFn, valueKeyFn])
+
+  const hasKeyOrFallback = Boolean(
+    valueKey !== undefined ||
+      labelKey !== undefined ||
+      fallbackLabel !== undefined ||
+      (fallbackItems && fallbackItems.length > 0)
   )
 
   const commitValue = React.useCallback(
@@ -296,23 +543,58 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   )
 
   const getLabel = React.useCallback(
-    (item: unknown) =>
-      itemToStringLabel && item !== null && item !== undefined
-        ? itemToStringLabel(item as never)
-        : getItemSearchText(item),
-    [itemToStringLabel]
+    (item: unknown) => {
+      if (item === null || item === undefined) return ""
+      if (itemToStringLabel) return itemToStringLabel(item as never)
+      if (typeof item === "string" || typeof item === "number") {
+        const key = String(item)
+        const cached = labelCacheRef.current.get(key)
+        if (cached !== undefined) return cached
+        const fb = resolveFallbackText(key, fallbackLabel)
+        if (fb !== undefined) return fb
+        return key
+      }
+      if (labelKeyFn || valueKeyFn) {
+        return extractItemLabel(item, labelKeyFn, valueKeyFn)
+      }
+      return getItemSearchText(item)
+    },
+    [fallbackLabel, itemToStringLabel, labelKeyFn, valueKeyFn]
   )
+
+  const effectiveItemToStringLabel = React.useMemo(() => {
+    if (itemToStringLabel) return itemToStringLabel
+    if (!hasKeyOrFallback) return undefined
+    return (item: unknown) => getLabel(item)
+  }, [getLabel, hasKeyOrFallback, itemToStringLabel])
+
+  const effectiveItemToStringValue = React.useMemo(() => {
+    if (itemToStringValue) return itemToStringValue
+    if (!valueKeyFn) return undefined
+    return (item: unknown) => extractItemValue(item, valueKeyFn)
+  }, [itemToStringValue, valueKeyFn])
+
+  const effectiveIsItemEqualToValue = React.useMemo(() => {
+    if (isItemEqualToValue) return isItemEqualToValue
+    if (!valueKeyFn) return undefined
+    return (item: unknown, selected: unknown) =>
+      Object.is(item, selected) ||
+      (item != null &&
+        selected != null &&
+        extractItemValue(item, valueKeyFn) ===
+          extractItemValue(selected, valueKeyFn))
+  }, [isItemEqualToValue, valueKeyFn])
 
   const isSameItem = React.useCallback(
     (item: unknown, selected: unknown) =>
       Object.is(item, selected) ||
       Boolean(
-        isItemEqualToValue &&
+        effectiveIsItemEqualToValue &&
           item != null &&
           selected != null &&
-          isItemEqualToValue(item as never, selected as never)
+          effectiveIsItemEqualToValue(item as never, selected as never)
       ),
-    [isItemEqualToValue]
+    [effectiveIsItemEqualToValue]
   )
 
   const isSelected = React.useCallback(
@@ -366,12 +648,14 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
 
   const filteredItems = React.useMemo(
     () =>
-      filterItemsByQuery(
-        items as readonly unknown[] | undefined,
-        search,
-        getLabel
-      ),
-    [getLabel, items, search]
+      hasAsyncSearch
+        ? ((resolvedItems as readonly unknown[] | undefined) ?? [])
+        : filterItemsByQuery(
+            resolvedItems as readonly unknown[] | undefined,
+            search,
+            getLabel
+          ),
+    [getLabel, hasAsyncSearch, resolvedItems, search]
   )
 
   const page = useDrawerPage({
@@ -394,12 +678,13 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
       clearValue,
       search,
       setSearch,
-      items: items as readonly unknown[] | undefined,
+      items: resolvedItems as readonly unknown[] | undefined,
       filteredItems,
       getLabel,
       isSelected,
       placeholder,
       setPlaceholder,
+      loading,
     }),
     [
       clearValue,
@@ -411,13 +696,15 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
       isMobile,
       isMultiple,
       isSelected,
-      items,
+      loading,
       page,
       placeholder,
       removeItem,
+      resolvedItems,
       search,
       selectItem,
       setOpen,
+      setSearch,
     ]
   )
 
@@ -429,9 +716,9 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
           value={
             isMultiple
               ? (Array.isArray(currentValue) ? currentValue : []).map((item) =>
-                  toFormValue(item, itemToStringValue)
+                  toFormValue(item, effectiveItemToStringValue as ((item: never) => string) | undefined)
                 )
-              : toFormValue(currentValue, itemToStringValue)
+              : toFormValue(currentValue, effectiveItemToStringValue as ((item: never) => string) | undefined)
           }
           required={required}
           disabled={disabled}
@@ -456,21 +743,47 @@ function ComboboxRoot<Value, Multiple extends boolean | undefined = false>({
   return (
     <ComboboxMobileContext.Provider value={ctxValue}>
       <ComboboxPrimitive.Root
-        items={items}
+        items={resolvedItems}
         // One value for both layouts, so it survives a change of window width
         value={currentValue as typeof controlledValue}
         onValueChange={commitValue as typeof onValueChange}
         open={controlledOpen}
         defaultOpen={defaultOpen}
-        onOpenChange={onOpenChange}
+        onOpenChange={(next, details) => setOpen(next, details)}
+        filter={filter !== undefined ? filter : hasAsyncSearch ? null : undefined}
+        onInputValueChange={(nextInput, details) => {
+          onInputValueChange?.(nextInput, details)
+          if (
+            hasAsyncSearch &&
+            details.reason !== "item-press" &&
+            details.reason !== "none"
+          ) {
+            scheduleAsyncSearch(nextInput)
+          }
+        }}
         multiple={multiple}
         disabled={disabled}
         name={name}
         form={form}
         required={required}
-        itemToStringLabel={itemToStringLabel}
-        itemToStringValue={itemToStringValue}
-        isItemEqualToValue={isItemEqualToValue}
+        itemToStringLabel={
+          effectiveItemToStringLabel as ComboboxPrimitive.Root.Props<
+            Value,
+            Multiple
+          >["itemToStringLabel"]
+        }
+        itemToStringValue={
+          effectiveItemToStringValue as ComboboxPrimitive.Root.Props<
+            Value,
+            Multiple
+          >["itemToStringValue"]
+        }
+        isItemEqualToValue={
+          effectiveIsItemEqualToValue as ComboboxPrimitive.Root.Props<
+            Value,
+            Multiple
+          >["isItemEqualToValue"]
+        }
         {...props}
       >
         {children}
@@ -720,6 +1033,9 @@ function ComboboxInputImpl({
             {...props}
           />
           <InputGroupAddon align="inline-end" className="pe-2">
+            {ctx?.loading && (
+              <Spinner className="me-0.5 size-3.5 text-muted-foreground" />
+            )}
             {showTrigger && (
               <InputGroupButton
                 size="icon-xs"
@@ -792,7 +1108,11 @@ function ComboboxContentImpl({
       {/* iOS 27 Integrated Search Field inside Bottom Sheet */}
       <div className="px-4 pb-2.5">
         <div className="flex h-10 items-center gap-2 rounded-full bg-black/[0.06] px-3.5 dark:bg-white/[0.1]">
-          <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+          {ctx.loading ? (
+            <Spinner className="size-4 shrink-0 text-muted-foreground" />
+          ) : (
+            <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+          )}
           <input
             type="text"
             data-page-search=""
@@ -1185,8 +1505,23 @@ function ComboboxEmpty({
   ...props
 }: ComboboxPrimitive.Empty.Props) {
   const ctx = useComboboxMobile()
+  const t = useLiquidGlassTranslation("combobox", COMBOBOX_MESSAGES)
 
   if (ctx?.isMobile) {
+    if (ctx.loading && ctx.filteredItems.length === 0) {
+      return (
+        <div
+          data-slot="combobox-loading"
+          className={cn(
+            "flex w-full items-center justify-center gap-2 py-8 text-center text-[14px] text-muted-foreground",
+            className
+          )}
+        >
+          <Spinner className="size-4" />
+          <span>{t.loading}</span>
+        </div>
+      )
+    }
     if (ctx.filteredItems.length > 0) return null
     return (
       <div
@@ -1210,7 +1545,14 @@ function ComboboxEmpty({
       )}
       {...props}
     >
-      {children}
+      {ctx?.loading ? (
+        <span className="inline-flex items-center gap-2">
+          <Spinner className="size-3.5" />
+          <span>{t.loading}</span>
+        </span>
+      ) : (
+        children
+      )}
     </ComboboxPrimitive.Empty>
   )
 }
@@ -1463,6 +1805,18 @@ function useComboboxAnchor() {
   return React.useRef<HTMLDivElement | null>(null)
 }
 
+/**
+ * Resolves the display label for a selected Combobox value inside `<Combobox>`
+ * (checking the internal async label cache and `fallbackLabel` automatically).
+ */
+function useComboboxLabel() {
+  const ctx = useComboboxMobile()
+  return React.useCallback(
+    (item: unknown) => (ctx ? ctx.getLabel(item) : getItemSearchText(item)),
+    [ctx]
+  )
+}
+
 export {
   Combobox,
   ComboboxInput,
@@ -1481,4 +1835,5 @@ export {
   ComboboxValue,
   ComboboxClear,
   useComboboxAnchor,
+  useComboboxLabel,
 }

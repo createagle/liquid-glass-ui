@@ -48,6 +48,12 @@ npx shadcn@latest add @liquid-glass/combobox
 
 <ComponentPreview name="combobox-grouped" />
 
+## 异步远程搜索与初始值回显（Async）
+
+传入 `onSearch` 即可在输入关键词时自动**防抖**拉取远程数据、丢弃过期请求并显示加载 `Spinner`（自动关闭本地重复过滤）。通过 `valueKey`（默认 `"id"`，可传 `"key"` 等字段或函数）与 `labelKey` 映射对象字段，并通过 `fallbackLabel` / `fallbackItems` 在尚未拉取任何列表时兜底回显初始 `value`：
+
+<ComponentPreview name="combobox-async" />
+
 ## 在抽屉中使用 [#in-drawer]
 
 手机端在底部抽屉里打开 `Combobox` 时，它会成为[当前抽屉的下一页](/zh/docs/components/drawer#pages)，不再叠加第二个抽屉；桌面端仍是悬浮浮层。示例外层使用 `Popover`，它在手机端自动变为底部抽屉：
@@ -55,6 +61,20 @@ npx shadcn@latest add @liquid-glass/combobox
 <ComponentPreview name="combobox-in-drawer" />
 
 ## Props API
+
+### `Combobox`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `onSearch` | `(query: string) => Promise<readonly Item[] \| void> \| readonly Item[] \| void` | — | 异步或同步远程搜索回调；内置防抖与过期请求丢弃，返回数组/Promise 时自动接管列表、加载态并关闭本地重复过滤 |
+| `loading` | `boolean` | `false` | 外部加载状态（与内部异步 `onSearch` 合并） |
+| `debounceMs` | `number` | `250` | 异步搜索防抖毫秒数 |
+| `minChars` | `number` | `0` | 触发 `onSearch` 的最少字符数 |
+| `searchOnOpen` | `boolean` | `true` | 打开弹层且 `minChars === 0` 时自动调用 `onSearch('')` |
+| `valueKey` | `string \| ((item: Item) => string)` | `'id'` | 从对象列表项中提取唯一值（如 `'id'`、`'key'`、`'code'`）用于与字符串 `value` 匹配及标签缓存 |
+| `labelKey` | `string \| ((item: Item) => string)` | `label` / `name` / `title` / `valueKey` | 从对象列表项中提取展示文案的字段名或函数 |
+| `fallbackLabel` | `string \| Record<string, string> \| ((value: string) => string)` | — | 列表尚未加载或重新搜索后不含当前 `value` 时的回显兜底文案 |
+| `fallbackItems` | `readonly Item[]` | — | 预置初始已选对象列表，提前写入内部标签缓存 |
 
 ### `ComboboxInput`
 
@@ -98,3 +118,4 @@ npx shadcn@latest add @liquid-glass/combobox
 | `clearSearch` | 清空搜索 |
 | `removeTag` | 移除标签 |
 | `done` | 完成 |
+| `loading` | 加载中… |

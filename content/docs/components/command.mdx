@@ -42,6 +42,12 @@ npx shadcn@latest add @liquid-glass/command
 
 <ComponentPreview name="command-dialog" />
 
+## Async Remote Search
+
+Pass `onSearch` on `<Command>` to fetch remote results with built-in debounce, stale-request tracking, automatic `shouldFilter={false}`, and a loading spinner in `<CommandInput>` (suppressing `<CommandEmpty>` while loading). Pair with `<CommandLoading>` for an inline loading indicator:
+
+<ComponentPreview name="command-async" />
+
 ## In a Drawer [#in-drawer]
 
 On phones, `CommandDialog` inside a bottom drawer opens as the [next page of that drawer](/docs/components/drawer#pages) instead of a second drawer on top. On desktop it stays floating. A `Command` placed directly in the panel is shown inline on desktop, so use `CommandDialog` when it should float. The outer panel here is a `Popover`, which becomes a bottom drawer on phones:
@@ -69,6 +75,10 @@ On phones, `CommandDialog` inside a bottom drawer opens as the [next page of tha
 | `mobileDrawer` | `boolean` | `true` | When used standalone, collapses into a search trigger on mobile (`< 768px`) that opens a bottom Drawer |
 | `mobileTriggerPlaceholder` | `string` | `'Search commands or apps…'` | Placeholder copy for the collapsed mobile search trigger |
 | `mobileTitle` | `React.ReactNode` | `'Command Palette'` | Centered title for the mobile bottom drawer |
+| `onSearch` | `(query: string) => Promise<void> \| void` | — | Async or sync remote search handler; debounced with stale-request tracking and defaults `shouldFilter={false}` when omitted |
+| `loading` | `boolean` | `false` | External loading state (displays a spinner in `<CommandInput>` and hides `<CommandEmpty>`) |
+| `debounceMs` | `number` | `250` | Debounce delay in ms before calling `onSearch` |
+| `minChars` | `number` | `0` | Minimum characters required before calling `onSearch` |
 
 {/* i18n:auto */}
 

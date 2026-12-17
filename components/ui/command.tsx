@@ -52,20 +52,23 @@ const COMMAND_MESSAGES: Record<LiquidGlassLocale, CommandMessages> = {
   ar: { title: "لوحة الأوامر", description: "اكتب كلمة للبحث عن أمر أو تنفيذه…", mobileTriggerPlaceholder: "البحث عن الأوامر أو التطبيقات…" },
 }
 import {
-  liquidFieldGlassClassName,
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
   LiquidSurfaceBackdrop,
   OverGlass,
+  liquidFieldGlassClassName,
   useLiquidFieldRefraction,
   useOverGlass,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import { Spinner } from "@/components/ui/spinner"
 
 interface CommandContextValue {
   inDialog: boolean
   isMobileSheet: boolean
   closeMobileSheet?: () => void
+  loading?: boolean
+  notifySearch?: (query: string) => void
 }
 
 const CommandContext = React.createContext<CommandContextValue>({
@@ -101,6 +104,18 @@ export interface CommandProps
    * @default "命令面板"
    */
   mobileTitle?: React.ReactNode
+  /**
+   * Async or sync remote search callback invoked when the input value changes (debounced).
+   * Automatically tracks loading state, discards stale requests, and sets `shouldFilter={false}`
+   * unless `shouldFilter` is explicitly specified.
+   */
+  onSearch?: (query: string) => Promise<void> | void
+  /** External loading state override (merged with pending async `onSearch`). */
+  loading?: boolean
+  /** Debounce delay in ms before calling `onSearch`. @default 250 */
+  debounceMs?: number
+  /** Minimum characters required before calling `onSearch`. @default 0 */
+  minChars?: number
 }
 
 function Command({
@@ -126,6 +141,11 @@ function CommandRoot({
   mobileDrawer = true,
   mobileTriggerPlaceholder,
   mobileTitle,
+  onSearch,
+  loading: externalLoading = false,
+  debounceMs = 250,
+  minChars = 0,
+  shouldFilter,
   children,
   ...props
 }: CommandProps) {
@@ -137,6 +157,65 @@ function CommandRoot({
   const isMobile = useIsMobile()
   const parentCtx = useCommandContext()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
+  const [internalLoading, setInternalLoading] = React.useState(false)
+  const loading = Boolean(externalLoading || internalLoading || parentCtx.loading)
+
+  const onSearchRef = React.useRef(onSearch)
+  onSearchRef.current = onSearch
+  const requestIdRef = React.useRef(0)
+  const timerRef = React.useRef<number | null>(null)
+  const mountedRef = React.useRef(true)
+
+  React.useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  const notifySearch = React.useCallback(
+    (query: string) => {
+      parentCtx.notifySearch?.(query)
+      const fn = onSearchRef.current
+      if (!fn) return
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      if (minChars > 0 && query.trim().length < minChars) {
+        requestIdRef.current++
+        setInternalLoading(false)
+        return
+      }
+      const run = () => {
+        const reqId = ++requestIdRef.current
+        const outcome = fn(query)
+        if (outcome && typeof (outcome as Promise<unknown>).then === "function") {
+          setInternalLoading(true)
+          Promise.resolve(outcome)
+            .catch(() => {})
+            .finally(() => {
+              if (mountedRef.current && requestIdRef.current === reqId) {
+                setInternalLoading(false)
+              }
+            })
+        }
+      }
+      if (debounceMs <= 0) {
+        run()
+      } else {
+        timerRef.current = window.setTimeout(() => {
+          timerRef.current = null
+          run()
+        }, debounceMs)
+      }
+    },
+    [debounceMs, minChars, parentCtx]
+  )
+
+  const resolvedShouldFilter =
+    shouldFilter !== undefined ? shouldFilter : onSearch ? false : undefined
 
   const shouldWrapMobileDrawer = isMobile && !parentCtx.inDialog && mobileDrawer
   // The mobile search-bar trigger is glass when standalone and the kit's flat
@@ -159,8 +238,19 @@ function CommandRoot({
       inDialog: true,
       isMobileSheet: true,
       closeMobileSheet: () => setDrawerOpen(false),
+      loading,
+      notifySearch,
     }),
-    []
+    [loading, notifySearch]
+  )
+
+  const desktopCtx = React.useMemo<CommandContextValue>(
+    () => ({
+      ...parentCtx,
+      loading,
+      notifySearch,
+    }),
+    [loading, notifySearch, parentCtx]
   )
 
   if (shouldWrapMobileDrawer) {
@@ -194,6 +284,7 @@ function CommandRoot({
         <CommandPrimitive
           data-slot="command"
           data-mobile-sheet="true"
+          shouldFilter={resolvedShouldFilter}
           className="flex size-full flex-col overflow-hidden bg-transparent text-inherit outline-none"
           {...props}
         >
@@ -256,31 +347,34 @@ function CommandRoot({
   const opaque = useBackdrop && !glass
 
   return (
-    <CommandPrimitive
-      data-slot="command"
-      data-glass={useBackdrop && glass ? "true" : "false"}
-      {...liquidOpaqueSurfaceProps(opaque)}
-      data-mobile-sheet={parentCtx.isMobileSheet ? "true" : undefined}
-      className={cn(
-        "relative isolate flex size-full min-h-0 min-w-0 flex-col overflow-clip outline-none",
-        !useBackdrop
-          ? "rounded-none bg-transparent text-inherit"
-          : [
-              "rounded-[22px] bg-transparent text-neutral-900 dark:text-white",
-              "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
-              "dark:shadow-[0_22px_54px_-8px_rgba(0,0,0,0.65),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
-            ],
-        className
-      )}
-      {...props}
-    >
-      <LiquidOpaqueSurface enabled={opaque}>
-        {useBackdrop && (
-          <LiquidSurfaceBackdrop radius={22} bezel={20} size="medium" />
+    <CommandContext.Provider value={desktopCtx}>
+      <CommandPrimitive
+        data-slot="command"
+        data-glass={useBackdrop && glass ? "true" : "false"}
+        {...liquidOpaqueSurfaceProps(opaque)}
+        data-mobile-sheet={parentCtx.isMobileSheet ? "true" : undefined}
+        shouldFilter={resolvedShouldFilter}
+        className={cn(
+          "relative isolate flex size-full min-h-0 min-w-0 flex-col overflow-clip outline-none",
+          !useBackdrop
+            ? "rounded-none bg-transparent text-inherit"
+            : [
+                "rounded-[22px] bg-transparent text-neutral-900 dark:text-white",
+                "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
+                "dark:shadow-[0_22px_54px_-8px_rgba(0,0,0,0.65),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
+              ],
+          className
         )}
-      </LiquidOpaqueSurface>
-      <OverGlass enabled={Boolean(useBackdrop)} opaque={opaque}>{children}</OverGlass>
-    </CommandPrimitive>
+        {...props}
+      >
+        <LiquidOpaqueSurface enabled={opaque}>
+          {useBackdrop && (
+            <LiquidSurfaceBackdrop radius={22} bezel={20} size="medium" />
+          )}
+        </LiquidOpaqueSurface>
+        <OverGlass enabled={Boolean(useBackdrop)} opaque={opaque}>{children}</OverGlass>
+      </CommandPrimitive>
+    </CommandContext.Provider>
   )
 }
 
@@ -480,20 +574,33 @@ function CommandDialogRoot({
 function CommandInput({
   className,
   endAdornment,
+  loading: loadingProp,
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input> & {
   endAdornment?: React.ReactNode
+  loading?: boolean
 }) {
-  const { isMobileSheet } = useCommandContext()
+  const { isMobileSheet, loading: ctxLoading, notifySearch } = useCommandContext()
+  const loading = Boolean(loadingProp || ctxLoading)
+  const handleValueChange = (val: string) => {
+    onValueChange?.(val)
+    notifySearch?.(val)
+  }
 
   if (isMobileSheet) {
     return (
       <div data-slot="command-input-wrapper" className="px-4 pt-1 pb-2.5">
         <div className="flex h-10 items-center gap-2 rounded-full bg-black/[0.06] px-3.5 dark:bg-white/[0.1]">
-          <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+          {loading ? (
+            <Spinner className="size-4 shrink-0 text-muted-foreground" />
+          ) : (
+            <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+          )}
           <CommandPrimitive.Input
             data-slot="command-input"
             data-page-search=""
+            onValueChange={handleValueChange}
             className={cn(
               "h-full w-full bg-transparent text-[16px] text-foreground caret-(--liquid-blue) outline-hidden placeholder:text-muted-foreground/80 disabled:cursor-not-allowed disabled:opacity-50",
               className
@@ -511,9 +618,14 @@ function CommandInput({
       data-slot="command-input-wrapper"
       className="flex items-center gap-2.5 border-b border-black/[0.07] px-4 dark:border-white/[0.1]"
     >
-      <SearchIcon className="size-4.5 shrink-0 text-muted-foreground/80" />
+      {loading ? (
+        <Spinner className="size-4.5 shrink-0 text-muted-foreground/80" />
+      ) : (
+        <SearchIcon className="size-4.5 shrink-0 text-muted-foreground/80" />
+      )}
       <CommandPrimitive.Input
         data-slot="command-input"
+        onValueChange={handleValueChange}
         className={cn(
           "flex h-12 w-full bg-transparent text-[16px] text-foreground caret-(--liquid-blue) outline-hidden placeholder:text-muted-foreground/75 disabled:cursor-not-allowed disabled:opacity-50 md:h-11 md:text-[14px]",
           className
@@ -549,6 +661,8 @@ function CommandEmpty({
   className,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Empty>) {
+  const { loading } = useCommandContext()
+  if (loading) return null
   return (
     <CommandPrimitive.Empty
       data-slot="command-empty"
@@ -558,6 +672,26 @@ function CommandEmpty({
       )}
       {...props}
     />
+  )
+}
+
+function CommandLoading({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof CommandPrimitive.Loading>) {
+  return (
+    <CommandPrimitive.Loading
+      data-slot="command-loading"
+      className={cn(
+        "flex items-center justify-center gap-2 py-8 text-center text-[13.5px] text-muted-foreground",
+        className
+      )}
+      {...props}
+    >
+      <Spinner className="size-4" />
+      {children}
+    </CommandPrimitive.Loading>
   )
 }
 
@@ -699,6 +833,7 @@ export {
   CommandInput,
   CommandList,
   CommandEmpty,
+  CommandLoading,
   CommandGroup,
   CommandItem,
   CommandShortcut,

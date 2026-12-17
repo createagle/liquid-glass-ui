@@ -105,6 +105,12 @@ function escapeMdx(text) {
   return text.replace(/\|/g, "\\|").replace(/[{}<>]/g, (c) => "\\" + c)
 }
 
+function inlineCode(text) {
+  const escaped = text.replace(/\|/g, "\\|")
+  if (!escaped.includes("`")) return "`" + escaped + "`"
+  return "`` " + escaped + " ``"
+}
+
 const MARK = "{/* i18n:auto */}"
 for (const [file, key, table, M, roots, where = {}] of items) {
   const data = readTable(file, table, where.src)
@@ -115,7 +121,7 @@ for (const [file, key, table, M, roots, where = {}] of items) {
     const i = doc.indexOf(MARK)
     if (i >= 0) doc = doc.slice(0, i).trimEnd() + "\n"
     const rootsText = roots.map((r) => "`" + r + "`").join(L.sep)
-    const rows = Object.entries(data[L.loc]).map(([k, v]) => `| \`${k}\` | ${v.startsWith('"') ? escapeMdx(JSON.parse(v)) : "`" + v.replace(/\|/g, "\\|") + "`"} |`)
+    const rows = Object.entries(data[L.loc]).map(([k, v]) => `| \`${k}\` | ${v.startsWith('"') ? escapeMdx(JSON.parse(v)) : inlineCode(v)} |`)
     const propRows = L.extra.map((r) => r.replace("Partial<M>", `Partial<${M}>`).replace("messages.KEY", `messages.${key}`))
     const section = [
       MARK, "", `## ${L.h}`, "", L.intro(rootsText, key, M), "",
