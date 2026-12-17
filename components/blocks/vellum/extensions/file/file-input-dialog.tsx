@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import type { FileStorageAdapter } from "../../storage"
+import { storageErrorMessage, type FileStorageAdapter } from "../../storage"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
@@ -79,11 +79,7 @@ function FileInput({
         })
     } catch (error) {
       if (!controller.signal.aborted)
-        setError(
-          error instanceof Error && error.message
-            ? error.message
-            : m.fileFailed,
-        )
+        setError(storageErrorMessage(error) ?? m.fileFailed)
     } finally {
       if (pending.current === controller) {
         pending.current = null

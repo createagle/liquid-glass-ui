@@ -74,6 +74,26 @@ El editor nunca borra archivos almacenados, ni siquiera al quitar una imagen, po
 
 > **Sobre la demo interactiva**: al ser este sitio de documentación una exportación estática sin backend, la vista previa usa **IndexedDB** del navegador para simular subidas (`idb:<nodeType>/…`, hasta 10 MB por archivo). Los archivos permanecen solo en tu navegador, así que puedes probar directamente el progreso de subida, las claves de almacenamiento y el cambio entre en línea y subido. En producción, sustitúyelo por tu servidor o almacenamiento de objetos (Cloudflare R2, S3 o Supabase Storage).
 
+### Permisos y mensajes de error
+
+Cuando un callback del `FileStorageAdapter` (`upload`, `resolve`, `fetchRemote`) lanza un `VellumStorageError`, el editor y la vista de lectura muestran su mensaje tal cual donde ocurrió el fallo: en lugar de la imagen o el diagrama, en la vista previa del adjunto, o en el diálogo de subida o el aviso. Cualquier otro error muestra el texto localizado integrado, de modo que los detalles internos de la red o del SDK nunca llegan al usuario. El mensaje que devuelve `validate` también se muestra tal cual.
+
+```tsx
+import { VellumStorageError, type FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  // …
+  async resolve(key, { signal }) {
+    const response = await fetch(`/api/files/url?key=${encodeURIComponent(key)}`, { signal });
+    if (response.status === 403) throw new VellumStorageError('No tienes permiso para ver este archivo');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`); // muestra el texto integrado «no se pudo cargar»
+    return (await response.json()).url;
+  },
+};
+```
+
+Los fallos no se guardan en caché: una vez concedido el permiso, el recurso se carga la próxima vez que se abra la página.
+
 ## En línea o subido
 
 **Todo el recurso** de un nodo de imagen, Excalidraw, draw.io o mapa mental puede vivir dentro del documento o en tu almacenamiento:

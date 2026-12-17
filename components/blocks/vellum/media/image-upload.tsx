@@ -11,7 +11,7 @@ import { Upload, UploadTrigger } from "@/components/ui/upload"
 
 import type { VellumMessages } from "../i18n"
 import { INLINE_IMAGE_TYPE, readFileAsDataUrl } from "../resources"
-import type { FileStorageAdapter } from "../storage"
+import { storageErrorMessage, type FileStorageAdapter } from "../storage"
 import { ImageDisplay } from "./image-display"
 
 export interface ImageUploadProps {
@@ -81,11 +81,7 @@ export function ImageUpload({
       if (!pending.signal.aborted) onValueChange(result.value)
     } catch (error) {
       if (!pending.signal.aborted)
-        setError(
-          error instanceof Error && error.message
-            ? error.message
-            : m.imageUploadFailed,
-        )
+        setError(storageErrorMessage(error) ?? m.imageUploadFailed)
     } finally {
       if (controller.current === pending) {
         controller.current = null

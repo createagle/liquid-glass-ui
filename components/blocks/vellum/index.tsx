@@ -393,5 +393,6 @@ export type {
   FileUploadOptions,
   FileUploadResult,
 } from "./storage"
+export { VellumStorageError } from "./storage"
 export type { Attachment as VellumFileAttachment } from "./extensions/file/schema"
 export { requestRemoteFileScan } from "./remote-files"

@@ -22,7 +22,11 @@ import {
   uploadDiagramPayload,
   type DiagramPayload,
 } from "../../resources"
-import type { FileStorageAdapter, StorageNodeType } from "../../storage"
+import {
+  storageErrorMessage,
+  type FileStorageAdapter,
+  type StorageNodeType,
+} from "../../storage"
 import { clampDiagramHeight, type DiagramNodeConfig } from "./diagram-node"
 import { MindMapNodeViewer } from "./mind-map/mindmap-node-viewer"
 import { PannableSvgViewer } from "./viewer/pannable-svg-view"
@@ -46,7 +50,7 @@ export type DiagramEditDialogComponent =
 type StoredDiagram =
   | { src: string; status: "loading" }
   | { src: string; status: "ready"; payload: DiagramPayload }
-  | { src: string; status: "error" }
+  | { src: string; status: "error"; message?: string }
 
 /** 上传模式：按 key 取回整份图表；内嵌模式（src 为空）返回 null。 */
 function useStoredDiagram(
@@ -66,8 +70,9 @@ function useStoredDiagram(
       (payload) => {
         if (!cancelled) setState({ src, status: "ready", payload })
       },
-      () => {
-        if (!cancelled) setState({ src, status: "error" })
+      (error: unknown) => {
+        if (!cancelled)
+          setState({ src, status: "error", message: storageErrorMessage(error) })
       },
     )
     return () => {
@@ -120,6 +125,7 @@ function DiagramViewBase({
     : ((node.attrs.svg as string) ?? "")
   const loading = stored?.status === "loading"
   const loadFailed = stored?.status === "error"
+  const loadError = stored?.status === "error" ? stored.message : undefined
   const attrHeight = clampDiagramHeight(node.attrs.height)
   const height = draftHeight ?? attrHeight
   const hasContent = Boolean(data && config.name === "mindMap") || Boolean(svg)
@@ -172,7 +178,7 @@ function DiagramViewBase({
       } catch (error) {
         toast.add({
           title: m.resourceUploadFailed,
-          description: error instanceof Error ? error.message : undefined,
+          description: storageErrorMessage(error),
           type: "error",
         })
       } finally {
@@ -254,8 +260,9 @@ function DiagramViewBase({
         <PannableSvgViewer svg={svg} height={height} />
       ) : loading || loadFailed ? (
         <div
+          role={loading ? "status" : "alert"}
           style={{ height }}
-          className="flex w-full items-center justify-center gap-2 text-sm text-muted-foreground"
+          className="flex w-full items-center justify-center gap-2 px-4 text-center text-sm text-muted-foreground"
         >
           {loading ? (
             <>
@@ -263,7 +270,7 @@ function DiagramViewBase({
               {m.diagramLoading}
             </>
           ) : (
-            m.diagramLoadFailed
+            loadError ?? m.diagramLoadFailed
           )}
         </div>
       ) : (

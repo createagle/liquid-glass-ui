@@ -76,6 +76,26 @@ const storage: FileStorageAdapter = {
 
 > **라이브 데모의 저장소 구현 안내**: 이 문서 사이트는 백엔드가 없는 정적 사이트이므로, 위 데모에서는 브라우저의 **IndexedDB**로 서버 업로드를 시뮬레이션합니다(`idb:<nodeType>/…` 키, 파일당 최대 10 MB). 업로드한 파일은 현재 브라우저에만 저장되어 업로드 진행률, 저장 키, 포함/업로드 전환을 바로 테스트할 수 있으며, 실제 서비스에서는 자체 서버나 오브젝트 스토리지(Cloudflare R2, S3, Supabase Storage 등)로 교체해 사용하세요.
 
+### 권한과 오류 메시지
+
+`FileStorageAdapter` 콜백(`upload`, `resolve`, `fetchRemote`)이 `VellumStorageError`를 던지면 편집기와 읽기 화면은 실패한 위치에 그 메시지를 그대로 표시합니다. 이미지와 다이어그램은 해당 자리에, 첨부 파일은 미리보기 창에, 업로드 실패는 업로드 대화상자나 알림에 표시됩니다. 그 밖의 오류는 내장된 현지화 문구를 표시하므로 네트워크나 SDK의 내부 오류가 사용자에게 노출되지 않습니다. `validate`가 반환한 문구도 그대로 표시됩니다.
+
+```tsx
+import { VellumStorageError, type FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  // …
+  async resolve(key, { signal }) {
+    const response = await fetch(`/api/files/url?key=${encodeURIComponent(key)}`, { signal });
+    if (response.status === 403) throw new VellumStorageError('이 파일을 볼 권한이 없습니다');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`); // 내장된 '불러올 수 없음' 문구 표시
+    return (await response.json()).url;
+  },
+};
+```
+
+불러오기 실패는 캐시되지 않으므로 권한을 부여한 뒤 페이지를 다시 열면 정상적으로 표시됩니다.
+
 ## 포함과 업로드
 
 이미지, Excalidraw, draw.io, 마인드맵 노드의 **리소스 전체**는 문서에 포함할 수도, 저장소에 업로드할 수도 있습니다.

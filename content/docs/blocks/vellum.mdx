@@ -74,6 +74,26 @@ The editor never deletes stored files — not even when an image is removed, sin
 
 > **About the live demo**: Because this documentation site is statically exported without a backend, the preview above uses the browser's **IndexedDB** to simulate server uploads (`idb:<nodeType>/…` keys, up to 10 MB per file). Files stay only in your local browser so you can test upload progress, storage keys, and inline/upload switching directly; in production, replace it with your own server or object storage (such as Cloudflare R2, S3, or Supabase Storage).
 
+### Permissions and error messages
+
+When a `FileStorageAdapter` callback (`upload`, `resolve`, `fetchRemote`) throws a `VellumStorageError`, the editor and the reading view show its message as-is where the failure happened: in place of the image or diagram, in the attachment preview, or in the upload dialog or toast. Any other error shows the built-in localized text, so network and SDK internals never reach users. A message returned from `validate` is shown as-is too.
+
+```tsx
+import { VellumStorageError, type FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  // …
+  async resolve(key, { signal }) {
+    const response = await fetch(`/api/files/url?key=${encodeURIComponent(key)}`, { signal });
+    if (response.status === 403) throw new VellumStorageError('You don’t have permission to view this file');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`); // shows the built-in “unable to load” text
+    return (await response.json()).url;
+  },
+};
+```
+
+Failures aren’t cached: once permission is granted, the resource loads the next time the page is opened.
+
 ## Inline or upload
 
 The **whole resource** of an image, Excalidraw, draw.io or mind map node can live inside the document or in your storage:

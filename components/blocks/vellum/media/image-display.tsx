@@ -6,7 +6,11 @@ import { EyeIcon } from "lucide-react"
 import { cn } from "cn"
 
 import type { VellumMessages } from "../i18n"
-import { isDirectUrl, type FileStorageAdapter } from "../storage"
+import {
+  isDirectUrl,
+  storageErrorMessage,
+  type FileStorageAdapter,
+} from "../storage"
 import { openImageFullscreen } from "./fullscreen"
 import { observeOnceInView } from "./observe-in-view"
 
@@ -61,11 +65,13 @@ export function ImageDisplay({
 }: ImageDisplayProps) {
   const { ref: visibilityRef, inView } = useInView()
   const shouldLoad = loadingMode === "eager" || inView
-  const [state, setState] = React.useState({
-    value: "",
-    url: "",
-    failed: false,
-  })
+  const [state, setState] = React.useState<{
+    value: string
+    url: string
+    failed: boolean
+    /** Text from a `VellumStorageError` thrown by `resolve`. */
+    error?: string
+  }>({ value: "", url: "", failed: false })
   const value = typeof src === "string" ? src : ""
   const direct = isDirectUrl(value)
   React.useEffect(() => {
@@ -75,9 +81,14 @@ export function ImageDisplay({
       (url) => {
         if (!controller.signal.aborted) setState({ value, url, failed: false })
       },
-      () => {
+      (error: unknown) => {
         if (!controller.signal.aborted)
-          setState({ value, url: "", failed: true })
+          setState({
+            value,
+            url: "",
+            failed: true,
+            error: storageErrorMessage(error),
+          })
       },
     )
     return () => controller.abort()
@@ -127,7 +138,7 @@ export function ImageDisplay({
   )
     return (
       <span role="status" className="text-sm text-muted-foreground">
-        {text.imageLoadFailed}
+        {(state.value === value && state.error) || text.imageLoadFailed}
       </span>
     )
   if (!url)

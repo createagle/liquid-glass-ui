@@ -7,7 +7,11 @@ import {
   readFileAsDataUrl,
   type ResourceSettings,
 } from "../resources"
-import type { FileStorageAdapter, StorageNodeType } from "../storage"
+import {
+  VellumStorageError,
+  type FileStorageAdapter,
+  type StorageNodeType,
+} from "../storage"
 
 /** 带外链的节点类型：图片和附件的 src 可以换成本站存储的 key。 */
 const REMOTE_NODE_TYPES = ["image", "file"] as const
@@ -301,7 +305,7 @@ export async function storeLocalFiles(
           } else {
             const context = { nodeType: item.nodeType }
             const rejected = adapter!.validate?.(file, context)
-            if (rejected) throw new Error(rejected)
+            if (rejected) throw new VellumStorageError(rejected)
             src = (await adapter!.upload(file, context)).value
           }
           replaceRemoteFile(editor, item.src, {

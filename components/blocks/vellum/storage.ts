@@ -60,6 +60,25 @@ export interface FileStorageAdapter {
   isOwnUrl?: (url: URL, context: StorageContext) => boolean
 }
 
+/**
+ * Throw from any adapter callback (`upload`, `resolve`, `fetchRemote`) to show
+ * `message` to the user as-is — e.g. "You don't have permission to view this
+ * file". Any other error shows the editor's own localized text, so network
+ * and SDK internals never reach the UI. A string returned from `validate` is
+ * shown as-is too.
+ */
+export class VellumStorageError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options)
+    this.name = "VellumStorageError"
+  }
+}
+
+/** The text to show for a storage failure, or `undefined` to use the built-in one. */
+export function storageErrorMessage(error: unknown): string | undefined {
+  return error instanceof VellumStorageError && error.message ? error.message : undefined
+}
+
 /** Values that can be displayed as-is, without asking the adapter. */
 export function isDirectUrl(value: string): boolean {
   return /^(https?:\/\/|blob:|data:image\/|\/(?!\/))/i.test(value)

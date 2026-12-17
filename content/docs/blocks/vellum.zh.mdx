@@ -75,6 +75,26 @@ const storage: FileStorageAdapter = {
 
 > **关于在线示例的存储实现**：本文档站为纯静态导出，没有内置后端服务，因此上方示例使用浏览器本地的 **IndexedDB** 模拟文件上传（存储标识为 `idb:<nodeType>/…`，单文件上限 10 MB）。上传的图片、附件与图表仅保存在当前浏览器中，可直接体验上传进度、存储标识及「内嵌 ↔ 上传」切换；实际业务中请替换为自己的服务端或对象存储（如 Cloudflare R2、S3、Supabase Storage 等）。
 
+### 权限与错误提示
+
+`FileStorageAdapter` 的回调（`upload`、`resolve`、`fetchRemote`）抛出 `VellumStorageError` 时，编辑器与阅读态会在出错的位置原样显示它的信息：图片与图表显示在原位，附件显示在预览窗口，上传失败显示在上传对话框或提示里。其他异常一律显示内置的本地化文案，不会把网络或 SDK 的内部错误展示给用户。`validate` 返回的文案同样原样显示。
+
+```tsx
+import { VellumStorageError, type FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  // …
+  async resolve(key, { signal }) {
+    const response = await fetch(`/api/files/url?key=${encodeURIComponent(key)}`, { signal });
+    if (response.status === 403) throw new VellumStorageError('你没有权限查看此文件');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`); // 显示内置的“无法加载”文案
+    return (await response.json()).url;
+  },
+};
+```
+
+加载失败不会被缓存，授权之后再次打开页面即可正常显示。
+
 ## 内嵌与上传
 
 图片、Excalidraw、draw.io 与思维导图节点的**整份资源**可以内嵌在文档里，也可以上传到你的存储：

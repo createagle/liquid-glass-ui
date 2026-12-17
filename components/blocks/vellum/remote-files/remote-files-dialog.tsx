@@ -4,7 +4,11 @@ import * as React from "react"
 import type { Editor } from "@tiptap/core"
 import { CheckIcon, FileIcon, ImageOffIcon, LinkIcon } from "lucide-react"
 
-import type { FileStorageAdapter } from "../storage"
+import {
+  storageErrorMessage,
+  VellumStorageError,
+  type FileStorageAdapter,
+} from "../storage"
 import { ImageDisplay } from "../media/image-display"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -89,14 +93,14 @@ function RemoteFilesContent({ editor, files, adapter, messages: m, onClose }: Re
       if (!signal.aborted)
         setStatus(file.url, {
           state: "failed",
-          error: error instanceof Error && error.message ? error.message : m.remoteFilesBlocked,
+          error: storageErrorMessage(error) ?? m.remoteFilesBlocked,
         })
       return false
     }
     try {
       const nodeType = remoteNodeType(file)
       const rejected = adapter.validate?.(local, { nodeType })
-      if (rejected) throw new Error(rejected)
+      if (rejected) throw new VellumStorageError(rejected)
       const result = await adapter.upload(local, {
         nodeType,
         signal,
@@ -114,7 +118,7 @@ function RemoteFilesContent({ editor, files, adapter, messages: m, onClose }: Re
       if (!signal.aborted)
         setStatus(file.url, {
           state: "failed",
-          error: error instanceof Error && error.message ? error.message : m.fileFailed,
+          error: storageErrorMessage(error) ?? m.fileFailed,
         })
       return false
     }

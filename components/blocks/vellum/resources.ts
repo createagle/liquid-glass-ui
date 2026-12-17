@@ -1,7 +1,13 @@
 import type { Editor } from "@tiptap/core"
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model"
 
-import { isDirectUrl, type FileStorageAdapter, type StorageNodeType } from "./storage"
+import {
+  isDirectUrl,
+  storageErrorMessage,
+  VellumStorageError,
+  type FileStorageAdapter,
+  type StorageNodeType,
+} from "./storage"
 
 /**
  * 图片与图表节点的整份资源存在哪里：
@@ -26,13 +32,13 @@ export class InlineImageUnsupportedError extends Error {
   }
 }
 
-/** 错误转成 toast 描述：已知错误用本地化文案。 */
+/** 错误转成 toast 描述：已知错误用本地化文案，适配器的 `VellumStorageError` 原样显示，其余不加描述。 */
 export function describeResourceError(
   error: unknown,
   messages: { imageInlineUnsupported: string },
 ) {
   if (error instanceof InlineImageUnsupportedError) return messages.imageInlineUnsupported
-  return error instanceof Error && error.message ? error.message : undefined
+  return storageErrorMessage(error)
 }
 
 export interface DiagramPayload {
@@ -99,7 +105,7 @@ async function uploadFile(
   signal?: AbortSignal,
 ) {
   const rejected = adapter.validate?.(file, { nodeType })
-  if (rejected) throw new Error(rejected)
+  if (rejected) throw new VellumStorageError(rejected)
   return (await adapter.upload(file, { nodeType, signal })).value
 }
 

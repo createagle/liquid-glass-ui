@@ -74,6 +74,26 @@ const storage: FileStorageAdapter = {
 
 > **حول العرض التفاعلي**: لأن موقع التوثيق هذا مُصدَّر بشكل ثابت دون خادم خلفي، تستخدم المعاينة **IndexedDB** في المتصفح لمحاكاة الرفع (`idb:<nodeType>/…` حتى 10 ميجابايت لكل ملف). تبقى الملفات في متصفحك المحلي فقط، فيمكنك تجربة تقدّم الرفع ومفاتيح التخزين والتبديل بين المضمّن والمرفوع مباشرةً. في الإنتاج استبدله بخادمك أو خدمة تخزين كائنات (Cloudflare R2 أو S3 أو Supabase Storage).
 
+### الأذونات ورسائل الخطأ
+
+عندما يرمي أحد استدعاءات `FileStorageAdapter` (`upload` أو `resolve` أو `fetchRemote`) خطأً من نوع `VellumStorageError`، يعرض المحرّر ووضع القراءة رسالته كما هي في موضع الإخفاق: مكان الصورة أو المخطط، أو في معاينة المرفق، أو في نافذة الرفع أو الإشعار. أمّا أي خطأ آخر فيُعرض له النص المترجم المدمج، فلا تصل تفاصيل الشبكة أو حزمة SDK الداخلية إلى المستخدم. وتُعرض الرسالة التي يعيدها `validate` كما هي أيضًا.
+
+```tsx
+import { VellumStorageError, type FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  // …
+  async resolve(key, { signal }) {
+    const response = await fetch(`/api/files/url?key=${encodeURIComponent(key)}`, { signal });
+    if (response.status === 403) throw new VellumStorageError('ليس لديك إذن لعرض هذا الملف');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`); // يعرض النص المدمج «تعذّر التحميل»
+    return (await response.json()).url;
+  },
+};
+```
+
+لا تُخزَّن حالات الإخفاق مؤقتًا: بعد منح الإذن يُحمَّل المورد عند فتح الصفحة في المرة التالية.
+
 ## مضمّن أم مرفوع
 
 يمكن حفظ **كامل مورد** عقدة الصورة أو Excalidraw أو draw.io أو الخريطة الذهنية داخل المستند أو في تخزينك:

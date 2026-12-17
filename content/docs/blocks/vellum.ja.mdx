@@ -75,6 +75,26 @@ const storage: FileStorageAdapter = {
 
 > **デモのストレージ実装について**：このドキュメントサイトはバックエンドを持たない静的サイトのため、上のデモではブラウザの **IndexedDB** でサーバーアップロードを模擬しています（保存キーは `idb:<nodeType>/…`、1 ファイル最大 10 MB）。アップロードしたファイルはお使いのブラウザ内にのみ保存され、進捗表示・保存キー・埋め込み／アップロード切り替えをそのまま試せます。本番環境では自前のサーバーやオブジェクトストレージ（Cloudflare R2、S3、Supabase Storage など）に置き換えてください。
 
+### 権限とエラーメッセージ
+
+`FileStorageAdapter` のコールバック（`upload`・`resolve`・`fetchRemote`）が `VellumStorageError` を投げると、エディターと閲覧ビューはそのメッセージを失敗した場所にそのまま表示します。画像と図はその位置に、添付ファイルはプレビューウィンドウに、アップロードの失敗はアップロードダイアログまたは通知に表示されます。それ以外のエラーには組み込みのローカライズ済み文言を表示するため、ネットワークや SDK の内部エラーがユーザーに見えることはありません。`validate` が返した文言もそのまま表示されます。
+
+```tsx
+import { VellumStorageError, type FileStorageAdapter } from '@/components/blocks/vellum';
+
+const storage: FileStorageAdapter = {
+  // …
+  async resolve(key, { signal }) {
+    const response = await fetch(`/api/files/url?key=${encodeURIComponent(key)}`, { signal });
+    if (response.status === 403) throw new VellumStorageError('このファイルを閲覧する権限がありません');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`); // 組み込みの「読み込めません」文言を表示
+    return (await response.json()).url;
+  },
+};
+```
+
+読み込みの失敗はキャッシュされないため、権限を付与した後にページを開き直せば正しく表示されます。
+
 ## 埋め込みとアップロード
 
 画像、Excalidraw、draw.io、マインドマップのノードは、**リソース全体**をドキュメントに埋め込むことも、ストレージにアップロードすることもできます。

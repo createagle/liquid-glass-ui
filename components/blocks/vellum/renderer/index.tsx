@@ -14,6 +14,7 @@ import type { Attachment } from "../extensions/file/schema"
 
 import {
   isDirectUrl,
+  storageErrorMessage,
   type FileStorageAdapter,
   type StorageNodeType,
 } from "../storage"
@@ -157,6 +158,7 @@ function deferImages(html: string) {
 function loadImagesWhenVisible(
   root: HTMLElement,
   adapter: FileStorageAdapter | undefined,
+  failedLabel: string,
 ) {
   const controller = new AbortController()
   const cleanups: Array<() => void> = []
@@ -164,6 +166,23 @@ function loadImagesWhenVisible(
     const src = img.getAttribute("data-image-src") ?? ""
     if (!src) return
     const done = () => img.removeAttribute("data-image-loading")
+    /** 换不到地址时把图片换成一行说明：无权限等原因由适配器的 `VellumStorageError` 给出。 */
+    const fail = (error?: unknown) => {
+      img.setAttribute("data-storage-image", "error")
+      done()
+      const notice = document.createElement("span")
+      notice.setAttribute("role", "status")
+      notice.setAttribute("data-storage-image-error", "")
+      notice.textContent = storageErrorMessage(error) ?? failedLabel
+      const width = Number(img.getAttribute("width"))
+      if (width > 0) notice.style.width = `${width}px`
+      img.style.display = "none"
+      img.after(notice)
+      cleanups.push(() => {
+        notice.remove()
+        img.style.removeProperty("display")
+      })
+    }
     img.addEventListener("load", done, { once: true })
     img.addEventListener("error", done, { once: true })
     cleanups.push(() => {
@@ -182,8 +201,7 @@ function loadImagesWhenVisible(
         return
       }
       if (!adapter) {
-        img.setAttribute("data-storage-image", "error")
-        done()
+        fail()
         return
       }
       img.setAttribute("data-storage-image", "resolving")
@@ -193,10 +211,9 @@ function loadImagesWhenVisible(
           img.src = url
           img.removeAttribute("data-storage-image")
         },
-        () => {
+        (error: unknown) => {
           if (controller.signal.aborted || !root.contains(img)) return
-          img.setAttribute("data-storage-image", "error")
-          done()
+          fail(error)
         },
       )
     }))
@@ -335,10 +352,11 @@ async function hydrateStoredDiagrams(
         node.setAttribute("data-source", payload.data)
         node.innerHTML =
           nodeType === "mindMap" ? "" : sanitizeVellumHtml(payload.svg)
-      } catch {
+      } catch (error) {
         const message = document.createElement("p")
-        message.className = "py-8 text-center text-sm text-muted-foreground"
-        message.textContent = failedLabel
+        message.setAttribute("role", "status")
+        message.className = "px-4 py-8 text-center text-sm text-muted-foreground"
+        message.textContent = storageErrorMessage(error) ?? failedLabel
         node.replaceChildren(message)
       }
     }),
@@ -606,7 +624,11 @@ function VellumRendererRoot({
         label.replaceChildren(checkbox)
       })
     mountBlockIcons(root)
-    const cleanupImages = loadImagesWhenVisible(root, adapterRef.current)
+    const cleanupImages = loadImagesWhenVisible(
+      root,
+      adapterRef.current,
+      messagesRef.current.imageLoadFailed,
+    )
     enhanceImagePreviews(root, messagesRef.current.diagramFullscreen)
     return () => {
       cancelled = true
