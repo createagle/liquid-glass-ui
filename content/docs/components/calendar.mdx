@@ -66,6 +66,8 @@ On phones the calendar is centered in a bottom `Drawer`. A date field inside a d
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `mode` | `'single' \| 'multiple' \| 'range'` | — | Date selection mode (inherited from `react-day-picker`) |
+| `rangeEdge` | `'start' \| 'end'` | — | `mode="range"`: the end the next click sets. Clicks alternate start → end regardless of where they land, and hovering previews the resulting range (the new end is outlined, dropped days fade). Pass with `onRangeEdgeChange` to let users choose which end to edit (e.g. "Start" / "End" fields). Ignored when `min`, `max` or `excludeDisabled` is set |
+| `onRangeEdgeChange` | `(edge: 'start' \| 'end') => void` | — | Called after a click changes the end to edit |
 | `locale` | `LiquidGlassLocaleInput \| Locale` | Global `locale` | Calendar language. A language tag (`'ja'`, `'zh-CN'`, …) formats month / weekday names, week start and RTL with `Intl`; a `react-day-picker/locale` object is used as is. Defaults to `<LiquidGlassProvider locale>` |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface. Auto-switches to Over-Glass on glass surfaces |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Header month/year display mode (supports dropdown jumps) |

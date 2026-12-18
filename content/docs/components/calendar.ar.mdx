@@ -66,6 +66,8 @@ npx shadcn@latest add @liquid-glass/calendar
 | الخاصية | النوع | الافتراضي | الوصف |
 | :--- | :--- | :--- | :--- |
 | `mode` | `'single' \| 'multiple' \| 'range'` | — | وضع تحديد التاريخ (موروث من `react-day-picker`) |
+| `rangeEdge` | `'start' \| 'end'` | — | مع `mode="range"`، الطرف الذي تعيّنه النقرة التالية. تتناوب النقرات بين البداية ← النهاية أيًّا كان موضعها، ويعرض التمرير معاينة للنطاق الناتج (يُحاط الطرف الجديد بإطار وتبهت الأيام المستبعدة). استخدمه مع `onRangeEdgeChange` ليختار المستخدم الطرف المراد تعديله (مثل حقلي «البداية» / «النهاية»). يُتجاهل عند تعيين `min` أو `max` أو `excludeDisabled` |
+| `onRangeEdgeChange` | `(edge: 'start' \| 'end') => void` | — | يُستدعى عندما تغيّر نقرة الطرفَ المراد تعديله |
 | `locale` | `LiquidGlassLocaleInput \| Locale` | `locale` العام | لغة التقويم. ينسّق وسم اللغة (`'ja'`، `'zh-CN'`، …) أسماء الأشهر والأيام وبداية الأسبوع واتجاه RTL عبر `Intl`؛ ويُستخدم كائن `react-day-picker/locale` كما هو. الافتراضي `<LiquidGlassProvider locale>` |
 | `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100%. يتحول تلقائيًا إلى Over-Glass على الأسطح الزجاجية |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | وضع عرض الشهر/السنة في الترويسة (يدعم القوائم المنسدلة) |

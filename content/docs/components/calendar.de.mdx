@@ -66,6 +66,8 @@ Auf Smartphones steht der Kalender mittig im unteren `Drawer`. Ein Datumsfeld im
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
 | `mode` | `'single' \| 'multiple' \| 'range'` | — | Modus der Datumsauswahl (geerbt von `react-day-picker`) |
+| `rangeEdge` | `'start' \| 'end'` | — | Bei `mode="range"` das Ende, das der nächste Klick setzt. Klicks wechseln unabhängig von der Position zwischen Start → Ende, beim Überfahren wird der resultierende Bereich als Vorschau gezeigt (das neue Ende umrandet, herausfallende Tage abgeblendet). Zusammen mit `onRangeEdgeChange` können Nutzer das zu bearbeitende Ende wählen (z. B. Felder „Start“ / „Ende“). Wird ignoriert, wenn `min`, `max` oder `excludeDisabled` gesetzt ist |
+| `onRangeEdgeChange` | `(edge: 'start' \| 'end') => void` | — | Wird aufgerufen, wenn ein Klick das zu bearbeitende Ende ändert |
 | `locale` | `LiquidGlassLocaleInput \| Locale` | Globales `locale` | Kalendersprache. Ein Sprach-Tag (`'ja'`, `'zh-CN'`, …) formatiert Monats-/Wochentagsnamen, Wochenbeginn und RTL per `Intl`; ein `react-day-picker/locale`-Objekt wird direkt verwendet. Standardmäßig `<LiquidGlassProvider locale>` |
 | `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche. Wechselt auf Glasflächen automatisch zu Over-Glass |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Darstellungsmodus für Monat/Jahr im Kopf (unterstützt Dropdown-Sprünge) |

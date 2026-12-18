@@ -66,6 +66,8 @@ Su smartphone il calendario è centrato nel `Drawer` inferiore. Un campo data de
 | Prop | Tipo | Predefinito | Descrizione |
 | :--- | :--- | :--- | :--- |
 | `mode` | `'single' \| 'multiple' \| 'range'` | — | Modalità di selezione date (ereditata da `react-day-picker`) |
+| `rangeEdge` | `'start' \| 'end'` | — | Con `mode="range"`, l'estremo impostato dal prossimo clic. I clic si alternano inizio → fine indipendentemente da dove cadono, e al passaggio del puntatore viene mostrata l'anteprima dell'intervallo risultante (il nuovo estremo è contornato, i giorni esclusi sbiadiscono). Con `onRangeEdgeChange` l'utente può scegliere quale estremo modificare (ad es. campi «Inizio» / «Fine»). Ignorato se è impostato `min`, `max` o `excludeDisabled` |
+| `onRangeEdgeChange` | `(edge: 'start' \| 'end') => void` | — | Chiamato quando un clic cambia l'estremo da modificare |
 | `locale` | `LiquidGlassLocaleInput \| Locale` | `locale` globale | Lingua del calendario. Un tag lingua (`'ja'`, `'zh-CN'`, …) formatta nomi di mesi/giorni, inizio settimana e RTL con `Intl`; un oggetto `react-day-picker/locale` è usato così com'è. Predefinito `<LiquidGlassProvider locale>` |
 | `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro; `false` renderizza una superficie 100% opaca. Passa automaticamente a Over-Glass sulle superfici in vetro |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | Modalità di visualizzazione mese/anno nell'intestazione (supporta menu a discesa) |

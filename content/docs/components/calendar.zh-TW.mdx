@@ -69,6 +69,8 @@ npx shadcn@latest add @liquid-glass/calendar
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
 | `mode` | `'single' \| 'multiple' \| 'range'` | — | 日期選擇模式（繼承自 `react-day-picker`） |
+| `rangeEdge` | `'start' \| 'end'` | — | `mode="range"` 時下一次點擊設定哪一端。點擊按「開始 → 結束」輪流設定，與點在範圍內外無關；懸停時預覽點擊後的範圍（新端點加描邊，會被移出的日期變淡）。搭配 `onRangeEdgeChange` 可讓使用者自己選要改的一端（如「開始 / 結束」兩格）。設定了 `min`、`max` 或 `excludeDisabled` 時不生效 |
+| `onRangeEdgeChange` | `(edge: 'start' \| 'end') => void` | — | 點擊後，要設定的一端變化時回呼 |
 | `locale` | `LiquidGlassLocaleInput \| Locale` | 全局 `locale` | 日曆語言。傳語言標籤（`'ja'`、`'zh-CN'` 等）時用 `Intl` 格式化月份 / 星期名稱、每周首日與 RTL；傳 `react-day-picker/locale` 的 Locale 對象則原樣使用。預設跟隨 `<LiquidGlassProvider locale>` |
 | `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | 頂部年月標題樣式（支援下拉快速跳轉） |

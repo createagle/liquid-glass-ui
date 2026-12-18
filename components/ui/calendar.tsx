@@ -5,9 +5,11 @@ import { cn } from "cn"
 import {
   DayPicker,
   getDefaultClassNames,
+  type DateRange,
   type DayButton,
   type DropdownProps,
   type Locale,
+  type Modifiers,
 } from "react-day-picker"
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
@@ -150,6 +152,37 @@ const CALENDAR_MESSAGES: Record<LiquidGlassLocale, CalendarMessages> = {
   },
 }
 
+/** `mode="range"`: the end of the range the next click sets. */
+export type CalendarRangeEdge = "start" | "end"
+
+/**
+ * The range after clicking `date` while editing `edge`. Clicks alternate start → end:
+ * the start keeps the end unless it moves past it, the end restarts the range when it
+ * falls before the start. Unlike react-day-picker's default, where a click is applied
+ * to the end whenever it lands after the start, the result never depends on where the
+ * click lands relative to the current range.
+ */
+export function pickRangeEdge(
+  range: DateRange | undefined,
+  date: Date,
+  edge: CalendarRangeEdge
+): { range: DateRange; edge: CalendarRangeEdge } {
+  const from = range?.from
+  const to = range?.to
+  const day = (value: Date) =>
+    new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime()
+  if (!from || edge === "start") {
+    return {
+      range: { from: date, to: to && day(date) <= day(to) ? to : undefined },
+      edge: "end",
+    }
+  }
+  if (day(date) < day(from)) {
+    return { range: { from: date, to: undefined }, edge: "end" }
+  }
+  return { range: { from, to: date }, edge: "start" }
+}
+
 // Keeps DayPicker's `mode` union intact (a plain `Omit` would collapse it).
 type DayPickerPropsWithoutLocale<T = React.ComponentProps<typeof DayPicker>> =
   T extends unknown ? Omit<T, "locale"> : never
@@ -166,6 +199,14 @@ type CalendarImplProps = DayPickerPropsWithoutLocale & {
    * @default "ghost"
    */
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
+  /**
+   * `mode="range"`: the end the next click sets. Clicks alternate start → end and
+   * days preview the resulting range on hover. Pass it with `onRangeEdgeChange` to
+   * let the user pick the end to edit (e.g. "Start" / "End" fields). Ignored when
+   * `min`, `max` or `excludeDisabled` is set (react-day-picker's own rules apply).
+   */
+  rangeEdge?: CalendarRangeEdge
+  onRangeEdgeChange?: (edge: CalendarRangeEdge) => void
   /**
    * Renders the Apple 27 Liquid Glass container surface when standalone.
    * Inside a Liquid Glass surface (Popover, Drawer, glass Card, ...) it yields
@@ -268,9 +309,12 @@ function CalendarImpl({
   formatters,
   labels,
   components,
+  rangeEdge: rangeEdgeProp,
+  onRangeEdgeChange,
   ...props
 }: CalendarImplProps) {
   const defaultClassNames = getDefaultClassNames()
+  const range = useRangeEdges(props, rangeEdgeProp, onRangeEdgeChange)
   const t = useLiquidGlassTranslation("calendar", CALENDAR_MESSAGES)
   const globalTag = useLiquidGlassLocaleTag()
   // A date-fns locale object wins; otherwise format with Intl in the given
@@ -286,6 +330,103 @@ function CalendarImpl({
   // A surface unless it sits on glass; `glass={false}` renders it opaque
   const glass = !onGlass
   const opaque = glass && !resolvedGlass
+
+  // Stable across renders: new component types would remount every day button (and
+  // the glass backdrop) on each render, e.g. while hovering previews a range.
+  const localeCode = locale?.code ?? intl?.lang
+  const dayPickerComponents = React.useMemo<
+    React.ComponentProps<typeof DayPicker>["components"]
+  >(
+    () => ({
+      Root: ({
+        className: rootClassName,
+        rootRef,
+        children: rootChildren,
+        ...rootProps
+      }) => {
+        return (
+          <div
+            data-slot="calendar"
+            data-glass={glass ? "true" : "false"}
+            ref={rootRef}
+            className={cn(
+              "relative isolate min-h-0 min-w-0 overflow-clip rounded-[24px]",
+              glass
+                ? [
+                    "bg-transparent text-neutral-900 dark:text-white",
+                    "shadow-[0_18px_46px_-10px_rgba(0,0,0,0.18),0_4px_14px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
+                    "dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.62),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
+                  ]
+                : "bg-transparent text-foreground",
+              "in-data-[slot=popover-content]:rounded-none! in-data-[slot=popover-content]:border-0! in-data-[slot=popover-content]:bg-transparent! in-data-[slot=popover-content]:shadow-none!",
+              "in-data-[slot=drawer-content]:rounded-none! in-data-[slot=drawer-content]:border-0! in-data-[slot=drawer-content]:bg-transparent! in-data-[slot=drawer-content]:shadow-none!",
+              "in-data-[slot=card-content]:rounded-none! in-data-[slot=card-content]:border-0! in-data-[slot=card-content]:bg-transparent! in-data-[slot=card-content]:shadow-none!",
+              rootClassName
+            )}
+            {...liquidOpaqueSurfaceProps(opaque)}
+            {...rootProps}
+          >
+            <LiquidOpaqueSurface enabled={opaque}>
+              {glass ? (
+                <LiquidSurfaceBackdrop
+                  radius={24}
+                  bezel={20}
+                  size="medium"
+                />
+              ) : null}
+            </LiquidOpaqueSurface>
+            <OverGlass enabled={glass} opaque={opaque}>
+              {rootChildren}
+            </OverGlass>
+          </div>
+        )
+      },
+      Chevron: ({ className: chevronClassName, orientation, ...chevronProps }) => {
+        if (orientation === "left") {
+          return (
+            <ChevronLeftIcon
+              className={cn("size-4.5 md:size-4", chevronClassName)}
+              {...chevronProps}
+            />
+          )
+        }
+
+        if (orientation === "right") {
+          return (
+            <ChevronRightIcon
+              className={cn("size-4.5 md:size-4", chevronClassName)}
+              {...chevronProps}
+            />
+          )
+        }
+
+        return (
+          <ChevronDownIcon
+            className={cn("size-3.5", chevronClassName)}
+            {...chevronProps}
+          />
+        )
+      },
+      DayButton: ({ ...dayProps }) => (
+        <CalendarDayButton
+          localeCode={locale?.code ?? intl?.lang}
+          {...dayProps}
+        />
+      ),
+      Dropdown: CalendarDropdown,
+      WeekNumber: ({ children: weekChildren, ...weekProps }) => {
+        return (
+          <td {...weekProps}>
+            <div className="flex size-(--cell-size) items-center justify-center text-center text-[11px] text-foreground/45 tabular-nums">
+              {weekChildren}
+            </div>
+          </td>
+        )
+      },
+      ...components,
+    }),
+    [glass, opaque, localeCode, components]
+  )
 
   return (
     <DayPicker
@@ -416,97 +557,118 @@ function CalendarImpl({
         hidden: cn("invisible", defaultClassNames.hidden),
         ...classNames,
       }}
-      components={{
-        Root: ({
-          className: rootClassName,
-          rootRef,
-          children: rootChildren,
-          ...rootProps
-        }) => {
-          return (
-            <div
-              data-slot="calendar"
-              data-glass={glass ? "true" : "false"}
-              ref={rootRef}
-              className={cn(
-                "relative isolate min-h-0 min-w-0 overflow-clip rounded-[24px]",
-                glass
-                  ? [
-                      "bg-transparent text-neutral-900 dark:text-white",
-                      "shadow-[0_18px_46px_-10px_rgba(0,0,0,0.18),0_4px_14px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)]",
-                      "dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.62),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
-                    ]
-                  : "bg-transparent text-foreground",
-                "in-data-[slot=popover-content]:rounded-none! in-data-[slot=popover-content]:border-0! in-data-[slot=popover-content]:bg-transparent! in-data-[slot=popover-content]:shadow-none!",
-                "in-data-[slot=drawer-content]:rounded-none! in-data-[slot=drawer-content]:border-0! in-data-[slot=drawer-content]:bg-transparent! in-data-[slot=drawer-content]:shadow-none!",
-                "in-data-[slot=card-content]:rounded-none! in-data-[slot=card-content]:border-0! in-data-[slot=card-content]:bg-transparent! in-data-[slot=card-content]:shadow-none!",
-                rootClassName
-              )}
-              {...liquidOpaqueSurfaceProps(opaque)}
-              {...rootProps}
-            >
-              <LiquidOpaqueSurface enabled={opaque}>
-                {glass ? (
-                  <LiquidSurfaceBackdrop
-                    radius={24}
-                    bezel={20}
-                    size="medium"
-                  />
-                ) : null}
-              </LiquidOpaqueSurface>
-              <OverGlass enabled={glass} opaque={opaque}>
-                {rootChildren}
-              </OverGlass>
-            </div>
-          )
-        },
-        Chevron: ({ className: chevronClassName, orientation, ...chevronProps }) => {
-          if (orientation === "left") {
-            return (
-              <ChevronLeftIcon
-                className={cn("size-4.5 md:size-4", chevronClassName)}
-                {...chevronProps}
-              />
-            )
-          }
-
-          if (orientation === "right") {
-            return (
-              <ChevronRightIcon
-                className={cn("size-4.5 md:size-4", chevronClassName)}
-                {...chevronProps}
-              />
-            )
-          }
-
-          return (
-            <ChevronDownIcon
-              className={cn("size-3.5", chevronClassName)}
-              {...chevronProps}
-            />
-          )
-        },
-        DayButton: ({ ...dayProps }) => (
-          <CalendarDayButton
-            localeCode={locale?.code ?? intl?.lang}
-            {...dayProps}
-          />
-        ),
-        Dropdown: CalendarDropdown,
-        WeekNumber: ({ children: weekChildren, ...weekProps }) => {
-          return (
-            <td {...weekProps}>
-              <div className="flex size-(--cell-size) items-center justify-center text-center text-[11px] text-foreground/45 tabular-nums">
-                {weekChildren}
-              </div>
-            </td>
-          )
-        },
-        ...components,
-      }}
+      components={dayPickerComponents}
       {...props}
+      // Spread last: replaces the range click rules (an untyped object keeps `mode` intact)
+      {...(range as object)}
     />
   )
+}
+
+/**
+ * `mode="range"`: replaces react-day-picker's click rules with `pickRangeEdge` and
+ * previews the range a click would produce. Returns DayPicker props to spread last.
+ */
+function useRangeEdges(
+  props: DayPickerPropsWithoutLocale,
+  edgeProp: CalendarRangeEdge | undefined,
+  onEdgeChange: ((edge: CalendarRangeEdge) => void) | undefined
+): Record<string, unknown> | null {
+  const active =
+    props.mode === "range" &&
+    props.min === undefined &&
+    props.max === undefined &&
+    !props.excludeDisabled
+  const controlled = active ? (props.selected as DateRange | undefined) : undefined
+  // Uncontrolled like react-day-picker: `selected` left undefined keeps its own state
+  const [own, setOwn] = React.useState<DateRange | undefined>(undefined)
+  // Once the caller holds the value, a later `undefined` means cleared, not "use mine"
+  if (controlled !== undefined && own !== undefined) setOwn(undefined)
+  const current = controlled ?? own
+  const [ownEdge, setOwnEdge] = React.useState<CalendarRangeEdge>(() =>
+    current?.from && !current.to ? "end" : "start"
+  )
+  // Cleared from outside (a "Reset" button): start over
+  if (!current?.from && edgeProp === undefined && ownEdge !== "start") {
+    setOwnEdge("start")
+  }
+  const edge = edgeProp ?? ownEdge
+  const [hovered, setHovered] = React.useState<Date | null>(null)
+
+  if (!active || props.mode !== "range") return null
+
+  const from = current?.from
+  const to = current?.to
+  // The range a click on the hovered day would produce, and the selected days it drops
+  const shift = (date: Date, days: number) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+  let preview: DateRange | undefined
+  let dropped: DateRange | undefined
+  // Compared by calendar day: a date-time range ends at 23:59, not at midnight
+  const day = (date: Date) => shift(date, 0).getTime()
+  if (hovered && from && edge === "end" && day(hovered) > day(from)) {
+    preview = { from, to: hovered }
+    if (to && day(hovered) < day(to)) dropped = { from: shift(hovered, 1), to }
+  } else if (hovered && to && edge === "start" && day(hovered) < day(to)) {
+    preview = { from: hovered, to }
+    if (from && day(hovered) > day(from)) dropped = { from, to: shift(hovered, -1) }
+  }
+  const { onSelect, onDayMouseEnter, onDayMouseLeave, modifiers, modifiersClassNames } =
+    props
+
+  return {
+    selected: current,
+    onSelect: (
+      _next: DateRange | undefined,
+      triggerDate: Date,
+      dayModifiers: Modifiers,
+      event: React.MouseEvent | React.KeyboardEvent
+    ) => {
+      const picked = pickRangeEdge(current, triggerDate, edge)
+      setOwn(picked.range)
+      setOwnEdge(picked.edge)
+      onEdgeChange?.(picked.edge)
+      onSelect?.(picked.range, triggerDate, dayModifiers, event)
+    },
+    onDayMouseEnter: (
+      date: Date,
+      dayModifiers: Modifiers,
+      event: React.MouseEvent
+    ) => {
+      // Only a day that can preview something re-renders the calendar
+      const previewable =
+        !dayModifiers.disabled &&
+        ((edge === "end" && !!from) || (edge === "start" && !!to))
+      const next = previewable ? date : null
+      if (next?.getTime() !== hovered?.getTime()) setHovered(next)
+      onDayMouseEnter?.(date, dayModifiers, event)
+    },
+    onDayMouseLeave: (
+      date: Date,
+      dayModifiers: Modifiers,
+      event: React.MouseEvent
+    ) => {
+      if (hovered) setHovered(null)
+      onDayMouseLeave?.(date, dayModifiers, event)
+    },
+    modifiers: {
+      ...modifiers,
+      range_preview: preview ?? false,
+      range_preview_edge: preview ? (hovered as Date) : false,
+      range_preview_dropped: dropped ?? false,
+    },
+    modifiersClassNames: {
+      ...modifiersClassNames,
+      range_preview:
+        "bg-(--liquid-blue)/[0.07] first:rounded-s-full last:rounded-e-full dark:bg-(--liquid-blue)/[0.12]",
+      // Outlined: the day becomes the new start / end
+      range_preview_edge: cn(
+        edge === "end" ? "rounded-e-full" : "rounded-s-full",
+        "[&>button]:shadow-[inset_0_0_0_1.5px_var(--liquid-blue)]"
+      ),
+      range_preview_dropped: "opacity-40",
+    },
+  }
 }
 
 function CalendarDayButton({

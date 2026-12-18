@@ -67,6 +67,8 @@ npx shadcn@latest add @liquid-glass/calendar
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `mode` | `'single' \| 'multiple' \| 'range'` | — | 日付選択モード（`react-day-picker` 継承） |
+| `rangeEdge` | `'start' \| 'end'` | — | `mode="range"` で次のクリックが設定する端。クリック位置に関係なく「開始 → 終了」の順に交互に設定され、ホバーするとクリック後の範囲をプレビューします（新しい端は枠線付き、外れる日付は薄く表示）。`onRangeEdgeChange` と組み合わせると、編集する端をユーザーが選べます（「開始 / 終了」欄など）。`min`・`max`・`excludeDisabled` 指定時は無効 |
+| `onRangeEdgeChange` | `(edge: 'start' \| 'end') => void` | — | クリックにより編集する端が変わったときに呼ばれます |
 | `locale` | `LiquidGlassLocaleInput \| Locale` | グローバルの `locale` | カレンダーの言語。言語タグ（`'ja'`、`'zh-CN'` など）は `Intl` で月・曜日名、週の開始日、RTL を整形。`react-day-picker/locale` の Locale オブジェクトはそのまま使用。既定は `<LiquidGlassProvider locale>` に追従 |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版。ガラス表面上では自動で Over-Glass |
 | `captionLayout` | `'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years'` | `'label'` | ヘッダーの年月表示形式 |
