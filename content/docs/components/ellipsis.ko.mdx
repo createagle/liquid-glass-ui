@@ -1,0 +1,86 @@
+---
+title: Ellipsis 말줄임
+description: 줄 수나 높이로 텍스트를 자르고 끝에 「…」를 표시합니다. 잘린 동안 마우스를 올리면(터치에서는 길게 누르면) Liquid Glass 툴팁으로 전체 내용을 보여 주며, 마지막 줄 끝에 「더보기 / 접기」 버튼을 둘 수도 있습니다.
+keywords:
+  - Ellipsis
+  - 말줄임
+  - 말줄임표
+  - 여러 줄 자르기
+  - 텍스트 넘침
+  - 더보기
+  - Line Clamp
+  - Truncate
+---
+
+긴 이름, 경로, 설명은 컨테이너를 늘리거나 단어 중간에서 잘립니다. `Ellipsis`는 깔끔하게 자르고 전체 내용은 언제든 볼 수 있게 합니다:
+
+- **줄 수 또는 높이**: `lines`(기본 `1`) 또는 `maxHeight`(px 또는 임의의 CSS 길이, 현재 줄 높이 기준으로 줄 단위로 내림하므로 끝은 항상 「…」). 한 줄은 글자 단위, 여러 줄은 단어 경계에서 자릅니다.
+- **전체 내용 바로 보기**: 잘린 동안 마우스를 올리면(터치에서는 길게 누르면) Liquid Glass `Tooltip`으로 전체 내용을 보여 줍니다. 다 들어가면 아무것도 추가하지 않습니다. `tooltip`으로 내용을 바꾸거나 `tooltip={false}`로 끌 수 있습니다.
+- **더보기 / 접기**: `expandable`을 지정하면 툴팁 대신 마지막 줄 끝에 전환 버튼을 둡니다. `expanded` / `onExpandedChange`로 제어하거나 `defaultExpanded`로 비제어로 쓸 수 있습니다.
+- **항상 정확**: 크기, 내용, 웹 폰트가 바뀌면 다시 측정합니다. 모든 인스턴스가 `ResizeObserver` 하나를 공유하므로 긴 표에서도 가볍습니다.
+
+<ComponentPreview name="ellipsis-demo" />
+
+## 설치 (Shadcn Registry)
+
+```bash title="1. 전체 URL로 직접 설치"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/ellipsis.json
+```
+
+```bash title="2. Registry 등록 후 설치"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/ellipsis
+```
+
+## 더보기 / 접기 [#expandable]
+
+`expandable`을 지정하면 클릭으로 전체 내용을 펼치고, 「접기」 버튼은 마지막 줄 끝에 붙습니다:
+
+<ComponentPreview name="ellipsis-expandable" />
+
+## 컴포넌트에서 사용 [#in-components]
+
+컴포넌트는 텍스트를 자동으로 자르지 않습니다. 긴 텍스트가 들어갈 수 있는 곳에서 호출하는 쪽이 `Ellipsis`로 감싸고, 바깥 요소에 `max-w-full` / `min-w-0`을 지정해 줄어들 수 있게 하세요(`BreadcrumbList`처럼 줄바꿈되는 목록은 `flex-nowrap`도 필요). 예: `<Button className="max-w-full"><PlusIcon /><Ellipsis selectable={false}>…</Ellipsis></Button>`, 셀렉트는 `<SelectValue>{(value) => <Ellipsis>…</Ellipsis>}</SelectValue>`. 너비를 드래그해 보세요:
+
+<ComponentPreview name="ellipsis-in-components" />
+
+## 참고
+
+- flex / grid 자식 안에 둘 때는 그 자식에 `min-w-0`(높이로 자를 때는 `min-h-0`도), 버튼·배지 같은 인라인 요소에는 `max-w-full`을 지정하세요. 그렇지 않으면 전체 텍스트만큼 늘어나 잘리지 않습니다.
+- 기본으로 블록으로 표시되는 `span`이며, `render`로 제목이나 문단으로 바꿀 수 있습니다(예: `render={<h3 />}`).
+- 마우스로는 텍스트를 선택·복사할 수 있습니다. 터치에서는 길게 누르기가 툴팁 표시에 쓰이므로 선택되지 않습니다.
+
+## Props API
+
+### `Ellipsis`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | — | 자를 텍스트(또는 인라인 콘텐츠) |
+| `lines` | `number` | `1` | 표시할 최대 줄 수 |
+| `maxHeight` | `number \| string` | — | 표시할 최대 높이(px 또는 CSS 길이), 줄 단위로 내림하며 `lines`보다 우선 |
+| `expandable` | `boolean` | `false` | 툴팁 대신 끝에 「더보기 / 접기」 버튼 표시 |
+| `expanded` | `boolean` | — | 제어되는 펼침 상태 |
+| `defaultExpanded` | `boolean` | `false` | 비제어일 때의 초기 펼침 상태 |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | 버튼을 누르면 호출 |
+| `tooltip` | `React.ReactNode \| false` | `children` | 잘렸을 때 툴팁 내용, `false`면 끔 |
+| `tooltipProps` | `Partial<TooltipContentProps>` | — | 툴팁 팝업에 전달할 props(`side`, `align`, `className`, `glass` 등) |
+| `onOverflowChange` | `(overflowing: boolean) => void` | — | 잘리기 시작하거나 더 이상 잘리지 않을 때 호출 |
+| `selectable` | `boolean` | `true` | 마우스로 텍스트를 선택할 수 있게 유지, 버튼·탭 등 컨트롤 안에서는 `false` |
+| `render` | `React.ReactElement \| function` | `<span>` | 다른 요소로 렌더링 |
+
+{/* i18n:auto */}
+
+## 언어와 텍스트
+
+`Ellipsis`는 `locale`과 `messages`를 받으며, 모든 하위 파트와 여는 오버레이에 적용되고 전역 `<LiquidGlassProvider locale messages>`보다 우선합니다. 전역으로 텍스트를 덮어쓰려면 Provider의 `messages.ellipsis`에 지정하세요. 자세한 내용은 [다국어](/ko/docs/i18n)를 참고하세요.
+
+| 속성 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 이 컴포넌트의 UI 언어 (모든 BCP 47 태그, 미지원 언어는 영어로 대체) |
+| `messages` | `Partial<EllipsisMessages>` | 텍스트 재정의, 기본 텍스트와 전역 `messages.ellipsis` 위에 병합 |
+
+| 키 | 기본 텍스트 (한국어) |
+| :--- | :--- |
+| `expand` | 더보기 |
+| `collapse` | 접기 |

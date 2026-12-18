@@ -1571,6 +1571,39 @@ export const DEMO_REGISTRY = {
     mobileHeight: 240,
     tabletHeight: 200,
   },
+  'ellipsis-demo': {
+    title: '文本省略',
+    component: dynamic(() =>
+      import('@/components/demos/ellipsis-demos').then((m) => m.EllipsisDemo)
+    ),
+    filePath: 'components/demos/ellipsis-demos.tsx',
+    exportName: 'EllipsisDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/ellipsis',
+    mobileHeight: 360,
+    tabletHeight: 340,
+  },
+  'ellipsis-expandable': {
+    title: '展开 / 收起',
+    component: dynamic(() =>
+      import('@/components/demos/ellipsis-demos').then((m) => m.EllipsisExpandableDemo)
+    ),
+    filePath: 'components/demos/ellipsis-demos.tsx',
+    exportName: 'EllipsisExpandableDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/ellipsis',
+    mobileHeight: 340,
+    tabletHeight: 300,
+  },
+  'ellipsis-in-components': {
+    title: '在组件中使用',
+    component: dynamic(() =>
+      import('@/components/demos/ellipsis-demos').then((m) => m.EllipsisInComponentsDemo)
+    ),
+    filePath: 'components/demos/ellipsis-demos.tsx',
+    exportName: 'EllipsisInComponentsDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/ellipsis',
+    mobileHeight: 760,
+    tabletHeight: 720,
+  },
   'skeleton-demo': {
     title: '占位骨架',
     component: dynamic(() =>

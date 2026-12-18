@@ -1,0 +1,84 @@
+---
+title: Ellipsis
+description: Coupe le texte à un nombre de lignes ou à une hauteur avec « … » à la fin. Tant qu'il est coupé, le survol (appui long sur écran tactile) affiche le texte complet dans une infobulle Liquid Glass, ou un bouton Voir plus / Voir moins se place à la fin de la dernière ligne.
+keywords:
+  - Ellipsis
+  - Points de suspension
+  - Tronquer le texte
+  - Line Clamp
+  - Débordement de texte
+  - Voir plus
+---
+
+Les noms, chemins et descriptions trop longs agrandissent leur conteneur ou sont coupés au milieu d'un mot. `Ellipsis` les coupe proprement et garde le texte complet à portée de geste :
+
+- **Lignes ou hauteur** : `lines` (par défaut `1`) ou `maxHeight` (px ou toute longueur CSS, arrondie à des lignes entières pour que la coupe finisse par « … »). Une ligne coupe au caractère ; plusieurs lignes coupent entre les mots.
+- **Texte complet à la demande** : tant que le texte est coupé, le survol (appui long sur tactile) l'affiche dans un `Tooltip` Liquid Glass ; rien n'est ajouté s'il tient. `tooltip` change le contenu, `tooltip={false}` le désactive.
+- **Voir plus / Voir moins** : `expandable` place un bouton à la fin de la dernière ligne au lieu de l'infobulle, contrôlé avec `expanded` / `onExpandedChange` ou non contrôlé avec `defaultExpanded`.
+- **Toujours juste** : se remesure quand sa taille, son contenu ou les polices web changent (un seul `ResizeObserver` partagé par toutes les instances, les longs tableaux restent légers).
+
+<ComponentPreview name="ellipsis-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/ellipsis.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/ellipsis
+```
+
+## Voir plus / Voir moins [#expandable]
+
+Avec `expandable`, un clic affiche le texte complet et le bouton suit la dernière ligne :
+
+<ComponentPreview name="ellipsis-expandable" />
+
+## Dans les composants [#in-components]
+
+Les composants ne coupent pas leur texte d'eux-mêmes : enveloppez-le dans `Ellipsis` là où un long libellé peut apparaître et laissez ses conteneurs rétrécir avec `max-w-full` / `min-w-0` (une liste qui revient à la ligne comme `BreadcrumbList` demande aussi `flex-nowrap`), par ex. `<Button className="max-w-full"><PlusIcon /><Ellipsis selectable={false}>…</Ellipsis></Button>`, ou `<SelectValue>{(value) => <Ellipsis>…</Ellipsis>}</SelectValue>` pour un select. Faites varier la largeur :
+
+<ComponentPreview name="ellipsis-in-components" />
+
+## Remarques
+
+- Dans un élément flex ou grid, donnez `min-w-0` à cet élément (et `min-h-0` pour les hauteurs), et `max-w-full` aux conteneurs en ligne comme les boutons et badges ; sinon ils s'élargissent pour contenir tout le texte et rien n'est coupé.
+- L'élément est un `span` affiché en bloc ; utilisez `render` pour en faire un titre ou un paragraphe, par ex. `render={<h3 />}`.
+- À la souris, le texte reste sélectionnable ; sur écran tactile, l'appui long ouvre l'infobulle au lieu de sélectionner.
+
+## Props API
+
+### `Ellipsis`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | — | Texte (ou contenu en ligne) à couper |
+| `lines` | `number` | `1` | Lignes affichées avant la coupe |
+| `maxHeight` | `number \| string` | — | Hauteur affichée avant la coupe (px ou longueur CSS), arrondie à des lignes entières ; prioritaire sur `lines` |
+| `expandable` | `boolean` | `false` | Affiche un bouton Voir plus / Voir moins à la fin au lieu de l'infobulle |
+| `expanded` | `boolean` | — | État déplié contrôlé |
+| `defaultExpanded` | `boolean` | `false` | État déplié initial non contrôlé |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Appelé quand le bouton est pressé |
+| `tooltip` | `React.ReactNode \| false` | `children` | Contenu de l'infobulle pendant la coupe ; `false` la désactive |
+| `tooltipProps` | `Partial<TooltipContentProps>` | — | Props de l'infobulle (`side`, `align`, `className`, `glass`…) |
+| `onOverflowChange` | `(overflowing: boolean) => void` | — | Appelé quand le texte commence ou cesse d'être coupé |
+| `selectable` | `boolean` | `true` | Garde le texte sélectionnable à la souris ; passez `false` dans les boutons, onglets et autres contrôles |
+| `render` | `React.ReactElement \| function` | `<span>` | Rendu sous un autre élément |
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`Ellipsis` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.ellipsis` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<EllipsisMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.ellipsis` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `expand` | Voir plus |
+| `collapse` | Voir moins |

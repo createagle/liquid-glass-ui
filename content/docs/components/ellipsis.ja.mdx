@@ -1,0 +1,86 @@
+---
+title: Ellipsis 省略表示
+description: 行数または高さでテキストを切り詰め、末尾に「…」を表示します。切り詰められている間はホバー（タッチでは長押し）で全文を Liquid Glass のツールチップに表示し、末尾に「もっと見る / 閉じる」ボタンを置くこともできます。
+keywords:
+  - Ellipsis
+  - 省略
+  - 三点リーダー
+  - 複数行の省略
+  - テキストのはみ出し
+  - もっと見る
+  - Line Clamp
+  - Truncate
+---
+
+長い名前やパス、説明文はコンテナを押し広げるか、単語の途中で切れてしまいます。`Ellipsis` はきれいに切り詰め、全文はいつでも確認できます：
+
+- **行数または高さ**：`lines`（既定 `1`）か `maxHeight`（px または任意の CSS 長さ。現在の行の高さで行単位に切り捨てるため、末尾は必ず「…」）。1 行は文字単位、複数行は単語の区切りで切り詰めます。
+- **全文をすぐ確認**：切り詰められている間、ホバー（タッチでは長押し）で Liquid Glass の `Tooltip` に全文を表示します。収まっているときは何も追加しません。`tooltip` で内容を変更、`tooltip={false}` で無効化できます。
+- **もっと見る / 閉じる**：`expandable` を指定するとツールチップの代わりに最終行の末尾に切り替えボタンを置きます。`expanded` / `onExpandedChange` で制御、`defaultExpanded` で非制御にできます。
+- **常に正確**：サイズ・内容・Web フォントが変わると再計測します。すべてのインスタンスで `ResizeObserver` を 1 つ共有するため、長い表でも軽量です。
+
+<ComponentPreview name="ellipsis-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/ellipsis.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/ellipsis
+```
+
+## もっと見る / 閉じる [#expandable]
+
+`expandable` を指定するとクリックで全文を表示し、「閉じる」ボタンは最終行の末尾に付きます：
+
+<ComponentPreview name="ellipsis-expandable" />
+
+## コンポーネントでの使用 [#in-components]
+
+コンポーネントは自動ではテキストを切り詰めません。長いテキストが入りうる箇所で呼び出し側が `Ellipsis` で包み、外側の要素に `max-w-full` / `min-w-0` を付けて縮めるようにします（`BreadcrumbList` のように折り返すリストには `flex-nowrap` も）。例：`<Button className="max-w-full"><PlusIcon /><Ellipsis selectable={false}>…</Ellipsis></Button>`、セレクトなら `<SelectValue>{(value) => <Ellipsis>…</Ellipsis>}</SelectValue>`。幅をドラッグして確認できます：
+
+<ComponentPreview name="ellipsis-in-components" />
+
+## 補足
+
+- flex / grid の子要素の中に置く場合はその子要素に `min-w-0`（高さで切り詰める場合は `min-h-0` も）、ボタンやバッジなどのインライン要素には `max-w-full` を付けてください。付けないと全文に合わせて広がり、切り詰められません。
+- 既定ではブロック表示の `span` です。`render` で見出しや段落に変更できます（例：`render={<h3 />}`）。
+- マウスではテキストを選択・コピーできます。タッチでは長押しがツールチップの表示に使われ、選択は行いません。
+
+## Props API
+
+### `Ellipsis`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | — | 切り詰めるテキスト（またはインライン要素） |
+| `lines` | `number` | `1` | 表示する最大行数 |
+| `maxHeight` | `number \| string` | — | 表示する最大の高さ（px または CSS 長さ）。行単位に切り捨て、`lines` より優先 |
+| `expandable` | `boolean` | `false` | ツールチップの代わりに末尾へ「もっと見る / 閉じる」ボタンを表示 |
+| `expanded` | `boolean` | — | 制御された展開状態 |
+| `defaultExpanded` | `boolean` | `false` | 非制御時の初期展開状態 |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | ボタンが押されたときに呼ばれます |
+| `tooltip` | `React.ReactNode \| false` | `children` | 切り詰め時のツールチップの内容。`false` で無効 |
+| `tooltipProps` | `Partial<TooltipContentProps>` | — | ツールチップのポップアップに渡す props（`side`・`align`・`className`・`glass` など） |
+| `onOverflowChange` | `(overflowing: boolean) => void` | — | 切り詰めの開始・解除時に呼ばれます |
+| `selectable` | `boolean` | `true` | マウスでテキストを選択可能にします。ボタンやタブなどのコントロール内では `false` |
+| `render` | `React.ReactElement \| function` | `<span>` | 別の要素としてレンダリング |
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`Ellipsis` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.ellipsis` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<EllipsisMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.ellipsis` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `expand` | もっと見る |
+| `collapse` | 閉じる |

@@ -1,0 +1,84 @@
+---
+title: Ellipsis
+description: Kürzt Text auf eine Zeilenzahl oder Höhe mit „…“ am Ende. Solange er gekürzt ist, zeigt das Überfahren (langes Drücken auf Touchscreens) den vollständigen Text in einem Liquid-Glass-Tooltip, oder ein Mehr/Weniger-Schalter steht am Ende der letzten Zeile.
+keywords:
+  - Ellipsis
+  - Auslassungspunkte
+  - Text kürzen
+  - Line Clamp
+  - Textüberlauf
+  - Mehr anzeigen
+---
+
+Lange Namen, Pfade und Beschreibungen machen ihren Container höher oder werden mitten im Wort abgeschnitten. `Ellipsis` kürzt sie sauber und hält den vollständigen Text eine Geste entfernt:
+
+- **Zeilen oder Höhe**: `lines` (Standard `1`) oder `maxHeight` (px oder beliebige CSS-Länge, auf ganze Zeilen abgerundet, damit der Schnitt mit „…“ endet). Eine Zeile kürzt zeichenweise, mehrere Zeilen an Wortgrenzen.
+- **Volltext auf Abruf**: Solange gekürzt, zeigt Überfahren (langes Drücken auf Touch) ihn in einem Liquid-Glass-`Tooltip`; passt er, wird nichts hinzugefügt. `tooltip` setzt eigenen Inhalt, `tooltip={false}` schaltet ihn ab.
+- **Mehr / Weniger**: `expandable` setzt statt des Tooltips einen Schalter ans Ende der letzten Zeile, gesteuert über `expanded` / `onExpandedChange` oder ungesteuert mit `defaultExpanded`.
+- **Immer genau**: misst neu, wenn sich Größe, Inhalt oder Webfonts ändern (ein gemeinsamer `ResizeObserver` für alle Instanzen, lange Tabellen bleiben leicht).
+
+<ComponentPreview name="ellipsis-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/ellipsis.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/ellipsis
+```
+
+## Mehr / Weniger [#expandable]
+
+Mit `expandable` zeigt ein Klick den ganzen Text, der Schalter folgt der letzten Zeile:
+
+<ComponentPreview name="ellipsis-expandable" />
+
+## In Komponenten [#in-components]
+
+Komponenten kürzen ihren Text nicht selbst: Umschließe ihn dort mit `Ellipsis`, wo lange Beschriftungen vorkommen können, und lass die umgebenden Boxen mit `max-w-full` / `min-w-0` schrumpfen (eine umbrechende Liste wie `BreadcrumbList` braucht zusätzlich `flex-nowrap`), z. B. `<Button className="max-w-full"><PlusIcon /><Ellipsis selectable={false}>…</Ellipsis></Button>` oder `<SelectValue>{(value) => <Ellipsis>…</Ellipsis>}</SelectValue>` bei einem Select. Ziehe die Breite:
+
+<ComponentPreview name="ellipsis-in-components" />
+
+## Hinweise
+
+- In einem Flex- oder Grid-Element braucht dieses Element `min-w-0` (bei Höhen auch `min-h-0`), Inline-Boxen wie Schaltflächen und Badges brauchen `max-w-full` – sonst wachsen sie auf die volle Textbreite und nichts wird gekürzt.
+- Das Element ist ein als Block angezeigtes `span`; mit `render` wird es zur Überschrift oder zum Absatz, z. B. `render={<h3 />}`.
+- Mit der Maus bleibt der Text auswählbar; auf Touchscreens öffnet langes Drücken den Tooltip statt einer Auswahl.
+
+## Props API
+
+### `Ellipsis`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | — | Zu kürzender Text (oder Inline-Inhalt) |
+| `lines` | `number` | `1` | Angezeigte Zeilen vor dem Kürzen |
+| `maxHeight` | `number \| string` | — | Angezeigte Höhe vor dem Kürzen (px oder CSS-Länge), auf ganze Zeilen abgerundet; hat Vorrang vor `lines` |
+| `expandable` | `boolean` | `false` | Mehr/Weniger-Schalter am Ende statt Tooltip |
+| `expanded` | `boolean` | — | Gesteuerter Ausklappzustand |
+| `defaultExpanded` | `boolean` | `false` | Anfänglicher Ausklappzustand ohne Steuerung |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Wird beim Drücken des Schalters aufgerufen |
+| `tooltip` | `React.ReactNode \| false` | `children` | Tooltip-Inhalt, solange gekürzt; `false` schaltet ihn ab |
+| `tooltipProps` | `Partial<TooltipContentProps>` | — | Props für das Tooltip-Popup (`side`, `align`, `className`, `glass` …) |
+| `onOverflowChange` | `(overflowing: boolean) => void` | — | Wird aufgerufen, wenn das Kürzen beginnt oder endet |
+| `selectable` | `boolean` | `true` | Hält den Text mit der Maus auswählbar; in Schaltflächen, Tabs und anderen Steuerelementen `false` übergeben |
+| `render` | `React.ReactElement \| function` | `<span>` | Als anderes Element rendern |
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`Ellipsis` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.ellipsis` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<EllipsisMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.ellipsis` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `expand` | Mehr |
+| `collapse` | Weniger |

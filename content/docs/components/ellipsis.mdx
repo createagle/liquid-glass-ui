@@ -1,0 +1,84 @@
+---
+title: Ellipsis
+description: Cuts text at a number of lines or a height with a trailing “…”. While cut, hovering shows the full text in a Liquid Glass tooltip (long press on touch screens), or an optional More / Less toggle sits at the end of the last line.
+keywords:
+  - Ellipsis
+  - Truncate
+  - Line Clamp
+  - Text Overflow
+  - Show More
+  - Tooltip
+---
+
+Long names, paths and descriptions either push their container taller or get clipped mid-word. `Ellipsis` cuts them cleanly and keeps the full text one gesture away:
+
+- **Lines or height**: `lines` (default `1`) or `maxHeight` (px or any CSS length, rounded down to whole lines so the cut still ends with “…”). One line cuts at the character; more lines cut at word boundaries.
+- **Full text on demand**: while the text is cut, hovering (long press on touch screens) shows it in a Liquid Glass `Tooltip`; nothing is added while it fits. Pass `tooltip` for custom content or `tooltip={false}` to turn it off.
+- **More / Less**: `expandable` puts a toggle at the end of the last line instead of the tooltip, controlled with `expanded` / `onExpandedChange` or uncontrolled with `defaultExpanded`.
+- **Stays accurate**: re-measures when its size, content or web fonts change (one shared `ResizeObserver` for every instance, so long tables stay light).
+
+<ComponentPreview name="ellipsis-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/ellipsis.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/ellipsis
+```
+
+## More / Less [#expandable]
+
+With `expandable` a click shows the full text, and the toggle follows the last line:
+
+<ComponentPreview name="ellipsis-expandable" />
+
+## In Components [#in-components]
+
+Components don't cut their text on their own: wrap it in `Ellipsis` where a long label can occur, and let the boxes around it shrink with `max-w-full` / `min-w-0` (a nowrap list such as `BreadcrumbList` also needs `flex-nowrap`), e.g. `<Button className="max-w-full"><PlusIcon /><Ellipsis selectable={false}>…</Ellipsis></Button>`, or `<SelectValue>{(value) => <Ellipsis>…</Ellipsis>}</SelectValue>` for a select. Drag the width:
+
+<ComponentPreview name="ellipsis-in-components" />
+
+## Notes
+
+- Inside a flex or grid item, give that item `min-w-0` (and `min-h-0` for heights), and `max-w-full` to inline boxes such as buttons and badges: otherwise they grow to fit the whole text and nothing is cut.
+- The element is a `span` displayed as a block; use `render` to make it a heading or paragraph, e.g. `render={<h3 />}`.
+- With a mouse the text stays selectable; on touch screens the long press opens the tooltip instead of selecting.
+
+## Props API
+
+### `Ellipsis`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | — | Text (or inline content) to cut |
+| `lines` | `number` | `1` | Lines shown before the text is cut |
+| `maxHeight` | `number \| string` | — | Height shown before the text is cut (px or CSS length), rounded down to whole lines; takes precedence over `lines` |
+| `expandable` | `boolean` | `false` | Show a More / Less toggle at the end instead of the tooltip |
+| `expanded` | `boolean` | — | Controlled expanded state |
+| `defaultExpanded` | `boolean` | `false` | Initial expanded state when uncontrolled |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Called when the toggle is pressed |
+| `tooltip` | `React.ReactNode \| false` | `children` | Tooltip content while the text is cut; `false` turns it off |
+| `tooltipProps` | `Partial<TooltipContentProps>` | — | Props for the tooltip popup (`side`, `align`, `className`, `glass`…) |
+| `onOverflowChange` | `(overflowing: boolean) => void` | — | Called when the text starts or stops being cut |
+| `selectable` | `boolean` | `true` | Keep the text selectable with a mouse; pass `false` inside buttons, tabs and other controls |
+| `render` | `React.ReactElement \| function` | `<span>` | Render as another element |
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`Ellipsis` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.ellipsis` on the provider. See [Internationalization](/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<EllipsisMessages>` | Text overrides, merged over the built-in text and the global `messages.ellipsis` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `expand` | More |
+| `collapse` | Less |

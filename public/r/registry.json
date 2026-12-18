@@ -879,6 +879,27 @@
       ]
     },
     {
+      "name": "ellipsis",
+      "type": "registry:ui",
+      "title": "Ellipsis",
+      "description": "Ellipsis component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/ellipsis.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "cn"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/tooltip.json"
+      ]
+    },
+    {
       "name": "empty",
       "type": "registry:ui",
       "title": "Empty",

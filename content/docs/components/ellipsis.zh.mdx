@@ -1,0 +1,86 @@
+---
+title: Ellipsis 文本省略
+description: 按行数或高度截断文本并在结尾显示「…」；被截断时鼠标悬停（触屏长按）以液态玻璃 Tooltip 显示完整内容，也可改为在末行结尾显示「展开 / 收起」按钮。
+keywords:
+  - Ellipsis
+  - 文本省略
+  - 省略号
+  - 多行截断
+  - 超出隐藏
+  - 展开收起
+  - Line Clamp
+  - Truncate
+---
+
+过长的名称、路径和描述要么把容器撑高，要么被生硬地截掉半个字。`Ellipsis` 把它们整齐地截断，完整内容随时可看：
+
+- **按行数或高度截断**：`lines`（默认 `1`）或 `maxHeight`（px 或任意 CSS 长度，按当前行高向下取整为整行，保证结尾仍是「…」）。单行按字符截断，多行按词换行后截断。
+- **完整内容随时可看**：被截断时鼠标悬停（触屏长按）以液态玻璃 `Tooltip` 显示完整内容；内容放得下时不添加任何东西。`tooltip` 可自定义提示内容，`tooltip={false}` 关闭提示。
+- **展开 / 收起**：传 `expandable` 后改为在末行结尾显示切换按钮（不再显示 Tooltip），可用 `expanded` / `onExpandedChange` 受控，或用 `defaultExpanded` 非受控。
+- **始终准确**：尺寸、内容或网页字体变化时自动重新测量；所有实例共用一个 `ResizeObserver`，长表格里大量使用也不卡。
+
+<ComponentPreview name="ellipsis-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/ellipsis.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/ellipsis
+```
+
+## 展开 / 收起 [#expandable]
+
+传 `expandable` 后点击即展开全文，「收起」按钮跟在最后一行末尾：
+
+<ComponentPreview name="ellipsis-expandable" />
+
+## 在组件中使用 [#in-components]
+
+组件不会自动截断文字：在可能出现长文本的地方由调用方包上 `Ellipsis`，并给外层容器加 `max-w-full` / `min-w-0` 让它能收缩（`BreadcrumbList` 这类会换行的列表还要加 `flex-nowrap`），例如 `<Button className="max-w-full"><PlusIcon /><Ellipsis selectable={false}>…</Ellipsis></Button>`，选择框可写成 `<SelectValue>{(value) => <Ellipsis>…</Ellipsis>}</SelectValue>`。拖动宽度查看效果：
+
+<ComponentPreview name="ellipsis-in-components" />
+
+## 说明
+
+- 放在 flex / grid 子项里时，该子项需要 `min-w-0`（按高度截断时还需 `min-h-0`），按钮、徽标这类行内容器需要 `max-w-full`，否则它们会被整段文字撑开，不会出现截断。
+- 默认渲染为块级显示的 `span`，可用 `render` 换成标题或段落，如 `render={<h3 />}`。
+- 使用鼠标时文字仍可选中复制；触屏上长按用于显示 Tooltip，不会选中文字。
+
+## Props API
+
+### `Ellipsis`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | — | 要截断的文字（或行内内容） |
+| `lines` | `number` | `1` | 显示的最大行数 |
+| `maxHeight` | `number \| string` | — | 显示的最大高度（px 或 CSS 长度），按行高向下取整为整行；优先于 `lines` |
+| `expandable` | `boolean` | `false` | 在结尾显示「展开 / 收起」按钮，代替 Tooltip |
+| `expanded` | `boolean` | — | 受控的展开状态 |
+| `defaultExpanded` | `boolean` | `false` | 非受控时的初始展开状态 |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | 点击展开 / 收起时回调 |
+| `tooltip` | `React.ReactNode \| false` | `children` | 被截断时 Tooltip 显示的内容；`false` 关闭 |
+| `tooltipProps` | `Partial<TooltipContentProps>` | — | 传给 Tooltip 浮层的属性（`side`、`align`、`className`、`glass` 等） |
+| `onOverflowChange` | `(overflowing: boolean) => void` | — | 开始或不再被截断时回调 |
+| `selectable` | `boolean` | `true` | 使用鼠标时文字可选中；放在按钮、标签页等控件中时传 `false` |
+| `render` | `React.ReactElement \| function` | `<span>` | 渲染为其他元素 |
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`Ellipsis` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.ellipsis` 下。详见 [多语言](/zh/docs/i18n)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<EllipsisMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.ellipsis` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `expand` | 展开 |
+| `collapse` | 收起 |

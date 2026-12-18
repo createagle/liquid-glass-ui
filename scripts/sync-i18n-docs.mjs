@@ -25,6 +25,7 @@ const items = [
   ["docs-page", "docsPage", "DOCS_PAGE_MESSAGES", "DocsPageMessages", ["DocsPage"]],
   ["drawer", "drawer", "DRAWER_MESSAGES", "DrawerMessages", ["Drawer"]],
   ["dropdown-menu", "dropdownMenu", "DROPDOWN_MENU_MESSAGES", "DropdownMenuMessages", ["DropdownMenu"]],
+  ["ellipsis", "ellipsis", "ELLIPSIS_MESSAGES", "EllipsisMessages", ["Ellipsis"]],
   ["icon-picker", "iconPicker", "ICON_PICKER_MESSAGES", "IconPickerMessages", ["IconPicker", "IconPickerPanel"]],
   ["message-scroller", "messageScroller", "MESSAGE_SCROLLER_MESSAGES", "MessageScrollerMessages", ["MessageScroller"]],
   ["navigation-menu", "navigationMenu", "NAVIGATION_MENU_MESSAGES", "NavigationMenuMessages", ["NavigationMenu"]],

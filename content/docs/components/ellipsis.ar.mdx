@@ -1,0 +1,84 @@
+---
+title: Ellipsis
+description: يقصّ النص عند عدد من الأسطر أو ارتفاع معيّن مع «…» في النهاية. وما دام مقصوصًا يعرض التمرير (أو الضغط المطوّل على شاشات اللمس) النص كاملًا في تلميح Liquid Glass، أو يظهر زر «المزيد / أقل» في نهاية السطر الأخير.
+keywords:
+  - Ellipsis
+  - علامة الحذف
+  - قص النص
+  - Line Clamp
+  - تجاوز النص
+  - عرض المزيد
+---
+
+الأسماء والمسارات والأوصاف الطويلة إما تمدّ حاويتها أو تُقص في منتصف الكلمة. يقصّها `Ellipsis` بشكل أنيق ويُبقي النص الكامل على بُعد إيماءة واحدة:
+
+- **أسطر أو ارتفاع**: `lines` (الافتراضي `1`) أو `maxHeight` (بالبكسل أو أي طول CSS، ويُقرَّب إلى أسطر كاملة لينتهي القص بـ«…»). السطر الواحد يُقص عند الحرف، والأسطر المتعددة عند حدود الكلمات.
+- **النص الكامل عند الطلب**: ما دام النص مقصوصًا يعرضه التمرير (أو الضغط المطوّل في اللمس) في `Tooltip` من Liquid Glass، ولا يُضاف شيء إن كان يتسع. استخدم `tooltip` لمحتوى مخصص أو `tooltip={false}` لإيقافه.
+- **المزيد / أقل**: يضع `expandable` زرًا في نهاية السطر الأخير بدل التلميح، ويُتحكم به عبر `expanded` / `onExpandedChange` أو دون تحكم عبر `defaultExpanded`.
+- **دقيق دائمًا**: يعيد القياس عند تغيّر الحجم أو المحتوى أو خطوط الويب (مراقب `ResizeObserver` واحد مشترك بين كل النسخ، فتبقى الجداول الطويلة خفيفة).
+
+<ComponentPreview name="ellipsis-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/ellipsis.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/ellipsis
+```
+
+## المزيد / أقل [#expandable]
+
+مع `expandable` تعرض النقرة النص كاملًا ويتبع الزر السطر الأخير:
+
+<ComponentPreview name="ellipsis-expandable" />
+
+## داخل المكونات [#in-components]
+
+لا تقصّ المكونات نصها من تلقاء نفسها: غلّفه بـ`Ellipsis` حيث قد تظهر تسمية طويلة، واسمح للحاويات حوله بالانكماش عبر `max-w-full` / `min-w-0` (وتحتاج القائمة الملتفة مثل `BreadcrumbList` أيضًا إلى `flex-nowrap`)، مثل `<Button className="max-w-full"><PlusIcon /><Ellipsis selectable={false}>…</Ellipsis></Button>`، أو `<SelectValue>{(value) => <Ellipsis>…</Ellipsis>}</SelectValue>` في قائمة الاختيار. اسحب العرض:
+
+<ComponentPreview name="ellipsis-in-components" />
+
+## ملاحظات
+
+- داخل عنصر flex أو grid امنح ذلك العنصر `min-w-0` (و`min-h-0` عند القص بالارتفاع)، وامنح الحاويات السطرية كالأزرار والشارات `max-w-full`، وإلا اتسعت لتحتوي النص كله ولن يُقص شيء.
+- العنصر هو `span` معروض ككتلة، ويمكن جعله عنوانًا أو فقرة عبر `render`، مثل `render={<h3 />}`.
+- يبقى النص قابلًا للتحديد بالفأرة، أما على شاشات اللمس فالضغط المطوّل يفتح التلميح بدل التحديد.
+
+## Props API
+
+### `Ellipsis`
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `children` | `React.ReactNode` | — | النص (أو المحتوى السطري) المراد قصه |
+| `lines` | `number` | `1` | عدد الأسطر الظاهرة قبل القص |
+| `maxHeight` | `number \| string` | — | الارتفاع الظاهر قبل القص (بكسل أو طول CSS)، يُقرّب إلى أسطر كاملة ويتقدّم على `lines` |
+| `expandable` | `boolean` | `false` | إظهار زر «المزيد / أقل» في النهاية بدل التلميح |
+| `expanded` | `boolean` | — | حالة التوسيع المتحكَّم بها |
+| `defaultExpanded` | `boolean` | `false` | حالة التوسيع الأولية دون تحكم |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | يُستدعى عند الضغط على الزر |
+| `tooltip` | `React.ReactNode \| false` | `children` | محتوى التلميح ما دام النص مقصوصًا، و`false` يوقفه |
+| `tooltipProps` | `Partial<TooltipContentProps>` | — | خصائص نافذة التلميح (`side` و`align` و`className` و`glass`…) |
+| `onOverflowChange` | `(overflowing: boolean) => void` | — | يُستدعى عند بدء القص أو توقفه |
+| `selectable` | `boolean` | `true` | يُبقي النص قابلًا للتحديد بالفأرة، ومرّر `false` داخل الأزرار والألسنة وعناصر التحكم الأخرى |
+| `render` | `React.ReactElement \| function` | `<span>` | العرض كعنصر آخر |
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `Ellipsis` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.ellipsis` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<EllipsisMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.ellipsis` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `expand` | المزيد |
+| `collapse` | أقل |
