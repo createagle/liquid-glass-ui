@@ -140,6 +140,16 @@ export default async function Page() {
 
 서버 진입점은 `server-only`를 import합니다. 클라이언트 코드에서 불러오지 마세요.
 
+### 긴 콘텐츠 접기
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+`collapsedHeight`(px 또는 CSS 길이)를 전달하면 그보다 높은 콘텐츠를 접습니다. 아래쪽이 흐려지며 **전체 보기** 버튼이 나타나고, 펼친 뒤에는 **접기**로 되돌릴 수 있습니다(아래까지 읽었다면 먼저 콘텐츠 맨 위로 스크롤합니다). 넘침 여부는 콘텐츠 자체로 측정하므로 나중에 로드되는 이미지와 다이어그램도 반영됩니다. 숨겨진 부분의 링크나 컨트롤로 Tab 포커스가 이동하면 자동으로 펼칩니다. 제어하려면 `expanded` / `onExpandedChange`를 사용합니다.
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## 언어
 
 툴바, 메뉴, 대화상자, 자리 표시자 등 모든 내장 문구는 `<LiquidGlassProvider locale>`를 따르며 12개 언어를 지원합니다. Excalidraw와 draw.io의 UI 언어도 함께 바뀝니다. 개별 문구는 `messages`로 덮어쓸 수 있습니다.
@@ -190,6 +200,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 이미지, 첨부, 업로드된 다이어그램의 저장 키를 해석 |
 | `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
 | `messages` | `Partial<VellumMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.vellum` 위에 깊은 병합 |
+| `collapsedHeight` | `number \| string` | — | 이보다 높은 콘텐츠를 전체 보기 버튼 아래로 접음 |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | 접기 사용 시 펼침 상태(제어 / 초기값) |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | 전체 보기 / 접기를 클릭할 때 호출 |
 | `className` | `string` | — | 루트 요소 |
 
 ### `FileStorageAdapter`

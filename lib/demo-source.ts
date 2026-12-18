@@ -269,6 +269,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 900,
     tabletHeight: 900,
   },
+  'vellum-renderer-collapsed': {
+    title: 'Collapsed Reading View',
+    filePath: 'components/demos/vellum-demos.tsx',
+    exportName: 'VellumRendererCollapsedDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/vellum',
+    mobileHeight: 640,
+    tabletHeight: 640,
+  },
   'file-preview-demo': {
     title: 'Inline File Preview',
     filePath: 'components/demos/file-preview-demos.tsx',

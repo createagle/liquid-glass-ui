@@ -266,4 +266,6 @@ export const zhCN: VellumMessages = {
   chartAddRow: "添加行",
   chartAddSeries: "添加系列",
   chartShowLegend: "显示图例",
+  readMore: "展开全文",
+  readLess: "收起",
 }

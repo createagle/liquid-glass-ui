@@ -266,4 +266,6 @@ export const ru: VellumMessages = {
   chartAddRow: "Добавить строку",
   chartAddSeries: "Добавить ряд",
   chartShowLegend: "Показывать легенду",
+  readMore: "Показать полностью",
+  readLess: "Свернуть",
 }

@@ -138,6 +138,16 @@ export default async function Page() {
 
 The server entry imports `server-only`; never import it from client code.
 
+### Collapsing long content
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+Pass `collapsedHeight` (px or a CSS length) to fold content taller than that: the rest fades out under a **Show more** button, and **Show less** folds it back (scrolling the top into view if you had read past it). Whether it overflows is measured on the content itself, so images and diagrams that load later still count. Tabbing to a link or control in the hidden part unfolds it. Use `expanded` / `onExpandedChange` to control it.
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## Language
 
 All built-in text (toolbar, menus, dialogs, placeholders) follows `<LiquidGlassProvider locale>` in 12 languages, and the Excalidraw and draw.io interfaces switch with it. Override individual strings with `messages`:
@@ -188,6 +198,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Resolves stored images, attachments and uploaded diagrams |
 | `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<VellumMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.vellum` |
+| `collapsedHeight` | `number \| string` | — | Folds content taller than this under a Show more button |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | Expanded state (controlled / initial) when collapsing |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Called when Show more / Show less is clicked |
 | `className` | `string` | — | Root element |
 
 ### `FileStorageAdapter`

@@ -373,6 +373,19 @@ export const DEMO_REGISTRY = {
     mobileHeight: 900,
     tabletHeight: 900,
   },
+  'vellum-renderer-collapsed': {
+    title: '阅读态折叠',
+    component: dynamic(() =>
+      import('@/components/demos/vellum-demos').then((m) => m.VellumRendererCollapsedDemo)
+    ),
+    filePath: 'components/demos/vellum-demos.tsx',
+    exportName: 'VellumRendererCollapsedDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/vellum',
+    mobileHeight: 640,
+    tabletHeight: 640,
+  },
   'file-preview-demo': {
     title: '在页面中预览文件',
     component: dynamic(() =>

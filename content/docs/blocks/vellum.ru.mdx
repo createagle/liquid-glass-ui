@@ -138,6 +138,16 @@ export default async function Page() {
 
 Серверный модуль импортирует `server-only`; не импортируйте его в клиентском коде.
 
+### Сворачивание длинного содержимого
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+Передайте `collapsedHeight` (px или длина CSS), чтобы сворачивать содержимое выше этого значения: остальное плавно исчезает под кнопкой **Показать полностью**, а **Свернуть** сворачивает его обратно (прокручивая к началу, если вы читали ниже). Переполнение измеряется по самому содержимому, поэтому учитываются и изображения и диаграммы, загруженные позже. Переход клавишей Tab к ссылке или элементу управления в скрытой части разворачивает её. Для управления используйте `expanded` / `onExpandedChange`.
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## Язык
 
 Все встроенные тексты (панель инструментов, меню, диалоги, подсказки) следуют `<LiquidGlassProvider locale>` на 12 языках, и вместе с ними переключаются интерфейсы Excalidraw и draw.io. Отдельные строки можно переопределить через `messages`:
@@ -188,6 +198,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Разрешает изображения, вложения и загруженные диаграммы |
 | `locale` | `LiquidGlassLocaleInput` | Глобальный `locale` | Язык интерфейса экземпляра |
 | `messages` | `Partial<VellumMessages>` | Встроенный текст | Переопределения текста |
+| `collapsedHeight` | `number \| string` | — | Сворачивает содержимое выше этого значения под кнопку «Показать полностью» |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | Развёрнутое состояние (управляемое / начальное) при сворачивании |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Вызывается при нажатии «Показать полностью» / «Свернуть» |
 | `className` | `string` | — | Класс корневого элемента |
 
 ### `FileStorageAdapter`

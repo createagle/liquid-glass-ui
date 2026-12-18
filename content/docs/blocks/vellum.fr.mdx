@@ -138,6 +138,16 @@ export default async function Page() {
 
 Le point d'entrée serveur importe `server-only` ; ne l'importez jamais côté client.
 
+### Replier un contenu long
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+Passez `collapsedHeight` (px ou longueur CSS) pour replier le contenu plus haut que cette valeur : la suite s’estompe sous un bouton **Afficher plus**, et **Afficher moins** le replie (en remontant au début si vous aviez lu plus bas). Le débordement est mesuré sur le contenu lui-même, donc les images et diagrammes chargés plus tard comptent aussi. Atteindre au clavier (Tab) un lien ou une commande de la partie masquée la déplie. Utilisez `expanded` / `onExpandedChange` pour le contrôler.
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## Langue
 
 Tous les textes intégrés (barre d'outils, menus, dialogues, textes indicatifs) suivent `<LiquidGlassProvider locale>` en 12 langues, et les interfaces d'Excalidraw et de draw.io changent avec lui. Surchargez certaines chaînes avec `messages` :
@@ -188,6 +198,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Résout images, pièces jointes et diagrammes téléversés |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Langue d'interface de cette instance |
 | `messages` | `Partial<VellumMessages>` | Texte intégré | Surcharges de texte |
+| `collapsedHeight` | `number \| string` | — | Replie le contenu plus haut que cette valeur sous un bouton Afficher plus |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | État déplié (contrôlé / initial) lors du repli |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Appelé au clic sur Afficher plus / Afficher moins |
 | `className` | `string` | — | Classe de l'élément racine |
 
 ### `FileStorageAdapter`

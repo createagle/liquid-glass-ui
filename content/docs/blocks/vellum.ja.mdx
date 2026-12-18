@@ -139,6 +139,16 @@ export default async function Page() {
 
 サーバー用エントリは `server-only` をインポートしています。クライアントコードから読み込まないでください。
 
+### 長いコンテンツの折りたたみ
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+`collapsedHeight`（px または CSS の長さ）を渡すと、それより高いコンテンツを折りたたみます。下端がフェードし「すべて表示」ボタンが出て、展開後は「折りたたむ」で戻せます（下まで読み進めていた場合は先頭までスクロールします）。はみ出しはコンテンツ自体で計測するため、後から読み込まれる画像や図も反映されます。隠れた部分のリンクやコントロールに Tab でフォーカスすると自動で展開します。制御する場合は `expanded` / `onExpandedChange` を使います。
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## 言語
 
 組み込みテキスト（ツールバー、メニュー、ダイアログ、プレースホルダー）はすべて `<LiquidGlassProvider locale>` に従い 12 言語に対応します。Excalidraw と draw.io の UI 言語も連動します。個別の文言は `messages` で上書きできます。
@@ -189,6 +199,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 画像、添付、アップロードされた図の保存キーを解決する |
 | `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
 | `messages` | `Partial<VellumMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.vellum` の上にディープマージ |
+| `collapsedHeight` | `number \| string` | — | これより高いコンテンツを「すべて表示」ボタンの下に折りたたむ |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | 折りたたみ時の展開状態（制御 / 初期値） |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | 「すべて表示 / 折りたたむ」をクリックしたときに呼ばれる |
 | `className` | `string` | — | ルート要素 |
 
 ### `FileStorageAdapter`

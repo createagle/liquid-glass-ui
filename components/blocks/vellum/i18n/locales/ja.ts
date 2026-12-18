@@ -266,4 +266,6 @@ export const ja: VellumMessages = {
   chartAddRow: "行を追加",
   chartAddSeries: "系列を追加",
   chartShowLegend: "凡例を表示",
+  readMore: "すべて表示",
+  readLess: "折りたたむ",
 }

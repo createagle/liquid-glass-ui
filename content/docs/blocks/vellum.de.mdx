@@ -138,6 +138,16 @@ export default async function Page() {
 
 Der Server-Einstieg importiert `server-only`; niemals im Client-Code importieren.
 
+### Lange Inhalte einklappen
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+Mit `collapsedHeight` (px oder CSS-Länge) wird Inhalt, der höher ist, eingeklappt: Der Rest blendet unter einer Schaltfläche **Mehr anzeigen** aus, **Weniger anzeigen** klappt ihn wieder ein (und scrollt zum Anfang, falls Sie weiter unten gelesen haben). Der Überlauf wird am Inhalt selbst gemessen, später geladene Bilder und Diagramme zählen also mit. Springt der Tab-Fokus auf einen Link oder ein Bedienelement im verborgenen Teil, wird ausgeklappt. Gesteuert wird es mit `expanded` / `onExpandedChange`.
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## Sprache
 
 Alle integrierten Texte (Symbolleiste, Menüs, Dialoge, Platzhalter) folgen `<LiquidGlassProvider locale>` in 12 Sprachen, und die Oberflächen von Excalidraw und draw.io wechseln mit. Einzelne Texte überschreiben Sie mit `messages`:
@@ -188,6 +198,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Löst gespeicherte Bilder, Anhänge und Diagramme auf |
 | `locale` | `LiquidGlassLocaleInput` | Globales `locale` | UI-Sprache dieser Instanz |
 | `messages` | `Partial<VellumMessages>` | Standardtexte | Textüberschreibungen |
+| `collapsedHeight` | `number \| string` | — | Klappt höheren Inhalt unter einer Schaltfläche Mehr anzeigen ein |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | Ausgeklappter Zustand (gesteuert / anfänglich) beim Einklappen |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Wird bei Klick auf Mehr / Weniger anzeigen aufgerufen |
 | `className` | `string` | — | Klasse des Root-Elements |
 
 ### `FileStorageAdapter`

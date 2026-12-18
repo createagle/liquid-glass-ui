@@ -266,4 +266,6 @@ export const ar: VellumMessages = {
   chartAddRow: "إضافة صف",
   chartAddSeries: "إضافة سلسلة",
   chartShowLegend: "إظهار وسيلة الإيضاح",
+  readMore: "عرض المزيد",
+  readLess: "عرض أقل",
 }

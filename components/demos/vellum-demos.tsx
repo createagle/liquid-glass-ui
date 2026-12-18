@@ -157,3 +157,17 @@ export function VellumRendererDemo({ glass = true }: { glass?: boolean }) {
     </Card>
   );
 }
+
+export function VellumRendererCollapsedDemo({ glass = true }: { glass?: boolean }) {
+  const storage = useDemoStorage();
+
+  return (
+    <Card glass={glass} className="w-full max-w-4xl py-0">
+      <VellumRenderer
+        content={SAMPLE}
+        fileStorageAdapter={storage}
+        collapsedHeight={360}
+      />
+    </Card>
+  );
+}

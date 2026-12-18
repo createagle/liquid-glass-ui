@@ -138,6 +138,16 @@ export default async function Page() {
 
 A entrada de servidor importa `server-only`; nunca importe em código cliente.
 
+### Recolher conteúdo longo
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+Passe `collapsedHeight` (px ou um comprimento CSS) para recolher o conteúdo mais alto que isso: o restante esmaece sob um botão **Mostrar mais**, e **Mostrar menos** o recolhe de novo (rolando até o início se você já tiver lido mais abaixo). O transbordamento é medido no próprio conteúdo, então imagens e diagramas carregados depois também contam. Chegar com Tab a um link ou controle da parte oculta a expande. Use `expanded` / `onExpandedChange` para controlá-lo.
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## Idioma
 
 Todos os textos integrados (barra de ferramentas, menus, diálogos, placeholders) seguem `<LiquidGlassProvider locale>` em 12 idiomas, e as interfaces do Excalidraw e do draw.io mudam junto. Sobrescreva strings individuais com `messages`:
@@ -188,6 +198,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Resolve imagens, anexos e diagramas enviados |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interface desta instância |
 | `messages` | `Partial<VellumMessages>` | Texto padrão | Sobrescritas de texto |
+| `collapsedHeight` | `number \| string` | — | Recolhe o conteúdo mais alto que isso sob um botão Mostrar mais |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | Estado expandido (controlado / inicial) ao recolher |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Chamado ao clicar em Mostrar mais / Mostrar menos |
 | `className` | `string` | — | Classe do elemento raiz |
 
 ### `FileStorageAdapter`

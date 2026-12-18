@@ -138,6 +138,16 @@ export default async function Page() {
 
 يستورد ملف الخادم `server-only`؛ لا تستورده أبداً من شيفرة العميل.
 
+### طيّ المحتوى الطويل
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+مرّر `collapsedHeight` (بالبكسل أو بطول CSS) لطيّ المحتوى الأطول من ذلك: يتلاشى الباقي أسفل زر **عرض المزيد**، ويعيد **عرض أقل** طيّه (مع التمرير إلى أعلى المحتوى إن كنت قد قرأت أسفل منه). يُقاس التجاوز على المحتوى نفسه، لذا تُحتسب الصور والمخططات التي تُحمَّل لاحقًا أيضًا. الانتقال بمفتاح Tab إلى رابط أو عنصر تحكم في الجزء المخفي يفتحه تلقائيًا. استخدم `expanded` / `onExpandedChange` للتحكم فيه.
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## اللغة
 
 تتبع جميع النصوص المدمجة (شريط الأدوات والقوائم ومربعات الحوار والنصوص الإرشادية) `<LiquidGlassProvider locale>` بـ 12 لغة، وتتبدّل معها واجهتا Excalidraw وdraw.io. يمكنك تخصيص نصوص محددة عبر `messages`:
@@ -188,6 +198,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | يحلّ الصور والمرفقات والمخططات المرفوعة |
 | `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل |
 | `messages` | `Partial<VellumMessages>` | النصوص المدمجة | تخصيص النصوص |
+| `collapsedHeight` | `number \| string` | — | يطوي المحتوى الأطول من ذلك أسفل زر عرض المزيد |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | حالة التوسيع (متحكَّم بها / أولية) عند الطيّ |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | يُستدعى عند النقر على عرض المزيد / عرض أقل |
 | `className` | `string` | — | فئة العنصر الجذري |
 
 ### `FileStorageAdapter`

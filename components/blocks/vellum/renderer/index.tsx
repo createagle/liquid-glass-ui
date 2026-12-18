@@ -5,7 +5,7 @@ import {
   type LiquidGlassLocaleInput,
   type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
-import { Maximize2, Minimize2 } from "lucide-react"
+import { ChevronDown, Maximize2, Minimize2 } from "lucide-react"
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { Button } from "@/components/ui/button"
@@ -55,6 +55,16 @@ export interface VellumRendererProps {
   locale?: LiquidGlassLocaleInput
   /** Overrides individual built-in strings; merged over the global `messages.vellum`. */
   messages?: Partial<VellumMessages>
+  /**
+   * Folds content taller than this (px number or CSS length such as `"20rem"`):
+   * the rest fades out under a "Show more" button. Unset shows everything.
+   */
+  collapsedHeight?: number | string
+  /** Controlled expanded state (with `collapsedHeight`). */
+  expanded?: boolean
+  /** Initial expanded state when uncontrolled. Defaults to `false`. */
+  defaultExpanded?: boolean
+  onExpandedChange?: (expanded: boolean) => void
 }
 
 /**
@@ -553,13 +563,18 @@ function VellumRendererRoot({
   className,
   fileStorageAdapter: storageAdapter,
   messages: messagesProp,
+  collapsedHeight,
+  expanded: expandedProp,
+  defaultExpanded = false,
+  onExpandedChange,
 }: VellumRendererProps) {
   const [previewFile, setPreviewFile] = React.useState<Attachment | null>(null)
   const rootRef = React.useRef<HTMLElement | null>(null)
-  const [rootReady, setRootReady] = React.useState(false)
+  const [rootNode, setRootNode] = React.useState<HTMLElement | null>(null)
+  const rootReady = rootNode !== null
   const setRoot = React.useCallback((node: HTMLElement | null) => {
     rootRef.current = node
-    setRootReady(node !== null)
+    setRootNode(node)
   }, [])
   const theme = useDocumentTheme()
   const messages = useVellumMessages(messagesProp)
@@ -723,31 +738,93 @@ function VellumRendererRoot({
     }
   }, [rootReady, html, attachFullscreen])
 
+  const collapse = useCollapse({
+    article: rootNode,
+    height: collapsedHeight,
+    expanded: expandedProp,
+    defaultExpanded,
+    onExpandedChange,
+  })
+  const contentId = React.useId()
+
+  const article = (
+    <article
+      ref={setRoot}
+      id={contentId}
+      // Marks the content as read-only for the shared stylesheet rules.
+      contentEditable={false}
+      suppressContentEditableWarning
+      className="vellum-content"
+      onClick={(event) => {
+        const target = event.target as HTMLElement
+        const node = target.closest<HTMLElement>('[data-content-type="file"]')
+        if (!node) return
+        event.preventDefault()
+        setPreviewFile({
+          src: node.getAttribute("data-file-src") ?? "",
+          name: node.getAttribute("data-file-name") ?? "",
+          mimeType: node.getAttribute("data-file-mimetype") ?? "",
+          size: Number(node.getAttribute("data-file-size")) || 0,
+        })
+      }}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  )
+
   return (
     <div
       data-slot="vellum"
       className={cn("vellum-renderer text-foreground", className)}
     >
-      <article
-        ref={setRoot}
-        // Marks the content as read-only for the shared stylesheet rules.
-        contentEditable={false}
-        suppressContentEditableWarning
-        className="vellum-content"
-        onClick={(event) => {
-          const target = event.target as HTMLElement
-          const node = target.closest<HTMLElement>('[data-content-type="file"]')
-          if (!node) return
-          event.preventDefault()
-          setPreviewFile({
-            src: node.getAttribute("data-file-src") ?? "",
-            name: node.getAttribute("data-file-name") ?? "",
-            mimeType: node.getAttribute("data-file-mimetype") ?? "",
-            size: Number(node.getAttribute("data-file-size")) || 0,
-          })
-        }}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      {collapse.enabled ? (
+        <>
+          <div
+            ref={collapse.setViewport}
+            data-slot="vellum-collapse"
+            data-collapsed={collapse.folded ? "" : undefined}
+            // `clip`, not `hidden`: a hidden box would cut the sticky glass canvases
+            className="overflow-clip"
+            style={
+              collapse.collapsed
+                ? {
+                    maxHeight: collapsedHeight,
+                    ...(collapse.folded && {
+                      maskImage: FOLD_MASK,
+                      WebkitMaskImage: FOLD_MASK,
+                    }),
+                  }
+                : undefined
+            }
+            onFocus={collapse.onFocus}
+          >
+            {article}
+          </div>
+          {collapse.overflowing && (
+            <div className="flex justify-center px-4 pb-3">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                glass={false}
+                aria-expanded={!collapse.collapsed}
+                aria-controls={contentId}
+                onClick={collapse.toggle}
+                className="text-(--liquid-blue) md:text-(--liquid-blue)"
+              >
+                {collapse.collapsed ? messages.readMore : messages.readLess}
+                <ChevronDown
+                  className={cn(
+                    "transition-transform",
+                    !collapse.collapsed && "rotate-180"
+                  )}
+                />
+              </Button>
+            </div>
+          )}
+        </>
+      ) : (
+        article
+      )}
       <FilePreviewDialog
         file={previewFile}
         adapter={storageAdapter}
@@ -767,6 +844,100 @@ function VellumRendererRoot({
       )}
     </div>
   )
+}
+
+/** Fades the last stretch of folded content into the button below it. */
+const FOLD_MASK = "linear-gradient(to bottom, #000 calc(100% - 4rem), transparent)"
+
+/** A CSS length in px, resolved against `element` (rem / em / vh…). */
+function lengthOn(element: HTMLElement, value: number | string) {
+  if (typeof value === "number") return value
+  const previous = element.style.maxHeight
+  element.style.maxHeight = value
+  const px = parseFloat(getComputedStyle(element).maxHeight)
+  element.style.maxHeight = previous
+  return Number.isFinite(px) ? px : null
+}
+
+/**
+ * Height folding for the reading view. The content is measured on the
+ * `<article>` itself (not the clipped box), so diagrams, images and code
+ * blocks that load later still update whether it overflows.
+ */
+function useCollapse({
+  article,
+  height,
+  expanded: expandedProp,
+  defaultExpanded,
+  onExpandedChange,
+}: {
+  article: HTMLElement | null
+  height: number | string | undefined
+  expanded: boolean | undefined
+  defaultExpanded: boolean
+  onExpandedChange: ((expanded: boolean) => void) | undefined
+}) {
+  const enabled = height !== undefined
+  const [ownExpanded, setOwnExpanded] = React.useState(defaultExpanded)
+  const expanded = expandedProp ?? ownExpanded
+  const [overflowing, setOverflowing] = React.useState(false)
+  const viewportRef = React.useRef<HTMLDivElement | null>(null)
+  const setViewport = React.useCallback((node: HTMLDivElement | null) => {
+    viewportRef.current = node
+  }, [])
+
+  const measure = React.useCallback(() => {
+    const viewport = viewportRef.current
+    if (!enabled || !article || !viewport) return
+    const limit = lengthOn(viewport, height)
+    if (limit === null) return
+    const next = article.offsetHeight > limit + 1
+    setOverflowing((current) => (current === next ? current : next))
+  }, [article, enabled, height])
+
+  React.useLayoutEffect(measure)
+
+  React.useEffect(() => {
+    if (!enabled || !article) return
+    const observer = new ResizeObserver(measure)
+    observer.observe(article)
+    return () => observer.disconnect()
+  }, [article, enabled, measure])
+
+  const setExpanded = (next: boolean) => {
+    if (expandedProp === undefined) setOwnExpanded(next)
+    onExpandedChange?.(next)
+  }
+
+  const collapsed = enabled && !expanded
+
+  return {
+    enabled,
+    overflowing,
+    collapsed,
+    /** Cut and faded: collapsed and actually taller than the limit */
+    folded: collapsed && overflowing,
+    setViewport,
+    toggle: () => {
+      const next = !expanded
+      setExpanded(next)
+      // Folding back from far down the article would leave the reader in
+      // whatever follows it: bring the top of the content back into view
+      if (!next) {
+        const viewport = viewportRef.current
+        if (viewport && viewport.getBoundingClientRect().top < 0) {
+          viewport.scrollIntoView({ block: "start" })
+        }
+      }
+    },
+    /** Tabbing to a link in the hidden part unfolds it, or focus would be invisible */
+    onFocus: (event: React.FocusEvent<HTMLDivElement>) => {
+      if (!collapsed || !overflowing) return
+      const box = event.currentTarget.getBoundingClientRect()
+      const target = (event.target as HTMLElement).getBoundingClientRect()
+      if (target.bottom > box.bottom) setExpanded(true)
+    },
+  }
 }
 
 const fullscreenKeys = new WeakMap<HTMLElement, string>()

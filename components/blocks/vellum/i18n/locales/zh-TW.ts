@@ -266,4 +266,6 @@ export const zhTW: VellumMessages = {
   chartAddRow: "新增列",
   chartAddSeries: "新增數列",
   chartShowLegend: "顯示圖例",
+  readMore: "展開全文",
+  readLess: "收合",
 }

@@ -139,6 +139,16 @@ export default async function Page() {
 
 服務端入口帶有 `server-only` 邊界，不要從客戶端代碼引用。
 
+### 摺疊長內容
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+傳入 `collapsedHeight`（像素或 CSS 長度）後，超過該高度的內容會被摺疊：底部漸隱並顯示「展開全文」按鈕，展開後可點「收合」（若已讀到下方，會先捲回內容頂部）。是否超出依內容本身測量，之後才載入的圖片與圖表同樣會計入。用 Tab 鍵聚焦到被摺疊部分的連結或控制項時會自動展開。需要受控時使用 `expanded` / `onExpandedChange`。
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## 多語言
 
 所有內置文案（工具欄、菜單、彈窗、佔位符）跟隨 `<LiquidGlassProvider locale>`，內置 12 種語言，Excalidraw 與 draw.io 的界面語言也一起切換。個別文案可用 `messages` 覆蓋：
@@ -189,6 +199,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 解析圖片、附件與上傳圖表的存儲標識 |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<VellumMessages>` | 內置文案 | 覆蓋文案，深合併在內置文案與全局 `messages.vellum` 之上 |
+| `collapsedHeight` | `number \| string` | — | 超過該高度的內容摺疊，顯示「展開全文」按鈕 |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | 摺疊時的展開狀態（受控 / 初始值） |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | 點擊「展開全文 / 收合」時呼叫 |
 | `className` | `string` | — | 根元素 |
 
 ### `FileStorageAdapter`

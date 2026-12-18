@@ -265,6 +265,8 @@ export const en = {
   chartAddRow: "Add row",
   chartAddSeries: "Add series",
   chartShowLegend: "Show legend",
+  readMore: "Show more",
+  readLess: "Show less",
 }
 
 export type VellumMessages = Record<keyof typeof en, string>

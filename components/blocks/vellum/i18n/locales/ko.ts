@@ -266,4 +266,6 @@ export const ko: VellumMessages = {
   chartAddRow: "행 추가",
   chartAddSeries: "계열 추가",
   chartShowLegend: "범례 표시",
+  readMore: "전체 보기",
+  readLess: "접기",
 }

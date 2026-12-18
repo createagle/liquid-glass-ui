@@ -266,4 +266,6 @@ export const de: VellumMessages = {
   chartAddRow: "Zeile hinzufügen",
   chartAddSeries: "Reihe hinzufügen",
   chartShowLegend: "Legende anzeigen",
+  readMore: "Mehr anzeigen",
+  readLess: "Weniger anzeigen",
 }

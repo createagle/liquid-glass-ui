@@ -138,6 +138,16 @@ export default async function Page() {
 
 L'entry server importa `server-only`; non importarla dal codice client.
 
+### Comprimere contenuti lunghi
+
+<ComponentPreview name="vellum-renderer-collapsed" />
+
+Passa `collapsedHeight` (px o una lunghezza CSS) per comprimere il contenuto più alto di così: il resto sfuma sotto un pulsante **Mostra di più**, e **Mostra meno** lo ricomprime (scorrendo all’inizio se avevi letto più in basso). Il trabocco è misurato sul contenuto stesso, quindi contano anche immagini e diagrammi caricati in seguito. Raggiungere con Tab un link o un controllo nella parte nascosta la espande. Usa `expanded` / `onExpandedChange` per controllarlo.
+
+```tsx
+<VellumRenderer html={html} collapsedHeight={360} />
+```
+
 ## Lingua
 
 Tutti i testi integrati (barra strumenti, menu, finestre, segnaposto) seguono `<LiquidGlassProvider locale>` in 12 lingue, e le interfacce di Excalidraw e draw.io cambiano di conseguenza. Sovrascrivi singole stringhe con `messages`:
@@ -188,6 +198,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Risolve immagini, allegati e diagrammi caricati |
 | `locale` | `LiquidGlassLocaleInput` | `locale` globale | Lingua UI di questa istanza |
 | `messages` | `Partial<VellumMessages>` | Testo predefinito | Sovrascritture testo |
+| `collapsedHeight` | `number \| string` | — | Comprime il contenuto più alto di così sotto un pulsante Mostra di più |
+| `expanded` / `defaultExpanded` | `boolean` | `false` | Stato espanso (controllato / iniziale) quando si comprime |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Chiamato al clic su Mostra di più / Mostra meno |
 | `className` | `string` | — | Classe dell'elemento radice |
 
 ### `FileStorageAdapter`
