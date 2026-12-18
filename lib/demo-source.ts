@@ -981,6 +981,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 520,
     tabletHeight: 520,
   },
+  'docs-page-chapter-split': {
+    title: 'Docs Site Layout with ChapterSplit',
+    filePath: 'components/demos/docs-page-demos.tsx',
+    exportName: 'DocsPageChapterSplitDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/docs-page @liquid-glass/chapter-split',
+    mobileHeight: 720,
+    tabletHeight: 640,
+  },
   'docs-page-clerk-style': {
     title: 'Clerk Rail & Step Markers',
     filePath: 'components/demos/docs-page-demos.tsx',

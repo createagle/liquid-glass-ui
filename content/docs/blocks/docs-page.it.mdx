@@ -28,6 +28,8 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 
+Il codice viene installato in `components/blocks/docs-page/` (`@components/blocks/…`, secondo `aliases.components` del tuo `components.json`); importalo da `@/components/blocks/docs-page`.
+
 ## Binario Clerk e indicatori di passaggio
 
 Imposta `tableOfContent={{ style: 'clerk', single: true }}` per passare al binario angolato dritto e all'evidenziazione di una sola intestazione, con badge `step` opzionali su `DocsPageTOCItem`.
@@ -43,6 +45,32 @@ Imposta `tableOfContent={{ style: 'clerk', single: true }}` per passare al binar
   …
 </DocsPage>
 ```
+
+## Sito di documentazione con ChapterSplit
+
+Abbina `DocsPage` al blocco [ChapterSplit](/it/docs/blocks/chapter-split) per un sito di documentazione completo: la navigazione nel pannello elenco, l’articolo e il suo sommario nel pannello contenuto. Sul telefono navigazione e pagina scorrono come uno stack di navigazione iOS.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null)
+
+<ChapterSplit className="h-[560px]">
+  <ChapterSplitList title="Documentation">
+    {/* ChapterSplitGroup / ChapterSplitItem, a Tree… */}
+  </ChapterSplitList>
+  <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
+    <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
+      <DocsBody>{/* … */}</DocsBody>
+    </DocsPage>
+    <ChapterSplitPager previous={…} next={…} />
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+- Il pannello contenuto scorre da solo: passa il suo `scrollRef` a `scrollContainer`, così il tracciamento dei titoli e i salti dal sommario avvengono nel pannello.
+- `breakpoint` si misura sulla pagina stessa, non sulla finestra: il pannello è più stretto dello schermo, quindi scegli un valore che lasci spazio alla colonna del sommario (`640` nell’esempio).
+- Passa a `DocsPage` una `key` per pagina per reimpostare il sommario al cambio pagina, e `scrollKey` per riportare il pannello in cima.
+
+<ComponentPreview name="docs-page-chapter-split" />
 
 ## Riferimento API
 

@@ -28,6 +28,8 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 
+소스는 `components/blocks/docs-page/`(`@components/blocks/…`, `components.json`의 `aliases.components`를 따름)에 설치되며 `@/components/blocks/docs-page`에서 가져옵니다.
+
 ## Clerk 레일 및 단계 배지
 
 `tableOfContent={{ style: 'clerk', single: true }}`로 각진 레일과 단일 강조 모드를 사용할 수 있으며, 항목의 `step` 속성으로 단계 번호를 표시할 수 있습니다.
@@ -43,6 +45,32 @@ npx shadcn@latest add @liquid-glass/docs-page
   …
 </DocsPage>
 ```
+
+## ChapterSplit와 함께 문서 사이트 만들기
+
+`DocsPage`를 [ChapterSplit](/ko/docs/blocks/chapter-split) 블록과 조합하면 완전한 문서 사이트 레이아웃이 됩니다. 목록 창에는 페이지 내비게이션, 콘텐츠 창에는 본문과 목차를 두며, 휴대폰에서는 iOS 내비게이션 스택처럼 화면이 밀려 들어옵니다.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null)
+
+<ChapterSplit className="h-[560px]">
+  <ChapterSplitList title="Documentation">
+    {/* ChapterSplitGroup / ChapterSplitItem, a Tree… */}
+  </ChapterSplitList>
+  <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
+    <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
+      <DocsBody>{/* … */}</DocsBody>
+    </DocsPage>
+    <ChapterSplitPager previous={…} next={…} />
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+- 콘텐츠 창은 자체적으로 스크롤되므로 그 `scrollRef`를 `scrollContainer`에 전달하세요. 제목 추적과 목차 클릭 이동이 창 안에서 이뤄집니다.
+- `breakpoint`는 창(window)이 아니라 페이지 자체 너비로 판단합니다. 콘텐츠 창은 화면보다 좁으므로 목차 열이 들어갈 값을 고르세요(예제는 `640`).
+- 페이지마다 `DocsPage`에 `key`를 주면 페이지가 바뀔 때 목차가 초기화되고, `scrollKey`로 창을 맨 위로 되돌립니다.
+
+<ComponentPreview name="docs-page-chapter-split" />
 
 ## API 레퍼런스
 

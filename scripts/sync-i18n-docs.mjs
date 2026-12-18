@@ -22,7 +22,7 @@ const items = [
   ["command", "command", "COMMAND_MESSAGES", "CommandMessages", ["Command", "CommandDialog"]],
   ["context-menu", "contextMenu", "CONTEXT_MENU_MESSAGES", "ContextMenuMessages", ["ContextMenu"]],
   ["dialog", "dialog", "DIALOG_MESSAGES", "DialogMessages", ["Dialog"]],
-  ["docs-page", "docsPage", "DOCS_PAGE_MESSAGES", "DocsPageMessages", ["DocsPage"]],
+  ["docs-page", "docsPage", "DOCS_PAGE_MESSAGES", "DocsPageMessages", ["DocsPage"], { src: "components/blocks/docs-page/messages.ts", docs: "content/docs/blocks" }],
   ["drawer", "drawer", "DRAWER_MESSAGES", "DrawerMessages", ["Drawer"]],
   ["dropdown-menu", "dropdownMenu", "DROPDOWN_MENU_MESSAGES", "DropdownMenuMessages", ["DropdownMenu"]],
   ["ellipsis", "ellipsis", "ELLIPSIS_MESSAGES", "EllipsisMessages", ["Ellipsis"]],

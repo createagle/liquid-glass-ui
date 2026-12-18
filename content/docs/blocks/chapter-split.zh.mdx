@@ -184,6 +184,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | `actions` | `ReactNode` | — | 顶栏末端的操作按钮 |
 | `footer` | `ReactNode` | — | 固定在滚动区底部 |
 | `scrollKey` | `Key` | — | 变化时内容滚回顶部——传当前打开项的 id |
+| `scrollRef` | `Ref<HTMLDivElement>` | — | 内容栏的滚动区域；交给需要跟踪滚动的内容，如 `<DocsPage scrollContainer>` |
 | `glass` | `boolean` | — | 该面板的材质；未传时继承 `ChapterSplit` |
 
 ### `useChapterSplit()`

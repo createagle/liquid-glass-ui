@@ -1,0 +1,6 @@
+{
+  "title": "Docs Page",
+  "description": "A documentation page with a table of contents that matches fumadocs-ui: a sticky plain-text outline beside the article on desktop, a collapsible bar with a reading-progress ring on phones. Works with window scrolling or any scroll container.",
+  "categories": ["layout", "navigation", "docs"],
+  "docs": "Import from \"@/components/blocks/docs-page\". Pass the page headings as `toc`; inside a scrolling pane (ChapterSplit, a dialog…) pass that element as `scrollContainer`."
+}

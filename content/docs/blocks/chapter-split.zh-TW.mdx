@@ -182,6 +182,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | `actions` | `ReactNode` | — | 頂欄末端的操作按鈕 |
 | `footer` | `ReactNode` | — | 固定在捲動區底部 |
 | `scrollKey` | `Key` | — | 變化時內容捲回頂部——傳目前開啟項的 id |
+| `scrollRef` | `Ref<HTMLDivElement>` | — | 內容欄的捲動區域；交給需要追蹤捲動的內容，如 `<DocsPage scrollContainer>` |
 | `glass` | `boolean` | — | 該面板的材質；未傳時繼承 `ChapterSplit` |
 
 ### `useChapterSplit()`

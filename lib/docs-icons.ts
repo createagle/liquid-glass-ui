@@ -175,7 +175,6 @@ const COMPONENT_ICONS: Record<string, DocsIcon> = {
   'navigation-menu': CompassIcon,
   breadcrumb: ChevronsRightIcon,
   pagination: EllipsisIcon,
-  'docs-page': BookOpenTextIcon,
   // Layout
   accordion: ListCollapseIcon,
   collapsible: ChevronsDownUpIcon,
@@ -216,6 +215,7 @@ const BLOCK_ICONS: Record<string, DocsIcon> = {
   'app-bar': DockIcon,
   'chapter-split': BookOpenCheckIcon,
   'data-table': SheetIcon,
+  'docs-page': BookOpenTextIcon,
   'file-preview': FileSearchIcon,
   'filter-panel': FunnelIcon,
   'icon-dock': GalleryHorizontalEndIcon,

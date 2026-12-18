@@ -29,6 +29,8 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 
+原始碼會安裝到 `components/blocks/docs-page/`（`@components/blocks/…`，跟隨專案 `components.json` 的 `aliases.components`），從 `@/components/blocks/docs-page` 匯入。
+
 ## Clerk 折線導軌與步驟標記
 
 透過 `tableOfContent={{ style: 'clerk', single: true }}` 可切換為直線折角導軌與單標題高亮模式，並可在 `DocsPageTOCItem` 中傳入 `step` 在導軌上渲染步驟編號。
@@ -44,6 +46,32 @@ npx shadcn@latest add @liquid-glass/docs-page
   …
 </DocsPage>
 ```
+
+## 搭配 ChapterSplit 打造文件網站
+
+`DocsPage` 與 [ChapterSplit](/zh-TW/docs/blocks/chapter-split) 區塊組合即可得到完整的文件網站版面：清單欄放頁面導覽，內容欄放正文與頁內目錄；手機上導覽與頁面依 iOS 導覽堆疊推入推出。
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null)
+
+<ChapterSplit className="h-[560px]">
+  <ChapterSplitList title="Documentation">
+    {/* ChapterSplitGroup / ChapterSplitItem, a Tree… */}
+  </ChapterSplitList>
+  <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
+    <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
+      <DocsBody>{/* … */}</DocsBody>
+    </DocsPage>
+    <ChapterSplitPager previous={…} next={…} />
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+- 內容欄自行捲動，把它的 `scrollRef` 交給 `scrollContainer`，標題追蹤與點擊目錄跳轉都在內容欄內進行。
+- `breakpoint` 依頁面自身寬度計算而非視窗：內容欄比螢幕窄，取一個放得下目錄欄的值（範例為 `640`）。
+- 給 `DocsPage` 依頁面傳 `key`，換頁時目錄隨之重置；`scrollKey` 讓內容欄回到頂部。
+
+<ComponentPreview name="docs-page-chapter-split" />
 
 ## Props API
 

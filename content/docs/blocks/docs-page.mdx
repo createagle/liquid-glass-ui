@@ -28,6 +28,8 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 
+The source is installed to `components/blocks/docs-page/` (`@components/blocks/…`, following `aliases.components` in your `components.json`); import it from `@/components/blocks/docs-page`.
+
 ## Clerk Rail & Step Markers
 
 Set `tableOfContent={{ style: 'clerk', single: true }}` to switch to the straight angled rail and single-heading highlight mode, with optional `step` badges on `DocsPageTOCItem`.
@@ -43,6 +45,32 @@ Set `tableOfContent={{ style: 'clerk', single: true }}` to switch to the straigh
   …
 </DocsPage>
 ```
+
+## Docs Site Layout with ChapterSplit
+
+Pair `DocsPage` with the [ChapterSplit](/docs/blocks/chapter-split) block for a complete docs site: page navigation in the list pane, the article and its table of contents in the content pane. On phones the navigation and the page push like an iOS navigation stack.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null)
+
+<ChapterSplit className="h-[560px]">
+  <ChapterSplitList title="Documentation">
+    {/* ChapterSplitGroup / ChapterSplitItem, a Tree… */}
+  </ChapterSplitList>
+  <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
+    <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
+      <DocsBody>{/* … */}</DocsBody>
+    </DocsPage>
+    <ChapterSplitPager previous={…} next={…} />
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+- The content pane scrolls by itself, so pass its `scrollRef` to `scrollContainer`; headings are tracked and anchor clicks scroll inside the pane.
+- `breakpoint` is measured on the page, not the window: the pane is narrower than the screen, so pick a value that leaves room for the outline column (`640` here).
+- Give `DocsPage` a `key` per page so the outline resets when the page changes, and `scrollKey` to send the pane back to the top.
+
+<ComponentPreview name="docs-page-chapter-split" />
 
 ## API Reference
 

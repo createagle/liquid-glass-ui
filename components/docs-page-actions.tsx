@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import {
   DocsPageFooter,
   type DocsPageNavLink,
-} from '@/components/ui/docs-page';
+} from '@/components/blocks/docs-page';
 import {
   DropdownMenu,
   DropdownMenuContent,

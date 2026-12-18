@@ -18,104 +18,11 @@ import {
   LiquidGlassComponentConfig,
   useLiquidGlassTranslation,
   useLiquidReducedMotion,
-  type LiquidGlassLocale,
   type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 
-export interface DocsPageMessages {
-  onThisPage: string
-  noHeadings: string
-  previousPage: string
-  nextPage: string
-  tocLabel: string
-}
+import { DOCS_PAGE_MESSAGES, type DocsPageMessages } from "./messages"
 
-const DOCS_PAGE_MESSAGES: Record<LiquidGlassLocale, DocsPageMessages> = {
-  en: {
-    onThisPage: "On this page",
-    noHeadings: "No headings",
-    previousPage: "Previous",
-    nextPage: "Next",
-    tocLabel: "Table of contents",
-  },
-  "zh-CN": {
-    onThisPage: "本页目录",
-    noHeadings: "暂无目录",
-    previousPage: "上一页",
-    nextPage: "下一页",
-    tocLabel: "页面目录",
-  },
-  "zh-TW": {
-    onThisPage: "本頁目錄",
-    noHeadings: "暫無目錄",
-    previousPage: "上一頁",
-    nextPage: "下一頁",
-    tocLabel: "頁面目錄",
-  },
-  ja: {
-    onThisPage: "このページの内容",
-    noHeadings: "見出しはありません",
-    previousPage: "前のページ",
-    nextPage: "次のページ",
-    tocLabel: "目次",
-  },
-  ko: {
-    onThisPage: "이 페이지의 내용",
-    noHeadings: "제목이 없습니다",
-    previousPage: "이전",
-    nextPage: "다음",
-    tocLabel: "목차",
-  },
-  es: {
-    onThisPage: "En esta página",
-    noHeadings: "Sin encabezados",
-    previousPage: "Anterior",
-    nextPage: "Siguiente",
-    tocLabel: "Tabla de contenidos",
-  },
-  fr: {
-    onThisPage: "Sur cette page",
-    noHeadings: "Aucun titre",
-    previousPage: "Précédent",
-    nextPage: "Suivant",
-    tocLabel: "Sommaire",
-  },
-  de: {
-    onThisPage: "Auf dieser Seite",
-    noHeadings: "Keine Überschriften",
-    previousPage: "Zurück",
-    nextPage: "Weiter",
-    tocLabel: "Inhaltsverzeichnis",
-  },
-  pt: {
-    onThisPage: "Nesta página",
-    noHeadings: "Sem títulos",
-    previousPage: "Anterior",
-    nextPage: "Próximo",
-    tocLabel: "Índice",
-  },
-  ru: {
-    onThisPage: "На этой странице",
-    noHeadings: "Нет заголовков",
-    previousPage: "Назад",
-    nextPage: "Далее",
-    tocLabel: "Содержание",
-  },
-  it: {
-    onThisPage: "In questa pagina",
-    noHeadings: "Nessuna intestazione",
-    previousPage: "Precedente",
-    nextPage: "Successivo",
-    tocLabel: "Indice",
-  },
-  ar: {
-    onThisPage: "في هذه الصفحة",
-    noHeadings: "لا توجد عناوين",
-    previousPage: "السابق",
-    nextPage: "التالي",
-    tocLabel: "جدول المحتويات",
-  },
-}
 
 export interface DocsPageTOCItem {
   /** Heading label rendered in the table of contents. */
@@ -279,6 +186,51 @@ function resolveScrollElement(
     return container
   }
   return "current" in container ? container.current : null
+}
+
+/**
+ * The element `position: sticky` sticks to: the nearest ancestor that clips
+ * its overflow. `null` when that is the page itself.
+ */
+function getStickyScroller(element: HTMLElement): HTMLElement | null {
+  for (
+    let node = element.parentElement;
+    node && node !== document.body && node !== document.documentElement;
+    node = node.parentElement
+  ) {
+    const { overflowX, overflowY } = getComputedStyle(node)
+    if (/(auto|scroll|hidden)/.test(overflowY + overflowX)) return node
+  }
+  return null
+}
+
+/**
+ * `top: 0` on a sticky element is measured from the scroll container's
+ * content box, so a container with `padding-top` leaves that much of a gap
+ * above the stuck bar. Expose the padding as `--docs-toc-scroll-padding` so
+ * the bar can subtract it and sit flush against the top edge.
+ */
+function useStickyScrollPadding(ref: React.RefObject<HTMLElement | null>) {
+  React.useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const scroller = getStickyScroller(element)
+    if (!scroller) return
+    const update = () =>
+      element.style.setProperty(
+        "--docs-toc-scroll-padding",
+        getComputedStyle(scroller).paddingTop
+      )
+    update()
+    // Padding usually changes with a breakpoint, which also resizes the
+    // scroller's content box.
+    const observer = new ResizeObserver(update)
+    observer.observe(scroller)
+    return () => {
+      observer.disconnect()
+      element.style.removeProperty("--docs-toc-scroll-padding")
+    }
+  }, [ref])
 }
 
 type TOCListener = (items: DocsPageTOCItemInfo[]) => void
@@ -1150,6 +1102,8 @@ function DocsPageTocPopover({
   const reduceMotion = useLiquidReducedMotion()
   const [open, setOpen] = React.useState(false)
   const containerRef = React.useRef<HTMLDivElement>(null)
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  useStickyScrollPadding(rootRef)
 
   React.useEffect(() => {
     if (!open) return
@@ -1187,13 +1141,15 @@ function DocsPageTocPopover({
 
   return (
     <Collapsible
+      ref={rootRef}
       open={open}
       onOpenChange={setOpen}
       data-slot="docs-page-toc-popover"
       // `--docs-toc-popover-top` lets the bar stick flush to the top while the
-      // desktop TOC column keeps its own `--docs-toc-top` offset.
+      // desktop TOC column keeps its own `--docs-toc-top` offset; the scroll
+      // container's top padding is subtracted so no gap is left above it.
       className={cn(
-        "sticky top-(--docs-toc-popover-top,var(--docs-toc-top,0px)) z-20 md:hidden",
+        "sticky top-[calc(var(--docs-toc-popover-top,var(--docs-toc-top,0px))-var(--docs-toc-scroll-padding,0px))] z-20 md:hidden",
         className
       )}
     >
@@ -1529,7 +1485,6 @@ function DocsPageRoot({
 
 export {
   DOCS_PAGE_DEFAULT_BREAKPOINT,
-  DOCS_PAGE_MESSAGES,
   DocsBody,
   DocsDescription,
   DocsPage,

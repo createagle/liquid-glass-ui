@@ -181,6 +181,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | `actions` | `ReactNode` | — | ヘッダー末尾の操作ボタン |
 | `footer` | `ReactNode` | — | スクロール領域の下に固定 |
 | `scrollKey` | `Key` | — | 変わると内容が先頭に戻る。開いている項目の id を渡す |
+| `scrollRef` | `Ref<HTMLDivElement>` | — | スクロールする本体の ref。`<DocsPage scrollContainer>` などスクロールを追跡する内容に渡します |
 | `glass` | `boolean` | — | このパネルの素材。未指定なら `ChapterSplit` を継承 |
 
 ### `useChapterSplit()`

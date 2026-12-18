@@ -180,6 +180,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | `actions` | `ReactNode` | — | أزرار في نهاية الرأس |
 | `footer` | `ReactNode` | — | مثبّت أسفل منطقة التمرير |
 | `scrollKey` | `Key` | — | عند تغيّره يعود المحتوى إلى الأعلى — مرّر معرّف ما هو مفتوح |
+| `scrollRef` | `Ref<HTMLDivElement>` | — | مرجع جسم التمرير؛ مرّره إلى المحتوى الذي يتتبع التمرير مثل `<DocsPage scrollContainer>` |
 | `glass` | `boolean` | — | مادة اللوحة؛ تُورث من `ChapterSplit` إن لم تُحدَّد |
 
 ### `useChapterSplit()`

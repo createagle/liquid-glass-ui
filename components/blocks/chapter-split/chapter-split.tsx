@@ -813,6 +813,11 @@ export interface ChapterSplitContentProps
   footer?: React.ReactNode
   /** Changing it scrolls the content back to the top — pass the id of what is open. */
   scrollKey?: React.Key | null
+  /**
+   * The scrolling body. Hand it to content that tracks scrolling, such as
+   * `<DocsPage scrollContainer={scrollRef}>`.
+   */
+  scrollRef?: React.Ref<HTMLDivElement>
   /** Material of this pane; unset, inherited from `ChapterSplit`. */
   glass?: boolean
 }
@@ -829,6 +834,7 @@ export function ChapterSplitContent({
   actions,
   footer,
   scrollKey,
+  scrollRef,
   glass,
   className,
   style,
@@ -847,6 +853,14 @@ export function ChapterSplitContent({
   const headingId = `${React.useId()}-title`
   const headerRef = React.useRef<HTMLElement>(null)
   const bodyRef = React.useRef<HTMLDivElement>(null)
+  const setBody = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      bodyRef.current = node
+      if (typeof scrollRef === "function") return scrollRef(node)
+      if (scrollRef) scrollRef.current = node
+    },
+    [scrollRef]
+  )
   const hasTitle = header && title !== undefined && title !== null
 
   // Something new opens at its top.
@@ -911,7 +925,7 @@ export function ChapterSplitContent({
       </header>
       ) : null}
       <div
-        ref={bodyRef}
+        ref={setBody}
         data-slot="chapter-split-body"
         onScroll={(event) =>
           headerRef.current?.toggleAttribute(

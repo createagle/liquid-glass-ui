@@ -181,6 +181,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | `actions` | `ReactNode` | — | 헤더 끝의 동작 버튼 |
 | `footer` | `ReactNode` | — | 스크롤 영역 아래 고정 |
 | `scrollKey` | `Key` | — | 바뀌면 내용이 맨 위로 스크롤. 열린 항목의 id를 전달 |
+| `scrollRef` | `Ref<HTMLDivElement>` | — | 스크롤되는 본문의 ref. `<DocsPage scrollContainer>`처럼 스크롤을 추적하는 콘텐츠에 전달 |
 | `glass` | `boolean` | — | 이 패널의 재질. 지정하지 않으면 `ChapterSplit`을 따름 |
 
 ### `useChapterSplit()`

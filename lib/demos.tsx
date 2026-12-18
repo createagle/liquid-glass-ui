@@ -1418,6 +1418,19 @@ export const DEMO_REGISTRY = {
     mobileHeight: 500,
     tabletHeight: 500,
   },
+  'docs-page-chapter-split': {
+    title: '搭配 ChapterSplit 的文档站布局',
+    component: dynamic(() =>
+      import('@/components/demos/docs-page-demos').then((m) => m.DocsPageChapterSplitDemo)
+    ),
+    filePath: 'components/demos/docs-page-demos.tsx',
+    exportName: 'DocsPageChapterSplitDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/docs-page @liquid-glass/chapter-split',
+    mobileHeight: 720,
+    tabletHeight: 640,
+  },
   'docs-page-clerk-style': {
     title: 'Clerk 折线导轨与步骤标记',
     component: dynamic(() =>

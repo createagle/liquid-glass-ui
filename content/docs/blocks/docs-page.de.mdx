@@ -28,6 +28,8 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 
+Der Quellcode wird nach `components/blocks/docs-page/` installiert (`@components/blocks/…`, gemäß `aliases.components` in deiner `components.json`); importiere ihn aus `@/components/blocks/docs-page`.
+
 ## Clerk-Schiene & Schrittmarkierungen
 
 Setze `tableOfContent={{ style: 'clerk', single: true }}`, um auf die gerade gewinkelte Schiene und Einzelüberschrift-Hervorhebung zu wechseln, optional mit `step`-Badges an `DocsPageTOCItem`.
@@ -43,6 +45,32 @@ Setze `tableOfContent={{ style: 'clerk', single: true }}`, um auf die gerade gew
   …
 </DocsPage>
 ```
+
+## Dokumentationsseite mit ChapterSplit
+
+Kombiniere `DocsPage` mit dem Block [ChapterSplit](/de/docs/blocks/chapter-split) zu einer vollständigen Dokumentationsseite: Seitennavigation im Listenbereich, Artikel und Inhaltsverzeichnis im Inhaltsbereich. Auf dem Smartphone werden Navigation und Seite wie ein iOS-Navigationsstapel eingeschoben.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null)
+
+<ChapterSplit className="h-[560px]">
+  <ChapterSplitList title="Documentation">
+    {/* ChapterSplitGroup / ChapterSplitItem, a Tree… */}
+  </ChapterSplitList>
+  <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
+    <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
+      <DocsBody>{/* … */}</DocsBody>
+    </DocsPage>
+    <ChapterSplitPager previous={…} next={…} />
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+- Der Inhaltsbereich scrollt selbst: Übergib seinen `scrollRef` an `scrollContainer`, damit Überschriften-Tracking und Sprünge aus dem Inhaltsverzeichnis im Bereich stattfinden.
+- `breakpoint` wird an der Seite selbst gemessen, nicht am Fenster: Der Bereich ist schmaler als der Bildschirm, wähle also einen Wert, der Platz für die Gliederungsspalte lässt (hier `640`).
+- Gib `DocsPage` pro Seite einen `key`, damit die Gliederung beim Seitenwechsel zurückgesetzt wird, und `scrollKey`, um den Bereich nach oben zu scrollen.
+
+<ComponentPreview name="docs-page-chapter-split" />
 
 ## API-Referenz
 

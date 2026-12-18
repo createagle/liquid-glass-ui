@@ -180,6 +180,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | `actions` | `ReactNode` | — | Кнопки в конце шапки |
 | `footer` | `ReactNode` | — | Закреплено под областью прокрутки |
 | `scrollKey` | `Key` | — | При изменении содержимое прокручивается в начало — передайте id открытого |
+| `scrollRef` | `Ref<HTMLDivElement>` | — | Ref прокручиваемой области; передайте его содержимому, которое следит за прокруткой, например `<DocsPage scrollContainer>` |
 | `glass` | `boolean` | — | Материал панели; если не задан, наследуется от `ChapterSplit` |
 
 ### `useChapterSplit()`

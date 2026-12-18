@@ -28,6 +28,8 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 
+Исходный код устанавливается в `components/blocks/docs-page/` (`@components/blocks/…`, согласно `aliases.components` в вашем `components.json`); импортируйте его из `@/components/blocks/docs-page`.
+
 ## Линия Clerk и маркеры шагов
 
 Задайте `tableOfContent={{ style: 'clerk', single: true }}`, чтобы переключиться на прямую ломаную линию и подсветку одного заголовка с опциональными метками `step` у `DocsPageTOCItem`.
@@ -43,6 +45,32 @@ npx shadcn@latest add @liquid-glass/docs-page
   …
 </DocsPage>
 ```
+
+## Сайт документации с ChapterSplit
+
+Объедините `DocsPage` с блоком [ChapterSplit](/ru/docs/blocks/chapter-split) — и получите полноценный сайт документации: навигация по страницам в панели списка, статья и оглавление в панели содержимого. На телефоне навигация и страница сменяют друг друга, как в навигационном стеке iOS.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null)
+
+<ChapterSplit className="h-[560px]">
+  <ChapterSplitList title="Documentation">
+    {/* ChapterSplitGroup / ChapterSplitItem, a Tree… */}
+  </ChapterSplitList>
+  <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
+    <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
+      <DocsBody>{/* … */}</DocsBody>
+    </DocsPage>
+    <ChapterSplitPager previous={…} next={…} />
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+- Панель содержимого прокручивается сама: передайте её `scrollRef` в `scrollContainer`, чтобы отслеживание заголовков и переходы из оглавления работали внутри панели.
+- `breakpoint` измеряется по ширине самой страницы, а не окна: панель уже экрана, поэтому выберите значение, при котором помещается колонка оглавления (в примере `640`).
+- Передавайте `DocsPage` свой `key` для каждой страницы, чтобы оглавление сбрасывалось при смене страницы, и `scrollKey`, чтобы панель возвращалась наверх.
+
+<ComponentPreview name="docs-page-chapter-split" />
 
 ## Справочник API
 

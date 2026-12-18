@@ -28,6 +28,8 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/docs-page
 ```
 
+Le code est installé dans `components/blocks/docs-page/` (`@components/blocks/…`, selon `aliases.components` de votre `components.json`) ; importez-le depuis `@/components/blocks/docs-page`.
+
 ## Rail Clerk et marqueurs d'étapes
 
 Définissez `tableOfContent={{ style: 'clerk', single: true }}` pour passer au rail angulaire droit et au surlignage d'un seul titre, avec badges `step` optionnels sur `DocsPageTOCItem`.
@@ -43,6 +45,32 @@ Définissez `tableOfContent={{ style: 'clerk', single: true }}` pour passer au r
   …
 </DocsPage>
 ```
+
+## Site de documentation avec ChapterSplit
+
+Associez `DocsPage` au bloc [ChapterSplit](/fr/docs/blocks/chapter-split) pour obtenir un site de documentation complet : la navigation dans le volet de liste, l’article et sa table des matières dans le volet de contenu. Sur téléphone, navigation et page s’empilent comme sur iOS.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null)
+
+<ChapterSplit className="h-[560px]">
+  <ChapterSplitList title="Documentation">
+    {/* ChapterSplitGroup / ChapterSplitItem, a Tree… */}
+  </ChapterSplitList>
+  <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
+    <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
+      <DocsBody>{/* … */}</DocsBody>
+    </DocsPage>
+    <ChapterSplitPager previous={…} next={…} />
+  </ChapterSplitContent>
+</ChapterSplit>
+```
+
+- Le volet de contenu défile de lui-même : passez son `scrollRef` à `scrollContainer` pour que le suivi des titres et les clics dans la table des matières se fassent dans le volet.
+- `breakpoint` se mesure sur la page elle-même, pas sur la fenêtre : le volet est plus étroit que l’écran, choisissez une valeur qui laisse la place à la colonne de sommaire (`640` ici).
+- Donnez une `key` par page à `DocsPage` pour réinitialiser le sommaire au changement de page, et `scrollKey` pour ramener le volet en haut.
+
+<ComponentPreview name="docs-page-chapter-split" />
 
 ## Référence API
 

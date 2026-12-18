@@ -793,27 +793,6 @@
       ]
     },
     {
-      "name": "docs-page",
-      "type": "registry:ui",
-      "title": "Docs Page",
-      "description": "Docs Page component from liquid-glass-ui.",
-      "files": [
-        {
-          "path": "components/ui/docs-page.tsx",
-          "type": "registry:ui"
-        }
-      ],
-      "dependencies": [
-        "cn",
-        "lucide-react"
-      ],
-      "registryDependencies": [
-        "https://liquid-glass-ui.createagle.top/r/collapsible.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
-      ]
-    },
-    {
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
@@ -2181,6 +2160,44 @@
         "https://liquid-glass-ui.createagle.top/r/table.json",
         "https://liquid-glass-ui.createagle.top/r/toggle-group.json",
         "https://liquid-glass-ui.createagle.top/r/tree.json"
+      ]
+    },
+    {
+      "name": "docs-page",
+      "type": "registry:block",
+      "title": "Docs Page",
+      "description": "A documentation page with a table of contents that matches fumadocs-ui: a sticky plain-text outline beside the article on desktop, a collapsible bar with a reading-progress ring on phones. Works with window scrolling or any scroll container.",
+      "files": [
+        {
+          "path": "components/blocks/docs-page/docs-page.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/docs-page/docs-page.tsx"
+        },
+        {
+          "path": "components/blocks/docs-page/index.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/docs-page/index.ts"
+        },
+        {
+          "path": "components/blocks/docs-page/messages.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/docs-page/messages.ts"
+        }
+      ],
+      "categories": [
+        "layout",
+        "navigation",
+        "docs"
+      ],
+      "docs": "Import from \"@/components/blocks/docs-page\". Pass the page headings as `toc`; inside a scrolling pane (ChapterSplit, a dialog…) pass that element as `scrollContainer`.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/collapsible.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
       ]
     },
     {

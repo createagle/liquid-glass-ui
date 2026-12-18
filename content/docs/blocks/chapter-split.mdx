@@ -182,6 +182,7 @@ Entries with `href` render as links through `linkComponent`. Drive `view` from t
 | `actions` | `ReactNode` | — | Buttons at the end of the header |
 | `footer` | `ReactNode` | — | Pinned under the scroll area |
 | `scrollKey` | `Key` | — | Changing it scrolls the content back to the top — pass the id of what is open |
+| `scrollRef` | `Ref<HTMLDivElement>` | — | Ref to the scrolling body; pass it to content that tracks scrolling, such as `<DocsPage scrollContainer>` |
 | `glass` | `boolean` | — | Material of the pane; inherited from `ChapterSplit` when unset |
 
 ### `useChapterSplit()`

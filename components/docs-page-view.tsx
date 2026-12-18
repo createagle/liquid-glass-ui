@@ -15,7 +15,7 @@ import {
   DocsPage,
   DocsTitle,
   type DocsPageNavLink,
-} from '@/components/ui/docs-page';
+} from '@/components/blocks/docs-page';
 import { docsRoute, getPageImagePath, gitConfig, withBasePath } from '@/lib/shared';
 import { DEFAULT_LANGUAGE, type AppLocale } from '@/lib/i18n';
 import { pageMetadata } from '@/lib/metadata';

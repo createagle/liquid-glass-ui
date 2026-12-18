@@ -1,13 +1,22 @@
 'use client';
 
 import * as React from 'react';
+
+import {
+  ChapterSplit,
+  ChapterSplitContent,
+  ChapterSplitGroup,
+  ChapterSplitItem,
+  ChapterSplitList,
+  ChapterSplitPager,
+} from '@/components/blocks/chapter-split';
 import {
   DocsBody,
   DocsDescription,
   DocsPage,
   DocsTitle,
   type DocsPageTOCItem,
-} from '@/components/ui/docs-page';
+} from '@/components/blocks/docs-page';
 
 export function DocsPageLiquidHeroDemo() {
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -267,5 +276,197 @@ export function DocsPageClerkStyleDemo() {
         </DocsBody>
       </DocsPage>
     </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  A docs site: ChapterSplit navigation + DocsPage in the content pane        */
+/* -------------------------------------------------------------------------- */
+
+interface SiteHeading {
+  id: string;
+  title: string;
+  depth: 2 | 3;
+  body: string[];
+}
+
+interface SitePage {
+  slug: string;
+  group: string;
+  title: string;
+  description: string;
+  headings: SiteHeading[];
+}
+
+const SITE_PAGES: SitePage[] = [
+  {
+    slug: 'introduction',
+    group: 'Getting Started',
+    title: 'Introduction',
+    description: 'What Liquid Glass UI is and how its pieces fit together.',
+    headings: [
+      { id: 'what', title: 'What it is', depth: 2, body: ['A component library that follows the macOS 27 and iOS 27 design kits. Every surface shares one glass material, so menus, sheets and controls change together when you move the transparency slider.', 'Components are copied into your project with the shadcn CLI, so you own the code and can change anything.'] },
+      { id: 'principles', title: 'Principles', depth: 2, body: ['Glass is chosen with one `glass` prop. Layout follows the viewport: below 768 pixels you get the iPhone version of a component, above it the Mac one.'] },
+      { id: 'material', title: 'One material', depth: 3, body: ['Panels, menus and controls all read the same transparency value. A control placed on a glass panel turns into a flat fill instead of stacking a second layer of glass.'] },
+      { id: 'responsive', title: 'Two personalities', depth: 3, body: ['Selects become bottom sheets on phones, dialogs slide up from the bottom, and long lists push pages like a navigation stack.'] },
+      { id: 'next-steps', title: 'Next steps', depth: 2, body: ['Install the base styles, wrap your app in the provider and add your first component. The pages on the left walk through each step.'] },
+    ],
+  },
+  {
+    slug: 'installation',
+    group: 'Getting Started',
+    title: 'Installation',
+    description: 'Add the registry and install components with the shadcn CLI.',
+    headings: [
+      { id: 'registry', title: 'Register the registry', depth: 2, body: ['Run `shadcn registry add` once with the Liquid Glass URL. After that every component can be installed by name.'] },
+      { id: 'styles', title: 'Base styles', depth: 2, body: ['The `liquid-glass` item adds the color, material and transparency tokens. Components fall back to the default transparency if you never add a provider.'] },
+      { id: 'components', title: 'Adding components', depth: 2, body: ['Each component installs its own dependencies, including other components it uses. Blocks such as this docs page land in `components/blocks`.', 'Re-running the command updates a component in place; review the diff before committing.'] },
+      { id: 'troubleshooting', title: 'Troubleshooting', depth: 3, body: ['If glass looks flat, check that WebGL2 is available. Without it the kernel falls back to an SVG filter and then to frosted glass.'] },
+    ],
+  },
+  {
+    slug: 'theming',
+    group: 'Getting Started',
+    title: 'Theming',
+    description: 'Transparency, accent color and dark mode.',
+    headings: [
+      { id: 'transparency', title: 'Transparency', depth: 2, body: ['`tint` runs from 0 (clear) to 1 (tinted) and defaults to 0.75. Clear glass refracts strongly; tinted glass is calm and nearly opaque.'] },
+      { id: 'accent', title: 'Accent color', depth: 2, body: ['Pick a system accent or any color. Buttons, selections, focus rings and progress follow it.'] },
+      { id: 'scoped', title: 'Scoped settings', depth: 3, body: ['Wrap part of a page in `LiquidGlassConfig` to give it its own transparency or accent; overlays opened from inside keep the same look.'] },
+      { id: 'dark', title: 'Dark mode', depth: 2, body: ['Add the `dark` class to any ancestor. Glass, fills and rim light all switch to their dark variants.'] },
+    ],
+  },
+  {
+    slug: 'button',
+    group: 'Components',
+    title: 'Button',
+    description: 'Six semantic variants with an optional glass material.',
+    headings: [
+      { id: 'variants', title: 'Variants', depth: 2, body: ['`default`, `secondary`, `outline`, `ghost`, `destructive` and `link`. Glass is not a variant: pass `glass` to any of them.'] },
+      { id: 'sizes', title: 'Sizes', depth: 2, body: ['Sizes follow the Mac controls on desktop and grow to 44-point touch targets on phones.'] },
+      { id: 'groups', title: 'Button groups', depth: 3, body: ['Put several buttons in a `ButtonGroup` to share one glass capsule; the buttons inside flatten automatically.'] },
+      { id: 'accessibility', title: 'Accessibility', depth: 2, body: ['Icon-only buttons need an `aria-label`. Pressed toggles use `aria-pressed`.'] },
+    ],
+  },
+  {
+    slug: 'dialog',
+    group: 'Components',
+    title: 'Dialog',
+    description: 'A centered panel on desktop, a bottom sheet on phones.',
+    headings: [
+      { id: 'anatomy', title: 'Anatomy', depth: 2, body: ['Trigger, content, header, footer and close button, the same parts as shadcn/ui.'] },
+      { id: 'phones', title: 'On phones', depth: 2, body: ['Below 768 pixels the dialog becomes a bottom sheet you can swipe down to dismiss.'] },
+      { id: 'nested', title: 'Nested menus', depth: 3, body: ['Menus opened inside the sheet become its next page instead of stacking a second sheet.'] },
+    ],
+  },
+  {
+    slug: 'docs-page',
+    group: 'Blocks',
+    title: 'DocsPage',
+    description: 'This very layout: a table of contents beside the article.',
+    headings: [
+      { id: 'layout', title: 'Layout', depth: 2, body: ['Wide enough, the outline sits beside the article. Narrower than `breakpoint` — measured on the page itself — it collapses into a bar with a reading-progress ring.'] },
+      { id: 'scroll-container', title: 'Scroll containers', depth: 2, body: ['Here the page scrolls inside the content pane of ChapterSplit, so its `scrollRef` is passed to `scrollContainer`. Headings are tracked inside that pane and clicking an entry scrolls it.'] },
+      { id: 'sticky-bar', title: 'The sticky bar', depth: 3, body: ['The collapsed bar sticks to the top of the pane. If the scroll container has top padding, the bar subtracts it so no gap is left above.'] },
+      { id: 'footer', title: 'Footer links', depth: 2, body: ['Use the built-in previous / next links, or render your own pager below the page like this demo does.'] },
+    ],
+  },
+];
+
+const SITE_GROUPS = [...new Set(SITE_PAGES.map((page) => page.group))];
+
+/** Renders `code` spans in the sample text. */
+function withCode(text: string) {
+  return text.split(/`([^`]+)`/).map((part, i) =>
+    i % 2 ? (
+      <code key={i} dir="ltr" className="rounded bg-black/[0.06] px-1 py-0.5 font-mono text-[0.9em] dark:bg-white/[0.1]">
+        {part}
+      </code>
+    ) : (
+      part
+    )
+  );
+}
+
+export function DocsPageChapterSplitDemo({ glass = true }: { glass?: boolean }) {
+  const [slug, setSlug] = React.useState('introduction');
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const prefix = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const page = SITE_PAGES.find((item) => item.slug === slug)!;
+  const index = SITE_PAGES.indexOf(page);
+  const previous = SITE_PAGES[index - 1];
+  const next = SITE_PAGES[index + 1];
+  const anchor = (heading: SiteHeading) => `${prefix}-${page.slug}-${heading.id}`;
+  const toc: DocsPageTOCItem[] = page.headings.map((heading) => ({
+    title: heading.title,
+    url: `#${anchor(heading)}`,
+    depth: heading.depth,
+  }));
+
+  return (
+    <ChapterSplit glass={glass} className="h-[640px] w-full md:h-[560px]">
+      <ChapterSplitList title="Documentation">
+        {SITE_GROUPS.map((group) => (
+          <ChapterSplitGroup key={group} label={group}>
+            {SITE_PAGES.filter((item) => item.group === group).map((item) => (
+              <ChapterSplitItem
+                key={item.slug}
+                active={item.slug === slug}
+                title={item.title}
+                onClick={() => setSlug(item.slug)}
+              />
+            ))}
+          </ChapterSplitGroup>
+        ))}
+      </ChapterSplitList>
+
+      {/* The pane's scrolling body is the DocsPage scroll container. */}
+      <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
+        <DocsPage
+          key={page.slug}
+          toc={toc}
+          scrollContainer={scrollRef}
+          // The pane is narrower than the window: switch layouts on the page's own width.
+          breakpoint={640}
+          articleClassName="px-5 pt-3 pb-4 md:px-6"
+          tableOfContent={{ className: 'top-0 max-h-[480px] pt-3 pe-3' }}
+          breadcrumb={
+            <div className="text-[13px] text-muted-foreground md:text-[12px]">
+              {page.group} <span aria-hidden="true">›</span> {page.title}
+            </div>
+          }
+        >
+          <DocsDescription>{page.description}</DocsDescription>
+          <DocsBody>
+            {page.headings.map((heading) => {
+              const Heading = heading.depth === 2 ? 'h2' : 'h3';
+              return (
+                <section key={heading.id} className="space-y-2">
+                  <Heading
+                    id={anchor(heading)}
+                    className={
+                      heading.depth === 2
+                        ? 'scroll-mt-14 text-[18px] font-semibold'
+                        : 'scroll-mt-14 text-[15px] font-semibold'
+                    }
+                  >
+                    {heading.title}
+                  </Heading>
+                  {heading.body.map((paragraph) => (
+                    <p key={paragraph.slice(0, 24)} className="text-muted-foreground">
+                      {withCode(paragraph)}
+                    </p>
+                  ))}
+                </section>
+              );
+            })}
+          </DocsBody>
+        </DocsPage>
+        <ChapterSplitPager
+          previous={previous && { title: previous.title, onSelect: () => setSlug(previous.slug) }}
+          next={next && { title: next.title, onSelect: () => setSlug(next.slug) }}
+        />
+      </ChapterSplitContent>
+    </ChapterSplit>
   );
 }
