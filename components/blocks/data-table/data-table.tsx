@@ -172,6 +172,7 @@ export function DataTableExpandButton<TData extends RowData>({
   reserveSpace?: boolean
   className?: string
 }) {
+  "use no memo"
   const t = useDataTableMessages()
   const isLoading = useDataTableRowLoading(row.id)
   const detailId = React.useContext(DataTableDetailIdContext)

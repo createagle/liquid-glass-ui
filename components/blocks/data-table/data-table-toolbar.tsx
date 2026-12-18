@@ -161,7 +161,7 @@ function DataTableFilterPanel<TData extends RowData>({
       <DropdownMenuContent
         align="start"
         title={t.filterPanelTitle}
-        className="md:w-64"
+        className="md:min-w-64 md:max-w-96"
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel className="max-md:hidden">
@@ -180,7 +180,9 @@ function DataTableFilterPanel<TData extends RowData>({
                 }
               >
                 <DropdownMenuSubTrigger>
-                  <span className="flex-1 shrink-0">{option.title}</span>
+                  <span className="flex-1 shrink-0 whitespace-nowrap">
+                    {option.title}
+                  </span>
                   {/* 当前值不进抽屉页标题（标题只取字段名） */}
                   <span
                     aria-hidden
