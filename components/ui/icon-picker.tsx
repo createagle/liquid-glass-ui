@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Icon } from "@iconify/react"
+import { useVirtualizer } from "@tanstack/react-virtual"
 import { cn } from "cn"
 import { ChevronsUpDownIcon, SearchIcon, XIcon } from "lucide-react"
 import { motion } from "motion/react"
@@ -272,7 +273,8 @@ function useDebouncedValue<T>(value: T, delay: number) {
 
 /**
  * A set easily holds thousands of icons: only the visible rows (plus a few
- * above and below) are rendered. Cells are 32px on macOS, 44pt on iOS.
+ * above and below) are rendered, by `@tanstack/react-virtual`. Cells are 32px
+ * on macOS, 44pt on iOS, so every row has the same fixed height.
  */
 function VirtualizedIconGrid({
   icons,
@@ -285,40 +287,50 @@ function VirtualizedIconGrid({
   onSelect: (icon: string) => void
   mobile: boolean
 }) {
+  // (Out of React Compiler: the virtualizer is one object whose methods return
+  // new rows as it scrolls, which memoized output would never pick up)
+  "use no memo"
   const columns = mobile ? 7 : 8
   const rowHeight = mobile ? 50 : 36
   const viewport = mobile ? 300 : 256
-  const overscan = 3
-  const [scrollTop, setScrollTop] = React.useState(0)
-  const totalRows = Math.ceil(icons.length / columns)
-  const firstVisible = Math.floor(scrollTop / rowHeight)
-  const startRow = Math.max(0, firstVisible - overscan)
-  const endRow = Math.min(
-    totalRows,
-    firstVisible + Math.ceil(viewport / rowHeight) + overscan
-  )
+  const scrollRef = React.useRef<HTMLDivElement>(null)
+  const virtualizer = useVirtualizer({
+    count: Math.ceil(icons.length / columns),
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => rowHeight,
+    overscan: 3,
+    paddingStart: 6,
+    paddingEnd: 6,
+    // The first render already knows the viewport (it has a fixed height)
+    initialRect: { width: 0, height: viewport },
+  })
+
+  // Row heights are not measured but estimated, and the estimate is cached:
+  // recompute when the layout switches between macOS and iOS sizes
+  React.useLayoutEffect(() => {
+    virtualizer.measure()
+  }, [virtualizer, rowHeight])
 
   return (
     <div
+      ref={scrollRef}
       data-slot="icon-picker-grid"
       role="listbox"
       className="overflow-y-auto overscroll-contain [scrollbar-width:thin]"
       style={{ height: viewport }}
-      onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
     >
-      <div className="relative" style={{ height: totalRows * rowHeight + 12 }}>
-        {Array.from({ length: endRow - startRow }, (_, offset) => {
-          const rowIndex = startRow + offset
+      <div className="relative" style={{ height: virtualizer.getTotalSize() }}>
+        {virtualizer.getVirtualItems().map((row) => {
           const rowIcons = icons.slice(
-            rowIndex * columns,
-            (rowIndex + 1) * columns
+            row.index * columns,
+            (row.index + 1) * columns
           )
           return (
             <div
-              key={rowIndex}
+              key={row.key}
               className="absolute inset-x-2 grid gap-1"
               style={{
-                top: 6 + rowIndex * rowHeight,
+                top: row.start,
                 gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
               }}
             >

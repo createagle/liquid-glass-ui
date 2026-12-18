@@ -1017,6 +1017,7 @@
       ],
       "dependencies": [
         "@iconify/react",
+        "@tanstack/react-virtual",
         "cn",
         "lucide-react",
         "motion"
