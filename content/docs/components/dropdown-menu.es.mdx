@@ -60,6 +60,12 @@ En móvil, `DropdownMenu` dentro de un drawer inferior se abre como la [siguient
 
 ## Props API
 
+### `DropdownMenu`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `submenuTrigger` | `'hover' \| 'click'` | `'hover'` | Solo escritorio: cómo se abren los submenús. `'hover'` los abre al pasar el puntero (o al hacer clic); `'click'` solo con clic o la tecla de flecha, así un submenú con un formulario no cambia cuando el puntero cruza otros elementos. Se aplica a todos los niveles; `openOnHover` en un `DropdownMenuSubTrigger` tiene prioridad. En móvil siempre se abren al tocar |
+
 ### `DropdownMenuContent`
 
 | Prop | Tipo | Predeterminado | Descripción |

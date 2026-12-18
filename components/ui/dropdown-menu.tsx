@@ -72,6 +72,8 @@ interface DropdownMenuContextValue {
   popSub: () => void
   subSlotEl: HTMLDivElement | null
   setSubSlotEl: React.Dispatch<React.SetStateAction<HTMLDivElement | null>>
+  /** Desktop: how submenus open (`DropdownMenu` `submenuTrigger`). */
+  submenuTrigger: DropdownMenuSubmenuTrigger
 }
 
 const DropdownMenuContext =
@@ -88,6 +90,26 @@ function useDropdownMenuContext() {
 }
 
 const MobileSubContext = React.createContext<{ subId: string } | null>(null)
+
+/**
+ * Desktop, `submenuTrigger="click"`: which submenu of one menu level is open. Base UI
+ * closes an open submenu as soon as another item of its parent is hovered; in click
+ * mode that close is ignored, and the level's open submenu only changes on click.
+ */
+const SubmenuLevelContext = React.createContext<{
+  active: string | null
+  setActive: React.Dispatch<React.SetStateAction<string | null>>
+} | null>(null)
+
+function SubmenuLevel({ children }: { children: React.ReactNode }) {
+  const [active, setActive] = React.useState<string | null>(null)
+  const value = React.useMemo(() => ({ active, setActive }), [active])
+  return (
+    <SubmenuLevelContext.Provider value={value}>
+      {children}
+    </SubmenuLevelContext.Provider>
+  )
+}
 
 interface MobileRadioGroupContextValue {
   value: unknown
@@ -198,13 +220,27 @@ function DropdownMenu({
   )
 }
 
+type DropdownMenuSubmenuTrigger = "hover" | "click"
+
+interface DropdownMenuRootProps extends MenuPrimitive.Root.Props {
+  /**
+   * Desktop: how submenus open. `"hover"` opens them on hover (and click);
+   * `"click"` only on click or the arrow key, so a submenu holding a form stays
+   * open while the pointer crosses other items. Applies to every level; a
+   * `DropdownMenuSubTrigger` `openOnHover` overrides it. Mobile always opens on tap.
+   * @default "hover"
+   */
+  submenuTrigger?: DropdownMenuSubmenuTrigger
+}
+
 function DropdownMenuRoot({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
+  submenuTrigger = "hover",
   children,
   ...props
-}: MenuPrimitive.Root.Props) {
+}: DropdownMenuRootProps) {
   const isMobile = useIsMobile()
   const isControlled = controlledOpen !== undefined
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
@@ -267,6 +303,7 @@ function DropdownMenuRoot({
       popSub,
       subSlotEl,
       setSubSlotEl,
+      submenuTrigger,
     }),
     [
       currentOpen,
@@ -277,6 +314,7 @@ function DropdownMenuRoot({
       setOpen,
       subSlotEl,
       subStack,
+      submenuTrigger,
     ]
   )
 
@@ -522,7 +560,9 @@ function DropdownMenuContentImpl({
           <LiquidOpaqueSurface enabled={!glass}>
           <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
           <div className="flex min-h-0 max-h-(--available-height) flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
-            <OverGlass opaque={!glass}>{children}</OverGlass>
+            <OverGlass opaque={!glass}>
+              <SubmenuLevel>{children}</SubmenuLevel>
+            </OverGlass>
           </div>
           </LiquidOpaqueSurface>
         </MenuPrimitive.Popup>
@@ -698,14 +738,65 @@ function DropdownMenuSub({
   children,
   ...props
 }: MenuPrimitive.SubmenuRoot.Props) {
-  const { isMobile } = useDropdownMenuContext()
+  const { isMobile, subStack, popSub, submenuTrigger } = useDropdownMenuContext()
   const subId = React.useId()
+  const { open, defaultOpen = false, onOpenChange } = props
+  const level = React.useContext(SubmenuLevelContext)
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
+
+  // Mobile: the submenu is a page of the drawer. Report entering / leaving it through
+  // `onOpenChange`, and leave it when a controlled `open` turns `false`.
+  const shown = isMobile && subStack.some((entry) => entry.id === subId)
+  const onTop = isMobile && subStack[subStack.length - 1]?.id === subId
+  const shownRef = React.useRef(shown)
+  const onOpenChangeRef = React.useRef(onOpenChange)
+  onOpenChangeRef.current = onOpenChange
+  React.useEffect(() => {
+    if (shownRef.current === shown) return
+    shownRef.current = shown
+    ;(onOpenChangeRef.current as ((open: boolean) => void) | undefined)?.(shown)
+  }, [shown])
+  const openRef = React.useRef(open)
+  React.useEffect(() => {
+    const was = openRef.current
+    openRef.current = open
+    if (was === true && open === false && onTop) popSub()
+  }, [open, onTop, popSub])
 
   if (isMobile) {
     return (
       <MobileSubContext.Provider value={{ subId }}>
         {children}
       </MobileSubContext.Provider>
+    )
+  }
+
+  if (submenuTrigger === "click" && level) {
+    const isOpen = open ?? uncontrolledOpen
+    return (
+      <MenuPrimitive.SubmenuRoot
+        data-slot="dropdown-menu-sub"
+        {...props}
+        open={isOpen}
+        onOpenChange={(next, eventDetails) => {
+          // Another item of the parent was hovered: stay open. When another submenu of this
+          // level opens, `active` already points at it and this one closes as usual.
+          if (
+            !next &&
+            eventDetails.reason === "sibling-open" &&
+            level.active === subId
+          ) {
+            eventDetails.cancel()
+            return
+          }
+          if (next) level.setActive(subId)
+          else level.setActive((current) => (current === subId ? null : current))
+          if (open === undefined) setUncontrolledOpen(next)
+          onOpenChange?.(next, eventDetails)
+        }}
+      >
+        {children}
+      </MenuPrimitive.SubmenuRoot>
     )
   }
 
@@ -720,12 +811,13 @@ function DropdownMenuSubTrigger({
   className,
   inset,
   disabled,
+  openOnHover,
   children,
   ...props
 }: MenuPrimitive.SubmenuTrigger.Props & {
   inset?: boolean
 }) {
-  const { isMobile, pushSub } = useDropdownMenuContext()
+  const { isMobile, pushSub, submenuTrigger } = useDropdownMenuContext()
   const subCtx = React.useContext(MobileSubContext)
 
   if (isMobile) {
@@ -765,6 +857,7 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       disabled={disabled}
+      openOnHover={openOnHover ?? submenuTrigger === "hover"}
       className={cn(
         "group/dropdown-menu-sub-trigger relative flex min-h-[28px] w-full cursor-default items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-[13px] font-medium text-foreground/90 outline-hidden select-none",
         "transition-colors duration-75",

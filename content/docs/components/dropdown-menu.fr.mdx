@@ -60,6 +60,12 @@ Sur téléphone, `DropdownMenu` dans un tiroir inférieur s’ouvre comme [page 
 
 ## Props API
 
+### `DropdownMenu`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `submenuTrigger` | `'hover' \| 'click'` | `'hover'` | Bureau uniquement : façon d'ouvrir les sous-menus. `'hover'` les ouvre au survol (ou au clic) ; `'click'` uniquement au clic ou à la touche fléchée, afin qu'un sous-menu contenant un formulaire ne soit pas remplacé quand le pointeur passe sur d'autres éléments. S'applique à tous les niveaux ; `openOnHover` sur un `DropdownMenuSubTrigger` est prioritaire. Sur mobile, les sous-menus s'ouvrent toujours au toucher |
+
 ### `DropdownMenuContent`
 
 | Prop | Type | Défaut | Description |

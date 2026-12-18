@@ -60,6 +60,12 @@ Auf Smartphones öffnet sich `DropdownMenu` in einem unteren Drawer als [nächst
 
 ## Props API
 
+### `DropdownMenu`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `submenuTrigger` | `'hover' \| 'click'` | `'hover'` | Nur Desktop: wie Untermenüs geöffnet werden. `'hover'` öffnet beim Überfahren (oder Klicken); `'click'` nur per Klick oder Pfeiltaste, sodass ein Untermenü mit Formular nicht wechselt, wenn der Zeiger über andere Einträge fährt. Gilt für alle Ebenen; `openOnHover` an einem `DropdownMenuSubTrigger` hat Vorrang. Auf Mobilgeräten öffnen Untermenüs immer per Tippen |
+
 ### `DropdownMenuContent`
 
 | Prop | Typ | Standard | Beschreibung |

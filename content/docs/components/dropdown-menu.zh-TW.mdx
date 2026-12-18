@@ -63,6 +63,12 @@ npx shadcn@latest add @liquid-glass/dropdown-menu
 
 ## Props API
 
+### `DropdownMenu`
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `submenuTrigger` | `'hover' \| 'click'` | `'hover'` | 僅桌面端：子選單的開啟方式。`'hover'` 懸停（或點擊）即開啟；`'click'` 只在點擊或按方向鍵時開啟，子選單裡放表單時不會因滑鼠劃過其他項目而被換掉。對所有層級生效，單個 `DropdownMenuSubTrigger` 的 `openOnHover` 優先。行動端始終點按進入 |
+
 ### `DropdownMenuContent`
 
 | 屬性 | 類型 | 預設值 | 說明 |

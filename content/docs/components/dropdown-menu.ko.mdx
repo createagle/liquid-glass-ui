@@ -59,6 +59,12 @@ Apple 27 규격에 따라 체크 표시는 **우측**에 통일 배치되며, �
 
 ## Props API
 
+### `DropdownMenu`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `submenuTrigger` | `'hover' \| 'click'` | `'hover'` | 데스크톱 전용: 하위 메뉴를 여는 방식. `'hover'`는 호버(또는 클릭)로 열고, `'click'`은 클릭이나 방향키로만 열어 폼이 든 하위 메뉴가 포인터가 다른 항목을 지나가도 바뀌지 않습니다. 모든 단계에 적용되며 개별 `DropdownMenuSubTrigger`의 `openOnHover`가 우선합니다. 모바일에서는 항상 탭으로 엽니다 |
+
 ### `DropdownMenuContent`
 
 | 속성 | 타입 | 기본값 | 설명 |

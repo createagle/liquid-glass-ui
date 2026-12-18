@@ -60,6 +60,12 @@ On phones, `DropdownMenu` inside a bottom drawer opens as the [next page of that
 
 ## Props API
 
+### `DropdownMenu`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `submenuTrigger` | `'hover' \| 'click'` | `'hover'` | Desktop only: how submenus open. `'hover'` opens on hover (and click); `'click'` only on click or the arrow key, so a submenu holding a form stays open while the pointer crosses other items. Applies to every level; `openOnHover` on a `DropdownMenuSubTrigger` overrides it. Mobile always opens submenus on tap |
+
 ### `DropdownMenuContent`
 
 | Prop | Type | Default | Description |
