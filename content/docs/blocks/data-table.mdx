@@ -20,7 +20,7 @@ keywords:
 `DataTable` is a multi-file block (`registry:block`) bundling the most common admin list layout — **Toolbar + Table + Pagination**:
 
 - **Server-side mode**: Pagination, sorting, and filtering are owned by the page (typically synced with URL query params). The table renders the current page and emits user changes through `onChange`.
-- **Draft filters**: Both column-header filter popovers and the toolbar filter panel edit a local draft; changes are only submitted when clicking **Search** (clicking Search with unchanged filters triggers `refresh`).
+- **Filtering**: Clicking **Search** in a column-header funnel applies that column's filter immediately (**Reset** clears it immediately). The toolbar **Filter** panel edits several fields as a draft, submitted together by its **Search** button; closing the panel without searching discards the draft. Searching with unchanged filters triggers `refresh`.
 - **Multi-column sort**: Sorting another column adds it after the current ones (earlier choices take priority) and the `sorting` array follows that order. With two or more sorted columns, each header's sort button shows its priority, and “Clear sorting” removes only that column. In the grid view the Sort menu has two levels: pick a field, then ascending or descending.
 - **Liquid Glass**: The table sits inside a `medium` glass panel with pagination controls unified into a shared glass capsule (`ButtonGroup`). Passing `glass={false}` switches the entire block (table, toolbar buttons, popovers) to 100% opaque.
 - **Fixed-height scrolling**: When placed in a fixed-height flex container, the table fills available space with an independently scrollable body and sticky header; otherwise it grows naturally with content.
@@ -45,7 +45,7 @@ Source files install into `components/blocks/data-table/` (following `aliases.co
 
 ## Filter Types
 
-`filterOptions` supports 26 built-in filter types covering text, multi-keywords, numbers, ranges, sliders, single/multi choices, async remote search select (`combobox` / `multiSelect`), hierarchical trees, booleans, dates & times, colors, star ratings, and fully custom renderers. Open the toolbar **Filter** panel or click any column's funnel icon to edit draft conditions:
+`filterOptions` supports 26 built-in filter types covering text, multi-keywords, numbers, ranges, sliders, single/multi choices, async remote search select (`combobox` / `multiSelect`), hierarchical trees, booleans, dates & times, colors, star ratings, and fully custom renderers. Open the toolbar **Filter** panel or click any column's funnel icon to edit conditions:
 
 <ComponentPreview name="data-table-filters" />
 

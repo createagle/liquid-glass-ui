@@ -18,7 +18,7 @@ keywords:
 `DataTable` é um bloco multiarquivo (`registry:block`) que reúne o layout administrativo mais comum — **Barra de ferramentas + Tabela + Paginação**:
 
 - **Modo servidor**: paginação, ordenação e filtragem pertencem à página (normalmente sincronizadas com parâmetros de URL). A tabela renderiza a página atual e emite alterações via `onChange`.
-- **Filtros em rascunho**: tanto os popovers no cabeçalho das colunas quanto o painel de filtros da barra editam um rascunho local; as alterações só são enviadas ao clicar em **Pesquisar** (clicar sem alterações aciona `refresh`).
+- **Filtros**: clicar em **Pesquisar** no filtro de um cabeçalho de coluna aplica esse filtro na hora (**Redefinir** o remove na hora). O painel de filtros da barra edita vários campos como rascunho, enviados juntos pelo seu botão **Pesquisar**; fechá-lo sem pesquisar descarta o rascunho. Pesquisar sem alterações aciona `refresh`.
 - **Ordenação por várias colunas**: Ordenar outra coluna a acrescenta depois das atuais (as escolhidas antes têm prioridade) e o array `sorting` segue essa ordem. Com duas ou mais colunas ordenadas, o botão de ordenação de cada cabeçalho mostra a prioridade, e “Limpar ordenação” remove só aquela coluna. Na visualização em grade, o menu de ordenação tem dois níveis: primeiro o campo, depois crescente ou decrescente.
 - **Liquid Glass**: a tabela fica em um painel de vidro `medium` com os controles de paginação unificados em uma cápsula de vidro (`ButtonGroup`). Passar `glass={false}` torna todo o bloco (tabela, botões, popovers) 100% opaco.
 - **Rolagem de altura fixa**: dentro de um contêiner flex de altura fixa, a tabela ocupa o espaço disponível com corpo rolável independente e cabeçalho fixo; caso contrário, cresce naturalmente com o conteúdo.

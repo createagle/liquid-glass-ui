@@ -538,7 +538,8 @@ export function DataTable<TData extends RowData>({
   const selectable = !!onRowSelectionChange
   const selection = rowSelection ?? NO_SELECTION
 
-  // 筛选先改草稿，点「查询」才交给页面；页面的条件变了（查询、刷新地址栏）草稿跟着重置。
+  // 「筛选」面板先改草稿，点「查询」才交给页面；页面的条件变了（查询、刷新地址栏）草稿跟着重置。
+  // 列头漏斗不经草稿，点「查询」直接生效（见 searchColumn）。
   const appliedKey = JSON.stringify(columnFilters)
   const [draft, setDraft] = React.useState({
     key: appliedKey,
@@ -578,13 +579,31 @@ export function DataTable<TData extends RowData>({
     }
   }, [pageIndex, pageSize, total, loading])
 
-  const search = () => {
-    const filters = toFilterMap(draftFilters)
+  const commitFilters = (next: ColumnFiltersState) => {
     // 条件没变就是想重新拉一次数据。
-    if (JSON.stringify(draftFilters) === appliedKey) refresh?.()
+    if (JSON.stringify(next) === appliedKey) refresh?.()
     // 条件变了回到第一页，不然可能停在一页已经不存在的地方。
-    else emit({ filters, pagination: { ...pagination, pageIndex: 0 } })
+    else
+      emit({
+        filters: toFilterMap(next),
+        pagination: { ...pagination, pageIndex: 0 },
+      })
   }
+  // 「筛选」面板：把草稿里的全部条件交给页面。
+  const search = () => commitFilters(draftFilters)
+  // 列头漏斗：只改这一列，点「查询」直接生效（在当前生效的条件上替换这一列，顺序不变）。
+  const searchColumn = (id: string, value: unknown) => {
+    const rest = columnFilters.filter((filter) => filter.id !== id)
+    if (value === undefined) return commitFilters(rest)
+    const index = columnFilters.findIndex((filter) => filter.id === id)
+    commitFilters(
+      index === -1
+        ? [...columnFilters, { id, value }]
+        : columnFilters.map((filter, i) => (i === index ? { id, value } : filter))
+    )
+  }
+  // 「筛选」面板没点「查询」就关掉：丢掉草稿，列头显示的仍是生效的条件。
+  const discardDraft = () => setDraft({ key: appliedKey, filters: columnFilters })
 
   const isTree = Boolean(getSubRows || loadSubRows)
   const canShowDetail = (item: TData) =>
@@ -1462,6 +1481,7 @@ export function DataTable<TData extends RowData>({
             draftFilters={draftFilters}
             filterOptions={filterOptions}
             onSearch={search}
+            onDiscard={discardDraft}
             extraBars={extraBars}
             refresh={refresh}
             loading={loading}
@@ -1759,6 +1779,7 @@ export function DataTable<TData extends RowData>({
                                   filterOption={
                                     isGroup ? undefined : options?.[header.column.id]
                                   }
+                                  onFilterSearch={searchColumn}
                                   multiSorted={sorting.length > 1}
                                   pinningEnabled={canInteractPinning && !isGroup}
                                   className={HEADER_JUSTIFY[headerAlign]}

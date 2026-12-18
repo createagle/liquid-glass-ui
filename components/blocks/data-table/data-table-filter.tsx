@@ -14,7 +14,7 @@ import { cn } from "cn"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
+import { Calendar, type CalendarRangeEdge } from "@/components/ui/calendar"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ColorPickerPanel } from "@/components/ui/color-picker"
 import {
@@ -1415,6 +1415,113 @@ function DateTimeFilterControl({
   )
 }
 
+/**
+ * 日期范围上方的「开始 / 结束」两格：显示两端的值，高亮的一格是下一次点日历要设置的一端，
+ * 点另一格即可只改那一端。`children(edge)` 放在每格下面（日期时间范围的时间输入）。
+ */
+function RangeEdgeFields({
+  from,
+  to,
+  edge,
+  onEdgeChange,
+  t,
+  children,
+}: {
+  from: Date | undefined
+  to: Date | undefined
+  edge: CalendarRangeEdge
+  onEdgeChange: (edge: CalendarRangeEdge) => void
+  t: DataTableMessages
+  children?: (edge: CalendarRangeEdge) => React.ReactNode
+}) {
+  const field = (which: CalendarRangeEdge, date: Date | undefined) => {
+    const active = edge === which
+    return (
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <button
+          type="button"
+          aria-pressed={active}
+          onClick={() => onEdgeChange(which)}
+          className={cn(
+            "flex min-w-0 cursor-pointer flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-start transition-[background-color,box-shadow] outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 md:rounded-[10px] md:px-2.5 md:py-1.5",
+            active
+              ? "bg-(--liquid-blue)/10 shadow-[inset_0_0_0_1.5px_var(--liquid-blue)] dark:bg-(--liquid-blue)/18"
+              : "bg-black/[0.04] hover:bg-black/[0.07] dark:bg-white/[0.07] dark:hover:bg-white/[0.1]"
+          )}
+        >
+          <span
+            className={cn(
+              "text-[12px] font-medium md:text-[11px]",
+              active ? "text-(--liquid-blue)" : "text-muted-foreground"
+            )}
+          >
+            {which === "start" ? t.from : t.to}
+          </span>
+          <span
+            dir="ltr"
+            className={cn(
+              "truncate text-[15px] font-semibold tabular-nums md:text-[13px]",
+              !date && "font-normal text-muted-foreground"
+            )}
+          >
+            {date ? format(date, "yyyy-MM-dd") : t.notSet}
+          </span>
+        </button>
+        {children?.(which)}
+      </div>
+    )
+  }
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {field("start", from)}
+      {field("end", to)}
+    </div>
+  )
+}
+
+function DateRangeFilterControl({
+  value,
+  onChange,
+  isMobile,
+  t,
+}: {
+  value: DateRangeValue | undefined
+  onChange: (next: DateRangeValue | undefined) => void
+  isMobile: boolean
+  t: DataTableMessages
+}) {
+  const from = isValidDate(value?.from) ? value?.from : undefined
+  const to = isValidDate(value?.to) ? value?.to : undefined
+  // 已有开始、没有结束时接着选结束，否则从开始选起
+  const [edge, setEdge] = React.useState<CalendarRangeEdge>(
+    from && !to ? "end" : "start"
+  )
+
+  return (
+    <div className="flex flex-col gap-3">
+      <RangeEdgeFields
+        from={from}
+        to={to}
+        edge={edge}
+        onEdgeChange={setEdge}
+        t={t}
+      />
+      <Calendar
+        mode="range"
+        numberOfMonths={isMobile ? 1 : 2}
+        className="mx-auto"
+        defaultMonth={edge === "end" ? (to ?? from) : from}
+        selected={from || to ? { from, to } : undefined}
+        rangeEdge={edge}
+        onRangeEdgeChange={setEdge}
+        onSelect={(range) =>
+          onChange(range?.from || range?.to ? range : undefined)
+        }
+      />
+    </div>
+  )
+}
+
 function DateTimeRangeFilterControl({
   value,
   onChange,
@@ -1435,16 +1542,60 @@ function DateTimeRangeFilterControl({
   const [toTime, setToTime] = React.useState(() =>
     formatTimeFromDate(toValid, "23:59")
   )
+  const [edge, setEdge] = React.useState<CalendarRangeEdge>(
+    fromValid && !toValid ? "end" : "start"
+  )
 
   return (
     <div className="flex flex-col gap-3">
+      <RangeEdgeFields
+        from={fromValid}
+        to={toValid}
+        edge={edge}
+        onEdgeChange={setEdge}
+        t={t}
+      >
+        {(which) => (
+          <Input
+            type="time"
+            dir="ltr"
+            aria-label={which === "start" ? t.from : t.to}
+            className="tabular-nums"
+            value={which === "start" ? fromTime : toTime}
+            onChange={(event) => {
+              if (which === "start") {
+                const nextTime = event.target.value || "00:00"
+                setFromTime(nextTime)
+                if (fromValid) {
+                  onChange({
+                    from: applyTimeToDate(fromValid, nextTime),
+                    to: toValid,
+                  })
+                }
+              } else {
+                const nextTime = event.target.value || "23:59"
+                setToTime(nextTime)
+                if (toValid) {
+                  onChange({
+                    from: fromValid,
+                    to: applyTimeToDate(toValid, nextTime),
+                  })
+                }
+              }
+            }}
+          />
+        )}
+      </RangeEdgeFields>
       <Calendar
         mode="range"
         numberOfMonths={isMobile ? 1 : 2}
         className="mx-auto"
+        defaultMonth={edge === "end" ? (toValid ?? fromValid) : fromValid}
         selected={
           fromValid || toValid ? { from: fromValid, to: toValid } : undefined
         }
+        rangeEdge={edge}
+        onRangeEdgeChange={setEdge}
         onSelect={(range) => {
           if (!range?.from && !range?.to) {
             onChange(undefined)
@@ -1456,46 +1607,6 @@ function DateTimeRangeFilterControl({
           })
         }}
       />
-      <div className="grid grid-cols-1 gap-2 border-t border-black/[0.06] pt-2.5 sm:grid-cols-2 dark:border-white/[0.08]">
-        <label className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground md:text-[12px]">
-          <span className="shrink-0 font-medium">{t.from}</span>
-          <Input
-            type="time"
-            dir="ltr"
-            className="w-32 tabular-nums"
-            value={fromTime}
-            onChange={(event) => {
-              const nextTime = event.target.value || "00:00"
-              setFromTime(nextTime)
-              if (fromValid) {
-                onChange({
-                  from: applyTimeToDate(fromValid, nextTime),
-                  to: toValid,
-                })
-              }
-            }}
-          />
-        </label>
-        <label className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground md:text-[12px]">
-          <span className="shrink-0 font-medium">{t.to}</span>
-          <Input
-            type="time"
-            dir="ltr"
-            className="w-32 tabular-nums"
-            value={toTime}
-            onChange={(event) => {
-              const nextTime = event.target.value || "23:59"
-              setToTime(nextTime)
-              if (toValid) {
-                onChange({
-                  from: fromValid,
-                  to: applyTimeToDate(toValid, nextTime),
-                })
-              }
-            }}
-          />
-        </label>
-      </div>
     </div>
   )
 }
@@ -1780,22 +1891,28 @@ function RatingFilterControl({
 /* -------------------------------------------------------------------------- */
 
 /**
- * 单个字段的筛选表单：改完点「确定」写进表格的筛选草稿，中途关掉不影响；
- * 草稿要点工具栏的「查询」才会发请求。
+ * 单个字段的筛选表单，中途关掉不影响。`submit="search"`（列头漏斗）时按钮为「查询」，
+ * 点了直接发请求；`"apply"`（「筛选」面板）时为「确定」，只写进草稿，回到列表统一查询。
  */
 export function FilterForm({
   option,
   defaultValue,
   onApply,
   onClear,
+  submit = "apply",
+  isMobile: isMobileProp,
 }: {
   option: DataFilterOption
   defaultValue: unknown
   onApply: (value: unknown) => void
   onClear: () => void
+  submit?: "apply" | "search"
+  /** 不在 Popover 里时（如「筛选」下拉菜单）由调用方传入当前形态；默认跟随所在的 Popover。 */
+  isMobile?: boolean
 }) {
   const t = useDataTableMessages()
-  const isMobile = usePopoverIsMobile()
+  const popoverIsMobile = usePopoverIsMobile()
+  const isMobile = isMobileProp ?? popoverIsMobile
   const [draft, setDraft] = React.useState(defaultValue)
   const tagsCommitRef = React.useRef<(() => string[] | undefined) | null>(null)
 
@@ -2031,19 +2148,11 @@ export function FilterForm({
       )}
 
       {option.type === "dateRange" && (
-        <Calendar
-          mode="range"
-          numberOfMonths={isMobile ? 1 : 2}
-          className="mx-auto"
-          selected={
-            draft
-              ? {
-                  from: (draft as DateRangeValue).from,
-                  to: (draft as DateRangeValue).to,
-                }
-              : undefined
-          }
-          onSelect={(range) => setDraft(range)}
+        <DateRangeFilterControl
+          value={draft as DateRangeValue | undefined}
+          onChange={setDraft}
+          isMobile={isMobile}
+          t={t}
         />
       )}
 
@@ -2210,7 +2319,14 @@ export function FilterForm({
           {t.reset}
         </Button>
         <Button type="submit" size="sm">
-          {t.apply}
+          {submit === "search" ? (
+            <>
+              <SearchIcon />
+              {t.search}
+            </>
+          ) : (
+            t.apply
+          )}
         </Button>
       </div>
     </form>
@@ -2219,16 +2335,19 @@ export function FilterForm({
 
 /**
  * 某一列的筛选弹层。手机上 Popover 自己会变成底部抽屉，这里不用分开处理。
- * `trigger` 是打开它的元素：列头的漏斗按钮。
+ * `trigger` 是打开它的元素：列头的漏斗按钮。点「查询」/「重置」直接交给 `onSearch` 发请求；
+ * 没传 `onSearch` 时只改表格的筛选值。
  */
 export function DataTableFilter<TData extends RowData>({
   column,
   option,
   trigger,
+  onSearch,
 }: {
   column: DataTableColumn<TData>
   option: DataFilterOption
   trigger: React.ReactElement
+  onSearch?: (columnId: string, value: unknown) => void
 }) {
   "use no memo"
   const t = useDataTableMessages()
@@ -2237,7 +2356,9 @@ export function DataTableFilter<TData extends RowData>({
   const [session, setSession] = React.useState(0)
 
   const apply = (value: unknown) => {
-    column.setFilterValue(isEmptyFilter(option, value) ? undefined : value)
+    const next = isEmptyFilter(option, value) ? undefined : value
+    if (onSearch) onSearch(column.id, next)
+    else column.setFilterValue(next)
     setOpen(false)
   }
 
@@ -2266,6 +2387,7 @@ export function DataTableFilter<TData extends RowData>({
           defaultValue={column.getFilterValue()}
           onApply={apply}
           onClear={() => apply(undefined)}
+          submit={onSearch ? "search" : "apply"}
         />
       </PopoverContent>
     </Popover>

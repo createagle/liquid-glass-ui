@@ -38,12 +38,15 @@ const headerActionActiveClassName =
 export function DataTableColumnHeader<TData extends RowData>({
   header,
   filterOption,
+  onFilterSearch,
   multiSorted = false,
   pinningEnabled = false,
   className,
 }: {
   header: DataTableHeader<TData>
   filterOption?: DataFilterOption
+  /** 漏斗里点「查询」：把这一列的条件（`undefined` 为清除）直接交给页面。 */
+  onFilterSearch?: (columnId: string, value: unknown) => void
   /** 有两列以上在排序：在排序按钮上标出这一列的优先级。 */
   multiSorted?: boolean
   /** 是否在列头显示固定列菜单。 */
@@ -77,6 +80,7 @@ export function DataTableColumnHeader<TData extends RowData>({
         <DataTableFilter
           column={column}
           option={filterOption}
+          onSearch={onFilterSearch}
           trigger={
             <Button
               variant="ghost"

@@ -2096,6 +2096,10 @@
           "target": "@components/blocks/data-table/data-table-toolbar.tsx"
         },
         {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
+        },
+        {
           "path": "components/blocks/data-table/data-table.tsx",
           "type": "registry:component",
           "target": "@components/blocks/data-table/data-table.tsx"
@@ -2139,12 +2143,10 @@
         "https://liquid-glass-ui.createagle.top/r/checkbox.json",
         "https://liquid-glass-ui.createagle.top/r/color-picker.json",
         "https://liquid-glass-ui.createagle.top/r/combobox.json",
-        "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/dropdown-menu.json",
         "https://liquid-glass-ui.createagle.top/r/empty.json",
         "https://liquid-glass-ui.createagle.top/r/input-group.json",
         "https://liquid-glass-ui.createagle.top/r/input.json",
-        "https://liquid-glass-ui.createagle.top/r/item.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
