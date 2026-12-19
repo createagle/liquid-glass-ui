@@ -395,10 +395,16 @@ export type DataFilterOption =
 
 export type DataFilterType = DataFilterOption["type"]
 
-/** 键是列 id。 */
+/**
+ * 「筛选」面板的字段，按书写顺序排列。键是列 id（编辑器会补全行数据的字段名），
+ * 也可以是不对应任何列的自定义字段：只出现在「筛选」面板里（列头没有漏斗），
+ * 值与列筛选一样经 `onChange` 的 `query.filters[键]` 交给页面。
+ * 对应的列存在但关闭了筛选（`enableColumnFilter: false`）时不显示。
+ */
 export type DataFilterOptions<TData> = Partial<
   Record<Extract<keyof TData, string>, DataFilterOption>
->
+> &
+  Partial<Record<string, DataFilterOption>>
 
 /** 表格上的一次修改（翻页、排序、筛选），交给页面去更新地址栏、重新请求。 */
 export interface DataTableQuery {

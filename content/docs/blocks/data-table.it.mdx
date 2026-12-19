@@ -19,7 +19,7 @@ keywords:
 
 - **Modalità server**: paginazione, ordinamento e filtri appartengono alla pagina (di solito sincronizzati con i parametri URL). La tabella mostra la pagina corrente e notifica le modifiche tramite `onChange`.
 - **Filtri**: fare clic su **Cerca** nel filtro di un'intestazione di colonna applica subito quel filtro (**Ripristina** lo rimuove subito). Il pannello filtri della barra modifica più campi come bozza, inviati insieme dal suo pulsante **Cerca**; chiuderlo senza cercare scarta la bozza. Cercare senza modifiche attiva `refresh`.
-- **Ordinamento su più colonne**: Ordinare un’altra colonna la aggiunge dopo quelle attuali (quelle scelte prima hanno la precedenza) e l’array `sorting` segue lo stesso ordine. Con due o più colonne ordinate, il pulsante di ordinamento di ogni intestazione mostra la priorità, e «Cancella ordinamento» rimuove solo quella colonna. Nella vista griglia il menu di ordinamento ha due livelli: prima il campo, poi crescente o decrescente.
+- **Ordinamento su più colonne**: Ordinare un’altra colonna la aggiunge dopo quelle attuali (quelle scelte prima hanno la precedenza) e l’array `sorting` segue lo stesso ordine. Con due o più colonne ordinate, il pulsante di ordinamento di ogni intestazione mostra la priorità, e «Cancella ordinamento» rimuove solo quella colonna. Ordinare da un’intestazione ha effetto subito; il pannello filtri della barra ha anche un gruppo **Ordina** (prima il campo, poi crescente o decrescente) che, come i filtri, è una bozza applicata insieme da **Cerca**. La vista griglia non ha intestazioni, quindi lì l’ordinamento si gestisce da questo pannello.
 - **Liquid Glass**: la tabella è racchiusa in un pannello in vetro `medium` con i controlli di paginazione riuniti in una capsula condivisa (`ButtonGroup`). Passare `glass={false}` rende l'intero blocco (tabella, pulsanti, popover) 100% opaco.
 - **Scorrimento ad altezza fissa**: in un contenitore flex ad altezza fissa la tabella occupa lo spazio disponibile con corpo scorrevole indipendente e intestazione fissa; altrimenti cresce con il contenuto.
 
@@ -210,6 +210,7 @@ Passa `summary` per aggiungere una riga dei totali scritta con `TableRow` / `Tab
 | Intervallo di date | Calendario a due mesi | Calendario a un mese |
 | Pulsanti barra strumenti | Icona + etichetta | Solo icona (con `aria-label`) |
 | Pulsanti Prima / Ultima pagina | Visibili (`≥ 1024px`) | Nascosti (solo Precedente / Successiva) |
+| Numero di selezionati | Barra di paginazione | Dopo «Seleziona tutto» nella vista griglia (barra di paginazione nella vista elenco) |
 
 ## API Props
 
@@ -223,7 +224,7 @@ Passa `summary` per aggiungere una riga dei totali scritta con `TableRow` / `Tab
 | `pagination` / `sorting` / `columnFilters` | Stato TanStack | Pagina 1 · 10 righe / nessuno / nessuno | Stato controllato della query attiva gestito dalla pagina |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Invocato su paginazione, ordinamento o clic su Cerca (reimposta `pageIndex` a `0` al cambio filtri); `details.replace` è `true` quando è la tabella stessa a tornare all'ultima pagina |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passa `onRowSelectionChange` per abilitare la selezione righe multipagina |
-| `filterOptions` | `DataFilterOptions<TData>` | — | Mappa da ID colonna alla configurazione del filtro (`input` / `select` / `dateRange`) |
+| `filterOptions` | `DataFilterOptions<TData>` | — | Mappa da ID colonna alla configurazione del filtro (`input` / `select` / `dateRange`); le chiavi senza colonna corrispondente sono campi personalizzati mostrati solo nel pannello filtri |
 | `extraBars` | `ReactNode` | — | Azioni aggiuntive a destra della barra strumenti (es. "Crea") |
 | `refresh` | `() => void` | — | Mostra il pulsante Aggiorna; invocato anche cliccando Cerca senza modifiche |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor per righe annidate ad albero |

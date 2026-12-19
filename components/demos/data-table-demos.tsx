@@ -1634,6 +1634,14 @@ async function searchOwnerDirectory(keyword: string) {
 }
 
 const PRODUCT_FILTERS: DataFilterOptions<ProductRecord> = {
+  // Custom field: no matching column, so it only appears in the Filter panel (no header funnel);
+  // its value is sent to the page as `query.filters.keyword` like any other filter.
+  keyword: {
+    type: 'input',
+    title: 'Keyword',
+    description: 'Not a table column: matches product name, SKU, tags, or owner.',
+    placeholder: 'e.g. pro, PRD-10, Maya',
+  },
   name: { type: 'input', title: 'Product', placeholder: 'Search product name' },
   tags: { type: 'tags', title: 'Tags', placeholder: 'e.g. pro, m5' },
   category: {
@@ -1728,6 +1736,12 @@ const PRODUCT_FILTERS: DataFilterOptions<ProductRecord> = {
 function filterProducts(filters: ColumnFiltersState): ProductRecord[] {
   return PRODUCT_RECORDS.filter((item) =>
     filters.every(({ id, value }) => {
+      if (id === 'keyword') {
+        const keyword = String(value).toLowerCase();
+        return [item.name, item.id, item.owner, ...item.tags].some((text) =>
+          text.toLowerCase().includes(keyword)
+        );
+      }
       switch (id as keyof ProductRecord) {
         case 'id':
           return item.id.startsWith(String(value).toUpperCase());

@@ -8,6 +8,8 @@ import {
   ChevronsRightIcon,
 } from "lucide-react"
 
+import { cn } from "cn"
+
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import {
@@ -26,6 +28,7 @@ export function DataTablePagination<TData extends RowData>({
   pagination,
   pageSizeOptions,
   selectedCount,
+  selectedInGrid = false,
   showPageOptions = true,
 }: {
   table: DataTableInstance<TData>
@@ -33,6 +36,8 @@ export function DataTablePagination<TData extends RowData>({
   pageSizeOptions: readonly number[]
   /** 传了才显示「已选 N 项」，只在能勾选行的表里有意义。 */
   selectedCount?: number
+  /** 网格视图的「全选」后面已显示已选数量：手机端这里不再重复。 */
+  selectedInGrid?: boolean
   showPageOptions?: boolean
 }) {
   "use no memo"
@@ -56,7 +61,12 @@ export function DataTablePagination<TData extends RowData>({
       <div className="flex items-center gap-3">
         <span className="tabular-nums">{totalText(table.getRowCount())}</span>
         {selectedCount !== undefined && (
-          <span className="font-medium text-foreground tabular-nums">
+          <span
+            className={cn(
+              "font-medium text-foreground tabular-nums",
+              selectedInGrid && "max-md:hidden"
+            )}
+          >
             {selectedText(selectedCount)}
           </span>
         )}

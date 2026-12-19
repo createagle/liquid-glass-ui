@@ -17,32 +17,14 @@ import {
 } from "@tanstack/react-table"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import {
-  ArrowDownIcon,
-  ArrowUpDownIcon,
-  ArrowUpIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   DatabaseIcon,
-  XIcon,
 } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import {
   Empty,
   EmptyDescription,
@@ -539,17 +521,38 @@ export function DataTable<TData extends RowData>({
   const selectable = !!onRowSelectionChange
   const selection = rowSelection ?? NO_SELECTION
 
-  // 「筛选」面板先改草稿，点「查询」才交给页面；页面的条件变了（查询、刷新地址栏）草稿跟着重置。
-  // 列头漏斗不经草稿，点「查询」直接生效（见 searchColumn）。
-  const appliedKey = JSON.stringify(columnFilters)
+  // 「筛选」面板里的筛选与排序先改草稿，点「查询」才交给页面；页面的条件变了（查询、
+  // 刷新地址栏、点列头排序）草稿跟着重置。列头漏斗与列头排序不经草稿，直接生效（见 searchColumn）。
+  const filtersKey = JSON.stringify(columnFilters)
+  const sortingKey = JSON.stringify(sorting)
+  const appliedKey = `${filtersKey}\n${sortingKey}`
   const [draft, setDraft] = React.useState({
     key: appliedKey,
     filters: columnFilters,
+    sorting,
   })
-  const draftFilters = draft.key === appliedKey ? draft.filters : columnFilters
-  if (draft.key !== appliedKey) {
-    setDraft({ key: appliedKey, filters: columnFilters })
+  const draftStale = draft.key !== appliedKey
+  const draftFilters = draftStale ? columnFilters : draft.filters
+  const draftSorting = draftStale ? sorting : draft.sorting
+  if (draftStale) {
+    setDraft({ key: appliedKey, filters: columnFilters, sorting })
   }
+  // 用函数式更新：「重置」在同一次点击里先后清空筛选与排序，两次更新要叠加而不是互相覆盖。
+  const updateDraft = (
+    change: (current: {
+      filters: ColumnFiltersState
+      sorting: SortingState
+    }) => { filters?: ColumnFiltersState; sorting?: SortingState }
+  ) =>
+    setDraft((current) => {
+      const base =
+        current.key === appliedKey
+          ? current
+          : { key: appliedKey, filters: columnFilters, sorting }
+      return { ...base, ...change(base) }
+    })
+  const setDraftSorting = (next: SortingState) =>
+    updateDraft(() => ({ sorting: next }))
 
   const emit = (next: Partial<DataTableQuery>, replace = false) =>
     onChange?.(
@@ -580,18 +583,24 @@ export function DataTable<TData extends RowData>({
     }
   }, [pageIndex, pageSize, total, loading])
 
-  const commitFilters = (next: ColumnFiltersState) => {
+  const commitFilters = (
+    next: ColumnFiltersState,
+    nextSorting: SortingState = sorting
+  ) => {
+    const filtersChanged = JSON.stringify(next) !== filtersKey
+    const sortingChanged = JSON.stringify(nextSorting) !== sortingKey
     // 条件没变就是想重新拉一次数据。
-    if (JSON.stringify(next) === appliedKey) refresh?.()
-    // 条件变了回到第一页，不然可能停在一页已经不存在的地方。
+    if (!filtersChanged && !sortingChanged) refresh?.()
+    // 筛选变了回到第一页，不然可能停在一页已经不存在的地方；只改排序与列头排序一样留在当前页。
     else
       emit({
         filters: toFilterMap(next),
-        pagination: { ...pagination, pageIndex: 0 },
+        sorting: nextSorting,
+        pagination: filtersChanged ? { ...pagination, pageIndex: 0 } : pagination,
       })
   }
-  // 「筛选」面板：把草稿里的全部条件交给页面。
-  const search = () => commitFilters(draftFilters)
+  // 「筛选」面板：把草稿里的全部条件与排序交给页面。
+  const search = () => commitFilters(draftFilters, draftSorting)
   // 列头漏斗：只改这一列，点「查询」直接生效（在当前生效的条件上替换这一列，顺序不变）。
   const searchColumn = (id: string, value: unknown) => {
     const rest = columnFilters.filter((filter) => filter.id !== id)
@@ -603,8 +612,9 @@ export function DataTable<TData extends RowData>({
         : columnFilters.map((filter, i) => (i === index ? { id, value } : filter))
     )
   }
-  // 「筛选」面板没点「查询」就关掉：丢掉草稿，列头显示的仍是生效的条件。
-  const discardDraft = () => setDraft({ key: appliedKey, filters: columnFilters })
+  // 「筛选」面板没点「查询」就关掉：丢掉草稿，列头显示的仍是生效的条件与排序。
+  const discardDraft = () =>
+    setDraft({ key: appliedKey, filters: columnFilters, sorting })
 
   const isTree = Boolean(getSubRows || loadSubRows)
   const canShowDetail = (item: TData) =>
@@ -915,10 +925,9 @@ export function DataTable<TData extends RowData>({
     onSortingChange: (updater) =>
       emit({ sorting: functionalUpdate(updater, sorting) }),
     onColumnFiltersChange: (updater) =>
-      setDraft({
-        key: appliedKey,
-        filters: functionalUpdate(updater, draftFilters),
-      }),
+      updateDraft((current) => ({
+        filters: functionalUpdate(updater, current.filters),
+      })),
     onRowSelectionChange: (updater) =>
       onRowSelectionChange?.(functionalUpdate(updater, selection)),
     onColumnVisibilityChange: setColumnVisibility,
@@ -1213,16 +1222,18 @@ export function DataTable<TData extends RowData>({
         .find((header) => header.column.id === "select" && !header.isPlaceholder)
     : undefined
 
-  const sortableColumns = table
+  // 「筛选」面板里的排序字段（列表视图的列头也能排序，网格视图只在面板里排序）。
+  const sortColumns = table
     .getAllLeafColumns()
     .filter((column) => column.getCanSort())
+    .map((column) => ({
+      id: column.id,
+      title: getReadableTitle(column) ?? column.id,
+    }))
 
-  const activeSort = sorting[0]
-  const activeSortColumn = activeSort
-    ? sortableColumns.find((col) => col.id === activeSort.id)
+  const selectedCount = selectable
+    ? Object.values(selection).filter(Boolean).length
     : undefined
-  const getColumnTitle = (column: (typeof sortableColumns)[number]) =>
-    getReadableTitle(column) ?? column.id
 
   const summaryContent =
     typeof summary === "function"
@@ -1481,6 +1492,9 @@ export function DataTable<TData extends RowData>({
             table={table}
             draftFilters={draftFilters}
             filterOptions={filterOptions}
+            draftSorting={draftSorting}
+            sortColumns={sortColumns}
+            onDraftSortingChange={setDraftSorting}
             onSearch={search}
             onDiscard={discardDraft}
             extraBars={extraBars}
@@ -1513,138 +1527,26 @@ export function DataTable<TData extends RowData>({
                 )}
                 aria-busy={loading}
               >
-                {selectHeader || sortableColumns.length > 0 ? (
+                {selectHeader ? (
                   <div
                     data-slot="data-table-grid-controls"
-                    className="flex flex-wrap items-center justify-between gap-2 px-0.5"
+                    className="flex items-center gap-2 px-0.5 text-[14px] text-muted-foreground md:text-[12.5px]"
                   >
-                    {selectHeader ? (
-                      <div className="flex items-center gap-2 text-[14px] text-muted-foreground md:text-[12.5px]">
-                        {flexRender(
-                          selectHeader.column.columnDef.header,
-                          selectHeader.getContext()
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => table.toggleAllPageRowsSelected()}
-                          className="cursor-pointer font-medium transition-colors hover:text-foreground"
-                        >
-                          {t.selectAll}
-                        </button>
-                      </div>
-                    ) : (
-                      <span />
+                    {flexRender(
+                      selectHeader.column.columnDef.header,
+                      selectHeader.getContext()
                     )}
-
-                    {sortableColumns.length > 0 ? (
-                      // 多列排序，两级菜单：先选字段，再选顺序；先排序的字段优先，
-                      // 字段旁标出顺序与（多列时）优先级。
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          render={
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              aria-label={t.sort}
-                            >
-                              {activeSort ? (
-                                activeSort.desc ? (
-                                  <ArrowDownIcon className="text-(--liquid-blue)" />
-                                ) : (
-                                  <ArrowUpIcon className="text-(--liquid-blue)" />
-                                )
-                              ) : (
-                                <ArrowUpDownIcon />
-                              )}
-                              <span className="truncate">
-                                {activeSortColumn
-                                  ? getColumnTitle(activeSortColumn)
-                                  : t.sort}
-                              </span>
-                              {sorting.length > 1 ? (
-                                <span
-                                  dir="ltr"
-                                  className="text-muted-foreground tabular-nums"
-                                >
-                                  +{sorting.length - 1}
-                                </span>
-                              ) : null}
-                            </Button>
-                          }
-                        />
-                        <DropdownMenuContent align="end" title={t.sort}>
-                          <DropdownMenuGroup>
-                            <DropdownMenuLabel className="max-md:hidden">
-                              {t.sort}
-                            </DropdownMenuLabel>
-                            {sortableColumns.map((column) => {
-                              const label = getColumnTitle(column)
-                              const dir = column.getIsSorted()
-                              return (
-                                <DropdownMenuSub key={column.id}>
-                                  <DropdownMenuSubTrigger>
-                                    <span className="min-w-0 flex-1 truncate">{label}</span>
-                                    {dir ? (
-                                      // aria-hidden：手机端用菜单项文字作下一页标题，不要带上这些标记。
-                                      <span
-                                        aria-hidden="true"
-                                        className="flex shrink-0 items-center gap-0.5 text-(--liquid-blue) in-data-highlighted:text-white in-data-popup-open:text-white"
-                                      >
-                                        {dir === "desc" ? <ArrowDownIcon /> : <ArrowUpIcon />}
-                                        {sorting.length > 1 ? (
-                                          <span dir="ltr" className="text-[11px] font-semibold tabular-nums">
-                                            {column.getSortIndex() + 1}
-                                          </span>
-                                        ) : null}
-                                      </span>
-                                    ) : null}
-                                  </DropdownMenuSubTrigger>
-                                  <DropdownMenuSubContent>
-                                    <DropdownMenuRadioGroup
-                                      value={dir || ""}
-                                      onValueChange={(value) =>
-                                        column.toggleSorting(value === "desc", true)
-                                      }
-                                    >
-                                      <DropdownMenuRadioItem value="asc">
-                                        <ArrowUpIcon />
-                                        {t.asc}
-                                      </DropdownMenuRadioItem>
-                                      <DropdownMenuRadioItem value="desc">
-                                        <ArrowDownIcon />
-                                        {t.desc}
-                                      </DropdownMenuRadioItem>
-                                    </DropdownMenuRadioGroup>
-                                    {dir ? (
-                                      <>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuItem
-                                          onClick={() => column.clearSorting()}
-                                        >
-                                          <XIcon />
-                                          {t.clearSort}
-                                        </DropdownMenuItem>
-                                      </>
-                                    ) : null}
-                                  </DropdownMenuSubContent>
-                                </DropdownMenuSub>
-                              )
-                            })}
-                          </DropdownMenuGroup>
-                          {activeSort ? (
-                            <>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onClick={() => table.resetSorting()}
-                              >
-                                <XIcon />
-                                {t.clearSort}
-                              </DropdownMenuItem>
-                            </>
-                          ) : null}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => table.toggleAllPageRowsSelected()}
+                      className="cursor-pointer font-medium transition-colors hover:text-foreground"
+                    >
+                      {t.selectAll}
+                    </button>
+                    {/* 手机端「已选 N 项」跟在「全选」后面，分页栏里不再显示；桌面端仍在分页栏。 */}
+                    <span className="ms-1 font-medium text-foreground tabular-nums md:hidden">
+                      {t.selected(selectedCount ?? 0)}
+                    </span>
                   </div>
                 ) : null}
 
@@ -1851,11 +1753,9 @@ export function DataTable<TData extends RowData>({
             pagination={pagination}
             pageSizeOptions={pageSizeOptions}
             showPageOptions={showPageOptions}
-            selectedCount={
-              selectable
-                ? Object.values(selection).filter(Boolean).length
-                : undefined
-            }
+            selectedCount={selectedCount}
+            // 网格视图的「全选」后面已显示已选数量（仅手机端），分页栏在手机端不再重复。
+            selectedInGrid={showsGrid && Boolean(selectHeader)}
           />
         </div>
       </LiquidMaterial>

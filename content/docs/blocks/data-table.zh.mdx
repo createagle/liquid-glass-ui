@@ -30,10 +30,10 @@ keywords:
 
 - **服务端模式**：分页、排序、筛选都由页面掌管（一般存在地址栏里），表格只负责展示，用户的操作通过 `onChange` 交还给页面去请求数据。
 - **筛选**：列头漏斗里点「查询」直接按这一列筛选（「重置」直接清除）；工具栏「筛选」面板可一次修改多个字段的草稿，点面板底部的「查询」一起生效，没点「查询」就关掉则草稿作废。条件没变时点「查询」等同于刷新。
-- **多列排序**：在不同列上选择排序会依次追加，先选的优先，`sorting` 数组即按此顺序排列；有两列以上在排序时，表头的排序按钮标出优先级数字，「取消排序」只去掉这一列。网格视图的排序菜单分两级：先选字段，再选升序或降序。
+- **多列排序**：在不同列上选择排序会依次追加，先选的优先，`sorting` 数组即按此顺序排列；有两列以上在排序时，表头的排序按钮标出优先级数字，「取消排序」只去掉这一列。列头排序直接生效；工具栏「筛选」面板里也有「排序」分组（先选字段，再选升序或降序），与筛选条件一样先改草稿，点「查询」一起生效。网格视图没有表头，排序统一在这里管理。
 - **液态玻璃**：表格放在 `medium` 档玻璃面板中，翻页按钮合成一枚共享玻璃胶囊（`ButtonGroup`）；`glass={false}` 时整块（表格、工具栏按钮、弹出层）一起变为 100% 不透明。
 - **固定高度滚动**：父级给定高度时撑满父级，表体自己滚动、表头吸顶；不给高度时随内容撑开。
-- **列表 / 网格卡片视图**：不传 `defaultView` 时桌面端（`>= 768px`）默认 `'list'`、移动端（`< 768px`）默认 `'grid'`，也可显式指定 `'list'` 或 `'grid'`。网格模式与列表模式保持完整功能对齐：每条记录渲染为响应式的液态玻璃卡片（默认按桌面 / 平板 / 手机断点自动排为 `4 / 2 / 1` 列，可用 `gridColumns` 配置，也支持 `renderCard` 自定义卡片）；树形表展开后以「全宽父级 + 左侧层级引导线 + 嵌套子级网格」清晰展示层级；支持二维卡片拖拽排序与跨目录拖入（含键盘与悬停自动展开），并提供全选与排序控制。传入 `showViewToggle` 在工具栏显示视图切换下拉菜单（桌面显示图标与当前视图名，移动端仅图标）。
+- **列表 / 网格卡片视图**：不传 `defaultView` 时桌面端（`>= 768px`）默认 `'list'`、移动端（`< 768px`）默认 `'grid'`，也可显式指定 `'list'` 或 `'grid'`。网格模式与列表模式保持完整功能对齐：每条记录渲染为响应式的液态玻璃卡片（默认按桌面 / 平板 / 手机断点自动排为 `4 / 2 / 1` 列，可用 `gridColumns` 配置，也支持 `renderCard` 自定义卡片）；树形表展开后以「全宽父级 + 左侧层级引导线 + 嵌套子级网格」清晰展示层级；支持二维卡片拖拽排序与跨目录拖入（含键盘与悬停自动展开），并提供全选（排序在工具栏「筛选」面板中）。传入 `showViewToggle` 在工具栏显示视图切换下拉菜单（桌面显示图标与当前视图名，移动端仅图标）。
 
 下方预览上下并排展示默认液态玻璃（`glass`）与 100% 不透明（`glass={false}`）两种材质：
 
@@ -57,6 +57,18 @@ npx shadcn@latest add @liquid-glass/data-table
 `filterOptions` 支持 26 种开箱即用的筛选类型，覆盖文本、数值、区间、单选/多选、异步远程搜索选择（`combobox` / `multiSelect`）、布尔开关、日期/时间、树形层级、颜色、星级与完全自定义渲染。点击工具栏「筛选」按钮或任意列头的漏斗图标即可按列配置筛选条件：
 
 <ComponentPreview name="data-table-filters" />
+
+### 自定义筛选字段
+
+`filterOptions` 的键不一定是列 id。没有对应列的键就是自定义筛选字段，比如上例的 `keyword`，同时匹配商品名、SKU、标签与负责人。它只出现在工具栏「筛选」面板里（列头没有漏斗），值与列筛选一样经 `onChange` 的 `query.filters.keyword` 交给页面。对应的列存在但关闭了筛选（`enableColumnFilter: false`）时，该字段不显示。
+
+```tsx
+const filterOptions: DataFilterOptions<Product> = {
+  // 表格里没有这一列：只出现在「筛选」面板
+  keyword: { type: 'input', title: '关键词', placeholder: '商品名、SKU、标签或负责人' },
+  name: { type: 'input', title: '商品' },
+};
+```
 
 ## 与地址栏同步
 
@@ -245,6 +257,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | 日期范围 | 双月日历 | 单月日历 |
 | 工具栏按钮 | 图标 + 文字 | 仅图标（保留 `aria-label`） |
 | 首页 / 末页按钮 | 显示（`≥ 1024px`） | 隐藏，只保留上一页 / 下一页 |
+| 已选数量 | 分页栏 | 网格视图在「全选」后面（列表视图仍在分页栏） |
 
 ## Props API
 
@@ -261,7 +274,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `enableColumnPinning` | `boolean` | 传入固定列相关属性时默认 `true`，否则 `false` | 是否在列头显示固定列菜单供用户运行时固定/取消固定；显式传 `false` 可锁定固定列 |
 | `defaultColumnPinning` | `{ start?: string[]; end?: string[] }` | — | 初始固定列（非受控），使用逻辑方向 `start` / `end` |
 | `columnPinning` / `onColumnPinningChange` | `DataTableColumnPinning` / `(pinning: ColumnPinningState) => void` | — | 受控固定列状态与变化回调 |
-| `filterOptions` | `DataFilterOptions<TData>` | — | 键为列 id；支持 26 种筛选 `type`（见下方 `DataFilterOption`） |
+| `filterOptions` | `DataFilterOptions<TData>` | — | 键为列 id，也可以是不对应任何列的自定义字段（只出现在「筛选」面板）；支持 26 种筛选 `type`（见下方 `DataFilterOption`） |
 | `extraBars` | `ReactNode` | — | 工具栏右侧的额外按钮（如「新建」） |
 | `refresh` | `() => void` | — | 显示刷新按钮；条件未变时点「查询」也会调用 |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | 树形表的子行 |

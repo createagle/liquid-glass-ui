@@ -19,7 +19,7 @@ keywords:
 
 - **Mode serveur** : la pagination, le tri et le filtrage sont gérés par la page (généralement synchronisés avec les paramètres d'URL). Le tableau affiche la page courante et émet les changements via `onChange`.
 - **Filtres** : cliquer sur **Rechercher** dans le filtre d'un en-tête de colonne applique ce filtre immédiatement (**Réinitialiser** l'efface immédiatement). Le panneau de filtres de la barre d'outils modifie plusieurs champs en brouillon, soumis ensemble par son bouton **Rechercher** ; le fermer sans rechercher abandonne le brouillon. Rechercher sans modification déclenche `refresh`.
-- **Tri sur plusieurs colonnes**: Trier une autre colonne l’ajoute après les tris existants (les premiers choisis sont prioritaires) et le tableau `sorting` suit cet ordre. Avec deux colonnes triées ou plus, le bouton de tri de chaque en-tête affiche sa priorité, et « Effacer le tri » ne retire que cette colonne. En vue grille, le menu de tri a deux niveaux : d’abord le champ, puis croissant ou décroissant.
+- **Tri sur plusieurs colonnes**: Trier une autre colonne l’ajoute après les tris existants (les premiers choisis sont prioritaires) et le tableau `sorting` suit cet ordre. Avec deux colonnes triées ou plus, le bouton de tri de chaque en-tête affiche sa priorité, et « Effacer le tri » ne retire que cette colonne. Trier depuis un en-tête s’applique immédiatement ; le panneau de filtres de la barre d’outils comporte aussi un groupe **Trier** (d’abord le champ, puis croissant ou décroissant) qui, comme les filtres, est un brouillon appliqué avec **Rechercher**. La vue grille n’a pas d’en-têtes : son tri se gère dans ce panneau.
 - **Liquid Glass** : le tableau repose dans un panneau de verre `medium` avec les contrôles de pagination réunis dans une capsule de verre partagée (`ButtonGroup`). Passer `glass={false}` rend tout le bloc (tableau, boutons, popovers) 100 % opaque.
 - **Défilement à hauteur fixe** : dans un conteneur flex de hauteur fixe, le tableau remplit l'espace disponible avec un corps défilant indépendamment et un en-tête collant ; sinon, il s'adapte naturellement au contenu.
 
@@ -210,6 +210,7 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 | Plage de dates | Calendrier sur deux mois | Calendrier sur un mois |
 | Boutons de barre d'outils | Icône + libellé | Icône seule (avec `aria-label`) |
 | Boutons Première / Dernière page | Visibles (`≥ 1024px`) | Masqués (Précédent / Suivant uniquement) |
+| Nombre de sélections | Barre de pagination | Après « Tout sélectionner » en vue grille (barre de pagination en vue liste) |
 
 ## API des Props
 
@@ -223,7 +224,7 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 | `pagination` / `sorting` / `columnFilters` | État TanStack | Page 1 · 10 lignes / aucun / aucun | État de requête contrôlé appartenant à la page |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Appelé lors de la pagination, du tri ou du clic sur Rechercher (réinitialise `pageIndex` à `0` si les filtres changent) ; `details.replace` vaut `true` quand le tableau revient lui-même à la dernière page |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passez `onRowSelectionChange` pour activer la sélection multi-pages |
-| `filterOptions` | `DataFilterOptions<TData>` | — | Table associant chaque ID de colonne à sa configuration de filtre (`input` / `select` / `dateRange`) |
+| `filterOptions` | `DataFilterOptions<TData>` | — | Table associant chaque ID de colonne à sa configuration de filtre (`input` / `select` / `dateRange`) ; une clé sans colonne correspondante devient un champ personnalisé, affiché uniquement dans le panneau de filtres |
 | `extraBars` | `ReactNode` | — | Actions supplémentaires à droite de la barre d'outils (ex. « Créer ») |
 | `refresh` | `() => void` | — | Affiche le bouton Actualiser ; également appelé en cliquant sur Rechercher sans changement |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accesseur pour les lignes imbriquées |

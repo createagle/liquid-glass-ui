@@ -19,7 +19,7 @@ keywords:
 
 - **Modo servidor**: la paginación, la ordenación y el filtrado pertenecen a la página (normalmente sincronizados con los parámetros de búsqueda de la URL). La tabla renderiza la página actual y emite los cambios del usuario mediante `onChange`.
 - **Filtros**: pulsar **Buscar** en el filtro de una cabecera de columna aplica ese filtro al instante (**Restablecer** lo borra al instante). El panel de filtros de la barra de herramientas edita varios campos como borrador y los envía juntos con su botón **Buscar**; cerrarlo sin buscar descarta el borrador. Buscar sin cambios dispara `refresh`.
-- **Ordenación por varias columnas**: Al ordenar otra columna se añade detrás de las actuales (las elegidas antes tienen prioridad) y el array `sorting` sigue ese orden. Con dos o más columnas ordenadas, el botón de ordenación de cada encabezado muestra su prioridad, y «Quitar orden» elimina solo esa columna. En la vista de cuadrícula el menú de ordenación tiene dos niveles: primero el campo y después ascendente o descendente.
+- **Ordenación por varias columnas**: Al ordenar otra columna se añade detrás de las actuales (las elegidas antes tienen prioridad) y el array `sorting` sigue ese orden. Con dos o más columnas ordenadas, el botón de ordenación de cada encabezado muestra su prioridad, y «Quitar orden» elimina solo esa columna. Ordenar desde un encabezado se aplica al instante; el panel de filtros de la barra también tiene un grupo **Ordenar** (primero el campo y después ascendente o descendente) que, como los filtros, es un borrador que se aplica junto con **Buscar**. La vista de cuadrícula no tiene encabezados, así que su ordenación se gestiona en ese panel.
 - **Liquid Glass**: la tabla se muestra dentro de un panel de vidrio `medium`, con los controles de paginación unificados en una cápsula de vidrio compartida (`ButtonGroup`). Pasar `glass={false}` cambia todo el bloque (tabla, botones de la barra y popovers) a 100% opaco.
 - **Desplazamiento de altura fija**: dentro de un contenedor flex de altura fija, la tabla ocupa el espacio disponible con un cuerpo desplazable de forma independiente y cabecera fija; en caso contrario, crece de forma natural con el contenido.
 
@@ -210,6 +210,7 @@ Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableC
 | Rango de fechas | Calendario de dos meses | Calendario de un mes |
 | Botones de barra | Icono + etiqueta | Solo icono (con `aria-label`) |
 | Botones Primera / Última página | Visibles (`≥ 1024px`) | Ocultos (solo Anterior / Siguiente) |
+| Número de seleccionados | Barra de paginación | Tras «Seleccionar todo» en la vista de cuadrícula (barra de paginación en la vista de lista) |
 
 ## API de Props
 
@@ -223,7 +224,7 @@ Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableC
 | `pagination` / `sorting` / `columnFilters` | Estado de TanStack | Página 1 · 10 filas / ninguno / ninguno | Estado controlado de la consulta activa propiedad de la página |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Se dispara al paginar, ordenar o pulsar Buscar (restablece `pageIndex` a `0` al cambiar los filtros); `details.replace` es `true` cuando la propia tabla vuelve a la última página |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Pasa `onRowSelectionChange` para habilitar la selección de filas entre páginas |
-| `filterOptions` | `DataFilterOptions<TData>` | — | Mapa de ID de columna a configuración de filtro (`input` / `select` / `dateRange`) |
+| `filterOptions` | `DataFilterOptions<TData>` | — | Mapa de ID de columna a configuración de filtro (`input` / `select` / `dateRange`); las claves sin columna correspondiente son campos personalizados que solo aparecen en el panel de filtros |
 | `extraBars` | `ReactNode` | — | Acciones adicionales a la derecha de la barra de herramientas (p. ej., "Crear") |
 | `refresh` | `() => void` | — | Muestra el botón Actualizar; también se invoca al pulsar Buscar sin cambios en los filtros |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Descriptor de acceso para filas anidadas en árbol |

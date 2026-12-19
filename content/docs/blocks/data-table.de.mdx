@@ -19,7 +19,7 @@ keywords:
 
 - **Serverseitiger Modus**: Paginierung, Sortierung und Filterung werden von der Seite verwaltet (meist mit URL-Query-Parametern synchronisiert). Die Tabelle rendert die aktuelle Seite und meldet Änderungen über `onChange`.
 - **Filter**: Ein Klick auf **Suchen** im Filter eines Spaltenkopfs wendet diesen Filter sofort an (**Zurücksetzen** entfernt ihn sofort). Das Filterpanel der Symbolleiste bearbeitet mehrere Felder als Entwurf, der über dessen Schaltfläche **Suchen** gemeinsam übernommen wird; wird es ohne Suche geschlossen, wird der Entwurf verworfen. Suchen ohne Änderungen löst `refresh` aus.
-- **Mehrspaltige Sortierung**: Das Sortieren einer weiteren Spalte hängt sie an die bestehenden an (früher gewählte haben Vorrang), und das Array `sorting` folgt dieser Reihenfolge. Sind zwei oder mehr Spalten sortiert, zeigt die Sortierschaltfläche jeder Kopfzelle ihre Priorität, und „Sortierung löschen“ entfernt nur diese Spalte. In der Rasteransicht hat das Sortiermenü zwei Ebenen: erst das Feld, dann auf- oder absteigend.
+- **Mehrspaltige Sortierung**: Das Sortieren einer weiteren Spalte hängt sie an die bestehenden an (früher gewählte haben Vorrang), und das Array `sorting` folgt dieser Reihenfolge. Sind zwei oder mehr Spalten sortiert, zeigt die Sortierschaltfläche jeder Kopfzelle ihre Priorität, und „Sortierung löschen“ entfernt nur diese Spalte. Sortieren über einen Spaltenkopf wirkt sofort; das Filterpanel der Symbolleiste enthält zudem eine Gruppe **Sortieren** (erst das Feld, dann auf- oder absteigend), die wie die Filter ein Entwurf ist und mit **Suchen** gemeinsam übernommen wird. Die Rasteransicht hat keine Spaltenköpfe, daher wird dort über dieses Panel sortiert.
 - **Liquid Glass**: Die Tabelle liegt in einem `medium`-Glaspanel, die Paginierung ist in einer gemeinsamen Glaskapsel (`ButtonGroup`) gebündelt. Mit `glass={false}` wird der gesamte Block (Tabelle, Schaltflächen, Popovers) 100 % deckend.
 - **Scrollen mit fester Höhe**: In einem Flex-Container mit fester Höhe füllt die Tabelle den verfügbaren Platz mit eigenständig scrollbarem Körper und fixiertem Kopf; andernfalls wächst sie mit dem Inhalt.
 
@@ -210,6 +210,7 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | Datumsbereich | Zweimonats-Kalender | Einmonats-Kalender |
 | Symbolleisten-Buttons | Symbol + Beschriftung | Nur Symbol (mit `aria-label`) |
 | Erste / Letzte Seite | Sichtbar (`≥ 1024px`) | Ausgeblendet (nur Zurück / Weiter) |
+| Anzahl ausgewählt | Paginierungsleiste | In der Rasteransicht hinter „Alle auswählen“ (in der Listenansicht in der Paginierungsleiste) |
 
 ## Props-API
 
@@ -223,7 +224,7 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | `pagination` / `sorting` / `columnFilters` | TanStack-Zustand | Seite 1 · 10 Zeilen / keine / keine | Kontrollierter Abfragezustand der Seite |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Wird bei Paginierung, Sortierung oder Klick auf Suchen ausgelöst (setzt `pageIndex` bei Filteränderung auf `0`); `details.replace` ist `true`, wenn die Tabelle selbst zur letzten Seite zurückspringt |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Übergeben Sie `onRowSelectionChange` für seitenübergreifende Zeilenauswahl |
-| `filterOptions` | `DataFilterOptions<TData>` | — | Zuordnung von Spalten-ID zur Filterkonfiguration (`input` / `select` / `dateRange`) |
+| `filterOptions` | `DataFilterOptions<TData>` | — | Zuordnung von Spalten-ID zur Filterkonfiguration (`input` / `select` / `dateRange`); Schlüssel ohne passende Spalte sind eigene Felder, die nur im Filterpanel erscheinen |
 | `extraBars` | `ReactNode` | — | Zusätzliche Aktionen rechts in der Symbolleiste (z. B. „Erstellen“) |
 | `refresh` | `() => void` | — | Zeigt den Aktualisieren-Button; wird auch bei unveränderter Suche aufgerufen |
 | `getSubRows` | `(row) => TData[] \| undefined` | — | Accessor für verschachtelte Baumzeilen |
