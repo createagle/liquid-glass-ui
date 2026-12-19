@@ -220,7 +220,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `data` | `TData[]` | — | 현재 페이지 데이터 |
 | `total` | `number \| undefined` | — | 전체 페이지 총 건수. 아직 모를 때(첫 로딩 중, 요청 실패)는 `undefined`를 전달하면 페이지네이터가 직전 총 건수를 유지하고 페이지 번호도 보정하지 않음. 트리 테이블에서는 최상위 행만 셉니다 |
 | `getRowId` | `(row) => string` | — | 페이지 이동 시 선택 상태를 유지하기 위한 행 ID |
-| `loading` | `boolean` | `false` | 첫 로딩(아직 행 없음)에는 플레이스홀더 행(그리드 보기에서는 카드)을, 행이 있으면 그대로 두고 로딩 오버레이를 덮습니다. 두 경우 모두 새로고침 아이콘이 회전 |
+| `loading` | `boolean` | `false` | 첫 로딩(아직 행 없음)에는 플레이스홀더 행(그리드 보기에서는 카드)을 그리고 `summary`를 숨기며 페이지네이션 총 개수·페이지 수도 플레이스홀더로 표시합니다. 행이 있으면 그대로 두고 로딩 오버레이를 덮습니다. 두 경우 모두 새로고침 아이콘이 회전 |
 | `pagination` / `sorting` / `columnFilters` | TanStack 상태 | 1페이지 · 10건 / 없음 / 없음 | 페이지에서 제어하는 적용 조건 |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | 페이지 이동·정렬·검색 클릭 시 호출(필터 변경 시 1페이지로 초기화). 표가 스스로 마지막 페이지로 되돌릴 때 `details.replace`가 `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | `onRowSelectionChange` 전달 시 행 선택 활성화 |

@@ -223,7 +223,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `data` | `TData[]` | — | 當前頁數據 |
 | `total` | `number \| undefined` | — | 所有頁的總筆數，分頁器據此計算頁數；樹狀表只算頂層列。尚未得知時傳 `undefined`（首次載入中、請求失敗）：分頁器沿用上一次的總數，也不據此修正頁碼 |
 | `getRowId` | `(row) => string` | — | 行 id，勾選狀態按它保留 |
-| `loading` | `boolean` | `false` | 首次載入（還沒有列）顯示骨架佔位列（網格檢視為佔位卡片）；已有資料時保留舊資料並蓋上載入遮罩；重新整理按鈕圖示同時旋轉 |
+| `loading` | `boolean` | `false` | 首次載入（還沒有列）顯示骨架佔位列（網格檢視為佔位卡片），隱藏 `summary`，分頁器總數與頁碼也以骨架佔位；已有資料時保留舊資料並蓋上載入遮罩；重新整理按鈕圖示同時旋轉 |
 | `pagination` / `sorting` / `columnFilters` | TanStack 狀態 | 第 1 頁 · 10 條 / 無 / 無 | 頁面掌管的已生效條件 |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | 翻頁、排序、點「查詢」時回調；篩選變化時自動回到第一頁。表格自動跳回最後一頁時 `details.replace` 為 `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | 傳入 `onRowSelectionChange` 才能勾選行，跨頁保留 |

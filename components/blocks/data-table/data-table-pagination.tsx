@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { SkeletonText } from "@/components/ui/skeleton"
 
 import type { DataTableInstance } from "./features"
 import { useDataTableMessages } from "./messages"
@@ -30,6 +31,7 @@ export function DataTablePagination<TData extends RowData>({
   selectedCount,
   selectedInGrid = false,
   showPageOptions = true,
+  loadingTotal = false,
 }: {
   table: DataTableInstance<TData>
   pagination: PaginationState
@@ -39,6 +41,8 @@ export function DataTablePagination<TData extends RowData>({
   /** 网格视图的「全选」后面已显示已选数量：手机端这里不再重复。 */
   selectedInGrid?: boolean
   showPageOptions?: boolean
+  /** 首次加载尚未拿到总数：总条数与页码画骨架条，不显示假的「0 条」「1 / 1」。 */
+  loadingTotal?: boolean
 }) {
   "use no memo"
   const t = useDataTableMessages()
@@ -59,7 +63,11 @@ export function DataTablePagination<TData extends RowData>({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[15px] text-muted-foreground md:text-[13px]">
       <div className="flex items-center gap-3">
-        <span className="tabular-nums">{totalText(table.getRowCount())}</span>
+        {loadingTotal ? (
+          <SkeletonText className="w-[5em] shrink-0" />
+        ) : (
+          <span className="tabular-nums">{totalText(table.getRowCount())}</span>
+        )}
         {selectedCount !== undefined && (
           <span
             className={cn(
@@ -94,9 +102,13 @@ export function DataTablePagination<TData extends RowData>({
             </Select>
           </div>
 
-          <span className="tabular-nums">
-            {pageText(pageIndex + 1, pageCount)}
-          </span>
+          {loadingTotal ? (
+            <SkeletonText className="w-[3.5em] shrink-0" />
+          ) : (
+            <span className="tabular-nums">
+              {pageText(pageIndex + 1, pageCount)}
+            </span>
+          )}
 
           {/* 翻页按钮合成一枚共享玻璃胶囊，与 macOS 27 分段控件一致 */}
           <ButtonGroup>
@@ -105,7 +117,7 @@ export function DataTablePagination<TData extends RowData>({
               size="icon-sm"
               className="max-lg:hidden"
               aria-label={t.firstPage}
-              disabled={!table.getCanPreviousPage()}
+              disabled={loadingTotal || !table.getCanPreviousPage()}
               onClick={() => table.setPageIndex(0)}
             >
               <ChevronsLeftIcon className="rtl:rotate-180" />
@@ -114,7 +126,7 @@ export function DataTablePagination<TData extends RowData>({
               variant="ghost"
               size="icon-sm"
               aria-label={t.previousPage}
-              disabled={!table.getCanPreviousPage()}
+              disabled={loadingTotal || !table.getCanPreviousPage()}
               onClick={() => table.previousPage()}
             >
               <ChevronLeftIcon className="rtl:rotate-180" />
@@ -123,7 +135,7 @@ export function DataTablePagination<TData extends RowData>({
               variant="ghost"
               size="icon-sm"
               aria-label={t.nextPage}
-              disabled={!table.getCanNextPage()}
+              disabled={loadingTotal || !table.getCanNextPage()}
               onClick={() => table.nextPage()}
             >
               <ChevronRightIcon className="rtl:rotate-180" />
@@ -133,7 +145,7 @@ export function DataTablePagination<TData extends RowData>({
               size="icon-sm"
               className="max-lg:hidden"
               aria-label={t.lastPage}
-              disabled={!table.getCanNextPage()}
+              disabled={loadingTotal || !table.getCanNextPage()}
               onClick={() => table.setPageIndex(pageCount - 1)}
             >
               <ChevronsRightIcon className="rtl:rotate-180" />

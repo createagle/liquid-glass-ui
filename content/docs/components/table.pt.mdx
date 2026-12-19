@@ -77,7 +77,7 @@ const tree = useTableTree({
 
 ## Carregamento
 
-`loading` indica linhas que ainda não chegaram: um `TableBody` sem linhas (`undefined`, `null` ou um array vazio) mostra `loadingRows` linhas reservadas (5 por padrão). Na visualização em lista, as barras ficam sob o cabeçalho e seguem suas classes de visibilidade e alinhamento (`hidden sm:table-cell`, `text-end`); na visualização em grade, cada card reservado mantém os nomes de campo do cabeçalho. As linhas que já estão lá, como as da página anterior enquanto a próxima carrega, continuam aparecendo, assim como o cabeçalho, o rodapé e a legenda. Não renderize a linha de “nenhum resultado” durante o carregamento, ou ela conta como linha.
+`loading` indica linhas que ainda não chegaram: um `TableBody` sem linhas (`undefined`, `null` ou um array vazio) mostra `loadingRows` linhas reservadas (5 por padrão). Na visualização em lista, as barras ficam sob o cabeçalho e seguem suas classes de visibilidade e alinhamento (`hidden sm:table-cell`, `text-end`); na visualização em grade são cards de esqueleto, inclusive os nomes de campo. As linhas que já estão lá, como as da página anterior enquanto a próxima carrega, continuam aparecendo, assim como o cabeçalho, o rodapé e a legenda. Não renderize a linha de “nenhum resultado” durante o carregamento, ou ela conta como linha.
 
 <ComponentPreview name="table-loading" />
 

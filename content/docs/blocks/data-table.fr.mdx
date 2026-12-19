@@ -220,7 +220,7 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 | `data` | `TData[]` | — | Lignes de la page courante |
 | `total` | `number \| undefined` | — | Nombre total de lignes toutes pages confondues. Passez `undefined` tant qu'il est inconnu (premier chargement, requête échouée) : la pagination conserve le dernier total et ne corrige pas la page ; pour les tableaux arborescents, ne comptez que les lignes de premier niveau |
 | `getRowId` | `(row) => string` | — | Identifiant unique de ligne pour conserver la sélection entre les pages |
-| `loading` | `boolean` | `false` | Premier chargement (aucune ligne) : lignes réservées, ou cartes en vue grille ; avec des lignes : les garde sous un voile de chargement. L’icône Actualiser tourne dans les deux cas |
+| `loading` | `boolean` | `false` | Premier chargement (aucune ligne) : lignes réservées (ou cartes en vue grille), masque `summary` et affiche des espaces réservés pour le total et le nombre de pages ; avec des lignes : les garde sous un voile de chargement. L’icône Actualiser tourne dans les deux cas |
 | `pagination` / `sorting` / `columnFilters` | État TanStack | Page 1 · 10 lignes / aucun / aucun | État de requête contrôlé appartenant à la page |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Appelé lors de la pagination, du tri ou du clic sur Rechercher (réinitialise `pageIndex` à `0` si les filtres changent) ; `details.replace` vaut `true` quand le tableau revient lui-même à la dernière page |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passez `onRowSelectionChange` pour activer la sélection multi-pages |

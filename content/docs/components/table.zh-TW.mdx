@@ -78,7 +78,7 @@ const tree = useTableTree({
 
 ## 載入中
 
-`loading` 表示行資料還沒拿到：`TableBody` 沒有行（`undefined`、`null` 或空陣列）時顯示 `loadingRows` 行佔位（預設 5 行）。列表檢視中骨架條對齊表頭，並沿用表頭儲存格的顯隱與對齊類別名稱（`hidden sm:table-cell`、`text-end`）；網格檢視中每張佔位卡片保留表頭裡的欄位名稱。已有的行（例如換頁時上一頁的資料）照常顯示，表頭、表尾與標題也不變。載入期間不要渲染「無資料」行，否則它也算作內容。
+`loading` 表示行資料還沒拿到：`TableBody` 沒有行（`undefined`、`null` 或空陣列）時顯示 `loadingRows` 行佔位（預設 5 行）。列表檢視中骨架條對齊表頭，並沿用表頭儲存格的顯隱與對齊類別名稱（`hidden sm:table-cell`、`text-end`）；網格檢視中為骨架卡片，欄位名稱同樣畫成骨架條。已有的行（例如換頁時上一頁的資料）照常顯示，表頭、表尾與標題也不變。載入期間不要渲染「無資料」行，否則它也算作內容。
 
 <ComponentPreview name="table-loading" />
 

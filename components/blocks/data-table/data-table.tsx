@@ -566,10 +566,12 @@ export function DataTable<TData extends RowData>({
       { replace }
     )
 
-  // 总数未知（加载中、请求失败）时沿用上一次的，分页器不会闪成 0 条、1 页。
-  const [knownTotal, setKnownTotal] = React.useState(total ?? 0)
+  // 总数未知（加载中、请求失败）时沿用上一次的，分页器不会闪成 0 条、1 页；
+  // 首次加载尚未收到过总数时保持 undefined。
+  const [knownTotal, setKnownTotal] = React.useState<number | undefined>(total)
   if (total !== undefined && total !== knownTotal) setKnownTotal(total)
-  const rowCount = total ?? knownTotal
+  const effectiveTotal = total ?? knownTotal
+  const rowCount = effectiveTotal ?? 0
 
   // 当前页超出最后一页时跳到最后一页（没有数据时是第一页）：删掉了最后一页仅剩的数据、
   // 别人删了数据、地址栏里的页码太大。只认确定的总数：loading 期间显示的可能是上一次的数据。
@@ -981,6 +983,8 @@ export function DataTable<TData extends RowData>({
   const rows = table.getRowModel().rows
   // 首次加载（还没有任何行）时画骨架占位；已有数据再刷新时保留旧数据、盖一层转圈。
   const showPlaceholder = loading && rows.length === 0
+  // 首次加载尚未拿到有效总数时，分页器的总数与页码也画骨架条，避免闪出假的「0 条」「1 / 1」。
+  const loadingTotal = showPlaceholder && !effectiveTotal
   const placeholderDataColumns = visibleLeafColumns.filter(
     (column) => !isUtilityColumn(column)
   )
@@ -1241,8 +1245,10 @@ export function DataTable<TData extends RowData>({
     ? Object.values(selection).filter(Boolean).length
     : undefined
 
-  const summaryContent =
-    typeof summary === "function"
+  // 首次加载画骨架时不渲染合计行/合计卡片，避免拿空数组算出假的「$0.00」。
+  const summaryContent = showPlaceholder
+    ? null
+    : typeof summary === "function"
       ? summary(
           table
             .getVisibleLeafColumns()
@@ -1807,6 +1813,7 @@ export function DataTable<TData extends RowData>({
             selectedCount={selectedCount}
             // 网格视图的「全选」后面已显示已选数量（仅手机端），分页栏在手机端不再重复。
             selectedInGrid={showsGrid && Boolean(selectHeader)}
+            loadingTotal={loadingTotal}
           />
         </div>
       </LiquidMaterial>
@@ -2120,7 +2127,13 @@ const PLACEHOLDER_ALIGN: Record<DataTableAlign, string | undefined> = {
   end: "ms-auto",
 }
 
-/** 网格视图首次加载时的骨架卡片：标题一条，字段名照常显示、值画成骨架条。 */
+/** 字段名占位条的宽度，错开长短，看起来不像整齐的方块。 */
+const PLACEHOLDER_LABEL_WIDTHS = ["w-[4.5em]", "w-[6em]", "w-[3.5em]", "w-[5em]"]
+
+/**
+ * 网格视图首次加载时的骨架卡片：标题、每个字段的字段名与值都画成骨架条，
+ * 布局与真实卡片相同，数据到达时高度基本不变。
+ */
 function DataTablePlaceholderCard<TData extends RowData>({
   index,
   glass,
@@ -2152,8 +2165,14 @@ function DataTablePlaceholderCard<TData extends RowData>({
                   key={column.id}
                   className="flex min-w-0 items-baseline justify-between gap-3 @[260px]/table-card:flex-col @[260px]/table-card:items-start @[260px]/table-card:gap-0.5"
                 >
-                  <span className="shrink-0 text-[12px] leading-snug text-muted-foreground md:text-[11px]">
-                    {getReadableTitle(column) ?? column.id}
+                  <span className="shrink-0 text-[12px] leading-snug md:text-[11px]">
+                    <SkeletonText
+                      className={
+                        PLACEHOLDER_LABEL_WIDTHS[
+                          (fieldIndex + index) % PLACEHOLDER_LABEL_WIDTHS.length
+                        ]
+                      }
+                    />
                   </span>
                   <span className="flex min-w-0 flex-1 justify-end text-[13.5px] leading-snug @[260px]/table-card:w-full @[260px]/table-card:justify-start md:text-[12.5px]">
                     <SkeletonText

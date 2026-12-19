@@ -77,7 +77,7 @@ const tree = useTableTree({
 
 ## Carga
 
-`loading` indica filas que aún no han llegado: un `TableBody` sin filas (`undefined`, `null` o un array vacío) muestra `loadingRows` filas de marcador (5 por defecto). En la vista de lista, las barras quedan bajo la cabecera y siguen sus clases de visibilidad y alineación (`hidden sm:table-cell`, `text-end`); en la vista de cuadrícula, cada tarjeta de marcador conserva los nombres de campo de la cabecera. Las filas que ya están, como las de la página anterior mientras carga la siguiente, se quedan igual, al igual que la cabecera, el pie y el título. No renderices la fila de “sin resultados” mientras carga, o contará como fila.
+`loading` indica filas que aún no han llegado: un `TableBody` sin filas (`undefined`, `null` o un array vacío) muestra `loadingRows` filas de marcador (5 por defecto). En la vista de lista, las barras quedan bajo la cabecera y siguen sus clases de visibilidad y alineación (`hidden sm:table-cell`, `text-end`); en la vista de cuadrícula son tarjetas de esqueleto, con los nombres de campo también como barras. Las filas que ya están, como las de la página anterior mientras carga la siguiente, se quedan igual, al igual que la cabecera, el pie y el título. No renderices la fila de “sin resultados” mientras carga, o contará como fila.
 
 <ComponentPreview name="table-loading" />
 

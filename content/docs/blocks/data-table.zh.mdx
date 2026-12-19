@@ -267,7 +267,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `data` | `TData[]` | — | 当前页数据 |
 | `total` | `number \| undefined` | — | 所有页的总条数，分页器据此计算页数；树形表只算顶层行。还不知道时传 `undefined`（首次加载中、请求失败）：分页器沿用上一次的总数，也不据此纠正页码 |
 | `getRowId` | `(row) => string` | — | 行 id，勾选状态按它保留 |
-| `loading` | `boolean` | `false` | 首次加载（还没有行）显示骨架占位行（网格视图为占位卡片）；已有数据时保留旧数据并盖上加载遮罩；刷新按钮图标同时旋转 |
+| `loading` | `boolean` | `false` | 首次加载（还没有行）显示骨架占位行（网格视图为占位卡片），隐藏 `summary`，分页器总数与页码也以骨架占位；已有数据时保留旧数据并盖上加载遮罩；刷新按钮图标同时旋转 |
 | `pagination` / `sorting` / `columnFilters` | TanStack 状态 | 第 1 页 · 10 条 / 无 / 无 | 页面掌管的已生效条件 |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | 翻页、排序、点「查询」时回调；筛选变化时自动回到第一页。表格自动跳回最后一页时 `details.replace` 为 `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | 传入 `onRowSelectionChange` 才能勾选行，跨页保留 |

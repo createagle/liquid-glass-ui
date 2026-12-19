@@ -77,7 +77,7 @@ const tree = useTableTree({
 
 ## Caricamento
 
-`loading` indica righe non ancora arrivate: un `TableBody` senza righe (`undefined`, `null` o un array vuoto) mostra `loadingRows` righe segnaposto (5 per impostazione predefinita). Nella vista elenco le barre stanno sotto l’intestazione e ne seguono le classi di visibilità e allineamento (`hidden sm:table-cell`, `text-end`); nella vista a griglia ogni scheda segnaposto mantiene i nomi dei campi dell’intestazione. Le righe già presenti, come quelle della pagina precedente mentre si carica la successiva, restano visibili, così come intestazione, piè e didascalia. Non visualizzare la riga “nessun risultato” durante il caricamento, altrimenti conta come riga.
+`loading` indica righe non ancora arrivate: un `TableBody` senza righe (`undefined`, `null` o un array vuoto) mostra `loadingRows` righe segnaposto (5 per impostazione predefinita). Nella vista elenco le barre stanno sotto l’intestazione e ne seguono le classi di visibilità e allineamento (`hidden sm:table-cell`, `text-end`); nella vista a griglia sono schede scheletro, nomi dei campi compresi. Le righe già presenti, come quelle della pagina precedente mentre si carica la successiva, restano visibili, così come intestazione, piè e didascalia. Non visualizzare la riga “nessun risultato” durante il caricamento, altrimenti conta come riga.
 
 <ComponentPreview name="table-loading" />
 

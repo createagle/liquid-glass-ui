@@ -220,7 +220,7 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | `data` | `TData[]` | — | Zeilen der aktuellen Seite |
 | `total` | `number \| undefined` | — | Gesamtanzahl der Zeilen über alle Seiten. Solange sie unbekannt ist (erstes Laden, Anfrage fehlgeschlagen), `undefined` übergeben: Die Paginierung behält die letzte bekannte Anzahl und korrigiert die Seite nicht; bei Baumtabellen nur Zeilen der obersten Ebene zählen |
 | `getRowId` | `(row) => string` | — | Eindeutige Zeilen-ID für seitenübergreifende Auswahl |
-| `loading` | `boolean` | `false` | Erstes Laden (noch keine Zeilen): Platzhalterzeilen bzw. -karten in der Rasteransicht; mit Zeilen: behält sie unter einem Lade-Overlay. Das Aktualisieren-Symbol dreht sich in beiden Fällen |
+| `loading` | `boolean` | `false` | Erstes Laden (noch keine Zeilen): Platzhalterzeilen bzw. -karten in der Rasteransicht, blendet `summary` aus und zeigt Platzhalter für Gesamt- und Seitenzahl; mit Zeilen: behält sie unter einem Lade-Overlay. Das Aktualisieren-Symbol dreht sich in beiden Fällen |
 | `pagination` / `sorting` / `columnFilters` | TanStack-Zustand | Seite 1 · 10 Zeilen / keine / keine | Kontrollierter Abfragezustand der Seite |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Wird bei Paginierung, Sortierung oder Klick auf Suchen ausgelöst (setzt `pageIndex` bei Filteränderung auf `0`); `details.replace` ist `true`, wenn die Tabelle selbst zur letzten Seite zurückspringt |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Übergeben Sie `onRowSelectionChange` für seitenübergreifende Zeilenauswahl |

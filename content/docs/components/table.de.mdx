@@ -77,7 +77,7 @@ const tree = useTableTree({
 
 ## Ladezustand
 
-`loading` kennzeichnet Zeilen, die noch nicht da sind: Ein `TableBody` ohne Zeilen (`undefined`, `null` oder ein leeres Array) zeigt `loadingRows` Platzhalterzeilen (standardmäßig 5). In der Listenansicht liegen die Balken unter dem Tabellenkopf und folgen dessen Sichtbarkeits- und Ausrichtungsklassen (`hidden sm:table-cell`, `text-end`); in der Rasteransicht behält jede Platzhalterkarte die Feldnamen aus dem Kopf. Vorhandene Zeilen, etwa die der vorigen Seite, während die nächste lädt, bleiben stehen, ebenso Kopf, Fuß und Beschriftung. Lass deine „Keine Ergebnisse“-Zeile während des Ladens weg, sonst zählt sie als Zeile.
+`loading` kennzeichnet Zeilen, die noch nicht da sind: Ein `TableBody` ohne Zeilen (`undefined`, `null` oder ein leeres Array) zeigt `loadingRows` Platzhalterzeilen (standardmäßig 5). In der Listenansicht liegen die Balken unter dem Tabellenkopf und folgen dessen Sichtbarkeits- und Ausrichtungsklassen (`hidden sm:table-cell`, `text-end`); in der Rasteransicht sind es Skelettkarten, auch die Feldnamen als Balken. Vorhandene Zeilen, etwa die der vorigen Seite, während die nächste lädt, bleiben stehen, ebenso Kopf, Fuß und Beschriftung. Lass deine „Keine Ergebnisse“-Zeile während des Ladens weg, sonst zählt sie als Zeile.
 
 <ComponentPreview name="table-loading" />
 

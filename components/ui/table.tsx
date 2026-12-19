@@ -330,7 +330,7 @@ export interface TableProps
   /**
    * The data is still loading: a `TableBody` with no rows yet (`undefined`,
    * `null` or an empty array) draws `loadingRows` skeleton rows (grid view:
-   * skeleton cards that keep the field names from the header). Rows that are
+   * skeleton cards, field names included). Rows that are
    * already there, such as those of the previous page, stay as they are, and
    * so do the header, footer and caption. Leave out your "no results" row
    * while loading, or it counts as content.
@@ -543,6 +543,9 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
 /** Bar widths for placeholder cells, varied so the rows don't look like a grid of blocks. */
 const PLACEHOLDER_WIDTHS = ["w-[72%]", "w-[48%]", "w-[60%]", "w-[38%]", "w-[54%]"]
 
+/** Bar widths for the field names of placeholder cards in the grid view. */
+const PLACEHOLDER_LABEL_WIDTHS = ["w-[4.5em]", "w-[6em]", "w-[3.5em]", "w-[5em]"]
+
 function placeholderWidth(row: number, column: number) {
   return PLACEHOLDER_WIDTHS[(column * 2 + row) % PLACEHOLDER_WIDTHS.length]
 }
@@ -596,8 +599,14 @@ function TableSkeletonRows() {
                   className="flex min-w-0 items-baseline justify-between gap-3 @[260px]/table-card:flex-col @[260px]/table-card:items-start @[260px]/table-card:gap-0.5"
                 >
                   {isBlank(field.label) ? null : (
-                    <span className="shrink-0 text-[12px] leading-snug text-muted-foreground md:text-[11px]">
-                      {field.label}
+                    <span className="shrink-0 text-[12px] leading-snug md:text-[11px]">
+                      <SkeletonText
+                        className={
+                          PLACEHOLDER_LABEL_WIDTHS[
+                            (index + row) % PLACEHOLDER_LABEL_WIDTHS.length
+                          ]
+                        }
+                      />
                     </span>
                   )}
                   <span className="flex min-w-0 flex-1 justify-end text-[13.5px] leading-snug @[260px]/table-card:w-full @[260px]/table-card:justify-start md:text-[12.5px]">

@@ -78,7 +78,7 @@ const tree = useTableTree({
 
 ## 加载中
 
-`loading` 表示行数据还没拿到：`TableBody` 没有行（`undefined`、`null` 或空数组）时显示 `loadingRows` 行占位（默认 5 行）。列表视图中骨架条对齐表头，并沿用表头单元格的显隐与对齐类名（`hidden sm:table-cell`、`text-end`）；网格视图中每张占位卡片保留表头里的字段名。已有的行（例如翻页时上一页的数据）照常显示，表头、表尾与标题也不变。加载期间不要渲染「无数据」行，否则它也算作内容。
+`loading` 表示行数据还没拿到：`TableBody` 没有行（`undefined`、`null` 或空数组）时显示 `loadingRows` 行占位（默认 5 行）。列表视图中骨架条对齐表头，并沿用表头单元格的显隐与对齐类名（`hidden sm:table-cell`、`text-end`）；网格视图中为骨架卡片，字段名同样画成骨架条。已有的行（例如翻页时上一页的数据）照常显示，表头、表尾与标题也不变。加载期间不要渲染「无数据」行，否则它也算作内容。
 
 <ComponentPreview name="table-loading" />
 

@@ -77,7 +77,7 @@ const tree = useTableTree({
 
 ## Loading
 
-`loading` marks rows that haven't arrived yet: a `TableBody` with no rows (`undefined`, `null` or an empty array) shows `loadingRows` placeholder rows (5 by default). In the list view the bars sit under the header and follow its visibility and alignment classes (`hidden sm:table-cell`, `text-end`); in the grid view each placeholder card keeps the field names from the header. Rows that are already there, such as the previous page's while the next one loads, stay as they are, and so do the header, footer and caption. Leave out your “no results” row while loading, or it counts as a row.
+`loading` marks rows that haven't arrived yet: a `TableBody` with no rows (`undefined`, `null` or an empty array) shows `loadingRows` placeholder rows (5 by default). In the list view the bars sit under the header and follow its visibility and alignment classes (`hidden sm:table-cell`, `text-end`); in the grid view they are skeleton cards, field names included. Rows that are already there, such as the previous page's while the next one loads, stay as they are, and so do the header, footer and caption. Leave out your “no results” row while loading, or it counts as a row.
 
 <ComponentPreview name="table-loading" />
 

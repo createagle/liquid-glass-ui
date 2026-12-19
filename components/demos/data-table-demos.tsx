@@ -214,9 +214,12 @@ export function DataTableDemo({ glass = true }: { glass?: boolean }) {
   // Nothing until the first response: meanwhile DataTable draws placeholder rows,
   // later reloads keep the current rows under a spinner.
   const [loading, setLoading] = React.useState(true);
-  const [result, setResult] = React.useState<ReturnType<typeof queryOrders>>({
+  const [result, setResult] = React.useState<{
+    rows: Order[];
+    total: number | undefined;
+  }>({
     rows: [],
-    total: 0,
+    total: undefined,
   });
 
   const load = React.useCallback((next: typeof query) => {
