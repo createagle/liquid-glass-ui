@@ -182,6 +182,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | النص المدمج | تلميح الفقرة الفارغة |
 | `editable` | `boolean` | `true` | `false` يجعله للقراءة فقط ويخفي شريط الأدوات |
 | `showToolbar` | `boolean` | `true` | عرض شريط الأدوات المدمج |
+| `showFullscreenButton` | `boolean` | `true` | إظهار زر ملء الشاشة في نهاية شريط الأدوات المدمج |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | حالة ملء الشاشة (مُتحكَّم بها / ابتدائية) |
+| `onFullscreenChange` | `(fullscreen: boolean) => void` | — | يُستدعى عند تغيّر حالة ملء الشاشة |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | يفعّل الرفع ويحلّ مفاتيح التخزين |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | كيف تخزّن عقد الصور والمخططات الجديدة موردها (مع محوّل)؛ ويمكن تبديلها لكل عقدة |
 | `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |

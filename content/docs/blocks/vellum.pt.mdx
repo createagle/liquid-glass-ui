@@ -182,6 +182,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | Texto padrão | Dica de parágrafo vazio |
 | `editable` | `boolean` | `true` | `false` ativa somente leitura e oculta a barra |
 | `showToolbar` | `boolean` | `true` | Renderizar a barra de ferramentas integrada |
+| `showFullscreenButton` | `boolean` | `true` | Mostrar o botão de tela cheia na extremidade da barra integrada |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Estado de tela cheia (controlado / inicial) |
+| `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Chamado quando o estado de tela cheia muda |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Habilita uploads e resolve chaves armazenadas |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Como novos nós de imagem e diagrama armazenam o recurso (com adaptador); alternável por nó |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Idioma de interface desta instância; sobrescreve `<LiquidGlassProvider locale>` |

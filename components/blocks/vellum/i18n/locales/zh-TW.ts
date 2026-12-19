@@ -47,6 +47,8 @@ export const zhTW: VellumMessages = {
   alignMiddle: "垂直置中",
   alignBottom: "靠下對齊",
   clearFormatting: "清除格式",
+  fullscreen: "全螢幕",
+  exitFullscreen: "結束全螢幕",
   paragraph: "內文",
   heading1: "標題 1",
   heading2: "標題 2",

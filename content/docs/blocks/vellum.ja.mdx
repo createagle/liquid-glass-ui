@@ -183,6 +183,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | 組み込みテキスト | 空の段落のヒント |
 | `editable` | `boolean` | `true` | `false` で読み取り専用になりツールバーを隠す |
 | `showToolbar` | `boolean` | `true` | 組み込みツールバーを表示する |
+| `showFullscreenButton` | `boolean` | `true` | 組み込みツールバーの末尾にフルスクリーンボタンを表示する |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | フルスクリーン状態（制御 / 初期値） |
+| `onFullscreenChange` | `(fullscreen: boolean) => void` | — | フルスクリーン状態が変わったときに呼ばれる |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | アップロードを有効にし保存キーを解決する |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | アダプタがあるとき新しい画像と図のノードの保存方法。ノードごとに切り替え可能 |
 | `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |

@@ -182,6 +182,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | Built-in text | Empty-paragraph hint |
 | `editable` | `boolean` | `true` | `false` makes it read-only and hides the toolbar |
 | `showToolbar` | `boolean` | `true` | Render the built-in toolbar |
+| `showFullscreenButton` | `boolean` | `true` | Show the fullscreen toggle at the end of the built-in toolbar |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Fullscreen state (controlled / initial) |
+| `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Called when fullscreen state changes |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Enables uploads and resolves stored keys |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | How new image and diagram nodes store their resource (with an adapter); switchable per node |
 | `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |

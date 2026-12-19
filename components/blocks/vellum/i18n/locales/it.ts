@@ -47,6 +47,8 @@ export const it: VellumMessages = {
   alignMiddle: "Centra verticalmente",
   alignBottom: "Allinea in basso",
   clearFormatting: "Cancella formattazione",
+  fullscreen: "Schermo intero",
+  exitFullscreen: "Esci da schermo intero",
   paragraph: "Testo",
   heading1: "Titolo 1",
   heading2: "Titolo 2",

@@ -46,6 +46,8 @@ export const en = {
   alignMiddle: "Vertically center",
   alignBottom: "Align bottom",
   clearFormatting: "Clear formatting",
+  fullscreen: "Fullscreen",
+  exitFullscreen: "Exit fullscreen",
   paragraph: "Text",
   heading1: "Heading 1",
   heading2: "Heading 2",

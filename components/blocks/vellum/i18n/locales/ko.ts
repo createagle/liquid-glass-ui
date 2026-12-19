@@ -47,6 +47,8 @@ export const ko: VellumMessages = {
   alignMiddle: "세로 가운데 정렬",
   alignBottom: "아래쪽 정렬",
   clearFormatting: "서식 지우기",
+  fullscreen: "전체 화면",
+  exitFullscreen: "전체 화면 종료",
   paragraph: "본문",
   heading1: "제목 1",
   heading2: "제목 2",

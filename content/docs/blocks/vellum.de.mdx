@@ -182,6 +182,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | Standardtext | Hinweis für leeren Absatz |
 | `editable` | `boolean` | `true` | `false` aktiviert Schreibschutz und blendet Symbolleiste aus |
 | `showToolbar` | `boolean` | `true` | Integrierte Symbolleiste rendern |
+| `showFullscreenButton` | `boolean` | `true` | Vollbild-Schaltfläche am Ende der integrierten Symbolleiste anzeigen |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Vollbildzustand (gesteuert / initial) |
+| `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Wird bei Änderung des Vollbildzustands aufgerufen |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Aktiviert Uploads und löst Speicherschlüssel auf |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Wie neue Bild- und Diagrammknoten ihre Ressource speichern (mit Adapter); pro Knoten umschaltbar |
 | `locale` | `LiquidGlassLocaleInput` | Globales `locale` | UI-Sprache dieser Instanz; überschreibt `<LiquidGlassProvider locale>` |

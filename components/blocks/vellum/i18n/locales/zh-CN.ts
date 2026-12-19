@@ -47,6 +47,8 @@ export const zhCN: VellumMessages = {
   alignMiddle: "垂直居中",
   alignBottom: "底部对齐",
   clearFormatting: "清除格式",
+  fullscreen: "全屏",
+  exitFullscreen: "退出全屏",
   paragraph: "正文",
   heading1: "一级标题",
   heading2: "二级标题",

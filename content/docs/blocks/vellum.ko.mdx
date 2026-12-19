@@ -184,6 +184,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | 내장 문구 | 빈 단락 안내 문구 |
 | `editable` | `boolean` | `true` | `false`면 읽기 전용이 되고 툴바를 숨김 |
 | `showToolbar` | `boolean` | `true` | 내장 툴바 표시 여부 |
+| `showFullscreenButton` | `boolean` | `true` | 내장 툴바 끝에 전체 화면 버튼 표시 여부 |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | 전체 화면 상태(제어 / 초깃값) |
+| `onFullscreenChange` | `(fullscreen: boolean) => void` | — | 전체 화면 상태가 바뀔 때 호출 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 업로드를 켜고 저장 키를 해석 |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 어댑터가 있을 때 새 이미지와 다이어그램 노드의 저장 방식, 노드마다 전환 가능 |
 | `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |

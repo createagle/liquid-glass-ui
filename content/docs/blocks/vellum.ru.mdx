@@ -182,6 +182,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | Встроенный текст | Подсказка для пустого абзаца |
 | `editable` | `boolean` | `true` | `false` включает режим только чтения и скрывает панель |
 | `showToolbar` | `boolean` | `true` | Отображать встроенную панель инструментов |
+| `showFullscreenButton` | `boolean` | `true` | Показывать кнопку полноэкранного режима в конце встроенной панели |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Полноэкранный режим (управляемый / начальный) |
+| `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Вызывается при переключении полноэкранного режима |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Включает загрузку и разрешение ключей хранилища |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Как новые узлы изображений и диаграмм хранят свой ресурс (при наличии адаптера); переключается для каждого узла |
 | `locale` | `LiquidGlassLocaleInput` | Глобальный `locale` | Язык интерфейса экземпляра; переопределяет `<LiquidGlassProvider locale>` |

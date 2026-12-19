@@ -47,6 +47,8 @@ export const ru: VellumMessages = {
   alignMiddle: "По центру по вертикали",
   alignBottom: "По нижнему краю",
   clearFormatting: "Очистить форматирование",
+  fullscreen: "Во весь экран",
+  exitFullscreen: "Выйти из полноэкранного режима",
   paragraph: "Текст",
   heading1: "Заголовок 1",
   heading2: "Заголовок 2",

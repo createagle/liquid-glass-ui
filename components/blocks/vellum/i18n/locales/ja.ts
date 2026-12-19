@@ -47,6 +47,8 @@ export const ja: VellumMessages = {
   alignMiddle: "上下中央揃え",
   alignBottom: "下揃え",
   clearFormatting: "書式をクリア",
+  fullscreen: "フルスクリーン",
+  exitFullscreen: "フルスクリーンを終了",
   paragraph: "本文",
   heading1: "見出し 1",
   heading2: "見出し 2",

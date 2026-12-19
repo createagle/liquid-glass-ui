@@ -182,6 +182,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | Texte intégré | Indication de paragraphe vide |
 | `editable` | `boolean` | `true` | `false` passe en lecture seule et masque la barre |
 | `showToolbar` | `boolean` | `true` | Afficher la barre d'outils intégrée |
+| `showFullscreenButton` | `boolean` | `true` | Afficher le bouton plein écran à l'extrémité de la barre intégrée |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | État plein écran (contrôlé / initial) |
+| `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Appelé lorsque l'état plein écran change |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Active les téléversements et résout les clés stockées |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Mode de stockage des ressources des nouveaux nœuds image et diagramme (avec un adaptateur) ; modifiable par nœud |
 | `locale` | `LiquidGlassLocaleInput` | `locale` global | Langue d'interface de cette instance ; remplace `<LiquidGlassProvider locale>` |

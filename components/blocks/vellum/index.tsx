@@ -95,6 +95,17 @@ export interface VellumEditorProps {
    * rendering <EditorToolbar /> externally (for sticky page-level placement).
    */
   showToolbar?: boolean
+  /**
+   * Show the fullscreen toggle at the far end of the built-in toolbar.
+   * @default true
+   */
+  showFullscreenButton?: boolean
+  /** Controlled fullscreen state (expands the editor to fill the viewport). */
+  fullscreen?: boolean
+  /** Initial fullscreen state when uncontrolled. @default false */
+  defaultFullscreen?: boolean
+  /** Called whenever the fullscreen state changes. */
+  onFullscreenChange?: (fullscreen: boolean) => void
   /** Uploads files and resolves durable image/attachment references at display time. */
   fileStorageAdapter?: FileStorageAdapter
   /**
@@ -146,12 +157,40 @@ function VellumEditorRoot({
   toolbarClassName,
   contentClassName,
   showToolbar = true,
+  showFullscreenButton = true,
+  fullscreen: controlledFullscreen,
+  defaultFullscreen = false,
+  onFullscreenChange,
   fileStorageAdapter: storageAdapter,
   resourceMode,
   messages: messagesProp,
   glass,
 }: VellumEditorProps) {
-  const { surface, isGlass, opaque } = useGlassPanel(glass)
+  const isFullscreenControlled = controlledFullscreen !== undefined
+  const [uncontrolledFullscreen, setUncontrolledFullscreen] =
+    React.useState(defaultFullscreen)
+  const isFullscreen = isFullscreenControlled
+    ? Boolean(controlledFullscreen)
+    : uncontrolledFullscreen
+
+  const setFullscreen = React.useCallback(
+    (next: boolean) => {
+      if (!isFullscreenControlled) {
+        setUncontrolledFullscreen(next)
+      }
+      onFullscreenChange?.(next)
+    },
+    [isFullscreenControlled, onFullscreenChange],
+  )
+
+  const toggleFullscreen = React.useCallback(() => {
+    setFullscreen(!isFullscreen)
+  }, [isFullscreen, setFullscreen])
+
+  const { surface, isGlass, opaque } = useGlassPanel(
+    glass,
+    isFullscreen ? "default" : undefined,
+  )
   const locale = useLiquidGlassLocale()
   const messages = useVellumMessages(messagesProp)
   const instanceRef = React.useRef<object>({})
@@ -304,11 +343,44 @@ function VellumEditorRoot({
     }
   }, [editor, locale, placeholder])
 
+  // Lock background page scroll and allow Escape to exit fullscreen when no
+  // inner dialog, menu, popover, or native fullscreen element is active.
+  React.useEffect(() => {
+    if (!isFullscreen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        document.fullscreenElement
+      ) {
+        return
+      }
+      if (
+        document.querySelector(
+          '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"]',
+        )
+      ) {
+        return
+      }
+      setFullscreen(false)
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [isFullscreen, setFullscreen])
+
   return (
     <div
       data-slot="vellum"
       data-glass={isGlass ? "true" : undefined}
       data-surface={surface}
+      data-fullscreen={isFullscreen ? "true" : undefined}
       className={cn(
         "relative isolate flex min-h-0 min-w-0 flex-col overflow-clip rounded-[26px] text-foreground md:rounded-[22px]",
         isGlass
@@ -316,13 +388,18 @@ function VellumEditorRoot({
           : // Over-Glass: a flat well on the enclosing glass surface
             "bg-black/[0.035] shadow-[0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.055] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.09)]",
         className,
+        isFullscreen && [
+          "fixed! inset-0! z-[45] m-0! h-dvh! max-h-dvh! w-full! max-w-none! rounded-none! shadow-none!",
+          "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
+        ],
       )}
       {...liquidOpaqueSurfaceProps(opaque)}
     >
       <LiquidOpaqueSurface enabled={opaque}>
         {isGlass ? (
           <LiquidSurfaceBackdrop
-            radius="auto"
+            key={isFullscreen ? "fullscreen" : "inline"}
+            radius={isFullscreen ? 0 : "auto"}
             bezel={24}
             size="medium"
           />
@@ -333,6 +410,10 @@ function VellumEditorRoot({
               editor={editor}
               messages={messages}
               fileStorageAdapter={storageAdapter}
+              fullscreen={isFullscreen}
+              onFullscreenToggle={
+                showFullscreenButton ? toggleFullscreen : undefined
+              }
               className={toolbarClassName}
             />
           )}
@@ -340,6 +421,8 @@ function VellumEditorRoot({
             className={cn(
               "relative min-h-64 flex-auto overflow-y-auto",
               contentClassName,
+              isFullscreen &&
+                "h-auto! max-h-none! min-h-0 flex-1 overscroll-contain",
             )}
           >
             {editor && editable && (

@@ -47,6 +47,8 @@ export const ar: VellumMessages = {
   alignMiddle: "توسيط عمودي",
   alignBottom: "محاذاة إلى الأسفل",
   clearFormatting: "مسح التنسيق",
+  fullscreen: "ملء الشاشة",
+  exitFullscreen: "إنهاء ملء الشاشة",
   paragraph: "نص",
   heading1: "عنوان 1",
   heading2: "عنوان 2",

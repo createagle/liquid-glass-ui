@@ -183,6 +183,9 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | 內置文案 | 空段落提示 |
 | `editable` | `boolean` | `true` | `false` 時只讀並隱藏工具欄 |
 | `showToolbar` | `boolean` | `true` | 是否算繪內置工具欄 |
+| `showFullscreenButton` | `boolean` | `true` | 是否在內置工具欄最右側顯示全螢幕按鈕 |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | 全螢幕狀態（受控 / 初始值） |
+| `onFullscreenChange` | `(fullscreen: boolean) => void` | — | 切換全螢幕狀態時呼叫 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 啓用上傳並解析存儲標識 |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 有適配器時新建圖片與圖表節點的資源存儲方式，可逐個節點切換 |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 該實例的界面語言，優先於 `<LiquidGlassProvider locale>` |

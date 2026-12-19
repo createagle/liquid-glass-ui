@@ -41,6 +41,8 @@ import {
   List,
   ListOrdered,
   ListTodo,
+  Maximize2,
+  Minimize2,
   Minus,
   Network,
   PenTool,
@@ -285,6 +287,13 @@ export interface EditorToolbarProps {
   messages?: Partial<VellumMessages>
   /** Shared upload and URL resolution for images and file attachments. */
   fileStorageAdapter?: FileStorageAdapter
+  /** Whether the editor is currently expanded to fullscreen. */
+  fullscreen?: boolean
+  /**
+   * Called when the fullscreen button at the far end of the toolbar is clicked.
+   * When omitted, the fullscreen button is not rendered.
+   */
+  onFullscreenToggle?: () => void
   className?: string
 }
 
@@ -354,6 +363,8 @@ function EditorToolbarRoot({
   editor,
   messages: messagesProp,
   fileStorageAdapter: storageAdapterProp,
+  fullscreen = false,
+  onFullscreenToggle,
   className,
 }: EditorToolbarProps) {
   const m = useVellumMessages(messagesProp)
@@ -1259,6 +1270,18 @@ function EditorToolbarRoot({
         >
           <RemoveFormatting />
         </ToolbarButton>
+
+        {onFullscreenToggle && (
+          <ToolbarButton
+            data-slot="vellum-fullscreen"
+            label={fullscreen ? m.exitFullscreen : m.fullscreen}
+            aria-pressed={fullscreen}
+            onClick={onFullscreenToggle}
+            className="ms-auto"
+          >
+            {fullscreen ? <Minimize2 /> : <Maximize2 />}
+          </ToolbarButton>
+        )}
       </div>
 
       <ImageInputDialog
