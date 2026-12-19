@@ -52,13 +52,25 @@ const DRAWER_MESSAGES: Record<LiquidGlassLocale, DrawerMessages> = {
 }
 
 type DrawerContextProps = {
+  closeDrawer: () => void
   hasSnapPoints: boolean
   modal: DrawerPrimitive.Root.Props["modal"]
   /** Open pages (menus and popovers shown inside the drawer), first to last. */
   pagesRef: React.RefObject<Map<string, DrawerPageEntry>>
+  resetEpoch: number
   showSwipeHandle: boolean
   swipeDirection: NonNullable<DrawerPrimitive.Root.Props["swipeDirection"]>
 }
+
+interface DrawerResizeController {
+  enabled: boolean
+  onHandlePointerDown: (event: React.PointerEvent<HTMLElement>) => void
+  onHeaderPointerDown: (event: React.PointerEvent<HTMLElement>) => void
+}
+
+const DrawerResizeContext = React.createContext<DrawerResizeController | null>(
+  null
+)
 
 const DrawerContext = React.createContext<DrawerContextProps | null>(null)
 
@@ -93,6 +105,7 @@ function Drawer({
 }
 
 function DrawerRoot({
+  actionsRef,
   modal = true,
   showSwipeHandle = true,
   snapPoints,
@@ -103,9 +116,49 @@ function DrawerRoot({
 }: DrawerRootProps) {
   const hasSnapPoints = snapPoints != null && snapPoints.length > 0
   const pagesRef = React.useRef(new Map<string, DrawerPageEntry>())
+  const internalActionsRef =
+    React.useRef<DrawerPrimitive.Root.Actions | null>(null)
+  const [resetEpoch, setResetEpoch] = React.useState(0)
+
+  const mergedActionsRef = React.useMemo<
+    React.RefObject<DrawerPrimitive.Root.Actions | null>
+  >(
+    () => ({
+      get current() {
+        return internalActionsRef.current
+      },
+      set current(value) {
+        internalActionsRef.current = value
+        if (actionsRef && "current" in actionsRef) {
+          actionsRef.current = value
+        }
+      },
+    }),
+    [actionsRef]
+  )
+
+  const closeDrawer = React.useCallback(() => {
+    internalActionsRef.current?.close()
+  }, [])
+
   const contextValue = React.useMemo(
-    () => ({ hasSnapPoints, modal, pagesRef, showSwipeHandle, swipeDirection }),
-    [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
+    () => ({
+      closeDrawer,
+      hasSnapPoints,
+      modal,
+      pagesRef,
+      resetEpoch,
+      showSwipeHandle,
+      swipeDirection,
+    }),
+    [
+      closeDrawer,
+      hasSnapPoints,
+      modal,
+      resetEpoch,
+      showSwipeHandle,
+      swipeDirection,
+    ]
   )
 
   const handleOpenChange: NonNullable<DrawerRootProps["onOpenChange"]> = (
@@ -133,6 +186,7 @@ function DrawerRoot({
     <DrawerContext.Provider value={contextValue}>
       <DrawerPrimitive.Root
         data-slot="drawer"
+        actionsRef={mergedActionsRef}
         modal={modal}
         snapPoints={snapPoints}
         swipeDirection={swipeDirection}
@@ -143,6 +197,7 @@ function DrawerRoot({
             for (const page of Array.from(pagesRef.current.values()).reverse()) {
               page.close()
             }
+            setResetEpoch((epoch) => epoch + 1)
           }
           onOpenChangeComplete?.(open)
         }}
@@ -186,17 +241,28 @@ function DrawerOverlay({
 
 function DrawerSwipeHandle({
   className,
+  onPointerDown,
   ...props
 }: React.ComponentProps<"div">) {
+  const resize = React.useContext(DrawerResizeContext)
   return (
     <div
       data-slot="drawer-swipe-handle"
+      data-base-ui-swipe-ignore={resize?.enabled ? "y" : undefined}
       aria-hidden="true"
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        if (!event.defaultPrevented) {
+          resize?.onHandlePointerDown(event)
+        }
+      }}
       className={cn(
         "relative z-10 flex shrink-0 cursor-grab transition-opacity duration-200 group-data-nested-drawer-open/drawer-popup:opacity-0 group-data-nested-drawer-swiping/drawer-popup:opacity-100",
         "group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-4 group-data-[swipe-axis=x]/drawer-popup:items-center",
         "group-data-[swipe-axis=y]/drawer-popup:h-4 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center",
         "group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start",
+        resize?.enabled &&
+          "touch-none before:absolute before:inset-x-0 before:-top-2 before:-bottom-2.5 before:content-['']",
         "after:block after:shrink-0 after:rounded-full after:bg-black/20 dark:after:bg-white/25",
         "group-data-[swipe-axis=x]/drawer-popup:after:h-10 group-data-[swipe-axis=x]/drawer-popup:after:w-[5px]",
         "group-data-[swipe-axis=y]/drawer-popup:after:h-[5px] group-data-[swipe-axis=y]/drawer-popup:after:w-9",
@@ -206,6 +272,631 @@ function DrawerSwipeHandle({
       {...props}
     />
   )
+}
+
+/* -------------------------------------------------------------------------- */
+/* Height Lock & Manual Resize (bottom drawers without explicit snapPoints)   */
+/* -------------------------------------------------------------------------- */
+
+const DRAWER_MAX_HEIGHT_RATIO = 0.9
+const DRAWER_OVERSHOOT_PAD = 48
+const DRAWER_MIN_RESIZE_HEIGHT = 140
+const DRAWER_RESIZE_SLOP = 4
+const DRAWER_FLICK_UP_VELOCITY = -0.5
+const DRAWER_FLICK_DOWN_VELOCITY = 0.6
+const DRAWER_SETTLE_DURATION = 320
+const DRAWER_DOUBLE_TAP_MS = 320
+const DRAWER_DOUBLE_TAP_SLOP = 20
+const DRAWER_INTERACTIVE_SELECTOR =
+  'button, a, input, textarea, select, label, [role="button"], [role="menuitem"], [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+
+/** Evaluates `cubic-bezier(0.32, 0.72, 0, 1)` (iOS sheet spring-out curve). */
+function easeDrawerSheet(t: number): number {
+  if (t <= 0) return 0
+  if (t >= 1) return 1
+  const p1x = 0.32
+  const p1y = 0.72
+  const p2x = 0
+  const p2y = 1
+  const cx = 3 * p1x
+  const bx = 3 * (p2x - p1x) - cx
+  const ax = 1 - cx - bx
+  const cy = 3 * p1y
+  const by = 3 * (p2y - p1y) - cy
+  const ay = 1 - cy - by
+
+  let u = t
+  for (let i = 0; i < 6; i++) {
+    const x = ((ax * u + bx) * u + cx) * u - t
+    if (Math.abs(x) < 1e-5) break
+    const dx = (3 * ax * u + 2 * bx) * u + cx
+    if (Math.abs(dx) < 1e-6) break
+    u = Math.min(1, Math.max(0, u - x / dx))
+  }
+  return ((ay * u + by) * u + cy) * u
+}
+
+function getDrawerMaxHeight(popup: HTMLElement): number {
+  const viewportHeight =
+    popup.parentElement?.clientHeight || window.innerHeight
+  return Math.round(viewportHeight * DRAWER_MAX_HEIGHT_RATIO)
+}
+
+function mergeRefs<T>(
+  ...refs: Array<React.Ref<T> | undefined>
+): React.RefCallback<T> {
+  return (value) => {
+    for (const ref of refs) {
+      if (!ref) continue
+      if (typeof ref === "function") ref(value)
+      else (ref as React.MutableRefObject<T | null>).current = value
+    }
+  }
+}
+
+interface ResizeStage {
+  maxHeight: number
+  stageHeight: number
+  minHeight: number
+  handleHeight: number
+}
+
+interface ActiveDrag {
+  pointerId: number
+  target: HTMLElement
+  isHandle: boolean
+  startX: number
+  startY: number
+  startHeight: number
+  started: boolean
+  stage: ResizeStage | null
+  visualHeight: number
+  samples: Array<{ y: number; t: number }>
+}
+
+/**
+ * Locks a bottom drawer to its measured first-screen height so page pushes or
+ * filtering never shift the sheet vertically, while allowing the user to drag
+ * the handle or header to resize freely (pure `translateY` during drag/settle
+ * so the glass refraction texture is never rebuilt per frame).
+ */
+function useDrawerHeightResize({
+  enabled,
+  popupNode,
+  popupRef,
+  contentRef,
+  overlayRef,
+  reduceMotion,
+  resetEpoch,
+  onDismiss,
+}: {
+  enabled: boolean
+  popupNode: HTMLDivElement | null
+  popupRef: React.RefObject<HTMLDivElement | null>
+  contentRef: React.RefObject<HTMLDivElement | null>
+  overlayRef: React.RefObject<HTMLDivElement | null>
+  reduceMotion: boolean
+  resetEpoch: number
+  onDismiss: () => void
+}) {
+  const [lockedHeight, setLockedHeight] = React.useState<number | null>(null)
+  const initialHeightRef = React.useRef<number | null>(null)
+  const lockedHeightRef = React.useRef<number | null>(null)
+  const liveHeightRef = React.useRef<number | null>(null)
+  const stageRef = React.useRef<ResizeStage | null>(null)
+  const animFrameRef = React.useRef<number>(0)
+  const dragRef = React.useRef<ActiveDrag | null>(null)
+  const lastHandleTapRef = React.useRef<{
+    t: number
+    x: number
+    y: number
+  } | null>(null)
+  const onDismissRef = React.useRef(onDismiss)
+  const reduceMotionRef = React.useRef(reduceMotion)
+  React.useEffect(() => {
+    onDismissRef.current = onDismiss
+    reduceMotionRef.current = reduceMotion
+  })
+
+  const cancelAnimation = React.useCallback(() => {
+    if (animFrameRef.current) {
+      cancelAnimationFrame(animFrameRef.current)
+      animFrameRef.current = 0
+    }
+  }, [])
+
+  const applyVisualHeight = React.useCallback(
+    (visualHeight: number, stage: ResizeStage, updateOverlay: boolean) => {
+      const popup = popupRef.current
+      const content = contentRef.current
+      if (!popup || !content) return
+      liveHeightRef.current = visualHeight
+      const offset = stage.stageHeight - visualHeight
+      popup.style.setProperty("--drawer-resize-y", `${offset}px`)
+      const contentVisibleHeight = Math.max(
+        0,
+        Math.max(stage.minHeight, visualHeight) - stage.handleHeight
+      )
+      content.style.flex = "none"
+      content.style.height = `${contentVisibleHeight}px`
+
+      if (updateOverlay) {
+        const overlay = overlayRef.current
+        if (overlay) {
+          if (visualHeight < stage.minHeight) {
+            const progress = Math.min(
+              1,
+              Math.max(
+                0,
+                (stage.minHeight - visualHeight) / Math.max(stage.minHeight, 1)
+              )
+            )
+            overlay.setAttribute("data-swiping", "")
+            overlay.style.setProperty("--drawer-swipe-progress", `${progress}`)
+          } else {
+            overlay.style.setProperty("--drawer-swipe-progress", "0")
+          }
+        }
+      }
+    },
+    [contentRef, overlayRef, popupRef]
+  )
+
+  const enterStage = React.useCallback(
+    (currentVisualHeight: number): ResizeStage | null => {
+      const popup = popupRef.current
+      const content = contentRef.current
+      if (!popup || !content) return null
+      if (stageRef.current) return stageRef.current
+
+      const maxHeight = getDrawerMaxHeight(popup)
+      const initial = initialHeightRef.current ?? Math.round(popup.offsetHeight)
+      const minHeight = Math.min(initial, DRAWER_MIN_RESIZE_HEIGHT)
+      const handleHeight = Math.max(0, popup.offsetHeight - content.offsetHeight)
+      const stageHeight = maxHeight + DRAWER_OVERSHOOT_PAD
+      const stage: ResizeStage = {
+        maxHeight,
+        stageHeight,
+        minHeight,
+        handleHeight,
+      }
+      stageRef.current = stage
+
+      popup.setAttribute("data-resizing", "")
+      popup.style.setProperty("--drawer-content-max-height", "none")
+      popup.style.setProperty("--drawer-locked-height", `${stageHeight}px`)
+      applyVisualHeight(currentVisualHeight, stage, false)
+      return stage
+    },
+    [applyVisualHeight, contentRef, popupRef]
+  )
+
+  const commitHeight = React.useCallback(
+    (targetHeight: number) => {
+      cancelAnimation()
+      const popup = popupRef.current
+      const content = contentRef.current
+      const overlay = overlayRef.current
+      const rounded = Math.max(1, Math.round(targetHeight))
+
+      if (overlay) {
+        overlay.removeAttribute("data-swiping")
+        overlay.style.removeProperty("--drawer-swipe-progress")
+      }
+
+      lockedHeightRef.current = rounded
+      liveHeightRef.current = null
+      stageRef.current = null
+
+      if (popup && content) {
+        popup.setAttribute("data-resizing", "")
+        popup.style.removeProperty("--drawer-content-max-height")
+        popup.style.setProperty("--drawer-locked-height", `${rounded}px`)
+        popup.style.removeProperty("--drawer-resize-y")
+        content.style.height = ""
+        content.style.flex = ""
+        void popup.offsetHeight
+        popup.removeAttribute("data-resizing")
+      }
+      setLockedHeight(rounded)
+    },
+    [cancelAnimation, contentRef, overlayRef, popupRef]
+  )
+
+  const animateToHeight = React.useCallback(
+    (targetHeight: number) => {
+      cancelAnimation()
+      const popup = popupRef.current
+      if (!popup) return
+      const roundedTarget = Math.max(1, Math.round(targetHeight))
+      const fromHeight =
+        liveHeightRef.current ??
+        lockedHeightRef.current ??
+        Math.round(popup.offsetHeight)
+
+      if (
+        reduceMotionRef.current ||
+        Math.abs(roundedTarget - fromHeight) < 1
+      ) {
+        commitHeight(roundedTarget)
+        return
+      }
+
+      const stage = enterStage(fromHeight)
+      if (!stage) {
+        commitHeight(roundedTarget)
+        return
+      }
+
+      const overlay = overlayRef.current
+      const startProgress = overlay
+        ? Number.parseFloat(
+            overlay.style.getPropertyValue("--drawer-swipe-progress") || "0"
+          ) || 0
+        : 0
+
+      const startTime = performance.now()
+      const step = (now: number) => {
+        const progress = Math.min(
+          1,
+          (now - startTime) / DRAWER_SETTLE_DURATION
+        )
+        const eased = easeDrawerSheet(progress)
+        const nextHeight = fromHeight + (roundedTarget - fromHeight) * eased
+        applyVisualHeight(nextHeight, stage, false)
+        if (overlay && startProgress > 0) {
+          overlay.style.setProperty(
+            "--drawer-swipe-progress",
+            `${startProgress * (1 - eased)}`
+          )
+        }
+        if (progress < 1) {
+          animFrameRef.current = requestAnimationFrame(step)
+        } else {
+          animFrameRef.current = 0
+          commitHeight(roundedTarget)
+        }
+      }
+      animFrameRef.current = requestAnimationFrame(step)
+    },
+    [
+      applyVisualHeight,
+      cancelAnimation,
+      commitHeight,
+      enterStage,
+      overlayRef,
+      popupRef,
+    ]
+  )
+
+  const dismissFromStage = React.useCallback(
+    (visualHeight: number, stage: ResizeStage) => {
+      cancelAnimation()
+      const popup = popupRef.current
+      const overlay = overlayRef.current
+      stageRef.current = null
+      liveHeightRef.current = null
+
+      if (popup) {
+        // Align staging box with `90dvh` (`maxHeight`) before re-enabling
+        // transitions so Base UI's ending animation glides out from the exact
+        // current visual position with zero jump.
+        popup.setAttribute("data-resizing", "")
+        popup.style.removeProperty("--drawer-content-max-height")
+        popup.style.setProperty("--drawer-locked-height", `${stage.maxHeight}px`)
+        popup.style.setProperty(
+          "--drawer-resize-y",
+          `${Math.max(0, stage.maxHeight - visualHeight)}px`
+        )
+        popup.setAttribute("data-swipe-dismiss", "")
+        void popup.offsetHeight
+        popup.removeAttribute("data-resizing")
+      }
+      if (overlay) {
+        overlay.removeAttribute("data-swiping")
+        overlay.setAttribute("data-swipe-dismiss", "")
+      }
+      onDismissRef.current()
+    },
+    [cancelAnimation, overlayRef, popupRef]
+  )
+
+  // Measure and lock the first-screen height once when the bottom drawer opens.
+  React.useLayoutEffect(() => {
+    const popup = popupNode
+    const content = contentRef.current
+    if (!enabled || !popup) {
+      cancelAnimation()
+      initialHeightRef.current = null
+      lockedHeightRef.current = null
+      liveHeightRef.current = null
+      stageRef.current = null
+      setLockedHeight(null)
+      if (popup) {
+        popup.removeAttribute("data-resizing")
+        popup.style.removeProperty("--drawer-content-max-height")
+        popup.style.removeProperty("--drawer-locked-height")
+        popup.style.removeProperty("--drawer-resize-y")
+      }
+      if (content) {
+        content.style.height = ""
+        content.style.flex = ""
+      }
+      return
+    }
+
+    const lockInitial = () => {
+      if (initialHeightRef.current !== null) return true
+      if (popup.hidden) return false
+      const measured = Math.round(popup.offsetHeight)
+      if (measured <= 0) return false
+      const maxH = getDrawerMaxHeight(popup)
+      const clamped = maxH > 0 ? Math.min(measured, maxH) : measured
+      initialHeightRef.current = clamped
+      lockedHeightRef.current = clamped
+      popup.style.setProperty("--drawer-locked-height", `${clamped}px`)
+      setLockedHeight(clamped)
+      return true
+    }
+
+    let observer: ResizeObserver | null = null
+    if (!lockInitial() && typeof ResizeObserver === "function") {
+      observer = new ResizeObserver(() => {
+        if (lockInitial()) {
+          observer?.disconnect()
+          observer = null
+        }
+      })
+      observer.observe(popup)
+    }
+
+    return () => {
+      observer?.disconnect()
+      cancelAnimation()
+      dragRef.current = null
+      initialHeightRef.current = null
+      lockedHeightRef.current = null
+      liveHeightRef.current = null
+      stageRef.current = null
+      setLockedHeight(null)
+      popup.removeAttribute("data-resizing")
+      popup.style.removeProperty("--drawer-content-max-height")
+      popup.style.removeProperty("--drawer-locked-height")
+      popup.style.removeProperty("--drawer-resize-y")
+      if (content) {
+        content.style.height = ""
+        content.style.flex = ""
+      }
+    }
+  }, [cancelAnimation, contentRef, enabled, popupNode, resetEpoch])
+
+  const startResizePointer = React.useCallback(
+    (event: React.PointerEvent<HTMLElement>, isHandle: boolean) => {
+      if (!enabled) return
+      if (event.button !== 0 && event.pointerType === "mouse") return
+      const popup = popupRef.current
+      if (
+        !popup ||
+        popup.hasAttribute("data-nested-drawer-open") ||
+        popup.hasAttribute("data-ending-style")
+      ) {
+        return
+      }
+      if (
+        !isHandle &&
+        event.target instanceof Element &&
+        event.target.closest(DRAWER_INTERACTIVE_SELECTOR)
+      ) {
+        return
+      }
+
+      // Interrupt any running settle animation and pick up from its live height.
+      cancelAnimation()
+      const currentHeight =
+        liveHeightRef.current ??
+        lockedHeightRef.current ??
+        Math.round(popup.offsetHeight)
+      if (currentHeight <= 0) return
+      if (initialHeightRef.current === null) {
+        const maxH = getDrawerMaxHeight(popup)
+        initialHeightRef.current =
+          maxH > 0 ? Math.min(currentHeight, maxH) : currentHeight
+      }
+
+      const target = event.currentTarget
+      const drag: ActiveDrag = {
+        pointerId: event.pointerId,
+        target,
+        isHandle,
+        startX: event.clientX,
+        startY: event.clientY,
+        startHeight: currentHeight,
+        started: false,
+        stage: stageRef.current,
+        visualHeight: currentHeight,
+        samples: [{ y: event.clientY, t: event.timeStamp }],
+      }
+      dragRef.current = drag
+
+      const onMove = (moveEvent: PointerEvent) => {
+        const active = dragRef.current
+        if (!active || moveEvent.pointerId !== active.pointerId) return
+        const deltaY = moveEvent.clientY - active.startY
+        const deltaX = moveEvent.clientX - active.startX
+
+        if (!active.started) {
+          if (Math.abs(deltaY) < DRAWER_RESIZE_SLOP) return
+          if (!active.isHandle && Math.abs(deltaX) > Math.abs(deltaY)) {
+            cleanup()
+            return
+          }
+          active.started = true
+          active.stage = enterStage(active.startHeight)
+          if (!active.stage) {
+            cleanup()
+            return
+          }
+          try {
+            active.target.setPointerCapture(active.pointerId)
+          } catch {
+            // Pointer capture can fail on synthetic events; window listeners still track.
+          }
+        }
+
+        const stage = active.stage
+        if (!stage) return
+        if (moveEvent.cancelable) moveEvent.preventDefault()
+
+        const rawHeight = active.startHeight - deltaY
+        let visualHeight: number
+        if (rawHeight > stage.maxHeight) {
+          const overshoot = rawHeight - stage.maxHeight
+          visualHeight =
+            stage.maxHeight +
+            Math.min(DRAWER_OVERSHOOT_PAD - 4, Math.sqrt(overshoot) * 2.5)
+        } else if (rawHeight < 0) {
+          visualHeight = 0
+        } else {
+          visualHeight = rawHeight
+        }
+
+        active.visualHeight = visualHeight
+        active.samples.push({ y: moveEvent.clientY, t: moveEvent.timeStamp })
+        const cutoff = moveEvent.timeStamp - 90
+        while (active.samples.length > 2 && active.samples[0].t < cutoff) {
+          active.samples.shift()
+        }
+        applyVisualHeight(visualHeight, stage, true)
+      }
+
+      const cleanup = () => {
+        window.removeEventListener("pointermove", onMove)
+        window.removeEventListener("pointerup", onEnd)
+        window.removeEventListener("pointercancel", onEnd)
+        const active = dragRef.current
+        if (active) {
+          try {
+            if (active.target.hasPointerCapture(active.pointerId)) {
+              active.target.releasePointerCapture(active.pointerId)
+            }
+          } catch {
+            // Ignore
+          }
+        }
+        dragRef.current = null
+      }
+
+      const onEnd = (endEvent: PointerEvent) => {
+        const active = dragRef.current
+        if (!active || endEvent.pointerId !== active.pointerId) return
+        cleanup()
+
+        if (!active.started) {
+          // Double-tap / double-click on the handle toggles between initial height and 90dvh.
+          if (active.isHandle && endEvent.type === "pointerup") {
+            const now = performance.now()
+            const prev = lastHandleTapRef.current
+            if (
+              prev &&
+              now - prev.t <= DRAWER_DOUBLE_TAP_MS &&
+              Math.hypot(endEvent.clientX - prev.x, endEvent.clientY - prev.y) <=
+                DRAWER_DOUBLE_TAP_SLOP
+            ) {
+              lastHandleTapRef.current = null
+              const popupEl = popupRef.current
+              if (popupEl && initialHeightRef.current !== null) {
+                const maxH = getDrawerMaxHeight(popupEl)
+                const initH = Math.min(initialHeightRef.current, maxH)
+                if (maxH - initH > 16) {
+                  const next =
+                    maxH - active.startHeight <= 16 ? initH : maxH
+                  animateToHeight(next)
+                }
+              }
+            } else {
+              lastHandleTapRef.current = {
+                t: now,
+                x: endEvent.clientX,
+                y: endEvent.clientY,
+              }
+            }
+          } else if (stageRef.current) {
+            // Interrupted a settle animation without dragging: finish settling cleanly.
+            commitHeight(active.startHeight)
+          }
+          return
+        }
+
+        lastHandleTapRef.current = null
+        const stage = active.stage
+        if (!stage) return
+
+        const deltaY = endEvent.clientY - active.startY
+        const first = active.samples[0]
+        const last = active.samples[active.samples.length - 1]
+        const dt = last && first ? last.t - first.t : 0
+        const velocityY = dt > 0 ? (last.y - first.y) / dt : 0
+        const canceled = endEvent.type === "pointercancel"
+
+        const shouldDismiss =
+          !canceled &&
+          (active.visualHeight < stage.minHeight - 28 ||
+            active.visualHeight < stage.minHeight * 0.78 ||
+            (velocityY > DRAWER_FLICK_DOWN_VELOCITY && deltaY > 48))
+
+        if (shouldDismiss) {
+          dismissFromStage(active.visualHeight, stage)
+          return
+        }
+
+        if (
+          !canceled &&
+          velocityY < DRAWER_FLICK_UP_VELOCITY &&
+          deltaY < -24
+        ) {
+          animateToHeight(stage.maxHeight)
+          return
+        }
+
+        if (active.visualHeight > stage.maxHeight) {
+          animateToHeight(stage.maxHeight)
+          return
+        }
+
+        if (active.visualHeight < stage.minHeight) {
+          animateToHeight(stage.minHeight)
+          return
+        }
+
+        commitHeight(active.visualHeight)
+      }
+
+      window.addEventListener("pointermove", onMove, { passive: false })
+      window.addEventListener("pointerup", onEnd)
+      window.addEventListener("pointercancel", onEnd)
+    },
+    [
+      animateToHeight,
+      applyVisualHeight,
+      cancelAnimation,
+      commitHeight,
+      dismissFromStage,
+      enabled,
+      enterStage,
+      popupRef,
+    ]
+  )
+
+  const controller = React.useMemo<DrawerResizeController>(
+    () => ({
+      enabled,
+      onHandlePointerDown: (event) => startResizePointer(event, true),
+      onHeaderPointerDown: (event) => startResizePointer(event, false),
+    }),
+    [enabled, startResizePointer]
+  )
+
+  return { lockedHeight, controller }
 }
 
 export interface DrawerContentProps extends DrawerPrimitive.Popup.Props {
@@ -235,6 +926,8 @@ function DrawerContent(props: React.ComponentProps<typeof DrawerContentImpl>) {
 
 function DrawerContentImpl({
   className,
+  style,
+  ref,
   children,
   backdrop,
   glass: glassProp,
@@ -242,9 +935,46 @@ function DrawerContentImpl({
 }: DrawerContentProps) {
   const glass = useInheritedGlass(glassProp)
   const reduceMotion = useLiquidReducedMotion()
-  const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
+  const {
+    closeDrawer,
+    hasSnapPoints,
+    modal,
+    resetEpoch,
+    showSwipeHandle,
+    swipeDirection,
+  } = useDrawer()
   const swipeAxis =
     swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
+  const canResize = swipeDirection === "down" && !hasSnapPoints
+
+  const [popupNode, setPopupNode] = React.useState<HTMLDivElement | null>(null)
+  const popupRef = React.useRef<HTMLDivElement | null>(null)
+  const contentRef = React.useRef<HTMLDivElement | null>(null)
+  const overlayRef = React.useRef<HTMLDivElement | null>(null)
+
+  const { lockedHeight, controller: resizeController } = useDrawerHeightResize({
+    enabled: canResize,
+    popupNode,
+    popupRef,
+    contentRef,
+    overlayRef,
+    reduceMotion,
+    resetEpoch,
+    onDismiss: closeDrawer,
+  })
+
+  const mergedPopupRef = React.useMemo(
+    () => mergeRefs(popupRef, setPopupNode, ref),
+    [ref]
+  )
+
+  const popupStyle = React.useMemo<React.CSSProperties | undefined>(() => {
+    if (lockedHeight === null) return style as React.CSSProperties | undefined
+    return {
+      ...((style as React.CSSProperties | undefined) ?? {}),
+      ["--drawer-locked-height" as string]: `${lockedHeight}px`,
+    }
+  }, [lockedHeight, style])
 
   const resolvedBackdrop =
     backdrop !== undefined ? (
@@ -261,7 +991,10 @@ function DrawerContentImpl({
   return (
     <DrawerPortal data-slot="drawer-portal">
       {modal === true && (
-        <DrawerOverlay data-snap-points={hasSnapPoints ? "" : undefined} />
+        <DrawerOverlay
+          ref={overlayRef}
+          data-snap-points={hasSnapPoints ? "" : undefined}
+        />
       )}
       <DrawerPrimitive.Viewport
         data-slot="drawer-viewport"
@@ -269,10 +1002,12 @@ function DrawerContentImpl({
         className="pointer-events-none fixed inset-0 z-50 select-none data-[modal=true]:pointer-events-auto"
       >
         <DrawerPrimitive.Popup
+          ref={mergedPopupRef}
           data-slot="drawer-popup"
           data-swipe-axis={swipeAxis}
           data-snap-points={hasSnapPoints ? "" : undefined}
           data-glass={glass ? "true" : "false"}
+          style={popupStyle}
           className={cn(
             // Base
             "group/drawer-popup pointer-events-auto fixed isolate z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col text-sm ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none [interpolate-size:allow-keywords]",
@@ -290,8 +1025,8 @@ function DrawerContentImpl({
             ],
             // Nested
             "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
-            // Sizing: as tall as the content, up to 90% of the screen (then the content scrolls)
-            "[--drawer-content-height:var(--drawer-height,auto)] data-[swipe-axis=x]:[--drawer-content-width:82%] data-[swipe-axis=y]:[--drawer-content-max-height:90dvh] data-[swipe-axis=y]:data-snap-points:[--drawer-content-height:100dvh] data-[swipe-axis=x]:sm:[--drawer-content-width:24rem]",
+            // Sizing: first screen fits content (up to 90dvh), then locks to `--drawer-locked-height`
+            "[--drawer-content-height:var(--drawer-locked-height,var(--drawer-height,auto))] data-[swipe-axis=x]:[--drawer-content-width:82%] data-[swipe-axis=y]:[--drawer-content-max-height:90dvh] data-[swipe-axis=y]:data-snap-points:[--drawer-content-height:100dvh] data-[swipe-axis=x]:sm:[--drawer-content-width:24rem]",
             // Stack
             "[--bleed:3rem] [--peek:1rem] [--stack-height:var(--drawer-frontmost-height,var(--drawer-height,0px))] [--stack-peek-offset:max(0px,calc((var(--nested-drawers)-var(--stack-progress))*var(--peek)))] [--stack-progress:clamp(0,var(--drawer-swipe-progress),1)] [--stack-scale-base:max(0,calc(1-(var(--nested-drawers)*var(--stack-step))))] [--stack-scale:clamp(0,calc(var(--stack-scale-base)+(var(--stack-step)*var(--stack-progress))),1)] [--stack-shrink:calc(1-var(--stack-scale))] [--stack-step:0.05]",
             // Transitions
@@ -305,12 +1040,13 @@ function DrawerContentImpl({
                   "transition-[transform,height,opacity,filter] duration-450",
                   "data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[0.9999] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-nested-drawer-swiping:duration-0 data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-starting-style:transform-(--closed-transform) data-swiping:duration-0 data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]",
                 ],
+            "data-resizing:duration-0!",
             // Axis: y
             "data-[swipe-axis=y]:inset-x-0 data-[swipe-axis=y]:data-nested-drawer-open:h-(--stack-height)",
             // Axis: x
             "data-[swipe-axis=x]:inset-y-0 data-[swipe-axis=x]:flex-row",
             // Direction: down
-            "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc(100%+var(--drawer-inset,0px)+2px),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
+            "data-[swipe-direction=down]:bottom-0 data-[swipe-direction=down]:origin-bottom data-[swipe-direction=down]:[--closed-transform:translate3d(0,calc(100%+var(--drawer-inset,0px)+2px),0)] data-[swipe-direction=down]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)+var(--drawer-resize-y,0px)-var(--stack-peek-offset)-(var(--stack-shrink)*var(--stack-height)))]",
             // Direction: up
             "data-[swipe-direction=up]:top-0 data-[swipe-direction=up]:origin-top data-[swipe-direction=up]:[--closed-transform:translate3d(0,calc(-100%-var(--drawer-inset,0px)-2px),0)] data-[swipe-direction=up]:[--translate-y:calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y)+var(--stack-peek-offset)+(var(--stack-shrink)*var(--stack-height)))]",
             // Direction: left
@@ -322,13 +1058,20 @@ function DrawerContentImpl({
           {...liquidOpaqueSurfaceProps(!glass)}
           {...props}
         >
-          <LiquidOpaqueSurface enabled={!glass}>
-          {resolvedBackdrop}
-          {showSwipeHandle && <DrawerSwipeHandle />}
-          <DrawerPages enabled={swipeDirection === "down"}>
-            <OverGlass enabled={Boolean(resolvedBackdrop)} opaque={!glass}>{children}</OverGlass>
-          </DrawerPages>
-          </LiquidOpaqueSurface>
+          <DrawerResizeContext.Provider value={resizeController}>
+            <LiquidOpaqueSurface enabled={!glass}>
+              {resolvedBackdrop}
+              {showSwipeHandle && <DrawerSwipeHandle />}
+              <DrawerPages
+                enabled={swipeDirection === "down"}
+                contentRef={contentRef}
+              >
+                <OverGlass enabled={Boolean(resolvedBackdrop)} opaque={!glass}>
+                  {children}
+                </OverGlass>
+              </DrawerPages>
+            </LiquidOpaqueSurface>
+          </DrawerResizeContext.Provider>
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
     </DrawerPortal>
@@ -538,13 +1281,14 @@ function DrawerPush(props: DrawerPushProps) {
  */
 function DrawerPages({
   enabled,
+  contentRef,
   children,
 }: {
   enabled: boolean
+  contentRef: React.RefObject<HTMLDivElement | null>
   children?: React.ReactNode
 }) {
   const { pagesRef } = useDrawer()
-  const contentRef = React.useRef<HTMLDivElement>(null)
   const [slot, setSlot] = React.useState<HTMLElement | null>(null)
   const [stack, setStack] = React.useState<readonly string[]>([])
   const shownDepth = React.useRef(0)
@@ -795,10 +1539,23 @@ function DrawerHeader({
   className,
   leading,
   trailing,
+  onPointerDown,
   children,
   ...props
 }: DrawerHeaderProps) {
+  const resize = React.useContext(DrawerResizeContext)
   const hasActionSlots = leading !== undefined || trailing !== undefined
+  const headerDragProps = resize?.enabled
+    ? {
+        "data-base-ui-swipe-ignore": "y" as const,
+        onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => {
+          onPointerDown?.(event)
+          if (!event.defaultPrevented) {
+            resize.onHeaderPointerDown(event)
+          }
+        },
+      }
+    : { onPointerDown }
 
   if (hasActionSlots) {
     const childArray = React.Children.toArray(children)
@@ -815,9 +1572,11 @@ function DrawerHeader({
         data-slot="drawer-header"
         className={cn(
           "flex w-full shrink-0 flex-col gap-1 px-5 pt-3 pb-2 group-data-[swipe-axis=y]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:text-center",
+          resize?.enabled && "touch-none",
           className
         )}
         {...props}
+        {...headerDragProps}
       >
         <div
           data-slot="drawer-header-bar"
@@ -847,9 +1606,11 @@ function DrawerHeader({
       data-slot="drawer-header"
       className={cn(
         "flex w-full shrink-0 flex-col gap-1 px-5 pt-4 pb-2 group-data-[swipe-axis=y]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:text-center",
+        resize?.enabled && "touch-none",
         className
       )}
       {...props}
+      {...headerDragProps}
     >
       {children}
     </div>

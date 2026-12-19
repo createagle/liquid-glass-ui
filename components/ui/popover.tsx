@@ -267,7 +267,7 @@ function PopoverContentImpl({
             </DrawerTitle>
           </DrawerHeader>
         ) : null}
-        <div className="relative flex flex-col gap-3.5 overflow-x-hidden overflow-y-auto px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        <div className="relative flex min-h-0 flex-1 flex-col gap-3.5 overflow-x-hidden overflow-y-auto px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {children}
         </div>
       </DrawerContent>
