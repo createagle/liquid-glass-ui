@@ -40,6 +40,12 @@ npx shadcn@latest add @liquid-glass/chart
 
 <ComponentPreview name="chart-donut-demo" />
 
+## Загрузка
+
+`loading` у `ChartContainer` рисует в области диаграммы ряд скелетных столбцов того же размера. Контейнер не видит данных диаграммы, поэтому передавайте его, только пока данных ещё нет (`loading={!data}`): при обновлении оставляйте текущую диаграмму и показывайте прогресс в другом месте, как кнопка Refresh в этом примере с собственным `loading` у `Button`.
+
+<ComponentPreview name="chart-loading" />
+
 ## Props API
 
 ### ChartContainer
@@ -48,6 +54,7 @@ npx shadcn@latest add @liquid-glass/chart
 | :--- | :--- | :--- | :--- |
 | `config` | `ChartConfig` | — | Задаёт `label`, `icon` и `color` (или `theme` для `light`/`dark`) для каждого ключа данных, генерируя CSS-переменные `--color-<key>` |
 | `initialDimension` | `{ width: number; height: number }` | `320 × 200` | Запасные размеры до первичного измерения раскладки |
+| `loading` | `boolean` | `false` | Скелетные столбцы вместо диаграммы того же размера; передавайте, только пока данных ещё нет |
 
 ### ChartTooltipContent
 

@@ -66,6 +66,12 @@ Apple은 유리 위에 유리를 중첩하지 않습니다. Liquid Glass 표면(
 
 <ComponentPreview name="button-over-glass" />
 
+## 로딩 중
+
+`loading`은 폼 제출처럼 작업이 진행 중임을 나타냅니다. 앞쪽 아이콘을 스피너로 바꾸고(아이콘이 없으면 레이블 앞에 추가), 다시 `false`가 될 때까지 클릭을 무시해 같은 작업이 두 번 전송되지 않습니다. 레이블은 그대로 표시됩니다. 비활성화처럼 흐려지지 않으며, `disabled` 대신 `aria-disabled`와 `aria-busy`가 붙어 포커스를 유지하므로 처리 중에도 포커스를 잃지 않습니다.
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | 속성 | 타입 | 기본값 | 설명 |
@@ -76,4 +82,5 @@ Apple은 유리 위에 유리를 중첩하지 않습니다. Liquid Glass 표면(
 | `surface` | `'content' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트. 유리 내부에서는 자동으로 `'over-glass'` |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 광학 미세 조정: 굴절 배율, 베젤 너비(px), 색 분산(기본 `0`). `glass` 활성 시 적용 |
 | `disableMotion` | `boolean` | `false` | Motion 스프링 눌림 애니메이션 비활성화(`prefers-reduced-motion` 자동 준수) |
+| `loading` | `boolean` | `false` | 작업 진행 중: 앞쪽 아이콘을 스피너로 바꾸고(없으면 레이블 앞에 추가) 클릭을 무시합니다. 레이블은 그대로이며 흐려지지 않고 포커스를 유지합니다(`aria-disabled` / `aria-busy`) |
 | `render` | `React.ReactElement` | — | `@base-ui/react/button`에서 상속된 커스텀 요소 렌더링(예: Next.js `<Link />`) |

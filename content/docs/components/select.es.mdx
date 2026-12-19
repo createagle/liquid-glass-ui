@@ -59,7 +59,19 @@ En móvil, `Select` dentro de un drawer inferior se abre como la [siguiente pág
 
 <ComponentPreview name="select-in-drawer" />
 
+## Carga de opciones
+
+Cuando las opciones vienen de una petición, pasa `loading` a `Select`: el disparador muestra un indicador en lugar de su flecha, y una lista aún sin elementos muestra una fila de carga; los elementos que ya están se quedan, como en `Combobox`. Este ejemplo obtiene las zonas horarias la primera vez que se abre la lista. Para mostrar la etiqueta de un valor guardado antes de que lleguen las opciones, pásala en `items`.
+
+<ComponentPreview name="select-loading" />
+
 ## Props API
+
+### `Select`
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `loading` | `boolean` | `false` | Opciones cargando: indicador en el disparador; una lista sin elementos muestra una fila de carga |
 
 ### `SelectTrigger`
 
@@ -92,3 +104,4 @@ En móvil, `Select` dentro de un drawer inferior se abre como la [siguiente pág
 | Clave | Texto integrado (Español) |
 | :--- | :--- |
 | `title` | Seleccionar |
+| `loading` | Cargando… |

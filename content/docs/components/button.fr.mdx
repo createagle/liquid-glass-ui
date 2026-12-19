@@ -66,6 +66,12 @@ Apple n'empile jamais verre sur verre : les boutons placés dans des surfaces Li
 
 <ComponentPreview name="button-over-glass" />
 
+## Chargement
+
+`loading` signale une action en cours, comme l’envoi d’un formulaire : un indicateur prend la place de l’icône de tête (ou se place devant le libellé s’il n’y en a pas) et les clics sont ignorés jusqu’à ce qu’il repasse à `false`, l’action ne peut donc pas partir deux fois. Le libellé reste visible. Le bouton n’est pas grisé comme un bouton désactivé et reste focalisable — il est marqué `aria-disabled` et `aria-busy` au lieu de `disabled` —, le focus n’est donc pas perdu pendant le traitement.
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | Prop | Type | Défaut | Description |
@@ -76,4 +82,5 @@ Apple n'empile jamais verre sur verre : les boutons placés dans des surfaces Li
 | `surface` | `'content' \| 'over-glass'` | Détecté automatiquement | Contexte de surface ; `'over-glass'` automatiquement dans les surfaces en verre, ou passez-le explicitement pour le remplacer |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Réglage optique lorsque `glass` est actif : multiplicateur de réfraction, largeur du biseau (px), dispersion chromatique (défaut `0`) |
 | `disableMotion` | `boolean` | `false` | Désactive l'animation de pression à ressort de Motion (respecte `prefers-reduced-motion`) |
+| `loading` | `boolean` | `false` | Action en cours : un indicateur remplace l’icône de tête (ou se place devant le libellé) et les clics sont ignorés ; le libellé reste, le bouton n’est pas grisé et reste focalisable (`aria-disabled` / `aria-busy`) |
 | `render` | `React.ReactElement` | — | Hérité de `@base-ui/react/button` pour des éléments personnalisés (p. ex. `<Link />` de Next.js) |

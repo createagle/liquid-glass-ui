@@ -75,6 +75,12 @@ const tree = useTableTree({
 
 <ComponentPreview name="table-tree" />
 
+## Chargement
+
+`loading` signale des lignes pas encore arrivées : un `TableBody` sans lignes (`undefined`, `null` ou un tableau vide) affiche `loadingRows` lignes réservées (5 par défaut). En vue liste, les barres s’alignent sous l’en-tête et suivent ses classes de visibilité et d’alignement (`hidden sm:table-cell`, `text-end`) ; en vue grille, chaque carte réservée garde les noms de champ de l’en-tête. Les lignes déjà présentes, comme celles de la page précédente pendant le chargement de la suivante, restent affichées, tout comme l’en-tête, le pied et la légende. N’affichez pas votre ligne « aucun résultat » pendant le chargement, sinon elle compte comme une ligne.
+
+<ComponentPreview name="table-loading" />
+
 ## Props API
 
 | Prop | Type | Défaut | Description |
@@ -84,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Bureau `'list'` / Mobile `'grid'` | Mode initial (ou fixe si `showViewToggle` vaut `false`) : tableau `'list'` ou cartes `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Affiche le menu déroulant Liste / Grille au-dessus du tableau (icône + nom sur bureau, icône seule sur mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Nombre de colonnes par ligne selon le point de rupture en mode grille |
+| `loading` | `boolean` | `false` | Lignes pas encore là : un corps sans lignes affiche des lignes réservées (des cartes en vue grille) ; les lignes existantes restent |
+| `loadingRows` | `number` | `5` | Nombre de lignes / cartes réservées pendant `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Nom du champ en vue grille (par défaut l’en-tête au-dessus de la cellule). Les cellules vides n’apparaissent pas dans la carte ; la première cellule affichée en est le titre |
 | `TableRow` (`depth`) | `number` | `0` | Niveau dans l’arbre (`0` = racine). Décale `TableExpandButton` en vue liste, imbrique les cartes en vue grille |
 | `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Bouton de dépliage des lignes d’arbre ; `expandable={false}` laisse un emplacement vide de même largeur |

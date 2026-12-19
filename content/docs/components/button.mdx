@@ -66,6 +66,12 @@ Apple never stacks glass on glass: buttons inside Liquid Glass surfaces (Dialog,
 
 <ComponentPreview name="button-over-glass" />
 
+## Loading
+
+`loading` marks an action in progress, such as a form being submitted: a spinner takes the place of the leading icon (or goes in front of the label when there is none), and clicks are ignored until it turns `false` again, so the action can't be sent twice. The label stays visible. The button isn't dimmed like a disabled one and stays focusable — it is marked `aria-disabled` and `aria-busy` instead of `disabled` — so focus isn't lost while it works.
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | Prop | Type | Default | Description |
@@ -76,4 +82,5 @@ Apple never stacks glass on glass: buttons inside Liquid Glass surfaces (Dialog,
 | `surface` | `'content' \| 'over-glass'` | Auto-detected | Surface context; automatically `'over-glass'` inside glass surfaces, or pass explicitly to override |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Optical tuning when `glass` is active: refraction multiplier, edge bezel width (px), chromatic dispersion (default `0`) |
 | `disableMotion` | `boolean` | `false` | Disable Motion press spring animation (respects `prefers-reduced-motion`) |
+| `loading` | `boolean` | `false` | Action in progress: a spinner replaces the leading icon (or goes before the label) and clicks are ignored; the label stays, and the button isn't dimmed and stays focusable (`aria-disabled` / `aria-busy`) |
 | `render` | `React.ReactElement` | — | Inherited from `@base-ui/react/button` for custom elements (e.g. Next.js `<Link />`) |

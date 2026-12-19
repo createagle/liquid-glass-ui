@@ -60,8 +60,9 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
   <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
     <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
       <DocsBody>{/* … */}</DocsBody>
+      {/* Inside DocsPage: the pager ends the article, beside the outline */}
+      <ChapterSplitPager previous={…} next={…} className="px-0 md:px-0" />
     </DocsPage>
-    <ChapterSplitPager previous={…} next={…} />
   </ChapterSplitContent>
 </ChapterSplit>
 ```
@@ -69,8 +70,15 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 - 콘텐츠 창은 자체적으로 스크롤되므로 그 `scrollRef`를 `scrollContainer`에 전달하세요. 제목 추적과 목차 클릭 이동이 창 안에서 이뤄집니다.
 - `breakpoint`는 창(window)이 아니라 페이지 자체 너비로 판단합니다. 콘텐츠 창은 화면보다 좁으므로 목차 열이 들어갈 값을 고르세요(예제는 `640`).
 - 페이지마다 `DocsPage`에 `key`를 주면 페이지가 바뀔 때 목차가 초기화되고, `scrollKey`로 창을 맨 위로 되돌립니다.
+- `ChapterSplitPager`는 `DocsPage` 안, `DocsBody` 뒤에 둡니다. `DocsPage`의 자식은 모두 문서 본문에 들어가므로 이전 / 다음 링크가 콘텐츠 영역 하단 전체가 아니라 목차 옆 본문 끝에 놓입니다. URL로 이동한다면 `DocsPage`의 `footer` 속성으로도 같은 위치에 이전 / 다음 카드를 표시할 수 있습니다.
 
 <ComponentPreview name="docs-page-chapter-split" />
+
+## 로딩 중
+
+`loading`은 내용을 불러오는 동안 페이지 레이아웃을 유지합니다. 내용이 없는 `DocsTitle`, `DocsDescription`, `DocsBody`는 각자의 글자 크기로 스켈레톤 선을 그리고, 항목이 없는 데스크톱 목차는 자리 표시 항목을 표시합니다. 이미 내용이 있는 파트는 그대로 표시됩니다. 이 예제의 제목은 내비게이션에서 오므로 처음부터 보입니다. 브레드크럼, `footer`, 그 밖에 직접 렌더링한 내용은 바뀌지 않습니다.
+
+<ComponentPreview name="docs-page-loading" />
 
 ## API 레퍼런스
 
@@ -84,6 +92,7 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 | `breadcrumb` | `ReactNode` | — | 문서 제목 위에 표시할 브레드크럼(선택) |
 | `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | 이전/다음 페이지 내비게이션 카드(선택) |
 | `breakpoint` | `number \| string` | `768` | 모바일 목차 바가 데스크톱 목차 열로 바뀌는 DocsPage 자체의 너비(px 또는 임의의 CSS 길이) |
+| `loading` | `boolean` | `false` | 내용이 없는 제목·설명·본문과 항목이 없는 데스크톱 목차에 자리 표시를 표시합니다. 내용이 있으면 그대로 표시합니다 |
 | `disableMotion` | `boolean` | 상속(`false`) | 레일과 목차 바 전환 애니메이션 비활성화 |
 
 {/* i18n:auto */}

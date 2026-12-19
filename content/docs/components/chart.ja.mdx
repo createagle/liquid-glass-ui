@@ -39,6 +39,12 @@ npx shadcn@latest add @liquid-glass/chart
 
 <ComponentPreview name="chart-donut-demo" />
 
+## 読み込み中
+
+`ChartContainer` の `loading` は、グラフ領域に同じサイズのスケルトンの棒を並べて描きます。コンテナーからはグラフのデータが見えないため、まだデータがない間だけ渡してください（`loading={!data}`）。更新時は今のグラフを残し、この例の「Refresh」ボタン（`Button` 自身の `loading`）のように別の場所で進行を示します。
+
+<ComponentPreview name="chart-loading" />
+
 ## Props API
 
 ### ChartContainer
@@ -47,6 +53,7 @@ npx shadcn@latest add @liquid-glass/chart
 | :--- | :--- | :--- | :--- |
 | `config` | `ChartConfig` | — | 各データキーの `label`・`icon`・`color`（または `light`/`dark` 別 `theme`）を定義し、`--color-<key>` 変数を生成します |
 | `initialDimension` | `{ width: number; height: number }` | `320 × 200` | 初回計測前の初期サイズ |
+| `loading` | `boolean` | `false` | グラフの代わりに同じサイズのスケルトンの棒を表示。まだデータがない間だけ渡す |
 
 ### ChartTooltipContent
 

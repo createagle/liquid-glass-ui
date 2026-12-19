@@ -220,7 +220,7 @@ Passa `summary` per aggiungere una riga dei totali scritta con `TableRow` / `Tab
 | `data` | `TData[]` | — | Righe della pagina corrente |
 | `total` | `number \| undefined` | — | Numero totale di righe su tutte le pagine. Passa `undefined` finché è sconosciuto (primo caricamento, richiesta fallita): il paginatore mantiene l'ultimo totale noto e non corregge la pagina; nelle tabelle ad albero conta solo le righe di primo livello |
 | `getRowId` | `(row) => string` | — | ID univoco di riga per mantenere la selezione tra le pagine |
-| `loading` | `boolean` | `false` | Mostra un overlay di caricamento e fa ruotare l'icona Aggiorna |
+| `loading` | `boolean` | `false` | Primo caricamento (nessuna riga): righe segnaposto, o schede nella vista griglia; con righe: le mantiene sotto un overlay di caricamento. L’icona Aggiorna ruota in entrambi i casi |
 | `pagination` / `sorting` / `columnFilters` | Stato TanStack | Pagina 1 · 10 righe / nessuno / nessuno | Stato controllato della query attiva gestito dalla pagina |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Invocato su paginazione, ordinamento o clic su Cerca (reimposta `pageIndex` a `0` al cambio filtri); `details.replace` è `true` quando è la tabella stessa a tornare all'ultima pagina |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passa `onRowSelectionChange` per abilitare la selezione righe multipagina |

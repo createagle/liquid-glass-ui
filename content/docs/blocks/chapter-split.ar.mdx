@@ -148,6 +148,12 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 </ChapterSplit>
 ```
 
+## التحميل
+
+يرسم `loading` في `ChapterSplitList` صفوفًا نائبة بشكل `ChapterSplitItem` — عنوان، وبعضها بسطر ثانٍ — ما دام بلا عناصر فرعية (`undefined` أو `null` أو مصفوفة فارغة). تبقى العناصر الموجودة كما هي، وكذلك العنوان و`header` و`footer`.
+
+<ComponentPreview name="chapter-split-loading" />
+
 ## واجهة الخصائص (Props API)
 
 ### `ChapterSplit`
@@ -170,6 +176,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | `title` | `ReactNode` | النص المدمج | عنوان اللوحة واسمها الميسّر؛ `null` يخفيه (مرّر حينها `aria-label`) |
 | `header` / `footer` | `ReactNode` | — | أسفل العنوان (غلاف، تقدّم، بحث) / مثبّت أسفل منطقة التمرير |
 | `glass` | `boolean` | — | مادة اللوحة؛ تُورث من `ChapterSplit` إن لم تُحدَّد |
+| `loading` | `boolean` | `false` | صفوف نائبة بشكل `ChapterSplitItem` ما دامت لا توجد عناصر فرعية، وتبقى العناصر الموجودة |
 
 ### `ChapterSplitContent`
 

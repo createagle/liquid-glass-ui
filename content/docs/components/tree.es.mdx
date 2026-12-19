@@ -71,6 +71,12 @@ En móvil, `TreeSelect` dentro de un drawer inferior se abre como la [siguiente 
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## Carga
+
+`loading` indica un árbol cuyos datos aún no han llegado: mientras `data` está vacío dibuja filas de marcador —un esquema corto en escritorio y una lista agrupada en móviles—; los nodos que ya están se quedan igual. `TreeSelect` acepta la misma prop: su disparador muestra un indicador y el menú las mismas filas de marcador. Para hijos que se cargan bajo demanda, usa `loadData`, que solo hace girar la fila que se expande.
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ En móvil, `TreeSelect` dentro de un drawer inferior se abre como la [siguiente 
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | Muestra un asa de arrastre para reordenar hermanos y mover entre carpetas en escritorio y móvil (`true` o predicado por nodo) |
 | `canDropIn` | `(node) => boolean` | Todos permitidos | Restringe qué nodos pueden aceptar elementos arrastrados como hijos |
 | `onSort` | `(event: TreeSortEvent) => void` | — | Se llama al soltar con `{ id, fromParentId, toParentId, targetId, position }` (`null` en la raíz; al soltar en una carpeta vacía, `targetId` es `null` y `position` es `"next"`) |
+| `loading` | `boolean` | `false` | Datos aún no disponibles: filas de marcador mientras `data` está vacío; los nodos existentes se quedan |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ Acepta `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisable
 | `title` | `ReactNode` | `'Select'` | Encabezado del Drawer móvil |
 | `emptyText` | `ReactNode` | `'No options'` | Mostrado cuando `data` está vacío |
 | `allowClear` | `boolean` | `false` | Botón de limpiar en el disparador |
+| `loading` | `boolean` | `false` | Indicador en el disparador; filas de marcador en el menú mientras `data` está vacío |
 | `size` | `'default' \| 'sm'` | `'default'` | Misma escala que `SelectTrigger` |
 | `glass` | `boolean` | `true` | Disparador y menú de cristal; `false` renderiza ambos 100% opacos |
 | `name` / `required` / `disabled` | — | — | Integración de formulario (input oculto) |

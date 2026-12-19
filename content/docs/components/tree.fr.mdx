@@ -71,6 +71,12 @@ Sur téléphone, `TreeSelect` dans un tiroir inférieur s’ouvre comme [page su
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## Chargement
+
+`loading` signale un arbre dont les données ne sont pas encore arrivées : tant que `data` est vide, il dessine des lignes réservées — un court plan sur ordinateur, une liste groupée sur téléphone ; les nœuds déjà présents restent affichés. `TreeSelect` accepte la même prop : son déclencheur affiche un indicateur et le menu les mêmes lignes réservées. Pour des enfants chargés à la demande, utilisez plutôt `loadData`, qui ne fait tourner que la ligne en cours d’ouverture.
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ Sur téléphone, `TreeSelect` dans un tiroir inférieur s’ouvre comme [page su
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | Affiche une poignée de déplacement pour réorganiser et déplacer entre dossiers sur bureau et mobile (`true` ou prédicat par nœud) |
 | `canDropIn` | `(node) => boolean` | Tous autorisés | Restreint les nœuds pouvant accepter des éléments déposés comme enfants |
 | `onSort` | `(event: TreeSortEvent) => void` | — | Appelé au relâchement avec `{ id, fromParentId, toParentId, targetId, position }` (`null` à la racine ; `targetId: null` et `position: "next"` dans un dossier vide) |
+| `loading` | `boolean` | `false` | Données pas encore là : lignes réservées tant que `data` est vide ; les nœuds existants restent |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ Accepte `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabl
 | `title` | `ReactNode` | `'Select'` | En-tête du Drawer mobile |
 | `emptyText` | `ReactNode` | `'No options'` | Affiché lorsque `data` est vide |
 | `allowClear` | `boolean` | `false` | Bouton d'effacement sur le déclencheur |
+| `loading` | `boolean` | `false` | Indicateur sur le déclencheur ; lignes réservées dans le menu tant que `data` est vide |
 | `size` | `'default' \| 'sm'` | `'default'` | Même échelle que `SelectTrigger` |
 | `glass` | `boolean` | `true` | Déclencheur et menu en verre ; `false` rend les deux 100 % opaques |
 | `name` / `required` / `disabled` | — | — | Intégration de formulaire (champ masqué) |

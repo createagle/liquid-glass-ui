@@ -23,3 +23,12 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## Text Placeholder (SkeletonText)
+
+`SkeletonText` stands in for text. Each line is one line box of the surrounding font with a bar about as tall as the letters, so a title or paragraph keeps its height while loading and nothing jumps when the words arrive. It renders only `<span>`s, so it also fits inside `<p>` and headings. Set the width with `className` (`w-[8em]`, `w-full`…). The `loading` props of Card, Item, Table, Tree, DocsPage and others draw their placeholders with it. They only fill in what hasn't arrived: a part that already has content shows it. The check they use, `hasContent(node)`, is exported too, for your own components.
+
+<ComponentPreview name="skeleton-text" />
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `lines` | `number` | `1` | Number of lines; with several, the last one is shorter |

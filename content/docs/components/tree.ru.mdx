@@ -71,6 +71,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## Загрузка
+
+`loading` означает, что данные дерева ещё не пришли: пока `data` пуст, рисуются строки-заглушки — короткий план на компьютере и сгруппированный список на телефоне; узлы, которые уже есть, остаются на месте. `TreeSelect` принимает то же свойство: на триггере индикатор, в меню те же строки-заглушки. Для дочерних узлов, загружаемых по требованию, используйте `loadData` — тогда крутится только раскрываемая строка.
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | Показывает ручку перетаскивания для сортировки и перемещения между папками на десктопе и мобильных (`true` или предикат для узла) |
 | `canDropIn` | `(node) => boolean` | Все разрешены | Ограничивает узлы, в которые можно помещать перетаскиваемые элементы |
 | `onSort` | `(event: TreeSortEvent) => void` | — | Вызывается после отпускания с `{ id, fromParentId, toParentId, targetId, position }` (`null` для корня; для пустой папки `targetId: null`, `position: "next"`) |
+| `loading` | `boolean` | `false` | Данные ещё не пришли: строки-заглушки, пока `data` пуст; имеющиеся узлы остаются |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `title` | `ReactNode` | `'Select'` | Заголовок мобильного Drawer |
 | `emptyText` | `ReactNode` | `'No options'` | Отображается, когда `data` пуст |
 | `allowClear` | `boolean` | `false` | Кнопка очистки на триггере |
+| `loading` | `boolean` | `false` | Индикатор на триггере; строки-заглушки в меню, пока `data` пуст |
 | `size` | `'default' \| 'sm'` | `'default'` | Та же шкала, что у `SelectTrigger` |
 | `glass` | `boolean` | `true` | Стеклянные триггер и меню; `false` рендерит оба 100% непрозрачными |
 | `name` / `required` / `disabled` | — | — | Интеграция с формами (скрытый input) |

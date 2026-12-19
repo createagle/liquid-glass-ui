@@ -23,3 +23,12 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## Segnaposto di testo (SkeletonText)
+
+`SkeletonText` prende il posto del testo. Ogni riga è alta una riga del carattere circostante, con una barra alta circa quanto le lettere, così un titolo o un paragrafo mantiene l’altezza durante il caricamento e nulla salta quando arriva il testo. Visualizza solo `<span>`, quindi sta anche dentro `<p>` e titoli. Imposta la larghezza con `className` (`w-[8em]`, `w-full`…). Le prop `loading` di Card, Item, Table, Tree, DocsPage e altri disegnano i segnaposto con esso. Riempiono solo ciò che non è ancora arrivato: una parte che ha già un contenuto lo mostra. Il controllo che usano, `hasContent(node)`, è esportato anche per i tuoi componenti.
+
+<ComponentPreview name="skeleton-text" />
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `lines` | `number` | `1` | Numero di righe; con più righe l’ultima è più corta |

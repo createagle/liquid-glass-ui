@@ -66,6 +66,12 @@ Apple nunca apila cristal sobre cristal: los botones dentro de superficies Liqui
 
 <ComponentPreview name="button-over-glass" />
 
+## Carga
+
+`loading` indica que una acción está en curso, como el envío de un formulario: un indicador ocupa el lugar del icono inicial (o se coloca antes de la etiqueta si no hay ninguno) y los clics se ignoran hasta que vuelva a ser `false`, así la acción no se envía dos veces. La etiqueta sigue visible. El botón no se atenúa como uno deshabilitado y sigue siendo enfocable —se marca con `aria-disabled` y `aria-busy` en lugar de `disabled`—, así el foco no se pierde mientras trabaja.
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | Prop | Tipo | Predeterminado | Descripción |
@@ -76,4 +82,5 @@ Apple nunca apila cristal sobre cristal: los botones dentro de superficies Liqui
 | `surface` | `'content' \| 'over-glass'` | Detectado automáticamente | Contexto de superficie; `'over-glass'` automáticamente dentro de superficies de cristal, o pásalo explícitamente para anularlo |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Ajuste óptico cuando `glass` está activo: multiplicador de refracción, ancho del bisel de borde (px), dispersión cromática (predeterminado `0`) |
 | `disableMotion` | `boolean` | `false` | Desactiva la animación elástica al pulsar de Motion (respeta `prefers-reduced-motion`) |
+| `loading` | `boolean` | `false` | Acción en curso: un indicador sustituye al icono inicial (o va antes de la etiqueta) y se ignoran los clics; la etiqueta sigue visible, no se atenúa y sigue siendo enfocable (`aria-disabled` / `aria-busy`) |
 | `render` | `React.ReactElement` | — | Heredado de `@base-ui/react/button` para elementos personalizados (p. ej. `<Link />` de Next.js) |

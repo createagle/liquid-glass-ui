@@ -40,6 +40,12 @@ Nutze `size="sm"` für kleinere Eckenradien und Abstände in Benachrichtigungsü
 
 <ComponentPreview name="card-compact" />
 
+## Ladezustand
+
+`loading` kennzeichnet Daten, die noch nicht da sind. `CardTitle`, `CardDescription` und `CardContent` ohne Inhalt (`undefined`, `null`, `""` oder ein leeres Array) zeichnen Skelettlinien in ihrer Schriftgröße, sodass die Karte ihre Form behält; Teile, die schon Inhalt haben – ein fester Titel oder beim Aktualisieren die Daten des letzten Ladens –, zeigen ihn wie gewohnt. `CardAction` und `CardFooter` ändern sich nie; jeder der drei Teile nimmt auch ein eigenes `loading`, das das der Karte überschreibt. Hier ist der Titel fest; Reload leert die Daten und lädt neu, Refresh behält sie und lässt nur seinen Button drehen.
+
+<ComponentPreview name="card-loading" />
+
 ## Props API
 
 ### `Card`
@@ -49,3 +55,4 @@ Nutze `size="sm"` für kleinere Eckenradien und Abstände in Benachrichtigungsü
 | `size` | `'default' \| 'sm'` | `'default'` | Dichte und Eckenradius (`26px/22px` Standard, `20px/16px` bei `sm`) |
 | `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche. Wechselt auf Glasflächen automatisch zu Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Oberflächenkontext; in Glascontainern automatisch `'over-glass'` oder explizit überschreibbar |
+| `loading` | `boolean` | `false` | Daten noch nicht da: Titel, Beschreibung und Inhalt ohne Inhalt zeichnen Skelettlinien, solche mit Inhalt zeigen ihn; diese Teile nehmen auch `loading` zum Überschreiben |

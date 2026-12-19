@@ -66,6 +66,12 @@ Apple はガラスの上にさらにガラスを重ねません。Liquid Glass �
 
 <ComponentPreview name="button-over-glass" />
 
+## 読み込み中
+
+`loading` はフォーム送信中など、操作が進行中であることを示します。先頭のアイコンをスピナーに置き換え（アイコンがなければラベルの前に追加し）、`false` に戻るまでクリックを無視するので、同じ操作が二重に送られません。ラベルはそのまま表示されます。無効状態のように暗くならず、`disabled` ではなく `aria-disabled` と `aria-busy` が付くためフォーカス可能なままで、処理中もフォーカスが外れません。
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | プロパティ | 型 | デフォルト | 説明 |
@@ -76,4 +82,5 @@ Apple はガラスの上にさらにガラスを重ねません。Liquid Glass �
 | `surface` | `'content' \| 'over-glass'` | 自動検出 | 配置先サーフェス。ガラス内では自動で `'over-glass'` |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 光学微調整：屈折倍率、縁幅（px）、色分散（デフォルト `0`）。`glass` 有効時のみ適用 |
 | `disableMotion` | `boolean` | `false` | Motion スプリング押下アニメーションを無効化（`prefers-reduced-motion` に自動準拠） |
+| `loading` | `boolean` | `false` | 操作の進行中：先頭のアイコンをスピナーに置き換え（なければラベルの前に追加し）、クリックを無視します。ラベルはそのままで、暗くならずフォーカス可能なままです（`aria-disabled` / `aria-busy`） |
 | `render` | `React.ReactElement` | — | `@base-ui/react/button` 継承のカスタム要素レンダリング（Next.js `<Link />` など） |

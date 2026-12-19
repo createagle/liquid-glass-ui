@@ -60,8 +60,9 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
   <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
     <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
       <DocsBody>{/* … */}</DocsBody>
+      {/* Inside DocsPage: the pager ends the article, beside the outline */}
+      <ChapterSplitPager previous={…} next={…} className="px-0 md:px-0" />
     </DocsPage>
-    <ChapterSplitPager previous={…} next={…} />
   </ChapterSplitContent>
 </ChapterSplit>
 ```
@@ -69,8 +70,15 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 - O painel de conteúdo rola sozinho: passe o `scrollRef` dele para `scrollContainer`, assim o acompanhamento dos títulos e os cliques no sumário acontecem dentro do painel.
 - `breakpoint` é medido na própria página, não na janela: o painel é mais estreito que a tela, então escolha um valor que deixe espaço para a coluna do sumário (`640` no exemplo).
 - Passe uma `key` por página para `DocsPage` para reiniciar o sumário ao trocar de página, e `scrollKey` para levar o painel ao topo.
+- Coloque `ChapterSplitPager` dentro de `DocsPage`, depois de `DocsBody`: tudo dentro de `DocsPage` faz parte do artigo, então os links anterior / próximo ficam no fim do artigo, ao lado do índice, e não ao longo da borda inferior do painel. Se a navegação for por URL, a prop `footer` de `DocsPage` mostra cartões anterior / próximo no mesmo lugar.
 
 <ComponentPreview name="docs-page-chapter-split" />
+
+## Carregamento
+
+`loading` mantém o layout da página enquanto o conteúdo carrega: `DocsTitle`, `DocsDescription` e `DocsBody` sem conteúdo desenham linhas de esqueleto no próprio tamanho de texto, e um sumário de desktop sem entradas mostra entradas reservadas. Partes que já têm conteúdo continuam aparecendo: aqui o título vem da navegação, então aparece desde o início. O breadcrumb, `footer` e tudo o mais que você renderizar nunca mudam.
+
+<ComponentPreview name="docs-page-loading" />
 
 ## Referência da API
 
@@ -84,6 +92,7 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 | `breadcrumb` | `ReactNode` | — | Breadcrumb opcional renderizado acima do título do artigo |
 | `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Cards opcionais de navegação anterior/próximo |
 | `breakpoint` | `number \| string` | `768` | Largura própria da DocsPage a partir da qual a coluna de sumário desktop substitui a barra móvel (px ou qualquer comprimento CSS) |
+| `loading` | `boolean` | `false` | Título, descrição e corpo vazios, e um sumário de desktop sem entradas, mostram espaços reservados; o que tem conteúdo o mostra |
 | `disableMotion` | `boolean` | herdado (`false`) | Desativa transições da trilha/popover |
 
 {/* i18n:auto */}

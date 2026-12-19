@@ -60,8 +60,9 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
   <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
     <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
       <DocsBody>{/* … */}</DocsBody>
+      {/* Inside DocsPage: the pager ends the article, beside the outline */}
+      <ChapterSplitPager previous={…} next={…} className="px-0 md:px-0" />
     </DocsPage>
-    <ChapterSplitPager previous={…} next={…} />
   </ChapterSplitContent>
 </ChapterSplit>
 ```
@@ -69,8 +70,15 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 - El panel de contenido tiene su propio desplazamiento: pasa su `scrollRef` a `scrollContainer` para que el seguimiento de encabezados y los saltos del índice ocurran dentro del panel.
 - `breakpoint` se mide sobre la propia página, no sobre la ventana: el panel es más estrecho que la pantalla, así que elige un valor que deje sitio a la columna del índice (`640` en el ejemplo).
 - Da a `DocsPage` una `key` por página para reiniciar el índice al cambiar de página, y `scrollKey` para volver el panel al principio.
+- Coloca `ChapterSplitPager` dentro de `DocsPage`, después de `DocsBody`: todo lo que va dentro de `DocsPage` forma parte del artículo, así que los enlaces anterior / siguiente quedan al final del artículo, junto al índice, en lugar de a lo largo del borde inferior del panel. Si enlazas por URL, la prop `footer` de `DocsPage` muestra tarjetas anterior / siguiente en el mismo lugar.
 
 <ComponentPreview name="docs-page-chapter-split" />
+
+## Carga
+
+`loading` mantiene el diseño de la página mientras carga su contenido: `DocsTitle`, `DocsDescription` y `DocsBody` sin contenido dibujan líneas de esqueleto a su propio tamaño de texto, y una tabla de contenidos de escritorio sin entradas muestra entradas de marcador. Las partes que ya tienen contenido se muestran igual: aquí el título viene de la navegación, así que aparece desde el principio. La ruta de navegación, `footer` y todo lo demás que renderices nunca cambian.
+
+<ComponentPreview name="docs-page-loading" />
 
 ## Referencia de API
 
@@ -84,6 +92,7 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 | `breadcrumb` | `ReactNode` | — | Migas de pan opcionales sobre el título del artículo |
 | `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Tarjetas opcionales de navegación anterior/siguiente |
 | `breakpoint` | `number \| string` | `768` | Ancho propio de DocsPage a partir del cual la columna de índice de escritorio reemplaza la barra móvil (px o cualquier longitud CSS) |
+| `loading` | `boolean` | `false` | Título, descripción y cuerpo vacíos, y una tabla de contenidos de escritorio sin entradas, muestran marcadores; lo que tiene contenido lo muestra |
 | `disableMotion` | `boolean` | heredado (`false`) | Desactiva las transiciones del raíl/popover |
 
 {/* i18n:auto */}

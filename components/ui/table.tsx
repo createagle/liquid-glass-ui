@@ -31,6 +31,7 @@ import {
   OverGlass,
   useGlassPanel,
 } from "@/components/ui/liquid-surface"
+import { hasContent, SkeletonText } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 
 export type TableView = "list" | "grid"
@@ -79,6 +80,7 @@ const DEFAULT_GRID_COLUMNS: Required<TableGridColumns> = {
 interface TableHeaderCell {
   id: string
   label: React.ReactNode
+  className?: string
 }
 
 /** What grid cards know about one body column, derived from the header rows. */
@@ -87,6 +89,8 @@ interface TableColumnInfo {
   label: React.ReactNode
   /** Header cells stacked above the label, outermost first (multi-row headers). */
   groups: TableHeaderCell[]
+  /** Classes of that lowest header cell (placeholder rows copy its visibility and alignment). */
+  className?: string
 }
 
 interface TableContextValue {
@@ -95,11 +99,14 @@ interface TableContextValue {
   surface?: "default" | "over-glass"
   columns: TableColumnInfo[]
   gridColumns?: TableGridColumns
+  /** Placeholder rows `TableBody` draws while loading with no rows; `0` when not loading. */
+  loadingRows: number
 }
 
 const TableContext = React.createContext<TableContextValue>({
   view: "list",
   columns: [],
+  loadingRows: 0,
 })
 
 interface TableGridCellContextValue {
@@ -214,7 +221,11 @@ function extractHeaderColumns(children: React.ReactNode): TableColumnInfo[] {
         const rowSpanProp = Math.floor(Number(node.props.rowSpan))
         const rowSpan =
           rowSpanProp === 0 ? rowsLeft : Math.min(Math.max(1, rowSpanProp || 1), rowsLeft)
-        const cell = { id: `${rowIndex}:${column}`, label: node.props.children }
+        const cell = {
+          id: `${rowIndex}:${column}`,
+          label: node.props.children,
+          className: node.props.className,
+        }
         for (let y = rowIndex; y < rowIndex + rowSpan; y++) {
           for (let x = column; x < column + colSpan; x++) slots[y][x] = cell
         }
@@ -232,6 +243,7 @@ function extractHeaderColumns(children: React.ReactNode): TableColumnInfo[] {
       return {
         label: leaf?.label,
         groups: stack.filter((cell) => !isBlank(cell.label)),
+        className: leaf?.className,
       }
     })
   }
@@ -315,6 +327,21 @@ export interface TableProps
    * for a fixed-height table whose body scrolls under a sticky header).
    */
   containerClassName?: string
+  /**
+   * The data is still loading: a `TableBody` with no rows yet (`undefined`,
+   * `null` or an empty array) draws `loadingRows` skeleton rows (grid view:
+   * skeleton cards that keep the field names from the header). Rows that are
+   * already there, such as those of the previous page, stay as they are, and
+   * so do the header, footer and caption. Leave out your "no results" row
+   * while loading, or it counts as content.
+   * @default false
+   */
+  loading?: boolean
+  /**
+   * Number of placeholder rows (or cards) while `loading`.
+   * @default 5
+   */
+  loadingRows?: number
 }
 
 function Table({ locale, messages, ...props }: TableProps) {
@@ -339,6 +366,8 @@ function TableImpl({
   showViewToggle = false,
   gridColumns,
   containerClassName,
+  loading = false,
+  loadingRows = 5,
   children,
   ...props
 }: Omit<TableProps, "locale" | "messages">) {
@@ -356,10 +385,13 @@ function TableImpl({
   }
   const view: TableView = userView ?? defaultView ?? (isMobile ? "grid" : "list")
 
+  // Grid cards name their fields after the header; placeholder rows need its column count.
+  const needsColumns = view === "grid" || loading
   const columns = React.useMemo(
-    () => (view === "grid" ? extractHeaderColumns(children) : []),
-    [view, children]
+    () => (needsColumns ? extractHeaderColumns(children) : []),
+    [needsColumns, children]
   )
+  const placeholderRows = loading ? Math.max(1, Math.floor(loadingRows)) : 0
 
   const contextValue = React.useMemo<TableContextValue>(
     () => ({
@@ -368,8 +400,9 @@ function TableImpl({
       surface: surfaceProp,
       columns,
       gridColumns,
+      loadingRows: placeholderRows,
     }),
-    [view, glass, surfaceProp, columns, gridColumns]
+    [view, glass, surfaceProp, columns, gridColumns, placeholderRows]
   )
 
   const currentViewLabel = view === "grid" ? t.gridView : t.listView
@@ -427,6 +460,7 @@ function TableImpl({
           <div
             data-slot="table"
             data-view="grid"
+            aria-busy={loading || undefined}
             className={cn("flex w-full flex-col gap-3", className)}
             {...(props as React.ComponentProps<"div">)}
           >
@@ -445,6 +479,7 @@ function TableImpl({
       <table
         data-slot="table"
         data-view="list"
+        aria-busy={loading || undefined}
         className={cn("w-full caption-bottom text-[15px] md:text-[13px]", className)}
         {...props}
       >
@@ -505,13 +540,121 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   )
 }
 
+/** Bar widths for placeholder cells, varied so the rows don't look like a grid of blocks. */
+const PLACEHOLDER_WIDTHS = ["w-[72%]", "w-[48%]", "w-[60%]", "w-[38%]", "w-[54%]"]
+
+function placeholderWidth(row: number, column: number) {
+  return PLACEHOLDER_WIDTHS[(column * 2 + row) % PLACEHOLDER_WIDTHS.length]
+}
+
+/**
+ * What a placeholder cell takes from its header cell: responsive visibility
+ * (`hidden sm:table-cell`), so the columns still line up, and text alignment,
+ * which moves the bar.
+ */
+function placeholderCellClasses(headerClassName?: string) {
+  const tokens = headerClassName?.split(/\s+/) ?? []
+  const visibility = tokens.filter((token) =>
+    /^(?:[a-z0-9-]+:)?(?:hidden|table-cell)$/.test(token)
+  )
+  const align = tokens.some((token) => /^text-(?:end|right)$/.test(token))
+    ? "ms-auto"
+    : tokens.includes("text-center")
+      ? "mx-auto"
+      : undefined
+  return { cell: visibility.join(" "), bar: align }
+}
+
+/** `TableBody` content while the table is `loading`. */
+function TableSkeletonRows() {
+  const { view, glass, surface, columns, loadingRows } =
+    React.useContext(TableContext)
+  const columnCount = Math.max(1, columns.length)
+
+  if (view === "grid") {
+    const fields = columns.slice(1)
+    return Array.from({ length: loadingRows }, (_, row) => (
+      <Card
+        key={row}
+        size="sm"
+        glass={glass}
+        surface={surface}
+        data-slot="table-row"
+        data-view="grid"
+        data-placeholder=""
+        className="gap-2.5"
+      >
+        <div className="@container/table-card flex min-w-0 flex-1 flex-col gap-2.5">
+          <div className="px-(--card-spacing) font-heading text-[15px] leading-snug md:text-[14px]">
+            <SkeletonText className={row % 2 ? "w-[50%]" : "w-[64%]"} />
+          </div>
+          {fields.length > 0 ? (
+            <div className={cn(GRID_SECTION_CLASS, GRID_FIELDS_CLASS)}>
+              {fields.map((field, index) => (
+                <div
+                  key={index}
+                  className="flex min-w-0 items-baseline justify-between gap-3 @[260px]/table-card:flex-col @[260px]/table-card:items-start @[260px]/table-card:gap-0.5"
+                >
+                  {isBlank(field.label) ? null : (
+                    <span className="shrink-0 text-[12px] leading-snug text-muted-foreground md:text-[11px]">
+                      {field.label}
+                    </span>
+                  )}
+                  <span className="flex min-w-0 flex-1 justify-end text-[13.5px] leading-snug @[260px]/table-card:w-full @[260px]/table-card:justify-start md:text-[12.5px]">
+                    <SkeletonText className={placeholderWidth(row, index + 1)} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </Card>
+    ))
+  }
+
+  return Array.from({ length: loadingRows }, (_, row) => (
+    <tr
+      key={row}
+      data-slot="table-row"
+      data-placeholder=""
+      className="border-b border-black/[0.08] dark:border-white/[0.1]"
+    >
+      {Array.from({ length: columnCount }, (_, column) => {
+        const classes = placeholderCellClasses(columns[column]?.className)
+        return (
+          <td
+            key={column}
+            data-slot="table-cell"
+            className={cn(
+              "px-3 py-2.5 align-middle md:px-2.5 md:py-1.5",
+              classes.cell
+            )}
+          >
+            <SkeletonText
+              className={cn(placeholderWidth(row, column), classes.bar)}
+            />
+          </td>
+        )
+      })}
+    </tr>
+  ))
+}
+
 function TableBody({
   className,
   style,
-  children,
+  children: childrenProp,
   ...props
 }: React.ComponentProps<"tbody">) {
-  const { view, gridColumns } = React.useContext(TableContext)
+  const { view, gridColumns, loadingRows } = React.useContext(TableContext)
+
+  // Placeholders only while there are no rows yet; rows from an earlier load stay
+  const children =
+    loadingRows > 0 && !hasContent(childrenProp) ? (
+      <TableSkeletonRows />
+    ) : (
+      childrenProp
+    )
 
   if (view === "grid") {
     const items = flattenChildren(children)

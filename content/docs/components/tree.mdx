@@ -71,6 +71,12 @@ On phones, `TreeSelect` inside a bottom drawer opens as the [next page of that d
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## Loading
+
+`loading` marks a tree whose data hasn't arrived yet: while `data` is empty it draws placeholder rows — a short outline on desktop, an inset list on phones; nodes that are already there stay as they are. `TreeSelect` takes the same prop: its trigger shows a spinner and the menu the same placeholder rows. For children fetched on demand, use `loadData` instead, which only spins the row being expanded.
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ On phones, `TreeSelect` inside a bottom drawer opens as the [next page of that d
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | Show a leading drag handle for pointer/touch sibling and cross-directory reordering on desktop and mobile (`true` or per-node predicate) |
 | `canDropIn` | `(node) => boolean` | All allowed | Restrict which nodes can accept dragged items as children |
 | `onSort` | `(event: TreeSortEvent) => void` | — | Called on drop with `{ id, fromParentId, toParentId, targetId, position }` (`null` for top-level parent; `targetId` is `null` with `position: 'next'` when dropping into an empty parent) |
+| `loading` | `boolean` | `false` | Data not here yet: placeholder rows while `data` is empty; nodes already there stay |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ Accepts `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabl
 | `title` | `ReactNode` | `'Select'` | Mobile Drawer header |
 | `emptyText` | `ReactNode` | `'No options'` | Shown when `data` is empty |
 | `allowClear` | `boolean` | `false` | Clear button on the trigger |
+| `loading` | `boolean` | `false` | Spinner on the trigger; placeholder rows in the menu while `data` is empty |
 | `size` | `'default' \| 'sm'` | `'default'` | Same steps as `SelectTrigger` |
 | `glass` | `boolean` | `true` | Glass trigger and menu; `false` renders both 100% opaque |
 | `name` / `required` / `disabled` | — | — | Form integration (hidden input) |

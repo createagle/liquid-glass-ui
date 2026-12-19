@@ -196,6 +196,49 @@ export function SelectControlledDemo({ glass = true }: { glass?: boolean }) {
   );
 }
 
+const TIME_ZONES = [
+  { value: 'america/los_angeles', label: 'Cupertino (GMT−8)' },
+  { value: 'america/new_york', label: 'New York (GMT−5)' },
+  { value: 'europe/london', label: 'London (GMT+0)' },
+  { value: 'asia/shanghai', label: 'Shanghai (GMT+8)' },
+  { value: 'asia/tokyo', label: 'Tokyo (GMT+9)' },
+];
+
+/** Options are fetched the first time the list opens; `loading` covers the wait. */
+export function SelectLoadingDemo({ glass = true }: { glass?: boolean }) {
+  const [options, setOptions] = React.useState<typeof TIME_ZONES>([]);
+  const [loading, setLoading] = React.useState(false);
+
+  const load = (open: boolean) => {
+    if (!open || loading || options.length > 0) return;
+    setLoading(true);
+    window.setTimeout(() => {
+      setOptions(TIME_ZONES);
+      setLoading(false);
+    }, 1500);
+  };
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Select loading={loading} onOpenChange={load}>
+        <SelectTrigger glass={glass} className="w-56">
+          <SelectValue placeholder="Time Zone" />
+        </SelectTrigger>
+        <SelectContent glass={glass} title="Time Zone">
+          {options.map((zone) => (
+            <SelectItem key={zone.value} value={zone.value}>
+              {zone.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Button glass={glass} variant="secondary" size="sm" onClick={() => setOptions([])}>
+        Clear Cache
+      </Button>
+    </div>
+  );
+}
+
 /** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
 export function SelectInDrawerDemo({ glass = true }: { glass?: boolean }) {
   const uid = React.useId();

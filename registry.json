@@ -466,7 +466,8 @@
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
+        "https://liquid-glass-ui.createagle.top/r/spinner.json"
       ]
     },
     {
@@ -509,7 +510,8 @@
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
+        "https://liquid-glass-ui.createagle.top/r/skeleton.json"
       ]
     },
     {
@@ -552,7 +554,8 @@
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
+        "https://liquid-glass-ui.createagle.top/r/skeleton.json"
       ]
     },
     {
@@ -1101,7 +1104,8 @@
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
-        "https://liquid-glass-ui.createagle.top/r/separator.json"
+        "https://liquid-glass-ui.createagle.top/r/separator.json",
+        "https://liquid-glass-ui.createagle.top/r/skeleton.json"
       ]
     },
     {
@@ -1551,7 +1555,8 @@
         "https://liquid-glass-ui.createagle.top/r/form-value.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
+        "https://liquid-glass-ui.createagle.top/r/spinner.json"
       ]
     },
     {
@@ -1749,6 +1754,7 @@
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
+        "https://liquid-glass-ui.createagle.top/r/skeleton.json",
         "https://liquid-glass-ui.createagle.top/r/spinner.json"
       ]
     },
@@ -1951,6 +1957,7 @@
         "https://liquid-glass-ui.createagle.top/r/popover.json",
         "https://liquid-glass-ui.createagle.top/r/radio-group.json",
         "https://liquid-glass-ui.createagle.top/r/select.json",
+        "https://liquid-glass-ui.createagle.top/r/skeleton.json",
         "https://liquid-glass-ui.createagle.top/r/spinner.json"
       ]
     },
@@ -2062,7 +2069,8 @@
         "https://liquid-glass-ui.createagle.top/r/button.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json"
+        "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
+        "https://liquid-glass-ui.createagle.top/r/skeleton.json"
       ]
     },
     {
@@ -2154,6 +2162,7 @@
         "https://liquid-glass-ui.createagle.top/r/popover.json",
         "https://liquid-glass-ui.createagle.top/r/radio-group.json",
         "https://liquid-glass-ui.createagle.top/r/select.json",
+        "https://liquid-glass-ui.createagle.top/r/skeleton.json",
         "https://liquid-glass-ui.createagle.top/r/slider.json",
         "https://liquid-glass-ui.createagle.top/r/spinner.json",
         "https://liquid-glass-ui.createagle.top/r/switch.json",
@@ -2197,7 +2206,8 @@
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/collapsible.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
-        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json"
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/skeleton.json"
       ]
     },
     {
@@ -2275,7 +2285,7 @@
       "name": "filter-panel",
       "type": "registry:block",
       "title": "Filter Panel",
-      "description": "Collapsible Liquid Glass filter area: a search field plus rows of single / multiple choice chips, applied as a draft on Search and reset in one tap; on phones the rows move into a bottom drawer with a group index.",
+      "description": "Collapsible Liquid Glass filter area: a search field plus rows of chips, selects, sliders, number ranges, switches or your own controls, applied as a draft on Search and reset in one tap; on phones the rows move into a bottom drawer with a group index.",
       "files": [
         {
           "path": "components/blocks/filter-panel/filter-panel.tsx",
@@ -2307,9 +2317,13 @@
         "https://liquid-glass-ui.createagle.top/r/card.json",
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/input-group.json",
+        "https://liquid-glass-ui.createagle.top/r/input.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
+        "https://liquid-glass-ui.createagle.top/r/select.json",
         "https://liquid-glass-ui.createagle.top/r/skeleton.json",
+        "https://liquid-glass-ui.createagle.top/r/slider.json",
+        "https://liquid-glass-ui.createagle.top/r/switch.json",
         "https://liquid-glass-ui.createagle.top/r/toggle-group.json"
       ]
     },

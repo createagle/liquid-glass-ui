@@ -71,6 +71,12 @@ Su smartphone, `TreeSelect` dentro un drawer inferiore si apre come [pagina succ
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## Caricamento
+
+`loading` indica un albero i cui dati non sono ancora arrivati: finché `data` è vuoto disegna righe segnaposto — un breve schema su desktop, un elenco raggruppato su telefono; i nodi già presenti restano visibili. `TreeSelect` accetta la stessa prop: il trigger mostra un indicatore e il menu le stesse righe segnaposto. Per figli caricati su richiesta usa invece `loadData`, che fa girare solo la riga che si sta espandendo.
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ Su smartphone, `TreeSelect` dentro un drawer inferiore si apre come [pagina succ
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | Mostra una maniglia di trascinamento per riordinare e spostare tra cartelle su desktop e mobile (`true` o predicato per nodo) |
 | `canDropIn` | `(node) => boolean` | Tutti consentiti | Limita quali nodi possono accettare elementi trascinati come figli |
 | `onSort` | `(event: TreeSortEvent) => void` | — | Chiamato al rilascio con `{ id, fromParentId, toParentId, targetId, position }` (`null` alla radice; in una cartella vuota `targetId: null` e `position: "next"`) |
+| `loading` | `boolean` | `false` | Dati non ancora arrivati: righe segnaposto finché `data` è vuoto; i nodi presenti restano |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ Accetta `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabl
 | `title` | `ReactNode` | `'Select'` | Intestazione del Drawer mobile |
 | `emptyText` | `ReactNode` | `'No options'` | Mostrato quando `data` è vuoto |
 | `allowClear` | `boolean` | `false` | Pulsante di azzeramento sul trigger |
+| `loading` | `boolean` | `false` | Indicatore sul trigger; righe segnaposto nel menu finché `data` è vuoto |
 | `size` | `'default' \| 'sm'` | `'default'` | Stessa scala di `SelectTrigger` |
 | `glass` | `boolean` | `true` | Trigger e menu in vetro; `false` renderizza entrambi opachi al 100% |
 | `name` / `required` / `disabled` | — | — | Integrazione modulo (input nascosto) |

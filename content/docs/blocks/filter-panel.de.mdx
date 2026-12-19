@@ -1,6 +1,6 @@
 ---
 title: FilterPanel Filter-Panel
-description: Einklappbarer Liquid Glass-Filterbereich für Listenseiten — ein Suchfeld plus Zeilen aus Einzel- oder Mehrfachauswahl-Chips, die bis zum Klick auf Suchen als Entwurf bleiben und mit einem Tipp zurückgesetzt werden.
+description: Einklappbarer Liquid Glass-Filterbereich für Listenseiten — ein Suchfeld plus Zeilen aus Chips, Auswahlmenüs, Schiebereglern, Zahlenbereichen, Schaltern oder eigenen Steuerelementen, die bis zum Klick auf Suchen als Entwurf bleiben und mit einem Tipp zurückgesetzt werden.
 keywords:
   - FilterPanel
   - Filter
@@ -8,6 +8,7 @@ keywords:
   - Chips
   - Abfrage
   - Listenseite
+  - Schieberegler
   - Block
 ---
 
@@ -32,19 +33,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-Installiert in `components/blocks/filter-panel/` zusammen mit `card`, `drawer`, `input-group`, `toggle-group`, `badge` und `skeleton`.
+Installiert in `components/blocks/filter-panel/` zusammen mit `card`, `drawer`, `input-group`, `toggle-group`, `input`, `select`, `slider`, `switch`, `badge` und `skeleton`.
 
 ## Hinweise
 
 Lässt sich ideal mit dem Block [DataTable](/de/docs/blocks/data-table) kombinieren: Beide halten ihren Zustand in der URL.
 
+## Zeilentypen
+
+Jede Zeile wählt ihr Steuerelement über `type`; ohne Angabe ist sie wie bisher eine Chip-Zeile. Der Wert hängt vom Typ ab. Ein leerer Wert (nichts gewählt, beide Zahlenfelder leer, ein Bereichsregler zurück auf den ganzen Bereich, ein Schalter aus) bedeutet „kein Filter“ und fehlt in `onApply`.
+
+| `type` | Steuerelement | Wert |
+| :--- | :--- | :--- |
+| `chips` (Standard) | Options-Chips; `multiple` für Mehrfachauswahl; `loading` zeigt Platzhalter-Chips | `string` / `string[]` |
+| `select` | Auswahlmenü für lange Listen (auf Mobilgeräten eine Seite der Schublade); der erste Eintrag „Beliebig“ leert die Zeile; `loading` zeigt einen Spinner, solange die Optionen laden | `string` |
+| `slider` | Schieberegler mit einem Griff: `min`, `max`, `step`, `formatValue` | `number` |
+| `sliderRange` | Schieberegler mit zwei Griffen; zurück auf den ganzen Bereich leert die Zeile | `[number, number]` |
+| `numberRange` | Zwei Zahlenfelder, von niedrig bis hoch; `prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | Schalter mit optionalem `text`; aus bedeutet kein Filter | `true` |
+| `custom` | Eigenes Steuerelement, gezeichnet von `render` | Was Sie an `onChange` übergeben |
+
+<ComponentPreview name="filter-panel-types" />
+
+### Eigene Zeilen
+
+`render` erhält `{ value, onChange, isMobile, labelId }`. Mit `onChange` schreiben Sie den Entwurf (`undefined` leert die Zeile); wie jede andere Zeile wird er mit **Suchen** übernommen. `isMobile` ist in der mobilen Schublade `true`, und `labelId` ist die id der Zeilenbeschriftung, für das `aria-labelledby` Ihres Steuerelements. Standardmäßig gelten `undefined`, `null`, `""`, `NaN`, ein leeres Array oder ein einfaches Objekt mit lauter leeren Feldern als „kein Filter“; mit `isEmpty` entscheiden Sie selbst. Die Sternebewertung oben ist eine eigene Zeile:
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## Props-API
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | Angewendete Filter (meist aus der URL) |
+| `values` | `Record<string, unknown>` | — | Angewendete Filter (meist aus der URL) |
 | `onApply` | `(values) => void` | — | Erhält das bereinigte Filterset bei Suchen, Enter oder Zurücksetzen |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }`; `type` wählt das Steuerelement (siehe „Zeilentypen“) |
 | `searchKey` / `searchPlaceholder` | `string` | — | Schlüssel des Suchfelds; weglassen zum Ausblenden |
 | `alwaysVisible` | `number` | `0` | Zeilen, die im eingeklappten Zustand sichtbar bleiben (nur Desktop) |
 | `defaultExpanded` | `boolean` | `false` | Ausgeklappt starten (nur Desktop) |

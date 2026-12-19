@@ -26,6 +26,8 @@ import {
   useGlassPanel,
 } from "@/components/ui/liquid-surface"
 
+import { hasContent, SkeletonText } from "@/components/ui/skeleton"
+
 import { CHAPTER_SPLIT_MESSAGES, type ChapterSplitMessages } from "./messages"
 
 export type ChapterSplitView = "list" | "content"
@@ -695,7 +697,26 @@ export interface ChapterSplitListProps
   footer?: React.ReactNode
   /** Material of this pane; unset, inherited from `ChapterSplit`. */
   glass?: boolean
+  /**
+   * The list is still loading: while `children` is empty (`undefined`,
+   * `null` or an empty array), draws placeholder rows shaped like
+   * `ChapterSplitItem` (title, some with a second line). Items that are
+   * already there stay as they are, and so do the heading, `header` and
+   * `footer`.
+   * @default false
+   */
+  loading?: boolean
 }
+
+/** Placeholder rows of `ChapterSplitList` while loading: title width and optional second line. */
+const LIST_PLACEHOLDER = [
+  { title: "w-[62%]", description: "w-[85%]" },
+  { title: "w-[48%]" },
+  { title: "w-[70%]", description: "w-[64%]" },
+  { title: "w-[55%]" },
+  { title: "w-[66%]", description: "w-[78%]" },
+  { title: "w-[44%]" },
+] as const
 
 /**
  * The list pane. Render anything inside — `ChapterSplitItem` rows, a `Tree`,
@@ -707,6 +728,7 @@ export function ChapterSplitList({
   header,
   footer,
   glass,
+  loading = false,
   className,
   style,
   children,
@@ -780,9 +802,30 @@ export function ChapterSplitList({
       <div
         ref={listScrollRef}
         data-slot="chapter-split-list-body"
+        aria-busy={loading || undefined}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pb-3 md:px-2"
       >
-        {children}
+        {loading && !hasContent(children) ? (
+          <div aria-hidden="true" className="flex flex-col gap-0.5">
+            {LIST_PLACEHOLDER.map((row, index) => (
+              // Same box as ChapterSplitItem, so the list doesn't jump when the rows arrive
+              <div
+                key={index}
+                data-slot="chapter-split-item-placeholder"
+                className="flex min-h-11 flex-col justify-center gap-0.5 px-3 py-2.5 text-[17px] leading-snug md:min-h-8 md:gap-0 md:px-2.5 md:py-1.5 md:text-[13px]"
+              >
+                <SkeletonText className={row.title} />
+                {"description" in row ? (
+                  <span className="text-[14px] leading-snug md:text-[12px] md:leading-4">
+                    <SkeletonText className={row.description} />
+                  </span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : (
+          children
+        )}
       </div>
       {footer ? (
         <div className="shrink-0 border-t border-black/[0.07] px-5 py-3 md:px-4 md:py-2.5 dark:border-white/[0.09]">

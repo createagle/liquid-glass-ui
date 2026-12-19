@@ -59,7 +59,19 @@ On phones, `Select` inside a bottom drawer opens as the [next page of that drawe
 
 <ComponentPreview name="select-in-drawer" />
 
+## Loading Options
+
+When the options come from a request, pass `loading` to `Select`: the trigger shows a spinner in place of its chevron, and a list with no items yet shows a loading row; items that are already there stay, as in `Combobox`. This example fetches the time zones the first time the list opens. To show a saved value's label before the options arrive, pass it in `items`.
+
+<ComponentPreview name="select-loading" />
+
 ## Props API
+
+### `Select`
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `loading` | `boolean` | `false` | Options still loading: spinner in the trigger; a list with no items shows a loading row |
 
 ### `SelectTrigger`
 
@@ -92,3 +104,4 @@ On phones, `Select` inside a bottom drawer opens as the [next page of that drawe
 | Key | Built-in text (English) |
 | :--- | :--- |
 | `title` | Select |
+| `loading` | Loading… |

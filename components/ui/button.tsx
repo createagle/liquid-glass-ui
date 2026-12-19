@@ -19,6 +19,7 @@ import {
   type LiquidSurfaceBackdropProps,
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
+import { Spinner } from "@/components/ui/spinner"
 
 const MotionButtonPrimitive = motion.create(ButtonPrimitive)
 
@@ -51,12 +52,60 @@ const sizeClasses = {
     "size-[50px] [&_svg:not([class*='size-'])]:size-5 md:size-9 md:[&_svg:not([class*='size-'])]:size-4",
 } as const
 
+/** Spinner sizes matching each size's icons, so `loading` swaps like for like. */
+const spinnerSizeClasses: Record<keyof typeof sizeClasses, string> = {
+  xs: "size-3.5",
+  sm: "size-3.5",
+  default: "size-[18px] md:size-4",
+  lg: "size-5 md:size-4",
+  "icon-xs": "size-3.5",
+  "icon-sm": "size-3.5",
+  icon: "size-5 md:size-4",
+  "icon-lg": "size-5 md:size-4",
+}
+
+const ICON_SIZES = new Set(["icon-xs", "icon-sm", "icon", "icon-lg"])
+
+/**
+ * The button's content while `loading`: the spinner takes the place of a
+ * leading icon (a first element with no children of its own, such as
+ * `<SaveIcon />`; on icon sizes, whatever element comes first), keeping its
+ * classes so it lines up the same, or else goes in front of the label. The
+ * rest of the content, label included, stays as it is.
+ */
+function withLoadingSpinner(
+  children: React.ReactNode,
+  size: keyof typeof sizeClasses
+) {
+  const items = React.Children.toArray(children)
+  const first = items[0]
+  const leadingIcon =
+    React.isValidElement<{ children?: React.ReactNode; className?: string }>(
+      first
+    ) &&
+    (ICON_SIZES.has(size) ||
+      first.type === "svg" ||
+      first.props.children == null)
+  return [
+    <Spinner
+      key="button-loading-spinner"
+      aria-hidden="true"
+      className={cn(
+        "text-current",
+        spinnerSizeClasses[size],
+        leadingIcon && first.props.className
+      )}
+    />,
+    ...(leadingIcon ? items.slice(1) : items),
+  ]
+}
+
 const buttonVariants = cva(
   [
     "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden border border-transparent bg-clip-padding font-medium whitespace-nowrap outline-none select-none",
     "transition-[background-color,color,border-color,box-shadow,filter,opacity] duration-200 ease-out",
     "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-    "disabled:pointer-events-none disabled:opacity-45",
+    "disabled:pointer-events-none disabled:opacity-45 data-loading:cursor-progress",
     "aria-invalid:border-(--liquid-red) aria-invalid:ring-3 aria-invalid:ring-(--liquid-red)/25",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     "rounded-full tracking-[-0.015em] md:tracking-[-0.005em]",
@@ -158,6 +207,16 @@ export interface ButtonProps
    * Optional optics overrides for the glass layer when `glass` is enabled.
    */
   glassProps?: GlassOpticsOverrides
+  /**
+   * The action is in progress: a spinner takes the place of the leading icon
+   * (or goes in front of the label when there is none) and clicks are ignored
+   * until it is `false` again, so the action can't be sent twice. The label
+   * stays visible; the button stays focusable (marked `aria-disabled` /
+   * `aria-busy`), so focus isn't lost while it works, and it isn't dimmed like
+   * a disabled button.
+   * @default false
+   */
+  loading?: boolean
 }
 
 function getGlassTone(
@@ -190,7 +249,9 @@ function Button({
   surface: surfaceProp,
   disableMotion: disableMotionProp,
   glassProps,
+  loading = false,
   disabled,
+  focusableWhenDisabled,
   style,
   children,
   ...props
@@ -209,7 +270,18 @@ function Button({
   const shouldAnimate =
     !reduceMotion &&
     !disabled &&
+    !loading &&
     resolvedVariant !== "link"
+
+  const resolvedSize = size ?? "default"
+  const content = loading ? withLoadingSpinner(children, resolvedSize) : children
+  const stateProps = {
+    "data-loading": loading ? "" : undefined,
+    "aria-busy": loading || undefined,
+    disabled: disabled || loading,
+    // Disabled for loading only: stays in the tab order, `aria-disabled` instead of `disabled`
+    focusableWhenDisabled: focusableWhenDisabled ?? (loading && !disabled),
+  }
 
   const pressTransition = isMobile
     ? LIQUID_SPRINGS.iosPress
@@ -227,9 +299,9 @@ function Button({
         data-slot="button"
         data-variant={resolvedVariant}
         data-glass=""
-        data-size={size ?? "default"}
+        data-size={resolvedSize}
         data-surface={surface}
-        disabled={disabled}
+        {...stateProps}
         style={style}
         className={cn(
           // The glass layer replaces the variant's own fills, borders and
@@ -268,7 +340,7 @@ function Button({
           }
           style={tone === "prominent" ? getProminentGlassStyle(tint) : undefined}
         />
-        <OverGlass>{children}</OverGlass>
+        <OverGlass>{content}</OverGlass>
       </MotionButtonPrimitive>
     )
   }
@@ -277,16 +349,16 @@ function Button({
     <MotionButtonPrimitive
       data-slot="button"
       data-variant={resolvedVariant}
-      data-size={size ?? "default"}
+      data-size={resolvedSize}
       data-surface={surface}
-      disabled={disabled}
+      {...stateProps}
       style={style}
       className={cn(buttonVariants({ variant: resolvedVariant, size, className }))}
       whileTap={shouldAnimate ? { scale: tapScale } : undefined}
       transition={pressTransition}
       {...props}
     >
-      {children}
+      {content}
     </MotionButtonPrimitive>
   )
 }

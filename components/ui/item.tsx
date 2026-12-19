@@ -16,6 +16,27 @@ import {
   useGlassPanel,
 } from "@/components/ui/liquid-surface"
 import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
+import { hasContent, Skeleton, SkeletonText } from "@/components/ui/skeleton"
+
+/** `Item`'s `loading`, read by the parts that draw placeholders. */
+const ItemLoadingContext = React.createContext(false)
+
+/**
+ * Whether a part draws its placeholder: it's loading (its own `loading` wins
+ * over the item's) and has nothing to show yet.
+ */
+function useItemPlaceholder(
+  loading: boolean | undefined,
+  children: React.ReactNode
+) {
+  const itemLoading = React.useContext(ItemLoadingContext)
+  return (loading ?? itemLoading) && !hasContent(children)
+}
+
+interface ItemPartLoadingProps {
+  /** Overrides the item's `loading` for this part only (placeholder only while it has no content). */
+  loading?: boolean
+}
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -86,6 +107,16 @@ export type ItemProps = useRender.ComponentProps<"div"> &
     glass?: boolean
     /** Placement context; detected automatically inside glass surfaces. */
     surface?: "default" | "over-glass"
+    /**
+     * The data is still loading: `ItemMedia`, `ItemTitle` and
+     * `ItemDescription` that have nothing to show yet (`undefined`, `null`,
+     * `""` or an empty array) draw skeletons at their own size. Parts that
+     * already have content, such as a fixed icon, show it as usual, and
+     * actions, header and footer never change. Each of those three parts also
+     * takes its own `loading` to override this one.
+     * @default false
+     */
+    loading?: boolean
   }
 
 function Item(props: React.ComponentProps<typeof ItemImpl>) {
@@ -105,6 +136,7 @@ function ItemImpl({
   size = "default",
   glass,
   surface: surfaceProp,
+  loading = false,
   render,
   children,
   ...props
@@ -130,9 +162,15 @@ function ItemImpl({
         children: (
           <LiquidOpaqueSurface enabled={opaque}>
             {isGlass ? <LiquidSurfaceBackdrop radius="auto" size="medium" bezel={16} /> : null}
-            <OverGlass enabled={isGlass} opaque={opaque}>{children}</OverGlass>
+            <OverGlass enabled={isGlass} opaque={opaque}>
+              <ItemLoadingContext.Provider value={loading}>
+                {children}
+              </ItemLoadingContext.Provider>
+            </OverGlass>
           </LiquidOpaqueSurface>
         ),
+        "aria-busy": loading || undefined,
+        ...(loading ? { "data-loading": "" } : null),
         ...liquidOpaqueSurfaceProps(opaque),
       },
       props
@@ -165,18 +203,36 @@ const itemMediaVariants = cva(
   }
 )
 
+/** Placeholder per media variant: icon square, image fill, or an avatar circle. */
+const itemMediaSkeletonClassName = {
+  icon: "size-5 rounded-[6px] md:size-4 md:rounded-[5px]",
+  image: "size-full rounded-none",
+  default: "size-10 rounded-full md:size-8",
+} as const
+
 function ItemMedia({
   className,
   variant = "default",
+  loading: loadingProp,
+  children,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemMediaVariants>) {
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof itemMediaVariants> &
+  ItemPartLoadingProps) {
+  const placeholder = useItemPlaceholder(loadingProp, children)
   return (
     <div
       data-slot="item-media"
       data-variant={variant}
       className={cn(itemMediaVariants({ variant, className }))}
       {...props}
-    />
+    >
+      {placeholder ? (
+        <Skeleton className={itemMediaSkeletonClassName[variant ?? "default"]} />
+      ) : (
+        children
+      )}
+    </div>
   )
 }
 
@@ -193,7 +249,13 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
+function ItemTitle({
+  className,
+  loading: loadingProp,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & ItemPartLoadingProps) {
+  const placeholder = useItemPlaceholder(loadingProp, children)
   return (
     <div
       data-slot="item-title"
@@ -202,11 +264,19 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
         className
       )}
       {...props}
-    />
+    >
+      {placeholder ? <SkeletonText className="w-[8em]" /> : children}
+    </div>
   )
 }
 
-function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
+function ItemDescription({
+  className,
+  loading: loadingProp,
+  children,
+  ...props
+}: React.ComponentProps<"p"> & ItemPartLoadingProps) {
+  const placeholder = useItemPlaceholder(loadingProp, children)
   return (
     <p
       data-slot="item-description"
@@ -215,7 +285,9 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
         className
       )}
       {...props}
-    />
+    >
+      {placeholder ? <SkeletonText className="w-[15em]" /> : children}
+    </p>
   )
 }
 

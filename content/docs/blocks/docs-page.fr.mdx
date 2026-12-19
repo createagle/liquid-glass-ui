@@ -60,8 +60,9 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
   <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
     <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
       <DocsBody>{/* … */}</DocsBody>
+      {/* Inside DocsPage: the pager ends the article, beside the outline */}
+      <ChapterSplitPager previous={…} next={…} className="px-0 md:px-0" />
     </DocsPage>
-    <ChapterSplitPager previous={…} next={…} />
   </ChapterSplitContent>
 </ChapterSplit>
 ```
@@ -69,8 +70,15 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 - Le volet de contenu défile de lui-même : passez son `scrollRef` à `scrollContainer` pour que le suivi des titres et les clics dans la table des matières se fassent dans le volet.
 - `breakpoint` se mesure sur la page elle-même, pas sur la fenêtre : le volet est plus étroit que l’écran, choisissez une valeur qui laisse la place à la colonne de sommaire (`640` ici).
 - Donnez une `key` par page à `DocsPage` pour réinitialiser le sommaire au changement de page, et `scrollKey` pour ramener le volet en haut.
+- Placez `ChapterSplitPager` dans `DocsPage`, après `DocsBody` : tout ce qui est dans `DocsPage` fait partie de l’article, donc les liens précédent / suivant se placent à la fin de l’article, à côté de la table des matières, au lieu de longer le bas du volet. Pour une navigation par URL, la prop `footer` de `DocsPage` affiche des cartes précédent / suivant au même endroit.
 
 <ComponentPreview name="docs-page-chapter-split" />
+
+## Chargement
+
+`loading` garde la mise en page pendant le chargement du contenu : `DocsTitle`, `DocsDescription` et `DocsBody` sans contenu dessinent des lignes squelettes à leur taille de texte, et une table des matières de bureau sans entrées affiche des entrées réservées. Les parties qui ont déjà un contenu l’affichent normalement : ici, le titre vient de la navigation, il apparaît donc tout de suite. Le fil d’Ariane, `footer` et tout ce que vous rendez d’autre ne changent jamais.
+
+<ComponentPreview name="docs-page-loading" />
 
 ## Référence API
 
@@ -84,6 +92,7 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 | `breadcrumb` | `ReactNode` | — | Fil d'Ariane optionnel affiché au-dessus du titre de l'article |
 | `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Cartes de navigation précédent/suivant optionnelles |
 | `breakpoint` | `number \| string` | `768` | Largeur propre de DocsPage à partir de laquelle la colonne sommaire bureau remplace la barre mobile (px ou toute longueur CSS) |
+| `loading` | `boolean` | `false` | Titre, description et corps vides, ainsi qu’une table des matières de bureau sans entrées, affichent des espaces réservés ; ce qui a un contenu l’affiche |
 | `disableMotion` | `boolean` | hérité (`false`) | Désactive les transitions du rail/popover |
 
 {/* i18n:auto */}

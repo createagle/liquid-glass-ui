@@ -66,6 +66,12 @@ A Apple nunca empilha vidro sobre vidro: botões dentro de superfícies Liquid G
 
 <ComponentPreview name="button-over-glass" />
 
+## Carregamento
+
+`loading` indica uma ação em andamento, como o envio de um formulário: um indicador ocupa o lugar do ícone inicial (ou vem antes do rótulo quando não há ícone) e os cliques são ignorados até voltar a `false`, então a ação não é enviada duas vezes. O rótulo continua visível. O botão não esmaece como um desativado e continua focalizável — recebe `aria-disabled` e `aria-busy` em vez de `disabled` —, então o foco não se perde enquanto ele trabalha.
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | Prop | Tipo | Padrão | Descrição |
@@ -76,4 +82,5 @@ A Apple nunca empilha vidro sobre vidro: botões dentro de superfícies Liquid G
 | `surface` | `'content' \| 'over-glass'` | Detectado automaticamente | Contexto de superfície; `'over-glass'` automaticamente em superfícies de vidro, ou passe explicitamente para sobrescrever |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Ajuste óptico quando `glass` está ativo: multiplicador de refração, largura do chanfro de borda (px), dispersão cromática (padrão `0`) |
 | `disableMotion` | `boolean` | `false` | Desativa a animação de mola ao pressionar do Motion (respeita `prefers-reduced-motion`) |
+| `loading` | `boolean` | `false` | Ação em andamento: um indicador substitui o ícone inicial (ou vem antes do rótulo) e os cliques são ignorados; o rótulo continua, não esmaece e continua focalizável (`aria-disabled` / `aria-busy`) |
 | `render` | `React.ReactElement` | — | Herdado de `@base-ui/react/button` para elementos personalizados (ex.: `<Link />` do Next.js) |

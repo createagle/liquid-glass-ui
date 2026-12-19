@@ -149,6 +149,12 @@ Le voci con `href` diventano link tramite `linkComponent`. Guida `view` dalla ro
 </ChapterSplit>
 ```
 
+## Caricamento
+
+Il `loading` di `ChapterSplitList` disegna righe segnaposto a forma di `ChapterSplitItem` — un titolo, alcune con una seconda riga — finché non ha figli (`undefined`, `null` o un array vuoto). Gli elementi già presenti restano visibili, così come il titolo, `header` e `footer`.
+
+<ComponentPreview name="chapter-split-loading" />
+
 ## API Props
 
 ### `ChapterSplit`
@@ -171,6 +177,7 @@ Le voci con `href` diventano link tramite `linkComponent`. Guida `view` dalla ro
 | `title` | `ReactNode` | testo integrato | Titolo e nome accessibile del pannello; `null` lo nasconde (passa allora `aria-label`) |
 | `header` / `footer` | `ReactNode` | — | Sotto il titolo (copertina, progresso, ricerca) / fisso sotto l’area di scorrimento |
 | `glass` | `boolean` | — | Materiale del pannello; se omesso, ereditato da `ChapterSplit` |
+| `loading` | `boolean` | `false` | Righe segnaposto a forma di `ChapterSplitItem` finché non ci sono figli; gli elementi presenti restano |
 
 ### `ChapterSplitContent`
 

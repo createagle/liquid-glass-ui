@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/drawer"
 import { FormValue } from "@/components/ui/form-value"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { SkeletonText } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import {
   useLiquidGlassTranslation,
@@ -125,6 +126,16 @@ export interface TreeSortEvent {
   /** Whether to place the node before (`"prev"`) or after (`"next"`) `targetId` (`"next"` when `targetId` is `null`). */
   position: "prev" | "next"
 }
+
+/** Placeholder rows while `loading`: tree level and label width of each. */
+const TREE_PLACEHOLDER_ROWS = [
+  { depth: 0, width: "w-[7em]" },
+  { depth: 1, width: "w-[9em]" },
+  { depth: 1, width: "w-[6em]" },
+  { depth: 0, width: "w-[8em]" },
+  { depth: 1, width: "w-[10em]" },
+  { depth: 0, width: "w-[6.5em]" },
+] as const
 
 /**
  * Where the rows are drawn. A standalone tree uses the macOS Outline View
@@ -227,6 +238,16 @@ export interface TreeProps<T> {
    * parent), and whether to place it before (`"prev"`) or after (`"next"`).
    */
   onSort?: (event: TreeSortEvent) => void
+  /**
+   * The data is still loading: while `data` is empty, draws placeholder
+   * rows (an outline of a few nested rows on desktop, an inset list on
+   * phones). Nodes that are already there, such as those of an earlier load,
+   * stay as they are.
+   * For children loaded on demand use `loadData`, which shows a spinner on
+   * the row being expanded.
+   * @default false
+   */
+  loading?: boolean
   className?: string
   "aria-label"?: string
   "aria-labelledby"?: string
@@ -562,6 +583,7 @@ function TreeRoot<T>({
   sortable = false,
   canDropIn,
   onSort,
+  loading = false,
   className,
   ...ariaProps
 }: TreeProps<T>) {
@@ -573,6 +595,8 @@ function TreeRoot<T>({
   const isMobile = useIsMobile()
   const t = useLiquidGlassTranslation("tree", TREE_MESSAGES)
   const rootRef = React.useRef<HTMLElement>(null)
+  // Placeholder rows only while there's nothing to show; loaded nodes stay
+  const placeholder = loading && data.length === 0
 
   const [loadingIds, setLoadingIds] = React.useState<Set<string>>(
     () => new Set()
@@ -1866,6 +1890,32 @@ function TreeRoot<T>({
     const drillBackClassName =
       "inline-flex h-8 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60"
 
+    if (placeholder) {
+      return (
+        <div
+          role="tree"
+          aria-busy="true"
+          data-slot="tree"
+          data-layout="drill"
+          className={cn("relative overflow-hidden", className)}
+          {...ariaProps}
+        >
+          <div className={drillCardClassName}>
+            {TREE_PLACEHOLDER_ROWS.slice(0, 5).map((row, index) => (
+              <div
+                key={index}
+                aria-hidden="true"
+                data-slot="tree-row-placeholder"
+                className="flex min-h-[50px] items-center px-4 py-2.5 text-[16px]"
+              >
+                <SkeletonText className={cn(row.width, "max-w-[70%]")} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
     const renderDrillIcon = (
       node: T,
       expanded: boolean,
@@ -2205,6 +2255,40 @@ function TreeRoot<T>({
     )
   }
 
+  if (placeholder) {
+    return (
+      <ul
+        role="tree"
+        aria-busy="true"
+        data-slot="tree"
+        className={cn(
+          "flex flex-col gap-px [--tree-indent:22px] md:[--tree-indent:18px]",
+          className
+        )}
+        {...ariaProps}
+      >
+        {TREE_PLACEHOLDER_ROWS.map((row, index) => (
+          <li
+            key={index}
+            aria-hidden="true"
+            data-slot="tree-row-placeholder"
+            className="flex min-h-11 items-center gap-1.5 ps-1.5 pe-2.5 text-[16px] md:min-h-7 md:ps-1 md:pe-2 md:text-[13px]"
+          >
+            {row.depth > 0 ? (
+              <span
+                className="shrink-0"
+                style={{ width: `calc(${row.depth} * var(--tree-indent) - 6px)` }}
+              />
+            ) : null}
+            {/* Chevron column, so the bars line up with real labels */}
+            <span className="size-6 shrink-0 md:size-5" />
+            <SkeletonText className={row.width} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
   return wrapDnd(
     <ul
       ref={rootRef as React.RefObject<HTMLUListElement>}
@@ -2241,6 +2325,7 @@ interface TreeSelectBaseProps<T>
       | "renderIcon"
       | "defaultExpandedIds"
       | "disableMotion"
+      | "loading"
     >,
     Pick<VariantProps<typeof selectTriggerVariants>, "size"> {
   /**
@@ -2349,6 +2434,7 @@ function TreeSelectRoot<T>({
   renderIcon,
   defaultExpandedIds = "all",
   disableMotion: disableMotionProp,
+  loading = false,
   multiple = false,
   value: valueProp,
   defaultValue: defaultValueProp,
@@ -2506,7 +2592,7 @@ function TreeSelectRoot<T>({
   const placeholderText = placeholder ?? t.title
 
   const tree =
-    data.length > 0 ? (
+    data.length > 0 || loading ? (
       <Tree
         data={data}
         getId={getId}
@@ -2519,6 +2605,7 @@ function TreeSelectRoot<T>({
         renderIcon={renderIcon}
         defaultExpandedIds={defaultExpandedIds}
         disableMotion={disableMotionProp}
+        loading={loading}
         aria-label={typeof title === "string" ? title : undefined}
         {...(multiple
           ? {
@@ -2559,6 +2646,7 @@ function TreeSelectRoot<T>({
             data-variant={variant}
             data-size={size ?? "default"}
             data-placeholder={!hasValue ? "" : undefined}
+            aria-busy={loading || undefined}
             onBlur={onBlur}
             whileTap={
               shouldAnimate
@@ -2624,9 +2712,16 @@ function TreeSelectRoot<T>({
             <XIcon className="size-3.5 md:size-3" />
           </span>
         ) : null}
-        <DrawerPageChevron>
-          <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
-        </DrawerPageChevron>
+        {loading ? (
+          <Spinner
+            aria-hidden="true"
+            className="pointer-events-none size-4 text-muted-foreground md:size-3.5"
+          />
+        ) : (
+          <DrawerPageChevron>
+            <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
+          </DrawerPageChevron>
+        )}
       </PopoverTrigger>
 
       <TreeSelectPopup

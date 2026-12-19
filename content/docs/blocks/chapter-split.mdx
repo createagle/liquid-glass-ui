@@ -148,6 +148,12 @@ Entries with `href` render as links through `linkComponent`. Drive `view` from t
 </ChapterSplit>
 ```
 
+## Loading
+
+`ChapterSplitList`'s `loading` draws placeholder rows shaped like `ChapterSplitItem` — a title, some with a second line — while it has no children (`undefined`, `null` or an empty array). Items that are already there stay as they are, and so do the heading, `header` and `footer`.
+
+<ComponentPreview name="chapter-split-loading" />
+
 ## Props API
 
 ### `ChapterSplit`
@@ -172,6 +178,7 @@ Entries with `href` render as links through `linkComponent`. Drive `view` from t
 | `title` | `ReactNode` | built-in text | Heading and accessible name of the pane; `null` hides it (then pass `aria-label`) |
 | `header` / `footer` | `ReactNode` | — | Under the heading (cover, progress, search) / pinned under the scroll area |
 | `glass` | `boolean` | — | Material of the pane; inherited from `ChapterSplit` when unset |
+| `loading` | `boolean` | `false` | Placeholder rows shaped like `ChapterSplitItem` while there are no children; items already there stay |
 
 ### `ChapterSplitContent`
 

@@ -61,7 +61,19 @@ npx shadcn@latest add @liquid-glass/select
 
 <ComponentPreview name="select-in-drawer" />
 
+## 异步加载选项
+
+选项来自接口时，给 `Select` 传 `loading`：触发器用转圈替换箭头；列表还没有选项时显示「加载中…」，已有选项则照常显示，与 `Combobox` 一致。本例在第一次展开列表时才请求时区数据。若已有选中值，想在选项到达前就显示它的文字，可通过 `items` 传入。
+
+<ComponentPreview name="select-loading" />
+
 ## Props API
+
+### `Select`
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `loading` | `boolean` | `false` | 选项加载中：触发器显示转圈；列表没有选项时显示「加载中…」 |
 
 ### `SelectTrigger`
 
@@ -94,3 +106,4 @@ npx shadcn@latest add @liquid-glass/select
 | 键 | 内置文案（简体中文） |
 | :--- | :--- |
 | `title` | 请选择 |
+| `loading` | 加载中… |

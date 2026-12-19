@@ -74,6 +74,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## 載入中
+
+`loading` 表示樹的資料還沒拿到：`data` 為空時畫佔位行，桌面端是幾行帶縮排的大綱，手機端是分組列表；已有的節點照常顯示。`TreeSelect` 接收同樣的屬性：觸發器顯示轉圈，選單中顯示同樣的佔位行。子節點按需載入請用 `loadData`，只有正在展開的那一行顯示轉圈。
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -98,6 +104,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | 在可拖動列首顯示拖動手把，支援桌面端與行動端同層及跨目錄拖動排序（傳 `true` 或依節點判斷，勾選模式下停用） |
 | `canDropIn` | `(node) => boolean` | 全部允許 | 限制哪些節點允許作為目標父目錄接收拖入的子項 |
 | `onSort` | `(event: TreeSortEvent) => void` | — | 拖動放手後回呼，傳入 `{ id, fromParentId, toParentId, targetId, position }`（頂層父目錄為 `null`，拖入空目錄時 `targetId` 為 `null`、`position` 為 `"next"`） |
+| `loading` | `boolean` | `false` | 資料還沒拿到：`data` 為空時顯示佔位行，已有節點照常顯示 |
 
 ### `TreeSelect`
 
@@ -112,6 +119,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `title` | `ReactNode` | `'请选择'` | 行動端 Drawer 標題 |
 | `emptyText` | `ReactNode` | `'暂无选项'` | `data` 為空時顯示 |
 | `allowClear` | `boolean` | `false` | 觸發器上的清空按鈕 |
+| `loading` | `boolean` | `false` | 觸發器顯示轉圈；`data` 為空時選單顯示佔位行 |
 | `size` | `'default' \| 'sm'` | `'default'` | 與 `SelectTrigger` 相同的尺寸階梯 |
 | `glass` | `boolean` | `true` | 玻璃觸發器與選單；`false` 兩者均 100% 不透明 |
 | `name` / `required` / `disabled` | — | — | 表單集成（隱藏 input） |

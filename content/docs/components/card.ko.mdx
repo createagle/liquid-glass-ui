@@ -40,6 +40,12 @@ npx shadcn@latest add @liquid-glass/card
 
 <ComponentPreview name="card-compact" />
 
+## 로딩 중
+
+`loading`은 데이터가 아직 도착하지 않았음을 나타냅니다. 내용이 없는(`undefined`, `null`, `""`, 빈 배열) `CardTitle`, `CardDescription`, `CardContent`는 글자 크기에 맞춘 스켈레톤 선을 그려 카드 모양이 유지됩니다. 고정된 제목이나 새로 고침 중인 이전 데이터처럼 이미 내용이 있는 파트는 그대로 표시됩니다. `CardAction`과 `CardFooter`는 바뀌지 않으며, 세 파트는 각각 `loading`을 받아 카드의 설정을 덮어쓸 수 있습니다. 이 예제에서 제목은 고정되어 있고, Reload는 데이터를 비우고 다시 불러오며 Refresh는 데이터를 유지한 채 버튼만 돌아갑니다.
+
+<ComponentPreview name="card-loading" />
+
 ## Props API
 
 ### `Card`
@@ -49,3 +55,4 @@ npx shadcn@latest add @liquid-glass/card
 | `size` | `'default' \| 'sm'` | `'default'` | 밀도 및 모서리 규격(기본 `26px/22px`, `sm`은 `20px/16px`) |
 | `glass` | `boolean` | `true` | 전역 유리 투명도에 연동되는 Liquid Glass 재질. `false`는 100% 불투명. 유리 표면 위에서는 자동 Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | 자동 감지 | 배치된 표면 컨텍스트. 유리 내부에서는 자동으로 `'over-glass'` |
+| `loading` | `boolean` | `false` | 데이터 도착 전: 내용이 없는 제목·설명·본문은 스켈레톤 선을 그리고, 내용이 있으면 그대로 표시합니다. 세 파트도 `loading`으로 덮어쓸 수 있습니다 |

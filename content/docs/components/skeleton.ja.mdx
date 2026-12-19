@@ -23,3 +23,12 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## テキストのプレースホルダー（SkeletonText）
+
+`SkeletonText` はテキストのプレースホルダーです。各行は周囲のフォントの 1 行分の高さで、文字とほぼ同じ高さのバーが入るため、タイトルや段落は読み込み中も高さが変わらず、文字が届いても表示がずれません。`<span>` だけを描画するので `<p>` や見出しの中にも置けます。幅は `className`（`w-[8em]`、`w-full` など）で指定します。Card・Item・Table・Tree・DocsPage などの `loading` はこれでプレースホルダーを描いています。プレースホルダーを描くのはまだ内容がない場所だけで、すでに内容があるパーツはそのまま表示されます。その判定に使う `hasContent(node)` もエクスポートしているので、自作のコンポーネントでも使えます。
+
+<ComponentPreview name="skeleton-text" />
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `lines` | `number` | `1` | 行数。複数行のときは最後の行が短くなる |

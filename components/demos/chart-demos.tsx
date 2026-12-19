@@ -13,8 +13,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { RefreshCwIcon, RotateCwIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -67,6 +70,63 @@ export function ChartBarDemo({ glass = true }: { glass?: boolean }) {
         </ChartContainer>
       </CardContent>
     </Card>
+  );
+}
+
+export function ChartLoadingDemo({ glass = true }: { glass?: boolean }) {
+  const [data, setData] = React.useState<typeof visitsData | null>(null);
+  const [loading, setLoading] = React.useState(true);
+
+  // Stand-in for a request (1.5 s). `clear` starts over with nothing to show;
+  // otherwise the current chart stays up until the new data arrives.
+  const load = React.useCallback((clear: boolean) => {
+    if (clear) setData(null);
+    setLoading(true);
+    const timer = window.setTimeout(() => {
+      setData(
+        visitsData.map((row) => ({
+          ...row,
+          desktop: Math.round(row.desktop * (0.8 + Math.random() * 0.4)),
+          mobile: Math.round(row.mobile * (0.8 + Math.random() * 0.4)),
+        }))
+      );
+      setLoading(false);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  React.useEffect(() => load(true), [load]);
+
+  return (
+    <div className="flex w-full max-w-lg flex-col items-start gap-4">
+      <Button glass={glass} size="sm" variant="outline" onClick={() => load(true)}>
+        <RotateCwIcon />
+        Reload
+      </Button>
+      <Card glass={glass} className="w-full">
+        <CardHeader>
+          <CardTitle>Docs Traffic</CardTitle>
+          <CardDescription>June – November 2026</CardDescription>
+          <CardAction>
+            <Button size="sm" variant="secondary" loading={loading} onClick={() => load(false)}>
+              <RefreshCwIcon />
+              Refresh
+            </Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          {/* Placeholder bars only until the first data arrives; a refresh keeps the chart */}
+          <ChartContainer config={visitsConfig} loading={!data} className="aspect-auto h-56 w-full">
+            <BarChart accessibilityLayer data={data ?? []}>
+              <CartesianGrid vertical={false} />
+              <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+              <ChartTooltip cursor={false} content={<ChartTooltipContent glass={glass} />} />
+              <Bar dataKey="desktop" fill="var(--color-desktop)" radius={6} />
+              <Bar dataKey="mobile" fill="var(--color-mobile)" radius={6} />
+            </BarChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 

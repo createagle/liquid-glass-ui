@@ -71,6 +71,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## 読み込み中
+
+`loading` はツリーのデータがまだ届いていないことを示します。`data` が空の間はプレースホルダーの行を描きます（デスクトップは短いアウトライン、スマートフォンはインセットリスト）。すでにあるノードはそのまま表示されます。`TreeSelect` も同じプロパティを受け取り、トリガーにスピナー、メニューに同じプレースホルダーの行を表示します。子ノードを必要に応じて取得する場合は `loadData` を使ってください。展開中の行だけにスピナーが表示されます。
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | ドラッグ可能な行の先頭にハンドルを表示し、デスクトップ・モバイルで同階層およびフォルダ間のドラッグ並び替えを有効化 |
 | `canDropIn` | `(node) => boolean` | すべて許可 | ドラッグされた項目を子要素として受け入れられるノードを制限 |
 | `onSort` | `(event: TreeSortEvent) => void` | — | ドロップ時に `{ id, fromParentId, toParentId, targetId, position }` を渡すコールバック（ルートは `null`、空フォルダへ移動時は `targetId: null`・`position: "next"`） |
+| `loading` | `boolean` | `false` | データ未着：`data` が空の間はプレースホルダーの行を表示し、すでにあるノードはそのまま |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `title` | `ReactNode` | `'選択してください'` | モバイル Drawer の見出し |
 | `emptyText` | `ReactNode` | `'項目がありません'` | `data` が空のとき |
 | `allowClear` | `boolean` | `false` | クリアボタン |
+| `loading` | `boolean` | `false` | トリガーにスピナーを表示し、`data` が空の間はメニューにプレースホルダーの行を表示 |
 | `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger` と同じサイズ |
 | `glass` | `boolean` | `true` | ガラス素材／エッジ屈折；`glass={false}` で 100% 不透明 |
 | `name` / `required` / `disabled` | — | — | フォーム連携（hidden input） |

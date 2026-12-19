@@ -29,9 +29,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/item
 ```
 
+## 載入中
+
+`loading` 表示資料還沒拿到。沒有內容的 `ItemMedia` 依自身形狀畫骨架（圖示為小方塊、圖片填滿圖片框、預設為頭像圓形），沒有文字的 `ItemTitle` 與 `ItemDescription` 依字級畫骨架線條；已有內容的部分（如寫死的圖示）照常顯示。操作區、頁首與頁尾始終不變；這三個子部件也可以單獨傳 `loading`。列表到達前想顯示幾行佔位，可以像本例這樣先渲染幾個沒有資料的 Item。
+
+<ComponentPreview name="item-loading" />
+
 ## Props API
 
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | 液態玻璃材質，隨「玻璃通透度」變化；`false` 為同一表面的 100% 不透明版本（色調端配色，不受通透度影響）；位於玻璃表面上時自動改為 Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | 自動檢測 | 手動覆蓋所處表面 |
+| `loading` | `boolean` | `false` | 資料還沒拿到：沒有內容的媒體、標題與描述畫骨架，有內容的照常顯示；這三個子部件也可單獨傳 `loading` 覆蓋 |

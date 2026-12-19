@@ -23,3 +23,12 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## Marcador de texto (SkeletonText)
+
+`SkeletonText` ocupa el lugar del texto. Cada línea mide una línea de la fuente que lo rodea, con una barra casi tan alta como las letras, así un título o un párrafo conserva su altura mientras carga y nada salta cuando llega el texto. Solo renderiza `<span>`, por lo que cabe dentro de `<p>` y encabezados. Ajusta el ancho con `className` (`w-[8em]`, `w-full`…). Las props `loading` de Card, Item, Table, Tree, DocsPage y otros dibujan sus marcadores con él. Solo rellenan lo que aún no ha llegado: una parte que ya tiene contenido lo muestra. La comprobación que usan, `hasContent(node)`, también se exporta para tus propios componentes.
+
+<ComponentPreview name="skeleton-text" />
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `lines` | `number` | `1` | Número de líneas; con varias, la última es más corta |

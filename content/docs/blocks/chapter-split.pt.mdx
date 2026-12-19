@@ -149,6 +149,12 @@ Itens com `href` viram links via `linkComponent`. Controle `view` pela rota para
 </ChapterSplit>
 ```
 
+## Carregamento
+
+O `loading` de `ChapterSplitList` desenha linhas reservadas no formato de `ChapterSplitItem` — um título, algumas com uma segunda linha — enquanto não há filhos (`undefined`, `null` ou um array vazio). Os itens que já estão lá continuam aparecendo, assim como o título, `header` e `footer`.
+
+<ComponentPreview name="chapter-split-loading" />
+
 ## API de Props
 
 ### `ChapterSplit`
@@ -171,6 +177,7 @@ Itens com `href` viram links via `linkComponent`. Controle `view` pela rota para
 | `title` | `ReactNode` | texto integrado | Título e nome acessível do painel; `null` o oculta (então passe `aria-label`) |
 | `header` / `footer` | `ReactNode` | — | Abaixo do título (capa, progresso, busca) / fixo abaixo da área de rolagem |
 | `glass` | `boolean` | — | Material do painel; herdado de `ChapterSplit` se omitido |
+| `loading` | `boolean` | `false` | Linhas reservadas no formato de `ChapterSplitItem` enquanto não há filhos; os itens existentes continuam |
 
 ### `ChapterSplitContent`
 

@@ -107,6 +107,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 480,
     tabletHeight: 380,
   },
+  'button-loading': {
+    title: 'Loading',
+    filePath: 'components/demos/button-demos.tsx',
+    exportName: 'ButtonLoadingDemo',
+    mobileHeight: 260,
+    tabletHeight: 220,
+  },
   'button-over-glass': {
     title: 'Over-Glass Surface',
     filePath: 'components/demos/button-demos.tsx',
@@ -179,6 +186,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 620,
     tabletHeight: 520,
   },
+  'tree-loading': {
+    title: 'Loading Placeholder',
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeLoadingDemo',
+    mobileHeight: 640,
+    tabletHeight: 520,
+  },
   'tree-select': {
     title: 'TreeSelect',
     filePath: 'components/demos/tree-demos.tsx',
@@ -230,6 +244,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 760,
     tabletHeight: 520,
   },
+  'filter-panel-types': {
+    title: 'Filter Panel Row Types',
+    filePath: 'components/demos/filter-panel-demos.tsx',
+    exportName: 'FilterPanelTypesDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/filter-panel',
+    mobileHeight: 760,
+    tabletHeight: 620,
+  },
   'chapter-split-demo': {
     title: 'Chapter List & Content',
     filePath: 'components/demos/chapter-split-demos.tsx',
@@ -237,6 +259,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     installCommand: 'npx shadcn@latest add @liquid-glass/chapter-split',
     mobileHeight: 720,
     tabletHeight: 600,
+  },
+  'chapter-split-loading': {
+    title: 'Loading List',
+    filePath: 'components/demos/chapter-split-demos.tsx',
+    exportName: 'ChapterSplitLoadingDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/chapter-split',
+    mobileHeight: 680,
+    tabletHeight: 560,
   },
   'chapter-split-tree': {
     title: 'Tree Navigation & Content',
@@ -341,6 +371,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     title: 'Controlled State',
     filePath: 'components/demos/select-demos.tsx',
     exportName: 'SelectControlledDemo',
+    mobileHeight: 520,
+    tabletHeight: 400,
+  },
+  'select-loading': {
+    title: 'Loading Options',
+    filePath: 'components/demos/select-demos.tsx',
+    exportName: 'SelectLoadingDemo',
     mobileHeight: 520,
     tabletHeight: 400,
   },
@@ -636,6 +673,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     exportName: 'CardCompactDemo',
     mobileHeight: 240,
     tabletHeight: 220,
+  },
+  'card-loading': {
+    title: 'Loading Placeholder',
+    filePath: 'components/demos/card-demos.tsx',
+    exportName: 'CardLoadingDemo',
+    mobileHeight: 440,
+    tabletHeight: 380,
   },
   'badge-liquid-hero': {
     title: 'Semantic Variants',
@@ -981,6 +1025,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 520,
     tabletHeight: 520,
   },
+  'docs-page-loading': {
+    title: 'Loading Placeholder',
+    filePath: 'components/demos/docs-page-demos.tsx',
+    exportName: 'DocsPageLoadingDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/docs-page',
+    mobileHeight: 540,
+    tabletHeight: 540,
+  },
   'docs-page-chapter-split': {
     title: 'Docs Site Layout with ChapterSplit',
     filePath: 'components/demos/docs-page-demos.tsx',
@@ -1131,6 +1183,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 420,
     tabletHeight: 380,
   },
+  'skeleton-text': {
+    title: 'Text Placeholder',
+    filePath: 'components/demos/feedback-demos.tsx',
+    exportName: 'SkeletonTextDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/skeleton',
+    mobileHeight: 320,
+    tabletHeight: 280,
+  },
   'accordion-liquid-hero': {
     title: 'Liquid Glass Accordion',
     filePath: 'components/demos/disclosure-demos.tsx',
@@ -1194,6 +1254,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 420,
     tabletHeight: 380,
   },
+  'table-loading': {
+    title: 'Loading Placeholder',
+    filePath: 'components/demos/display-demos.tsx',
+    exportName: 'TableLoadingDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/table',
+    mobileHeight: 760,
+    tabletHeight: 420,
+  },
   'table-tree': {
     title: 'Tree Table',
     filePath: 'components/demos/display-demos.tsx',
@@ -1233,6 +1301,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     installCommand: 'npx shadcn@latest add @liquid-glass/item',
     mobileHeight: 280,
     tabletHeight: 240,
+  },
+  'item-loading': {
+    title: 'Loading Placeholder',
+    filePath: 'components/demos/display-demos.tsx',
+    exportName: 'ItemLoadingDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/item',
+    mobileHeight: 420,
+    tabletHeight: 360,
   },
   'empty-demo': {
     title: 'Empty State',
@@ -1424,6 +1500,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     installCommand: 'npx shadcn@latest add @liquid-glass/chart',
     mobileHeight: 440,
     tabletHeight: 400,
+  },
+  'chart-loading': {
+    title: 'Loading Placeholder',
+    filePath: 'components/demos/chart-demos.tsx',
+    exportName: 'ChartLoadingDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/chart',
+    mobileHeight: 500,
+    tabletHeight: 460,
   },
   'chart-area-demo': {
     title: 'Area Chart',

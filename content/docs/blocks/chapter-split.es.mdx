@@ -149,6 +149,12 @@ Las entradas con `href` se renderizan como enlaces mediante `linkComponent`. Con
 </ChapterSplit>
 ```
 
+## Carga
+
+El `loading` de `ChapterSplitList` dibuja filas de marcador con la forma de `ChapterSplitItem` —un título, algunas con una segunda línea— mientras no tiene hijos (`undefined`, `null` o un array vacío). Los elementos que ya están se quedan igual, al igual que el encabezado, `header` y `footer`.
+
+<ComponentPreview name="chapter-split-loading" />
+
 ## API de Props
 
 ### `ChapterSplit`
@@ -171,6 +177,7 @@ Las entradas con `href` se renderizan como enlaces mediante `linkComponent`. Con
 | `title` | `ReactNode` | texto integrado | Título y nombre accesible del panel; `null` lo oculta (pasa entonces `aria-label`) |
 | `header` / `footer` | `ReactNode` | — | Bajo el título (portada, progreso, búsqueda) / fijo bajo el área de desplazamiento |
 | `glass` | `boolean` | — | Material del panel; si no se indica, se hereda de `ChapterSplit` |
+| `loading` | `boolean` | `false` | Filas de marcador con forma de `ChapterSplitItem` mientras no hay hijos; los elementos existentes se quedan |
 
 ### `ChapterSplitContent`
 

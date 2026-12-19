@@ -1,6 +1,6 @@
 ---
 title: FilterPanel
-description: Collapsible Liquid Glass filter area for list pages — a search field plus rows of single / multiple choice chips, kept as a draft until Search and reset in one tap.
+description: Collapsible Liquid Glass filter area for list pages — a search field plus rows of chips, selects, sliders, number ranges, switches or your own controls, kept as a draft until Search and reset in one tap.
 keywords:
   - FilterPanel
   - Filter
@@ -8,6 +8,7 @@ keywords:
   - Chips
   - Query
   - List page
+  - Slider
   - Block
 ---
 
@@ -32,19 +33,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-Installs into `components/blocks/filter-panel/` together with `card`, `drawer`, `input-group`, `toggle-group`, `badge` and `skeleton`.
+Installs into `components/blocks/filter-panel/` together with `card`, `drawer`, `input-group`, `toggle-group`, `input`, `select`, `slider`, `switch`, `badge` and `skeleton`.
 
 ## Notes
 
 Pairs naturally with the [Data Table](/docs/blocks/data-table) block: both keep their state in the URL.
 
+## Row Types
+
+Each row picks its control with `type`; without it the row is chips, as before. The value depends on the type. An empty value (nothing chosen, both number fields blank, a range slider back at its full range, a switch turned off) means "no filter" and is left out of `onApply`.
+
+| `type` | Control | Value |
+| :--- | :--- | :--- |
+| `chips` (default) | Option chips; `multiple` allows several; `loading` shows placeholder chips | `string` / `string[]` |
+| `select` | Dropdown for long lists (a drawer page on phones); its first item, "Any", clears the row; `loading` shows a spinner while the options load | `string` |
+| `slider` | One-thumb slider: `min`, `max`, `step`, `formatValue` | `number` |
+| `sliderRange` | Two-thumb slider; dragging back to the full range clears the row | `[number, number]` |
+| `numberRange` | Two number fields, lowest to highest; `prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | Switch with optional `text`; off means no filter | `true` |
+| `custom` | Your own control, drawn by `render` | Whatever you pass to `onChange` |
+
+<ComponentPreview name="filter-panel-types" />
+
+### Custom Rows
+
+`render` receives `{ value, onChange, isMobile, labelId }`. Write the draft with `onChange` (`undefined` clears the row); like every other row it is applied on **Search**. `isMobile` is `true` inside the phone drawer, and `labelId` is the id of the row label, for your control's `aria-labelledby`. By default `undefined`, `null`, `""`, `NaN`, an empty array, or a plain object whose fields are all empty counts as "no filter"; pass `isEmpty` to decide yourself. The star rating above is a custom row:
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## Props API
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | Applied filters (usually from the URL) |
+| `values` | `Record<string, unknown>` | — | Applied filters (usually from the URL) |
 | `onApply` | `(values) => void` | — | Receives the cleaned filter set on Search, Enter or Reset |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }`: `type` picks the control (see Row Types) |
 | `searchKey` / `searchPlaceholder` | `string` | — | Key of the search field; omit to hide it |
 | `alwaysVisible` | `number` | `0` | Rows that stay visible while collapsed (desktop only) |
 | `defaultExpanded` | `boolean` | `false` | Start expanded (desktop only) |

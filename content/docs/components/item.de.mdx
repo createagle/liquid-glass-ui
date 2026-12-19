@@ -28,9 +28,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/item
 ```
 
+## Ladezustand
+
+`loading` kennzeichnet Daten, die noch nicht da sind. Ein leeres `ItemMedia` zeichnet ein Skelett in seiner eigenen Form (ein Quadrat für ein Symbol, den Bildrahmen oder einen Kreis für einen Avatar), `ItemTitle` und `ItemDescription` ohne Text Skelettlinien in ihrer Schriftgröße; Teile, die schon Inhalt haben, etwa ein festes Symbol, zeigen ihn wie gewohnt. Aktionen, Kopf- und Fußzeile ändern sich nie; jeder der drei Teile nimmt auch ein eigenes `loading`. Für Platzhalterzeilen, bevor eine Liste eintrifft, renderst du wie in diesem Beispiel einige Items ohne Daten.
+
+<ComponentPreview name="item-loading" />
+
 ## Props API
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid-Glass-Material passend zum Glaston; `false` rendert eine 100 % opake Fläche. Wechselt auf Glasflächen automatisch zu Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | Automatisch erkannt | Überschreibt den umgebenden Oberflächenkontext manuell |
+| `loading` | `boolean` | `false` | Daten noch nicht da: Medium, Titel und Beschreibung ohne Inhalt zeichnen Skelette, solche mit Inhalt zeigen ihn; diese Teile nehmen auch `loading` zum Überschreiben |

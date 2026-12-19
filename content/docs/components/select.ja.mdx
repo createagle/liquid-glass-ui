@@ -57,7 +57,19 @@ npx shadcn@latest add @liquid-glass/select
 
 <ComponentPreview name="select-in-drawer" />
 
+## 選択肢の非同期読み込み
+
+選択肢をリクエストで取得する場合は、`Select` に `loading` を渡します。トリガーのシェブロンがスピナーに変わり、まだ項目がないリストには読み込み中の行が表示されます。`Combobox` と同じく、すでにある項目はそのまま表示されます。この例ではリストを初めて開いたときにタイムゾーンを取得します。選択肢が届く前に保存済みの値のラベルを表示するには、`items` で渡してください。
+
+<ComponentPreview name="select-loading" />
+
 ## Props API
+
+### `Select`
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `loading` | `boolean` | `false` | 選択肢の読み込み中：トリガーにスピナー、項目のないリストには読み込み中の行を表示 |
 
 ### `SelectTrigger`
 
@@ -90,3 +102,4 @@ npx shadcn@latest add @liquid-glass/select
 | キー | 組み込みテキスト（日本語） |
 | :--- | :--- |
 | `title` | 選択してください |
+| `loading` | 読み込み中… |

@@ -40,6 +40,12 @@ Use `size="sm"` for tighter corner radii and padding in notification summaries o
 
 <ComponentPreview name="card-compact" />
 
+## Loading
+
+`loading` marks data that hasn't arrived yet. `CardTitle`, `CardDescription` and `CardContent` with nothing to show (`undefined`, `null`, `""` or an empty array) draw skeleton lines at the size of their text, so the card keeps its shape; parts that already have content — a fixed title, or the data from the previous load while refreshing — show it as usual. `CardAction` and `CardFooter` never change; each of the three parts also takes its own `loading` to override the card's. In this example the title is fixed; Reload clears the data and loads again, while Refresh keeps it and only spins its button.
+
+<ComponentPreview name="card-loading" />
+
 ## Props API
 
 ### `Card`
@@ -49,3 +55,4 @@ Use `size="sm"` for tighter corner radii and padding in notification summaries o
 | `size` | `'default' \| 'sm'` | `'default'` | Density and corner radius (`26px/22px` default, `20px/16px` for `sm`) |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface. Automatically switches to Over-Glass when placed on a glass surface |
 | `surface` | `'default' \| 'over-glass'` | Auto-detected | Surface context; automatically `'over-glass'` inside glass containers, or pass explicitly to override |
+| `loading` | `boolean` | `false` | Data not here yet: title, description and content with no content draw skeleton lines, parts with content show it; those parts also take `loading` to override |

@@ -1,6 +1,6 @@
 ---
 title: FilterPanel لوحة التصفية
-description: منطقة تصفية قابلة للطي بتصميم Liquid Glass لصفحات القوائم — حقل بحث مع صفوف شرائح اختيار فردي أو متعدد تُحفظ كمسودة حتى النقر على بحث ويمكن إعادة تعيينها بلمسة واحدة.
+description: منطقة تصفية قابلة للطي بتصميم Liquid Glass لصفحات القوائم — حقل بحث مع صفوف من الشرائح والقوائم المنسدلة والمنزلقات ونطاقات الأرقام والمفاتيح أو عناصر تحكم خاصة، تُحفظ كمسودة حتى النقر على بحث ويمكن إعادة تعيينها بلمسة واحدة.
 keywords:
   - FilterPanel
   - تصفية
@@ -8,6 +8,7 @@ keywords:
   - شرائح
   - استعلام
   - صفحة قائمة
+  - منزلق
   - Block
 ---
 
@@ -32,19 +33,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-يُثبّت في `components/blocks/filter-panel/` مع `card` و`drawer` و`input-group` و`toggle-group` و`badge` و`skeleton`.
+يُثبّت في `components/blocks/filter-panel/` مع `card` و`drawer` و`input-group` و`toggle-group` و`input` و`select` و`slider` و`switch` و`badge` و`skeleton`.
 
 ## ملاحظات
 
 يتكامل بسلاسة مع قالب [DataTable](/ar/docs/blocks/data-table): كلاهما يحفظ حالته في عنوان URL.
 
+## أنواع الصفوف
+
+يختار كل صف عنصر التحكم عبر `type`؛ ومن دونه يبقى الصف شرائح كما كان. تعتمد القيمة على النوع. القيمة الفارغة (لم يُختر شيء، أو كلا حقلي الأرقام فارغان، أو أُعيد منزلق النطاق إلى كامل مداه، أو أُطفئ المفتاح) تعني «بلا تصفية» ولا تظهر في `onApply`.
+
+| `type` | عنصر التحكم | القيمة |
+| :--- | :--- | :--- |
+| `chips` (افتراضي) | شرائح الخيارات؛ `multiple` للاختيار المتعدد؛ ويعرض `loading` شرائح نائبة | `string` / `string[]` |
+| `select` | قائمة منسدلة للقوائم الطويلة (صفحة في الدرج على الجوّال)؛ عنصرها الأول «الكل» يمسح الصف؛ ويعرض `loading` مؤشر تحميل أثناء تحميل الخيارات | `string` |
+| `slider` | منزلق بمقبض واحد: `min` و`max` و`step` و`formatValue` | `number` |
+| `sliderRange` | منزلق بمقبضين؛ إعادته إلى كامل المدى تمسح الصف | `[number, number]` |
+| `numberRange` | حقلا أرقام من الأدنى إلى الأعلى؛ `prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | مفتاح مع `text` اختياري؛ الإطفاء يعني بلا تصفية | `true` |
+| `custom` | عنصر تحكم خاص بك يرسمه `render` | أي قيمة تمرّرها إلى `onChange` |
+
+<ComponentPreview name="filter-panel-types" />
+
+### صفوف مخصصة
+
+يتلقى `render` القيم `{ value, onChange, isMobile, labelId }`. اكتب المسودة عبر `onChange` (و`undefined` يمسح الصف)؛ وكأي صف آخر تُطبَّق عند النقر على **بحث**. تكون `isMobile` مساوية لـ `true` داخل درج الجوّال، و`labelId` هو معرّف عنوان الصف لتمرّره إلى `aria-labelledby` في عنصر التحكم. افتراضيًا تُعد `undefined` و`null` و`""` و`NaN` والمصفوفة الفارغة والكائن العادي الذي كل حقوله فارغة «بلا تصفية»؛ مرّر `isEmpty` لتقرر بنفسك. تقييم النجوم أعلاه صف مخصص:
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## واجهة الخصائص (Props API)
 
 | الخاصية | النوع | الافتراضي | الوصف |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | الفلاتر المطبّقة (عادةً من URL) |
+| `values` | `Record<string, unknown>` | — | الفلاتر المطبّقة (عادةً من URL) |
 | `onApply` | `(values) => void` | — | يستلم مجموعة الفلاتر المنظّفة عند البحث أو Enter أو إعادة التعيين |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }`؛ يحدد `type` عنصر التحكم (راجع «أنواع الصفوف») |
 | `searchKey` / `searchPlaceholder` | `string` | — | مفتاح حقل البحث؛ اتركه فارغاً لإخفائه |
 | `alwaysVisible` | `number` | `0` | عدد الصفوف الظاهرة عند الطي (سطح المكتب فقط) |
 | `defaultExpanded` | `boolean` | `false` | البدء في الوضع الموسّع (سطح المكتب فقط) |

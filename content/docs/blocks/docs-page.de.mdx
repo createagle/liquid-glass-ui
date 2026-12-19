@@ -60,8 +60,9 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
   <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
     <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
       <DocsBody>{/* … */}</DocsBody>
+      {/* Inside DocsPage: the pager ends the article, beside the outline */}
+      <ChapterSplitPager previous={…} next={…} className="px-0 md:px-0" />
     </DocsPage>
-    <ChapterSplitPager previous={…} next={…} />
   </ChapterSplitContent>
 </ChapterSplit>
 ```
@@ -69,8 +70,15 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 - Der Inhaltsbereich scrollt selbst: Übergib seinen `scrollRef` an `scrollContainer`, damit Überschriften-Tracking und Sprünge aus dem Inhaltsverzeichnis im Bereich stattfinden.
 - `breakpoint` wird an der Seite selbst gemessen, nicht am Fenster: Der Bereich ist schmaler als der Bildschirm, wähle also einen Wert, der Platz für die Gliederungsspalte lässt (hier `640`).
 - Gib `DocsPage` pro Seite einen `key`, damit die Gliederung beim Seitenwechsel zurückgesetzt wird, und `scrollKey`, um den Bereich nach oben zu scrollen.
+- Setze `ChapterSplitPager` in `DocsPage`, hinter `DocsBody`: Alles in `DocsPage` gehört zum Artikel, daher stehen die Links zurück / weiter am Ende des Artikels neben dem Inhaltsverzeichnis statt am unteren Rand des Bereichs. Wird per URL verlinkt, zeigt die Prop `footer` von `DocsPage` Karten für zurück / weiter an derselben Stelle.
 
 <ComponentPreview name="docs-page-chapter-split" />
+
+## Ladezustand
+
+`loading` hält das Layout der Seite, während ihr Inhalt lädt: `DocsTitle`, `DocsDescription` und `DocsBody` ohne Inhalt zeichnen Skelettlinien in ihrer Schriftgröße, und ein Desktop-Inhaltsverzeichnis ohne Einträge zeigt Platzhaltereinträge. Teile, die schon Inhalt haben, zeigen ihn wie gewohnt – hier kommt der Titel aus der Navigation und erscheint deshalb sofort. Breadcrumb, `footer` und alles andere, was du renderst, ändern sich nie.
+
+<ComponentPreview name="docs-page-loading" />
 
 ## API-Referenz
 
@@ -84,6 +92,7 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 | `breadcrumb` | `ReactNode` | — | Optionale Breadcrumb-Zeile über dem Artikeltitel |
 | `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Optionale Karten für vorherige/nächste Seite |
 | `breakpoint` | `number \| string` | `768` | Eigenbreite der DocsPage, ab der die Desktop-TOC-Spalte die mobile TOC-Leiste ersetzt (px oder beliebige CSS-Länge) |
+| `loading` | `boolean` | `false` | Titel, Beschreibung und Körper ohne Inhalt sowie ein Desktop-Inhaltsverzeichnis ohne Einträge zeigen Platzhalter; was Inhalt hat, zeigt ihn |
 | `disableMotion` | `boolean` | geerbt (`false`) | Deaktiviert Übergänge von Schiene/Popover |
 
 {/* i18n:auto */}

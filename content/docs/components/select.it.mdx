@@ -59,7 +59,19 @@ Su smartphone, `Select` dentro un drawer inferiore si apre come [pagina successi
 
 <ComponentPreview name="select-in-drawer" />
 
+## Caricamento delle opzioni
+
+Quando le opzioni arrivano da una richiesta, passa `loading` a `Select`: il trigger mostra un indicatore al posto della freccia e un elenco ancora senza elementi mostra una riga di caricamento; gli elementi già presenti restano, come in `Combobox`. Questo esempio recupera i fusi orari la prima volta che si apre l’elenco. Per mostrare l’etichetta di un valore salvato prima che arrivino le opzioni, passala in `items`.
+
+<ComponentPreview name="select-loading" />
+
 ## Props API
+
+### `Select`
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `loading` | `boolean` | `false` | Opzioni in caricamento: indicatore nel trigger; un elenco senza elementi mostra una riga di caricamento |
 
 ### `SelectTrigger`
 
@@ -92,3 +104,4 @@ Su smartphone, `Select` dentro un drawer inferiore si apre come [pagina successi
 | Chiave | Testo integrato (Italiano) |
 | :--- | :--- |
 | `title` | Seleziona |
+| `loading` | Caricamento… |

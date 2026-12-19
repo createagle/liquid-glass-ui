@@ -40,6 +40,12 @@ npx shadcn@latest add @liquid-glass/chart
 
 <ComponentPreview name="chart-donut-demo" />
 
+## التحميل
+
+يرسم `loading` في `ChartContainer` صفًا من الأعمدة الهيكلية في منطقة المخطط بالحجم نفسه. لا يرى الحاوي بيانات المخطط، لذا مرّره فقط ما دامت البيانات لم تصل (`loading={!data}`): عند التحديث أبقِ المخطط الحالي واعرض التقدم في مكان آخر، مثل زر Refresh في هذا المثال باستخدام `loading` الخاص بـ `Button`.
+
+<ComponentPreview name="chart-loading" />
+
 ## Props API
 
 ### ChartContainer
@@ -48,6 +54,7 @@ npx shadcn@latest add @liquid-glass/chart
 | :--- | :--- | :--- | :--- |
 | `config` | `ChartConfig` | — | يحدد `label` و`icon` و`color` (أو `theme` لـ `light`/`dark`) لكل مفتاح بيانات، مولّدًا متغيرات CSS `--color-<key>` |
 | `initialDimension` | `{ width: number; height: number }` | `320 × 200` | أبعاد احتياطية قبل قياس التخطيط الأولي |
+| `loading` | `boolean` | `false` | أعمدة هيكلية بدل المخطط بالحجم نفسه؛ مرّره فقط ما دامت البيانات لم تصل |
 
 ### ChartTooltipContent
 

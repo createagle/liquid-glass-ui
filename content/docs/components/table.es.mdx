@@ -75,6 +75,12 @@ const tree = useTableTree({
 
 <ComponentPreview name="table-tree" />
 
+## Carga
+
+`loading` indica filas que aún no han llegado: un `TableBody` sin filas (`undefined`, `null` o un array vacío) muestra `loadingRows` filas de marcador (5 por defecto). En la vista de lista, las barras quedan bajo la cabecera y siguen sus clases de visibilidad y alineación (`hidden sm:table-cell`, `text-end`); en la vista de cuadrícula, cada tarjeta de marcador conserva los nombres de campo de la cabecera. Las filas que ya están, como las de la página anterior mientras carga la siguiente, se quedan igual, al igual que la cabecera, el pie y el título. No renderices la fila de “sin resultados” mientras carga, o contará como fila.
+
+<ComponentPreview name="table-loading" />
+
 ## Props API
 
 | Prop | Tipo | Predeterminado | Descripción |
@@ -84,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Escritorio `'list'` / Móvil `'grid'` | Modo inicial (o fijo si `showViewToggle` es `false`): tabla `'list'` o tarjetas `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Muestra el menú desplegable Lista / Cuadrícula sobre la tabla (icono + nombre en escritorio, solo icono en móvil) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Número de columnas por fila según el punto de ruptura en modo cuadrícula |
+| `loading` | `boolean` | `false` | Filas aún no disponibles: un cuerpo sin filas muestra filas de marcador (tarjetas en la vista de cuadrícula); las filas existentes se quedan |
+| `loadingRows` | `number` | `5` | Número de filas / tarjetas de marcador durante `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Nombre del campo en la vista de cuadrícula (por defecto, el encabezado sobre la celda). Las celdas vacías no aparecen en la tarjeta; la primera celda mostrada es el título |
 | `TableRow` (`depth`) | `number` | `0` | Nivel del árbol (`0` = raíz). Sangra `TableExpandButton` en la vista de lista y anida tarjetas en la de cuadrícula |
 | `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Botón de expandir de las filas del árbol; `expandable={false}` deja un hueco del mismo ancho |

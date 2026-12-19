@@ -23,3 +23,12 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## عنصر نائب للنص (SkeletonText)
+
+يحلّ `SkeletonText` محل النص. كل سطر بارتفاع سطر واحد من الخط المحيط وفيه شريط بارتفاع الحروف تقريبًا، فيحتفظ العنوان أو الفقرة بارتفاعه أثناء التحميل ولا يقفز شيء عند وصول النص. لا يعرض إلا عناصر `<span>`، لذا يصلح داخل `<p>` والعناوين. اضبط العرض عبر `className` (`w-[8em]` و`w-full`…). تستخدمه خصائص `loading` في Card وItem وTable وTree وDocsPage وغيرها لرسم العناصر النائبة. ولا ترسم إلا مكان ما لم يصل بعد، فالجزء الذي له محتوى بالفعل يعرضه. والتحقق الذي تستخدمه، `hasContent(node)`، مُصدَّر أيضًا لمكوّناتك الخاصة.
+
+<ComponentPreview name="skeleton-text" />
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `lines` | `number` | `1` | عدد الأسطر؛ عند تعددها يكون الأخير أقصر |

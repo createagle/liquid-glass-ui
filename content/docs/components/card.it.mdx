@@ -40,6 +40,12 @@ Usa `size="sm"` per raggi e padding più compatti in riepiloghi di notifiche o w
 
 <ComponentPreview name="card-compact" />
 
+## Caricamento
+
+`loading` indica dati non ancora arrivati. `CardTitle`, `CardDescription` e `CardContent` senza contenuto (`undefined`, `null`, `""` o un array vuoto) disegnano linee scheletro della dimensione del proprio testo, così la scheda mantiene la sua forma; le parti che hanno già un contenuto — un titolo fisso, o i dati del caricamento precedente durante un aggiornamento — lo mostrano come sempre. `CardAction` e `CardFooter` non cambiano mai; ciascuna delle tre parti accetta anche un proprio `loading` che sostituisce quello della scheda. Qui il titolo è fisso; Reload svuota i dati e ricarica, mentre Refresh li mantiene e fa girare solo il suo pulsante.
+
+<ComponentPreview name="card-loading" />
+
 ## Props API
 
 ### `Card`
@@ -49,3 +55,4 @@ Usa `size="sm"` per raggi e padding più compatti in riepiloghi di notifiche o w
 | `size` | `'default' \| 'sm'` | `'default'` | Densità e raggio degli angoli (`26px/22px` predefinito, `20px/16px` per `sm`) |
 | `glass` | `boolean` | `true` | Materiale Liquid Glass reattivo alla tinta vetro; `false` renderizza una superficie 100% opaca. Passa automaticamente a Over-Glass su una superficie in vetro |
 | `surface` | `'default' \| 'over-glass'` | Rilevato automaticamente | Contesto di superficie; `'over-glass'` automaticamente nei contenitori in vetro, oppure passa esplicitamente per sovrascrivere |
+| `loading` | `boolean` | `false` | Dati non ancora arrivati: titolo, descrizione e contenuto vuoti disegnano linee scheletro, quelli con contenuto lo mostrano; queste parti accettano anche `loading` per sostituirlo |

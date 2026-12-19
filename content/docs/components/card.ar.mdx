@@ -40,6 +40,12 @@ npx shadcn@latest add @liquid-glass/card
 
 <ComponentPreview name="card-compact" />
 
+## التحميل
+
+يشير `loading` إلى بيانات لم تصل بعد. ترسم `CardTitle` و`CardDescription` و`CardContent` التي لا محتوى لها (`undefined` أو `null` أو `""` أو مصفوفة فارغة) خطوطًا هيكلية بحجم نصها، فتحتفظ البطاقة بشكلها؛ أما الأجزاء التي لها محتوى بالفعل — كعنوان ثابت، أو بيانات التحميل السابق أثناء التحديث — فتعرضه كالمعتاد. لا يتغير `CardAction` و`CardFooter` أبدًا، ويقبل كل جزء من الأجزاء الثلاثة `loading` خاصًا به يتجاوز إعداد البطاقة. العنوان في هذا المثال ثابت؛ يمسح Reload البيانات ويعيد التحميل، بينما يحتفظ Refresh بها ولا يدور إلا زره.
+
+<ComponentPreview name="card-loading" />
+
 ## Props API
 
 ### `Card`
@@ -49,3 +55,4 @@ npx shadcn@latest add @liquid-glass/card
 | `size` | `'default' \| 'sm'` | `'default'` | الكثافة ونصف قطر الزوايا (`26px/22px` افتراضيًا، و`20px/16px` مع `sm`) |
 | `glass` | `boolean` | `true` | مادة Liquid Glass تتفاعل مع تظليل الزجاج؛ `false` يعرض سطحًا معتمًا 100%. يتحول تلقائيًا إلى Over-Glass عند وضعه على سطح زجاجي |
 | `surface` | `'default' \| 'over-glass'` | كشف تلقائي | سياق السطح؛ يكون `'over-glass'` تلقائيًا داخل الحاويات الزجاجية أو يُمرّر صراحةً للتجاوز |
+| `loading` | `boolean` | `false` | البيانات لم تصل بعد: يرسم العنوان والوصف والمحتوى الخالية خطوطًا هيكلية، ويعرض ما له محتوى محتواه؛ وتقبل هذه الأجزاء `loading` أيضًا للتجاوز |

@@ -75,6 +75,12 @@ const tree = useTableTree({
 
 <ComponentPreview name="table-tree" />
 
+## Caricamento
+
+`loading` indica righe non ancora arrivate: un `TableBody` senza righe (`undefined`, `null` o un array vuoto) mostra `loadingRows` righe segnaposto (5 per impostazione predefinita). Nella vista elenco le barre stanno sotto l’intestazione e ne seguono le classi di visibilità e allineamento (`hidden sm:table-cell`, `text-end`); nella vista a griglia ogni scheda segnaposto mantiene i nomi dei campi dell’intestazione. Le righe già presenti, come quelle della pagina precedente mentre si carica la successiva, restano visibili, così come intestazione, piè e didascalia. Non visualizzare la riga “nessun risultato” durante il caricamento, altrimenti conta come riga.
+
+<ComponentPreview name="table-loading" />
+
 ## Props API
 
 | Prop | Tipo | Predefinito | Descrizione |
@@ -84,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Modalità iniziale (o fissa se `showViewToggle` è `false`): tabella `'list'` o schede `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Mostra il menu a discesa Elenco / Griglia sopra la tabella (icona + nome su desktop, solo icona su mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Colonne per riga in base al breakpoint dispositivo in modalità griglia |
+| `loading` | `boolean` | `false` | Righe non ancora arrivate: un corpo senza righe mostra righe segnaposto (schede nella vista a griglia); le righe presenti restano |
+| `loadingRows` | `number` | `5` | Numero di righe / schede segnaposto durante `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Nome del campo nella vista griglia (predefinito: l’intestazione sopra la cella). Le celle vuote non compaiono nella scheda; la prima cella mostrata ne è il titolo |
 | `TableRow` (`depth`) | `number` | `0` | Livello nell’albero (`0` = radice). Fa rientrare `TableExpandButton` nella vista elenco e annida le schede nella griglia |
 | `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Pulsante di espansione delle righe dell’albero; `expandable={false}` lascia uno spazio vuoto della stessa larghezza |

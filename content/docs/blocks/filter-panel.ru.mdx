@@ -1,6 +1,6 @@
 ---
 title: FilterPanel Панель фильтров
-description: Сворачиваемая область фильтров Liquid Glass для страниц списков — поле поиска и строки чипов одиночного или множественного выбора, сохраняемые как черновик до нажатия «Найти» и сбрасываемые одним касанием.
+description: Сворачиваемая область фильтров Liquid Glass для страниц списков — поле поиска и строки чипов, выпадающих списков, ползунков, числовых диапазонов, переключателей или собственных элементов, сохраняемые как черновик до нажатия «Найти» и сбрасываемые одним касанием.
 keywords:
   - FilterPanel
   - Фильтр
@@ -8,6 +8,7 @@ keywords:
   - Чипы
   - Запрос
   - Список
+  - Ползунок
   - Block
 ---
 
@@ -32,19 +33,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-Устанавливается в `components/blocks/filter-panel/` вместе с `card`, `drawer`, `input-group`, `toggle-group`, `badge` и `skeleton`.
+Устанавливается в `components/blocks/filter-panel/` вместе с `card`, `drawer`, `input-group`, `toggle-group`, `input`, `select`, `slider`, `switch`, `badge` и `skeleton`.
 
 ## Примечания
 
 Отлично сочетается с блоком [DataTable](/ru/docs/blocks/data-table): оба хранят состояние в URL.
 
+## Типы строк
+
+Каждая строка выбирает элемент управления через `type`; без него строка, как и раньше, состоит из чипов. Значение зависит от типа. Пустое значение (ничего не выбрано, оба числовых поля пусты, ползунок диапазона возвращён на весь диапазон, переключатель выключен) означает «без фильтра» и не попадает в `onApply`.
+
+| `type` | Элемент | Значение |
+| :--- | :--- | :--- |
+| `chips` (по умолчанию) | Чипы вариантов; `multiple` — множественный выбор; `loading` показывает чипы-заглушки | `string` / `string[]` |
+| `select` | Выпадающий список для длинных списков (на телефоне — страница шторки); первый пункт «Любой» очищает строку; `loading` показывает индикатор, пока загружаются варианты | `string` |
+| `slider` | Ползунок с одним бегунком: `min`, `max`, `step`, `formatValue` | `number` |
+| `sliderRange` | Ползунок с двумя бегунками; возврат на весь диапазон очищает строку | `[number, number]` |
+| `numberRange` | Два числовых поля, от меньшего к большему; `prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | Переключатель с необязательным `text`; выключен — без фильтра | `true` |
+| `custom` | Собственный элемент, который рисует `render` | То, что вы передаёте в `onChange` |
+
+<ComponentPreview name="filter-panel-types" />
+
+### Пользовательские строки
+
+`render` получает `{ value, onChange, isMobile, labelId }`. Черновик записывается через `onChange` (`undefined` очищает строку) и, как в любой другой строке, применяется кнопкой **Найти**. `isMobile` равен `true` внутри шторки на телефоне, а `labelId` — id заголовка строки для `aria-labelledby` вашего элемента. По умолчанию «без фильтра» — это `undefined`, `null`, `""`, `NaN`, пустой массив или простой объект, все поля которого пусты; передайте `isEmpty`, чтобы решать самим. Оценка звёздами выше — пользовательская строка:
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## API пропсов
 
 | Проп | Тип | По умолчанию | Описание |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | Применённые фильтры (обычно из URL) |
+| `values` | `Record<string, unknown>` | — | Применённые фильтры (обычно из URL) |
 | `onApply` | `(values) => void` | — | Получает очищенный набор фильтров при Найти, Enter или Сбросить |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }`; `type` задаёт элемент (см. «Типы строк») |
 | `searchKey` / `searchPlaceholder` | `string` | — | Ключ поля поиска; не указывайте, чтобы скрыть его |
 | `alwaysVisible` | `number` | `0` | Число строк, видимых в свёрнутом состоянии (только десктоп) |
 | `defaultExpanded` | `boolean` | `false` | Открыть развёрнутой по умолчанию (только десктоп) |

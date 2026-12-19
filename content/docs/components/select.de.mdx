@@ -59,7 +59,19 @@ Auf Smartphones öffnet sich `Select` in einem unteren Drawer als [nächste Seit
 
 <ComponentPreview name="select-in-drawer" />
 
+## Optionen nachladen
+
+Kommen die Optionen aus einer Anfrage, übergib `loading` an `Select`: Der Auslöser zeigt statt seines Pfeils einen Spinner, und eine Liste ohne Einträge zeigt eine Ladezeile; vorhandene Einträge bleiben stehen, wie bei `Combobox`. Dieses Beispiel lädt die Zeitzonen beim ersten Öffnen der Liste. Um das Label eines gespeicherten Werts anzuzeigen, bevor die Optionen eintreffen, übergib es in `items`.
+
+<ComponentPreview name="select-loading" />
+
 ## Props API
+
+### `Select`
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `loading` | `boolean` | `false` | Optionen laden noch: Spinner im Auslöser; eine Liste ohne Einträge zeigt eine Ladezeile |
 
 ### `SelectTrigger`
 
@@ -92,3 +104,4 @@ Auf Smartphones öffnet sich `Select` in einem unteren Drawer als [nächste Seit
 | Schlüssel | Integrierter Text (Deutsch) |
 | :--- | :--- |
 | `title` | Auswählen |
+| `loading` | Wird geladen… |

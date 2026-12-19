@@ -40,6 +40,12 @@ Utilisez `size="sm"` pour des coins et marges internes plus compacts dans les r�
 
 <ComponentPreview name="card-compact" />
 
+## Chargement
+
+`loading` signale des données pas encore arrivées. `CardTitle`, `CardDescription` et `CardContent` sans contenu (`undefined`, `null`, `""` ou un tableau vide) dessinent des lignes squelettes à la taille de leur texte, la carte garde donc sa forme ; les parties qui ont déjà un contenu — un titre fixe, ou les données du chargement précédent pendant une actualisation — l’affichent normalement. `CardAction` et `CardFooter` ne changent jamais ; chacune de ces trois parties accepte aussi son propre `loading` pour remplacer celui de la carte. Ici le titre est fixe ; Reload vide les données et recharge, tandis que Refresh les garde et ne fait tourner que son bouton.
+
+<ComponentPreview name="card-loading" />
+
 ## Props API
 
 ### `Card`
@@ -49,3 +55,4 @@ Utilisez `size="sm"` pour des coins et marges internes plus compacts dans les r�
 | `size` | `'default' \| 'sm'` | `'default'` | Densité et rayon d'angle (`26px/22px` par défaut, `20px/16px` pour `sm`) |
 | `glass` | `boolean` | `true` | Matériau Liquid Glass réagissant à la teinte du verre ; `false` rend une surface 100 % opaque. Passe automatiquement en Over-Glass sur une surface en verre |
 | `surface` | `'default' \| 'over-glass'` | Détecté automatiquement | Contexte de surface ; `'over-glass'` automatiquement dans les conteneurs en verre, ou passez-le explicitement pour le remplacer |
+| `loading` | `boolean` | `false` | Données pas encore là : titre, description et contenu vides dessinent des lignes squelettes, ceux qui ont un contenu l’affichent ; ces parties acceptent aussi `loading` pour le remplacer |

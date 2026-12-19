@@ -76,6 +76,12 @@ const tree = useTableTree({
 
 <ComponentPreview name="table-tree" />
 
+## 載入中
+
+`loading` 表示行資料還沒拿到：`TableBody` 沒有行（`undefined`、`null` 或空陣列）時顯示 `loadingRows` 行佔位（預設 5 行）。列表檢視中骨架條對齊表頭，並沿用表頭儲存格的顯隱與對齊類別名稱（`hidden sm:table-cell`、`text-end`）；網格檢視中每張佔位卡片保留表頭裡的欄位名稱。已有的行（例如換頁時上一頁的資料）照常顯示，表頭、表尾與標題也不變。載入期間不要渲染「無資料」行，否則它也算作內容。
+
+<ComponentPreview name="table-loading" />
+
 ## Props API
 
 | 屬性 | 類型 | 預設值 | 說明 |
@@ -85,6 +91,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | 桌面 `'list'` / 行動 `'grid'` | 初始（或未開啟切換時固定的）展示形態：`'list'` 表格列表或 `'grid'` 響應式卡片網格 |
 | `showViewToggle` | `boolean` | `false` | 是否在上方顯示列表 / 網格切換下拉選單（桌面顯示圖示與目前檢視名，行動端僅圖示） |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 網格模式下各裝置斷點每列卡片數量 |
+| `loading` | `boolean` | `false` | 行資料還沒拿到：表體沒有行時顯示佔位行（網格檢視為佔位卡片），已有的行照常顯示 |
+| `loadingRows` | `number` | `5` | `loading` 時佔位列 / 卡片的數量 |
 | `TableCell` (`label`) | `ReactNode` | — | 卡片檢視中的欄位名稱，預設取儲存格上方的表頭。空儲存格不在卡片中顯示，第一個顯示的儲存格為卡片標題 |
 | `TableRow` (`depth`) | `number` | `0` | 樹狀層級（`0` 為頂層）：表格檢視中讓 `TableExpandButton` 縮排，卡片檢視中巢狀卡片 |
 | `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | 樹狀列的展開按鈕；`expandable={false}` 時保留同寬空位 |

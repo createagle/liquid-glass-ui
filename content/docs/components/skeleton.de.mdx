@@ -23,3 +23,12 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## Textplatzhalter (SkeletonText)
+
+`SkeletonText` steht für Text. Jede Zeile ist eine Zeilenhöhe der umgebenden Schrift mit einem Balken etwa in Buchstabenhöhe, sodass Titel oder Absatz beim Laden ihre Höhe behalten und nichts springt, wenn der Text eintrifft. Es rendert nur `<span>`s und passt daher auch in `<p>` und Überschriften. Die Breite setzt du mit `className` (`w-[8em]`, `w-full` …). Die `loading`-Props von Card, Item, Table, Tree, DocsPage und anderen zeichnen ihre Platzhalter damit. Sie füllen nur aus, was noch nicht da ist: Ein Teil, der schon Inhalt hat, zeigt ihn. Die Prüfung, die sie verwenden, `hasContent(node)`, wird für eigene Komponenten ebenfalls exportiert.
+
+<ComponentPreview name="skeleton-text" />
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `lines` | `number` | `1` | Anzahl der Zeilen; bei mehreren ist die letzte kürzer |

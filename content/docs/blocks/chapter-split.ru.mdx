@@ -148,6 +148,12 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 </ChapterSplit>
 ```
 
+## Загрузка
+
+`loading` у `ChapterSplitList` рисует строки-заглушки в форме `ChapterSplitItem` — заголовок, у некоторых со второй строкой, — пока у него нет дочерних элементов (`undefined`, `null` или пустой массив). Пункты, которые уже есть, остаются на месте, как и заголовок, `header` и `footer`.
+
+<ComponentPreview name="chapter-split-loading" />
+
 ## API пропсов
 
 ### `ChapterSplit`
@@ -170,6 +176,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | `title` | `ReactNode` | встроенный текст | Заголовок и доступное имя панели; `null` скрывает его (тогда передайте `aria-label`) |
 | `header` / `footer` | `ReactNode` | — | Под заголовком (обложка, прогресс, поиск) / закреплено под областью прокрутки |
 | `glass` | `boolean` | — | Материал панели; если не задан, наследуется от `ChapterSplit` |
+| `loading` | `boolean` | `false` | Строки-заглушки в форме `ChapterSplitItem`, пока нет дочерних элементов; имеющиеся пункты остаются |
 
 ### `ChapterSplitContent`
 

@@ -40,6 +40,12 @@ npx shadcn@latest add @liquid-glass/chart
 
 <ComponentPreview name="chart-donut-demo" />
 
+## Loading
+
+`ChartContainer`'s `loading` draws a row of skeleton bars in the chart area, at the same size. The container can't see the chart's data, so pass it only while there is no data yet (`loading={!data}`): when refreshing, keep the current chart and show progress elsewhere, like the Refresh button here with `Button`'s own `loading`.
+
+<ComponentPreview name="chart-loading" />
+
 ## Props API
 
 ### ChartContainer
@@ -48,6 +54,7 @@ npx shadcn@latest add @liquid-glass/chart
 | :--- | :--- | :--- | :--- |
 | `config` | `ChartConfig` | — | Defines `label`, `icon`, and `color` (or `theme` for `light`/`dark`) per data key, generating `--color-<key>` CSS variables |
 | `initialDimension` | `{ width: number; height: number }` | `320 × 200` | Fallback dimensions prior to initial layout measurement |
+| `loading` | `boolean` | `false` | Skeleton bars in place of the chart, same size; pass it only while there is no data yet |
 
 ### ChartTooltipContent
 

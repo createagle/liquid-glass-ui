@@ -9,6 +9,7 @@ import {
   FolderOpenIcon,
   ImageIcon,
   LockIcon,
+  RotateCwIcon,
   UsersIcon,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -98,6 +99,63 @@ export function TreeLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
         />
       </CardContent>
     </Card>
+  );
+}
+
+export function TreeLoadingDemo({ glass = true }: { glass?: boolean }) {
+  const [files, setFiles] = React.useState<typeof FILES>([]);
+  const [departments, setDepartments] = React.useState<typeof DEPARTMENTS>([]);
+  const [loading, setLoading] = React.useState(true);
+  const uid = React.useId();
+
+  // Stand-in for a request: both lists arrive after 1.5 s
+  const load = React.useCallback(() => {
+    setFiles([]);
+    setDepartments([]);
+    setLoading(true);
+    const timer = window.setTimeout(() => {
+      setFiles(FILES);
+      setDepartments(DEPARTMENTS);
+      setLoading(false);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  React.useEffect(load, [load]);
+
+  return (
+    <div className="flex w-full max-w-xs flex-col items-start gap-4">
+      <Button glass={glass} size="sm" variant="outline" loading={loading} onClick={load}>
+        <RotateCwIcon />
+        Reload
+      </Button>
+      <Card glass={glass} className="w-full gap-3">
+        <CardHeader>
+          <CardTitle>Project</CardTitle>
+        </CardHeader>
+        <CardContent className="px-2.5 md:px-2">
+          <Tree
+            aria-label="Project files"
+            data={files}
+            loading={loading}
+            defaultExpandedIds={['components']}
+            showSelectedCheck={false}
+            renderIcon={(node, { expanded: open }) => <FileIcon node={node} expanded={open} />}
+          />
+        </CardContent>
+      </Card>
+      <Field>
+        <FieldLabel htmlFor={`${uid}-department`}>Department</FieldLabel>
+        <TreeSelect
+          id={`${uid}-department`}
+          glass={glass}
+          className="w-full"
+          data={departments}
+          loading={loading}
+          title="Department"
+          placeholder="Select a department"
+        />
+      </Field>
+    </div>
   );
 }
 

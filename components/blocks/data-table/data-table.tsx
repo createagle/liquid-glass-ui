@@ -41,6 +41,7 @@ import {
   useLiquidGlassTranslation,
   type LiquidGlassLocaleInput,
 } from "@/components/ui/liquid-glass-provider"
+import { SkeletonText } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import {
   Table,
@@ -978,6 +979,11 @@ export function DataTable<TData extends RowData>({
   const pinningKey = `${effectivePinning.start.join(",")}|${effectivePinning.end.join(",")}`
   const visibilityKey = visibleLeafColumns.map((column) => column.id).join(",")
   const rows = table.getRowModel().rows
+  // 首次加载（还没有任何行）时画骨架占位；已有数据再刷新时保留旧数据、盖一层转圈。
+  const showPlaceholder = loading && rows.length === 0
+  const placeholderDataColumns = visibleLeafColumns.filter(
+    (column) => !isUtilityColumn(column)
+  )
   const options = filterOptions as
     | Record<string, DataFilterOption | undefined>
     | undefined
@@ -1557,6 +1563,24 @@ export function DataTable<TData extends RowData>({
                 >
                   {rows.length > 0 ? (
                     renderGridBody()
+                  ) : showPlaceholder ? (
+                    <div
+                      data-slot="data-table-grid"
+                      style={gridColumnsStyle}
+                      className={GRID_LEVEL_CLASS}
+                    >
+                      {Array.from(
+                        { length: Math.min(Math.max(pageSize, 1), 8) },
+                        (_, index) => (
+                          <DataTablePlaceholderCard
+                            key={index}
+                            index={index}
+                            glass={glass}
+                            columns={placeholderDataColumns}
+                          />
+                        )
+                      )}
+                    </div>
                   ) : (
                     <Card
                       size="sm"
@@ -1604,7 +1628,7 @@ export function DataTable<TData extends RowData>({
                     </Table>
                   ) : null}
                 </div>
-                {loading && (
+                {loading && !showPlaceholder && (
                   <div className="absolute inset-0 z-20 grid place-items-center rounded-[22px] bg-white/35 md:rounded-[14px] dark:bg-black/30">
                     <Spinner className="size-6" />
                   </div>
@@ -1705,6 +1729,33 @@ export function DataTable<TData extends RowData>({
                           <VirtualSpacer height={listPadBottom} colSpan={visibleLeafColumns.length} />
                         ) : null}
                       </>
+                    ) : showPlaceholder ? (
+                      Array.from(
+                        { length: Math.min(Math.max(pageSize, 1), 10) },
+                        (_, rowIndex) => (
+                          <TableRow
+                            key={rowIndex}
+                            aria-hidden="true"
+                            data-placeholder=""
+                            className="hover:bg-transparent"
+                          >
+                            {renderedLeafColumns.map((column, columnIndex) => (
+                              <TableCell key={column.id}>
+                                {isUtilityColumn(column) ? null : (
+                                  <SkeletonText
+                                    className={cn(
+                                      placeholderWidth(rowIndex, columnIndex),
+                                      PLACEHOLDER_ALIGN[
+                                        column.columnDef.meta?.align ?? "start"
+                                      ]
+                                    )}
+                                  />
+                                )}
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        )
+                      )
                     ) : (
                       <TableRow className="hover:bg-transparent">
                         <TableCell
@@ -1739,7 +1790,7 @@ export function DataTable<TData extends RowData>({
                     </TableFooter>
                   ) : null}
                 </Table>
-                {loading && (
+                {loading && !showPlaceholder && (
                   <div className="absolute inset-0 z-30 grid place-items-center rounded-[22px] bg-white/35 md:rounded-[14px] dark:bg-black/30">
                     <Spinner className="size-6" />
                   </div>
@@ -2039,6 +2090,86 @@ function prependSummaryCell(node: React.ReactNode): React.ReactNode {
 }
 
 /** 卡片网格的一层：按断点排列每行卡片数。 */
+/** 拖动柄、勾选、操作这类列没有文字，骨架占位里留空。判断同网格卡片的 `isActionCell`。 */
+function isUtilityColumn(column: {
+  id: string
+  accessorFn?: unknown
+  columnDef: { header?: unknown; meta?: { title?: unknown } }
+}) {
+  return (
+    column.id === DRAG_COLUMN_ID ||
+    column.id === "select" ||
+    column.id === "actions" ||
+    (!column.accessorFn &&
+      !column.columnDef.meta?.title &&
+      typeof column.columnDef.header !== "string")
+  )
+}
+
+/** 骨架条的宽度：按行列错开，避免排成整齐的方块。 */
+const PLACEHOLDER_WIDTHS = ["w-[72%]", "w-[48%]", "w-[60%]", "w-[38%]", "w-[54%]"]
+
+function placeholderWidth(row: number, column: number) {
+  return PLACEHOLDER_WIDTHS[(column * 2 + row) % PLACEHOLDER_WIDTHS.length]
+}
+
+/** 骨架条跟随列的 `meta.align` 对齐。 */
+const PLACEHOLDER_ALIGN: Record<DataTableAlign, string | undefined> = {
+  start: undefined,
+  center: "mx-auto",
+  end: "ms-auto",
+}
+
+/** 网格视图首次加载时的骨架卡片：标题一条，字段名照常显示、值画成骨架条。 */
+function DataTablePlaceholderCard<TData extends RowData>({
+  index,
+  glass,
+  columns,
+}: {
+  index: number
+  glass: boolean
+  columns: DataTableColumn<TData>[]
+}) {
+  const fields = columns.slice(1)
+  return (
+    <Card
+      size="sm"
+      glass={glass}
+      aria-hidden="true"
+      data-slot="data-table-card"
+      data-placeholder=""
+      className="gap-2.5"
+    >
+      <div className="@container/table-card relative z-10 flex min-w-0 flex-1 flex-col gap-2.5">
+        <div className="px-(--card-spacing) font-heading text-[15px] leading-snug md:text-[14px]">
+          <SkeletonText className={index % 2 ? "w-[50%]" : "w-[64%]"} />
+        </div>
+        {fields.length > 0 ? (
+          <div className={CARD_SECTION_CLASS}>
+            <div className={CARD_FIELDS_CLASS}>
+              {fields.map((column, fieldIndex) => (
+                <div
+                  key={column.id}
+                  className="flex min-w-0 items-baseline justify-between gap-3 @[260px]/table-card:flex-col @[260px]/table-card:items-start @[260px]/table-card:gap-0.5"
+                >
+                  <span className="shrink-0 text-[12px] leading-snug text-muted-foreground md:text-[11px]">
+                    {getReadableTitle(column) ?? column.id}
+                  </span>
+                  <span className="flex min-w-0 flex-1 justify-end text-[13.5px] leading-snug @[260px]/table-card:w-full @[260px]/table-card:justify-start md:text-[12.5px]">
+                    <SkeletonText
+                      className={placeholderWidth(index, fieldIndex + 1)}
+                    />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </Card>
+  )
+}
+
 const GRID_LEVEL_CLASS =
   "grid gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
 

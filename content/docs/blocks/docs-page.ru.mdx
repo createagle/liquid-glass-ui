@@ -60,8 +60,9 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
   <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
     <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
       <DocsBody>{/* … */}</DocsBody>
+      {/* Inside DocsPage: the pager ends the article, beside the outline */}
+      <ChapterSplitPager previous={…} next={…} className="px-0 md:px-0" />
     </DocsPage>
-    <ChapterSplitPager previous={…} next={…} />
   </ChapterSplitContent>
 </ChapterSplit>
 ```
@@ -69,8 +70,15 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 - Панель содержимого прокручивается сама: передайте её `scrollRef` в `scrollContainer`, чтобы отслеживание заголовков и переходы из оглавления работали внутри панели.
 - `breakpoint` измеряется по ширине самой страницы, а не окна: панель уже экрана, поэтому выберите значение, при котором помещается колонка оглавления (в примере `640`).
 - Передавайте `DocsPage` свой `key` для каждой страницы, чтобы оглавление сбрасывалось при смене страницы, и `scrollKey`, чтобы панель возвращалась наверх.
+- Поместите `ChapterSplitPager` внутрь `DocsPage`, после `DocsBody`: всё внутри `DocsPage` входит в статью, поэтому ссылки «назад» / «далее» оказываются в конце статьи рядом с оглавлением, а не вдоль нижнего края панели. Если переходы идут по URL, свойство `footer` у `DocsPage` выводит карточки «назад» / «далее» в том же месте.
 
 <ComponentPreview name="docs-page-chapter-split" />
+
+## Загрузка
+
+`loading` сохраняет макет страницы, пока загружается её содержимое: `DocsTitle`, `DocsDescription` и `DocsBody` без содержимого рисуют скелетные линии своего размера текста, а оглавление на компьютере без пунктов показывает пункты-заглушки. Части, у которых содержимое уже есть, показывают его как обычно: здесь заголовок берётся из навигации, поэтому виден сразу. Хлебные крошки, `footer` и всё остальное, что вы выводите, не меняются.
+
+<ComponentPreview name="docs-page-loading" />
 
 ## Справочник API
 
@@ -84,6 +92,7 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 | `breadcrumb` | `ReactNode` | — | Необязательные хлебные крошки над заголовком статьи |
 | `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Необязательные карточки перехода к предыдущей/следующей странице |
 | `breakpoint` | `number \| string` | `768` | Собственная ширина DocsPage, при которой десктопная колонка оглавления заменяет мобильную полосу (px или длина CSS) |
+| `loading` | `boolean` | `false` | Пустые заголовок, описание и тело, а также оглавление на компьютере без пунктов показывают заглушки; непустые части показывают своё |
 | `disableMotion` | `boolean` | наследуется (`false`) | Отключает переходы направляющей/поповера |
 
 {/* i18n:auto */}

@@ -71,6 +71,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## التحميل
+
+يشير `loading` إلى شجرة لم تصل بياناتها بعد: طالما كانت `data` فارغة ترسم صفوفًا نائبة — مخططًا قصيرًا على سطح المكتب وقائمة مجمّعة على الهاتف — وتبقى العقد الموجودة كما هي. يقبل `TreeSelect` الخاصية نفسها: يعرض المشغّل مؤشر تحميل وتعرض القائمة الصفوف النائبة نفسها. للأبناء المحمّلة عند الطلب استخدم `loadData` بدلًا من ذلك، فلا يدور إلا الصف الجاري توسيعه.
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | إظهار مقبض سحب لإعادة الترتيب والنقل بين المجلدات على سطح المكتب والجوال (`true` أو دالة لكل عقدة) |
 | `canDropIn` | `(node) => boolean` | الكل مسموح | تقييد العقد المسموح لها باستقبال العناصر المسحوبة كأبناء |
 | `onSort` | `(event: TreeSortEvent) => void` | — | يُستدعى عند الإفلات بـ `{ id, fromParentId, toParentId, targetId, position }` (`null` للمستوى الأعلى؛ وعند الإفلات في مجلد فارغ يكون `targetId: null` و`position: "next"`) |
+| `loading` | `boolean` | `false` | البيانات لم تصل بعد: صفوف نائبة ما دامت `data` فارغة، وتبقى العقد الموجودة |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `title` | `ReactNode` | `'Select'` | ترويسة الدرج على الهاتف |
 | `emptyText` | `ReactNode` | `'No options'` | يُعرض عندما تكون `data` فارغة |
 | `allowClear` | `boolean` | `false` | زر المسح على المشغّل |
+| `loading` | `boolean` | `false` | مؤشر تحميل على المشغّل، وصفوف نائبة في القائمة ما دامت `data` فارغة |
 | `size` | `'default' \| 'sm'` | `'default'` | نفس تدرجات `SelectTrigger` |
 | `glass` | `boolean` | `true` | مشغّل وقائمة زجاجيان؛ القيمة `false` تعرض كليهما معتمين 100% |
 | `name` / `required` / `disabled` | — | — | التكامل مع النماذج (حقل مخفي) |

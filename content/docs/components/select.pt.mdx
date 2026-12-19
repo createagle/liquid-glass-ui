@@ -59,7 +59,19 @@ No celular, `Select` dentro de um drawer inferior abre como a [próxima página 
 
 <ComponentPreview name="select-in-drawer" />
 
+## Carregamento de opções
+
+Quando as opções vêm de uma requisição, passe `loading` para `Select`: o gatilho mostra um indicador no lugar da seta, e uma lista ainda sem itens mostra uma linha de carregamento; os itens que já estão lá continuam, como no `Combobox`. Este exemplo busca os fusos horários na primeira vez que a lista abre. Para mostrar o rótulo de um valor salvo antes de as opções chegarem, passe-o em `items`.
+
+<ComponentPreview name="select-loading" />
+
 ## Props API
+
+### `Select`
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `loading` | `boolean` | `false` | Opções carregando: indicador no gatilho; uma lista sem itens mostra uma linha de carregamento |
 
 ### `SelectTrigger`
 
@@ -92,3 +104,4 @@ No celular, `Select` dentro de um drawer inferior abre como a [próxima página 
 | Chave | Texto integrado (Português) |
 | :--- | :--- |
 | `title` | Selecionar |
+| `loading` | Carregando… |

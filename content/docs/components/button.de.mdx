@@ -66,6 +66,12 @@ Apple stapelt niemals Glas auf Glas: Buttons innerhalb von Liquid-Glass-Flächen
 
 <ComponentPreview name="button-over-glass" />
 
+## Ladezustand
+
+`loading` kennzeichnet eine laufende Aktion, etwa das Absenden eines Formulars: Ein Spinner tritt an die Stelle des vorderen Symbols (oder steht vor der Beschriftung, wenn es keines gibt), und Klicks werden ignoriert, bis es wieder `false` ist – so wird die Aktion nicht doppelt ausgelöst. Die Beschriftung bleibt sichtbar. Der Button wird nicht wie ein deaktivierter abgeblendet und bleibt fokussierbar – er erhält `aria-disabled` und `aria-busy` statt `disabled` –, sodass der Fokus währenddessen nicht verloren geht.
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | Prop | Typ | Standard | Beschreibung |
@@ -76,4 +82,5 @@ Apple stapelt niemals Glas auf Glas: Buttons innerhalb von Liquid-Glass-Flächen
 | `surface` | `'content' \| 'over-glass'` | Automatisch erkannt | Oberflächenkontext; in Glasflächen automatisch `'over-glass'` oder explizit überschreibbar |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Optische Feinabstimmung bei aktivem `glass`: Brechungsfaktor, Randfasenbreite (px), chromatische Dispersion (Standard `0`) |
 | `disableMotion` | `boolean` | `false` | Deaktiviert die Motion-Federanimation beim Drücken (respektiert `prefers-reduced-motion`) |
+| `loading` | `boolean` | `false` | Aktion läuft: Ein Spinner ersetzt das vordere Symbol (oder steht vor der Beschriftung) und Klicks werden ignoriert; die Beschriftung bleibt, nicht abgeblendet, weiter fokussierbar (`aria-disabled` / `aria-busy`) |
 | `render` | `React.ReactElement` | — | Geerbt von `@base-ui/react/button` für eigene Elemente (z. B. Next.js `<Link />`) |

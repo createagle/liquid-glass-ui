@@ -1,6 +1,6 @@
 ---
 title: FilterPanel 篩選面板
-description: 列表頁頂部的可展開液態玻璃篩選區：搜索框 + 按行排列的單選 / 多選標籤，改動先存草稿，點「查詢」才生效，「重置」一鍵清空。
+description: 列表頁頂部的可展開液態玻璃篩選區：搜索框 + 按行排列的標籤、下拉、滑桿、數值範圍、開關或自訂控制項，改動先存草稿，點「查詢」才生效，「重置」一鍵清空。
 keywords:
   - FilterPanel
   - 篩選面板
@@ -11,6 +11,7 @@ keywords:
   - 標籤
   - 列表頁
   - 區塊
+  - 滑桿
   - Block
 ---
 
@@ -35,19 +36,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-源碼裝到 `components/blocks/filter-panel/`，同時自動安裝 `card`、`drawer`、`input-group`、`toggle-group`、`badge`、`skeleton`。
+源碼裝到 `components/blocks/filter-panel/`，同時自動安裝 `card`、`drawer`、`input-group`、`toggle-group`、`input`、`select`、`slider`、`switch`、`badge`、`skeleton`。
 
 ## 說明
 
 與 [DataTable 數據表](/zh-TW/docs/blocks/data-table) 區塊天然搭配：兩者的狀態都放在地址欄裡。
 
+## 行類型
+
+每一行用 `type` 選擇控制項，不傳時與以前一樣是標籤。值的形式隨類型而定；空值（什麼都沒選、兩個數字框都空著、範圍滑桿拖回全程、開關關閉）表示不篩選，不會出現在 `onApply` 的結果裡。
+
+| `type` | 控制項 | 值 |
+| :--- | :--- | :--- |
+| `chips`（預設） | 選項標籤；`multiple` 為多選；`loading` 顯示佔位標籤 | `string` / `string[]` |
+| `select` | 下拉選擇，適合選項很多的行（手機端為抽屜的下一頁）；第一項「不限」即清除；`loading` 在選項載入時顯示轉圈 | `string` |
+| `slider` | 單滑桿：`min`、`max`、`step`、`formatValue` | `number` |
+| `sliderRange` | 雙滑桿；拖回全程即清除 | `[number, number]` |
+| `numberRange` | 最低 / 最高兩個數字框；`prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | 開關，`text` 為旁邊的說明；關閉即不篩選 | `true` |
+| `custom` | 自訂控制項，由 `render` 繪製 | `onChange` 傳入的任意值 |
+
+<ComponentPreview name="filter-panel-types" />
+
+### 自訂行
+
+`render` 收到 `{ value, onChange, isMobile, labelId }`：用 `onChange` 寫入草稿（傳 `undefined` 清除），與其他行一樣點「查詢」才生效；`isMobile` 在手機端抽屜裡為 `true`；`labelId` 是這一行標題的 id，交給控制項作 `aria-labelledby`。預設 `undefined`、`null`、`""`、`NaN`、空陣列以及各欄位都為空的普通物件視為不篩選，可傳 `isEmpty` 自行判斷。上例的星級就是一個自訂行：
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## Props API
 
 | 屬性 | 類型 | 默認值 | 說明 |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | 已生效的條件（通常來自地址欄） |
+| `values` | `Record<string, unknown>` | — | 已生效的條件（通常來自地址欄） |
 | `onApply` | `(values) => void` | — | 點「查詢」、回車或「重置」時交回去掉空值後的整份條件 |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }`，`type` 決定控制項（見上方「行類型」） |
 | `searchKey` / `searchPlaceholder` | `string` | — | 搜索框對應的鍵，不傳則不顯示搜索框 |
 | `alwaysVisible` | `number` | `0` | 收起時仍顯示的行數（僅桌面端） |
 | `defaultExpanded` | `boolean` | `false` | 初始展開（僅桌面端） |

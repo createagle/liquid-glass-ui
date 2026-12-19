@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { RotateCwIcon } from 'lucide-react';
 
 import {
   ChapterSplit,
@@ -17,6 +18,7 @@ import {
   DocsTitle,
   type DocsPageTOCItem,
 } from '@/components/blocks/docs-page';
+import { Button } from '@/components/ui/button';
 
 export function DocsPageLiquidHeroDemo() {
   const scrollRef = React.useRef<HTMLDivElement>(null);
@@ -368,7 +370,7 @@ const SITE_PAGES: SitePage[] = [
       { id: 'layout', title: 'Layout', depth: 2, body: ['Wide enough, the outline sits beside the article. Narrower than `breakpoint` — measured on the page itself — it collapses into a bar with a reading-progress ring.'] },
       { id: 'scroll-container', title: 'Scroll containers', depth: 2, body: ['Here the page scrolls inside the content pane of ChapterSplit, so its `scrollRef` is passed to `scrollContainer`. Headings are tracked inside that pane and clicking an entry scrolls it.'] },
       { id: 'sticky-bar', title: 'The sticky bar', depth: 3, body: ['The collapsed bar sticks to the top of the pane. If the scroll container has top padding, the bar subtracts it so no gap is left above.'] },
-      { id: 'footer', title: 'Footer links', depth: 2, body: ['Use the built-in previous / next links, or render your own pager below the page like this demo does.'] },
+      { id: 'footer', title: 'Footer links', depth: 2, body: ['Use the built-in previous / next links, or render your own pager at the end of the article like this demo does.'] },
     ],
   },
 ];
@@ -461,12 +463,96 @@ export function DocsPageChapterSplitDemo({ glass = true }: { glass?: boolean }) 
               );
             })}
           </DocsBody>
+          {/* Inside DocsPage the pager ends the article (beside the outline), not the whole pane;
+              the article already has side padding, so drop the pager's own. */}
+          <ChapterSplitPager
+            className="mt-2 px-0 md:px-0"
+            previous={previous && { title: previous.title, onSelect: () => setSlug(previous.slug) }}
+            next={next && { title: next.title, onSelect: () => setSlug(next.slug) }}
+          />
         </DocsPage>
-        <ChapterSplitPager
-          previous={previous && { title: previous.title, onSelect: () => setSlug(previous.slug) }}
-          next={next && { title: next.title, onSelect: () => setSlug(next.slug) }}
-        />
       </ChapterSplitContent>
     </ChapterSplit>
+  );
+}
+
+export function DocsPageLoadingDemo() {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [loaded, setLoaded] = React.useState(false);
+  const rawId = React.useId();
+  const id = (slug: string) => `${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}-${slug}`;
+
+  // Stand-in for a request: the page content arrives after 1.5 s
+  const load = React.useCallback(() => {
+    setLoaded(false);
+    const timer = window.setTimeout(() => setLoaded(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  React.useEffect(load, [load]);
+
+  const toc: DocsPageTOCItem[] = loaded
+    ? [
+        { title: 'Requirements', url: `#${id('requirements')}`, depth: 2 },
+        { title: 'Install the Styles', url: `#${id('styles')}`, depth: 2 },
+        { title: 'Add a Component', url: `#${id('component')}`, depth: 2 },
+      ]
+    : [];
+
+  return (
+    <div className="flex w-full flex-col items-start gap-4">
+      <Button size="sm" variant="outline" loading={!loaded} onClick={load}>
+        <RotateCwIcon />
+        Reload
+      </Button>
+      <div
+        ref={scrollRef}
+        className="h-[420px] w-full overflow-y-auto rounded-[20px] border border-border/70 bg-background/90 px-4 pb-6 md:px-6 md:pt-5"
+      >
+        <DocsPage
+          loading={!loaded}
+          toc={toc}
+          scrollContainer={scrollRef}
+          tableOfContent={{ className: 'top-0 max-h-[372px]' }}
+        >
+          {/* The title comes from the navigation, so it shows right away */}
+          <DocsTitle>Installation</DocsTitle>
+          <DocsDescription>
+            {loaded ? 'Add Liquid Glass UI to an existing Next.js project in three steps.' : null}
+          </DocsDescription>
+          <DocsBody>
+            {loaded ? (
+              <>
+                <section className="space-y-2">
+                  <h2 id={id('requirements')} className="scroll-mt-4 text-[18px] font-semibold">
+                    Requirements
+                  </h2>
+                  <p className="text-muted-foreground">
+                    React 19, Tailwind CSS 4 and a project already set up for shadcn/ui.
+                  </p>
+                </section>
+                <section className="space-y-2">
+                  <h2 id={id('styles')} className="scroll-mt-4 text-[18px] font-semibold">
+                    Install the Styles
+                  </h2>
+                  <p className="text-muted-foreground">
+                    The liquid-glass item brings the color, material and tint tokens every
+                    component reads. Install it once, before the first component.
+                  </p>
+                </section>
+                <section className="space-y-2">
+                  <h2 id={id('component')} className="scroll-mt-4 text-[18px] font-semibold">
+                    Add a Component
+                  </h2>
+                  <p className="text-muted-foreground">
+                    Each component installs from the registry with its dependencies, ready to
+                    import from your components folder.
+                  </p>
+                </section>
+              </>
+            ) : null}
+          </DocsBody>
+        </DocsPage>
+      </div>
+    </div>
   );
 }

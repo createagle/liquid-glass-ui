@@ -39,6 +39,12 @@ npx shadcn@latest add @liquid-glass/chart
 
 <ComponentPreview name="chart-donut-demo" />
 
+## 로딩 중
+
+`ChartContainer`의 `loading`은 차트 영역에 같은 크기의 스켈레톤 막대를 한 줄로 그립니다. 컨테이너는 차트의 데이터를 볼 수 없으므로 아직 데이터가 없을 때만 전달하세요(`loading={!data}`). 새로 고칠 때는 현재 차트를 유지하고, 이 예제의 Refresh 버튼(`Button` 자체의 `loading`)처럼 다른 곳에서 진행 상태를 표시합니다.
+
+<ComponentPreview name="chart-loading" />
+
 ## Props API
 
 ### ChartContainer
@@ -47,6 +53,7 @@ npx shadcn@latest add @liquid-glass/chart
 | :--- | :--- | :--- | :--- |
 | `config` | `ChartConfig` | — | 각 데이터 키의 `label`, `icon`, `color`(또는 `light`/`dark`별 `theme`)를 정의하고 `--color-<key>` 변수를 생성합니다 |
 | `initialDimension` | `{ width: number; height: number }` | `320 × 200` | 최초 측정 전 기본 크기 |
+| `loading` | `boolean` | `false` | 차트 대신 같은 크기의 스켈레톤 막대를 표시합니다. 아직 데이터가 없을 때만 전달하세요 |
 
 ### ChartTooltipContent
 

@@ -21,6 +21,8 @@ import {
   type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 
+import { hasContent, SkeletonText } from "@/components/ui/skeleton"
+
 import { DOCS_PAGE_MESSAGES, type DocsPageMessages } from "./messages"
 
 
@@ -136,6 +138,17 @@ export interface DocsPageProps
    * @default 768
    */
   breakpoint?: number | string
+  /**
+   * The page is still loading: `DocsTitle`, `DocsDescription` and `DocsBody`
+   * that have nothing to show yet (`undefined`, `null`, `""` or an empty
+   * array) draw skeleton lines at their own text sizes, and a desktop table
+   * of contents with no `items` shows placeholder entries. Parts that already
+   * have content, such as a title known before the body arrives, show it as
+   * usual; the breadcrumb, `footer` and anything else you render never
+   * change.
+   * @default false
+   */
+  loading?: boolean
 }
 
 /** Default `breakpoint` of `<DocsPage>` (its own width, in px). */
@@ -413,6 +426,7 @@ class DocsPageTOCObserver {
 interface DocsPageContextValue {
   full: boolean
   scrollContainer?: React.RefObject<HTMLElement | null> | HTMLElement | null
+  loading: boolean
 }
 
 const DocsPageContext = React.createContext<DocsPageContextValue | null>(null)
@@ -427,6 +441,11 @@ function useDocsPage() {
     throw new Error("useDocsPage must be used within a <DocsPage /> component.")
   }
   return ctx
+}
+
+/** Whether the enclosing `<DocsPage>` is `loading` (false outside one). */
+function useDocsPageLoading() {
+  return React.useContext(DocsPageContext)?.loading ?? false
 }
 
 function useDocsPageTOCItems() {
@@ -1050,14 +1069,16 @@ function DocsPageToc({
 }: DocsPageTocProps) {
   const items = useDocsPageTOCItems()
   const t = useLiquidGlassTranslation("docsPage", DOCS_PAGE_MESSAGES)
+  const loading = useDocsPageLoading()
 
-  if (items.length === 0 && !header && !footer) {
+  if (items.length === 0 && !header && !footer && !loading) {
     return null
   }
 
   return (
     <aside
       aria-label={t.tocLabel}
+      aria-busy={loading || undefined}
       data-slot="docs-page-toc"
       className={cn(
         "sticky top-(--docs-toc-top,0px) hidden max-h-[calc(100dvh-var(--docs-toc-top,0px))] w-[248px] shrink-0 flex-col pe-2 pb-2 md:flex lg:w-[268px]",
@@ -1072,13 +1093,38 @@ function DocsPageToc({
         <AlignLeftIcon className="size-3.5 shrink-0" aria-hidden="true" />
         <span>{title ?? t.onThisPage}</span>
       </h3>
-      <DocsPageTocScrollArea className="ms-px flex-1">
-        <DocsPageTocItemsList style={style} thumbBox={thumbBox} />
-      </DocsPageTocScrollArea>
+      {loading && items.length === 0 ? (
+        <div
+          aria-hidden="true"
+          data-slot="docs-page-toc-placeholder"
+          className="ms-px mt-3 flex flex-col gap-3 text-[14px] leading-[1.45] md:text-[13px]"
+        >
+          {TOC_PLACEHOLDER.map((entry, index) => (
+            <SkeletonText
+              key={index}
+              className={entry.width}
+              style={{ paddingInlineStart: getItemOffset(entry.depth) }}
+            />
+          ))}
+        </div>
+      ) : (
+        <DocsPageTocScrollArea className="ms-px flex-1">
+          <DocsPageTocItemsList style={style} thumbBox={thumbBox} />
+        </DocsPageTocScrollArea>
+      )}
       {footer}
     </aside>
   )
 }
+
+/** Placeholder entries of the desktop table of contents while `loading`. */
+const TOC_PLACEHOLDER = [
+  { depth: 2, width: "w-[70%]" },
+  { depth: 3, width: "w-[58%]" },
+  { depth: 3, width: "w-[64%]" },
+  { depth: 2, width: "w-[50%]" },
+  { depth: 2, width: "w-[66%]" },
+] as const
 
 export type DocsPageTocPopoverProps = DocsPageTableOfContentPopoverOptions
 
@@ -1238,7 +1284,12 @@ function DocsPageTocPopover({
 /*  Article Typography & Footer Slots                                         */
 /* -------------------------------------------------------------------------- */
 
-function DocsTitle({ className, ...props }: React.ComponentProps<"h1">) {
+function DocsTitle({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"h1">) {
+  const placeholder = useDocsPageLoading() && !hasContent(children)
   return (
     <h1
       data-slot="docs-title"
@@ -1247,7 +1298,9 @@ function DocsTitle({ className, ...props }: React.ComponentProps<"h1">) {
         className
       )}
       {...props}
-    />
+    >
+      {placeholder ? <SkeletonText className="w-[9em]" /> : children}
+    </h1>
   )
 }
 
@@ -1256,7 +1309,10 @@ function DocsDescription({
   children,
   ...props
 }: React.ComponentProps<"p">) {
-  if (children === undefined) return null
+  const empty = !hasContent(children)
+  // While loading the description is usually still empty; draw its placeholder anyway.
+  const placeholder = useDocsPageLoading() && empty
+  if (empty && !placeholder) return null
   return (
     <p
       data-slot="docs-description"
@@ -1266,12 +1322,24 @@ function DocsDescription({
       )}
       {...props}
     >
-      {children}
+      {placeholder ? (
+        <SkeletonText lines={2} className="max-w-[36em]" />
+      ) : (
+        children
+      )}
     </p>
   )
 }
 
-function DocsBody({ className, ...props }: React.ComponentProps<"div">) {
+/** Placeholder sections of `DocsBody` while loading: paragraph line counts. */
+const BODY_PLACEHOLDER = [4, 3, 5]
+
+function DocsBody({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  const placeholder = useDocsPageLoading() && !hasContent(children)
   return (
     <div
       data-slot="docs-body"
@@ -1280,7 +1348,25 @@ function DocsBody({ className, ...props }: React.ComponentProps<"div">) {
         className
       )}
       {...props}
-    />
+    >
+      {placeholder
+        ? BODY_PLACEHOLDER.map((lines, index) => (
+            <div
+              key={index}
+              aria-hidden="true"
+              data-slot="docs-body-placeholder"
+              className="space-y-2"
+            >
+              {index > 0 ? (
+                <div className="text-[18px] leading-snug font-semibold">
+                  <SkeletonText className="w-[7em]" />
+                </div>
+              ) : null}
+              <SkeletonText lines={lines} />
+            </div>
+          ))
+        : children}
+    </div>
   )
 }
 
@@ -1381,6 +1467,7 @@ function DocsPageRoot({
   className,
   articleClassName,
   breakpoint = DOCS_PAGE_DEFAULT_BREAKPOINT,
+  loading = false,
   children,
   ...props
 }: Omit<DocsPageProps, "locale" | "messages" | "disableMotion">) {
@@ -1409,8 +1496,8 @@ function DocsPageRoot({
     Boolean(toc.length > 0 || popoverRest.header || popoverRest.footer)
 
   const pageCtxValue = React.useMemo<DocsPageContextValue>(
-    () => ({ full, scrollContainer }),
-    [full, scrollContainer]
+    () => ({ full, scrollContainer, loading }),
+    [full, scrollContainer, loading]
   )
 
   const footerEnabled =
@@ -1451,6 +1538,7 @@ function DocsPageRoot({
             <article
               data-slot="docs-page-article"
               data-full={full ? "true" : "false"}
+              aria-busy={loading || undefined}
               className={cn(
                 "flex min-w-0 flex-1 flex-col gap-4",
                 !full && "max-w-[900px]",

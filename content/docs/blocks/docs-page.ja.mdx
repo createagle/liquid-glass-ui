@@ -60,8 +60,9 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
   <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
     <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
       <DocsBody>{/* … */}</DocsBody>
+      {/* Inside DocsPage: the pager ends the article, beside the outline */}
+      <ChapterSplitPager previous={…} next={…} className="px-0 md:px-0" />
     </DocsPage>
-    <ChapterSplitPager previous={…} next={…} />
   </ChapterSplitContent>
 </ChapterSplit>
 ```
@@ -69,8 +70,15 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 - コンテンツペインは自分でスクロールするため、その `scrollRef` を `scrollContainer` に渡します。見出しの追跡と目次クリックでのスクロールはペイン内で行われます。
 - `breakpoint` はウィンドウではなくページ自身の幅で判定します。ペインは画面より狭いので、目次列が収まる値を選んでください（例では `640`）。
 - ページごとに `DocsPage` へ `key` を渡すとページ切り替え時に目次がリセットされ、`scrollKey` でペインが先頭に戻ります。
+- `ChapterSplitPager` は `DocsPage` の中、`DocsBody` の後に置きます。`DocsPage` の子要素はすべて記事に入るので、前後のリンクはコンテンツ欄の下端ではなく、目次の横の記事の末尾に並びます。URL で移動する場合は `DocsPage` の `footer` プロパティでも同じ位置に前後のカードを表示できます。
 
 <ComponentPreview name="docs-page-chapter-split" />
+
+## 読み込み中
+
+`loading` は内容の読み込み中もページのレイアウトを保ちます。内容のない `DocsTitle`・`DocsDescription`・`DocsBody` はそれぞれの文字サイズでスケルトンの線を描き、項目のないデスクトップの目次はプレースホルダーの項目を表示します。すでに内容があるパーツはそのまま表示されます。この例のタイトルはナビゲーションから来るので、最初から表示されます。パンくずリスト・`footer`・その他自分で描画したものは変わりません。
+
+<ComponentPreview name="docs-page-loading" />
 
 ## API リファレンス
 
@@ -84,6 +92,7 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 | `breadcrumb` | `ReactNode` | — | 記事タイトルの上に表示するパンくずリスト（任意） |
 | `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | 前後ページへのナビゲーションカード（任意） |
 | `breakpoint` | `number \| string` | `768` | モバイルの目次バーからデスクトップの目次カラムへ切り替わる DocsPage 自身の幅（px または任意の CSS 長さ） |
+| `loading` | `boolean` | `false` | 内容のないタイトル・説明・本文と、項目のないデスクトップの目次にプレースホルダーを表示。内容があるものはそのまま |
 | `disableMotion` | `boolean` | 継承（`false`） | レールと目次バーのトランジションを無効化 |
 
 {/* i18n:auto */}

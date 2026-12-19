@@ -75,6 +75,12 @@ const tree = useTableTree({
 
 <ComponentPreview name="table-tree" />
 
+## Carregamento
+
+`loading` indica linhas que ainda não chegaram: um `TableBody` sem linhas (`undefined`, `null` ou um array vazio) mostra `loadingRows` linhas reservadas (5 por padrão). Na visualização em lista, as barras ficam sob o cabeçalho e seguem suas classes de visibilidade e alinhamento (`hidden sm:table-cell`, `text-end`); na visualização em grade, cada card reservado mantém os nomes de campo do cabeçalho. As linhas que já estão lá, como as da página anterior enquanto a próxima carrega, continuam aparecendo, assim como o cabeçalho, o rodapé e a legenda. Não renderize a linha de “nenhum resultado” durante o carregamento, ou ela conta como linha.
+
+<ComponentPreview name="table-loading" />
+
 ## Props API
 
 | Prop | Tipo | Padrão | Descrição |
@@ -84,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Modo inicial (ou fixo quando `showViewToggle` é `false`): tabela `'list'` ou cartões `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Exibe o menu suspenso Lista / Grade acima da tabela (ícone + nome no desktop, só ícone no mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Quantidade de colunas por linha conforme o breakpoint no modo grade |
+| `loading` | `boolean` | `false` | Linhas ainda não chegaram: um corpo sem linhas mostra linhas reservadas (cards na grade); as linhas existentes continuam |
+| `loadingRows` | `number` | `5` | Número de linhas / cards de espaço reservado durante `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Nome do campo na visualização em grade (por padrão, o cabeçalho acima da célula). Células vazias não aparecem no cartão; a primeira célula exibida é o título |
 | `TableRow` (`depth`) | `number` | `0` | Nível na árvore (`0` = topo). Recua `TableExpandButton` na lista e aninha cartões na grade |
 | `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Botão de expandir das linhas da árvore; `expandable={false}` mantém um espaço vazio da mesma largura |

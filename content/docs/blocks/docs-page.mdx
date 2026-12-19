@@ -60,8 +60,9 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
   <ChapterSplitContent title={page.title} scrollKey={page.slug} scrollRef={scrollRef}>
     <DocsPage key={page.slug} toc={toc} scrollContainer={scrollRef} breakpoint={640}>
       <DocsBody>{/* … */}</DocsBody>
+      {/* Inside DocsPage: the pager ends the article, beside the outline */}
+      <ChapterSplitPager previous={…} next={…} className="px-0 md:px-0" />
     </DocsPage>
-    <ChapterSplitPager previous={…} next={…} />
   </ChapterSplitContent>
 </ChapterSplit>
 ```
@@ -69,8 +70,15 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 - The content pane scrolls by itself, so pass its `scrollRef` to `scrollContainer`; headings are tracked and anchor clicks scroll inside the pane.
 - `breakpoint` is measured on the page, not the window: the pane is narrower than the screen, so pick a value that leaves room for the outline column (`640` here).
 - Give `DocsPage` a `key` per page so the outline resets when the page changes, and `scrollKey` to send the pane back to the top.
+- Put `ChapterSplitPager` inside `DocsPage`, after `DocsBody`: everything inside `DocsPage` goes into the article, so the previous / next links sit at the end of the article next to the outline instead of along the bottom of the pane. Linking by URL? The `footer` prop of `DocsPage` renders previous / next cards in the same place.
 
 <ComponentPreview name="docs-page-chapter-split" />
+
+## Loading
+
+`loading` keeps the page's layout while its content loads: `DocsTitle`, `DocsDescription` and `DocsBody` with nothing to show draw skeleton lines at their own text sizes, and a desktop table of contents with no entries shows placeholder ones. Parts that already have content show it as usual — here the title comes from the navigation, so it appears right away. The breadcrumb, `footer` and anything else you render never change.
+
+<ComponentPreview name="docs-page-loading" />
 
 ## API Reference
 
@@ -84,6 +92,7 @@ const scrollRef = React.useRef<HTMLDivElement>(null)
 | `breadcrumb` | `ReactNode` | — | Optional breadcrumb rendered above the article title |
 | `footer` | `{ enabled?, previous?, next?, linkComponent? } \| false` | — | Optional previous/next navigation cards |
 | `breakpoint` | `number \| string` | `768` | DocsPage's own width at which the desktop TOC column replaces the mobile TOC bar (px, or any CSS length) |
+| `loading` | `boolean` | `false` | Title, description and body with no content, and a desktop table of contents with no entries, show placeholders; parts with content show it |
 | `disableMotion` | `boolean` | inherited (`false`) | Disable rail/popover transitions |
 
 {/* i18n:auto */}

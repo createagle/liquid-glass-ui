@@ -1,6 +1,6 @@
 ---
 title: FilterPanel Panel de filtros
-description: Área de filtros plegable en Liquid Glass para páginas de listas — un campo de búsqueda más filas de chips de selección única o múltiple, mantenidos como borrador hasta pulsar Buscar y restablecibles con un toque.
+description: Área de filtros plegable en Liquid Glass para páginas de listas — un campo de búsqueda más filas de chips, desplegables, controles deslizantes, rangos numéricos, interruptores o controles propios, mantenidos como borrador hasta pulsar Buscar y restablecibles con un toque.
 keywords:
   - FilterPanel
   - Filtro
@@ -8,6 +8,7 @@ keywords:
   - Chips
   - Consulta
   - Lista
+  - Control deslizante
   - Block
 ---
 
@@ -32,19 +33,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-Se instala en `components/blocks/filter-panel/` junto con `card`, `drawer`, `input-group`, `toggle-group`, `badge` y `skeleton`.
+Se instala en `components/blocks/filter-panel/` junto con `card`, `drawer`, `input-group`, `toggle-group`, `input`, `select`, `slider`, `switch`, `badge` y `skeleton`.
 
 ## Notas
 
 Combina de forma natural con el bloque [DataTable](/es/docs/blocks/data-table): ambos mantienen su estado en la URL.
 
+## Tipos de fila
+
+Cada fila elige su control con `type`; sin él, la fila es de chips, como antes. El valor depende del tipo. Un valor vacío (nada elegido, ambos campos numéricos en blanco, un control de rango devuelto a su recorrido completo, un interruptor apagado) significa «sin filtro» y no se incluye en `onApply`.
+
+| `type` | Control | Valor |
+| :--- | :--- | :--- |
+| `chips` (predeterminado) | Chips de opciones; `multiple` permite varias; `loading` muestra chips de marcador | `string` / `string[]` |
+| `select` | Desplegable para listas largas (una página del cajón en el móvil); su primer elemento, «Cualquiera», borra la fila; `loading` muestra un indicador mientras cargan las opciones | `string` |
+| `slider` | Control deslizante de un tirador: `min`, `max`, `step`, `formatValue` | `number` |
+| `sliderRange` | Control deslizante de dos tiradores; volver al recorrido completo borra la fila | `[number, number]` |
+| `numberRange` | Dos campos numéricos, de menor a mayor; `prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | Interruptor con `text` opcional; apagado significa sin filtro | `true` |
+| `custom` | Tu propio control, dibujado por `render` | Lo que pases a `onChange` |
+
+<ComponentPreview name="filter-panel-types" />
+
+### Filas personalizadas
+
+`render` recibe `{ value, onChange, isMobile, labelId }`. Escribe el borrador con `onChange` (`undefined` borra la fila); como cualquier otra fila, se aplica al pulsar **Buscar**. `isMobile` es `true` dentro del cajón del móvil, y `labelId` es el id del título de la fila, para el `aria-labelledby` de tu control. Por defecto cuentan como «sin filtro» `undefined`, `null`, `""`, `NaN`, un array vacío o un objeto simple con todos sus campos vacíos; pasa `isEmpty` para decidirlo tú. La valoración con estrellas de arriba es una fila personalizada:
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## API de Props
 
 | Prop | Tipo | Predeterminado | Descripción |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | Filtros aplicados (normalmente desde la URL) |
+| `values` | `Record<string, unknown>` | — | Filtros aplicados (normalmente desde la URL) |
 | `onApply` | `(values) => void` | — | Recibe el conjunto de filtros limpio al pulsar Buscar, Intro o Restablecer |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }`; `type` elige el control (ver «Tipos de fila») |
 | `searchKey` / `searchPlaceholder` | `string` | — | Clave del campo de búsqueda; omítela para ocultarlo |
 | `alwaysVisible` | `number` | `0` | Filas que permanecen visibles cuando está plegado (solo escritorio) |
 | `defaultExpanded` | `boolean` | `false` | Iniciar expandido (solo escritorio) |

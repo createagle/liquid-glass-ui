@@ -68,6 +68,12 @@ Apple 不會在玻璃上再疊一層玻璃：按鈕放在 Liquid Glass 表面（
 
 <ComponentPreview name="button-over-glass" />
 
+## 載入中
+
+`loading` 表示操作正在進行，例如表單提交中：轉圈取代前置圖示（沒有圖示時加在文字前面），並忽略點擊，直到變回 `false`，避免重複提交。文字照常顯示。按鈕不會像停用那樣變暗；它標記為 `aria-disabled` 與 `aria-busy` 而不是 `disabled`，仍可聚焦，處理期間焦點不會遺失。
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | 屬性 | 類型 | 預設值 | 說明 |
@@ -78,4 +84,5 @@ Apple 不會在玻璃上再疊一層玻璃：按鈕放在 Liquid Glass 表面（
 | `surface` | `'content' \| 'over-glass'` | 自動檢測 | 按鈕所處表面語境；在玻璃表面內自動為 `'over-glass'`，傳入可強制覆蓋 |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | 玻璃層光學微調：折射強度倍數、邊緣折射帶寬度（px）、色散（Apple 設計稿預設 `0`）。僅 `glass` 生效時使用 |
 | `disableMotion` | `boolean` | `false` | 停用 Motion 彈簧按壓動畫（自動遵循系統 `prefers-reduced-motion`） |
+| `loading` | `boolean` | `false` | 操作進行中：轉圈取代前置圖示（沒有圖示時加在文字前），並忽略點擊；文字照常顯示，按鈕不變暗，仍可聚焦（`aria-disabled` / `aria-busy`） |
 | `render` | `React.ReactElement` | — | 繼承自 `@base-ui/react/button`，支援自訂渲染元素（如 Next.js `<Link />`） |

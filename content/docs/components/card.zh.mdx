@@ -42,6 +42,12 @@ npx shadcn@latest add @liquid-glass/card
 
 <ComponentPreview name="card-compact" />
 
+## 加载中
+
+`loading` 表示数据还没拿到。`CardTitle`、`CardDescription`、`CardContent` 没有内容（`undefined`、`null`、`""` 或空数组）时按各自字号画骨架线条，卡片形状保持不变；已有内容的部分照常显示，例如写死的标题、刷新时上一次加载的数据。`CardAction` 与 `CardFooter` 始终不变；这三个子部件也可以单独传 `loading` 覆盖卡片的设置。本例中标题是写死的；「Reload」清空数据重新加载，「Refresh」保留数据，只有按钮转圈。
+
+<ComponentPreview name="card-loading" />
+
 ## Props API
 
 ### `Card`
@@ -51,3 +57,4 @@ npx shadcn@latest add @liquid-glass/card
 | `size` | `'default' \| 'sm'` | `'default'` | 密度与圆角规格（默认 `26px/22px`，`sm` 为 `20px/16px`） |
 | `glass` | `boolean` | `true` | 液态玻璃材质，随「玻璃通透度」变化；`false` 为同一表面的 100% 不透明版本（色调端配色，不受通透度影响）；位于玻璃表面上时自动改为 Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | 自动检测 | 所处表面语境；嵌套在玻璃表面内时自动为 `'over-glass'`，传入可强制覆盖 |
+| `loading` | `boolean` | `false` | 数据还没拿到：没有内容的标题、描述与内容画骨架线条，有内容的照常显示；这三个子部件也可单独传 `loading` 覆盖 |

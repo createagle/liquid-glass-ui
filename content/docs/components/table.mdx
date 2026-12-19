@@ -75,6 +75,12 @@ const tree = useTableTree({
 
 <ComponentPreview name="table-tree" />
 
+## Loading
+
+`loading` marks rows that haven't arrived yet: a `TableBody` with no rows (`undefined`, `null` or an empty array) shows `loadingRows` placeholder rows (5 by default). In the list view the bars sit under the header and follow its visibility and alignment classes (`hidden sm:table-cell`, `text-end`); in the grid view each placeholder card keeps the field names from the header. Rows that are already there, such as the previous page's while the next one loads, stay as they are, and so do the header, footer and caption. Leave out your “no results” row while loading, or it counts as a row.
+
+<ComponentPreview name="table-loading" />
+
 ## Props API
 
 | Prop | Type | Default | Description |
@@ -84,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Initial (or fixed when `showViewToggle` is `false`) display mode: table list or responsive card grid |
 | `showViewToggle` | `boolean` | `false` | Show the list / grid view dropdown above the table (icon + label on desktop, icon only on mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Columns per row by device breakpoint in grid mode |
+| `loading` | `boolean` | `false` | Rows not here yet: a body with no rows shows placeholder rows (cards in the grid view); rows already there stay |
+| `loadingRows` | `number` | `5` | Number of placeholder rows / cards while `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Field name in grid view (defaults to the header above the cell). Empty cells are left out of the card; the first cell shown is the card title |
 | `TableRow` (`depth`) | `number` | `0` | Tree level (`0` = top). Indents `TableExpandButton` in list view; nests cards in grid view |
 | `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Expand toggle for tree rows; `expandable={false}` keeps an empty slot |

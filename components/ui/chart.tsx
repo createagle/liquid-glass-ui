@@ -14,6 +14,7 @@ import {
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
+import { Skeleton } from "@/components/ui/skeleton"
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: "", dark: ".dark" } as const
@@ -38,6 +39,28 @@ type ChartContextProps = {
 
 const ChartContext = React.createContext<ChartContextProps | null>(null)
 
+/** Bar heights (% of the chart) of the loading placeholder. */
+const PLACEHOLDER_BARS = [46, 64, 38, 72, 55, 84, 50, 68, 78, 44, 60, 52]
+
+/** What `ChartContainer` draws while `loading`: a row of skeleton bars filling the chart area. */
+function ChartSkeleton() {
+  return (
+    <div
+      data-slot="chart-skeleton"
+      aria-hidden="true"
+      className="flex w-full items-end gap-[2.5%] px-[2%] pt-[6%] pb-[2%]"
+    >
+      {PLACEHOLDER_BARS.map((height, index) => (
+        <Skeleton
+          key={index}
+          className="min-w-0 flex-1 rounded-t-[6px] rounded-b-[3px]"
+          style={{ height: `${height}%` }}
+        />
+      ))}
+    </div>
+  )
+}
+
 function useChart() {
   const context = React.useContext(ChartContext)
 
@@ -54,6 +77,7 @@ function ChartContainer({
   children,
   config,
   initialDimension = INITIAL_DIMENSION,
+  loading = false,
   ...props
 }: React.ComponentProps<"div"> & {
   config: ChartConfig
@@ -64,6 +88,12 @@ function ChartContainer({
     width: number
     height: number
   }
+  /**
+   * The data is still loading: draws a row of skeleton bars in the chart area
+   * (same size) instead of the chart.
+   * @default false
+   */
+  loading?: boolean
 }) {
   const uniqueId = React.useId()
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`
@@ -73,6 +103,7 @@ function ChartContainer({
       <div
         data-slot="chart"
         data-chart={chartId}
+        aria-busy={loading || undefined}
         className={cn(
           // Apple 27 charts: SF caption ticks (iOS 12px -> macOS 11px), hairline
           // grid and cursor washes in the system separator / fill colors
@@ -87,11 +118,15 @@ function ChartContainer({
         {...props}
       >
         <ChartStyle id={chartId} config={config} />
-        <RechartsPrimitive.ResponsiveContainer
-          initialDimension={initialDimension}
-        >
-          {children}
-        </RechartsPrimitive.ResponsiveContainer>
+        {loading ? (
+          <ChartSkeleton />
+        ) : (
+          <RechartsPrimitive.ResponsiveContainer
+            initialDimension={initialDimension}
+          >
+            {children}
+          </RechartsPrimitive.ResponsiveContainer>
+        )}
       </div>
     </ChartContext.Provider>
   )

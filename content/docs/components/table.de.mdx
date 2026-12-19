@@ -75,6 +75,12 @@ const tree = useTableTree({
 
 <ComponentPreview name="table-tree" />
 
+## Ladezustand
+
+`loading` kennzeichnet Zeilen, die noch nicht da sind: Ein `TableBody` ohne Zeilen (`undefined`, `null` oder ein leeres Array) zeigt `loadingRows` Platzhalterzeilen (standardmäßig 5). In der Listenansicht liegen die Balken unter dem Tabellenkopf und folgen dessen Sichtbarkeits- und Ausrichtungsklassen (`hidden sm:table-cell`, `text-end`); in der Rasteransicht behält jede Platzhalterkarte die Feldnamen aus dem Kopf. Vorhandene Zeilen, etwa die der vorigen Seite, während die nächste lädt, bleiben stehen, ebenso Kopf, Fuß und Beschriftung. Lass deine „Keine Ergebnisse“-Zeile während des Ladens weg, sonst zählt sie als Zeile.
+
+<ComponentPreview name="table-loading" />
+
 ## Props API
 
 | Prop | Typ | Standard | Beschreibung |
@@ -84,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobil `'grid'` | Anfänglicher (oder fester, wenn `showViewToggle` `false` ist) Ansichtsmodus: `'list'` oder `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Zeigt das Listen-/Raster-Dropdown oberhalb der Tabelle (Symbol + Name am Desktop, nur Symbol mobil) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Anzahl der Spalten pro Zeile je Geräte-Breakpoint im Rastermodus |
+| `loading` | `boolean` | `false` | Zeilen noch nicht da: Ein Körper ohne Zeilen zeigt Platzhalterzeilen (Karten in der Rasteransicht); vorhandene Zeilen bleiben |
+| `loadingRows` | `number` | `5` | Anzahl der Platzhalterzeilen / -karten während `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Feldname in der Rasteransicht (standardmäßig die Kopfzelle darüber). Leere Zellen erscheinen nicht in der Karte; die erste angezeigte Zelle ist der Kartentitel |
 | `TableRow` (`depth`) | `number` | `0` | Baumebene (`0` = oberste). Rückt `TableExpandButton` in der Listenansicht ein und verschachtelt Karten in der Rasteransicht |
 | `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | Aufklapp-Button für Baumzeilen; `expandable={false}` lässt einen gleich breiten Leerplatz |

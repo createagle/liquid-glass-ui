@@ -1,6 +1,6 @@
 ---
 title: FilterPanel Painel de filtros
-description: Área de filtros recolhível em Liquid Glass para páginas de listagem — campo de busca e linhas de chips de escolha única ou múltipla, mantidos como rascunho até Pesquisar e limpos com um toque.
+description: Área de filtros recolhível em Liquid Glass para páginas de listagem — campo de busca e linhas de chips, listas suspensas, controles deslizantes, intervalos numéricos, interruptores ou controles próprios, mantidos como rascunho até Pesquisar e limpos com um toque.
 keywords:
   - FilterPanel
   - Filtro
@@ -8,6 +8,7 @@ keywords:
   - Chips
   - Consulta
   - Lista
+  - Controle deslizante
   - Block
 ---
 
@@ -32,19 +33,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-Instala em `components/blocks/filter-panel/` junto com `card`, `drawer`, `input-group`, `toggle-group`, `badge` e `skeleton`.
+Instala em `components/blocks/filter-panel/` junto com `card`, `drawer`, `input-group`, `toggle-group`, `input`, `select`, `slider`, `switch`, `badge` e `skeleton`.
 
 ## Notas
 
 Combina naturalmente com o bloco [DataTable](/pt/docs/blocks/data-table): ambos mantêm o estado na URL.
 
+## Tipos de linha
+
+Cada linha escolhe seu controle com `type`; sem ele, a linha é de chips, como antes. O valor depende do tipo. Um valor vazio (nada escolhido, os dois campos numéricos em branco, um controle de intervalo de volta ao intervalo completo, um interruptor desligado) significa “sem filtro” e fica fora de `onApply`.
+
+| `type` | Controle | Valor |
+| :--- | :--- | :--- |
+| `chips` (padrão) | Chips de opções; `multiple` permite várias; `loading` mostra chips de espaço reservado | `string` / `string[]` |
+| `select` | Lista suspensa para listas longas (uma página da gaveta no celular); o primeiro item, “Qualquer”, limpa a linha; `loading` mostra um indicador enquanto as opções carregam | `string` |
+| `slider` | Controle deslizante de uma alça: `min`, `max`, `step`, `formatValue` | `number` |
+| `sliderRange` | Controle deslizante de duas alças; voltar ao intervalo completo limpa a linha | `[number, number]` |
+| `numberRange` | Dois campos numéricos, do menor ao maior; `prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | Interruptor com `text` opcional; desligado significa sem filtro | `true` |
+| `custom` | Seu próprio controle, desenhado por `render` | O que você passar para `onChange` |
+
+<ComponentPreview name="filter-panel-types" />
+
+### Linhas personalizadas
+
+`render` recebe `{ value, onChange, isMobile, labelId }`. Escreva o rascunho com `onChange` (`undefined` limpa a linha); como qualquer outra linha, ele é aplicado em **Pesquisar**. `isMobile` é `true` dentro da gaveta do celular, e `labelId` é o id do título da linha, para o `aria-labelledby` do seu controle. Por padrão, `undefined`, `null`, `""`, `NaN`, um array vazio ou um objeto simples com todos os campos vazios contam como “sem filtro”; passe `isEmpty` para decidir você mesmo. A avaliação em estrelas acima é uma linha personalizada:
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## API de Props
 
 | Prop | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | Filtros aplicados (geralmente da URL) |
+| `values` | `Record<string, unknown>` | — | Filtros aplicados (geralmente da URL) |
 | `onApply` | `(values) => void` | — | Recebe o conjunto de filtros limpo ao clicar em Pesquisar, Enter ou Redefinir |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }`; `type` escolhe o controle (veja “Tipos de linha”) |
 | `searchKey` / `searchPlaceholder` | `string` | — | Chave do campo de busca; omita para ocultá-lo |
 | `alwaysVisible` | `number` | `0` | Linhas visíveis enquanto recolhido (somente desktop) |
 | `defaultExpanded` | `boolean` | `false` | Iniciar expandido (somente desktop) |

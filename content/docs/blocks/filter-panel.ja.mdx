@@ -1,6 +1,6 @@
 ---
 title: FilterPanel フィルタパネル
-description: 一覧ページ上部の折りたたみ式 Liquid Glass フィルタ。検索欄と単一／複数選択チップの行で構成され、「検索」で下書きを適用、「リセット」で一括クリア。
+description: 一覧ページ上部の折りたたみ式 Liquid Glass フィルタ。検索欄と、チップ・ドロップダウン・スライダー・数値範囲・スイッチ・独自コントロールの行で構成され、「検索」で下書きを適用、「リセット」で一括クリア。
 keywords:
   - FilterPanel
   - フィルタ
@@ -9,6 +9,7 @@ keywords:
   - チップ
   - 一覧ページ
   - ブロック
+  - スライダー
   - Block
 ---
 
@@ -33,19 +34,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-`card`、`drawer`、`input-group`、`toggle-group`、`badge`、`skeleton` とともに `components/blocks/filter-panel/` にインストールされます。
+`card`、`drawer`、`input-group`、`toggle-group`、`input`、`select`、`slider`、`switch`、`badge`、`skeleton` とともに `components/blocks/filter-panel/` にインストールされます。
 
 ## 補足
 
 [データテーブル](/ja/docs/blocks/data-table) ブロックとの併用に適しています。どちらも状態を URL に保持します。
 
+## 行の種類
+
+各行は `type` でコントロールを選びます。省略すると従来どおりチップです。値の形は種類ごとに異なり、空の値（何も選んでいない、数値欄が両方空、範囲スライダーが全範囲に戻った、スイッチがオフ）は「絞り込みなし」として `onApply` の結果から除かれます。
+
+| `type` | コントロール | 値 |
+| :--- | :--- | :--- |
+| `chips`（既定） | 選択肢のチップ。`multiple` で複数選択。`loading` でプレースホルダーのチップを表示 | `string` / `string[]` |
+| `select` | 選択肢が多い行向けのドロップダウン（モバイルではドロワーの次のページ）。先頭の「指定なし」で解除。`loading` で選択肢の読み込み中にスピナーを表示 | `string` |
+| `slider` | つまみが 1 つのスライダー：`min`、`max`、`step`、`formatValue` | `number` |
+| `sliderRange` | つまみが 2 つのスライダー。全範囲に戻すと解除 | `[number, number]` |
+| `numberRange` | 最小 / 最大の 2 つの数値欄。`prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | スイッチ。`text` は横に表示する説明。オフは絞り込みなし | `true` |
+| `custom` | `render` で描く独自のコントロール | `onChange` に渡した任意の値 |
+
+<ComponentPreview name="filter-panel-types" />
+
+### カスタム行
+
+`render` は `{ value, onChange, isMobile, labelId }` を受け取ります。`onChange` で下書きを書き換え（`undefined` で解除）、ほかの行と同じく「検索」で適用されます。`isMobile` はモバイルのドロワー内で `true`、`labelId` は行見出しの id で、コントロールの `aria-labelledby` に渡します。既定では `undefined`、`null`、`""`、`NaN`、空配列、すべてのフィールドが空のプレーンオブジェクトを「絞り込みなし」とみなし、`isEmpty` で独自に判定できます。上の星評価はカスタム行です：
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## Props API
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | 適用中の条件（通常は URL から） |
+| `values` | `Record<string, unknown>` | — | 適用中の条件（通常は URL から） |
 | `onApply` | `(values) => void` | — | 検索・Enter・リセット時に空値を除いた条件を返す |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }`。`type` でコントロールを選択（上の「行の種類」を参照） |
 | `searchKey` / `searchPlaceholder` | `string` | — | 検索欄のキー（省略で非表示） |
 | `alwaysVisible` | `number` | `0` | 折りたたみ時も表示する行数（デスクトップのみ） |
 | `defaultExpanded` | `boolean` | `false` | 初期状態で展開（デスクトップのみ） |

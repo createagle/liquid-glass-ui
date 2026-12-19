@@ -62,6 +62,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 480,
     tabletHeight: 380,
   },
+  'button-loading': {
+    title: '加载中',
+    component: dynamic(() =>
+      import('@/components/demos/button-demos').then((m) => m.ButtonLoadingDemo)
+    ),
+    filePath: 'components/demos/button-demos.tsx',
+    exportName: 'ButtonLoadingDemo',
+    glassCompare: true,
+    mobileHeight: 260,
+    tabletHeight: 220,
+  },
   'button-over-glass': {
     title: 'Over-glass 表面适配',
     component: dynamic(() =>
@@ -173,6 +184,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 520,
     tabletHeight: 400,
   },
+  'select-loading': {
+    title: '异步加载选项',
+    component: dynamic(() =>
+      import('@/components/demos/select-demos').then((m) => m.SelectLoadingDemo)
+    ),
+    filePath: 'components/demos/select-demos.tsx',
+    exportName: 'SelectLoadingDemo',
+    glassCompare: true,
+    mobileHeight: 520,
+    tabletHeight: 400,
+  },
   'select-in-drawer': {
     title: '抽屉中的 Select',
     component: dynamic(() =>
@@ -227,6 +249,17 @@ export const DEMO_REGISTRY = {
     exportName: 'TreeLazyDemo',
     glassCompare: true,
     mobileHeight: 620,
+    tabletHeight: 520,
+  },
+  'tree-loading': {
+    title: '加载占位',
+    component: dynamic(() =>
+      import('@/components/demos/tree-demos').then((m) => m.TreeLoadingDemo)
+    ),
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeLoadingDemo',
+    glassCompare: true,
+    mobileHeight: 640,
     tabletHeight: 520,
   },
   'tree-select': {
@@ -309,6 +342,19 @@ export const DEMO_REGISTRY = {
     mobileHeight: 760,
     tabletHeight: 520,
   },
+  'filter-panel-types': {
+    title: '筛选面板行类型',
+    component: dynamic(() =>
+      import('@/components/demos/filter-panel-demos').then((m) => m.FilterPanelTypesDemo)
+    ),
+    filePath: 'components/demos/filter-panel-demos.tsx',
+    exportName: 'FilterPanelTypesDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/filter-panel',
+    mobileHeight: 760,
+    tabletHeight: 620,
+  },
   'chapter-split-demo': {
     title: '章节列表与内容',
     component: dynamic(() =>
@@ -321,6 +367,19 @@ export const DEMO_REGISTRY = {
     installCommand: 'npx shadcn@latest add @liquid-glass/chapter-split',
     mobileHeight: 720,
     tabletHeight: 600,
+  },
+  'chapter-split-loading': {
+    title: '列表加载占位',
+    component: dynamic(() =>
+      import('@/components/demos/chapter-split-demos').then((m) => m.ChapterSplitLoadingDemo)
+    ),
+    filePath: 'components/demos/chapter-split-demos.tsx',
+    exportName: 'ChapterSplitLoadingDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/chapter-split',
+    mobileHeight: 680,
+    tabletHeight: 560,
   },
   'chapter-split-tree': {
     title: '树形目录与内容',
@@ -883,6 +942,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 240,
     tabletHeight: 220,
   },
+  'card-loading': {
+    title: '加载占位',
+    component: dynamic(() =>
+      import('@/components/demos/card-demos').then((m) => m.CardLoadingDemo)
+    ),
+    filePath: 'components/demos/card-demos.tsx',
+    exportName: 'CardLoadingDemo',
+    glassCompare: true,
+    mobileHeight: 440,
+    tabletHeight: 380,
+  },
   'badge-liquid-hero': {
     title: '全部语义变体',
     component: dynamic(() =>
@@ -1418,6 +1488,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 500,
     tabletHeight: 500,
   },
+  'docs-page-loading': {
+    title: '加载占位',
+    component: dynamic(() =>
+      import('@/components/demos/docs-page-demos').then((m) => m.DocsPageLoadingDemo)
+    ),
+    filePath: 'components/demos/docs-page-demos.tsx',
+    exportName: 'DocsPageLoadingDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/docs-page',
+    mobileHeight: 540,
+    tabletHeight: 540,
+  },
   'docs-page-chapter-split': {
     title: '搭配 ChapterSplit 的文档站布局',
     component: dynamic(() =>
@@ -1642,6 +1723,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 420,
     tabletHeight: 380,
   },
+  'skeleton-text': {
+    title: '文字占位',
+    component: dynamic(() =>
+      import('@/components/demos/feedback-demos').then((m) => m.SkeletonTextDemo)
+    ),
+    filePath: 'components/demos/feedback-demos.tsx',
+    exportName: 'SkeletonTextDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/skeleton',
+    mobileHeight: 320,
+    tabletHeight: 280,
+  },
   'accordion-liquid-hero': {
     title: '液态玻璃折叠列表',
     component: dynamic(() =>
@@ -1857,6 +1949,18 @@ export const DEMO_REGISTRY = {
     mobileHeight: 420,
     tabletHeight: 380,
   },
+  'table-loading': {
+    title: '加载占位',
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.TableLoadingDemo)
+    ),
+    filePath: 'components/demos/display-demos.tsx',
+    exportName: 'TableLoadingDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @liquid-glass/table',
+    mobileHeight: 760,
+    tabletHeight: 420,
+  },
   'table-tree': {
     title: '树形表格',
     component: dynamic(() =>
@@ -1916,6 +2020,18 @@ export const DEMO_REGISTRY = {
     installCommand: 'npx shadcn@latest add @liquid-glass/item',
     mobileHeight: 280,
     tabletHeight: 240,
+  },
+  'item-loading': {
+    title: '加载占位',
+    component: dynamic(() =>
+      import('@/components/demos/display-demos').then((m) => m.ItemLoadingDemo)
+    ),
+    filePath: 'components/demos/display-demos.tsx',
+    exportName: 'ItemLoadingDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @liquid-glass/item',
+    mobileHeight: 420,
+    tabletHeight: 360,
   },
   'empty-demo': {
     title: '空状态',
@@ -2200,6 +2316,18 @@ export const DEMO_REGISTRY = {
     ),
     filePath: 'components/demos/chart-demos.tsx',
     exportName: 'ChartBarDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @liquid-glass/chart',
+    mobileHeight: 440,
+    tabletHeight: 400,
+  },
+  'chart-loading': {
+    title: '加载占位',
+    component: dynamic(() =>
+      import('@/components/demos/chart-demos').then((m) => m.ChartLoadingDemo)
+    ),
+    filePath: 'components/demos/chart-demos.tsx',
+    exportName: 'ChartLoadingDemo',
     glassCompare: true,
     installCommand: 'npx shadcn@latest add @liquid-glass/chart',
     mobileHeight: 440,

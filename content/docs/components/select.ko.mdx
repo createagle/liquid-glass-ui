@@ -57,7 +57,19 @@ npx shadcn@latest add @liquid-glass/select
 
 <ComponentPreview name="select-in-drawer" />
 
+## 옵션 비동기 로딩
+
+옵션을 요청으로 가져올 때는 `Select`에 `loading`을 전달합니다. 트리거의 셰브런이 스피너로 바뀌고, 아직 항목이 없는 목록에는 로딩 행이 표시됩니다. `Combobox`와 마찬가지로 이미 있는 항목은 그대로 표시됩니다. 이 예제는 목록을 처음 열 때 시간대를 가져옵니다. 옵션이 도착하기 전에 저장된 값의 레이블을 보여 주려면 `items`로 전달하세요.
+
+<ComponentPreview name="select-loading" />
+
 ## Props API
+
+### `Select`
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `loading` | `boolean` | `false` | 옵션 로딩 중: 트리거에 스피너를 표시하고, 항목이 없는 목록에는 로딩 행을 표시합니다 |
 
 ### `SelectTrigger`
 
@@ -90,3 +102,4 @@ npx shadcn@latest add @liquid-glass/select
 | 키 | 기본 텍스트 (한국어) |
 | :--- | :--- |
 | `title` | 선택하세요 |
+| `loading` | 불러오는 중… |

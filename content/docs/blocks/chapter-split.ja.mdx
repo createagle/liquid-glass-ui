@@ -149,6 +149,12 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 </ChapterSplit>
 ```
 
+## 読み込み中
+
+`ChapterSplitList` の `loading` は、子要素がない間（`undefined`・`null`・空配列）、`ChapterSplitItem` と同じ形のプレースホルダーの行（タイトル 1 行、一部は 2 行目の説明つき）を描きます。すでにある項目はそのまま表示され、見出し・`header`・`footer` も変わりません。
+
+<ComponentPreview name="chapter-split-loading" />
+
 ## Props API
 
 ### `ChapterSplit`
@@ -171,6 +177,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | `title` | `ReactNode` | 組み込みテキスト | パネルの見出しとアクセシブルネーム。`null` で非表示（その場合は `aria-label` を指定） |
 | `header` / `footer` | `ReactNode` | — | 見出しの下（表紙・進捗・検索）／スクロール領域の下に固定 |
 | `glass` | `boolean` | — | このパネルの素材。未指定なら `ChapterSplit` を継承 |
+| `loading` | `boolean` | `false` | 子要素がない間は `ChapterSplitItem` の形のプレースホルダーの行を表示し、すでにある項目はそのまま |
 
 ### `ChapterSplitContent`
 

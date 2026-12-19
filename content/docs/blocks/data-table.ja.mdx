@@ -220,7 +220,7 @@ const columns: DataTableColumnDef<Member>[] = [
 | `data` | `TData[]` | — | 現在ページのデータ |
 | `total` | `number \| undefined` | — | 全ページの総件数。不明な間（初回読み込み中・リクエスト失敗）は `undefined` を渡す。ページャーは直前の総件数を使い続け、ページ番号の補正も行わない。ツリーテーブルではトップレベルの行だけを数える |
 | `getRowId` | `(row) => string` | — | ページ跨ぎ選択を保持するための行 ID |
-| `loading` | `boolean` | `false` | ローディングオーバーレイを表示し更新アイコンを回転 |
+| `loading` | `boolean` | `false` | 初回読み込み（まだ行がない）はプレースホルダー行（グリッド表示ではカード）、行があるときはそのまま残してローディングオーバーレイを重ねます。どちらも更新アイコンが回転 |
 | `pagination` / `sorting` / `columnFilters` | TanStack 状態 | 1 ページ目・10 件 / なし / なし | ページ側が管理する適用済み条件 |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | ページ変更・並び替え・「検索」時に発火（フィルター変更時は先頭ページへ戻す）。表が自動で最終ページへ戻すときは `details.replace` が `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | `onRowSelectionChange` 指定で行選択を有効化 |

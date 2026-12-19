@@ -220,7 +220,7 @@ Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableC
 | `data` | `TData[]` | — | Filas de la página actual |
 | `total` | `number \| undefined` | — | Recuento total de filas en todas las páginas. Pasa `undefined` mientras se desconoce (primera carga, petición fallida): el paginador conserva el último total y no corrige la página; en tablas en árbol cuenta solo las filas de nivel superior |
 | `getRowId` | `(row) => string` | — | ID único de fila para conservar la selección entre páginas |
-| `loading` | `boolean` | `false` | Muestra una capa de carga y hace girar el icono Actualizar |
+| `loading` | `boolean` | `false` | Primera carga (aún sin filas): filas de marcador, o tarjetas en la vista de cuadrícula; con filas: las mantiene bajo una capa de carga. El icono Actualizar gira en ambos casos |
 | `pagination` / `sorting` / `columnFilters` | Estado de TanStack | Página 1 · 10 filas / ninguno / ninguno | Estado controlado de la consulta activa propiedad de la página |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Se dispara al paginar, ordenar o pulsar Buscar (restablece `pageIndex` a `0` al cambiar los filtros); `details.replace` es `true` cuando la propia tabla vuelve a la última página |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Pasa `onRowSelectionChange` para habilitar la selección de filas entre páginas |

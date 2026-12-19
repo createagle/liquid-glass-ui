@@ -71,6 +71,12 @@ No celular, `TreeSelect` dentro de um drawer inferior abre como a [próxima pág
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## Carregamento
+
+`loading` indica uma árvore cujos dados ainda não chegaram: enquanto `data` está vazio, desenha linhas reservadas — um esboço curto no desktop, uma lista agrupada no celular; os nós que já estão lá continuam aparecendo. `TreeSelect` aceita a mesma prop: o gatilho mostra um indicador e o menu as mesmas linhas reservadas. Para filhos carregados sob demanda, use `loadData`, que só gira a linha sendo expandida.
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ No celular, `TreeSelect` dentro de um drawer inferior abre como a [próxima pág
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | Exibe uma alça de arraste para reordenação e movimentação entre pastas no desktop e mobile (`true` ou predicado por nó) |
 | `canDropIn` | `(node) => boolean` | Todos permitidos | Restringe quais nós podem aceitar itens arrastados como filhos |
 | `onSort` | `(event: TreeSortEvent) => void` | — | Chamado ao soltar com `{ id, fromParentId, toParentId, targetId, position }` (`null` na raiz; em pasta vazia, `targetId: null` e `position: "next"`) |
+| `loading` | `boolean` | `false` | Dados ainda não chegaram: linhas reservadas enquanto `data` está vazio; os nós existentes continuam |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ Aceita `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisable
 | `title` | `ReactNode` | `'Select'` | Cabeçalho do Drawer móvel |
 | `emptyText` | `ReactNode` | `'No options'` | Exibido quando `data` está vazio |
 | `allowClear` | `boolean` | `false` | Botão de limpar no acionador |
+| `loading` | `boolean` | `false` | Indicador no gatilho; linhas reservadas no menu enquanto `data` está vazio |
 | `size` | `'default' \| 'sm'` | `'default'` | Mesma escala de `SelectTrigger` |
 | `glass` | `boolean` | `true` | Acionador e menu em vidro; `false` renderiza ambos 100% opacos |
 | `name` / `required` / `disabled` | — | — | Integração de formulário (input oculto) |

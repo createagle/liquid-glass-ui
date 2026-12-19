@@ -6,6 +6,8 @@ import {
   HeartIcon,
   PlayIcon,
   PlusIcon,
+  RefreshCwIcon,
+  SaveIcon,
   ShareIcon,
   SparklesIcon,
   Trash2Icon,
@@ -141,6 +143,50 @@ export function ButtonOverGlassDemo() {
           Cancel
         </Button>
       </OverGlass>
+    </div>
+  );
+}
+
+export function ButtonLoadingDemo({ glass = true }: { glass?: boolean }) {
+  const [pending, setPending] = React.useState<string[]>([]);
+
+  // Each action takes 2 seconds; while it runs, clicks on its button are ignored
+  const run = (action: string) => {
+    setPending((list) => [...list, action]);
+    window.setTimeout(
+      () => setPending((list) => list.filter((item) => item !== action)),
+      2000
+    );
+  };
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      <Button
+        glass={glass}
+        loading={pending.includes("save")}
+        onClick={() => run("save")}
+      >
+        <SaveIcon />
+        Save Changes
+      </Button>
+      <Button
+        glass={glass}
+        variant="secondary"
+        loading={pending.includes("submit")}
+        onClick={() => run("submit")}
+      >
+        Submit
+      </Button>
+      <Button
+        glass={glass}
+        variant="outline"
+        size="icon"
+        aria-label="Refresh"
+        loading={pending.includes("refresh")}
+        onClick={() => run("refresh")}
+      >
+        <RefreshCwIcon />
+      </Button>
     </div>
   );
 }

@@ -40,6 +40,12 @@ npx shadcn@latest add @liquid-glass/card
 
 <ComponentPreview name="card-compact" />
 
+## 読み込み中
+
+`loading` はデータがまだ届いていないことを示します。内容のない（`undefined`・`null`・`""`・空配列）`CardTitle`・`CardDescription`・`CardContent` は文字サイズに合わせたスケルトンの線を描くので、カードの形は変わりません。固定のタイトルや、更新中の前回のデータなど、すでに内容があるパーツはそのまま表示されます。`CardAction` と `CardFooter` は変わりません。3 つのパーツはそれぞれ `loading` を受け取り、カードの設定を上書きできます。この例ではタイトルが固定で、「Reload」はデータを消して読み込み直し、「Refresh」はデータを残したままボタンだけが回ります。
+
+<ComponentPreview name="card-loading" />
+
 ## Props API
 
 ### `Card`
@@ -49,3 +55,4 @@ npx shadcn@latest add @liquid-glass/card
 | `size` | `'default' \| 'sm'` | `'default'` | 密度と角丸（標準 `26px/22px`、`sm` は `20px/16px`） |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass マテリアル。`false` で 100% 不透明版。ガラス表面上では自動で Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェス。ガラス内では自動で `'over-glass'` |
+| `loading` | `boolean` | `false` | データ未着：内容のないタイトル・説明・本文はスケルトンの線を描き、内容があるものはそのまま表示。これらのパーツも `loading` で上書き可能 |

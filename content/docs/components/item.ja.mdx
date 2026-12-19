@@ -28,9 +28,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/item
 ```
 
+## 読み込み中
+
+`loading` はデータがまだ届いていないことを示します。中身のない `ItemMedia` は自身の形（アイコンは小さな四角、画像は画像枠いっぱい、既定はアバターの円）でスケルトンを描き、テキストのない `ItemTitle` と `ItemDescription` は文字サイズに合わせたスケルトンの線を描きます。固定のアイコンなど、すでに内容があるパーツはそのまま表示されます。アクション・ヘッダー・フッターは変わりません。3 つのパーツはそれぞれ `loading` を受け取れます。リストが届く前にプレースホルダーの行を出すには、この例のようにデータのない Item をいくつか描画します。
+
+<ComponentPreview name="item-loading" />
+
 ## Props API
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | グローバル透過度に連動する Liquid Glass。`false` で 100% 不透明。ガラス表面上では自動 Over-Glass |
 | `surface` | `'default' \| 'over-glass'` | 自動検出 | 配置先サーフェスを手動上書き |
+| `loading` | `boolean` | `false` | データ未着：内容のないメディア・タイトル・説明はスケルトンを描き、内容があるものはそのまま表示。これらのパーツも `loading` で上書き可能 |

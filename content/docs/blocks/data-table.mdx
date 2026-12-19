@@ -258,7 +258,7 @@ Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from T
 | `data` | `TData[]` | — | Rows for the current page |
 | `total` | `number \| undefined` | — | Total rows across all pages, used by the pager; for tree tables count top-level rows only. Pass `undefined` while unknown (first load, failed request): the pager keeps the last known total and does not correct the page index |
 | `getRowId` | `(row) => string` | — | Unique row ID used to preserve selection across pages |
-| `loading` | `boolean` | `false` | Displays a loading overlay and spins the Refresh icon |
+| `loading` | `boolean` | `false` | First load (no rows yet): placeholder rows, or cards in the grid view; with rows: keeps them under a loading overlay. The Refresh icon spins either way |
 | `pagination` / `sorting` / `columnFilters` | TanStack state | Page 1 · 10 rows / none / none | Controlled active query state owned by the page |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Fired on pagination, sorting, or clicking Search (resets `pageIndex` to `0` when filters change); `details.replace` is `true` when the table itself jumps back to the last page |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Pass `onRowSelectionChange` to enable cross-page row selection |

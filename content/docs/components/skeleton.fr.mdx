@@ -23,3 +23,12 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## Espace réservé pour le texte (SkeletonText)
+
+`SkeletonText` remplace du texte. Chaque ligne fait la hauteur d’une ligne de la police environnante, avec une barre à peu près aussi haute que les lettres : un titre ou un paragraphe garde sa hauteur pendant le chargement et rien ne saute à l’arrivée du texte. Il ne rend que des `<span>`, il tient donc dans un `<p>` ou un titre. Réglez la largeur avec `className` (`w-[8em]`, `w-full`…). Les props `loading` de Card, Item, Table, Tree, DocsPage et d’autres dessinent leurs espaces réservés avec lui. Ils ne remplissent que ce qui n’est pas encore arrivé : une partie qui a déjà un contenu l’affiche. La vérification qu’ils utilisent, `hasContent(node)`, est aussi exportée pour vos propres composants.
+
+<ComponentPreview name="skeleton-text" />
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `lines` | `number` | `1` | Nombre de lignes ; s’il y en a plusieurs, la dernière est plus courte |

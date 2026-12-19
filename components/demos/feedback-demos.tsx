@@ -7,8 +7,10 @@ import {
   ProgressValue,
 } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Card,
   CardContent,
@@ -88,6 +90,32 @@ export function SkeletonDemo({ glass = true }: { glass?: boolean }) {
           ))}
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+export function SkeletonTextDemo() {
+  const [loading, setLoading] = React.useState(true);
+  const switchId = React.useId();
+
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <Switch id={switchId} checked={loading} onCheckedChange={setLoading} />
+        <Label htmlFor={switchId}>Loading</Label>
+      </div>
+      <article className="flex flex-col gap-1.5">
+        <h3 className="text-[20px] leading-snug font-semibold">
+          {loading ? <SkeletonText className="w-[8em]" /> : 'Morning Briefing'}
+        </h3>
+        <p className="text-[15px] leading-relaxed text-muted-foreground">
+          {loading ? (
+            <SkeletonText lines={3} />
+          ) : (
+            'Light rain clears by 10 AM. Your first meeting moved to 11:30, and the package from Apple is out for delivery today.'
+          )}
+        </p>
+      </article>
     </div>
   );
 }

@@ -28,9 +28,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/item
 ```
 
+## Loading
+
+`loading` marks data that hasn't arrived yet. An `ItemMedia` with nothing inside draws a skeleton in its own shape (an icon square, the image box, or a circle for an avatar), and `ItemTitle` and `ItemDescription` with no text draw skeleton lines at their text size; parts that already have content, such as a fixed icon, show it as usual. Actions, header and footer never change; each of those three parts also takes its own `loading`. To show placeholder rows before a list arrives, render a few items with no data, as this example does.
+
+<ComponentPreview name="item-loading" />
+
 ## Props API
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Liquid Glass material reacting to glass tint; `false` renders a 100% opaque surface. Auto-switches to Over-Glass on glass surfaces |
 | `surface` | `'default' \| 'over-glass'` | Auto-detected | Manually override the hosting surface context |
+| `loading` | `boolean` | `false` | Data not here yet: media, title and description with no content draw skeletons, parts with content show it; those parts also take `loading` to override |

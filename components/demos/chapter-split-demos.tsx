@@ -1,7 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { BookmarkIcon, ChevronRightIcon, FileTextIcon, FolderIcon, FolderOpenIcon } from 'lucide-react';
+import {
+  BookmarkIcon,
+  ChevronRightIcon,
+  FileTextIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  RotateCwIcon,
+} from 'lucide-react';
 
 import {
   ChapterSplit,
@@ -297,5 +304,57 @@ export function ChapterSplitTreeDemo({ glass = true }: { glass?: boolean }) {
         )}
       </ChapterSplitContent>
     </ChapterSplit>
+  );
+}
+
+export function ChapterSplitLoadingDemo({ glass = true }: { glass?: boolean }) {
+  const [chapters, setChapters] = React.useState<typeof CHAPTERS | null>(null);
+  const [value, setValue] = React.useState('light');
+  const current = CHAPTERS.find((chapter) => chapter.key === value)!;
+
+  // Stand-in for a request: the chapter list arrives after 1.5 s
+  const load = React.useCallback(() => {
+    setChapters(null);
+    const timer = window.setTimeout(() => setChapters(CHAPTERS), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  React.useEffect(load, [load]);
+
+  return (
+    <div className="flex w-full max-w-5xl flex-col items-start gap-4">
+      <Button glass={glass} size="sm" variant="outline" loading={!chapters} onClick={load}>
+        <RotateCwIcon />
+        Reload
+      </Button>
+      <ChapterSplit glass={glass} className="h-[560px] w-full md:h-[440px]">
+        {/* The title is fixed and shows right away; the rows draw placeholders until they arrive */}
+        <ChapterSplitList title="The Glass Handbook" loading={!chapters}>
+          {chapters &&
+            PARTS.map((part) => (
+              <ChapterSplitGroup key={part} label={part}>
+                {chapters
+                  .filter((chapter) => chapter.part === part)
+                  .map((chapter) => (
+                    <ChapterSplitItem
+                      key={chapter.key}
+                      active={chapter.key === value}
+                      title={chapter.title}
+                      description={chapter.summary}
+                      disabled={chapter.draft}
+                      onClick={() => setValue(chapter.key)}
+                    />
+                  ))}
+              </ChapterSplitGroup>
+            ))}
+        </ChapterSplitList>
+        <ChapterSplitContent title={current.title} description={current.summary} scrollKey={value}>
+          <article className="flex flex-col gap-3.5 px-5 pt-2 pb-6 text-[16px] leading-relaxed text-foreground/85 md:gap-3 md:px-6 md:pt-3 md:pb-8 md:text-[14px]">
+            {current.body.map((paragraph) => (
+              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+            ))}
+          </article>
+        </ChapterSplitContent>
+      </ChapterSplit>
+    </div>
   );
 }

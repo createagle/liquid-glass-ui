@@ -148,6 +148,12 @@ Einträge mit `href` werden über `linkComponent` zu Links. Steuere `view` über
 </ChapterSplit>
 ```
 
+## Ladezustand
+
+Das `loading` von `ChapterSplitList` zeichnet Platzhalterzeilen in der Form von `ChapterSplitItem` – ein Titel, manche mit zweiter Zeile –, solange es keine Kinder hat (`undefined`, `null` oder ein leeres Array). Vorhandene Einträge bleiben stehen, ebenso die Überschrift, `header` und `footer`.
+
+<ComponentPreview name="chapter-split-loading" />
+
 ## Props-API
 
 ### `ChapterSplit`
@@ -170,6 +176,7 @@ Einträge mit `href` werden über `linkComponent` zu Links. Steuere `view` über
 | `title` | `ReactNode` | integrierter Text | Überschrift und zugänglicher Name des Bereichs; `null` blendet sie aus (dann `aria-label` angeben) |
 | `header` / `footer` | `ReactNode` | — | Unter der Überschrift (Cover, Fortschritt, Suche) / fest unter dem Scrollbereich |
 | `glass` | `boolean` | — | Material des Bereichs; ohne Angabe von `ChapterSplit` geerbt |
+| `loading` | `boolean` | `false` | Platzhalterzeilen in Form von `ChapterSplitItem`, solange es keine Kinder gibt; vorhandene Einträge bleiben |
 
 ### `ChapterSplitContent`
 

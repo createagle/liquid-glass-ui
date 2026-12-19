@@ -41,6 +41,12 @@ npx shadcn@latest add @liquid-glass/chart
 
 <ComponentPreview name="chart-donut-demo" />
 
+## 載入中
+
+`ChartContainer` 的 `loading` 在圖表區域畫一排同尺寸的骨架柱條。容器看不到圖表的資料，所以只在還沒有資料時傳（`loading={!data}`）；重新整理時保留目前的圖表，在別處提示進度，例如本例中使用 `Button` 自身 `loading` 的「Refresh」按鈕。
+
+<ComponentPreview name="chart-loading" />
+
 ## Props API
 
 ### ChartContainer
@@ -49,6 +55,7 @@ npx shadcn@latest add @liquid-glass/chart
 | :--- | :--- | :--- | :--- |
 | `config` | `ChartConfig` | — | 每個資料鍵的 `label`、`icon` 與 `color`（或按 `light` / `dark` 分別配置的 `theme`），會生成 `--color-<key>` 變量 |
 | `initialDimension` | `{ width: number; height: number }` | `320 × 200` | 首次測量前的初始尺寸 |
+| `loading` | `boolean` | `false` | 以同尺寸的骨架柱條取代圖表；只在還沒有資料時傳 |
 
 ### ChartTooltipContent
 

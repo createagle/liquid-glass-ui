@@ -66,6 +66,12 @@ npx shadcn@latest add @liquid-glass/button
 
 <ComponentPreview name="button-over-glass" />
 
+## التحميل
+
+يشير `loading` إلى إجراء قيد التنفيذ، مثل إرسال نموذج: يحلّ مؤشر التحميل محل الأيقونة الأمامية (أو يُضاف قبل التسمية إن لم توجد أيقونة)، وتُتجاهل النقرات حتى تعود القيمة إلى `false`، فلا يُرسل الإجراء مرتين. تبقى التسمية ظاهرة. لا يخفت الزر كالزر المعطّل ويبقى قابلًا للتركيز — إذ يأخذ `aria-disabled` و`aria-busy` بدل `disabled` — فلا يضيع التركيز أثناء العمل.
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | الخاصية | النوع | الافتراضي | الوصف |
@@ -76,4 +82,5 @@ npx shadcn@latest add @liquid-glass/button
 | `surface` | `'content' \| 'over-glass'` | كشف تلقائي | سياق السطح؛ يكون `'over-glass'` تلقائيًا داخل الأسطح الزجاجية أو يُمرّر صراحةً للتجاوز |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | ضبط بصري عند تفعيل `glass`: معامل الانكسار، عرض الحافة (px)، التشتت اللوني (الافتراضي `0`) |
 | `disableMotion` | `boolean` | `false` | تعطيل حركة النابض من Motion عند الضغط (يحترم `prefers-reduced-motion`) |
+| `loading` | `boolean` | `false` | إجراء قيد التنفيذ: يحلّ مؤشر محل الأيقونة الأمامية (أو يُضاف قبل التسمية) وتُتجاهل النقرات؛ تبقى التسمية، ولا يخفت الزر ويبقى قابلًا للتركيز (`aria-disabled` / `aria-busy`) |
 | `render` | `React.ReactElement` | — | موروث من `@base-ui/react/button` للعناصر المخصصة (مثل `<Link />` في Next.js) |

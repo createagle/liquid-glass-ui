@@ -71,6 +71,12 @@ npx shadcn@latest add @liquid-glass/tree
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## 로딩 중
+
+`loading`은 트리 데이터가 아직 도착하지 않았음을 나타냅니다. `data`가 비어 있는 동안 자리 표시 행을 그립니다(데스크톱은 짧은 개요, 휴대폰은 인셋 목록). 이미 있는 노드는 그대로 표시됩니다. `TreeSelect`도 같은 속성을 받아 트리거에 스피너를, 메뉴에 같은 자리 표시 행을 표시합니다. 자식을 필요할 때 가져오려면 `loadData`를 사용하세요. 펼치는 행에만 스피너가 표시됩니다.
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | 드래그 가능한 행 앞에 핸들을 표시하여 데스크톱/모바일에서 같은 레벨 및 디렉터리 간 드래그 정렬 활성화 |
 | `canDropIn` | `(node) => boolean` | 모두 허용 | 드래그한 항목을 자식으로 받을 수 있는 노드를 제한 |
 | `onSort` | `(event: TreeSortEvent) => void` | — | 드롭 시 `{ id, fromParentId, toParentId, targetId, position }` 전달(최상위 부모는 `null`, 빈 폴더로 이동 시 `targetId: null`, `position: "next"`) |
+| `loading` | `boolean` | `false` | 데이터 도착 전: `data`가 비어 있으면 자리 표시 행을 표시하고, 이미 있는 노드는 그대로 둡니다 |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `title` | `ReactNode` | `'선택하세요'` | 모바일 Drawer 제목 |
 | `emptyText` | `ReactNode` | `'항목이 없습니다'` | `data`가 비었을 때 |
 | `allowClear` | `boolean` | `false` | 지우기 버튼 |
+| `loading` | `boolean` | `false` | 트리거에 스피너를 표시하고, `data`가 비어 있으면 메뉴에 자리 표시 행을 표시합니다 |
 | `size` | `'default' \| 'sm'` | `'default'` | `SelectTrigger`와 같은 크기 |
 | `glass` | `boolean` | `true` | 유리 재질 / 가장자리 굴절; `glass={false}`면 100% 불투명 |
 | `name` / `required` / `disabled` | — | — | 폼 연동(hidden input) |

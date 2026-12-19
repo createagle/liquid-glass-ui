@@ -220,7 +220,7 @@ Passe `summary` para adicionar uma linha de totais escrita com `TableRow` / `Tab
 | `data` | `TData[]` | — | Linhas da página atual |
 | `total` | `number \| undefined` | — | Total de linhas em todas as páginas. Passe `undefined` enquanto for desconhecido (primeiro carregamento, requisição com falha): o paginador mantém o último total e não corrige a página; em tabelas em árvore conte apenas as linhas de nível superior |
 | `getRowId` | `(row) => string` | — | ID único da linha para preservar a seleção entre páginas |
-| `loading` | `boolean` | `false` | Exibe sobreposição de carregamento e gira o ícone Atualizar |
+| `loading` | `boolean` | `false` | Primeiro carregamento (ainda sem linhas): linhas de espaço reservado, ou cards na grade; com linhas: mantém-nas sob uma sobreposição de carregamento. O ícone Atualizar gira nos dois casos |
 | `pagination` / `sorting` / `columnFilters` | Estado TanStack | Página 1 · 10 linhas / nenhum / nenhum | Estado controlado da consulta ativa pertencente à página |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Disparado ao paginar, ordenar ou clicar em Pesquisar (redefine `pageIndex` para `0` quando os filtros mudam); `details.replace` é `true` quando a própria tabela volta para a última página |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passe `onRowSelectionChange` para habilitar seleção de linhas entre páginas |

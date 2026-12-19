@@ -75,6 +75,12 @@ const tree = useTableTree({
 
 <ComponentPreview name="table-tree" />
 
+## 読み込み中
+
+`loading` は行データがまだ届いていないことを示します。行のない（`undefined`・`null`・空配列）`TableBody` は `loadingRows` 行のプレースホルダー（既定は 5 行）を表示します。リスト表示ではバーがヘッダーの下に並び、ヘッダーセルの表示・揃えのクラス（`hidden sm:table-cell`、`text-end`）に従います。グリッド表示では各プレースホルダーカードがヘッダーの項目名を保ちます。ページ送り中の前のページなど、すでにある行はそのまま表示され、ヘッダー・フッター・キャプションも変わりません。読み込み中は「結果なし」の行を描画しないでください。それも内容として扱われます。
+
+<ComponentPreview name="table-loading" />
+
 ## Props API
 
 | プロパティ | 型 | デフォルト | 説明 |
@@ -84,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | デスクトップ `'list'` / モバイル `'grid'` | 初期（切り替え非表示時は固定の）表示モード：`'list'` テーブル／`'grid'` レスポンシブカード |
 | `showViewToggle` | `boolean` | `false` | 上部にリスト／グリッド切り替えドロップダウンを表示（デスクトップはアイコン＋名称、モバイルはアイコンのみ） |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | グリッド表示時のブレイクポイント別列数 |
+| `loading` | `boolean` | `false` | 行データ未着：行のない本体はプレースホルダーの行（グリッド表示ではカード）を表示し、すでにある行はそのまま |
+| `loadingRows` | `number` | `5` | `loading` 時のプレースホルダー行 / カードの数 |
 | `TableCell` (`label`) | `ReactNode` | — | グリッド表示での項目名（既定はセルの上にあるヘッダー）。空のセルはカードに表示されず、最初に表示されるセルがカードの見出しになります |
 | `TableRow` (`depth`) | `number` | `0` | ツリーの階層（`0` が最上位）。リスト表示では `TableExpandButton` をインデントし、グリッド表示ではカードを入れ子にします |
 | `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | ツリー行の展開ボタン。`expandable={false}` で同じ幅の空きを残します |

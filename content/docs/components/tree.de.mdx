@@ -71,6 +71,12 @@ Auf Smartphones öffnet sich `TreeSelect` in einem unteren Drawer als [nächste 
 
 <ComponentPreview name="tree-select-in-drawer" />
 
+## Ladezustand
+
+`loading` kennzeichnet einen Baum, dessen Daten noch nicht da sind: Solange `data` leer ist, zeichnet er Platzhalterzeilen – eine kurze Gliederung auf dem Desktop, eine eingerückte Liste auf dem Telefon; vorhandene Knoten bleiben stehen. `TreeSelect` nimmt dieselbe Prop: Der Auslöser zeigt einen Spinner und das Menü dieselben Platzhalterzeilen. Für Kinder, die bei Bedarf geladen werden, nimm stattdessen `loadData`, das nur die gerade aufklappende Zeile drehen lässt.
+
+<ComponentPreview name="tree-loading" />
+
 ## Props API
 
 ### `Tree`
@@ -95,6 +101,7 @@ Auf Smartphones öffnet sich `TreeSelect` in einem unteren Drawer als [nächste 
 | `sortable` | `boolean \| ((node) => boolean)` | `false` | Zeigt einen Ziehgriff für Drag-and-Drop-Sortierung und ordnerübergreifendes Verschieben auf Desktop und Mobilgeräten (`true` oder Prädikat pro Knoten) |
 | `canDropIn` | `(node) => boolean` | Alle erlaubt | Beschränkt, welche Knoten gezogene Elemente als Kinder aufnehmen dürfen |
 | `onSort` | `(event: TreeSortEvent) => void` | — | Wird beim Ablegen mit `{ id, fromParentId, toParentId, targetId, position }` aufgerufen (`null` auf oberster Ebene; bei leerem Zielordner `targetId: null`, `position: "next"`) |
+| `loading` | `boolean` | `false` | Daten noch nicht da: Platzhalterzeilen, solange `data` leer ist; vorhandene Knoten bleiben |
 
 ### `TreeSelect`
 
@@ -109,6 +116,7 @@ Akzeptiert `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDis
 | `title` | `ReactNode` | `'Select'` | Kopfzeile des mobilen Drawers |
 | `emptyText` | `ReactNode` | `'No options'` | Wird angezeigt, wenn `data` leer ist |
 | `allowClear` | `boolean` | `false` | Leeren-Schaltfläche am Trigger |
+| `loading` | `boolean` | `false` | Spinner am Auslöser; Platzhalterzeilen im Menü, solange `data` leer ist |
 | `size` | `'default' \| 'sm'` | `'default'` | Gleiche Stufen wie `SelectTrigger` |
 | `glass` | `boolean` | `true` | Glas-Trigger und -Menü; `false` rendert beide 100 % opak |
 | `name` / `required` / `disabled` | — | — | Formularintegration (verstecktes Input-Feld) |

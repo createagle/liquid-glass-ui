@@ -16,6 +16,7 @@ import {
   InfoIcon,
   PencilIcon,
   PlusIcon,
+  RotateCwIcon,
   ShareIcon,
   TrashIcon,
 } from 'lucide-react';
@@ -283,6 +284,49 @@ export function TableDemo({ glass = true }: { glass?: boolean }) {
   );
 }
 
+export function TableLoadingDemo({ glass = true }: { glass?: boolean }) {
+  const [files, setFiles] = React.useState<typeof FILES | null>(null);
+
+  // Stand-in for a request: the rows arrive after 1.5 s
+  const load = React.useCallback(() => {
+    setFiles(null);
+    const timer = window.setTimeout(() => setFiles(FILES), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  React.useEffect(load, [load]);
+
+  return (
+    <div className="flex w-full max-w-4xl flex-col items-start gap-4">
+      <Button glass={glass} size="sm" variant="outline" loading={!files} onClick={load}>
+        <RotateCwIcon />
+        Reload
+      </Button>
+      <Table glass={glass} showViewToggle loading={!files} loadingRows={4} className="w-full">
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Kind</TableHead>
+            <TableHead className="text-end">Size</TableHead>
+            <TableHead>Date Modified</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {files?.map((file) => (
+            <TableRow key={file.name}>
+              <TableCell className="font-medium">{file.name}</TableCell>
+              <TableCell className="text-muted-foreground">{file.kind}</TableCell>
+              <TableCell className="text-end tabular-nums">
+                <span dir="ltr">{file.size}</span>
+              </TableCell>
+              <TableCell className="text-muted-foreground">{file.date}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
 const TEAM = [
   {
     name: 'Mia Chen',
@@ -515,6 +559,56 @@ export function ItemDemo({ glass = true }: { glass?: boolean }) {
         </ItemActions>
       </Item>
     </ItemGroup>
+  );
+}
+
+const CONTACTS = [
+  { name: 'Mia Chen', detail: 'Product Design · Cupertino', initials: 'MC' },
+  { name: 'Leo Park', detail: 'Engineering · Seoul', initials: 'LP' },
+  { name: 'Sofia Rossi', detail: 'Marketing · Milan', initials: 'SR' },
+];
+
+export function ItemLoadingDemo({ glass = true }: { glass?: boolean }) {
+  const [contacts, setContacts] = React.useState<typeof CONTACTS | null>(null);
+
+  // Stand-in for a request: the list arrives after 1.5 s
+  const load = React.useCallback(() => {
+    setContacts(null);
+    const timer = window.setTimeout(() => setContacts(CONTACTS), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  React.useEffect(load, [load]);
+
+  // Three placeholder rows until the list arrives
+  const rows: ((typeof CONTACTS)[number] | null)[] = contacts ?? [null, null, null];
+
+  return (
+    <div className="flex w-full max-w-md flex-col items-start gap-4">
+      <Button glass={glass} size="sm" variant="outline" loading={!contacts} onClick={load}>
+        <RotateCwIcon />
+        Reload
+      </Button>
+      <ItemGroup className="w-full">
+        {rows.map((contact, index) => (
+          <Item key={contact?.name ?? index} glass={glass} variant="outline" loading={!contact}>
+            <ItemMedia>
+              {contact && (
+                <Avatar>
+                  <AvatarFallback>{contact.initials}</AvatarFallback>
+                </Avatar>
+              )}
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle>{contact?.name}</ItemTitle>
+              <ItemDescription>{contact?.detail}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <ChevronRightIcon className="size-4 text-muted-foreground rtl:rotate-180" />
+            </ItemActions>
+          </Item>
+        ))}
+      </ItemGroup>
+    </div>
   );
 }
 

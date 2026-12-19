@@ -66,6 +66,12 @@ Apple non sovrappone mai vetro su vetro: i pulsanti dentro superfici Liquid Glas
 
 <ComponentPreview name="button-over-glass" />
 
+## Caricamento
+
+`loading` indica un’azione in corso, come l’invio di un modulo: un indicatore prende il posto dell’icona iniziale (o si mette prima dell’etichetta se non c’è) e i clic vengono ignorati finché non torna `false`, così l’azione non parte due volte. L’etichetta resta visibile. Il pulsante non si attenua come uno disattivato e resta focalizzabile — riceve `aria-disabled` e `aria-busy` invece di `disabled` —, così il focus non si perde mentre lavora.
+
+<ComponentPreview name="button-loading" />
+
 ## Props API
 
 | Prop | Tipo | Predefinito | Descrizione |
@@ -76,4 +82,5 @@ Apple non sovrappone mai vetro su vetro: i pulsanti dentro superfici Liquid Glas
 | `surface` | `'content' \| 'over-glass'` | Rilevato automaticamente | Contesto di superficie; `'over-glass'` automaticamente nelle superfici in vetro, oppure passa esplicitamente per sovrascrivere |
 | `glassProps` | `{ refraction?: number; bezel?: number; dispersion?: number }` | — | Regolazione ottica con `glass` attivo: moltiplicatore di rifrazione, larghezza smusso bordo (px), dispersione cromatica (predefinito `0`) |
 | `disableMotion` | `boolean` | `false` | Disabilita l'animazione a molla di Motion alla pressione (rispetta `prefers-reduced-motion`) |
+| `loading` | `boolean` | `false` | Azione in corso: un indicatore sostituisce l’icona iniziale (o va prima dell’etichetta) e i clic vengono ignorati; l’etichetta resta, non si attenua e resta focalizzabile (`aria-disabled` / `aria-busy`) |
 | `render` | `React.ReactElement` | — | Ereditato da `@base-ui/react/button` per elementi personalizzati (es. `<Link />` di Next.js) |

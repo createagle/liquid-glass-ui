@@ -25,3 +25,12 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## 文字佔位（SkeletonText）
+
+`SkeletonText` 用於文字佔位：每一行是所在字型的一個行高，中間是一條與字母差不多高的骨架條，標題或段落載入時高度不變，文字到達時不會跳動。它只渲染 `<span>`，可以放在 `<p>` 與標題裡。寬度以 `className` 設定（`w-[8em]`、`w-full`…）。Card、Item、Table、Tree、DocsPage 等元件的 `loading` 就是用它畫佔位。它們只給還沒有內容的位置畫佔位，已有內容的部分照常顯示；判斷用的 `hasContent(node)` 也一併匯出，自己寫元件時可以使用。
+
+<ComponentPreview name="skeleton-text" />
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `lines` | `number` | `1` | 行數；多行時最後一行較短 |

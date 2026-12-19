@@ -28,9 +28,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/item
 ```
 
+## Carga
+
+`loading` indica datos que aún no han llegado. Un `ItemMedia` vacío dibuja un esqueleto con su propia forma (un cuadrado para un icono, la caja de la imagen o un círculo para un avatar), e `ItemTitle` e `ItemDescription` sin texto dibujan líneas del tamaño de su texto; las partes que ya tienen contenido, como un icono fijo, se muestran igual. Las acciones, la cabecera y el pie nunca cambian; cada una de esas tres partes acepta también su propio `loading`. Para mostrar filas de marcador antes de que llegue una lista, renderiza algunos elementos sin datos, como en este ejemplo.
+
+<ComponentPreview name="item-loading" />
+
 ## Props API
 
 | Prop | Tipo | Predeterminado | Descripción |
 | :--- | :--- | :--- | :--- |
 | `glass` | `boolean` | `true` | Material Liquid Glass que reacciona al tinte de cristal; `false` renderiza una superficie 100% opaca. Cambia automáticamente a Over-Glass sobre superficies de cristal |
 | `surface` | `'default' \| 'over-glass'` | Detectado automáticamente | Anula manualmente el contexto de la superficie contenedora |
+| `loading` | `boolean` | `false` | Datos aún no disponibles: medio, título y descripción vacíos dibujan esqueletos; los que tienen contenido lo muestran. Esas partes también aceptan `loading` para anularlo |

@@ -27,21 +27,23 @@ import {
 
 export interface SelectMessages {
   title: string
+  /** Shown in the list while `loading`. */
+  loading: string
 }
 
 const SELECT_MESSAGES: Record<LiquidGlassLocale, SelectMessages> = {
-  en: { title: "Select" },
-  "zh-CN": { title: "请选择" },
-  "zh-TW": { title: "請選擇" },
-  ja: { title: "選択してください" },
-  ko: { title: "선택하세요" },
-  es: { title: "Seleccionar" },
-  fr: { title: "Sélectionner" },
-  de: { title: "Auswählen" },
-  pt: { title: "Selecionar" },
-  ru: { title: "Выбрать" },
-  it: { title: "Seleziona" },
-  ar: { title: "اختر" },
+  en: { title: "Select", loading: "Loading…" },
+  "zh-CN": { title: "请选择", loading: "加载中…" },
+  "zh-TW": { title: "請選擇", loading: "載入中…" },
+  ja: { title: "選択してください", loading: "読み込み中…" },
+  ko: { title: "선택하세요", loading: "불러오는 중…" },
+  es: { title: "Seleccionar", loading: "Cargando…" },
+  fr: { title: "Sélectionner", loading: "Chargement…" },
+  de: { title: "Auswählen", loading: "Wird geladen…" },
+  pt: { title: "Selecionar", loading: "Carregando…" },
+  ru: { title: "Выбрать", loading: "Загрузка…" },
+  it: { title: "Seleziona", loading: "Caricamento…" },
+  ar: { title: "اختر", loading: "جارٍ التحميل…" },
 }
 import {
   LiquidOpaqueSurface,
@@ -63,6 +65,7 @@ import {
   scrollToSelected,
 } from "@/components/ui/drawer"
 import { FormValue } from "@/components/ui/form-value"
+import { Spinner } from "@/components/ui/spinner"
 
 const MotionSelectTriggerPrimitive = motion.create(SelectPrimitive.Trigger)
 const MotionDrawerTrigger = motion.create(DrawerTrigger)
@@ -77,6 +80,7 @@ interface SelectContextValue {
   open: boolean
   setOpen: (next: boolean) => void
   disabled: boolean
+  loading: boolean
   labels: Map<string, React.ReactNode>
 }
 
@@ -134,6 +138,14 @@ export interface SelectProps {
   required?: boolean
   readOnly?: boolean
   items?: Record<string, React.ReactNode>
+  /**
+   * The options are still loading: the trigger shows a spinner in place of
+   * its chevron, and a list with no items yet shows a loading row (items
+   * that are already there stay). Pass `items` if the current value's label
+   * should show before they arrive.
+   * @default false
+   */
+  loading?: boolean
 }
 
 function Select({
@@ -165,6 +177,7 @@ function SelectRoot({
   required,
   readOnly,
   items,
+  loading = false,
 }: SelectProps) {
   const isMobile = useIsMobile()
 
@@ -248,9 +261,10 @@ function SelectRoot({
       open: currentOpen,
       setOpen,
       disabled,
+      loading,
       labels,
     }),
-    [currentOpen, currentValue, disabled, isMobile, labels, page, selectValue, setOpen]
+    [currentOpen, currentValue, disabled, isMobile, labels, loading, page, selectValue, setOpen]
   )
 
   if (isMobile) {
@@ -554,7 +568,13 @@ function SelectTriggerImpl({
   ...props
 }: SelectTriggerProps) {
   const glass = useInheritedGlass(glassProp)
-  const { isMobile, page, disabled: rootDisabled, value } = useSelectContext()
+  const {
+    isMobile,
+    page,
+    disabled: rootDisabled,
+    loading,
+    value,
+  } = useSelectContext()
   const onGlass = useOverGlass()
   const surface = surfaceProp ?? (onGlass ? "over-glass" : "default")
   const variant =
@@ -574,11 +594,17 @@ function SelectTriggerImpl({
     ? LIQUID_PRESS_SCALE.ios
     : LIQUID_PRESS_SCALE.macos
 
-  const chevron = (
+  const chevron = loading ? (
+    <Spinner
+      aria-hidden="true"
+      className="pointer-events-none size-4 text-muted-foreground md:size-3.5"
+    />
+  ) : (
     <DrawerPageChevron>
       <ChevronsUpDownIcon className="pointer-events-none size-4 text-muted-foreground/80 md:size-3.5" />
     </DrawerPageChevron>
   )
+  const busy = loading || undefined
 
   if (isMobile) {
     const triggerProps = {
@@ -587,6 +613,7 @@ function SelectTriggerImpl({
       "data-size": size ?? "default",
       "data-surface": surface,
       "data-placeholder": value === null || value === "" ? "" : undefined,
+      "aria-busy": busy,
       disabled,
       whileTap: shouldAnimate ? { scale: tapScale } : undefined,
       transition: pressTransition,
@@ -613,6 +640,7 @@ function SelectTriggerImpl({
       data-variant={variant ?? "default"}
       data-size={size ?? "default"}
       data-surface={surface}
+      aria-busy={busy}
       disabled={disabled}
       whileTap={shouldAnimate ? { scale: tapScale } : undefined}
       transition={pressTransition}
@@ -670,17 +698,31 @@ function SelectContentImpl({
   const reduceMotion = useLiquidReducedMotion()
   const portalProps = useLiquidGlassPortalProps()
   const glass = useInheritedGlass(glassProp)
-  const { isMobile, page } = useSelectContext()
+  const { isMobile, page, loading } = useSelectContext()
   const t = useLiquidGlassTranslation("select", SELECT_MESSAGES)
+
+  // Like Combobox: the loading row stands in for an empty list; items already there stay
+  const listEmpty = React.Children.toArray(children).length === 0
+  const loadingRow = loading && listEmpty ? (
+    <div
+      data-slot="select-loading"
+      role="status"
+      className="flex w-full items-center justify-center gap-2 py-8 text-center text-[14px] text-muted-foreground md:py-6 md:text-[13px]"
+    >
+      <Spinner aria-hidden="true" className="size-4 md:size-3.5" />
+      <span>{t.loading}</span>
+    </div>
+  ) : null
 
   const mobileList = isMobile ? (
     <div
       ref={scrollToSelected}
       role="listbox"
+      aria-busy={loading || undefined}
       // The cards clip their content, so they would shrink instead of letting the list scroll
       className="flex flex-col gap-3 overflow-y-auto *:shrink-0 px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
     >
-      {groupLooseRows(children)}
+      {loadingRow ?? groupLooseRows(children)}
     </div>
   ) : null
 
@@ -754,8 +796,11 @@ function SelectContentImpl({
           <LiquidOpaqueSurface enabled={!glass}>
           <LiquidSurfaceBackdrop radius={14} bezel={14} size="menu" />
           <SelectScrollUpButton />
-          <SelectPrimitive.List className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5">
-            <OverGlass opaque={!glass}>{children}</OverGlass>
+          <SelectPrimitive.List
+            aria-busy={loading || undefined}
+            className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto p-1.5"
+          >
+            <OverGlass opaque={!glass}>{loadingRow ?? children}</OverGlass>
           </SelectPrimitive.List>
           <SelectScrollDownButton />
           </LiquidOpaqueSurface>

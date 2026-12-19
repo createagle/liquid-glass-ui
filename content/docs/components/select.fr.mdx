@@ -59,7 +59,19 @@ Sur téléphone, `Select` dans un tiroir inférieur s’ouvre comme [page suivan
 
 <ComponentPreview name="select-in-drawer" />
 
+## Chargement des options
+
+Quand les options viennent d’une requête, passez `loading` à `Select` : le déclencheur affiche un indicateur à la place de son chevron, et une liste encore vide affiche une ligne de chargement ; les éléments déjà présents restent, comme dans `Combobox`. Cet exemple récupère les fuseaux horaires à la première ouverture de la liste. Pour afficher le libellé d’une valeur enregistrée avant l’arrivée des options, passez-le dans `items`.
+
+<ComponentPreview name="select-loading" />
+
 ## Props API
+
+### `Select`
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `loading` | `boolean` | `false` | Options en chargement : indicateur sur le déclencheur ; une liste sans éléments affiche une ligne de chargement |
 
 ### `SelectTrigger`
 
@@ -92,3 +104,4 @@ Sur téléphone, `Select` dans un tiroir inférieur s’ouvre comme [page suivan
 | Clé | Texte intégré (Français) |
 | :--- | :--- |
 | `title` | Sélectionner |
+| `loading` | Chargement… |

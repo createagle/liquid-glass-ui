@@ -40,6 +40,12 @@ npx shadcn@latest add @liquid-glass/chart
 
 <ComponentPreview name="chart-donut-demo" />
 
+## Carregamento
+
+O `loading` de `ChartContainer` desenha uma fileira de barras de esqueleto na área do gráfico, do mesmo tamanho. O contêiner não vê os dados do gráfico, então passe-o só enquanto ainda não há dados (`loading={!data}`): ao atualizar, mantenha o gráfico atual e mostre o progresso em outro lugar, como o botão Refresh deste exemplo com o `loading` do próprio `Button`.
+
+<ComponentPreview name="chart-loading" />
+
 ## Props API
 
 ### ChartContainer
@@ -48,6 +54,7 @@ npx shadcn@latest add @liquid-glass/chart
 | :--- | :--- | :--- | :--- |
 | `config` | `ChartConfig` | — | Define `label`, `icon` e `color` (ou `theme` para `light`/`dark`) por chave de dados, gerando variáveis CSS `--color-<key>` |
 | `initialDimension` | `{ width: number; height: number }` | `320 × 200` | Dimensões de fallback antes da medição inicial do layout |
+| `loading` | `boolean` | `false` | Barras de esqueleto no lugar do gráfico, do mesmo tamanho; passe só enquanto não houver dados |
 
 ### ChartTooltipContent
 

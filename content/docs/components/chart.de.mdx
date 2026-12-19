@@ -40,6 +40,12 @@ npx shadcn@latest add @liquid-glass/chart
 
 <ComponentPreview name="chart-donut-demo" />
 
+## Ladezustand
+
+Das `loading` von `ChartContainer` zeichnet eine Reihe Skelettbalken in den Diagrammbereich, in gleicher Größe. Der Container sieht die Daten des Diagramms nicht, übergib es daher nur, solange noch keine Daten da sind (`loading={!data}`): Beim Aktualisieren bleibt das aktuelle Diagramm stehen und der Fortschritt wird woanders gezeigt, wie hier mit dem Refresh-Button und dem eigenen `loading` von `Button`.
+
+<ComponentPreview name="chart-loading" />
+
 ## Props API
 
 ### ChartContainer
@@ -48,6 +54,7 @@ npx shadcn@latest add @liquid-glass/chart
 | :--- | :--- | :--- | :--- |
 | `config` | `ChartConfig` | — | Definiert `label`, `icon` und `color` (oder `theme` für `light`/`dark`) je Datenschlüssel und erzeugt CSS-Variablen `--color-<key>` |
 | `initialDimension` | `{ width: number; height: number }` | `320 × 200` | Fallback-Abmessungen vor der ersten Layout-Messung |
+| `loading` | `boolean` | `false` | Skelettbalken statt des Diagramms, gleiche Größe; nur übergeben, solange noch keine Daten da sind |
 
 ### ChartTooltipContent
 

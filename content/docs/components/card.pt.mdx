@@ -40,6 +40,12 @@ Use `size="sm"` para raios e espaçamentos mais compactos em resumos de notifica
 
 <ComponentPreview name="card-compact" />
 
+## Carregamento
+
+`loading` indica dados que ainda não chegaram. `CardTitle`, `CardDescription` e `CardContent` sem conteúdo (`undefined`, `null`, `""` ou um array vazio) desenham linhas de esqueleto do tamanho do texto, então o card mantém o formato; partes que já têm conteúdo — um título fixo, ou os dados da carga anterior durante uma atualização — continuam aparecendo. `CardAction` e `CardFooter` nunca mudam; cada uma dessas três partes também aceita o próprio `loading` para substituir o do card. Neste exemplo o título é fixo; Reload limpa os dados e recarrega, enquanto Refresh os mantém e só gira o próprio botão.
+
+<ComponentPreview name="card-loading" />
+
 ## Props API
 
 ### `Card`
@@ -49,3 +55,4 @@ Use `size="sm"` para raios e espaçamentos mais compactos em resumos de notifica
 | `size` | `'default' \| 'sm'` | `'default'` | Densidade e raio de canto (`26px/22px` padrão, `20px/16px` para `sm`) |
 | `glass` | `boolean` | `true` | Material Liquid Glass que reage à tonalidade do vidro; `false` renderiza uma superfície 100% opaca. Alterna automaticamente para Over-Glass sobre uma superfície de vidro |
 | `surface` | `'default' \| 'over-glass'` | Detectado automaticamente | Contexto de superfície; `'over-glass'` automaticamente em contêineres de vidro, ou passe explicitamente para sobrescrever |
+| `loading` | `boolean` | `false` | Dados ainda não chegaram: título, descrição e conteúdo vazios desenham linhas de esqueleto, os que têm conteúdo o mostram; essas partes também aceitam `loading` para substituir |

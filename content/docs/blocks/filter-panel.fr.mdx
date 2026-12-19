@@ -1,6 +1,6 @@
 ---
 title: FilterPanel Panneau de filtres
-description: Zone de filtres repliable en Liquid Glass pour les pages de listes — un champ de recherche et des lignes de puces à choix unique ou multiple, conservés en brouillon jusqu'à Rechercher et réinitialisables en un clic.
+description: Zone de filtres repliable en Liquid Glass pour les pages de listes — un champ de recherche et des lignes de puces, listes déroulantes, curseurs, plages numériques, interrupteurs ou contrôles personnalisés, conservés en brouillon jusqu'à Rechercher et réinitialisables en un clic.
 keywords:
   - FilterPanel
   - Filtre
@@ -8,6 +8,7 @@ keywords:
   - Puces
   - Requête
   - Liste
+  - Curseur
   - Block
 ---
 
@@ -32,19 +33,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-S'installe dans `components/blocks/filter-panel/` avec `card`, `drawer`, `input-group`, `toggle-group`, `badge` et `skeleton`.
+S'installe dans `components/blocks/filter-panel/` avec `card`, `drawer`, `input-group`, `toggle-group`, `input`, `select`, `slider`, `switch`, `badge` et `skeleton`.
 
 ## Notes
 
 S'associe naturellement au bloc [DataTable](/fr/docs/blocks/data-table) : les deux conservent leur état dans l'URL.
 
+## Types de ligne
+
+Chaque ligne choisit son contrôle avec `type` ; sans lui, la ligne affiche des puces, comme avant. La valeur dépend du type. Une valeur vide (rien de choisi, les deux champs numériques vides, un curseur de plage ramené à toute l’étendue, un interrupteur désactivé) signifie « aucun filtre » et n’apparaît pas dans `onApply`.
+
+| `type` | Contrôle | Valeur |
+| :--- | :--- | :--- |
+| `chips` (par défaut) | Puces d’options ; `multiple` pour un choix multiple ; `loading` affiche des puces réservées | `string` / `string[]` |
+| `select` | Liste déroulante pour les longues listes (une page du tiroir sur mobile) ; son premier élément, « Indifférent », efface la ligne ; `loading` affiche un indicateur pendant le chargement des options | `string` |
+| `slider` | Curseur à une poignée : `min`, `max`, `step`, `formatValue` | `number` |
+| `sliderRange` | Curseur à deux poignées ; revenir à toute l’étendue efface la ligne | `[number, number]` |
+| `numberRange` | Deux champs numériques, du plus bas au plus haut ; `prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | Interrupteur avec `text` facultatif ; désactivé signifie aucun filtre | `true` |
+| `custom` | Votre propre contrôle, dessiné par `render` | Ce que vous passez à `onChange` |
+
+<ComponentPreview name="filter-panel-types" />
+
+### Lignes personnalisées
+
+`render` reçoit `{ value, onChange, isMobile, labelId }`. Écrivez le brouillon avec `onChange` (`undefined` efface la ligne) ; comme les autres lignes, il s’applique avec **Rechercher**. `isMobile` vaut `true` dans le tiroir mobile, et `labelId` est l’id du titre de la ligne, à passer à l’`aria-labelledby` de votre contrôle. Par défaut, `undefined`, `null`, `""`, `NaN`, un tableau vide ou un objet simple dont tous les champs sont vides comptent comme « aucun filtre » ; passez `isEmpty` pour en décider vous-même. La note en étoiles ci-dessus est une ligne personnalisée :
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## API des Props
 
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | Filtres appliqués (généralement issus de l'URL) |
+| `values` | `Record<string, unknown>` | — | Filtres appliqués (généralement issus de l'URL) |
 | `onApply` | `(values) => void` | — | Reçoit l'ensemble de filtres nettoyé sur Rechercher, Entrée ou Réinitialiser |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }` ; `type` choisit le contrôle (voir « Types de ligne ») |
 | `searchKey` / `searchPlaceholder` | `string` | — | Clé du champ de recherche ; omettre pour le masquer |
 | `alwaysVisible` | `number` | `0` | Nombre de lignes visibles à l'état replié (bureau uniquement) |
 | `defaultExpanded` | `boolean` | `false` | Démarrer déplié (bureau uniquement) |

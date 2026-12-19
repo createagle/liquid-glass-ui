@@ -75,6 +75,12 @@ const tree = useTableTree({
 
 <ComponentPreview name="table-tree" />
 
+## التحميل
+
+يشير `loading` إلى صفوف لم تصل بعد: يعرض `TableBody` الخالي من الصفوف (`undefined` أو `null` أو مصفوفة فارغة) عدد `loadingRows` من الصفوف النائبة (5 افتراضيًا). في عرض القائمة تقع الأشرطة تحت الرأس وتتبع فئات الإظهار والمحاذاة الخاصة به (`hidden sm:table-cell` و`text-end`)، وفي عرض الشبكة تحتفظ كل بطاقة نائبة بأسماء الحقول من الرأس. تبقى الصفوف الموجودة، مثل صفوف الصفحة السابقة أثناء تحميل التالية، كما هي، وكذلك الرأس والتذييل والتسمية التوضيحية. لا تعرض صف «لا توجد نتائج» أثناء التحميل، وإلا عُدّ صفًا.
+
+<ComponentPreview name="table-loading" />
+
 ## Props API
 
 | الخاصية | النوع | الافتراضي | الوصف |
@@ -84,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | سطح المكتب `'list'` / الجوّال `'grid'` | نمط العرض الابتدائي (أو الثابت عند تعطيل `showViewToggle`): `'list'` أو `'grid'` |
 | `showViewToggle` | `boolean` | `false` | إظهار قائمة منسدلة لتبديل القائمة / الشبكة أعلى الجدول (أيقونة واسم على سطح المكتب وأيقونة فقط على الجوّال) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | عدد الأعمدة في الصف حسب نقاط توقّف الأجهزة في وضع الشبكة |
+| `loading` | `boolean` | `false` | الصفوف لم تصل بعد: يعرض الجسم الخالي من الصفوف صفوفًا نائبة (بطاقات في عرض الشبكة)، وتبقى الصفوف الموجودة |
+| `loadingRows` | `number` | `5` | عدد الصفوف / البطاقات النائبة أثناء `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | اسم الحقل في عرض الشبكة (افتراضيًا الرأس الذي فوق الخلية). لا تظهر الخلايا الفارغة في البطاقة، وأول خلية معروضة هي عنوانها |
 | `TableRow` (`depth`) | `number` | `0` | مستوى الشجرة (`0` للأعلى). يُزيح `TableExpandButton` في عرض القائمة ويُداخل البطاقات في عرض الشبكة |
 | `TableExpandButton` (`expanded` / `onExpandedChange` / `loading` / `expandable`) | `boolean` / `(expanded: boolean) => void` / `boolean` / `boolean` | `false` / — / `false` / `true` | زر التوسيع لصفوف الشجرة؛ مع `expandable={false}` يبقى فراغ بالعرض نفسه |

@@ -1,6 +1,6 @@
 ---
 title: FilterPanel Pannello filtri
-description: Area filtri comprimibile in Liquid Glass per pagine elenco — campo di ricerca più righe di chip a scelta singola o multipla, mantenuti in bozza fino a Cerca e azzerabili con un tocco.
+description: Area filtri comprimibile in Liquid Glass per pagine elenco — campo di ricerca più righe di chip, menu a discesa, cursori, intervalli numerici, interruttori o controlli personalizzati, mantenuti in bozza fino a Cerca e azzerabili con un tocco.
 keywords:
   - FilterPanel
   - Filtro
@@ -8,6 +8,7 @@ keywords:
   - Chip
   - Query
   - Elenco
+  - Cursore
   - Block
 ---
 
@@ -32,19 +33,50 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/filter-panel
 ```
 
-Si installa in `components/blocks/filter-panel/` insieme a `card`, `drawer`, `input-group`, `toggle-group`, `badge` e `skeleton`.
+Si installa in `components/blocks/filter-panel/` insieme a `card`, `drawer`, `input-group`, `toggle-group`, `input`, `select`, `slider`, `switch`, `badge` e `skeleton`.
 
 ## Note
 
 Si abbina naturalmente al blocco [DataTable](/it/docs/blocks/data-table): entrambi mantengono lo stato nell'URL.
 
+## Tipi di riga
+
+Ogni riga sceglie il controllo con `type`; senza, la riga mostra chip come prima. Il valore dipende dal tipo. Un valore vuoto (niente scelto, entrambi i campi numerici vuoti, un cursore di intervallo riportato all’intera estensione, un interruttore spento) significa «nessun filtro» e non compare in `onApply`.
+
+| `type` | Controllo | Valore |
+| :--- | :--- | :--- |
+| `chips` (predefinito) | Chip delle opzioni; `multiple` per la scelta multipla; `loading` mostra chip segnaposto | `string` / `string[]` |
+| `select` | Menu a discesa per elenchi lunghi (una pagina del cassetto sul telefono); la prima voce, «Qualsiasi», azzera la riga; `loading` mostra un indicatore mentre le opzioni si caricano | `string` |
+| `slider` | Cursore con una maniglia: `min`, `max`, `step`, `formatValue` | `number` |
+| `sliderRange` | Cursore con due maniglie; riportarlo all’intera estensione azzera la riga | `[number, number]` |
+| `numberRange` | Due campi numerici, dal minimo al massimo; `prefix` / `suffix` | `{ min?, max? }` |
+| `switch` | Interruttore con `text` facoltativo; spento significa nessun filtro | `true` |
+| `custom` | Il tuo controllo, disegnato da `render` | Ciò che passi a `onChange` |
+
+<ComponentPreview name="filter-panel-types" />
+
+### Righe personalizzate
+
+`render` riceve `{ value, onChange, isMobile, labelId }`. Scrivi la bozza con `onChange` (`undefined` azzera la riga); come ogni altra riga, viene applicata con **Cerca**. `isMobile` è `true` nel cassetto del telefono, e `labelId` è l’id del titolo della riga, da passare all’`aria-labelledby` del tuo controllo. Per impostazione predefinita contano come «nessun filtro» `undefined`, `null`, `""`, `NaN`, un array vuoto o un oggetto semplice con tutti i campi vuoti; passa `isEmpty` per deciderlo tu. La valutazione a stelle qui sopra è una riga personalizzata:
+
+```tsx
+{
+  type: 'custom',
+  key: 'rating',
+  label: 'Rating',
+  render: ({ value, onChange, labelId }) => (
+    <RatingFilter value={value} onChange={onChange} labelId={labelId} />
+  ),
+}
+```
+
 ## API Props
 
 | Prop | Tipo | Predefinito | Descrizione |
 | :--- | :--- | :--- | :--- |
-| `values` | `Record<string, string \| string[] \| undefined>` | — | Filtri applicati (di solito dall'URL) |
+| `values` | `Record<string, unknown>` | — | Filtri applicati (di solito dall'URL) |
 | `onApply` | `(values) => void` | — | Riceve l'insieme di filtri pulito su Cerca, Invio o Reimposta |
-| `rows` | `FilterPanelRow[]` | — | `{ key, label, options, multiple?, emptyText?, loading? }` |
+| `rows` | `FilterPanelRow[]` | — | `{ key, label, type?, … }`; `type` sceglie il controllo (vedi «Tipi di riga») |
 | `searchKey` / `searchPlaceholder` | `string` | — | Chiave del campo di ricerca; ometti per nasconderlo |
 | `alwaysVisible` | `number` | `0` | Righe che restano visibili da compresso (solo desktop) |
 | `defaultExpanded` | `boolean` | `false` | Avvia espanso (solo desktop) |
