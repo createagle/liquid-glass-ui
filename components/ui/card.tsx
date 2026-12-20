@@ -130,7 +130,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-[inherit] px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:border-black/[0.06] [.border-b]:pb-(--card-spacing) dark:[.border-b]:border-white/[0.08]",
+        "group/card-header @container/card-header grid auto-rows-min grid-cols-1 items-start gap-1 rounded-t-[inherit] px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:border-black/[0.06] [.border-b]:pb-(--card-spacing) dark:[.border-b]:border-white/[0.08]",
         className
       )}
       {...props}
@@ -149,7 +149,7 @@ function CardTitle({
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-[16px] leading-snug font-semibold tracking-[-0.015em] text-foreground md:text-[15px] group-data-[size=sm]/card:text-[14px]",
+        "min-w-0 font-heading text-[16px] leading-snug font-semibold tracking-[-0.015em] text-foreground md:text-[15px] group-data-[size=sm]/card:text-[14px]",
         className
       )}
       {...props}
@@ -170,7 +170,7 @@ function CardDescription({
     <div
       data-slot="card-description"
       className={cn(
-        "text-[13.5px] leading-relaxed text-muted-foreground md:text-[13px]",
+        "min-w-0 text-[13.5px] leading-relaxed text-muted-foreground md:text-[13px]",
         className
       )}
       {...props}
@@ -203,7 +203,7 @@ function CardContent({
   return (
     <div
       data-slot="card-content"
-      className={cn("px-(--card-spacing)", className)}
+      className={cn("min-w-0 px-(--card-spacing)", className)}
       {...props}
     >
       {placeholder ? <SkeletonText lines={3} /> : children}

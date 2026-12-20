@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 
+import { useIsMobileLayout } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
@@ -441,8 +442,8 @@ export function DataTable<TData extends RowData>({
     : null
   const isVirtual = virtualOptions !== null
   const glass = useInheritedGlass(glassProp)
-  const isDesktop = useIsDesktopLayout()
-  const isMobile = isDesktop === false
+  const isMobileLayout = useIsMobileLayout()
+  const isMobile = isMobileLayout === true
   const t = useLiquidGlassTranslation("dataTable", DATA_TABLE_MESSAGES, {
     locale,
     messages: messagesProp,
@@ -459,7 +460,7 @@ export function DataTable<TData extends RowData>({
   const currentView: DataTableView = chosenView ?? (isMobile ? "grid" : "list")
   // 没有指定视图、又还不知道视口宽度（服务端渲染的 HTML 与水合）时两种视图都渲染，
   // 由 CSS 按 `md:` 断点只显示其一：手机上不会先显示列表视图再换成网格视图。
-  const viewPending = chosenView === undefined && isDesktop === null
+  const viewPending = chosenView === undefined && isMobileLayout === null
   const showsList = viewPending || currentView === "list"
   const showsGrid = viewPending || currentView === "grid"
   const [columnVisibility, setColumnVisibility] =
@@ -1847,25 +1848,6 @@ function getGridBreakpoint(): keyof DataTableGridColumns {
   if (window.matchMedia(DESKTOP_QUERY).matches) return "desktop"
   if (window.matchMedia(TABLET_QUERY).matches) return "tablet"
   return "mobile"
-}
-
-function subscribeDesktopLayout(onChange: () => void) {
-  const query = window.matchMedia(TABLET_QUERY)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
-
-/**
- * 是否为桌面布局（`md:` 断点，与 `useIsMobile()` 相同）。服务端渲染与水合时还不知道视口宽度，
- * 返回 `null`；水合之后才挂载的表格第一次渲染就能拿到结果（`useIsMobile()` 要等 effect 执行后
- * 才变为 `true`，手机上会先画出一帧列表视图）。
- */
-function useIsDesktopLayout(): boolean | null {
-  return React.useSyncExternalStore(
-    subscribeDesktopLayout,
-    () => window.matchMedia(TABLET_QUERY).matches,
-    () => null
-  )
 }
 
 /** 网格视图当前每行的卡片数，与卡片网格的 `md:` / `lg:` 断点一致；虚拟滚动按它把卡片分行。 */

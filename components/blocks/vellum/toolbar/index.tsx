@@ -118,6 +118,7 @@ import {
   TextColorField,
 } from "../controls/text-color-panel"
 import { TextSizeField } from "../controls/text-size-panel"
+import { useHorizontalScroll } from "./use-horizontal-scroll"
 import {
   blockOptionsMenuClassName,
   renderBlockOptions,
@@ -141,7 +142,8 @@ function ToolbarTooltip({
   )
 }
 
-interface ToolbarButtonProps extends React.ComponentProps<typeof Button> {
+export interface EditorToolbarButtonProps
+  extends React.ComponentProps<typeof Button> {
   label: string
   active?: boolean
 }
@@ -151,7 +153,7 @@ function ToolbarButton({
   active = false,
   className,
   ...props
-}: ToolbarButtonProps) {
+}: EditorToolbarButtonProps) {
   return (
     <ToolbarTooltip label={label}>
       <Button
@@ -294,6 +296,11 @@ export interface EditorToolbarProps {
    * When omitted, the fullscreen button is not rendered.
    */
   onFullscreenToggle?: () => void
+  /**
+   * Custom controls rendered at the end of the scrollable toolbar area (before
+   * the fullscreen toggle). Pass a render function to access the `editor` instance.
+   */
+  extra?: React.ReactNode | ((editor: Editor) => React.ReactNode)
   className?: string
 }
 
@@ -365,6 +372,7 @@ function EditorToolbarRoot({
   fileStorageAdapter: storageAdapterProp,
   fullscreen = false,
   onFullscreenToggle,
+  extra,
   className,
 }: EditorToolbarProps) {
   const m = useVellumMessages(messagesProp)
@@ -745,6 +753,7 @@ function EditorToolbarRoot({
   const [mathOpen, setMathOpen] = React.useState(false)
   const [chartOpen, setChartOpen] = React.useState(false)
   const [embedOpen, setEmbedOpen] = React.useState(false)
+  const toolbarRef = useHorizontalScroll<HTMLDivElement>()
   const [textColorOpen, setTextColorOpen] = React.useState(false)
   const [bgColorOpen, setBgColorOpen] = React.useState(false)
   const [textSizeOpen, setTextSizeOpen] = React.useState(false)
@@ -817,15 +826,25 @@ function EditorToolbarRoot({
     />
   )
 
+  const resolvedExtra = typeof extra === "function" ? extra(editor) : extra
+  const hasExtra =
+    resolvedExtra !== null &&
+    resolvedExtra !== undefined &&
+    resolvedExtra !== false
+
   return (
     <TooltipProvider delay={300}>
       <div
         data-slot="vellum-toolbar"
         className={cn(
-          "relative flex flex-wrap items-center gap-0.5 border-b border-black/[0.06] px-2.5 py-2 dark:border-white/[0.08]",
+          "relative flex min-w-0 shrink-0 items-center border-b border-black/[0.06] px-2.5 py-2 select-none md:items-start dark:border-white/[0.08]",
           className,
         )}
       >
+        <div
+          ref={toolbarRef}
+          className="no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-x-auto overscroll-x-contain md:flex-wrap md:overflow-x-visible"
+        >
         {/* Undo / redo */}
         <ToolbarButton
           label={m.undo}
@@ -1271,16 +1290,25 @@ function EditorToolbarRoot({
           <RemoveFormatting />
         </ToolbarButton>
 
+        {hasExtra && (
+          <>
+            <ToolbarSeparator />
+            {resolvedExtra}
+          </>
+        )}
+        </div>
+
         {onFullscreenToggle && (
-          <ToolbarButton
-            data-slot="vellum-fullscreen"
-            label={fullscreen ? m.exitFullscreen : m.fullscreen}
-            aria-pressed={fullscreen}
-            onClick={onFullscreenToggle}
-            className="ms-auto"
-          >
-            {fullscreen ? <Minimize2 /> : <Maximize2 />}
-          </ToolbarButton>
+          <div className="flex shrink-0 items-center max-md:ms-1 max-md:border-s max-md:border-black/[0.08] max-md:ps-1 md:ms-1 dark:max-md:border-white/[0.1]">
+            <ToolbarButton
+              data-slot="vellum-fullscreen"
+              label={fullscreen ? m.exitFullscreen : m.fullscreen}
+              aria-pressed={fullscreen}
+              onClick={onFullscreenToggle}
+            >
+              {fullscreen ? <Minimize2 /> : <Maximize2 />}
+            </ToolbarButton>
+          </div>
         )}
       </div>
 
@@ -1349,4 +1377,9 @@ function EditorToolbarRoot({
       />
     </TooltipProvider>
   )
+}
+
+export {
+  ToolbarButton as EditorToolbarButton,
+  ToolbarSeparator as EditorToolbarSeparator,
 }

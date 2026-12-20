@@ -182,6 +182,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | Texto padrão | Dica de parágrafo vazio |
 | `editable` | `boolean` | `true` | `false` ativa somente leitura e oculta a barra |
 | `showToolbar` | `boolean` | `true` | Renderizar a barra de ferramentas integrada |
+| `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Controles personalizados no final da área rolável da barra (antes da tela cheia) |
 | `showFullscreenButton` | `boolean` | `true` | Mostrar o botão de tela cheia na extremidade da barra integrada |
 | `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Estado de tela cheia (controlado / inicial) |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Chamado quando o estado de tela cheia muda |
@@ -223,4 +224,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `docToHtml(json)` / `htmlToDoc(html)` | Converte entre JSON do documento e HTML (somente navegador) |
 | `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | Arquivo de documento versionado com diagramas |
 | `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | Salvar e abrir a partir de arquivo local |
+| `exportVellumHtml(source, options)` / `exportVellumMarkdown(source, options)` | Exportação assíncrona para HTML / Markdown convertendo diagramas e gráficos em imagens (`nodesToImage`, `attachment`) |
+| `downloadVellumHtml(source, name, options)` / `downloadVellumMarkdown(source, name, options)` | Baixar HTML / Markdown localmente (empacota `.zip` com `assets/` quando `attachment: true`) |
+| `pickVellumFile(options)` / `importVellumFile(file, options)` / `importVellumMarkdown(md)` / `importVellumHtml(html)` | Importar `.json`, `.md`, `.html` ou pacotes `.zip` (extrai e resolve automaticamente imagens relativas dentro do `.zip`) |
 | `requestRemoteFileScan(editor)` | Reexaminar arquivos externos após substituir o documento |

@@ -131,10 +131,10 @@ export async function downloadVellumDocument(
   URL.revokeObjectURL(url)
 }
 
-/** Load a saved document back into an editor (authoritative JSON only). */
+/** Load a saved or imported document back into an editor. */
 export function loadVellumDocument(
   editor: Editor,
-  file: VellumDocumentFile,
+  file: Pick<VellumDocumentFile, "content">,
 ): void {
   editor.commands.setContent(file.content, { emitUpdate: true })
   requestRemoteFileScan(editor)

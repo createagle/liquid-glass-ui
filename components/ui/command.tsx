@@ -6,7 +6,7 @@ import { cn } from "cn"
 import { CheckIcon, ChevronUpIcon, SearchIcon } from "lucide-react"
 
 import { useDrawerPage } from "@/hooks/use-drawer-page"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useIsMobile, useIsMobileLayout } from "@/hooks/use-mobile"
 import {
   Dialog,
   DialogContent,
@@ -154,7 +154,7 @@ function CommandRoot({
   const resolvedTriggerPlaceholder =
     mobileTriggerPlaceholder ?? t.mobileTriggerPlaceholder
   const resolvedMobileTitle = mobileTitle ?? t.title
-  const isMobile = useIsMobile()
+  const isMobileLayout = useIsMobileLayout()
   const parentCtx = useCommandContext()
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const [internalLoading, setInternalLoading] = React.useState(false)
@@ -217,7 +217,9 @@ function CommandRoot({
   const resolvedShouldFilter =
     shouldFilter !== undefined ? shouldFilter : onSearch ? false : undefined
 
-  const shouldWrapMobileDrawer = isMobile && !parentCtx.inDialog && mobileDrawer
+  const canWrapMobileDrawer = !parentCtx.inDialog && mobileDrawer
+  const layoutPending = canWrapMobileDrawer && isMobileLayout === null
+  const shouldWrapMobileDrawer = canWrapMobileDrawer && isMobileLayout === true
   // The mobile search-bar trigger is glass when standalone and the kit's flat
   // Over-Glass well on a Liquid Glass surface (no glass on glass)
   const onGlass = useOverGlass()
@@ -253,6 +255,25 @@ function CommandRoot({
     [loading, notifySearch, parentCtx]
   )
 
+  const mobileTriggerClassName = cn(
+    "flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full px-4 text-start text-[15px] text-muted-foreground/85 outline-none transition-colors",
+    glassTrigger
+      ? liquidFieldGlassClassName
+      : onGlass
+        ? "bg-(--liquid-fill-over-glass) active:bg-(--liquid-fill-over-glass-pressed)"
+        : "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
+    className
+  )
+  const mobileTriggerChildren = (
+    <>
+      <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+      <span className="flex-1 truncate">{resolvedTriggerPlaceholder}</span>
+      <DrawerPageChevron>
+        <ChevronUpIcon className="size-4 shrink-0 text-muted-foreground/70" />
+      </DrawerPageChevron>
+    </>
+  )
+
   if (shouldWrapMobileDrawer) {
     const triggerProps = {
       ref: refraction.ref,
@@ -260,24 +281,8 @@ function CommandRoot({
       "data-slot": "command-mobile-trigger",
       "data-surface": onGlass ? "over-glass" : "default",
       style: glassTrigger ? refraction.style : undefined,
-      className: cn(
-        "flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-full px-4 text-start text-[15px] text-muted-foreground/85 outline-none transition-colors",
-        glassTrigger
-          ? liquidFieldGlassClassName
-          : onGlass
-            ? "bg-(--liquid-fill-over-glass) active:bg-(--liquid-fill-over-glass-pressed)"
-            : "bg-white shadow-[inset_0_1px_1.5px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.12),0_1px_2px_rgba(0,0,0,0.04)] dark:bg-[#1e1e1e] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.34),0_0_0_0.5px_rgba(255,255,255,0.12)]",
-        className
-      ),
-      children: (
-        <>
-          <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
-          <span className="flex-1 truncate">{resolvedTriggerPlaceholder}</span>
-          <DrawerPageChevron>
-            <ChevronUpIcon className="size-4 shrink-0 text-muted-foreground/70" />
-          </DrawerPageChevron>
-        </>
-      ),
+      className: mobileTriggerClassName,
+      children: mobileTriggerChildren,
     } as const
     const palette = (
       <CommandContext.Provider value={mobileSheetCtx}>
@@ -347,34 +352,47 @@ function CommandRoot({
   const opaque = useBackdrop && !glass
 
   return (
-    <CommandContext.Provider value={desktopCtx}>
-      <CommandPrimitive
-        data-slot="command"
-        data-glass={useBackdrop && glass ? "true" : "false"}
-        {...liquidOpaqueSurfaceProps(opaque)}
-        data-mobile-sheet={parentCtx.isMobileSheet ? "true" : undefined}
-        shouldFilter={resolvedShouldFilter}
-        className={cn(
-          "relative isolate flex size-full min-h-0 min-w-0 flex-col overflow-clip outline-none",
-          !useBackdrop
-            ? "rounded-none bg-transparent text-inherit"
-            : [
-                "rounded-[22px] bg-transparent text-neutral-900 dark:text-white",
-                "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
-                "dark:shadow-[0_22px_54px_-8px_rgba(0,0,0,0.65),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
-              ],
-          className
-        )}
-        {...props}
-      >
-        <LiquidOpaqueSurface enabled={opaque}>
-          {useBackdrop && (
-            <LiquidSurfaceBackdrop radius={22} bezel={20} size="medium" />
+    <>
+      {layoutPending ? (
+        <button
+          type="button"
+          data-slot="command-mobile-trigger"
+          data-surface={onGlass ? "over-glass" : "default"}
+          className={cn(mobileTriggerClassName, "md:hidden")}
+        >
+          {mobileTriggerChildren}
+        </button>
+      ) : null}
+      <CommandContext.Provider value={desktopCtx}>
+        <CommandPrimitive
+          data-slot="command"
+          data-glass={useBackdrop && glass ? "true" : "false"}
+          {...liquidOpaqueSurfaceProps(opaque)}
+          data-mobile-sheet={parentCtx.isMobileSheet ? "true" : undefined}
+          shouldFilter={resolvedShouldFilter}
+          className={cn(
+            "relative isolate flex size-full min-h-0 min-w-0 flex-col overflow-clip outline-none",
+            !useBackdrop
+              ? "rounded-none bg-transparent text-inherit"
+              : [
+                  "rounded-[22px] bg-transparent text-neutral-900 dark:text-white",
+                  "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
+                  "dark:shadow-[0_22px_54px_-8px_rgba(0,0,0,0.65),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
+                ],
+            className,
+            layoutPending && "max-md:hidden"
           )}
-        </LiquidOpaqueSurface>
-        <OverGlass enabled={Boolean(useBackdrop)} opaque={opaque}>{children}</OverGlass>
-      </CommandPrimitive>
-    </CommandContext.Provider>
+          {...props}
+        >
+          <LiquidOpaqueSurface enabled={opaque}>
+            {useBackdrop && (
+              <LiquidSurfaceBackdrop radius={22} bezel={20} size="medium" />
+            )}
+          </LiquidOpaqueSurface>
+          <OverGlass enabled={Boolean(useBackdrop)} opaque={opaque}>{children}</OverGlass>
+        </CommandPrimitive>
+      </CommandContext.Provider>
+    </>
   )
 }
 

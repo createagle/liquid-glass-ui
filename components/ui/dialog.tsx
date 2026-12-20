@@ -48,12 +48,14 @@ import {
 interface DialogContentContextValue {
   maximized: boolean
   controlCount: number
+  /** Popup container ref so nested fullscreen surfaces stay inside the dialog's focus trap and dismiss boundary. */
+  popupRef: React.RefObject<HTMLDivElement | null>
+  /** Temporarily expand the dialog to viewport size while a nested widget (e.g. VellumEditor) is fullscreen. */
+  setFullscreenOverlay: (active: boolean) => void
 }
 
-const DialogContentContext = React.createContext<DialogContentContextValue>({
-  maximized: false,
-  controlCount: 2,
-})
+const DialogContentContext =
+  React.createContext<DialogContentContextValue | null>(null)
 
 function useDialogContentContext() {
   return React.useContext(DialogContentContext)
@@ -177,6 +179,7 @@ function DialogContentImpl({
   defaultMaximized = false,
   onMaximizedChange,
   glass: glassProp,
+  ref,
   ...props
 }: DialogContentProps) {
   const glass = useInheritedGlass(glassProp)
@@ -186,12 +189,31 @@ function DialogContentImpl({
   const maximizeLabel = t.maximize
   const restoreLabel = t.restore
 
+  const popupRef = React.useRef<HTMLDivElement>(null)
+  const assignPopupRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      popupRef.current = node
+      if (typeof ref === "function") {
+        ref(node)
+      } else if (ref) {
+        ref.current = node
+      }
+    },
+    [ref]
+  )
+
   const isMaximizedControlled = controlledMaximized !== undefined
   const [uncontrolledMaximized, setUncontrolledMaximized] =
     React.useState(defaultMaximized)
   const isMaximized = isMaximizedControlled
     ? Boolean(controlledMaximized)
     : uncontrolledMaximized
+
+  const [fullscreenOverlayCount, setFullscreenOverlayCount] = React.useState(0)
+  const setFullscreenOverlay = React.useCallback((active: boolean) => {
+    setFullscreenOverlayCount((count) => Math.max(0, count + (active ? 1 : -1)))
+  }, [])
+  const effectiveMaximized = isMaximized || fullscreenOverlayCount > 0
 
   const toggleMaximized = React.useCallback(() => {
     const next = !isMaximized
@@ -205,8 +227,13 @@ function DialogContentImpl({
     (showMaximizeButton ? 1 : 0) + (showCloseButton ? 1 : 0)
 
   const ctxValue = React.useMemo<DialogContentContextValue>(
-    () => ({ maximized: isMaximized, controlCount }),
-    [controlCount, isMaximized]
+    () => ({
+      maximized: effectiveMaximized,
+      controlCount,
+      popupRef,
+      setFullscreenOverlay,
+    }),
+    [controlCount, effectiveMaximized, setFullscreenOverlay]
   )
 
   const headerNodes: React.ReactNode[] = []
@@ -235,8 +262,9 @@ function DialogContentImpl({
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
+        ref={assignPopupRef}
         data-slot="dialog-content"
-        data-maximized={isMaximized ? "true" : "false"}
+        data-maximized={effectiveMaximized ? "true" : "false"}
         className={cn(
           // Apple macOS 27 Centered Liquid Glass Dialog (r=26px, true optical bezel refraction)
           "fixed top-1/2 left-1/2 isolate z-50 flex w-full max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-[26px] p-5 text-[13.5px] text-neutral-900 outline-none md:max-w-md",
@@ -248,7 +276,7 @@ function DialogContentImpl({
             : "transition-[transform,opacity,width,height,max-width,max-height,border-radius] data-starting-style:scale-[0.94] data-ending-style:scale-[0.96]",
           "bg-transparent",
           className,
-          isMaximized && [
+          effectiveMaximized && [
             "top-1/2! left-1/2! -translate-x-1/2! -translate-y-1/2!",
             "h-dvh! max-h-dvh! w-full! max-w-none! rounded-none! shadow-none!",
             "pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]",
@@ -262,7 +290,7 @@ function DialogContentImpl({
           <LiquidOpaqueSurface enabled={!glass}>
             <LiquidSurfaceBackdrop
               size="medium"
-              radius={isMaximized ? 0 : 26}
+              radius={effectiveMaximized ? 0 : 26}
               bezel={22}
             />
             <OverGlass opaque={!glass}>
@@ -276,7 +304,7 @@ function DialogContentImpl({
                 >
                   {bodyNodes}
                 </div>
-              ) : isMaximized ? (
+              ) : effectiveMaximized ? (
                 <div
                   data-slot="dialog-body"
                   aria-hidden="true"
@@ -290,7 +318,7 @@ function DialogContentImpl({
                 data-slot="dialog-controls"
                 className={cn(
                   "absolute top-4 end-4 z-10 flex items-center gap-1.5",
-                  isMaximized &&
+                  effectiveMaximized &&
                     "top-[max(1rem,env(safe-area-inset-top))] end-[max(1rem,env(safe-area-inset-right))]"
                 )}
               >
@@ -336,7 +364,8 @@ function DialogHeader({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const { controlCount } = useDialogContentContext()
+  const ctx = useDialogContentContext()
+  const controlCount = ctx?.controlCount ?? 2
   const rightPaddingClass =
     controlCount >= 2 ? "pe-16" : controlCount === 1 ? "pe-8" : undefined
 
@@ -441,4 +470,5 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  useDialogContentContext,
 }

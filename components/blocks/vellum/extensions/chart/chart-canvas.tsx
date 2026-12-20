@@ -38,6 +38,8 @@ export interface ChartCanvasProps {
   height?: number
   className?: string
   showHeader?: boolean
+  /** Disable Recharts entry animations (used during static image export). @default true */
+  animated?: boolean
 }
 
 /**
@@ -50,6 +52,7 @@ export function ChartCanvas({
   height = 280,
   className,
   showHeader = true,
+  animated = true,
 }: ChartCanvasProps) {
   const gradientPrefix = React.useId().replace(/:/g, "")
 
@@ -137,6 +140,7 @@ export function ChartCanvas({
                 dataKey={s.key}
                 fill={`var(--color-${s.key})`}
                 radius={6}
+                isAnimationActive={animated}
               />
             ))}
           </BarChart>
@@ -165,6 +169,7 @@ export function ChartCanvas({
                 strokeWidth={2.5}
                 dot={{ r: 3 }}
                 activeDot={{ r: 5 }}
+                isAnimationActive={animated}
               />
             ))}
           </LineChart>
@@ -215,6 +220,7 @@ export function ChartCanvas({
                 stroke={`var(--color-${s.key})`}
                 strokeWidth={2.5}
                 fill={`url(#${gradientPrefix}-${s.key})`}
+                isAnimationActive={animated}
               />
             ))}
           </AreaChart>
@@ -231,6 +237,7 @@ export function ChartCanvas({
                 fillOpacity={0.45}
                 stroke={`var(--color-${s.key})`}
                 strokeWidth={2}
+                isAnimationActive={animated}
               />
             ))}
             {showLegend && <ChartLegend content={<ChartLegendContent />} />}
@@ -247,7 +254,12 @@ export function ChartCanvas({
               cursor={false}
               content={<ChartTooltipContent hideLabel nameKey="sliceKey" />}
             />
-            <RadialBar dataKey="value" background cornerRadius={6} />
+            <RadialBar
+              dataKey="value"
+              background
+              cornerRadius={6}
+              isAnimationActive={animated}
+            />
             {showLegend && (
               <ChartLegend content={<ChartLegendContent nameKey="sliceKey" />} />
             )}
@@ -267,6 +279,7 @@ export function ChartCanvas({
               paddingAngle={3}
               cornerRadius={6}
               strokeWidth={0}
+              isAnimationActive={animated}
             />
             {showLegend && (
               <ChartLegend content={<ChartLegendContent nameKey="sliceKey" />} />

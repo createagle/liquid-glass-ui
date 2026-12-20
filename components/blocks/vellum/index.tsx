@@ -2,8 +2,11 @@
 "use no memo"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import type { Editor } from "@tiptap/core"
 import { EditorContent, useEditor } from "@tiptap/react"
+import { DrawerPagesContext } from "@/hooks/use-drawer-page"
+import { useDialogContentContext } from "@/components/ui/dialog"
 
 import type { FileStorageAdapter } from "./storage"
 import {
@@ -21,6 +24,7 @@ import { createVellumExtensions } from "./extensions"
 import {
   LiquidGlassComponentConfig,
   useLiquidGlassLocale,
+  useLiquidGlassPortalProps,
   type LiquidGlassLocaleInput,
   type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
@@ -40,7 +44,7 @@ import {
   type RemoteFile,
 } from "./remote-files"
 import { RemoteFilesDialog } from "./remote-files/remote-files-dialog"
-import { EditorToolbar } from "./toolbar"
+import { EditorToolbar, type EditorToolbarProps } from "./toolbar"
 import "katex/dist/katex.min.css"
 import "./styles.css"
 
@@ -88,6 +92,12 @@ export interface VellumEditorProps {
   className?: string
   /** Extra classes for the built-in toolbar. */
   toolbarClassName?: string
+  /**
+   * Custom controls rendered at the end of the built-in toolbar's scrollable
+   * area (before the fullscreen toggle). Pass a render function to access the
+   * `editor` instance.
+   */
+  toolbarExtra?: EditorToolbarProps["extra"]
   /** Extra classes for the scrollable content area (e.g. to set a height). */
   contentClassName?: string
   /**
@@ -155,6 +165,7 @@ function VellumEditorRoot({
   editable = true,
   className,
   toolbarClassName,
+  toolbarExtra,
   contentClassName,
   showToolbar = true,
   showFullscreenButton = true,
@@ -173,14 +184,34 @@ function VellumEditorRoot({
     ? Boolean(controlledFullscreen)
     : uncontrolledFullscreen
 
+  const portalProps = useLiquidGlassPortalProps()
+  const dialogCtx = useDialogContentContext()
+  const [mounted, setMounted] = React.useState(false)
+  React.useEffect(() => setMounted(true), [])
+
+  const hostRef = React.useRef<HTMLDivElement>(null)
+  const [placeholderHeight, setPlaceholderHeight] = React.useState<
+    number | undefined
+  >(undefined)
+
+  React.useLayoutEffect(() => {
+    if (isFullscreen) return
+    const height = hostRef.current?.getBoundingClientRect().height
+    if (height && height > 0) setPlaceholderHeight(height)
+  }, [isFullscreen])
+
   const setFullscreen = React.useCallback(
     (next: boolean) => {
+      if (next && !isFullscreen) {
+        const height = hostRef.current?.getBoundingClientRect().height
+        if (height && height > 0) setPlaceholderHeight(height)
+      }
       if (!isFullscreenControlled) {
         setUncontrolledFullscreen(next)
       }
       onFullscreenChange?.(next)
     },
-    [isFullscreenControlled, onFullscreenChange],
+    [isFullscreen, isFullscreenControlled, onFullscreenChange],
   )
 
   const toggleFullscreen = React.useCallback(() => {
@@ -191,6 +222,11 @@ function VellumEditorRoot({
     glass,
     isFullscreen ? "default" : undefined,
   )
+  // Fullscreen fills the viewport: render the sheet opaque so the page behind
+  // does not bleed through, while menus opened from the toolbar still inherit
+  // the editor's own `glass` setting via `OverGlass`.
+  const surfaceOpaque = opaque || isFullscreen
+  const portaled = isFullscreen && mounted
   const locale = useLiquidGlassLocale()
   const messages = useVellumMessages(messagesProp)
   const instanceRef = React.useRef<object>({})
@@ -343,12 +379,25 @@ function VellumEditorRoot({
     }
   }, [editor, locale, placeholder])
 
+  // Expand an enclosing Dialog to full viewport while fullscreen so the
+  // editor can stay inside the dialog's focus trap and dismiss boundary.
+  React.useEffect(() => {
+    if (!isFullscreen || !dialogCtx) return
+    dialogCtx.setFullscreenOverlay(true)
+    return () => {
+      dialogCtx.setFullscreenOverlay(false)
+    }
+  }, [isFullscreen, dialogCtx])
+
   // Lock background page scroll and allow Escape to exit fullscreen when no
   // inner dialog, menu, popover, or native fullscreen element is active.
   React.useEffect(() => {
     if (!isFullscreen) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
+    const hostPopup = dialogCtx?.popupRef.current
+    const previousOverflow = hostPopup ? null : document.body.style.overflow
+    if (!hostPopup) {
+      document.body.style.overflow = "hidden"
+    }
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (
@@ -358,25 +407,34 @@ function VellumEditorRoot({
       ) {
         return
       }
-      if (
-        document.querySelector(
-          '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"]',
-        )
-      ) {
+      const overlays = document.querySelectorAll(
+        '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="slash-menu"]',
+      )
+      const hasBlockingOverlay = Array.from(overlays).some(
+        (el) => el !== hostPopup,
+      )
+      if (hasBlockingOverlay) {
         return
+      }
+      if (hostPopup) {
+        event.preventDefault()
+        event.stopPropagation()
       }
       setFullscreen(false)
     }
 
-    window.addEventListener("keydown", onKeyDown)
+    window.addEventListener("keydown", onKeyDown, true)
     return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener("keydown", onKeyDown)
+      if (previousOverflow !== null) {
+        document.body.style.overflow = previousOverflow
+      }
+      window.removeEventListener("keydown", onKeyDown, true)
     }
-  }, [isFullscreen, setFullscreen])
+  }, [isFullscreen, setFullscreen, dialogCtx])
 
-  return (
+  const surfaceNode = (
     <div
+      ref={portaled ? undefined : hostRef}
       data-slot="vellum"
       data-glass={isGlass ? "true" : undefined}
       data-surface={surface}
@@ -393,9 +451,9 @@ function VellumEditorRoot({
           "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
         ],
       )}
-      {...liquidOpaqueSurfaceProps(opaque)}
+      {...liquidOpaqueSurfaceProps(surfaceOpaque)}
     >
-      <LiquidOpaqueSurface enabled={opaque}>
+      <LiquidOpaqueSurface enabled={surfaceOpaque}>
         {isGlass ? (
           <LiquidSurfaceBackdrop
             key={isFullscreen ? "fullscreen" : "inline"}
@@ -414,6 +472,7 @@ function VellumEditorRoot({
               onFullscreenToggle={
                 showFullscreenButton ? toggleFullscreen : undefined
               }
+              extra={toolbarExtra}
               className={toolbarClassName}
             />
           )}
@@ -446,6 +505,31 @@ function VellumEditorRoot({
       </LiquidOpaqueSurface>
     </div>
   )
+
+  if (!portaled) return surfaceNode
+
+  const portalTarget = dialogCtx?.popupRef.current ?? document.body
+
+  return (
+    <>
+      {/* Hold the inline box height so outer scrollers don't jump on enter/exit. */}
+      <div
+        aria-hidden="true"
+        data-slot="vellum-placeholder"
+        className={cn("pointer-events-none invisible", className)}
+        style={placeholderHeight ? { height: placeholderHeight } : undefined}
+      />
+      {createPortal(
+        <div className="contents" {...portalProps}>
+          {/* Menus opened in fullscreen sit above it, not inside a background drawer. */}
+          <DrawerPagesContext.Provider value={null}>
+            {surfaceNode}
+          </DrawerPagesContext.Provider>
+        </div>,
+        portalTarget,
+      )}
+    </>
+  )
 }
 
 export {
@@ -459,7 +543,13 @@ export {
   useVellumMessages,
   type VellumMessages,
 } from "./i18n"
-export { EditorToolbar, type EditorToolbarProps } from "./toolbar"
+export {
+  EditorToolbar,
+  EditorToolbarButton,
+  EditorToolbarSeparator,
+  type EditorToolbarButtonProps,
+  type EditorToolbarProps,
+} from "./toolbar"
 export {
   downloadVellumDocument,
   loadVellumDocument,
@@ -469,6 +559,31 @@ export {
   type PickVellumDocumentResult,
   type VellumDocumentFile,
 } from "./document/storage"
+export {
+  downloadVellumHtml,
+  downloadVellumMarkdown,
+  exportVellumHtml,
+  exportVellumMarkdown,
+  type VellumExportAssetNodeType,
+  type VellumExportedAsset,
+  type VellumExportHtmlOptions,
+  type VellumExportImageFormat,
+  type VellumExportImageNodeType,
+  type VellumExportOptions,
+  type VellumExportResult,
+  type VellumExportSource,
+  type VellumExportTheme,
+} from "./document/export"
+export {
+  importVellumFile,
+  importVellumHtml,
+  importVellumMarkdown,
+  pickVellumFile,
+  type PickVellumFileResult,
+  type VellumImportedDocument,
+  type VellumImportFormat,
+  type VellumImportOptions,
+} from "./document/import"
 
 export type { ResourceMode } from "./resources"
 export type {

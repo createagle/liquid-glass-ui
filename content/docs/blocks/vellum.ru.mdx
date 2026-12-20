@@ -182,6 +182,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | Встроенный текст | Подсказка для пустого абзаца |
 | `editable` | `boolean` | `true` | `false` включает режим только чтения и скрывает панель |
 | `showToolbar` | `boolean` | `true` | Отображать встроенную панель инструментов |
+| `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Пользовательские элементы в конце прокручиваемой области панели (перед кнопкой полноэкранного режима) |
 | `showFullscreenButton` | `boolean` | `true` | Показывать кнопку полноэкранного режима в конце встроенной панели |
 | `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Полноэкранный режим (управляемый / начальный) |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Вызывается при переключении полноэкранного режима |
@@ -223,4 +224,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `docToHtml(json)` / `htmlToDoc(html)` | Преобразование между JSON документа и HTML (только браузер) |
 | `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | Версионированный файл документа с диаграммами |
 | `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | Сохранение и открытие локального файла |
+| `exportVellumHtml(source, options)` / `exportVellumMarkdown(source, options)` | Асинхронный экспорт в HTML / Markdown с преобразованием диаграмм и графиков в изображения (`nodesToImage`, `attachment`) |
+| `downloadVellumHtml(source, name, options)` / `downloadVellumMarkdown(source, name, options)` | Локальное скачивание HTML / Markdown (упаковывает в `.zip` вместе с `assets/` при `attachment: true`) |
+| `pickVellumFile(options)` / `importVellumFile(file, options)` / `importVellumMarkdown(md)` / `importVellumHtml(html)` | Импорт `.json`, `.md`, `.html` или `.zip`-архивов (автоматически распаковывает и подставляет относительные изображения из `.zip`) |
 | `requestRemoteFileScan(editor)` | Повторный поиск внешних файлов после замены документа |

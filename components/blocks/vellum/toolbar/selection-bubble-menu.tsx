@@ -49,6 +49,7 @@ import {
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import type { VellumMessages } from "../i18n"
+import { useHorizontalScroll } from "./use-horizontal-scroll"
 import {
   BackgroundColorField,
   TextColorField,
@@ -133,6 +134,7 @@ export function SelectionBubbleMenu({
     | "textSize"
   >(null)
   const [linkUrl, setLinkUrl] = React.useState("")
+  const scrollRef = useHorizontalScroll<HTMLDivElement>()
 
   // 为虚拟选区补充真实 DOM 上下文，让 Floating UI 识别编辑器的裁剪祖先。
   const getSelectionReference = React.useCallback(() => ({
@@ -315,7 +317,10 @@ export function SelectionBubbleMenu({
         <LiquidOpaqueSurface enabled={!glass}>
         <LiquidSurfaceBackdrop radius="auto" bezel={14} size="menu" />
         <OverGlass opaque={!glass}>
-        <div className="flex min-w-0 flex-1 items-center gap-0.5 max-md:overflow-x-auto">
+        <div
+          ref={scrollRef}
+          className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 select-none max-md:overflow-x-auto max-md:overscroll-x-contain"
+        >
         <DropdownMenu
           open={panel === "turnInto"}
           onOpenChange={(open) => setPopupOpen("turnInto", open)}

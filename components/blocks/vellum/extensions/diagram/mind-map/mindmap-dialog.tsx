@@ -21,6 +21,7 @@ import {
 } from "lucide-react"
 
 import { ImageUpload } from "../../../media/image-upload"
+import { useHorizontalScroll } from "../../../toolbar/use-horizontal-scroll"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -244,6 +245,7 @@ export function MindMapDialog({
   > | null>(null)
   const [ready, setReady] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
+  const toolbarRef = useHorizontalScroll<HTMLDivElement>()
   const [layout, setLayout] = React.useState<MindMapLayout>(
     DEFAULT_MINDMAP_LAYOUT as MindMapLayout,
   )
@@ -660,7 +662,11 @@ export function MindMapDialog({
         </DialogHeader>
         <DialogBody className="flex min-h-0 flex-1 flex-col gap-3 space-y-0">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center gap-0.5">
+          <div
+            ref={toolbarRef}
+            data-slot="vellum-mindmap-toolbar"
+            className="no-scrollbar flex min-w-0 shrink-0 flex-nowrap items-center gap-0.5 overflow-x-auto overscroll-x-contain select-none md:flex-wrap md:overflow-x-visible"
+          >
             <ToolbarButton
               label={m.undo}
               icon={<Undo2 />}

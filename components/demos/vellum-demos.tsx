@@ -1,14 +1,41 @@
 'use client';
 
 import * as React from 'react';
+import type { Editor } from '@tiptap/core';
+import {
+  DownloadIcon,
+  FileArchiveIcon,
+  FileCodeIcon,
+  FileJsonIcon,
+  FileTextIcon,
+  UploadIcon,
+} from 'lucide-react';
 
 import {
-  VellumRenderer,
+  downloadVellumDocument,
+  downloadVellumHtml,
+  downloadVellumMarkdown,
+  EditorToolbarButton,
+  loadVellumDocument,
+  pickVellumFile,
   VellumEditor,
+  VellumRenderer,
   type FileStorageAdapter,
 } from '@/components/blocks/vellum';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Toaster } from '@/components/ui/toast';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Spinner } from '@/components/ui/spinner';
+import { toast, Toaster } from '@/components/ui/toast';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { withBasePath } from '@/lib/shared';
 
 import sampleDocument from './vellum-sample.json';
@@ -129,6 +156,42 @@ function useDemoStorage(): FileStorageAdapter {
 export function VellumEditorDemo({ glass = true }: { glass?: boolean }) {
   const storage = useDemoStorage();
   const [value, setValue] = React.useState(SAMPLE);
+  const [exporting, setExporting] = React.useState(false);
+
+  const handleImport = React.useCallback(async (editor: Editor) => {
+    const result = await pickVellumFile({ editor });
+    if (result.status === 'cancelled') return;
+    if (result.status === 'invalid') {
+      toast.add({
+        title: 'Import failed',
+        description: 'Unsupported or corrupted document file.',
+        type: 'error',
+      });
+      return;
+    }
+    loadVellumDocument(editor, result.document);
+    toast.add({
+      title: 'Document imported',
+      description: result.document.fileName ?? result.document.format.toUpperCase(),
+      type: 'success',
+    });
+  }, []);
+
+  const runExport = React.useCallback(async (label: string, action: () => Promise<unknown>) => {
+    setExporting(true);
+    try {
+      await action();
+      toast.add({ title: `Exported ${label}`, type: 'success' });
+    } catch (error) {
+      toast.add({
+        title: 'Export failed',
+        description: error instanceof Error ? error.message : String(error),
+        type: 'error',
+      });
+    } finally {
+      setExporting(false);
+    }
+  }, []);
 
   return (
     <>
@@ -139,6 +202,103 @@ export function VellumEditorDemo({ glass = true }: { glass?: boolean }) {
         fileStorageAdapter={storage}
         className="w-full max-w-4xl"
         contentClassName="h-[560px]"
+        toolbarExtra={(editor) => (
+          <>
+            <EditorToolbarButton
+              label="Import (.json / .md / .html / .zip)"
+              onClick={() => void handleImport(editor)}
+            >
+              <UploadIcon />
+            </EditorToolbarButton>
+
+            <DropdownMenu>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Export"
+                          disabled={exporting}
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          {exporting ? <Spinner className="size-3.5" /> : <DownloadIcon />}
+                        </Button>
+                      }
+                    />
+                  }
+                />
+                <TooltipContent side="bottom">Export</TooltipContent>
+              </Tooltip>
+              <DropdownMenuContent align="end" title="Export" className="w-60">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Vellum Document</DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      void runExport('JSON', () => downloadVellumDocument(editor, 'vellum-demo'))
+                    }
+                  >
+                    <FileJsonIcon />
+                    Export JSON (.json)
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Markdown</DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      void runExport('Markdown', () =>
+                        downloadVellumMarkdown(editor, 'vellum-demo'),
+                      )
+                    }
+                  >
+                    <FileTextIcon />
+                    Markdown (inline images)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      void runExport('Markdown ZIP', () =>
+                        downloadVellumMarkdown(editor, 'vellum-demo', {
+                          attachment: true,
+                        }),
+                      )
+                    }
+                  >
+                    <FileArchiveIcon />
+                    Markdown + attachments (.zip)
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>HTML</DropdownMenuLabel>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      void runExport('HTML', () => downloadVellumHtml(editor, 'vellum-demo'))
+                    }
+                  >
+                    <FileCodeIcon />
+                    HTML (inline images)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      void runExport('HTML ZIP', () =>
+                        downloadVellumHtml(editor, 'vellum-demo', {
+                          attachment: true,
+                        }),
+                      )
+                    }
+                  >
+                    <FileArchiveIcon />
+                    HTML + attachments (.zip)
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        )}
       />
       {/* The editor reports uploads and storage switches through the shared
           `toast` manager. The preview renders a glass and an opaque copy side

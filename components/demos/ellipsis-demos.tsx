@@ -248,7 +248,7 @@ export function EllipsisInComponentsDemo() {
 
         <Labeled label="Card">
           <Card size="sm">
-            <CardHeader className="*:min-w-0">
+            <CardHeader>
               <CardTitle>
                 <Ellipsis>Asia Pacific revenue reconciliation, third quarter</Ellipsis>
               </CardTitle>

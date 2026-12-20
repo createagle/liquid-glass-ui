@@ -183,6 +183,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | 內置文案 | 空段落提示 |
 | `editable` | `boolean` | `true` | `false` 時只讀並隱藏工具欄 |
 | `showToolbar` | `boolean` | `true` | 是否算繪內置工具欄 |
+| `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | 放在工具欄滾動區末尾（全螢幕按鈕前）的自訂按鈕或控制項 |
 | `showFullscreenButton` | `boolean` | `true` | 是否在內置工具欄最右側顯示全螢幕按鈕 |
 | `fullscreen` / `defaultFullscreen` | `boolean` | `false` | 全螢幕狀態（受控 / 初始值） |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | 切換全螢幕狀態時呼叫 |
@@ -224,5 +225,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `docToHtml(json)` / `htmlToDoc(html)` | 文件 JSON 與 HTML 互轉（僅瀏覽器） |
 | `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | 帶版本號的文件檔案，包含圖表源數據 |
 | `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | 保存為本機檔案、從本機檔案打開 |
+| `exportVellumHtml(source, options)` / `exportVellumMarkdown(source, options)` | 非同步匯出 HTML / Markdown，支援將心智圖/圖表等節點轉為圖片（`nodesToImage`、`attachment`） |
+| `downloadVellumHtml(source, name, options)` / `downloadVellumMarkdown(source, name, options)` | 本機下載 HTML / Markdown（`attachment: true` 時連同 `assets/` 圖片打包為 `.zip`） |
+| `pickVellumFile(options)` / `importVellumFile(file, options)` / `importVellumMarkdown(md)` / `importVellumHtml(html)` | 匯入 `.json`、`.md`、`.html` 或 `.zip` 帶圖包（自動解壓並還原 `.zip` 內相對路徑圖片） |
 | `requestRemoteFileScan(editor)` | 整篇替換內容後重新檢測外鏈檔案 |
 

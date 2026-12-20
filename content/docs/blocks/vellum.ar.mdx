@@ -182,6 +182,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | النص المدمج | تلميح الفقرة الفارغة |
 | `editable` | `boolean` | `true` | `false` يجعله للقراءة فقط ويخفي شريط الأدوات |
 | `showToolbar` | `boolean` | `true` | عرض شريط الأدوات المدمج |
+| `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | عناصر تحكم مخصصة في نهاية المنطقة القابلة للتمرير في شريط الأدوات (قبل زر ملء الشاشة) |
 | `showFullscreenButton` | `boolean` | `true` | إظهار زر ملء الشاشة في نهاية شريط الأدوات المدمج |
 | `fullscreen` / `defaultFullscreen` | `boolean` | `false` | حالة ملء الشاشة (مُتحكَّم بها / ابتدائية) |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | يُستدعى عند تغيّر حالة ملء الشاشة |
@@ -223,4 +224,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `docToHtml(json)` / `htmlToDoc(html)` | التحويل بين JSON المستند وHTML (في المتصفح فقط) |
 | `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | ملف مستند بإصدار محدّد شامل للمخططات |
 | `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | الحفظ إلى ملف محلي والفتح منه |
+| `exportVellumHtml(source, options)` / `exportVellumMarkdown(source, options)` | تصدير غير متزامن إلى HTML / Markdown مع تحويل المخططات والرسوم البيانية إلى صور (`nodesToImage`، `attachment`) |
+| `downloadVellumHtml(source, name, options)` / `downloadVellumMarkdown(source, name, options)` | تنزيل HTML / Markdown محليًا (يُجمَّع في ملف `.zip` مع مجلد `assets/` عند `attachment: true`) |
+| `pickVellumFile(options)` / `importVellumFile(file, options)` / `importVellumMarkdown(md)` / `importVellumHtml(html)` | استيراد ملفات `.json` أو `.md` أو `.html` أو حزم `.zip` (يستخرج الصور النسبية داخل `.zip` ويعيد ربطها تلقائيًا) |
 | `requestRemoteFileScan(editor)` | إعادة فحص الملفات الخارجية بعد استبدال المستند بالكامل |

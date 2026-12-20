@@ -36,7 +36,7 @@ import {
   useIsPresent,
 } from "motion/react"
 
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useIsMobile, useIsMobileLayout } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -592,7 +592,11 @@ function TreeRoot<T>({
   const glass = useInheritedGlass(glassProp)
   const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const animate = !reduceMotion
-  const isMobile = useIsMobile()
+  const isMobileLayout = useIsMobileLayout()
+  const layoutPending = isMobileLayout === null
+  const isMobile = isMobileLayout === true
+  const showsDrill = layoutPending || isMobile
+  const showsOutline = layoutPending || !isMobile
   const t = useLiquidGlassTranslation("tree", TREE_MESSAGES)
   const rootRef = React.useRef<HTMLElement>(null)
   // Placeholder rows only while there's nothing to show; loaded nodes stay
@@ -1173,6 +1177,8 @@ function TreeRoot<T>({
 
   // Keep DndContext mounted whenever `onSort` is provided so toggling `sortable` does not remount the tree
   const reorderable = !!onSort && !checkable
+  // Skip draggable/droppable registrations while both SSR layouts are mounted so IDs never collide
+  const dndActive = reorderable && !layoutPending
   const isNodeSortable = (node: T) =>
     reorderable &&
     !(getDisabled?.(node) ?? false) &&
@@ -1852,7 +1858,7 @@ function TreeRoot<T>({
 
       return (
         <li key={id} role="none">
-          {reorderable ? (
+          {dndActive ? (
             <DraggableTreeRow id={id} disabled={!canDrag}>
               {renderItem}
             </DraggableTreeRow>
@@ -1863,7 +1869,79 @@ function TreeRoot<T>({
       )
     })
 
-  if (isMobile) {
+  const drillCardClassName =
+    "overflow-hidden rounded-2xl bg-black/[0.04] divide-y divide-black/[0.06] dark:bg-white/[0.07] dark:divide-white/[0.08]"
+
+  if (placeholder) {
+    return (
+      <>
+        {showsDrill ? (
+          <div
+            role="tree"
+            aria-busy="true"
+            data-slot="tree"
+            data-layout="drill"
+            className={cn(
+              "relative overflow-hidden",
+              className,
+              layoutPending && "md:hidden"
+            )}
+            {...ariaProps}
+          >
+            <div className={drillCardClassName}>
+              {TREE_PLACEHOLDER_ROWS.slice(0, 5).map((row, index) => (
+                <div
+                  key={index}
+                  aria-hidden="true"
+                  data-slot="tree-row-placeholder"
+                  className="flex min-h-[50px] items-center px-4 py-2.5 text-[16px]"
+                >
+                  <SkeletonText className={cn(row.width, "max-w-[70%]")} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        {showsOutline ? (
+          <ul
+            role="tree"
+            aria-busy="true"
+            data-slot="tree"
+            className={cn(
+              "flex flex-col gap-px [--tree-indent:22px] md:[--tree-indent:18px]",
+              className,
+              layoutPending && "max-md:hidden"
+            )}
+            {...ariaProps}
+          >
+            {TREE_PLACEHOLDER_ROWS.map((row, index) => (
+              <li
+                key={index}
+                aria-hidden="true"
+                data-slot="tree-row-placeholder"
+                className="flex min-h-11 items-center gap-1.5 ps-1.5 pe-2.5 text-[16px] md:min-h-7 md:ps-1 md:pe-2 md:text-[13px]"
+              >
+                {row.depth > 0 ? (
+                  <span
+                    className="shrink-0"
+                    style={{
+                      width: `calc(${row.depth} * var(--tree-indent) - 6px)`,
+                    }}
+                  />
+                ) : null}
+                {/* Chevron column, so the bars line up with real labels */}
+                <span className="size-6 shrink-0 md:size-5" />
+                <SkeletonText className={row.width} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </>
+    )
+  }
+
+  let drillTree: React.ReactNode = null
+  if (showsDrill) {
     const levelNodes = levelParent ? resolveChildren(levelParent.node) : data
     const levelDepth = levelPath.length
     // One navigation bar: an opened level takes over the one of the drawer page
@@ -1884,37 +1962,9 @@ function TreeRoot<T>({
       "data-disabled:pointer-events-none data-disabled:opacity-40",
       "[&_svg]:pointer-events-none [&_svg]:shrink-0"
     )
-    const drillCardClassName =
-      "overflow-hidden rounded-2xl bg-black/[0.04] divide-y divide-black/[0.06] dark:bg-white/[0.07] dark:divide-white/[0.08]"
 
     const drillBackClassName =
       "inline-flex h-8 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60"
-
-    if (placeholder) {
-      return (
-        <div
-          role="tree"
-          aria-busy="true"
-          data-slot="tree"
-          data-layout="drill"
-          className={cn("relative overflow-hidden", className)}
-          {...ariaProps}
-        >
-          <div className={drillCardClassName}>
-            {TREE_PLACEHOLDER_ROWS.slice(0, 5).map((row, index) => (
-              <div
-                key={index}
-                aria-hidden="true"
-                data-slot="tree-row-placeholder"
-                className="flex min-h-[50px] items-center px-4 py-2.5 text-[16px]"
-              >
-                <SkeletonText className={cn(row.width, "max-w-[70%]")} />
-              </div>
-            ))}
-          </div>
-        </div>
-      )
-    }
 
     const renderDrillIcon = (
       node: T,
@@ -2130,7 +2180,7 @@ function TreeRoot<T>({
           </div>
         )
 
-        return reorderable ? (
+        return dndActive ? (
           <DraggableTreeRow key={id} id={id} disabled={!canDrag}>
             {renderRow}
           </DraggableTreeRow>
@@ -2206,19 +2256,23 @@ function TreeRoot<T>({
       </div>
     )
 
-    return wrapDnd(
+    drillTree = (
       <div
-        ref={rootRef as React.RefObject<HTMLDivElement>}
+        ref={layoutPending ? undefined : (rootRef as React.RefObject<HTMLDivElement>)}
         role="tree"
         aria-multiselectable={checkable || undefined}
         data-slot="tree"
         data-layout="drill"
-        className={cn("relative overflow-hidden", className)}
+        className={cn(
+          "relative overflow-hidden",
+          className,
+          layoutPending && "md:hidden"
+        )}
         {...ariaProps}
       >
-        {levelParent && barSlot
+        {!layoutPending && levelParent && barSlot
           ? createPortal(
-              reorderable ? (
+              dndActive ? (
                 <DrillBackDropZone>{renderBarSlotHeader}</DrillBackDropZone>
               ) : (
                 renderBarSlotHeader()
@@ -2237,7 +2291,7 @@ function TreeRoot<T>({
             direction={drillMotion}
           >
             {levelParent && !barSlot
-              ? reorderable
+              ? dndActive
                 ? (
                     <DrillBackDropZone>{renderInlineHeader}</DrillBackDropZone>
                   )
@@ -2255,54 +2309,28 @@ function TreeRoot<T>({
     )
   }
 
-  if (placeholder) {
-    return (
-      <ul
-        role="tree"
-        aria-busy="true"
-        data-slot="tree"
-        className={cn(
-          "flex flex-col gap-px [--tree-indent:22px] md:[--tree-indent:18px]",
-          className
-        )}
-        {...ariaProps}
-      >
-        {TREE_PLACEHOLDER_ROWS.map((row, index) => (
-          <li
-            key={index}
-            aria-hidden="true"
-            data-slot="tree-row-placeholder"
-            className="flex min-h-11 items-center gap-1.5 ps-1.5 pe-2.5 text-[16px] md:min-h-7 md:ps-1 md:pe-2 md:text-[13px]"
-          >
-            {row.depth > 0 ? (
-              <span
-                className="shrink-0"
-                style={{ width: `calc(${row.depth} * var(--tree-indent) - 6px)` }}
-              />
-            ) : null}
-            {/* Chevron column, so the bars line up with real labels */}
-            <span className="size-6 shrink-0 md:size-5" />
-            <SkeletonText className={row.width} />
-          </li>
-        ))}
-      </ul>
-    )
-  }
-
-  return wrapDnd(
+  const outlineTree = showsOutline ? (
     <ul
-      ref={rootRef as React.RefObject<HTMLUListElement>}
+      ref={layoutPending ? undefined : (rootRef as React.RefObject<HTMLUListElement>)}
       role="tree"
       aria-multiselectable={checkable || undefined}
       data-slot="tree"
       className={cn(
         "flex flex-col gap-px [--tree-indent:22px] md:[--tree-indent:18px]",
-        className
+        className,
+        layoutPending && "max-md:hidden"
       )}
       {...ariaProps}
     >
       {renderNodes(data, 0)}
     </ul>
+  ) : null
+
+  return wrapDnd(
+    <>
+      {drillTree}
+      {outlineTree}
+    </>
   )
 }
 

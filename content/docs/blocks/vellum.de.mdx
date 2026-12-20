@@ -182,6 +182,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | Standardtext | Hinweis für leeren Absatz |
 | `editable` | `boolean` | `true` | `false` aktiviert Schreibschutz und blendet Symbolleiste aus |
 | `showToolbar` | `boolean` | `true` | Integrierte Symbolleiste rendern |
+| `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Benutzerdefinierte Steuerelemente am Ende des scrollbaren Bereichs der Symbolleiste (vor Vollbild) |
 | `showFullscreenButton` | `boolean` | `true` | Vollbild-Schaltfläche am Ende der integrierten Symbolleiste anzeigen |
 | `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Vollbildzustand (gesteuert / initial) |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Wird bei Änderung des Vollbildzustands aufgerufen |
@@ -223,4 +224,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `docToHtml(json)` / `htmlToDoc(html)` | Konvertiert zwischen Dokument-JSON und HTML (nur Browser) |
 | `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | Versionierte Dokumentdatei inklusive Diagrammen |
 | `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | Lokal speichern und öffnen |
+| `exportVellumHtml(source, options)` / `exportVellumMarkdown(source, options)` | Asynchroner HTML- / Markdown-Export mit Umwandlung von Diagrammen/Charts in Bilder (`nodesToImage`, `attachment`) |
+| `downloadVellumHtml(source, name, options)` / `downloadVellumMarkdown(source, name, options)` | HTML / Markdown lokal herunterladen (packt `.zip` mit `assets/` bei `attachment: true`) |
+| `pickVellumFile(options)` / `importVellumFile(file, options)` / `importVellumMarkdown(md)` / `importVellumHtml(html)` | `.json`, `.md`, `.html` oder `.zip`-Pakete importieren (entpackt und löst relative Bilder im `.zip` automatisch auf) |
 | `requestRemoteFileScan(editor)` | Externe Dateien nach vollständigem Dokumentaustausch erneut scannen |

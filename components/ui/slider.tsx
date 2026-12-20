@@ -56,6 +56,44 @@ const REST_THUMB_DIMS: Record<
   },
 }
 
+// Responsive thumb / lens dimensions matching `REST_THUMB_DIMS` and `REST_SCALE`
+// so SSR on mobile renders the iOS thumb size immediately without jumping.
+const SLIDER_THUMB_SIZE_CLASSES: Record<
+  SliderSize,
+  { horizontal: string; vertical: string }
+> = {
+  sm: {
+    horizontal: "h-[17px] w-[26px] md:h-[14px] md:w-[22px]",
+    vertical: "h-[26px] w-[17px] md:h-[22px] md:w-[14px]",
+  },
+  default: {
+    horizontal: "h-[22px] w-[34px] md:h-[16px] md:w-[26px]",
+    vertical: "h-[34px] w-[22px] md:h-[26px] md:w-[16px]",
+  },
+  lg: {
+    horizontal: "h-[26px] w-[40px] md:h-[20px] md:w-[32px]",
+    vertical: "h-[40px] w-[26px] md:h-[32px] md:w-[20px]",
+  },
+}
+
+const SLIDER_LENS_SIZE_CLASSES: Record<
+  SliderSize,
+  { horizontal: string; vertical: string }
+> = {
+  sm: {
+    horizontal: "h-[28px] w-[43px] md:h-[23px] md:w-[37px]",
+    vertical: "h-[43px] w-[28px] md:h-[37px] md:w-[23px]",
+  },
+  default: {
+    horizontal: "h-[37px] w-[57px] md:h-[27px] md:w-[43px]",
+    vertical: "h-[57px] w-[37px] md:h-[43px] md:w-[27px]",
+  },
+  lg: {
+    horizontal: "h-[43px] w-[67px] md:h-[33px] md:w-[53px]",
+    vertical: "h-[67px] w-[43px] md:h-[53px] md:w-[33px]",
+  },
+}
+
 const sliderTrackVariants = cva(
   [
     "relative isolate grow overflow-hidden rounded-full select-none",
@@ -85,6 +123,8 @@ const sliderTrackVariants = cva(
 
 interface SliderLensThumbProps {
   index: number
+  size: SliderSize
+  isVertical: boolean
   restW: number
   restH: number
   disabled?: boolean
@@ -97,6 +137,8 @@ interface SliderLensThumbProps {
 
 function SliderLensThumb({
   index,
+  size,
+  isVertical,
   restW,
   restH,
   disabled,
@@ -261,6 +303,8 @@ function SliderLensThumb({
     }
   }, [loop, syncPressState])
 
+  const axis = isVertical ? "vertical" : "horizontal"
+
   return (
     <SliderPrimitive.Thumb
       ref={thumbRef}
@@ -271,9 +315,9 @@ function SliderLensThumb({
         pointerDownRef.current = true
         syncPressState()
       }}
-      style={{ width: restW, height: restH }}
       className={cn(
         "relative z-10 block shrink-0 cursor-grab rounded-full outline-none select-none active:cursor-grabbing",
+        SLIDER_THUMB_SIZE_CLASSES[size][axis],
         "after:absolute after:-inset-2.5",
         "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:pointer-events-none disabled:opacity-50"
@@ -299,14 +343,12 @@ function SliderLensThumb({
         ref={setLens}
         data-slot="slider-lens"
         aria-hidden="true"
-        className="pointer-events-none overflow-hidden will-change-transform"
+        className={cn(
+          "pointer-events-none absolute top-1/2 left-1/2 overflow-hidden rounded-full will-change-transform",
+          SLIDER_LENS_SIZE_CLASSES[size][axis]
+        )}
         style={{
-          position: "absolute",
-          width: lensW,
-          height: lensH,
-          borderRadius: lensR,
-          left: (restW - lensW) / 2,
-          top: (restH - lensH) / 2,
+          translate: "-50% -50%",
           scale: REST_SCALE,
           backgroundColor: `rgba(255,255,255,${REST_FILL})`,
           boxShadow:
@@ -493,6 +535,8 @@ function Slider({
           <SliderLensThumb
             key={index}
             index={index}
+            size={resolvedSize}
+            isVertical={isVertical}
             restW={restW}
             restH={restH}
             disabled={disabled}

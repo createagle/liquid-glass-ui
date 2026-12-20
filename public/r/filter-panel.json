@@ -31,7 +31,7 @@
     },
     {
       "path": "hooks/use-mobile.ts",
-      "content": "import * as React from \"react\"\n\nconst MOBILE_BREAKPOINT = 768\n\nexport function useIsMobile() {\n  const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)\n\n  React.useEffect(() => {\n    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)\n    const onChange = () => {\n      setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)\n    }\n    mql.addEventListener(\"change\", onChange)\n    setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)\n    return () => mql.removeEventListener(\"change\", onChange)\n  }, [])\n\n  return !!isMobile\n}\n",
+      "content": "import * as React from \"react\"\n\nconst MOBILE_BREAKPOINT = 768\nconst MOBILE_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`\n\nfunction subscribe(onChange: () => void) {\n  const mql = window.matchMedia(MOBILE_QUERY)\n  mql.addEventListener(\"change\", onChange)\n  return () => mql.removeEventListener(\"change\", onChange)\n}\n\nfunction getSnapshot() {\n  return window.matchMedia(MOBILE_QUERY).matches\n}\n\n/**\n * Whether the viewport is below `md:` (`768px`).\n * Returns `null` during SSR and hydration so inline components whose desktop\n * and mobile DOM structures differ can render both (`md:hidden` / `max-md:hidden`)\n * without flashing desktop on phones. Post-hydration mounts read the breakpoint\n * synchronously on the first render.\n */\nexport function useIsMobileLayout(): boolean | null {\n  return React.useSyncExternalStore(subscribe, getSnapshot, () => null)\n}\n\nexport function useIsMobile(): boolean {\n  return React.useSyncExternalStore(subscribe, getSnapshot, () => false)\n}\n",
       "type": "registry:hook"
     },
     {

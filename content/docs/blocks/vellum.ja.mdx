@@ -183,6 +183,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | 組み込みテキスト | 空の段落のヒント |
 | `editable` | `boolean` | `true` | `false` で読み取り専用になりツールバーを隠す |
 | `showToolbar` | `boolean` | `true` | 組み込みツールバーを表示する |
+| `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | ツールバーのスクロール領域末尾（全画面ボタンの前）に配置するカスタム要素 |
 | `showFullscreenButton` | `boolean` | `true` | 組み込みツールバーの末尾にフルスクリーンボタンを表示する |
 | `fullscreen` / `defaultFullscreen` | `boolean` | `false` | フルスクリーン状態（制御 / 初期値） |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | フルスクリーン状態が変わったときに呼ばれる |
@@ -224,4 +225,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `docToHtml(json)` / `htmlToDoc(html)` | ドキュメント JSON と HTML の相互変換（ブラウザのみ） |
 | `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | 図のソースを含むバージョン付きドキュメントファイル |
 | `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | ローカルファイルへの保存と読み込み |
+| `exportVellumHtml(source, options)` / `exportVellumMarkdown(source, options)` | 図表ノードを画像に変換して HTML / Markdown へ非同期エクスポート（`nodesToImage`、`attachment`） |
+| `downloadVellumHtml(source, name, options)` / `downloadVellumMarkdown(source, name, options)` | HTML / Markdown をローカル保存（`attachment: true` の場合は `assets/` ごと `.zip` にまとめる） |
+| `pickVellumFile(options)` / `importVellumFile(file, options)` / `importVellumMarkdown(md)` / `importVellumHtml(html)` | `.json` / `.md` / `.html` / `.zip` バンドルのインポート（`.zip` 内の相対画像パスを自動復元） |
 | `requestRemoteFileScan(editor)` | ドキュメント全体を置き換えた後に外部ファイルを再検出する |

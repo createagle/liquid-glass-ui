@@ -182,6 +182,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `placeholder` | `string` | Texto integrado | Texto indicativo de párrafo vacío |
 | `editable` | `boolean` | `true` | `false` lo vuelve de solo lectura y oculta la barra |
 | `showToolbar` | `boolean` | `true` | Muestra la barra de herramientas integrada |
+| `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Controles personalizados al final del área desplazable de la barra (antes de pantalla completa) |
 | `showFullscreenButton` | `boolean` | `true` | Muestra el botón de pantalla completa al final de la barra integrada |
 | `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Estado de pantalla completa (controlado / inicial) |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Se llama al cambiar el estado de pantalla completa |
@@ -223,4 +224,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `docToHtml(json)` / `htmlToDoc(html)` | Convierte entre JSON de documento y HTML (solo navegador) |
 | `serializeVellumDocument(editor)` / `parseVellumDocument(raw)` | Archivo de documento versionado con diagramas incluidos |
 | `downloadVellumDocument(editor, name)` / `pickVellumDocument()` / `loadVellumDocument(editor, file)` | Guardar y abrir desde un archivo local |
+| `exportVellumHtml(source, options)` / `exportVellumMarkdown(source, options)` | Exportación asíncrona a HTML / Markdown convirtiendo diagramas y gráficos en imágenes (`nodesToImage`, `attachment`) |
+| `downloadVellumHtml(source, name, options)` / `downloadVellumMarkdown(source, name, options)` | Descargar HTML / Markdown localmente (empaqueta un `.zip` con `assets/` cuando `attachment: true`) |
+| `pickVellumFile(options)` / `importVellumFile(file, options)` / `importVellumMarkdown(md)` / `importVellumHtml(html)` | Importar `.json`, `.md`, `.html` o paquetes `.zip` (extrae y resuelve automáticamente las imágenes relativas del `.zip`) |
 | `requestRemoteFileScan(editor)` | Volver a escanear archivos externos tras reemplazar el documento |

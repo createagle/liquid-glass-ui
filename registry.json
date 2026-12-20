@@ -2448,6 +2448,21 @@
           "target": "@components/blocks/vellum/document/doc.ts"
         },
         {
+          "path": "components/blocks/vellum/document/export-images.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/document/export-images.ts"
+        },
+        {
+          "path": "components/blocks/vellum/document/export.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/document/export.ts"
+        },
+        {
+          "path": "components/blocks/vellum/document/import.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/document/import.ts"
+        },
+        {
           "path": "components/blocks/vellum/document/normalize.ts",
           "type": "registry:component",
           "target": "@components/blocks/vellum/document/normalize.ts"
@@ -2461,6 +2476,11 @@
           "path": "components/blocks/vellum/document/storage.ts",
           "type": "registry:component",
           "target": "@components/blocks/vellum/document/storage.ts"
+        },
+        {
+          "path": "components/blocks/vellum/document/zip.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/document/zip.ts"
         },
         {
           "path": "components/blocks/vellum/extensions/block-vertical-align.ts",
@@ -2898,6 +2918,10 @@
           "target": "@components/blocks/vellum/index.tsx"
         },
         {
+          "path": "hooks/use-drawer-page.ts",
+          "type": "registry:hook"
+        },
+        {
           "path": "components/blocks/vellum/media/fullscreen.ts",
           "type": "registry:component",
           "target": "@components/blocks/vellum/media/fullscreen.ts"
@@ -2971,6 +2995,11 @@
           "path": "components/blocks/vellum/toolbar/selection-bubble-menu.tsx",
           "type": "registry:component",
           "target": "@components/blocks/vellum/toolbar/selection-bubble-menu.tsx"
+        },
+        {
+          "path": "components/blocks/vellum/toolbar/use-horizontal-scroll.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/toolbar/use-horizontal-scroll.ts"
         },
         {
           "path": "components/blocks/vellum/use-document-theme.ts",

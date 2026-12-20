@@ -100,6 +100,14 @@ const SWITCH_GEOMETRY: Record<
   },
 }
 
+const SWITCH_THUMB_SIZE_CLASSES: Record<SwitchSize, string> = {
+  // Matches `SWITCH_GEOMETRY` for SSR & first paint before spring `paint()` takes over
+  sm: "h-[29px] w-[42px] start-[-5.98px] group-data-checked/switch:start-[10.02px] md:h-[23px] md:w-[32px] md:start-[-4.08px] md:group-data-checked/switch:start-[7.92px]",
+  default:
+    "h-[39px] w-[58px] start-[-9.02px] group-data-checked/switch:start-[10.98px] md:h-[29px] md:w-[39px] md:start-[-5.41px] md:group-data-checked/switch:start-[8.59px]",
+  lg: "h-[45px] w-[65px] start-[-10.35px] group-data-checked/switch:start-[13.65px] md:h-[35px] md:w-[48px] md:start-[-7.12px] md:group-data-checked/switch:start-[10.88px]",
+}
+
 const switchVariants = cva(
   [
     // `isolate` contains the z-10 lens thumb within the switch
@@ -545,13 +553,11 @@ function Switch({
       <SwitchPrimitive.Thumb
         ref={setThumb}
         data-slot="switch-thumb"
-        className="pointer-events-none absolute z-10 overflow-hidden will-change-transform"
+        className={cn(
+          "pointer-events-none absolute top-1/2 z-10 overflow-hidden rounded-full will-change-transform",
+          SWITCH_THUMB_SIZE_CLASSES[resolvedSize]
+        )}
         style={{
-          width: geo.lensW,
-          height: geo.lensH,
-          borderRadius: geo.lensR,
-          insetInlineStart: geo.thumbLeft,
-          top: geo.trackH / 2,
           translate: "0px -50%",
           scale: REST_SCALE,
           backgroundColor: `rgba(255,255,255,${REST_FILL})`,
