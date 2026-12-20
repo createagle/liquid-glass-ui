@@ -27,6 +27,7 @@ const SAFE_STYLE_PROPERTIES = new Set([
   "aspect-ratio",
   "background-color",
   "color",
+  "--vellum-text-color",
   "fill",
   "font-size",
   "font-style",

@@ -1,8 +1,7 @@
-import { Highlight } from "./highlight"
+import { Highlight, TextColor } from "./highlight"
 import { TaskItem, TaskList } from "@tiptap/extension-list"
 import TextAlign from "@tiptap/extension-text-align"
 import {
-  Color,
   FontSize,
   LineHeight,
   TextStyle,
@@ -78,7 +77,7 @@ export function createVellumExtensions({
     TextAlign.configure({ types: ["heading", "paragraph"] }),
     BlockVerticalAlignExtension,
     TextStyle,
-    Color,
+    TextColor,
     // 字号 / 行高：都挂在 textStyle mark 上（inline span 的 font-size /
     // line-height），作用于选中文本，由 toolbar / bubble menu 的字号面板驱动。
     FontSize,

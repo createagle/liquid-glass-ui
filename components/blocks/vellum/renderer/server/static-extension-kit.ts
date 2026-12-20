@@ -1,6 +1,6 @@
 import { FileNode } from "../../extensions/file/schema"
 import { mergeAttributes, Node, type AnyExtension } from "@tiptap/core"
-import { Highlight } from "../../extensions/highlight"
+import { Highlight, TextColor } from "../../extensions/highlight"
 import Image from "@tiptap/extension-image"
 import { TaskItem, TaskList } from "@tiptap/extension-list"
 import {
@@ -11,7 +11,6 @@ import {
 } from "@tiptap/extension-table"
 import TextAlign from "@tiptap/extension-text-align"
 import {
-  Color,
   FontSize,
   LineHeight,
   TextStyle,
@@ -345,7 +344,7 @@ export function createStaticVellumExtensions(): AnyExtension[] {
     TextAlign.configure({ types: ["heading", "paragraph"] }),
     BlockVerticalAlignExtension,
     TextStyle,
-    Color,
+    TextColor,
     FontSize,
     LineHeight,
     Highlight.configure({ multicolor: true }),
