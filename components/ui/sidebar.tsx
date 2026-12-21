@@ -1101,8 +1101,8 @@ function SidebarInsetImpl({
         "md:peer-data-[variant=inset]:m-2.5 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-[20px]",
         "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2.5",
         // Same elevation as the floating glass Sidebar panel, shown whenever the
-        // inset sits beside a floating / inset sidebar (either side).
-        "group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]",
+        // inset sits beside a floating / inset sidebar (desktop only: on phones it is flush).
+        "md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]",
         className
       )}
       {...liquidOpaqueSurfaceProps(!glass)}

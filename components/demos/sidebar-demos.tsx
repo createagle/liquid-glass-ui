@@ -257,7 +257,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
           </SidebarFooter>
         </Sidebar>
 
-        <SidebarInset glass={glass} className="m-2.5 ms-0 rounded-[22px] max-md:ms-2.5">
+        <SidebarInset glass={glass} className="md:m-2.5 md:ms-0 md:rounded-[22px]">
           <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-3.5 dark:border-white/[0.08]">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
@@ -372,7 +372,7 @@ export function SidebarRightDemo({ glass = true }: { glass?: boolean }) {
   return (
     <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/25">
       <SidebarProvider className="h-full min-h-0">
-        <SidebarInset glass={glass} className="m-2.5 me-0 rounded-[22px] max-md:me-2.5">
+        <SidebarInset glass={glass} className="md:m-2.5 md:me-0 md:rounded-[22px]">
           <header className="flex h-12 shrink-0 items-center justify-between border-b border-black/[0.06] px-4 dark:border-white/[0.08]">
             <span className="text-[13px] font-semibold">Canvas</span>
             <SidebarTrigger />
