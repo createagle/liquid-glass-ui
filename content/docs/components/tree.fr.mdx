@@ -20,7 +20,7 @@ Deux composants pour données hiérarchiques lisant des objets simples `{ id, la
 
 - **`Tree`** : une liste hiérarchique avec déploiement/repli (animation de hauteur respectant `prefers-reduced-motion`), sélection unique et cases à cocher avec cascade parent/enfant et état indéterminé. Les lignes mesurent `28px / 13px` sur ordinateur (macOS 27 Outline View) et `44pt / 16pt` sur mobile (cible tactile iOS 27). Prise en charge complète du clavier : `↑ ↓` déplacer, `← →` replier/déplier (`←` sur une ligne repliée saute au parent), `Home / End`, `Enter / Space` sélectionner ou cocher.
 - **`TreeSelect`** : sélectionne un nœud dans un arbre. Le déclencheur est identique à `SelectTrigger` (capsule en verre, Bordered ou Over-Glass). Sur ordinateur (`>= 768px`), ouvre un menu Liquid Glass de `14px` dont les lignes utilisent la surbrillance d'accentuation macOS Menu Item ; sur mobile (`< 768px`), ouvre le Drawer inférieur standard iOS 27.
-- **Mobile (`< 768px` · iOS 27)** : les deux basculent vers une navigation par niveaux, comme l'app Fichiers ou GitHub sur téléphone — un niveau par page dans des cartes Inset Grouped ; une ligne parente se termine par `›` et fait glisser ses enfants à l'écran, avec un bouton retour. L'ouverture se fait au niveau contenant le nœud sélectionné. En sélection unique, chaque ligne sélectionnable dispose d'un bouton radio en début de ligne : le radio sélectionne le nœud à cet endroit (parents inclus), tandis qu'appuyer sur une ligne parente l'ouvre ; les feuilles se sélectionnent en appuyant n'importe où sur la ligne. `expandedIds` s'applique uniquement à la vue hiérarchique ordinateur.
+- **Mobile (`< 768px` · iOS 27)** : les deux basculent vers une navigation par niveaux, comme l'app Fichiers ou GitHub sur téléphone — un niveau par page dans des cartes Inset Grouped ; une ligne parente se termine par `›` et fait glisser ses enfants à l'écran, avec un bouton retour. L'ouverture se fait au niveau contenant le nœud sélectionné. En sélection unique, chaque ligne sélectionnable dispose d'un bouton radio en début de ligne : le radio sélectionne le nœud à cet endroit (parents inclus), tandis qu'appuyer sur une ligne parente l'ouvre ; les feuilles se sélectionnent en appuyant n'importe où sur la ligne. `expandedIds` s'applique uniquement à la vue hiérarchique ordinateur. À partir de deux niveaux de profondeur, un bouton icône en fin de barre ramène directement au premier niveau.
 
 ## Arbre de navigation
 
@@ -50,6 +50,12 @@ npx shadcn@latest add @liquid-glass/tree
 Passez `sortable` et `onSort` pour afficher une poignée de déplacement au début de chaque ligne déplaçable, prenant en charge le réordonnancement entre frères et le déplacement entre dossiers : déposez sur les 25 % supérieur/inférieur d’une ligne pour insérer avant/après (`prev`/`next`), ou sur les 50 % centraux pour imbriquer à la fin du dossier (survoler un dossier replié l’ouvre automatiquement ; tirer vers le début sous le dernier enfant remonte d’un niveau). Sur mobile, déposez sur la barre de retour pour remonter au niveau parent. `canDropIn` restreint les nœuds pouvant recevoir des enfants. Désactivé en mode `checkable` :
 
 <ComponentPreview name="tree-sortable" />
+
+## Actions de ligne
+
+`renderActions` place des commandes à la fin de chaque ligne (avant le `›` sur mobile). Les utiliser ne sélectionne ni n'ouvre la ligne, et elles n'apparaissent pas dans la barre de titre mobile. Les lignes sont des `group/tree-row` : les commandes peuvent donc n'apparaître qu'au survol :
+
+<ComponentPreview name="tree-actions" />
 
 ## Chargement différé
 
@@ -89,6 +95,7 @@ Sur téléphone, `TreeSelect` dans un tiroir inférieur s’ouvre comme [page su
 | `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Chargeur asynchrone appelé une fois à l’ouverture ; renvoyez `T[]` pour attacher automatiquement ou mettez à jour `data` et résolvez `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Contenu de la ligne |
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Icône initiale (teintée à la couleur d'accentuation par défaut) |
+| `renderActions` | `(node) => ReactNode` | — | Commandes en fin de ligne |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Désactiver une ligne / empêcher la sélection d'un nœud |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | État de déploiement (vue ordinateur ; mobile navigue par niveaux) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Sélection unique ; activée en passant l'une de ces props |
@@ -139,5 +146,6 @@ Accepte `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabl
 | `empty` | Aucune option |
 | `clear` | Effacer |
 | `back` | Retour |
+| `root` | Revenir au premier niveau |
 | `done` | Terminé |
 | `dragHandle` | Glisser pour réorganiser |

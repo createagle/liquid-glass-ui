@@ -20,7 +20,7 @@ Dois componentes para dados hierárquicos que leem objetos simples `{ id, label 
 
 - **`Tree`**: uma lista hierárquica com expandir/recolher (animação de altura respeitando `prefers-reduced-motion`), seleção única e caixas de seleção com cascata pai/filho e estado indeterminado. As linhas têm `28px / 13px` no desktop (macOS 27 Outline View) e `44pt / 16pt` no mobile (alvo de toque iOS 27). Suporte completo ao teclado: `↑ ↓` mover, `← →` recolher/expandir (`←` em uma linha recolhida salta ao pai), `Home / End`, `Enter / Space` selecionar ou marcar.
 - **`TreeSelect`**: escolhe um nó de uma árvore. O acionador é idêntico a `SelectTrigger` (cápsula de vidro, Bordered ou Over-Glass). No desktop (`>= 768px`), abre um menu Liquid Glass de `14px` cujas linhas usam o destaque de acento macOS Menu Item; no mobile (`< 768px`), abre o Drawer inferior padrão do iOS 27.
-- **Mobile (`< 768px` · iOS 27)**: ambos alternam para navegação por níveis, como o app Arquivos ou GitHub no celular — um nível por página em cartões Inset Grouped; uma linha pai termina em `›` e desliza seus filhos para a tela, com um botão voltar. Abre no nível que contém o nó selecionado. No modo seleção única, cada linha selecionável tem um rádio à esquerda: o rádio escolhe o nó listado (incluindo pais), enquanto tocar em uma linha pai a abre; folhas são escolhidas tocando em qualquer parte da linha. `expandedIds` aplica-se apenas ao esquema desktop.
+- **Mobile (`< 768px` · iOS 27)**: ambos alternam para navegação por níveis, como o app Arquivos ou GitHub no celular — um nível por página em cartões Inset Grouped; uma linha pai termina em `›` e desliza seus filhos para a tela, com um botão voltar. Abre no nível que contém o nó selecionado. No modo seleção única, cada linha selecionável tem um rádio à esquerda: o rádio escolhe o nó listado (incluindo pais), enquanto tocar em uma linha pai a abre; folhas são escolhidas tocando em qualquer parte da linha. `expandedIds` aplica-se apenas ao esquema desktop. A partir de dois níveis de profundidade, um botão de ícone no fim da barra volta direto ao primeiro nível.
 
 ## Árvore de navegação
 
@@ -50,6 +50,12 @@ npx shadcn@latest add @liquid-glass/tree
 Passe `sortable` e `onSort` para exibir uma alça de arraste no início de cada linha arrastável, com suporte à reordenação entre irmãos e movimentação entre pastas: solte nos 25% superior/inferior para inserir antes/depois (`prev`/`next`), ou nos 50% centrais para adicionar ao fim da pasta (pausar sobre uma pasta recolhida a expande automaticamente; puxar para o início na borda inferior do último filho sobe de nível). No mobile, solte na barra superior de voltar para mover ao nível pai. `canDropIn` limita quais nós podem aceitar filhos. Desativado no modo `checkable`:
 
 <ComponentPreview name="tree-sortable" />
+
+## Ações da linha
+
+`renderActions` coloca controles no fim de cada linha (antes do `›` no mobile). Usá-los não seleciona nem abre a linha, e eles não aparecem na barra de título do mobile. As linhas são `group/tree-row`, então os controles podem aparecer só ao passar o cursor:
+
+<ComponentPreview name="tree-actions" />
 
 ## Carregamento sob demanda
 
@@ -89,6 +95,7 @@ No celular, `TreeSelect` dentro de um drawer inferior abre como a [próxima pág
 | `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Carregador assíncrono chamado ao expandir ou navegar; retorne `T[]` para anexar automaticamente ou atualize `data` e resolva `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Conteúdo da linha |
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Ícone inicial (com tonalidade de destaque por padrão) |
+| `renderActions` | `(node) => ReactNode` | — | Controles no fim da linha |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Desabilitar uma linha / impedir que um nó seja selecionado |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Estado de expansão (esquema desktop; mobile navega por níveis) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Seleção única; ativada ao passar qualquer uma destas props |
@@ -139,5 +146,6 @@ Aceita `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisable
 | `empty` | Sem opções |
 | `clear` | Limpar |
 | `back` | Voltar |
+| `root` | Voltar ao primeiro nível |
 | `done` | Concluir |
 | `dragHandle` | Arraste para reordenar |

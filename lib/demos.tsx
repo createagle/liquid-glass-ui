@@ -240,6 +240,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 620,
     tabletHeight: 520,
   },
+  'tree-actions': {
+    title: '行内操作',
+    component: dynamic(() =>
+      import('@/components/demos/tree-demos').then((m) => m.TreeActionsDemo)
+    ),
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeActionsDemo',
+    glassCompare: true,
+    mobileHeight: 620,
+    tabletHeight: 520,
+  },
   'tree-lazy': {
     title: '异步懒加载（Lazy Loading）',
     component: dynamic(() =>

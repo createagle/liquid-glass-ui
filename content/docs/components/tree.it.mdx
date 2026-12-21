@@ -20,7 +20,7 @@ Due componenti per dati gerarchici che leggono semplici oggetti `{ id, label | n
 
 - **`Tree`**: un elenco gerarchico con espansione/compressione (altezza animata nel rispetto di `prefers-reduced-motion`), selezione singola e caselle di controllo con cascata genitore/figlio e stato indeterminato. Le righe misurano `28px / 13px` su desktop (macOS 27 Outline View) e `44pt / 16pt` su mobile (area tattile iOS 27). Supporto tastiera completo: `↑ ↓` sposta, `← →` comprimi/espandi (`←` su una riga compressa salta al genitore), `Home / End`, `Enter / Space` seleziona o spunta.
 - **`TreeSelect`**: sceglie un nodo da un albero. Il trigger è identico a `SelectTrigger` (capsula in vetro, Bordered o Over-Glass). Su desktop (`>= 768px`) apre un menu Liquid Glass da `14px` le cui righe usano l'evidenziazione d'accento macOS Menu Item; su mobile (`< 768px`) apre il Drawer inferiore standard iOS 27.
-- **Mobile (`< 768px` · iOS 27)**: entrambi passano alla navigazione per livelli, come l'app File o GitHub su smartphone — un livello per pagina in schede Inset Grouped; una riga genitore termina con `›` e fa scorrere dentro i figli, con un pulsante indietro. Si apre al livello che contiene il nodo selezionato. In selezione singola ogni riga selezionabile ha un pulsante radio iniziale: il radio seleziona il nodo elencato (genitori inclusi), mentre toccare una riga genitore la apre; le foglie si selezionano toccando ovunque sulla riga. `expandedIds` si applica solo alla struttura desktop.
+- **Mobile (`< 768px` · iOS 27)**: entrambi passano alla navigazione per livelli, come l'app File o GitHub su smartphone — un livello per pagina in schede Inset Grouped; una riga genitore termina con `›` e fa scorrere dentro i figli, con un pulsante indietro. Si apre al livello che contiene il nodo selezionato. In selezione singola ogni riga selezionabile ha un pulsante radio iniziale: il radio seleziona il nodo elencato (genitori inclusi), mentre toccare una riga genitore la apre; le foglie si selezionano toccando ovunque sulla riga. `expandedIds` si applica solo alla struttura desktop. Da due livelli di profondità in poi, un pulsante icona alla fine della barra riporta direttamente al primo livello.
 
 ## Albero di navigazione
 
@@ -50,6 +50,12 @@ npx shadcn@latest add @liquid-glass/tree
 Passa `sortable` e `onSort` per mostrare una maniglia di trascinamento all’inizio di ogni riga trascinabile, supportando sia il riordinamento tra fratelli sia lo spostamento tra cartelle: rilascia nel 25% superiore/inferiore per inserire prima/dopo (`prev`/`next`), o nel 50% centrale per aggiungere in fondo alla cartella (soffermarsi su una cartella chiusa la espande automaticamente; trascinare verso l’inizio sotto l’ultimo figlio risale di livello). Su mobile rilascia sull’intestazione Indietro per spostare nel livello padre. `canDropIn` limita i nodi che possono ricevere figli. Disattivato in modalità `checkable`:
 
 <ComponentPreview name="tree-sortable" />
+
+## Azioni di riga
+
+`renderActions` posiziona i controlli alla fine di ogni riga (prima di `›` su mobile). Usarli non seleziona né apre la riga, e non compaiono nella barra del titolo mobile. Le righe sono `group/tree-row`, quindi i controlli possono apparire solo al passaggio del mouse:
+
+<ComponentPreview name="tree-actions" />
 
 ## Caricamento pigro
 
@@ -89,6 +95,7 @@ Su smartphone, `TreeSelect` dentro un drawer inferiore si apre come [pagina succ
 | `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Caricatore asincrono chiamato all’espansione / navigazione; restituisci `T[]` per collegarlo automaticamente o aggiorna `data` e risolvi `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Contenuto della riga |
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Icona iniziale (tinta con colore d'accento per impostazione predefinita) |
+| `renderActions` | `(node) => ReactNode` | — | Controlli a fine riga |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Disabilita una riga / impedisce la selezione di un nodo |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Stato di espansione (struttura desktop; mobile naviga per livelli) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Selezione singola; abilitata passando una qualsiasi di queste prop |
@@ -139,5 +146,6 @@ Accetta `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabl
 | `empty` | Nessuna opzione |
 | `clear` | Cancella |
 | `back` | Indietro |
+| `root` | Torna al primo livello |
 | `done` | Fine |
 | `dragHandle` | Trascina per riordinare |

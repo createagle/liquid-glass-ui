@@ -3,19 +3,28 @@
 import * as React from 'react';
 import {
   BuildingIcon,
+  EllipsisIcon,
   FileCodeIcon,
+  FilePlusIcon,
   FileTextIcon,
   FolderIcon,
   FolderOpenIcon,
   ImageIcon,
   LockIcon,
   RotateCwIcon,
+  Trash2Icon,
   UsersIcon,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Tree, TreeSelect, type TreeSortEvent } from '@/components/ui/tree';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import {
   Popover,
@@ -371,6 +380,92 @@ export function TreeSelectInDrawerDemo({ glass = true }: { glass?: boolean }) {
         </FieldGroup>
       </PopoverContent>
     </Popover>
+  );
+}
+
+function removeFile(nodes: FileNode[], id: string): FileNode[] {
+  return nodes
+    .filter((node) => node.id !== id)
+    .map((node) =>
+      node.children ? { ...node, children: removeFile(node.children, id) } : node
+    );
+}
+
+function addFile(nodes: FileNode[], parentId: string, file: FileNode): FileNode[] {
+  return nodes.map((node) =>
+    node.children
+      ? {
+          ...node,
+          children:
+            node.id === parentId
+              ? [...node.children, file]
+              : addFile(node.children, parentId, file),
+        }
+      : node
+  );
+}
+
+export function TreeActionsDemo({ glass = true }: { glass?: boolean }) {
+  const [files, setFiles] = React.useState(FILES);
+  const [selected, setSelected] = React.useState<string | null>('components/provider.tsx');
+  const nextFile = React.useRef(1);
+
+  const createFile = (parentId: string) => {
+    const name = `untitled-${nextFile.current++}.tsx`;
+    setFiles((prev) => addFile(prev, parentId, { id: `${parentId}/${name}`, name, kind: 'code' }));
+  };
+
+  return (
+    <Card glass={glass} className="w-full max-w-xs gap-3">
+      <CardHeader>
+        <CardTitle>Project</CardTitle>
+        <CardDescription>Each row has its own menu.</CardDescription>
+      </CardHeader>
+      <CardContent className="px-2.5 md:px-2">
+        <Tree
+          aria-label="Project files"
+          data={files}
+          defaultExpandedIds={['components', 'components/ui']}
+          selectedId={selected}
+          onSelect={(id) => setSelected(id)}
+          getSelectable={(node) => !node.children}
+          showSelectedCheck={false}
+          renderIcon={(node, { expanded }) => <FileIcon node={node} expanded={expanded} />}
+          renderActions={(node) => (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={`Actions for ${node.name}`}
+                    // With a mouse: shown on hover, focus and while the menu is open
+                    className="pointer-fine:opacity-0 pointer-fine:group-hover/tree-row:opacity-100 pointer-fine:group-focus-visible/tree-row:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:data-popup-open:opacity-100"
+                  />
+                }
+              >
+                <EllipsisIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" title={node.name} className="md:w-40">
+                {node.children ? (
+                  <DropdownMenuItem onClick={() => createFile(node.id)}>
+                    <FilePlusIcon />
+                    New File
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setFiles((prev) => removeFile(prev, node.id))}
+                >
+                  <Trash2Icon />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        />
+      </CardContent>
+    </Card>
   );
 }
 

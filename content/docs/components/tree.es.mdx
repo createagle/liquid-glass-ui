@@ -20,7 +20,7 @@ Dos componentes para datos jerárquicos que leen objetos simples `{ id, label | 
 
 - **`Tree`**: una lista de esquema con expandir/contraer (animación de altura que respeta `prefers-reduced-motion`), selección única y casillas de verificación con cascada padre/hijo y estado indeterminado. Las filas miden `28px / 13px` en escritorio (macOS 27 Outline View) y `44pt / 16pt` en móvil (objetivo táctil iOS 27). Soporte completo de teclado: `↑ ↓` mover, `← →` contraer/expandir (`←` en una fila contraída salta al padre), `Home / End`, `Enter / Space` seleccionar o marcar.
 - **`TreeSelect`**: elige un nodo de un árbol. El disparador es idéntico a `SelectTrigger` (cápsula de cristal, Bordered u Over-Glass). En escritorio (`>= 768px`) abre un menú Liquid Glass de `14px` cuyas filas usan el resaltado de acento de macOS Menu Item; en móvil (`< 768px`) abre el Drawer inferior estándar de iOS 27.
-- **Móvil (`< 768px` · iOS 27)**: ambos cambian a navegación paso a paso, como la app Archivos o GitHub en teléfono: un nivel por página en tarjetas Inset Grouped; una fila padre termina en `›` e introduce a sus hijos deslizando, y un botón de atrás regresa. Se abre en el nivel que contiene el nodo seleccionado. En modo selección única cada fila seleccionable tiene un radio inicial: el radio selecciona el nodo donde aparece (padres incluidos), mientras que tocar una fila padre la abre; las hojas se eligen tocando en cualquier parte de la fila. `expandedIds` solo aplica al esquema de escritorio.
+- **Móvil (`< 768px` · iOS 27)**: ambos cambian a navegación paso a paso, como la app Archivos o GitHub en teléfono: un nivel por página en tarjetas Inset Grouped; una fila padre termina en `›` e introduce a sus hijos deslizando, y un botón de atrás regresa. Se abre en el nivel que contiene el nodo seleccionado. En modo selección única cada fila seleccionable tiene un radio inicial: el radio selecciona el nodo donde aparece (padres incluidos), mientras que tocar una fila padre la abre; las hojas se eligen tocando en cualquier parte de la fila. `expandedIds` solo aplica al esquema de escritorio. A partir del segundo nivel de profundidad, un botón de icono al final de la barra vuelve directamente al primer nivel.
 
 ## Árbol de navegación
 
@@ -50,6 +50,12 @@ npx shadcn@latest add @liquid-glass/tree
 Pasa `sortable` y `onSort` para mostrar un asa de arrastre al inicio de cada fila arrastrable, compatible con reordenación entre hermanos y movimiento entre carpetas: suelta en el 25 % superior/inferior de una fila para insertar antes/después (`prev`/`next`), o en el 50 % central para anidar al final de esa carpeta (mantener sobre una carpeta contraída la expande automáticamente; arrastrar hacia el inicio en el borde inferior del último hijo sube de nivel). En móvil, suelta sobre la barra superior de regreso para mover al nivel padre. `canDropIn` limita qué nodos pueden aceptar hijos. Desactivado en modo `checkable`:
 
 <ComponentPreview name="tree-sortable" />
+
+## Acciones de fila
+
+`renderActions` coloca controles al final de cada fila (en móvil, antes de `›`). Usarlos no selecciona ni abre la fila, y no aparecen en la barra de título móvil. Las filas son `group/tree-row`, así que los controles pueden mostrarse solo al pasar el cursor:
+
+<ComponentPreview name="tree-actions" />
 
 ## Carga diferida
 
@@ -89,6 +95,7 @@ En móvil, `TreeSelect` dentro de un drawer inferior se abre como la [siguiente 
 | `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Cargador asíncrono invocado al expandir o navegar; devuelve `T[]` para adjuntar automáticamente o actualiza `data` y resuelve `void` |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Contenido de fila |
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Icono inicial (con tinte de acento por defecto) |
+| `renderActions` | `(node) => ReactNode` | — | Controles al final de la fila |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Deshabilitar una fila / impedir que un nodo sea seleccionado |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Estado de expansión (esquema de escritorio; móvil navega por niveles) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Selección única; se habilita pasando cualquiera de estas props |
@@ -139,5 +146,6 @@ Acepta `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisable
 | `empty` | Sin opciones |
 | `clear` | Borrar |
 | `back` | Atrás |
+| `root` | Volver al primer nivel |
 | `done` | Listo |
 | `dragHandle` | Arrastra para reordenar |

@@ -20,7 +20,7 @@ keywords:
 
 - **`Tree`**：展開／折りたたみ（高さアニメーション、「視差効果を減らす」に追従）、単一選択、親子連動と中間状態つきのチェック。行の高さはデスクトップ `28px / 13px`（macOS 27 Outline View）、モバイル `44pt / 16pt`。キーボード：`↑ ↓` 移動、`← →` 折りたたみ／展開（折りたたみ済みの行で ← は親へ移動）、`Home / End`、`Enter / Space` で選択・チェック。
 - **`TreeSelect`**：ツリーから 1 ノードを選択。トリガーは `SelectTrigger` と同一。デスクトップ（`>= 768px`）は角丸 `14px` の Liquid Glass メニュー、モバイル（`< 768px`）は iOS 27 ボトム Drawer。
-- **モバイル（`< 768px` · iOS 27）**：どちらも「ファイル」App や GitHub モバイルと同じ階層ナビゲーションに切り替わります。1 ページに 1 階層（Inset Grouped カード）、子を持つ行は右端に `›` があり、タップでスライドして次の階層へ、左上の「戻る」で前の階層へ。開いたときは選択中のノードがある階層を表示します。単一選択では選択可能な行の先頭にラジオボタンがあり、ラジオでその場で選択（親も同様）、親の行をタップすると次の階層へ進みます。葉ノードは行のどこをタップしても選択されます。`expandedIds` はデスクトップのアウトラインにのみ適用されます。
+- **モバイル（`< 768px` · iOS 27）**：どちらも「ファイル」App や GitHub モバイルと同じ階層ナビゲーションに切り替わります。1 ページに 1 階層（Inset Grouped カード）、子を持つ行は右端に `›` があり、タップでスライドして次の階層へ、左上の「戻る」で前の階層へ。開いたときは選択中のノードがある階層を表示します。単一選択では選択可能な行の先頭にラジオボタンがあり、ラジオでその場で選択（親も同様）、親の行をタップすると次の階層へ進みます。葉ノードは行のどこをタップしても選択されます。`expandedIds` はデスクトップのアウトラインにのみ適用されます。2 階層以上深く入ると、バー右端のアイコンボタンで最上位に直接戻れます。
 
 ## ナビゲーションツリー
 
@@ -50,6 +50,12 @@ npx shadcn@latest add @liquid-glass/tree
 `sortable` と `onSort` を渡すと各ドラッグ可能行の先頭にハンドルが表示され、同階層の並び替えとフォルダ間移動に対応します。行の上部／下部 25% にドロップすると前後（`prev`／`next`）に挿入され、中央 50% にドロップすると子要素の末尾に追加されます（折りたたまれたフォルダ上に留まると自動展開し、末尾の子要素の下端で先頭方向へ引くと親階層へ移動します）。モバイルのドリルダウン表示では上部ヘッダーにドロップすると親階層へ移動できます。`canDropIn` で子要素を受け入れられるノードを制限できます（`checkable` モードでは無効）：
 
 <ComponentPreview name="tree-sortable" />
+
+## 行のアクション
+
+`renderActions` は各行の末尾（モバイルでは `›` の前）に操作を配置します。操作しても行は選択・展開されず、モバイルのタイトルバーにも表示されません。各行は `group/tree-row` なので、ホバー時だけ表示することもできます：
+
+<ComponentPreview name="tree-actions" />
 
 ## 遅延読み込み
 
@@ -89,6 +95,7 @@ npx shadcn@latest add @liquid-glass/tree
 | `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | 展開／ドリルダウン時に一度だけ呼ばれる非同期ローダー。`T[]` を返すと自動接続、`data` 更新時は `void` を返す |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | 行の内容 |
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | 先頭アイコン（既定はアクセントカラー） |
+| `renderActions` | `(node) => ReactNode` | — | 行末の操作 |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | 行の無効化／選択不可 |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 展開状態（デスクトップのみ。モバイルは階層ナビゲーション） |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 単一選択。いずれかを渡すと有効 |
@@ -139,5 +146,6 @@ npx shadcn@latest add @liquid-glass/tree
 | `empty` | 項目がありません |
 | `clear` | クリア |
 | `back` | 戻る |
+| `root` | 最上位に戻る |
 | `done` | 完了 |
 | `dragHandle` | ドラッグして並べ替え |

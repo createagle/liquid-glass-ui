@@ -28,6 +28,7 @@ import {
   ChevronRightIcon,
   ChevronsUpDownIcon,
   GripVerticalIcon,
+  HouseIcon,
   XIcon,
 } from "lucide-react"
 import {
@@ -64,23 +65,24 @@ export interface TreeMessages {
   empty: string
   clear: string
   back: string
+  root: string
   done: string
   dragHandle: string
 }
 
 const TREE_MESSAGES: Record<LiquidGlassLocale, TreeMessages> = {
-  en: { title: "Select", empty: "No options", clear: "Clear", back: "Back", done: "Done", dragHandle: "Drag to reorder" },
-  "zh-CN": { title: "请选择", empty: "暂无选项", clear: "清除", back: "返回", done: "完成", dragHandle: "拖动调整顺序" },
-  "zh-TW": { title: "請選擇", empty: "暫無選項", clear: "清除", back: "返回", done: "完成", dragHandle: "拖動調整順序" },
-  ja: { title: "選択してください", empty: "項目がありません", clear: "クリア", back: "戻る", done: "完了", dragHandle: "ドラッグして並べ替え" },
-  ko: { title: "선택하세요", empty: "항목이 없습니다", clear: "지우기", back: "뒤로", done: "완료", dragHandle: "드래그하여 순서 변경" },
-  es: { title: "Seleccionar", empty: "Sin opciones", clear: "Borrar", back: "Atrás", done: "Listo", dragHandle: "Arrastra para reordenar" },
-  fr: { title: "Sélectionner", empty: "Aucune option", clear: "Effacer", back: "Retour", done: "Terminé", dragHandle: "Glisser pour réorganiser" },
-  de: { title: "Auswählen", empty: "Keine Optionen", clear: "Löschen", back: "Zurück", done: "Fertig", dragHandle: "Zum Neuordnen ziehen" },
-  pt: { title: "Selecionar", empty: "Sem opções", clear: "Limpar", back: "Voltar", done: "Concluir", dragHandle: "Arraste para reordenar" },
-  ru: { title: "Выбрать", empty: "Нет вариантов", clear: "Очистить", back: "Назад", done: "Готово", dragHandle: "Перетащите, чтобы изменить порядок" },
-  it: { title: "Seleziona", empty: "Nessuna opzione", clear: "Cancella", back: "Indietro", done: "Fine", dragHandle: "Trascina per riordinare" },
-  ar: { title: "اختر", empty: "لا توجد خيارات", clear: "مسح", back: "رجوع", done: "تم", dragHandle: "اسحب لإعادة الترتيب" },
+  en: { title: "Select", empty: "No options", clear: "Clear", back: "Back", root: "Back to top level", done: "Done", dragHandle: "Drag to reorder" },
+  "zh-CN": { title: "请选择", empty: "暂无选项", clear: "清除", back: "返回", root: "回到根层级", done: "完成", dragHandle: "拖动调整顺序" },
+  "zh-TW": { title: "請選擇", empty: "暫無選項", clear: "清除", back: "返回", root: "回到根層級", done: "完成", dragHandle: "拖動調整順序" },
+  ja: { title: "選択してください", empty: "項目がありません", clear: "クリア", back: "戻る", root: "最上位に戻る", done: "完了", dragHandle: "ドラッグして並べ替え" },
+  ko: { title: "선택하세요", empty: "항목이 없습니다", clear: "지우기", back: "뒤로", root: "최상위로 돌아가기", done: "완료", dragHandle: "드래그하여 순서 변경" },
+  es: { title: "Seleccionar", empty: "Sin opciones", clear: "Borrar", back: "Atrás", root: "Volver al primer nivel", done: "Listo", dragHandle: "Arrastra para reordenar" },
+  fr: { title: "Sélectionner", empty: "Aucune option", clear: "Effacer", back: "Retour", root: "Revenir au premier niveau", done: "Terminé", dragHandle: "Glisser pour réorganiser" },
+  de: { title: "Auswählen", empty: "Keine Optionen", clear: "Löschen", back: "Zurück", root: "Zur obersten Ebene", done: "Fertig", dragHandle: "Zum Neuordnen ziehen" },
+  pt: { title: "Selecionar", empty: "Sem opções", clear: "Limpar", back: "Voltar", root: "Voltar ao primeiro nível", done: "Concluir", dragHandle: "Arraste para reordenar" },
+  ru: { title: "Выбрать", empty: "Нет вариантов", clear: "Очистить", back: "Назад", root: "На верхний уровень", done: "Готово", dragHandle: "Перетащите, чтобы изменить порядок" },
+  it: { title: "Seleziona", empty: "Nessuna opzione", clear: "Cancella", back: "Indietro", root: "Torna al primo livello", done: "Fine", dragHandle: "Trascina per riordinare" },
+  ar: { title: "اختر", empty: "لا توجد خيارات", clear: "مسح", back: "رجوع", root: "العودة إلى المستوى الأول", done: "تم", dragHandle: "اسحب لإعادة الترتيب" },
 }
 import {
   LiquidOpaqueSurface,
@@ -178,6 +180,12 @@ export interface TreeProps<T> {
     node: T,
     state: { expanded: boolean; loading: boolean }
   ) => React.ReactNode
+  /**
+   * Controls at the end of a row (e.g. a "more" menu). Using them neither
+   * selects nor opens the row, and they are left out of the mobile title bar.
+   * Rows are `group/tree-row`, for controls that only show on hover.
+   */
+  renderActions?: (node: T) => React.ReactNode
   /** Expanded nodes (controlled). */
   expandedIds?: string[]
   /** Initially expanded nodes; `"all"` (default) expands every node. */
@@ -404,6 +412,26 @@ function DrillBackDropZone({
 }
 
 /** Apple-style insertion line with a leading dot aligned to the target depth. */
+/** Caller's controls at the end of a row, whose events don't reach the row. */
+function TreeRowActions({ children }: { children?: React.ReactNode }) {
+  if (children == null || children === false) return null
+  return (
+    <span
+      data-slot="tree-actions"
+      // Taller controls don't stretch the row
+      className="-my-1 flex shrink-0 items-center gap-0.5"
+      // React events of a menu opened from here bubble through its portal too
+      onClick={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        // Escape still closes the dialog or drawer around the tree
+        if (event.key !== "Escape") event.stopPropagation()
+      }}
+    >
+      {children}
+    </span>
+  )
+}
+
 function TreeDropLine({
   edge,
   startOffset,
@@ -566,6 +594,7 @@ function TreeRoot<T>({
   getSelectable,
   renderLabel = defaultRenderLabel,
   renderIcon,
+  renderActions,
   expandedIds,
   defaultExpandedIds = "all",
   onExpandedChange,
@@ -861,6 +890,13 @@ function TreeRoot<T>({
     focusAfterDrill.current = viaKeyboard
     setDrillDirection(-1)
     setDrillPath(levelPath.slice(0, -1))
+  }
+  const popToRoot = (viaKeyboard = false) => {
+    pendingDrillIdRef.current = null
+    if (levelPath.length === 0) return
+    focusAfterDrill.current = viaKeyboard
+    setDrillDirection(-1)
+    setDrillPath([])
   }
 
   const expandLoadedId = React.useCallback((id: string) => {
@@ -1839,6 +1875,7 @@ function TreeRoot<T>({
             <span className="min-w-0 flex-1 truncate py-2 md:py-1">
               {renderLabel(node)}
             </span>
+            <TreeRowActions>{renderActions?.(node)}</TreeRowActions>
             {showCheck && (
               <CheckIcon
                 data-slot="tree-check"
@@ -1965,6 +2002,24 @@ function TreeRoot<T>({
 
     const drillBackClassName =
       "inline-flex h-8 cursor-pointer items-center gap-0.5 rounded-full pe-2 ps-0.5 text-[15px] leading-none font-medium text-(--liquid-blue) transition-opacity outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60"
+
+    // One level down, "Back" already leads to the root
+    const renderRootButton = (className?: string) =>
+      levelPath.length > 1 ? (
+        <button
+          type="button"
+          data-slot="tree-drill-root"
+          aria-label={t.root}
+          // Unmounts with the level: a keyboard press moves the focus to the rows
+          onClick={(event) => popToRoot(Boolean(barSlot) || event.detail === 0)}
+          className={cn(
+            "relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground/55 transition-opacity outline-none after:absolute after:-inset-1.5 focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 active:opacity-60",
+            className
+          )}
+        >
+          <HouseIcon aria-hidden="true" className="size-[18px]" />
+        </button>
+      ) : null
 
     const renderDrillIcon = (
       node: T,
@@ -2172,6 +2227,7 @@ function TreeRoot<T>({
             ) : null}
             {renderDrillIcon(node, false, isLoading)}
             <span className="min-w-0 flex-1 truncate">{renderLabel(node)}</span>
+            <TreeRowActions>{renderActions?.(node)}</TreeRowActions>
             {isLoading ? (
               <Spinner className="size-[18px] text-foreground/45" />
             ) : canExpand ? (
@@ -2218,6 +2274,7 @@ function TreeRoot<T>({
               <span>{t.back}</span>
             </button>
           }
+          trailing={renderRootButton()}
         >
           <DrawerTitle className="truncate">
             {renderLabel(levelParent!.node)}
@@ -2253,6 +2310,7 @@ function TreeRoot<T>({
         <span className="truncate text-[17px] leading-[1.25] font-semibold tracking-[-0.015em] text-foreground">
           {renderLabel(levelParent!.node)}
         </span>
+        {renderRootButton("absolute top-1/2 end-0 -translate-y-1/2")}
       </div>
     )
 

@@ -20,7 +20,7 @@ Zwei Komponenten für hierarchische Daten, die beide schlichte `{ id, label | na
 
 - **`Tree`**: eine Gliederungsliste mit Auf-/Zuklappen (höhenanimiert unter Beachtung von `prefers-reduced-motion`), Einzelauswahl und Checkboxen mit Eltern-/Kind-Kaskade sowie unbestimmtem Zustand. Zeilen messen `28px / 13px` auf dem Desktop (macOS 27 Outline View) und `44pt / 16pt` auf Mobilgeräten (iOS-27-Touch-Ziel). Volle Tastaturunterstützung: `↑ ↓` bewegen, `← →` zu-/aufklappen (`←` auf einer zugeklappten Zeile springt zum Elternelement), `Home / End`, `Enter / Space` auswählen oder abhaken.
 - **`TreeSelect`**: wählt einen Knoten aus einem Baum. Der Trigger entspricht `SelectTrigger` (Glaskapsel, Bordered oder Over-Glass). Auf dem Desktop (`>= 768px`) öffnet sich ein `14px`-Liquid-Glass-Menü mit macOS-Menu-Item-Akzenthervorhebung; auf Mobilgeräten (`< 768px`) öffnet sich der standardmäßige untere iOS-27-Drawer.
-- **Mobil (`< 768px` · iOS 27)**: Beide wechseln zur Drill-down-Navigation wie in der Dateien-App oder GitHub auf dem Smartphone – eine Ebene pro Seite in Inset-Grouped-Karten; eine Elternzeile endet auf `›` und schiebt ihre Kinder herein, ein Zurück-Button kehrt um. Die Ansicht öffnet sich auf der Ebene des gewählten Knotens. In der Einzelauswahl hat jede auswählbare Zeile ein vorangestelltes Radio-Feld: Das Radio wählt den Knoten direkt (inkl. Eltern), während Tippen auf eine Elternzeile diese öffnet; Blätter werden durch Tippen auf die gesamte Zeile gewählt. `expandedIds` gilt nur für die Desktop-Gliederung.
+- **Mobil (`< 768px` · iOS 27)**: Beide wechseln zur Drill-down-Navigation wie in der Dateien-App oder GitHub auf dem Smartphone – eine Ebene pro Seite in Inset-Grouped-Karten; eine Elternzeile endet auf `›` und schiebt ihre Kinder herein, ein Zurück-Button kehrt um. Die Ansicht öffnet sich auf der Ebene des gewählten Knotens. In der Einzelauswahl hat jede auswählbare Zeile ein vorangestelltes Radio-Feld: Das Radio wählt den Knoten direkt (inkl. Eltern), während Tippen auf eine Elternzeile diese öffnet; Blätter werden durch Tippen auf die gesamte Zeile gewählt. `expandedIds` gilt nur für die Desktop-Gliederung. Ab zwei Ebenen Tiefe führt eine Symboltaste am Ende der Leiste direkt zur obersten Ebene zurück.
 
 ## Navigationsbaum
 
@@ -50,6 +50,12 @@ npx shadcn@latest add @liquid-glass/tree
 Übergeben Sie `sortable` und `onSort`, um am Zeilenanfang einen Ziehgriff für die Sortierung auf gleicher Ebene und das Verschieben zwischen Ordnern anzuzeigen: Oberes/unteres Viertel fügt davor/danach ein (`prev`/`next`), die mittlere Hälfte fügt am Ende des Ordners ein (Verweilen über einem eingeklappten Ordner öffnet ihn automatisch; Ziehen zum Zeilenanfang unter dem letzten Kind hebt die Ebene an). In der mobilen Drill-down-Ansicht verschiebt das Ablegen auf der Zurück-Leiste in die übergeordnete Ebene. `canDropIn` schränkt ein, welche Knoten Kinder aufnehmen dürfen. Im `checkable`-Modus deaktiviert:
 
 <ComponentPreview name="tree-sortable" />
+
+## Zeilenaktionen
+
+`renderActions` platziert Bedienelemente am Ende jeder Zeile (mobil vor dem `›`). Ihre Verwendung wählt die Zeile weder aus noch öffnet sie diese, und in der mobilen Titelleiste erscheinen sie nicht. Zeilen sind `group/tree-row`, sodass die Bedienelemente erst beim Überfahren sichtbar werden können:
+
+<ComponentPreview name="tree-actions" />
 
 ## Lazy Loading
 
@@ -89,6 +95,7 @@ Auf Smartphones öffnet sich `TreeSelect` in einem unteren Drawer als [nächste 
 | `loadData` | `(node) => Promise<T[] \| void> \| T[] \| void` | — | Asynchroner Loader beim Aufklappen / Drill-down; gibt `T[]` zum automatischen Anhängen zurück oder aktualisiert `data` und löst `void` auf |
 | `renderLabel` | `(node) => ReactNode` | `node.label ?? node.name` | Zeileninhalt |
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Vorangestelltes Symbol (standardmäßig akzentgetönt) |
+| `renderActions` | `(node) => ReactNode` | — | Bedienelemente am Zeilenende |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Zeile deaktivieren / Auswahl eines Knotens verhindern |
 | `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Aufklappzustand (Desktop-Gliederung; Mobil navigiert per Drill-down) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Einzelauswahl; wird durch Angabe einer dieser Props aktiviert |
@@ -139,5 +146,6 @@ Akzeptiert `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDis
 | `empty` | Keine Optionen |
 | `clear` | Löschen |
 | `back` | Zurück |
+| `root` | Zur obersten Ebene |
 | `done` | Fertig |
 | `dragHandle` | Zum Neuordnen ziehen |

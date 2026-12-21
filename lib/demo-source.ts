@@ -179,6 +179,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 620,
     tabletHeight: 520,
   },
+  'tree-actions': {
+    title: 'Row Actions',
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeActionsDemo',
+    mobileHeight: 620,
+    tabletHeight: 520,
+  },
   'tree-lazy': {
     title: 'Lazy Loading Tree',
     filePath: 'components/demos/tree-demos.tsx',
