@@ -8,6 +8,7 @@ import {
   type ColumnFiltersState,
   type ColumnPinningPosition,
   type ColumnPinningState,
+  type ColumnSizingState,
   type ColumnVisibilityState,
   type ExpandedState,
   type PaginationState,
@@ -61,6 +62,15 @@ import {
 
 import { DataTableColumnHeader } from "./data-table-column-header"
 import { DataTablePagination } from "./data-table-pagination"
+import {
+  COLUMN_DEFAULTS,
+  ColumnResizeHandle,
+  FillerCell,
+  floorWidths,
+  insertSummaryFiller,
+  isLockedColumn,
+  useCappedColumns,
+} from "./data-table-resize"
 import {
   RowDragHandle,
   SortableGridItem,
@@ -207,6 +217,7 @@ const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 30, 50] as const
 const NO_SORTING: SortingState = []
 const NO_FILTERS: ColumnFiltersState = []
 const NO_SELECTION: RowSelectionState = {}
+const NO_SIZING: ColumnSizingState = {}
 const DRAG_COLUMN_ID = "__drag"
 
 function toFilterMap(filters: ColumnFiltersState) {
@@ -276,6 +287,21 @@ export interface DataTableProps<TData extends RowData> {
   columnPinning?: DataTableColumnPinning
   /** 固定列变化回调。 */
   onColumnPinningChange?: (pinning: ColumnPinningState) => void
+  /**
+   * 是否允许用户拖动列头边缘调整列宽（列表视图）。
+   * 传入了 `defaultColumnSizing` / `columnSizing` / `onColumnSizingChange` 时默认为 `true`，否则默认为 `false`；
+   * 显式传 `false` 可保留设定的宽度但禁止用户修改。单列用 `enableResizing: false` 关闭，范围用 `minSize` / `maxSize` 限制。
+   */
+  enableColumnResizing?: boolean
+  /** 初始列宽（非受控），键为列 id、值为像素；没写的列仍按 `size` 的比例分配剩余宽度。 */
+  defaultColumnSizing?: ColumnSizingState
+  /** 受控列宽；与 `onColumnSizingChange` 搭配使用。 */
+  columnSizing?: ColumnSizingState
+  /**
+   * 列宽变化回调：松手、按键或双击恢复时各调用一次，拖动途中不调用。
+   * 第一次拖动会把其他可见列当时的宽度一并记下，拖动一列时其余各列保持不动。
+   */
+  onColumnSizingChange?: (sizing: ColumnSizingState) => void
   filterOptions?: DataFilterOptions<TData>
   /** 工具栏右侧的额外按钮，比如「新增」。 */
   extraBars?: React.ReactNode
@@ -421,6 +447,10 @@ export function DataTable<TData extends RowData>({
   defaultColumnPinning,
   columnPinning: columnPinningProp,
   onColumnPinningChange,
+  enableColumnResizing,
+  defaultColumnSizing,
+  columnSizing: columnSizingProp,
+  onColumnSizingChange,
   filterOptions,
   extraBars,
   refresh,
@@ -516,6 +546,26 @@ export function DataTable<TData extends RowData>({
     defaultColumnPinning || columnPinningProp || onColumnPinningChange
   )
   const canInteractPinning = enableColumnPinning ?? hasPinningConfig
+  const [uncontrolledSizing, setUncontrolledSizing] =
+    React.useState<ColumnSizingState>(() => defaultColumnSizing ?? NO_SIZING)
+  const committedSizing = columnSizingProp ?? uncontrolledSizing
+  // 拖动途中的列宽只留在表格里，松手才交给页面；表格在拖动期间不变窄，
+  // 否则横向滚动到底时浏览器会往回滚，手柄就离开了指针。
+  const [resizeDrag, setResizeDrag] = React.useState<{
+    sizing: ColumnSizingState
+    tableWidth: number
+  } | null>(null)
+  const resizeDragRef = React.useRef(resizeDrag)
+  const columnSizing = resizeDrag?.sizing ?? committedSizing
+  // 第一次拖动会顺带记下其他列的宽度。这里另外记住哪些列是用户真正改过的：
+  // 全部恢复默认后清空列宽，各列重新按比例分配。
+  const resizedRef = React.useRef<{
+    sizing: ColumnSizingState
+    ids: Set<string>
+  } | null>(null)
+  const canInteractResizing =
+    enableColumnResizing ??
+    Boolean(defaultColumnSizing || columnSizingProp || onColumnSizingChange)
   const [uncontrolledExpanded, setUncontrolledExpanded] =
     React.useState<ExpandedState>(
       () => defaultExpanded ?? (loadSubRows || renderExpandedRow ? {} : true)
@@ -922,6 +972,7 @@ export function DataTable<TData extends RowData>({
         {
           id: DRAG_COLUMN_ID,
           size: 40,
+          maxSize: 40,
           enableHiding: false,
           enableSorting: false,
           enablePinning: false,
@@ -958,6 +1009,30 @@ export function DataTable<TData extends RowData>({
     onColumnPinningChange?.(next)
   }
 
+  const getResizedIds = () => {
+    const record = resizedRef.current
+    // 列宽不是表格自己写进去的（初始值、页面从别处恢复的），一律当作用户改过。
+    return record && record.sizing === committedSizing
+      ? record.ids
+      : Object.keys(committedSizing)
+  }
+  const commitSizing = (next: ColumnSizingState, resizedIds: Iterable<string>) => {
+    resizedRef.current = { sizing: next, ids: new Set(resizedIds) }
+    if (columnSizingProp === undefined) setUncontrolledSizing(next)
+    onColumnSizingChange?.(next)
+  }
+  const updateResizeDrag = (next: typeof resizeDrag) => {
+    resizeDragRef.current = next
+    setResizeDrag(next)
+  }
+  const resetColumnSize = (id: string) => {
+    if (!(id in committedSizing)) return
+    const resizedIds = [...getResizedIds()].filter((item) => item !== id)
+    const next = { ...committedSizing }
+    delete next[id]
+    commitSizing(resizedIds.length > 0 ? next : NO_SIZING, resizedIds)
+  }
+
   // 行模型只在 data 的引用变化时重算；loadSubRows 返回的子行存在组件里，挂上后换一个新引用。
   const tableData = React.useMemo(
     () => (loadedSubRows.size > 0 ? data.slice() : data),
@@ -966,6 +1041,7 @@ export function DataTable<TData extends RowData>({
 
   const table = useTable({
     features: dataTableFeatures,
+    defaultColumn: COLUMN_DEFAULTS,
     columns: tableColumns,
     data: tableData,
     getRowId: (row) => getRowId(row),
@@ -984,6 +1060,7 @@ export function DataTable<TData extends RowData>({
       rowSelection: selection,
       columnVisibility,
       columnPinning: effectivePinning,
+      columnSizing,
       expanded,
     },
     onPaginationChange: (updater) =>
@@ -998,6 +1075,10 @@ export function DataTable<TData extends RowData>({
       onRowSelectionChange?.(functionalUpdate(updater, selection)),
     onColumnVisibilityChange: setColumnVisibility,
     onColumnPinningChange: handleColumnPinningChange,
+    onColumnSizingChange: (updater) => {
+      const next = functionalUpdate(updater, committedSizing)
+      commitSizing(next, Object.keys(next))
+    },
     onExpandedChange: handleExpandedChange,
     // 默认会在数据变化时把展开状态重置成全收起；树形表要保持当前展开状态，
     // 翻页、刷新或懒加载子行后不丢失用户的展开与收起操作。
@@ -1009,6 +1090,7 @@ export function DataTable<TData extends RowData>({
     enableMultiSort: true,
     enableRowSelection: selectable,
     enableColumnPinning: canInteractPinning,
+    enableColumnResizing: canInteractResizing,
   })
 
   const totalSize = table.getTotalSize()
@@ -1022,24 +1104,90 @@ export function DataTable<TData extends RowData>({
     ...table.getCenterVisibleLeafColumns(),
     ...endPinnedColumns,
   ]
-  const hasPinnedColumns =
-    startPinnedColumns.length > 0 || endPinnedColumns.length > 0
   const lastStartPinnedId =
     startPinnedColumns[startPinnedColumns.length - 1]?.id
   const firstEndPinnedId = endPinnedColumns[0]?.id
-  const pinnedTotalSize = [...startPinnedColumns, ...endPinnedColumns].reduce(
+  // 列宽规则：固定列、`maxSize` 不大于 `size` 的列、有指定宽度（拖动过）的列取像素值；
+  // 其余列至少为 `size`，表格更宽时按 `size` 的比例分掉剩下的宽度，最多到 `maxSize`。
+  const isFlexColumn = (column: DataTableColumn<TData>) =>
+    !column.getIsPinned() && !isLockedColumn(column) && !(column.id in columnSizing)
+  const flexColumns = renderedLeafColumns.filter(isFlexColumn)
+  const flexTotalSize = flexColumns.reduce(
     (sum, column) => sum + column.getSize(),
     0
   )
-  const centerTotalSize = totalSize - pinnedTotalSize
+  const cappedColumns = useCappedColumns(
+    listRef,
+    flexColumns,
+    totalSize - flexTotalSize,
+    showsList
+  )
+  /** 确定的像素宽度；按比例分配的列为 `null`。 */
+  const getFixedWidth = (column: DataTableColumn<TData>) => {
+    if (!isFlexColumn(column)) return column.getSize()
+    return cappedColumns.has(column.id)
+      ? (column.columnDef.maxSize ?? column.getSize())
+      : null
+  }
+  const growingTotalSize = flexColumns.reduce(
+    (sum, column) =>
+      cappedColumns.has(column.id) ? sum : sum + column.getSize(),
+    0
+  )
+  // <col> 只写 px 或百分比：混用两者的 calc() / min() 会被浏览器当成 auto（各列变成等宽）。
+  // 按比例的列合计 100%，浏览器会先扣掉 px 列，再把剩下的宽度按比例分给它们。
   const getColWidth = (column: DataTableColumn<TData>) => {
-    if (!hasPinnedColumns || centerTotalSize <= 0) {
-      return `${(column.getSize() / totalSize) * 100}%`
+    const width = getFixedWidth(column)
+    return width === null
+      ? `${(column.getSize() / growingTotalSize) * 100}%`
+      : `${width}px`
+  }
+  // 没有列能吸收剩余宽度时，在右固定列之前补一格空白：操作列仍贴着右边，行的分隔线也不会断。
+  const hasFiller = growingTotalSize === 0
+  const fillerIndex = renderedLeafColumns.length - endPinnedColumns.length
+  const columnCount = visibleLeafColumns.length + (hasFiller ? 1 : 0)
+  const withFiller = (cells: React.ReactNode[], filler: React.ReactNode) =>
+    hasFiller
+      ? [...cells.slice(0, fillerIndex), filler, ...cells.slice(fillerIndex)]
+      : cells
+
+  // 开始拖动时把各列此刻的宽度全部记成像素值，之后只改被拖的那一列：
+  // 其余列不会跟着重新分配，手柄才能始终跟着指针。
+  const startColumnResize = (id: string) => {
+    const measured: { id: string; width: number }[] = []
+    const sizing = { ...committedSizing }
+    for (const column of renderedLeafColumns) {
+      if (isLockedColumn(column)) continue
+      const width = getFixedWidth(column)
+      if (width !== null) {
+        sizing[column.id] = width
+        continue
+      }
+      const head = listRef.current?.querySelector(
+        `th[data-column-id="${CSS.escape(column.id)}"]`
+      )
+      measured.push({
+        id: column.id,
+        width: head?.getBoundingClientRect().width ?? column.getSize(),
+      })
     }
-    if (column.getIsPinned()) return `${column.getSize()}px`
-    // 只写百分比：<col> 上混有 px 的 calc() 会被浏览器当成 auto（中间各列变成等宽）。
-    // 中间列合计 100%，固定列保持像素宽，浏览器把扣除固定列后的宽度按比例分给中间列。
-    return `${(column.getSize() / centerTotalSize) * 100}%`
+    Object.assign(sizing, floorWidths(measured))
+    updateResizeDrag({
+      sizing,
+      tableWidth:
+        listRef.current?.querySelector("table")?.offsetWidth ?? totalSize,
+    })
+    return sizing[id] ?? 0
+  }
+  const resizeColumn = (id: string, width: number) => {
+    const drag = resizeDragRef.current
+    if (!drag || drag.sizing[id] === width) return
+    updateResizeDrag({ ...drag, sizing: { ...drag.sizing, [id]: width } })
+  }
+  const endColumnResize = (id: string, commit: boolean) => {
+    const drag = resizeDragRef.current
+    updateResizeDrag(null)
+    if (commit && drag) commitSizing(drag.sizing, [...getResizedIds(), id])
   }
   const pinningKey = `${effectivePinning.start.join(",")}|${effectivePinning.end.join(",")}`
   const visibilityKey = visibleLeafColumns.map((column) => column.id).join(",")
@@ -1111,26 +1259,29 @@ export function DataTable<TData extends RowData>({
         <table className="w-full table-fixed text-[15px] md:text-[13px]">
           <tbody>
             <tr className="border-0">
-              {activeRow.getVisibleCells().map((cell) => (
-                <td
-                  key={cell.id}
-                  className={cn(
-                    "truncate px-3 py-2.5 align-middle whitespace-nowrap md:px-2.5 md:py-1.5",
-                    CELL_ALIGN[cell.column.columnDef.meta?.align ?? "start"]
-                  )}
-                  style={{
-                    width: getColWidth(cell.column),
-                  }}
-                >
-                  {cell.column.id === DRAG_COLUMN_ID ? (
-                    <span className="flex size-7 items-center justify-center text-muted-foreground md:size-6">
-                      <span className="size-1.5 rounded-full bg-(--liquid-blue)" />
-                    </span>
-                  ) : (
-                    flexRender(cell.column.columnDef.cell, cell.getContext())
-                  )}
-                </td>
-              ))}
+              {withFiller(
+                activeRow.getVisibleCells().map((cell) => (
+                  <td
+                    key={cell.id}
+                    className={cn(
+                      "truncate px-3 py-2.5 align-middle whitespace-nowrap md:px-2.5 md:py-1.5",
+                      CELL_ALIGN[cell.column.columnDef.meta?.align ?? "start"]
+                    )}
+                    style={{
+                      width: getColWidth(cell.column),
+                    }}
+                  >
+                    {cell.column.id === DRAG_COLUMN_ID ? (
+                      <span className="flex size-7 items-center justify-center text-muted-foreground md:size-6">
+                        <span className="size-1.5 rounded-full bg-(--liquid-blue)" />
+                      </span>
+                    ) : (
+                      flexRender(cell.column.columnDef.cell, cell.getContext())
+                    )}
+                  </td>
+                )),
+                <FillerCell key="__filler" />
+              )}
             </tr>
           </tbody>
         </table>
@@ -1471,7 +1622,7 @@ export function DataTable<TData extends RowData>({
     const measure = listVirtual
       ? { "data-index": index, ref: listVirtualizer.measureElement }
       : undefined
-    const colSpan = visibleLeafColumns.length
+    const colSpan = columnCount
 
     if (item.kind === "detail") {
       return (
@@ -1521,7 +1672,7 @@ export function DataTable<TData extends RowData>({
       )
     }
 
-    const cells = row.getVisibleCells().map((cell) => {
+    const dataCells = row.getVisibleCells().map((cell) => {
       const pin = getPinnedCellStyle(
         cell.column,
         lastStartPinnedId,
@@ -1542,6 +1693,7 @@ export function DataTable<TData extends RowData>({
         </TableCell>
       )
     })
+    const cells = withFiller(dataCells, <FillerCell key="__filler" />)
     const state = row.getIsSelected() ? "selected" : undefined
     const rowLoading = loadingRowIds.has(row.id) ? "" : undefined
     return sortEnabled ? (
@@ -1765,80 +1917,125 @@ export function DataTable<TData extends RowData>({
                   defaultView="list"
                   containerClassName="min-h-0 flex-1 overflow-y-auto"
                   className="table-fixed"
-                  style={{ minWidth: totalSize }}
+                  style={{
+                    minWidth: Math.max(totalSize, resizeDrag?.tableWidth ?? 0),
+                  }}
                 >
                   {/* 列宽写在 <col> 上：table-fixed 只看第一行表头，第一行是跨列的分组时，
-                      浏览器会把分组宽度平均分给其中各列。有固定列时固定列取精确像素宽，保证 sticky 偏移对齐。 */}
+                      浏览器会把分组宽度平均分给其中各列。固定列取精确像素宽，保证 sticky 偏移对齐。 */}
                   <colgroup>
-                    {renderedLeafColumns.map((column) => (
-                      <col
-                        key={column.id}
-                        style={{
-                          width: getColWidth(column),
-                        }}
-                      />
-                    ))}
+                    {withFiller(
+                      renderedLeafColumns.map((column) => (
+                        <col
+                          key={column.id}
+                          style={{
+                            width: getColWidth(column),
+                          }}
+                        />
+                      )),
+                      <col key="__filler" />
+                    )}
                   </colgroup>
                   {/* 表头吸顶。静止时不画底色：玻璃面板自己有一层，再叠一层会比其余部分深一截；
                       底色画在各 <th> 上而非 <thead> 上，固定列同时吸顶与吸边时才不会叠两层底色。 */}
-                  <TableHeader className="sticky top-0 z-20 [&_tr]:border-0">
-                    {table.getHeaderGroups().map((headerGroup) => (
-                      <TableRow key={headerGroup.id} className="hover:bg-transparent">
-                        {headerGroup.headers.map((header) => {
-                          // 多表头：同一列上下相连的占位格由 TanStack 合并，最上面一格带
-                          // rowSpan、显示这一列的标题，其余为 0，不渲染。
-                          if (header.rowSpan === 0) return null
-                          const isGroup = header.column.columns.length > 0
-                          const meta = header.column.columnDef.meta
-                          const headerAlign =
-                            meta?.headerAlign ??
-                            meta?.align ??
-                            (isGroup ? "center" : "start")
-                          const pin = getPinnedHeaderStyle(
-                            header,
-                            lastStartPinnedId,
-                            firstEndPinnedId
-                          )
-                          return (
-                            <TableHead
-                              key={header.id}
-                              colSpan={header.colSpan}
-                              rowSpan={header.rowSpan > 1 ? header.rowSpan : undefined}
-                              data-pinned={pin.pinned || undefined}
-                              style={pin.style}
-                              // 分隔线画成内阴影，边框跟着滚会断。
-                              className={cn(
-                                "group/th in-data-liquid-glass-opaque:bg-(--liquid-surface-sheet) in-data-scrolled:bg-(--liquid-surface-sheet) in-data-scrolled:backdrop-blur-md",
-                                pin.className
-                              )}
-                            >
-                              {header.isPlaceholder && header.rowSpan <= 1 ? null : (
-                                <DataTableColumnHeader
-                                  header={header}
-                                  filterOption={
-                                    isGroup ? undefined : options?.[header.column.id]
-                                  }
-                                  onFilterSearch={searchColumn}
-                                  multiSorted={sorting.length > 1}
-                                  pinningEnabled={canInteractPinning && !isGroup}
-                                  className={HEADER_JUSTIFY[headerAlign]}
-                                />
-                              )}
-                            </TableHead>
-                          )
-                        })}
-                      </TableRow>
-                    ))}
+                  <TableHeader className="group/thead sticky top-0 z-20 [&_tr]:border-0">
+                    {table.getHeaderGroups().map((headerGroup, groupIndex, headerGroups) => {
+                      const heads = headerGroup.headers.map((header) => {
+                        // 多表头：同一列上下相连的占位格由 TanStack 合并，最上面一格带
+                        // rowSpan、显示这一列的标题，其余为 0，不渲染。
+                        if (header.rowSpan === 0) return null
+                        const column = header.column
+                        const isGroup = column.columns.length > 0
+                        const isBlank = header.isPlaceholder && header.rowSpan <= 1
+                        const meta = column.columnDef.meta
+                        const headerAlign =
+                          meta?.headerAlign ??
+                          meta?.align ??
+                          (isGroup ? "center" : "start")
+                        const pin = getPinnedHeaderStyle(
+                          header,
+                          lastStartPinnedId,
+                          firstEndPinnedId
+                        )
+                        const resizable =
+                          !isGroup &&
+                          !isBlank &&
+                          column.id !== DRAG_COLUMN_ID &&
+                          column.getCanResize() &&
+                          !isLockedColumn(column)
+                        return (
+                          <TableHead
+                            key={header.id}
+                            colSpan={header.colSpan}
+                            rowSpan={header.rowSpan > 1 ? header.rowSpan : undefined}
+                            data-column-id={isGroup || isBlank ? undefined : column.id}
+                            data-pinned={pin.pinned || undefined}
+                            style={pin.style}
+                            // 分隔线画成内阴影，边框跟着滚会断。
+                            className={cn(
+                              HEAD_CELL_CLASS,
+                              resizable && !pin.pinned && "relative",
+                              pin.className
+                            )}
+                          >
+                            {isBlank ? null : (
+                              <DataTableColumnHeader
+                                header={header}
+                                filterOption={isGroup ? undefined : options?.[column.id]}
+                                onFilterSearch={searchColumn}
+                                multiSorted={sorting.length > 1}
+                                pinningEnabled={canInteractPinning && !isGroup}
+                                className={HEADER_JUSTIFY[headerAlign]}
+                              />
+                            )}
+                            {resizable ? (
+                              <ColumnResizeHandle
+                                column={column}
+                                label={t.resizeColumn}
+                                width={getFixedWidth(column)}
+                                onStart={() => startColumnResize(column.id)}
+                                onResize={(width) => resizeColumn(column.id, width)}
+                                onEnd={(commit) => endColumnResize(column.id, commit)}
+                                onReset={() => resetColumnSize(column.id)}
+                              />
+                            ) : null}
+                          </TableHead>
+                        )
+                      })
+                      if (hasFiller && groupIndex === 0) {
+                        const endIndex = headerGroup.headers.findIndex((header) =>
+                          header
+                            .getLeafHeaders()
+                            .every((leaf) => leaf.column.getIsPinned() === "end")
+                        )
+                        heads.splice(
+                          endIndex === -1 ? heads.length : endIndex,
+                          0,
+                          <th
+                            key="__filler"
+                            aria-hidden="true"
+                            data-slot="data-table-filler"
+                            rowSpan={headerGroups.length > 1 ? headerGroups.length : undefined}
+                            className={cn(HEAD_CELL_CLASS, HEAD_BASE_SHADOW, "p-0")}
+                          />
+                        )
+                      }
+                      return (
+                        <TableRow key={headerGroup.id} className="hover:bg-transparent dark:hover:bg-transparent">
+                          {heads}
+                        </TableRow>
+                      )
+                    })}
                   </TableHeader>
                   <TableBody>
                     {rows.length > 0 ? (
                       <>
                         {listPadTop > 0 ? (
-                          <VirtualSpacer height={listPadTop} colSpan={visibleLeafColumns.length} />
+                          <VirtualSpacer height={listPadTop} colSpan={columnCount} />
                         ) : null}
                         {visibleListItems.map(renderListItem)}
                         {listPadBottom > 0 ? (
-                          <VirtualSpacer height={listPadBottom} colSpan={visibleLeafColumns.length} />
+                          <VirtualSpacer height={listPadBottom} colSpan={columnCount} />
                         ) : null}
                       </>
                     ) : showPlaceholder ? (
@@ -1851,27 +2048,30 @@ export function DataTable<TData extends RowData>({
                             data-placeholder=""
                             className="hover:bg-transparent"
                           >
-                            {renderedLeafColumns.map((column, columnIndex) => (
-                              <TableCell key={column.id}>
-                                {isUtilityColumn(column) ? null : (
-                                  <SkeletonText
-                                    className={cn(
-                                      placeholderWidth(rowIndex, columnIndex),
-                                      PLACEHOLDER_ALIGN[
-                                        column.columnDef.meta?.align ?? "start"
-                                      ]
-                                    )}
-                                  />
-                                )}
-                              </TableCell>
-                            ))}
+                            {withFiller(
+                              renderedLeafColumns.map((column, columnIndex) => (
+                                <TableCell key={column.id}>
+                                  {isUtilityColumn(column) ? null : (
+                                    <SkeletonText
+                                      className={cn(
+                                        placeholderWidth(rowIndex, columnIndex),
+                                        PLACEHOLDER_ALIGN[
+                                          column.columnDef.meta?.align ?? "start"
+                                        ]
+                                      )}
+                                    />
+                                  )}
+                                </TableCell>
+                              )),
+                              <FillerCell key="__filler" />
+                            )}
                           </TableRow>
                         )
                       )
                     ) : (
                       <TableRow className="hover:bg-transparent">
                         <TableCell
-                          colSpan={table.getVisibleLeafColumns().length}
+                          colSpan={columnCount}
                           className="h-48 p-0"
                         >
                           {!loading && (
@@ -1898,7 +2098,9 @@ export function DataTable<TData extends RowData>({
                     // 合计行吸底，做法同表头：下面还有行被盖住时才加底色与模糊；
                     // 分隔线同样画成内阴影。底色加 !，否则压不过 TableFooter 自带的 dark: 底色。
                     <TableFooter className="sticky bottom-0 z-20 border-0 in-data-liquid-glass-opaque:bg-(--liquid-surface-sheet)! in-data-scroll-more:bg-(--liquid-surface-sheet)! in-data-scroll-more:backdrop-blur-md [&_td]:shadow-[inset_0_0.5px_0_rgba(0,0,0,0.12)] dark:[&_td]:shadow-[inset_0_0.5px_0_rgba(255,255,255,0.14)] [&_tr]:border-0">
-                      {summaryRows}
+                      {hasFiller
+                        ? insertSummaryFiller(summaryRows, fillerIndex)
+                        : summaryRows}
                     </TableFooter>
                   ) : null}
                 </Table>
@@ -2075,6 +2277,8 @@ function syncScrollEdges(box: HTMLElement) {
   )
 }
 
+const HEAD_CELL_CLASS =
+  "group/th in-data-liquid-glass-opaque:bg-(--liquid-surface-sheet) in-data-scrolled:bg-(--liquid-surface-sheet) in-data-scrolled:backdrop-blur-md"
 const HEAD_BASE_SHADOW =
   "shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.12)] dark:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.14)]"
 const HEAD_START_EDGE_SHADOW =

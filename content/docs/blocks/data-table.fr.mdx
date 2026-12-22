@@ -13,6 +13,7 @@ keywords:
   - Block
   - En-têtes groupés
   - Tri sur plusieurs colonnes
+  - largeur de colonne
 ---
 
 `DataTable` est un bloc multifichier (`registry:block`) regroupant la mise en page de liste d'administration la plus courante : **Barre d'outils + Tableau + Pagination** :
@@ -107,6 +108,7 @@ const columns: DataTableColumnDef<Shipment>[] = [
   {
     id: 'expand',
     size: 44,
+    maxSize: 44,
     enableHiding: false,
     header: () => null,
     cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
@@ -177,6 +179,38 @@ const columns: DataTableColumnDef<Member>[] = [
 
 <ComponentPreview name="data-table-grouped-header" />
 
+## Largeur des colonnes et redimensionnement
+
+Chaque colonne mesure au moins `size` pixels. Si le tableau est plus large que la somme des `size`, l’espace restant est réparti proportionnellement à `size` ; s’il est plus étroit, il défile horizontalement. Utilisez `maxSize` pour limiter l’élargissement :
+
+```tsx
+const columns: DataTableColumnDef<Project>[] = [
+  // maxSize égal à size verrouille la largeur : ni élargissement ni glissement
+  { id: 'select', size: 44, maxSize: 44 /* … */ },
+  // S’élargit jusqu’à 140px
+  { accessorKey: 'status', size: 110, maxSize: 140 /* … */ },
+]
+```
+
+Passez `enableColumnResizing`, ou `columnSizing` + `onColumnSizingChange` pour conserver vous-même les largeurs, et le bord des en-têtes devient déplaçable :
+
+```tsx
+const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
+
+<DataTable
+  // …
+  columnSizing={columnSizing}
+  onColumnSizingChange={setColumnSizing}
+/>
+```
+
+- Seule la colonne déplacée change. Si les colonnes dépassent le tableau, il défile ; si elles sont plus étroites, l’espace vide se place après la dernière colonne (avant les colonnes épinglées à la fin). `onColumnSizingChange` est appelé au relâchement, à chaque touche et à la réinitialisation, pas pendant le glissement. Il reçoit la largeur de toutes les colonnes visibles sauf celles verrouillées : enregistrez l’objet et repassez-le tel quel.
+- Double-cliquez sur le bord d’un en-tête pour rétablir la largeur par défaut, ou appuyez sur `Échap` pendant le glissement pour annuler. Au clavier, placez le focus sur le bord puis utilisez `←` / `→` (10px, ou 50px avec `Maj`), `Home` / `End` pour le minimum / maximum et `Entrée` pour rétablir.
+- `enableResizing: false` empêche de redimensionner une colonne ; `minSize` / `maxSize` limitent la plage. Sans `minSize`, la colonne s’arrête à la largeur des boutons de l’en-tête et d’un bout de titre.
+- S’applique uniquement à la vue liste ; les cartes de la vue grille n’ont pas de largeur de colonne.
+
+<ComponentPreview name="data-table-resizable" />
+
 ## Ligne de total
 
 Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / `TableCell` de Table : une cellule peut couvrir plusieurs colonnes avec `colSpan`.
@@ -216,7 +250,7 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |
-| `columns` | `DataTableColumnDef<TData>[]` | — | Définitions de colonnes ; `meta.title` nomme le menu Colonnes, `size` contrôle la proportion de largeur |
+| `columns` | `DataTableColumnDef<TData>[]` | — | Définitions de colonnes ; `meta.title` nomme le menu Colonnes, `size` est la largeur minimale en pixels et la part de l’espace restant, `maxSize` limite l’élargissement |
 | `data` | `TData[]` | — | Lignes de la page courante |
 | `total` | `number \| undefined` | — | Nombre total de lignes toutes pages confondues. Passez `undefined` tant qu'il est inconnu (premier chargement, requête échouée) : la pagination conserve le dernier total et ne corrige pas la page ; pour les tableaux arborescents, ne comptez que les lignes de premier niveau |
 | `getRowId` | `(row) => string` | — | Identifiant unique de ligne pour conserver la sélection entre les pages |
@@ -224,6 +258,9 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 | `pagination` / `sorting` / `columnFilters` | État TanStack | Page 1 · 10 lignes / aucun / aucun | État de requête contrôlé appartenant à la page |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Appelé lors de la pagination, du tri ou du clic sur Rechercher (réinitialise `pageIndex` à `0` si les filtres changent) ; `details.replace` vaut `true` quand le tableau revient lui-même à la dernière page |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passez `onRowSelectionChange` pour activer la sélection multi-pages |
+| `enableColumnResizing` | `boolean` | `true` si des props de largeur sont passées, sinon `false` | Permet de redimensionner les colonnes en faisant glisser le bord des en-têtes (vue liste) ; `false` conserve les largeurs fournies sans permettre de les changer |
+| `defaultColumnSizing` | `ColumnSizingState` (`Record<string, number>`) | — | Largeurs initiales en pixels par ID de colonne (non contrôlé) ; les autres colonnes se partagent le reste |
+| `columnSizing` / `onColumnSizingChange` | `ColumnSizingState` / `(sizing: ColumnSizingState) => void` | — | Largeurs contrôlées et callback de changement (appelé au relâchement, pas pendant le glissement) |
 | `filterOptions` | `DataFilterOptions<TData>` | — | Table associant chaque ID de colonne à sa configuration de filtre (`input` / `select` / `dateRange`) ; une clé sans colonne correspondante devient un champ personnalisé, affiché uniquement dans le panneau de filtres |
 | `extraBars` | `ReactNode` | — | Actions supplémentaires à droite de la barre d'outils (ex. « Créer ») |
 | `refresh` | `() => void` | — | Affiche le bouton Actualiser ; également appelé en cliquant sur Rechercher sans changement |

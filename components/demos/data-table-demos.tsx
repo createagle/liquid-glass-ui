@@ -16,6 +16,7 @@ import {
   ImageIcon,
   MoreHorizontalIcon,
   PlusIcon,
+  RotateCcwIcon,
   Trash2Icon,
 } from 'lucide-react';
 import { cn } from 'cn';
@@ -23,6 +24,7 @@ import { cn } from 'cn';
 import {
   DataTable,
   DataTableExpandButton,
+  type ColumnSizingState,
   type DataFilterOptions,
   type DataFilterTreeNode,
   type DataTableColumnDef,
@@ -138,6 +140,7 @@ function useOrderColumns(): DataTableColumnDef<Order>[] {
       {
         id: 'select',
         size: 44,
+        maxSize: 44,
         enableSorting: false,
         enableHiding: false,
         header: ({ table }) => (
@@ -257,6 +260,7 @@ export function DataTableDemo({ glass = true }: { glass?: boolean }) {
         rowSelection={rowSelection}
         onRowSelectionChange={setRowSelection}
         filterOptions={ORDER_FILTERS}
+        enableColumnResizing
         showViewToggle
         refresh={() => load(query)}
         // Columns can be hidden from the toolbar, so spans are computed from the visible ones.
@@ -521,6 +525,7 @@ export function DataTableTreeDemo({ glass = true }: { glass?: boolean }) {
       {
         id: 'actions',
         size: 56,
+        maxSize: 56,
         enableSorting: false,
         enableHiding: false,
         header: () => null,
@@ -876,6 +881,7 @@ const shipmentColumns: DataTableColumnDef<Shipment>[] = [
   {
     id: 'expand',
     size: 44,
+    maxSize: 44,
     enableSorting: false,
     enableHiding: false,
     header: () => null,
@@ -996,6 +1002,7 @@ const logColumns: DataTableColumnDef<LogEntry>[] = [
   {
     id: 'select',
     size: 44,
+    maxSize: 44,
     enableSorting: false,
     enableHiding: false,
     header: ({ table }) => (
@@ -1112,6 +1119,7 @@ export function DataTableSortableDemo({ glass = true }: { glass?: boolean }) {
         id: 'order',
         header: '#',
         size: 56,
+        maxSize: 56,
         enableSorting: false,
         enableHiding: false,
         cell: ({ row }) => (
@@ -1292,6 +1300,7 @@ export function DataTableGroupedHeaderDemo({ glass = true }: { glass?: boolean }
         getRowId={(row) => row.id}
         sorting={sorting}
         onChange={(query) => setSorting(query.sorting)}
+        enableColumnResizing
         showViewToggle
         showPageOptions={false}
       />
@@ -1329,6 +1338,7 @@ export function DataTablePinnedDemo({ glass = true }: { glass?: boolean }) {
       {
         id: 'select',
         size: 44,
+        maxSize: 44,
         enableHiding: false,
         enableSorting: false,
         enablePinning: false,
@@ -1388,6 +1398,7 @@ export function DataTablePinnedDemo({ glass = true }: { glass?: boolean }) {
         id: 'actions',
         header: 'Actions',
         size: 96,
+        maxSize: 96,
         enableHiding: false,
         enableSorting: false,
         meta: { title: 'Actions', align: 'end' },
@@ -1438,6 +1449,116 @@ export function DataTablePinnedDemo({ glass = true }: { glass?: boolean }) {
         onRowSelectionChange={setRowSelection}
         defaultColumnPinning={{ start: ['select', 'name'], end: ['actions'] }}
         showPageOptions={false}
+      />
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Resizable columns: drag a header edge, double-click to restore the width  */
+/* -------------------------------------------------------------------------- */
+
+interface ProjectRecord {
+  id: string;
+  name: string;
+  summary: string;
+  owner: string;
+  status: 'Active' | 'Paused';
+  budget: number;
+}
+
+const PROJECT_RECORDS: ProjectRecord[] = [
+  { id: 'j-1', name: 'Aurora Design Tokens', summary: 'Unify color, spacing and glass tokens across the web, iOS and macOS libraries', owner: 'Lin Mei', status: 'Active', budget: 48000 },
+  { id: 'j-2', name: 'Checkout Refresh', summary: 'Shorten checkout to a single page and support saved payment methods', owner: 'Ethan Wu', status: 'Active', budget: 126500 },
+  { id: 'j-3', name: 'Realtime Sync Engine', summary: 'Merge offline edits from several devices without asking the user to resolve conflicts', owner: 'Sora Sato', status: 'Paused', budget: 212000 },
+  { id: 'j-4', name: 'Help Center Search', summary: 'Answer common questions inline and link to the matching article', owner: 'Clara Rossi', status: 'Active', budget: 31800 },
+  { id: 'j-5', name: 'Motion Guidelines', summary: 'Document spring presets and when each transition should be used', owner: 'Nadia Benali', status: 'Paused', budget: 17250 },
+];
+
+const projectColumns: DataTableColumnDef<ProjectRecord>[] = [
+  {
+    id: 'select',
+    // `maxSize` equal to `size` locks the width: it neither grows with the table nor shows a handle.
+    size: 44,
+    maxSize: 44,
+    enableHiding: false,
+    enableSorting: false,
+    enablePinning: false,
+    header: ({ table }) => (
+      <Checkbox
+        aria-label="Select all"
+        checked={table.getIsAllPageRowsSelected()}
+        indeterminate={table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()}
+        onCheckedChange={(checked) => table.toggleAllPageRowsSelected(!!checked)}
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        aria-label={`Select ${row.original.name}`}
+        checked={row.getIsSelected()}
+        onCheckedChange={(checked) => row.toggleSelected(!!checked)}
+      />
+    ),
+  },
+  { accessorKey: 'name', header: 'Project', size: 170, enableSorting: false, meta: { title: 'Project' } },
+  { accessorKey: 'summary', header: 'Summary', size: 260, enableSorting: false, meta: { title: 'Summary' } },
+  { accessorKey: 'owner', header: 'Owner', size: 120, enableSorting: false, meta: { title: 'Owner' } },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    // Grows with the table up to 140px and can be dragged between 90px and 140px.
+    size: 110,
+    minSize: 90,
+    maxSize: 140,
+    enableSorting: false,
+    meta: { title: 'Status' },
+    cell: ({ row }) => (
+      <Badge size="sm" variant={row.original.status === 'Active' ? 'default' : 'outline'}>
+        {row.original.status}
+      </Badge>
+    ),
+  },
+  {
+    accessorKey: 'budget',
+    header: 'Budget',
+    size: 130,
+    enableSorting: false,
+    meta: { title: 'Budget', align: 'end' },
+    cell: ({ row }) => <span className="tabular-nums">{currency.format(row.original.budget)}</span>,
+  },
+];
+
+export function DataTableResizableDemo({ glass = true }: { glass?: boolean }) {
+  // Save this map (localStorage, user settings…) to restore the widths on the next visit.
+  const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({});
+  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+
+  return (
+    <div className="flex w-full flex-col">
+      <DataTable
+        glass={glass}
+        columns={projectColumns}
+        data={PROJECT_RECORDS}
+        total={PROJECT_RECORDS.length}
+        getRowId={(row) => row.id}
+        defaultView="list"
+        rowSelection={rowSelection}
+        onRowSelectionChange={setRowSelection}
+        columnSizing={columnSizing}
+        onColumnSizingChange={setColumnSizing}
+        defaultColumnPinning={{ start: ['select', 'name'] }}
+        showPageOptions={false}
+        extraBars={
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={Object.keys(columnSizing).length === 0}
+            onClick={() => setColumnSizing({})}
+          >
+            <RotateCcwIcon />
+            Reset widths
+          </Button>
+        }
       />
     </div>
   );

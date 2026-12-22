@@ -24,6 +24,7 @@ keywords:
   - 展开行
   - 行详情
   - 加载更多
+  - 调整列宽
 ---
 
 `DataTable` 是一个多文件区块（`registry:block`），把后台列表页最常用的「工具栏 + 表格 + 分页」打包在一起：
@@ -137,6 +138,7 @@ const columns: DataTableColumnDef<Shipment>[] = [
   {
     id: 'expand',
     size: 44,
+    maxSize: 44,
     enableHiding: false,
     header: () => null,
     cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
@@ -224,6 +226,38 @@ const columns: DataTableColumnDef<Member>[] = [
 
 <ComponentPreview name="data-table-pinned" />
 
+## 列宽与拖动调整
+
+每一列至少为 `size` 像素。表格比所有列的 `size` 之和更宽时，多出的宽度按 `size` 的比例分给各列；更窄时横向滚动。用 `maxSize` 限制放大：
+
+```tsx
+const columns: DataTableColumnDef<Project>[] = [
+  // maxSize 等于 size：宽度锁定，不随表格放大，也不能拖动
+  { id: 'select', size: 44, maxSize: 44 /* … */ },
+  // 最多放大到 140px
+  { accessorKey: 'status', size: 110, maxSize: 140 /* … */ },
+]
+```
+
+传入 `enableColumnResizing`，或用 `columnSizing` + `onColumnSizingChange` 自行保存列宽，用户就可以拖动列头边缘调整宽度：
+
+```tsx
+const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
+
+<DataTable
+  // …
+  columnSizing={columnSizing}
+  onColumnSizingChange={setColumnSizing}
+/>
+```
+
+- 只有被拖的列会变。各列加起来比表格宽时横向滚动，比表格窄时在最后一列之后（右固定列之前）留白。`onColumnSizingChange` 在松手、按键和恢复默认时调用，拖动途中不调用；它给出除锁定列以外所有可见列的宽度，可以直接保存，下次原样传入。
+- 双击列头边缘恢复默认宽度，拖动中按 `Esc` 取消。键盘操作：聚焦边缘后按 `←` / `→` 每次调整 10px（按住 `Shift` 为 50px），`Home` / `End` 到最窄 / 最宽，`Enter` 恢复默认。
+- 单列设置 `enableResizing: false` 可禁止拖动，用 `minSize` / `maxSize` 限制范围。没写 `minSize` 时，最窄保留表头按钮和一小截标题。
+- 只作用于列表视图，网格视图的卡片没有列宽。
+
+<ComponentPreview name="data-table-resizable" />
+
 ## 合计行
 
 传入 `summary` 即可加一行合计，用 Table 的 `TableRow` / `TableCell` 书写，单元格可用 `colSpan` 跨列：
@@ -263,7 +297,7 @@ const columns: DataTableColumnDef<Member>[] = [
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `columns` | `DataTableColumnDef<TData>[]` | — | 列定义；`meta.title` 用于「显示列」菜单里的列名，`size` 决定列宽比例 |
+| `columns` | `DataTableColumnDef<TData>[]` | — | 列定义；`meta.title` 用于「显示列」菜单里的列名，`size` 是最小宽度（像素），也是分配多余宽度的比例，`maxSize` 限制放大 |
 | `data` | `TData[]` | — | 当前页数据 |
 | `total` | `number \| undefined` | — | 所有页的总条数，分页器据此计算页数；树形表只算顶层行。还不知道时传 `undefined`（首次加载中、请求失败）：分页器沿用上一次的总数，也不据此纠正页码 |
 | `getRowId` | `(row) => string` | — | 行 id，勾选状态按它保留 |
@@ -274,6 +308,9 @@ const columns: DataTableColumnDef<Member>[] = [
 | `enableColumnPinning` | `boolean` | 传入固定列相关属性时默认 `true`，否则 `false` | 是否在列头显示固定列菜单供用户运行时固定/取消固定；显式传 `false` 可锁定固定列 |
 | `defaultColumnPinning` | `{ start?: string[]; end?: string[] }` | — | 初始固定列（非受控），使用逻辑方向 `start` / `end` |
 | `columnPinning` / `onColumnPinningChange` | `DataTableColumnPinning` / `(pinning: ColumnPinningState) => void` | — | 受控固定列状态与变化回调 |
+| `enableColumnResizing` | `boolean` | 传入列宽相关属性时默认 `true`，否则 `false` | 是否允许用户拖动列头边缘调整列宽（列表视图）；显式传 `false` 可保留设定的宽度但禁止修改 |
+| `defaultColumnSizing` | `ColumnSizingState` (`Record<string, number>`) | — | 初始列宽（非受控），键为列 id、值为像素；没写的列仍按比例分配剩余宽度 |
+| `columnSizing` / `onColumnSizingChange` | `ColumnSizingState` / `(sizing: ColumnSizingState) => void` | — | 受控列宽与变化回调（松手时调用，拖动途中不调用） |
 | `filterOptions` | `DataFilterOptions<TData>` | — | 键为列 id，也可以是不对应任何列的自定义字段（只出现在「筛选」面板）；支持 26 种筛选 `type`（见下方 `DataFilterOption`） |
 | `extraBars` | `ReactNode` | — | 工具栏右侧的额外按钮（如「新建」） |
 | `refresh` | `() => void` | — | 显示刷新按钮；条件未变时点「查询」也会调用 |

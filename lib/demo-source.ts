@@ -77,6 +77,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 560,
     tabletHeight: 540,
   },
+  'data-table-resizable': {
+    title: 'Resizable Columns Data Table',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableResizableDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/data-table',
+    mobileHeight: 520,
+    tabletHeight: 500,
+  },
   'data-table-filters': {
     title: 'Multi-type Filters Data Table',
     filePath: 'components/demos/data-table-demos.tsx',

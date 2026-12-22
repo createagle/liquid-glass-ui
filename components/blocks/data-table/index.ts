@@ -15,6 +15,7 @@ export {
 export type {
   ColumnPinningPosition,
   ColumnPinningState,
+  ColumnSizingState,
   DataFilterBooleanOption,
   DataFilterChipsOption,
   DataFilterChoice,

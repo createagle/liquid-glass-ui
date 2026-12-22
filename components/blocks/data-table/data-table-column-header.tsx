@@ -71,8 +71,11 @@ export function DataTableColumnHeader<TData extends RowData>({
   const pinLabel = t.pin
 
   return (
-    <div className={cn("flex min-w-0 items-center gap-0.5", className)}>
-      <span className="truncate">
+    <div
+      data-slot="data-table-column-header"
+      className={cn("flex min-w-0 items-center gap-0.5", className)}
+    >
+      <span data-slot="data-table-column-title" className="truncate">
         {flexRender(column.columnDef.header, header.getContext())}
       </span>
 

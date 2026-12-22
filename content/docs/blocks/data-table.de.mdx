@@ -13,6 +13,7 @@ keywords:
   - Block
   - Gruppierte Kopfzeilen
   - Mehrspaltige Sortierung
+  - Spaltenbreite
 ---
 
 `DataTable` ist ein mehrteiliger Block (`registry:block`) für das gängigste Admin-Listenlayout — **Symbolleiste + Tabelle + Paginierung**:
@@ -107,6 +108,7 @@ const columns: DataTableColumnDef<Shipment>[] = [
   {
     id: 'expand',
     size: 44,
+    maxSize: 44,
     enableHiding: false,
     header: () => null,
     cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
@@ -177,6 +179,38 @@ const columns: DataTableColumnDef<Member>[] = [
 
 <ComponentPreview name="data-table-grouped-header" />
 
+## Spaltenbreite und Größenänderung
+
+Jede Spalte ist mindestens `size` Pixel breit. Ist die Tabelle breiter als die Summe aller `size`-Werte, wird der übrige Platz im Verhältnis von `size` verteilt; ist sie schmaler, wird horizontal gescrollt. Mit `maxSize` begrenzen Sie das Wachstum:
+
+```tsx
+const columns: DataTableColumnDef<Project>[] = [
+  // maxSize gleich size sperrt die Breite: kein Wachsen, kein Ziehen
+  { id: 'select', size: 44, maxSize: 44 /* … */ },
+  // Wächst bis 140px
+  { accessorKey: 'status', size: 110, maxSize: 140 /* … */ },
+]
+```
+
+Übergeben Sie `enableColumnResizing` oder verwalten Sie die Breiten mit `columnSizing` + `onColumnSizingChange` selbst, dann lässt sich der Rand jeder Kopfzelle ziehen:
+
+```tsx
+const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
+
+<DataTable
+  // …
+  columnSizing={columnSizing}
+  onColumnSizingChange={setColumnSizing}
+/>
+```
+
+- Nur die gezogene Spalte ändert sich. Werden die Spalten breiter als die Tabelle, wird gescrollt; werden sie schmaler, bleibt der Platz nach der letzten Spalte frei (vor am Ende fixierten Spalten). `onColumnSizingChange` wird beim Loslassen, bei Tastendruck und beim Zurücksetzen aufgerufen, nicht während des Ziehens. Es erhält die Breiten aller sichtbaren Spalten außer den gesperrten; speichern Sie das Objekt und übergeben Sie es später wieder.
+- Ein Doppelklick auf den Rand stellt die Standardbreite wieder her, `Esc` bricht das Ziehen ab. Mit der Tastatur: Rand fokussieren, `←` / `→` für 10px (mit `Shift` 50px), `Home` / `End` für minimal / maximal, `Enter` zum Zurücksetzen.
+- `enableResizing: false` sperrt das Ziehen für eine Spalte, `minSize` / `maxSize` begrenzen den Bereich. Ohne `minSize` bleibt Platz für die Schaltflächen der Kopfzelle und ein Stück des Titels.
+- Gilt nur für die Listenansicht; Karten in der Rasteransicht haben keine Spaltenbreite.
+
+<ComponentPreview name="data-table-resizable" />
+
 ## Summenzeile
 
 Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `TableCell` aus Table geschrieben, sodass eine Zelle per `colSpan` mehrere Spalten überspannen kann:
@@ -216,7 +250,7 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
-| `columns` | `DataTableColumnDef<TData>[]` | — | Spaltendefinitionen; `meta.title` benennt das Spaltenmenü, `size` steuert die Breitenproportion |
+| `columns` | `DataTableColumnDef<TData>[]` | — | Spaltendefinitionen; `meta.title` benennt das Spaltenmenü, `size` ist die Mindestbreite in Pixeln und der Anteil am übrigen Platz, `maxSize` begrenzt das Wachstum |
 | `data` | `TData[]` | — | Zeilen der aktuellen Seite |
 | `total` | `number \| undefined` | — | Gesamtanzahl der Zeilen über alle Seiten. Solange sie unbekannt ist (erstes Laden, Anfrage fehlgeschlagen), `undefined` übergeben: Die Paginierung behält die letzte bekannte Anzahl und korrigiert die Seite nicht; bei Baumtabellen nur Zeilen der obersten Ebene zählen |
 | `getRowId` | `(row) => string` | — | Eindeutige Zeilen-ID für seitenübergreifende Auswahl |
@@ -224,6 +258,9 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | `pagination` / `sorting` / `columnFilters` | TanStack-Zustand | Seite 1 · 10 Zeilen / keine / keine | Kontrollierter Abfragezustand der Seite |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Wird bei Paginierung, Sortierung oder Klick auf Suchen ausgelöst (setzt `pageIndex` bei Filteränderung auf `0`); `details.replace` ist `true`, wenn die Tabelle selbst zur letzten Seite zurückspringt |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Übergeben Sie `onRowSelectionChange` für seitenübergreifende Zeilenauswahl |
+| `enableColumnResizing` | `boolean` | `true`, wenn Breiten-Props übergeben werden, sonst `false` | Spaltenbreite durch Ziehen am Rand der Kopfzelle ändern (Listenansicht); `false` behält die angegebenen Breiten bei und sperrt Änderungen |
+| `defaultColumnSizing` | `ColumnSizingState` (`Record<string, number>`) | — | Anfangsbreiten in Pixeln je Spalten-ID (unkontrolliert); übrige Spalten teilen sich den restlichen Platz |
+| `columnSizing` / `onColumnSizingChange` | `ColumnSizingState` / `(sizing: ColumnSizingState) => void` | — | Kontrollierte Spaltenbreiten und Callback (beim Loslassen, nicht während des Ziehens) |
 | `filterOptions` | `DataFilterOptions<TData>` | — | Zuordnung von Spalten-ID zur Filterkonfiguration (`input` / `select` / `dateRange`); Schlüssel ohne passende Spalte sind eigene Felder, die nur im Filterpanel erscheinen |
 | `extraBars` | `ReactNode` | — | Zusätzliche Aktionen rechts in der Symbolleiste (z. B. „Erstellen“) |
 | `refresh` | `() => void` | — | Zeigt den Aktualisieren-Button; wird auch bei unveränderter Suche aufgerufen |

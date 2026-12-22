@@ -17,6 +17,8 @@ export interface DataTableMessages {
   pinStart: string
   pinEnd: string
   unpin: string
+  /** Label of the handle on a column's edge that changes its width. */
+  resizeColumn: string
   filter: string
   search: string
   filterCount: (count: number) => string
@@ -91,6 +93,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "Pin to left",
     pinEnd: "Pin to right",
     unpin: "Unpin",
+    resizeColumn: "Resize column",
     filter: "Filter",
     search: "Search",
     filterCount: (count) => `${count} filters`,
@@ -183,6 +186,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "固定到左侧",
     pinEnd: "固定到右侧",
     unpin: "取消固定",
+    resizeColumn: "调整列宽",
     filter: "筛选",
     search: "查询",
     filterCount: (count) => `${count} 个筛选条件`,
@@ -275,6 +279,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "固定至左側",
     pinEnd: "固定至右側",
     unpin: "取消固定",
+    resizeColumn: "調整欄寬",
     filter: "篩選",
     search: "查詢",
     filterCount: (count) => `${count} 個篩選條件`,
@@ -367,6 +372,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "左に固定",
     pinEnd: "右に固定",
     unpin: "固定を解除",
+    resizeColumn: "列の幅を変更",
     filter: "フィルター",
     search: "検索",
     filterCount: (count) => `${count} 件のフィルター`,
@@ -459,6 +465,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "왼쪽에 고정",
     pinEnd: "오른쪽에 고정",
     unpin: "고정 해제",
+    resizeColumn: "열 너비 조절",
     filter: "필터",
     search: "검색",
     filterCount: (count) => `필터 ${count}개`,
@@ -551,6 +558,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "Fijar a la izquierda",
     pinEnd: "Fijar a la derecha",
     unpin: "Desfijar",
+    resizeColumn: "Cambiar el ancho de la columna",
     filter: "Filtrar",
     search: "Buscar",
     filterCount: (count) => `${count} filtros`,
@@ -643,6 +651,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "Épingler à gauche",
     pinEnd: "Épingler à droite",
     unpin: "Détacher",
+    resizeColumn: "Redimensionner la colonne",
     filter: "Filtrer",
     search: "Rechercher",
     filterCount: (count) => `${count} filtres`,
@@ -735,6 +744,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "Links fixieren",
     pinEnd: "Rechts fixieren",
     unpin: "Fixierung lösen",
+    resizeColumn: "Spaltenbreite ändern",
     filter: "Filtern",
     search: "Suchen",
     filterCount: (count) => `${count} Filter`,
@@ -827,6 +837,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "Fixar à esquerda",
     pinEnd: "Fixar à direita",
     unpin: "Desafixar",
+    resizeColumn: "Redimensionar coluna",
     filter: "Filtrar",
     search: "Pesquisar",
     filterCount: (count) => `${count} filtros`,
@@ -919,6 +930,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "Закрепить слева",
     pinEnd: "Закрепить справа",
     unpin: "Открепить",
+    resizeColumn: "Изменить ширину столбца",
     filter: "Фильтр",
     search: "Поиск",
     filterCount: (count) => `Фильтров: ${count}`,
@@ -1011,6 +1023,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "Blocca a sinistra",
     pinEnd: "Blocca a destra",
     unpin: "Sblocca",
+    resizeColumn: "Ridimensiona colonna",
     filter: "Filtra",
     search: "Cerca",
     filterCount: (count) => `${count} filtri`,
@@ -1103,6 +1116,7 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     pinStart: "تثبيت في البداية",
     pinEnd: "تثبيت في النهاية",
     unpin: "إلغاء التثبيت",
+    resizeColumn: "تغيير عرض العمود",
     filter: "تصفية",
     search: "بحث",
     filterCount: (count) => `${count} عوامل تصفية`,

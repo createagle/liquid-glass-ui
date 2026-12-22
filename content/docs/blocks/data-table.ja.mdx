@@ -13,6 +13,7 @@ keywords:
   - ブロック
   - 複数行ヘッダー
   - 複数列の並べ替え
+  - 列幅の変更
 ---
 
 `DataTable` は管理画面の一覧ページでよく使われる「ツールバー + テーブル + ページネーション」をまとめたマルチファイルブロック（`registry:block`）です：
@@ -107,6 +108,7 @@ const columns: DataTableColumnDef<Shipment>[] = [
   {
     id: 'expand',
     size: 44,
+    maxSize: 44,
     enableHiding: false,
     header: () => null,
     cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
@@ -177,6 +179,38 @@ const columns: DataTableColumnDef<Member>[] = [
 
 <ComponentPreview name="data-table-grouped-header" />
 
+## 列幅とリサイズ
+
+各列の幅は最低でも `size` ピクセルです。テーブルが全列の `size` の合計より広いときは、余った幅を `size` の比率で分け合い、狭いときは横スクロールします。`maxSize` で広がる上限を指定できます：
+
+```tsx
+const columns: DataTableColumnDef<Project>[] = [
+  // maxSize を size と同じにすると幅を固定：広がらず、ドラッグもできない
+  { id: 'select', size: 44, maxSize: 44 /* … */ },
+  // 140px まで広がる
+  { accessorKey: 'status', size: 110, maxSize: 140 /* … */ },
+]
+```
+
+`enableColumnResizing` を渡すか、`columnSizing` + `onColumnSizingChange` で幅を自分で管理すると、列見出しの端をドラッグして幅を変えられます：
+
+```tsx
+const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
+
+<DataTable
+  // …
+  columnSizing={columnSizing}
+  onColumnSizingChange={setColumnSizing}
+/>
+```
+
+- 変わるのはドラッグした列だけです。合計がテーブルより広くなれば横スクロールし、狭くなれば最後の列の後ろ（右固定列の手前）が空きます。`onColumnSizingChange` は指を離したとき、キー操作、既定値に戻したときに呼ばれ、ドラッグ中は呼ばれません。幅を固定した列を除く表示中の全列の幅を受け取るので、そのまま保存して次回渡せます。
+- 見出しの端をダブルクリックすると既定の幅に戻り、ドラッグ中に `Esc` を押すと取り消せます。キーボードでは端にフォーカスして `←` / `→` で 10px（`Shift` で 50px）、`Home` / `End` で最小 / 最大、`Enter` で既定の幅に戻します。
+- 列に `enableResizing: false` を指定するとドラッグできなくなり、`minSize` / `maxSize` で範囲を制限できます。`minSize` がない列は、見出しのボタンとタイトルの一部が残る幅で止まります。
+- リスト表示だけに適用されます。グリッド表示のカードに列幅はありません。
+
+<ComponentPreview name="data-table-resizable" />
+
 ## 合計行
 
 `summary` を渡すと合計行を追加できます。Table の `TableRow` / `TableCell` で書き、`colSpan` で列をまたげます：
@@ -216,7 +250,7 @@ const columns: DataTableColumnDef<Member>[] = [
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
-| `columns` | `DataTableColumnDef<TData>[]` | — | 列定義。`meta.title` は表示列メニュー名、`size` は幅比率 |
+| `columns` | `DataTableColumnDef<TData>[]` | — | 列定義。`meta.title` は表示列メニュー名、`size` は最小幅（ピクセル）と余った幅の配分比率、`maxSize` は広がる上限 |
 | `data` | `TData[]` | — | 現在ページのデータ |
 | `total` | `number \| undefined` | — | 全ページの総件数。不明な間（初回読み込み中・リクエスト失敗）は `undefined` を渡す。ページャーは直前の総件数を使い続け、ページ番号の補正も行わない。ツリーテーブルではトップレベルの行だけを数える |
 | `getRowId` | `(row) => string` | — | ページ跨ぎ選択を保持するための行 ID |
@@ -224,6 +258,9 @@ const columns: DataTableColumnDef<Member>[] = [
 | `pagination` / `sorting` / `columnFilters` | TanStack 状態 | 1 ページ目・10 件 / なし / なし | ページ側が管理する適用済み条件 |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | ページ変更・並び替え・「検索」時に発火（フィルター変更時は先頭ページへ戻す）。表が自動で最終ページへ戻すときは `details.replace` が `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | `onRowSelectionChange` 指定で行選択を有効化 |
+| `enableColumnResizing` | `boolean` | 列幅の属性を渡すと `true`、それ以外は `false` | 列見出しの端をドラッグして幅を変えられるようにする（リスト表示）。`false` を明示すると、指定した幅のまま変更を禁止 |
+| `defaultColumnSizing` | `ColumnSizingState` (`Record<string, number>`) | — | 列 ID ごとの初期幅（ピクセル、非制御）。指定のない列は残りの幅を比率で分け合う |
+| `columnSizing` / `onColumnSizingChange` | `ColumnSizingState` / `(sizing: ColumnSizingState) => void` | — | 制御された列幅と変更コールバック（離したときに呼ばれ、ドラッグ中は呼ばれない） |
 | `filterOptions` | `DataFilterOptions<TData>` | — | 列 ID ごとのフィルター定義（`input` / `select` / `dateRange`）。どの列にも対応しないキーは、フィルターパネルにだけ表示されるカスタム項目になります |
 | `extraBars` | `ReactNode` | — | ツールバー右側の追加アクション |
 | `refresh` | `() => void` | — | 更新ボタンを表示（条件未変更時の検索でも呼び出し） |

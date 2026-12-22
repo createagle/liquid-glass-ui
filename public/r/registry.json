@@ -2095,6 +2095,11 @@
           "target": "@components/blocks/data-table/data-table-pagination.tsx"
         },
         {
+          "path": "components/blocks/data-table/data-table-resize.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/data-table/data-table-resize.tsx"
+        },
+        {
           "path": "components/blocks/data-table/data-table-sortable.tsx",
           "type": "registry:component",
           "target": "@components/blocks/data-table/data-table-sortable.tsx"

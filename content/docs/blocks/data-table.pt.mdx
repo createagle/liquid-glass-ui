@@ -13,6 +13,7 @@ keywords:
   - Block
   - Cabeçalhos agrupados
   - Ordenação por várias colunas
+  - largura da coluna
 ---
 
 `DataTable` é um bloco multiarquivo (`registry:block`) que reúne o layout administrativo mais comum — **Barra de ferramentas + Tabela + Paginação**:
@@ -107,6 +108,7 @@ const columns: DataTableColumnDef<Shipment>[] = [
   {
     id: 'expand',
     size: 44,
+    maxSize: 44,
     enableHiding: false,
     header: () => null,
     cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
@@ -177,6 +179,38 @@ const columns: DataTableColumnDef<Member>[] = [
 
 <ComponentPreview name="data-table-grouped-header" />
 
+## Largura das colunas e redimensionamento
+
+Cada coluna tem pelo menos `size` pixels. Quando a tabela é mais larga que a soma dos `size`, o espaço restante é dividido na proporção de `size`; quando é mais estreita, há rolagem horizontal. Use `maxSize` para limitar o crescimento:
+
+```tsx
+const columns: DataTableColumnDef<Project>[] = [
+  // maxSize igual a size trava a largura: não cresce nem pode ser arrastada
+  { id: 'select', size: 44, maxSize: 44 /* … */ },
+  // Cresce até 140px
+  { accessorKey: 'status', size: 110, maxSize: 140 /* … */ },
+]
+```
+
+Passe `enableColumnResizing`, ou `columnSizing` + `onColumnSizingChange` para guardar as larguras você mesmo, e a borda do cabeçalho poderá ser arrastada:
+
+```tsx
+const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
+
+<DataTable
+  // …
+  columnSizing={columnSizing}
+  onColumnSizingChange={setColumnSizing}
+/>
+```
+
+- Só a coluna arrastada muda. Se as colunas ficarem mais largas que a tabela, há rolagem; se ficarem mais estreitas, o espaço vazio fica depois da última coluna (antes das fixadas no fim). `onColumnSizingChange` é chamado ao soltar, ao pressionar uma tecla e ao restaurar, não durante o arraste. Ele recebe a largura de todas as colunas visíveis, exceto as travadas; basta salvar o objeto e passá-lo de volta.
+- Clique duas vezes na borda do cabeçalho para restaurar a largura padrão ou pressione `Esc` durante o arraste para cancelar. No teclado, foque a borda e use `←` / `→` (10px, ou 50px com `Shift`), `Home` / `End` para o mínimo / máximo e `Enter` para restaurar.
+- Use `enableResizing: false` em uma coluna para impedir o arraste e `minSize` / `maxSize` para limitar o intervalo. Sem `minSize`, a coluna para na largura dos botões do cabeçalho e de um trecho do título.
+- Vale apenas para a visualização em lista; os cartões da grade não têm largura de coluna.
+
+<ComponentPreview name="data-table-resizable" />
+
 ## Linha de totais
 
 Passe `summary` para adicionar uma linha de totais escrita com `TableRow` / `TableCell` do Table, para que uma célula possa ocupar várias colunas com `colSpan`:
@@ -216,7 +250,7 @@ Passe `summary` para adicionar uma linha de totais escrita com `TableRow` / `Tab
 
 | Prop | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `columns` | `DataTableColumnDef<TData>[]` | — | Definições de colunas; `meta.title` rotula o menu Colunas e `size` controla a proporção de largura |
+| `columns` | `DataTableColumnDef<TData>[]` | — | Definições de colunas; `meta.title` rotula o menu Colunas e `size` é a largura mínima em pixels e a proporção do espaço restante, e `maxSize` limita o crescimento |
 | `data` | `TData[]` | — | Linhas da página atual |
 | `total` | `number \| undefined` | — | Total de linhas em todas as páginas. Passe `undefined` enquanto for desconhecido (primeiro carregamento, requisição com falha): o paginador mantém o último total e não corrige a página; em tabelas em árvore conte apenas as linhas de nível superior |
 | `getRowId` | `(row) => string` | — | ID único da linha para preservar a seleção entre páginas |
@@ -224,6 +258,9 @@ Passe `summary` para adicionar uma linha de totais escrita com `TableRow` / `Tab
 | `pagination` / `sorting` / `columnFilters` | Estado TanStack | Página 1 · 10 linhas / nenhum / nenhum | Estado controlado da consulta ativa pertencente à página |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | Disparado ao paginar, ordenar ou clicar em Pesquisar (redefine `pageIndex` para `0` quando os filtros mudam); `details.replace` é `true` quando a própria tabela volta para a última página |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | Passe `onRowSelectionChange` para habilitar seleção de linhas entre páginas |
+| `enableColumnResizing` | `boolean` | `true` se props de largura forem passadas; senão, `false` | Permite arrastar a borda dos cabeçalhos para mudar a largura (visualização em lista); `false` mantém as larguras informadas sem permitir mudanças |
+| `defaultColumnSizing` | `ColumnSizingState` (`Record<string, number>`) | — | Larguras iniciais em pixels por ID de coluna (não controlado); as demais colunas dividem o restante |
+| `columnSizing` / `onColumnSizingChange` | `ColumnSizingState` / `(sizing: ColumnSizingState) => void` | — | Larguras controladas e callback de mudança (chamado ao soltar, não durante o arraste) |
 | `filterOptions` | `DataFilterOptions<TData>` | — | Mapa de ID de coluna para configuração de filtro (`input` / `select` / `dateRange`); chaves sem coluna correspondente são campos personalizados que aparecem só no painel de filtros |
 | `extraBars` | `ReactNode` | — | Ações extras à direita da barra de ferramentas (ex.: "Criar") |
 | `refresh` | `() => void` | — | Exibe o botão Atualizar; também invocado ao clicar em Pesquisar sem alterações |

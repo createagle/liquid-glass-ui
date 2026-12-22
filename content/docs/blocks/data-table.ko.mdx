@@ -13,6 +13,7 @@ keywords:
   - 블록
   - 다중 헤더
   - 다중 열 정렬
+  - 열 너비 조절
 ---
 
 `DataTable`은 관리자 목록 페이지의 핵심 구성인 **툴바 + 테이블 + 페이지네이션**을 하나로 묶은 멀티 파일 블록(`registry:block`)입니다:
@@ -107,6 +108,7 @@ const columns: DataTableColumnDef<Shipment>[] = [
   {
     id: 'expand',
     size: 44,
+    maxSize: 44,
     enableHiding: false,
     header: () => null,
     cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
@@ -177,6 +179,38 @@ const columns: DataTableColumnDef<Member>[] = [
 
 <ComponentPreview name="data-table-grouped-header" />
 
+## 열 너비와 크기 조절
+
+각 열의 너비는 최소 `size` 픽셀입니다. 표가 모든 열의 `size` 합보다 넓으면 남는 너비를 `size` 비율로 나누고, 좁으면 가로로 스크롤합니다. `maxSize`로 늘어나는 한도를 정할 수 있습니다:
+
+```tsx
+const columns: DataTableColumnDef<Project>[] = [
+  // maxSize가 size와 같으면 너비 고정: 늘어나지 않고 드래그할 수도 없음
+  { id: 'select', size: 44, maxSize: 44 /* … */ },
+  // 140px까지 늘어남
+  { accessorKey: 'status', size: 110, maxSize: 140 /* … */ },
+]
+```
+
+`enableColumnResizing`을 전달하거나 `columnSizing` + `onColumnSizingChange`로 너비를 직접 관리하면 열 머리글 가장자리를 드래그해 너비를 바꿀 수 있습니다:
+
+```tsx
+const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
+
+<DataTable
+  // …
+  columnSizing={columnSizing}
+  onColumnSizingChange={setColumnSizing}
+/>
+```
+
+- 드래그한 열만 바뀝니다. 합계가 표보다 넓어지면 가로로 스크롤하고, 좁아지면 마지막 열 뒤(오른쪽 고정 열 앞)에 빈 공간이 생깁니다. `onColumnSizingChange`는 손을 뗄 때, 키를 누를 때, 기본값으로 되돌릴 때 호출되며 드래그 중에는 호출되지 않습니다. 고정 너비 열을 제외한 모든 표시 열의 너비를 받으므로 그대로 저장했다가 다음에 전달하면 됩니다.
+- 머리글 가장자리를 더블 클릭하면 기본 너비로 돌아가고, 드래그 중 `Esc`를 누르면 취소됩니다. 키보드로는 가장자리에 포커스한 뒤 `←` / `→`로 10px(`Shift`와 함께 50px), `Home` / `End`로 최소 / 최대, `Enter`로 기본 너비로 되돌립니다.
+- 열에 `enableResizing: false`를 지정하면 드래그할 수 없고, `minSize` / `maxSize`로 범위를 제한합니다. `minSize`가 없으면 머리글 버튼과 제목 일부가 보이는 너비에서 멈춥니다.
+- 목록 보기에만 적용됩니다. 그리드 보기의 카드에는 열 너비가 없습니다.
+
+<ComponentPreview name="data-table-resizable" />
+
 ## 합계 행
 
 `summary`를 전달하면 합계 행을 추가할 수 있습니다. Table의 `TableRow` / `TableCell`로 작성하며 `colSpan`으로 여러 열에 걸칠 수 있습니다:
@@ -216,7 +250,7 @@ const columns: DataTableColumnDef<Member>[] = [
 
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
-| `columns` | `DataTableColumnDef<TData>[]` | — | 열 정의 (`meta.title`은 표시 열 메뉴명, `size`는 너비 비율) |
+| `columns` | `DataTableColumnDef<TData>[]` | — | 열 정의 (`meta.title`은 표시 열 메뉴명, `size`는 최소 너비(픽셀)이자 남는 너비의 분배 비율, `maxSize`는 늘어나는 한도) |
 | `data` | `TData[]` | — | 현재 페이지 데이터 |
 | `total` | `number \| undefined` | — | 전체 페이지 총 건수. 아직 모를 때(첫 로딩 중, 요청 실패)는 `undefined`를 전달하면 페이지네이터가 직전 총 건수를 유지하고 페이지 번호도 보정하지 않음. 트리 테이블에서는 최상위 행만 셉니다 |
 | `getRowId` | `(row) => string` | — | 페이지 이동 시 선택 상태를 유지하기 위한 행 ID |
@@ -224,6 +258,9 @@ const columns: DataTableColumnDef<Member>[] = [
 | `pagination` / `sorting` / `columnFilters` | TanStack 상태 | 1페이지 · 10건 / 없음 / 없음 | 페이지에서 제어하는 적용 조건 |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | 페이지 이동·정렬·검색 클릭 시 호출(필터 변경 시 1페이지로 초기화). 표가 스스로 마지막 페이지로 되돌릴 때 `details.replace`가 `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | `onRowSelectionChange` 전달 시 행 선택 활성화 |
+| `enableColumnResizing` | `boolean` | 열 너비 속성을 전달하면 `true`, 아니면 `false` | 열 머리글 가장자리를 드래그해 너비를 바꿀 수 있게 함(목록 보기). `false`를 명시하면 지정한 너비를 유지하고 변경을 막음 |
+| `defaultColumnSizing` | `ColumnSizingState` (`Record<string, number>`) | — | 열 ID별 초기 너비(픽셀, 비제어). 지정하지 않은 열은 남은 너비를 비율대로 나눔 |
+| `columnSizing` / `onColumnSizingChange` | `ColumnSizingState` / `(sizing: ColumnSizingState) => void` | — | 제어되는 열 너비와 변경 콜백(손을 뗄 때 호출, 드래그 중에는 호출되지 않음) |
 | `filterOptions` | `DataFilterOptions<TData>` | — | 열 ID별 필터 구성 (`input` / `select` / `dateRange`). 어느 열에도 해당하지 않는 키는 필터 패널에만 표시되는 사용자 정의 필드가 됩니다 |
 | `extraBars` | `ReactNode` | — | 툴바 오른쪽 추가 액션 버튼 |
 | `refresh` | `() => void` | — | 새로고침 버튼 표시(조건 변경 없이 검색 클릭 시에도 호출) |

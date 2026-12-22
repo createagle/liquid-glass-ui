@@ -15,6 +15,7 @@ keywords:
   - Block
   - Grouped Headers
   - Multi-column sort
+  - column resizing
 ---
 
 `DataTable` is a multi-file block (`registry:block`) bundling the most common admin list layout — **Toolbar + Table + Pagination**:
@@ -128,6 +129,7 @@ const columns: DataTableColumnDef<Shipment>[] = [
   {
     id: 'expand',
     size: 44,
+    maxSize: 44,
     enableHiding: false,
     header: () => null,
     cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
@@ -215,6 +217,38 @@ Pass `defaultColumnPinning` (or controlled `columnPinning` + `onColumnPinningCha
 
 <ComponentPreview name="data-table-pinned" />
 
+## Column Width and Resizing
+
+Every column is at least `size` pixels wide. When the table is wider than all `size` values combined, the extra width is shared in proportion to `size`; when it is narrower, the table scrolls horizontally. Use `maxSize` to limit how far a column grows:
+
+```tsx
+const columns: DataTableColumnDef<Project>[] = [
+  // maxSize equal to size locks the width: it never grows and cannot be resized
+  { id: 'select', size: 44, maxSize: 44 /* … */ },
+  // Grows up to 140px
+  { accessorKey: 'status', size: 110, maxSize: 140 /* … */ },
+]
+```
+
+Pass `enableColumnResizing`, or `columnSizing` + `onColumnSizingChange` to keep the widths yourself, and users can drag the edge of a column header:
+
+```tsx
+const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
+
+<DataTable
+  // …
+  columnSizing={columnSizing}
+  onColumnSizingChange={setColumnSizing}
+/>
+```
+
+- Only the dragged column changes. If the columns become wider than the table it scrolls; if they become narrower, the empty space goes after the last column (before end-pinned columns). `onColumnSizingChange` fires on release, on a key press and on reset, not while dragging. It receives the widths of all visible columns except locked ones, so you can save the object and pass it back later.
+- Double-click a header edge to restore the default width, or press Escape while dragging to cancel. With the keyboard, focus the edge and use ← → (10px, or 50px with Shift), Home / End for the narrowest / widest, and Enter to restore.
+- Set `enableResizing: false` on a column to keep it fixed, and `minSize` / `maxSize` to limit the range. Without `minSize`, a column stops at the width of its header buttons plus a little of the title.
+- Applies to the list view only; cards in the grid view have no column widths.
+
+<ComponentPreview name="data-table-resizable" />
+
 ## Summary Row
 
 Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from Table so a cell can span columns with `colSpan`:
@@ -254,7 +288,7 @@ Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from T
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `columns` | `DataTableColumnDef<TData>[]` | — | Column definitions; `meta.title` labels the Columns menu, `size` controls width proportion |
+| `columns` | `DataTableColumnDef<TData>[]` | — | Column definitions; `meta.title` labels the Columns menu, `size` is the minimum width in pixels and the share of extra width, `maxSize` limits growth |
 | `data` | `TData[]` | — | Rows for the current page |
 | `total` | `number \| undefined` | — | Total rows across all pages, used by the pager; for tree tables count top-level rows only. Pass `undefined` while unknown (first load, failed request): the pager keeps the last known total and does not correct the page index |
 | `getRowId` | `(row) => string` | — | Unique row ID used to preserve selection across pages |
@@ -265,6 +299,9 @@ Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from T
 | `enableColumnPinning` | `boolean` | `true` when pinning props are passed, else `false` | Show the pin menu on column headers so users can pin/unpin columns at runtime; pass `false` to lock pinned columns |
 | `defaultColumnPinning` | `{ start?: string[]; end?: string[] }` | — | Initial pinned columns (uncontrolled), using logical `start` / `end` directions |
 | `columnPinning` / `onColumnPinningChange` | `DataTableColumnPinning` / `(pinning: ColumnPinningState) => void` | — | Controlled pinned columns state and change callback |
+| `enableColumnResizing` | `boolean` | `true` when sizing props are passed, else `false` | Let users drag header edges to resize columns (list view); pass `false` to keep the given widths but lock them |
+| `defaultColumnSizing` | `ColumnSizingState` (`Record<string, number>`) | — | Initial widths in pixels by column id (uncontrolled); columns not listed still share the remaining width |
+| `columnSizing` / `onColumnSizingChange` | `ColumnSizingState` / `(sizing: ColumnSizingState) => void` | — | Controlled column widths and change callback (called on release, not while dragging) |
 | `filterOptions` | `DataFilterOptions<TData>` | — | Map of column ID to filter config supporting 26 `type`s (see `DataFilterOption` below); keys with no matching column are custom fields shown only in the Filter panel |
 | `extraBars` | `ReactNode` | — | Extra actions on the right side of the toolbar (e.g. "Create") |
 | `refresh` | `() => void` | — | Shows the Refresh button; also invoked when clicking Search with unchanged filters |

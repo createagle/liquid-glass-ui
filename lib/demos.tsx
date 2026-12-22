@@ -1948,6 +1948,19 @@ export const DEMO_REGISTRY = {
     mobileHeight: 560,
     tabletHeight: 540,
   },
+  'data-table-resizable': {
+    title: '可调列宽表格',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableResizableDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableResizableDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/data-table',
+    mobileHeight: 520,
+    tabletHeight: 500,
+  },
   'data-table-filters': {
     title: '多类型筛选表格',
     component: dynamic(() =>

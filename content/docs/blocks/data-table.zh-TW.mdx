@@ -16,6 +16,7 @@ keywords:
   - Block
   - 多表頭
   - 多欄排序
+  - 調整欄寬
 ---
 
 `DataTable` 是一個多檔案區塊（`registry:block`），把後台列表頁最常用的「工具欄 + 表格 + 分頁」打包在一起：
@@ -110,6 +111,7 @@ const columns: DataTableColumnDef<Shipment>[] = [
   {
     id: 'expand',
     size: 44,
+    maxSize: 44,
     enableHiding: false,
     header: () => null,
     cell: ({ row }) => <DataTableExpandButton row={row} reserveSpace={false} />,
@@ -180,6 +182,38 @@ const columns: DataTableColumnDef<Member>[] = [
 
 <ComponentPreview name="data-table-grouped-header" />
 
+## 欄寬與拖曳調整
+
+每一欄至少為 `size` 像素。表格比所有欄的 `size` 總和更寬時，多出的寬度按 `size` 的比例分給各欄；更窄時水平捲動。用 `maxSize` 限制放大：
+
+```tsx
+const columns: DataTableColumnDef<Project>[] = [
+  // maxSize 等於 size：寬度鎖定，不隨表格放大，也不能拖曳
+  { id: 'select', size: 44, maxSize: 44 /* … */ },
+  // 最多放大到 140px
+  { accessorKey: 'status', size: 110, maxSize: 140 /* … */ },
+]
+```
+
+傳入 `enableColumnResizing`，或用 `columnSizing` + `onColumnSizingChange` 自行保存欄寬，使用者就可以拖曳欄標題邊緣調整寬度：
+
+```tsx
+const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
+
+<DataTable
+  // …
+  columnSizing={columnSizing}
+  onColumnSizingChange={setColumnSizing}
+/>
+```
+
+- 只有被拖曳的欄會變。各欄加起來比表格寬時水平捲動，比表格窄時在最後一欄之後（右側固定欄之前）留白。`onColumnSizingChange` 在放開、按鍵和還原預設時呼叫，拖曳途中不呼叫；它提供除鎖定欄以外所有可見欄的寬度，可以直接保存，下次原樣傳入。
+- 雙擊欄標題邊緣還原預設寬度，拖曳中按 `Esc` 取消。鍵盤操作：聚焦邊緣後按 `←` / `→` 每次調整 10px（按住 `Shift` 為 50px），`Home` / `End` 到最窄 / 最寬，`Enter` 還原預設。
+- 單欄設定 `enableResizing: false` 可禁止拖曳，用 `minSize` / `maxSize` 限制範圍。沒寫 `minSize` 時，最窄保留標題按鈕和一小段標題。
+- 只作用於列表檢視，網格檢視的卡片沒有欄寬。
+
+<ComponentPreview name="data-table-resizable" />
+
 ## 合計列
 
 傳入 `summary` 即可加一列合計，用 Table 的 `TableRow` / `TableCell` 書寫，儲存格可用 `colSpan` 跨欄：
@@ -219,7 +253,7 @@ const columns: DataTableColumnDef<Member>[] = [
 
 | 屬性 | 類型 | 默認值 | 說明 |
 | :--- | :--- | :--- | :--- |
-| `columns` | `DataTableColumnDef<TData>[]` | — | 列定義；`meta.title` 用於「顯示列」菜單裡的列名，`size` 決定列寬比例 |
+| `columns` | `DataTableColumnDef<TData>[]` | — | 列定義；`meta.title` 用於「顯示列」菜單裡的列名，`size` 是最小寬度（像素），也是分配多餘寬度的比例，`maxSize` 限制放大 |
 | `data` | `TData[]` | — | 當前頁數據 |
 | `total` | `number \| undefined` | — | 所有頁的總筆數，分頁器據此計算頁數；樹狀表只算頂層列。尚未得知時傳 `undefined`（首次載入中、請求失敗）：分頁器沿用上一次的總數，也不據此修正頁碼 |
 | `getRowId` | `(row) => string` | — | 行 id，勾選狀態按它保留 |
@@ -227,6 +261,9 @@ const columns: DataTableColumnDef<Member>[] = [
 | `pagination` / `sorting` / `columnFilters` | TanStack 狀態 | 第 1 頁 · 10 條 / 無 / 無 | 頁面掌管的已生效條件 |
 | `onChange` | `(query: DataTableQuery, details: DataTableChangeDetails) => void` | — | 翻頁、排序、點「查詢」時回調；篩選變化時自動回到第一頁。表格自動跳回最後一頁時 `details.replace` 為 `true` |
 | `rowSelection` / `onRowSelectionChange` | `RowSelectionState` | — | 傳入 `onRowSelectionChange` 才能勾選行，跨頁保留 |
+| `enableColumnResizing` | `boolean` | 傳入欄寬相關屬性時預設 `true`，否則 `false` | 是否允許使用者拖曳欄標題邊緣調整欄寬（列表檢視）；明確傳 `false` 可保留設定的寬度但禁止修改 |
+| `defaultColumnSizing` | `ColumnSizingState` (`Record<string, number>`) | — | 初始欄寬（非受控），鍵為欄 id、值為像素；沒寫的欄仍按比例分配剩餘寬度 |
+| `columnSizing` / `onColumnSizingChange` | `ColumnSizingState` / `(sizing: ColumnSizingState) => void` | — | 受控欄寬與變化回呼（放開時呼叫，拖曳途中不呼叫） |
 | `filterOptions` | `DataFilterOptions<TData>` | — | 鍵為列 id，也可以是不對應任何列的自訂欄位（只出現在「篩選」面板）；`type` 為 `input` / `select` / `dateRange` |
 | `extraBars` | `ReactNode` | — | 工具欄右側的額外按鈕（如「新建」） |
 | `refresh` | `() => void` | — | 顯示刷新按鈕；條件未變時點「查詢」也會調用 |

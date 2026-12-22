@@ -1,6 +1,7 @@
 import {
   columnFilteringFeature,
   columnPinningFeature,
+  columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   createExpandedRowModel,
@@ -13,6 +14,7 @@ import {
   type ColumnDef,
   type ColumnPinningPosition,
   type ColumnPinningState,
+  type ColumnSizingState,
   type Header,
   type PaginationState,
   type Row,
@@ -52,12 +54,14 @@ export const dataTableFeatures = tableFeatures({
   expandedRowModel: createExpandedRowModel(),
   columnVisibilityFeature,
   columnSizingFeature,
+  // 只用它的 `enableResizing`；拖动由表头的手柄自己处理（见 data-table-resize.tsx）。
+  columnResizingFeature,
   columnMeta: {} as DataTableColumnMeta,
 })
 
 export type DataTableFeatures = typeof dataTableFeatures
 export type DataTableColumnPinning = Partial<ColumnPinningState>
-export type { ColumnPinningPosition, ColumnPinningState }
+export type { ColumnPinningPosition, ColumnPinningState, ColumnSizingState }
 
 /** 一张表里各列的值类型不同，统一用 any 收口，单列里的类型由 accessor 推出。 */
 export type DataTableColumnDef<TData extends RowData> =
