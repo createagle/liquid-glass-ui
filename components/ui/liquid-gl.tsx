@@ -502,6 +502,8 @@ const DRIFT_BEHIND = 1 / 6
 const MAX_LAYERS = 6
 /** How long glass is redrawn every frame after an animation or transition around it starts, ms. */
 const ANIMATION_WINDOW = 700
+/** The largest canvas that is kept for glass smaller than it (device px, WebKit). */
+const ROOMY_CANVAS = 1 << 20
 /** Shortest time between two pictures of something that keeps moving behind the glass, ms. */
 const ALIVE_PACE = 12
 /** The same where the glass is read back from the GPU (a text field), which waits for it to finish. */
@@ -689,6 +691,8 @@ interface Strip {
   rows: number
   /** What it shows now. */
   key: string
+  /** While the canvas is larger than the glass (see `roomFor`): the inline styles it had before. */
+  own?: { width: string; height: string; right: string }
 }
 
 /**
@@ -770,6 +774,11 @@ interface ViewState {
   tether: { animation: Animation; at: number; reach: number } | null
   /** The lens is cut to its rim, like this (see `cutToRim`). */
   rim: string | null
+  /**
+   * It has been cut to its rim, where the lenses of other glass are left out of its picture. They
+   * stay out while it moves and is whole again: reading them back from the GPU would hold it up.
+   */
+  wasCut: boolean
   /** Something around the glass takes it along until then (an overlay opening or closing). */
   carriedUntil: number
   /** Pinned glass that is invisible for now (a bar that turns to glass once the page scrolls). */
@@ -1816,6 +1825,7 @@ function createEngine(): Engine | null {
     const key = `${w}x${h}:${radius}:${bezel}:${optics.peak}:${optics.openBottom}`
     if (view.rim === key) return
     view.rim = key
+    view.wasCut = true
     // From the edge inwards: solid down to `solid`, gone at `gone`
     const pulls = (px: number) => {
       const i = optics.profile.findIndex((bend) => optics.peak * 0.5 * bend < px)
@@ -2205,6 +2215,22 @@ function createEngine(): Engine | null {
     return (view.cut = { outline, mask, relief })
   }
 
+  /**
+   * The size of the canvas for `cw` x `ch` px of glass. WebKit waits for the GPU at the first copy
+   * onto a canvas of a new size, on iOS for up to a quarter of a second, and glass that grows or
+   * shrinks (the tab bar folding up) would need a new one for every frame. So there a canvas is
+   * kept while the glass fits, and one that has to grow on the way gets some room to spare.
+   */
+  const roomFor = (view: ViewState, strip: Strip, cw: number, ch: number): [number, number] => {
+    const { canvas } = strip
+    if (!isWebKit || !strip.key || canvas !== view.canvas || view.onFrame || view.manual) return [cw, ch]
+    const { width, height } = canvas
+    if (width >= cw && height >= ch && width * height <= ROOMY_CANVAS) return [width, height]
+    if (performance.now() >= view.movingUntil || cw * ch > ROOMY_CANVAS / 4) return [cw, ch]
+    const grown = (size: number, now: number) => Math.min(MAX_ATLAS, size > now ? Math.ceil(size / 256) * 256 : now)
+    return [grown(cw, width), grown(ch, height)]
+  }
+
   /** Draws some rows of a glass, one pass over the other, unless that is what their canvas shows. */
   const paint = (view: ViewState, strip: Strip, shape: Shape, passes: Pass[]) => {
     const { lensProgram, lensU } = gpu
@@ -2219,11 +2245,23 @@ function createEngine(): Engine | null {
     const { outline } = optics
     const dye = outline && getComputedStyle(view.host).color
     if (dye) key += `||${dye}`
-    if (key === strip.key && canvas.width === cw && canvas.height === ch) return
+    if (key === strip.key && canvas.width >= cw && canvas.height >= ch) return
+    const [bw, bh] = roomFor(view, strip, cw, ch)
     strip.key = key
-    if (canvas.width !== cw || canvas.height !== ch) {
-      canvas.width = cw
-      canvas.height = ch
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw
+      canvas.height = bh
+    }
+    const { style } = canvas
+    if (bw !== cw || bh !== ch) {
+      // The glass takes up its top left part, which stays where it is (in RTL, `right` would win)
+      strip.own ??= { width: style.width, height: style.height, right: style.right }
+      style.width = `${(bw * w) / cw}px`
+      style.height = `${(bh * rows) / ch}px`
+      style.right = "auto"
+    } else if (strip.own) {
+      Object.assign(style, strip.own)
+      strip.own = undefined
     }
     const at = slot(cw, ch)
     const gy = glCanvas.height - at.y - ch
@@ -2494,7 +2532,7 @@ function createEngine(): Engine | null {
     if (view.live || !backing.taken || backing.dpr < sharp || isDue(backing, now) || !reaches(backing, box, need)) {
       const room = view.live ? 0 : drifting ? DRIFT_ROOM : moving ? MOVING_ROOM : 0
       const [a, b] = tall ? within(far + screen.height) : [0, h]
-      take(backing, read(a, b - a), room, sharp, view.live, view.rim !== null)
+      take(backing, read(a, b - a), room, sharp, view.live, view.rim !== null || view.wasCut)
     }
     cover(view, box, now, dpr)
     let { items, still, follows, ground } = itemsOf(backing, box, dpr)
@@ -2667,7 +2705,7 @@ function createEngine(): Engine | null {
     for (const { view, canvas, x, y, w, h } of copies) {
       const ctx = view.onFrame ? null : canvas.getContext("2d")
       if (!ctx) continue
-      ctx.clearRect(0, 0, w, h)
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.drawImage(glCanvas, x, y, w, h, 0, 0, w, h)
     }
     for (const { view } of copies) {
@@ -3359,6 +3397,7 @@ function createEngine(): Engine | null {
         fade: null,
         tether: null,
         rim: null,
+        wasCut: false,
         carriedUntil: performance.now() + ANIMATION_WINDOW,
         unseen: false,
         born: performance.now(),
