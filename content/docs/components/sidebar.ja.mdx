@@ -120,6 +120,10 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 `Button` の全プロパティを継承します。非ガラス領域では `<SidebarTrigger glass />` が利用でき、`SidebarInset` 内では自動で Over-Glass になります。`side="double"` では `side="left"` または `side="right"` で切り替える側を指定します。
 
+### `SidebarFullWidthTrigger`
+
+任意。`Sidebar` 内の好きな場所（`SidebarHeader` の右端など）に置くと、1 回押すとそのサイドバーが全幅に広がり、もう一度押すと元に戻ります。デスクトップとモバイルの両方で使えます。置かなければ全幅ボタンは表示されません。`Button` の全プロパティを継承します。独自の操作部品を使う場合は `useSidebar()` の `setIsFullWidth` を呼び出します。
+
 {/* i18n:auto */}
 
 ## 言語とテキスト
@@ -137,6 +141,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | `toggle` | サイドバーを切り替え |
 | `togglePrimary` | プライマリサイドバーを切り替え |
 | `toggleSecondary` | セカンダリサイドバーを切り替え |
+| `fullWidth` | 全幅に広げる |
+| `restoreWidth` | 元の幅に戻す |
 | `expandDragAriaLabel` | ドラッグしてサイドバーを展開 |
 | `resizeAriaLabel` | サイドバーの幅を調整 |
 | `expandDragTitle` | ドラッグして展開、ダブルクリックでリセット |

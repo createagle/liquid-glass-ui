@@ -120,6 +120,10 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 `Button`의 모든 속성을 상속합니다. 비유리 영역에서는 `<SidebarTrigger glass />`를 사용할 수 있으며 `SidebarInset` 내부에서는 자동 Over-Glass가 적용됩니다. `side="double"`에서는 `side="left"` 또는 `side="right"`로 전환할 쪽을 지정합니다.
 
+### `SidebarFullWidthTrigger`
+
+선택 사항입니다. `Sidebar` 안 원하는 위치(예: `SidebarHeader` 오른쪽)에 두면 한 번 누를 때 해당 사이드바가 전체 너비로 펼쳐지고, 다시 누르면 돌아옵니다. 데스크톱과 모바일에서 모두 동작하며, 두지 않으면 전체 너비 버튼이 없습니다. `Button`의 모든 속성을 상속합니다. 직접 만든 컨트롤을 쓰려면 `useSidebar()`의 `setIsFullWidth`를 호출하세요.
+
 {/* i18n:auto */}
 
 ## 언어와 텍스트
@@ -137,6 +141,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | `toggle` | 사이드바 전환 |
 | `togglePrimary` | 기본 사이드바 전환 |
 | `toggleSecondary` | 보조 사이드바 전환 |
+| `fullWidth` | 전체 너비로 펼치기 |
+| `restoreWidth` | 원래 너비로 되돌리기 |
 | `expandDragAriaLabel` | 드래그하여 사이드바 펼치기 |
 | `resizeAriaLabel` | 사이드바 너비 조절 |
 | `expandDragTitle` | 드래그하여 펼치기, 더블 클릭하여 초기화 |

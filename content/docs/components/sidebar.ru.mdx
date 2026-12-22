@@ -121,6 +121,10 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 Передаёт все пропы `Button`. Используйте `<SidebarTrigger glass />` вне стеклянных контейнеров; внутри `SidebarInset` автоматически переключается на Over-Glass. При `side="double"` укажите `side="left"` или `side="right"`, чтобы выбрать переключаемую панель.
 
+### `SidebarFullWidthTrigger`
+
+Необязательный. Разместите его в любом месте внутри `Sidebar`, например в конце `SidebarHeader`: первое нажатие разворачивает эту панель на всю ширину, следующее возвращает прежнюю, на десктопе и мобильных. Без него такой кнопки у панели нет. Передаёт все пропы `Button`; для собственного элемента управления вызовите `setIsFullWidth` из `useSidebar()`.
+
 {/* i18n:auto */}
 
 ## Язык и тексты
@@ -138,6 +142,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | `toggle` | Переключить боковую панель |
 | `togglePrimary` | Переключить основную боковую панель |
 | `toggleSecondary` | Переключить дополнительную боковую панель |
+| `fullWidth` | Развернуть на всю ширину |
+| `restoreWidth` | Восстановить ширину |
 | `expandDragAriaLabel` | Потяните, чтобы развернуть панель |
 | `resizeAriaLabel` | Изменить ширину боковой панели |
 | `expandDragTitle` | Потяните, чтобы развернуть, двойной клик — сброс |

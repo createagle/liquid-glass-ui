@@ -121,6 +121,10 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 يمرّر جميع خصائص `Button`. مرّر `<SidebarTrigger glass />` خارج الحاويات الزجاجية؛ ويتحوّل تلقائيًا إلى Over-Glass داخل `SidebarInset`. مع `side="double"` مرّر `side="left"` أو `side="right"` لتحديد الشريط المطلوب تبديله.
 
+### `SidebarFullWidthTrigger`
+
+اختياري. ضعه في أي مكان داخل `Sidebar`، كنهاية `SidebarHeader` مثلًا: الضغطة الأولى توسّع هذا الشريط إلى العرض الكامل والتالية تستعيده، على سطح المكتب والجوّال. وبدونه لا يظهر زر العرض الكامل. يمرّر جميع خصائص `Button`؛ ولاستخدام عنصر تحكم خاص بك استدعِ `setIsFullWidth` من `useSidebar()`.
+
 {/* i18n:auto */}
 
 ## اللغة والنصوص
@@ -138,6 +142,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | `toggle` | تبديل الشريط الجانبي |
 | `togglePrimary` | تبديل الشريط الجانبي الأساسي |
 | `toggleSecondary` | تبديل الشريط الجانبي الثانوي |
+| `fullWidth` | توسيع إلى العرض الكامل |
+| `restoreWidth` | استعادة العرض |
 | `expandDragAriaLabel` | اسحب لتوسيع الشريط الجانبي |
 | `resizeAriaLabel` | تغيير عرض الشريط الجانبي |
 | `expandDragTitle` | اسحب للتوسيع، انقر مرتين لإعادة الضبط |

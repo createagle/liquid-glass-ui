@@ -21,6 +21,7 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarFullWidthTrigger,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -80,6 +81,7 @@ export function SidebarLiquidHeroDemo({ glass = true }: { glass?: boolean }) {
                   macOS 27 Sidebar
                 </p>
               </div>
+              <SidebarFullWidthTrigger className="ms-auto" />
             </div>
             <div className="group-data-[collapsible=icon]:hidden">
               <SidebarInput
@@ -301,8 +303,9 @@ export function SidebarInsetDemo({ glass = true }: { glass?: boolean }) {
           className="absolute"
         >
           <SidebarHeader>
-            <div className="px-2 py-1 text-[13px] font-semibold text-foreground">
+            <div className="flex items-center justify-between ps-2 text-[13px] font-semibold text-foreground">
               Mail
+              <SidebarFullWidthTrigger />
             </div>
           </SidebarHeader>
           <SidebarContent>
@@ -394,8 +397,9 @@ export function SidebarRightDemo({ glass = true }: { glass?: boolean }) {
           className="absolute"
         >
           <SidebarHeader>
-            <div className="px-2 py-1 text-[13px] font-semibold">
+            <div className="flex items-center justify-between ps-2 text-[13px] font-semibold">
               Inspector
+              <SidebarFullWidthTrigger />
             </div>
           </SidebarHeader>
           <SidebarSeparator />
@@ -440,7 +444,10 @@ export function SidebarDoubleDemo({ glass = true }: { glass?: boolean }) {
       >
         <Sidebar glass={glass} side="left" variant="floating" className="absolute">
           <SidebarHeader>
-            <div className="px-2 py-1 text-[13px] font-semibold">Explorer</div>
+            <div className="flex items-center justify-between ps-2 text-[13px] font-semibold">
+              Explorer
+              <SidebarFullWidthTrigger />
+            </div>
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
@@ -483,7 +490,10 @@ export function SidebarDoubleDemo({ glass = true }: { glass?: boolean }) {
 
         <Sidebar glass={glass} side="right" variant="floating" className="absolute">
           <SidebarHeader>
-            <div className="px-2 py-1 text-[13px] font-semibold">Outline</div>
+            <div className="flex items-center justify-between ps-2 text-[13px] font-semibold">
+              Outline
+              <SidebarFullWidthTrigger />
+            </div>
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>

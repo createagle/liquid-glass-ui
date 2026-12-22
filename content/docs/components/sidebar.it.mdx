@@ -121,6 +121,10 @@ Contenitore del contenuto principale (`<main>`). Condivide per impostazione pred
 
 Inoltra tutte le prop di `Button`. Passa `<SidebarTrigger glass />` fuori dai contenitori in vetro; passa automaticamente a Over-Glass dentro `SidebarInset`. Con `side="double"`, passa `side="left"` o `side="right"` per scegliere quale barra aprire o chiudere.
 
+### `SidebarFullWidthTrigger`
+
+Opzionale. Mettilo dove vuoi dentro un `Sidebar`, ad esempio alla fine di `SidebarHeader`: la prima pressione espande quella barra a tutta larghezza, la successiva la ripristina, su desktop e mobile. Senza, la barra non ha il pulsante a tutta larghezza. Inoltra tutte le prop di `Button`; per un controllo tuo, chiama `setIsFullWidth` da `useSidebar()`.
+
 {/* i18n:auto */}
 
 ## Lingua e testi
@@ -138,6 +142,8 @@ Inoltra tutte le prop di `Button`. Passa `<SidebarTrigger glass />` fuori dai co
 | `toggle` | Attiva/disattiva barra laterale |
 | `togglePrimary` | Attiva/disattiva barra laterale principale |
 | `toggleSecondary` | Attiva/disattiva barra laterale secondaria |
+| `fullWidth` | Espandi a tutta larghezza |
+| `restoreWidth` | Ripristina larghezza |
 | `expandDragAriaLabel` | Trascina per espandere la barra laterale |
 | `resizeAriaLabel` | Ridimensiona barra laterale |
 | `expandDragTitle` | Trascina per espandere, doppio clic per ripristinare |

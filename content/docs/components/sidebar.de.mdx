@@ -121,6 +121,10 @@ Hauptinhaltscontainer (`<main>`). Teilt standardmäßig die `large`-Liquid-Glass
 
 Leitet alle `Button`-Props weiter. Übergeben Sie `<SidebarTrigger glass />` außerhalb von Glascontainern; schaltet in `SidebarInset` automatisch auf Over-Glass um. Bei `side="double"` legen Sie mit `side="left"` oder `side="right"` fest, welche Seitenleiste umgeschaltet wird.
 
+### `SidebarFullWidthTrigger`
+
+Optional. Platzieren Sie ihn beliebig in einem `Sidebar`, etwa am Ende von `SidebarHeader`: Der erste Druck erweitert diese Seitenleiste auf volle Breite, der nächste stellt sie wieder her, auf Desktop und Mobilgeräten. Ohne ihn hat die Seitenleiste keine solche Schaltfläche. Leitet alle `Button`-Props weiter; für ein eigenes Bedienelement rufen Sie `setIsFullWidth` aus `useSidebar()` auf.
+
 {/* i18n:auto */}
 
 ## Sprache & Texte
@@ -138,6 +142,8 @@ Leitet alle `Button`-Props weiter. Übergeben Sie `<SidebarTrigger glass />` au�
 | `toggle` | Seitenleiste umschalten |
 | `togglePrimary` | Primäre Seitenleiste umschalten |
 | `toggleSecondary` | Sekundäre Seitenleiste umschalten |
+| `fullWidth` | Auf volle Breite erweitern |
+| `restoreWidth` | Breite wiederherstellen |
 | `expandDragAriaLabel` | Ziehen zum Erweitern der Seitenleiste |
 | `resizeAriaLabel` | Breite der Seitenleiste anpassen |
 | `expandDragTitle` | Ziehen zum Erweitern, Doppelklick zum Zurücksetzen |

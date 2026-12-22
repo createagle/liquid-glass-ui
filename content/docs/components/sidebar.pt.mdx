@@ -121,6 +121,10 @@ Contêiner de conteúdo principal (`<main>`). Compartilha a superfície Liquid G
 
 Encaminha todas as props de `Button`. Passe `<SidebarTrigger glass />` fora de contêineres de vidro; alterna automaticamente para Over-Glass dentro de `SidebarInset`. Com `side="double"`, passe `side="left"` ou `side="right"` para escolher qual barra alternar.
 
+### `SidebarFullWidthTrigger`
+
+Opcional. Coloque-o onde quiser dentro de um `Sidebar`, como no fim do `SidebarHeader`: o primeiro toque expande essa barra para a largura total e o seguinte a restaura, no desktop e no mobile. Sem ele, a barra não tem botão de largura total. Encaminha todas as props de `Button`; para usar seu próprio controle, chame `setIsFullWidth` de `useSidebar()`.
+
 {/* i18n:auto */}
 
 ## Idioma e textos
@@ -138,6 +142,8 @@ Encaminha todas as props de `Button`. Passe `<SidebarTrigger glass />` fora de c
 | `toggle` | Alternar barra lateral |
 | `togglePrimary` | Alternar barra lateral principal |
 | `toggleSecondary` | Alternar barra lateral secundária |
+| `fullWidth` | Expandir para a largura total |
+| `restoreWidth` | Restaurar largura |
 | `expandDragAriaLabel` | Arraste para expandir a barra lateral |
 | `resizeAriaLabel` | Redimensionar barra lateral |
 | `expandDragTitle` | Arraste para expandir, clique duplo para redefinir |

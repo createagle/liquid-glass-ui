@@ -123,6 +123,10 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 繼承 `Button` 的全部屬性。在非玻璃容器上可傳入 `<SidebarTrigger glass />` 開啓液態玻璃材質；位於玻璃 `SidebarInset` 內時自動切換為 Over-Glass 樣式。在 `side="double"` 下，傳入 `side="left"` 或 `side="right"` 指定切換哪一側。
 
+### `SidebarFullWidthTrigger`
+
+選用。放在 `Sidebar` 內的任意位置（例如 `SidebarHeader` 的右側）：點一下讓該側邊欄鋪滿全寬，再點一下恢復，桌面端與行動端均可用；不放則沒有全寬按鈕。繼承 `Button` 的全部屬性；需要自訂控制項時，呼叫 `useSidebar()` 回傳的 `setIsFullWidth`。
+
 {/* i18n:auto */}
 
 ## 語言與文案
@@ -140,6 +144,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | `toggle` | 切換側邊欄 |
 | `togglePrimary` | 切換主側邊欄 |
 | `toggleSecondary` | 切換輔助側邊欄 |
+| `fullWidth` | 展開為全寬 |
+| `restoreWidth` | 恢復寬度 |
 | `expandDragAriaLabel` | 拖曳展開側邊欄 |
 | `resizeAriaLabel` | 調整側邊欄寬度 |
 | `expandDragTitle` | 拖曳展開側邊欄，雙擊重設 |

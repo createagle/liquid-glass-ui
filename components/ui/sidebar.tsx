@@ -6,7 +6,13 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { CheckIcon, PanelLeftIcon, PanelRightIcon } from "lucide-react"
+import {
+  CheckIcon,
+  Maximize2Icon,
+  Minimize2Icon,
+  PanelLeftIcon,
+  PanelRightIcon,
+} from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
@@ -26,6 +32,9 @@ export interface SidebarMessages {
   togglePrimary: string
   /** Right trigger label when the provider has `side="double"`. */
   toggleSecondary: string
+  /** `SidebarFullWidthTrigger` labels. */
+  fullWidth: string
+  restoreWidth: string
   expandDragAriaLabel: string
   resizeAriaLabel: string
   expandDragTitle: string
@@ -35,18 +44,18 @@ export interface SidebarMessages {
 }
 
 const SIDEBAR_MESSAGES: Record<LiquidGlassLocale, SidebarMessages> = {
-  en: { title: "Sidebar", toggle: "Toggle Sidebar", togglePrimary: "Toggle Primary Sidebar", toggleSecondary: "Toggle Secondary Sidebar", expandDragAriaLabel: "Drag to expand sidebar", resizeAriaLabel: "Resize sidebar", expandDragTitle: "Drag to expand sidebar, double-click to reset", resizeTitle: "Drag to resize, double-click to reset", railAriaLabel: "Resize or toggle sidebar", railTitle: "Drag to resize, click to toggle, double-click to reset" },
-  "zh-CN": { title: "侧边栏", toggle: "切换侧边栏", togglePrimary: "切换主侧边栏", toggleSecondary: "切换辅助侧边栏", expandDragAriaLabel: "拖动展开侧边栏", resizeAriaLabel: "调整侧边栏宽度", expandDragTitle: "拖动展开侧边栏，双击重置展开", resizeTitle: "拖动调整宽度，双击重置", railAriaLabel: "调整侧边栏宽度或切换折叠", railTitle: "拖动调整宽度，点击切换折叠，双击重置" },
-  "zh-TW": { title: "側邊欄", toggle: "切換側邊欄", togglePrimary: "切換主側邊欄", toggleSecondary: "切換輔助側邊欄", expandDragAriaLabel: "拖曳展開側邊欄", resizeAriaLabel: "調整側邊欄寬度", expandDragTitle: "拖曳展開側邊欄，雙擊重設", resizeTitle: "拖曳調整寬度，雙擊重設", railAriaLabel: "調整側邊欄寬度或切換折疊", railTitle: "拖曳調整寬度，點擊切換折疊，雙擊重設" },
-  ja: { title: "サイドバー", toggle: "サイドバーを切り替え", togglePrimary: "プライマリサイドバーを切り替え", toggleSecondary: "セカンダリサイドバーを切り替え", expandDragAriaLabel: "ドラッグしてサイドバーを展開", resizeAriaLabel: "サイドバーの幅を調整", expandDragTitle: "ドラッグして展開、ダブルクリックでリセット", resizeTitle: "ドラッグして幅を調整、ダブルクリックでリセット", railAriaLabel: "サイドバーの幅調整または折りたたみ切り替え", railTitle: "ドラッグで幅調整、クリックで切り替え、ダブルクリックでリセット" },
-  ko: { title: "사이드바", toggle: "사이드바 전환", togglePrimary: "기본 사이드바 전환", toggleSecondary: "보조 사이드바 전환", expandDragAriaLabel: "드래그하여 사이드바 펼치기", resizeAriaLabel: "사이드바 너비 조절", expandDragTitle: "드래그하여 펼치기, 더블 클릭하여 초기화", resizeTitle: "드래그하여 너비 조절, 더블 클릭하여 초기화", railAriaLabel: "사이드바 너비 조절 또는 접기 전환", railTitle: "드래그로 너비 조절, 클릭으로 전환, 더블 클릭으로 초기화" },
-  es: { title: "Barra lateral", toggle: "Alternar barra lateral", togglePrimary: "Alternar barra lateral principal", toggleSecondary: "Alternar barra lateral secundaria", expandDragAriaLabel: "Arrastra para expandir la barra lateral", resizeAriaLabel: "Cambiar ancho de la barra lateral", expandDragTitle: "Arrastra para expandir, doble clic para restablecer", resizeTitle: "Arrastra para redimensionar, doble clic para restablecer", railAriaLabel: "Redimensionar o alternar barra lateral", railTitle: "Arrastra para redimensionar, clic para alternar, doble clic para restablecer" },
-  fr: { title: "Barre latérale", toggle: "Basculer la barre latérale", togglePrimary: "Basculer la barre latérale principale", toggleSecondary: "Basculer la barre latérale secondaire", expandDragAriaLabel: "Glisser pour déployer la barre latérale", resizeAriaLabel: "Redimensionner la barre latérale", expandDragTitle: "Glisser pour déployer, double-clic pour réinitialiser", resizeTitle: "Glisser pour redimensionner, double-clic pour réinitialiser", railAriaLabel: "Redimensionner ou basculer la barre latérale", railTitle: "Glisser pour redimensionner, cliquer pour basculer, double-clic pour réinitialiser" },
-  de: { title: "Seitenleiste", toggle: "Seitenleiste umschalten", togglePrimary: "Primäre Seitenleiste umschalten", toggleSecondary: "Sekundäre Seitenleiste umschalten", expandDragAriaLabel: "Ziehen zum Erweitern der Seitenleiste", resizeAriaLabel: "Breite der Seitenleiste anpassen", expandDragTitle: "Ziehen zum Erweitern, Doppelklick zum Zurücksetzen", resizeTitle: "Ziehen zum Anpassen, Doppelklick zum Zurücksetzen", railAriaLabel: "Seitenleiste anpassen oder umschalten", railTitle: "Ziehen zum Anpassen, Klick zum Umschalten, Doppelklick zum Zurücksetzen" },
-  pt: { title: "Barra lateral", toggle: "Alternar barra lateral", togglePrimary: "Alternar barra lateral principal", toggleSecondary: "Alternar barra lateral secundária", expandDragAriaLabel: "Arraste para expandir a barra lateral", resizeAriaLabel: "Redimensionar barra lateral", expandDragTitle: "Arraste para expandir, clique duplo para redefinir", resizeTitle: "Arraste para redimensionar, clique duplo para redefinir", railAriaLabel: "Redimensionar ou alternar barra lateral", railTitle: "Arraste para redimensionar, clique para alternar, clique duplo para redefinir" },
-  ru: { title: "Боковая панель", toggle: "Переключить боковую панель", togglePrimary: "Переключить основную боковую панель", toggleSecondary: "Переключить дополнительную боковую панель", expandDragAriaLabel: "Потяните, чтобы развернуть панель", resizeAriaLabel: "Изменить ширину боковой панели", expandDragTitle: "Потяните, чтобы развернуть, двойной клик — сброс", resizeTitle: "Потяните для изменения ширины, двойной клик — сброс", railAriaLabel: "Изменить ширину или свернуть панель", railTitle: "Потяните для ширины, клик — свернуть, двойной клик — сброс" },
-  it: { title: "Barra laterale", toggle: "Attiva/disattiva barra laterale", togglePrimary: "Attiva/disattiva barra laterale principale", toggleSecondary: "Attiva/disattiva barra laterale secondaria", expandDragAriaLabel: "Trascina per espandere la barra laterale", resizeAriaLabel: "Ridimensiona barra laterale", expandDragTitle: "Trascina per espandere, doppio clic per ripristinare", resizeTitle: "Trascina per ridimensionare, doppio clic per ripristinare", railAriaLabel: "Ridimensiona o comprimi barra laterale", railTitle: "Trascina per ridimensionare, clic per comprimere, doppio clic per ripristinare" },
-  ar: { title: "الشريط الجانبي", toggle: "تبديل الشريط الجانبي", togglePrimary: "تبديل الشريط الجانبي الأساسي", toggleSecondary: "تبديل الشريط الجانبي الثانوي", expandDragAriaLabel: "اسحب لتوسيع الشريط الجانبي", resizeAriaLabel: "تغيير عرض الشريط الجانبي", expandDragTitle: "اسحب للتوسيع، انقر مرتين لإعادة الضبط", resizeTitle: "اسحب لتغيير العرض، انقر مرتين لإعادة الضبط", railAriaLabel: "تغيير عرض الشريط الجانبي أو طيه", railTitle: "اسحب لتغيير العرض، انقر للتبديل، انقر مرتين لإعادة الضبط" },
+  en: { title: "Sidebar", toggle: "Toggle Sidebar", togglePrimary: "Toggle Primary Sidebar", toggleSecondary: "Toggle Secondary Sidebar", fullWidth: "Expand to Full Width", restoreWidth: "Restore Width", expandDragAriaLabel: "Drag to expand sidebar", resizeAriaLabel: "Resize sidebar", expandDragTitle: "Drag to expand sidebar, double-click to reset", resizeTitle: "Drag to resize, double-click to reset", railAriaLabel: "Resize or toggle sidebar", railTitle: "Drag to resize, click to toggle, double-click to reset" },
+  "zh-CN": { title: "侧边栏", toggle: "切换侧边栏", togglePrimary: "切换主侧边栏", toggleSecondary: "切换辅助侧边栏", fullWidth: "展开为全宽", restoreWidth: "恢复宽度", expandDragAriaLabel: "拖动展开侧边栏", resizeAriaLabel: "调整侧边栏宽度", expandDragTitle: "拖动展开侧边栏，双击重置展开", resizeTitle: "拖动调整宽度，双击重置", railAriaLabel: "调整侧边栏宽度或切换折叠", railTitle: "拖动调整宽度，点击切换折叠，双击重置" },
+  "zh-TW": { title: "側邊欄", toggle: "切換側邊欄", togglePrimary: "切換主側邊欄", toggleSecondary: "切換輔助側邊欄", fullWidth: "展開為全寬", restoreWidth: "恢復寬度", expandDragAriaLabel: "拖曳展開側邊欄", resizeAriaLabel: "調整側邊欄寬度", expandDragTitle: "拖曳展開側邊欄，雙擊重設", resizeTitle: "拖曳調整寬度，雙擊重設", railAriaLabel: "調整側邊欄寬度或切換折疊", railTitle: "拖曳調整寬度，點擊切換折疊，雙擊重設" },
+  ja: { title: "サイドバー", toggle: "サイドバーを切り替え", togglePrimary: "プライマリサイドバーを切り替え", toggleSecondary: "セカンダリサイドバーを切り替え", fullWidth: "全幅に広げる", restoreWidth: "元の幅に戻す", expandDragAriaLabel: "ドラッグしてサイドバーを展開", resizeAriaLabel: "サイドバーの幅を調整", expandDragTitle: "ドラッグして展開、ダブルクリックでリセット", resizeTitle: "ドラッグして幅を調整、ダブルクリックでリセット", railAriaLabel: "サイドバーの幅調整または折りたたみ切り替え", railTitle: "ドラッグで幅調整、クリックで切り替え、ダブルクリックでリセット" },
+  ko: { title: "사이드바", toggle: "사이드바 전환", togglePrimary: "기본 사이드바 전환", toggleSecondary: "보조 사이드바 전환", fullWidth: "전체 너비로 펼치기", restoreWidth: "원래 너비로 되돌리기", expandDragAriaLabel: "드래그하여 사이드바 펼치기", resizeAriaLabel: "사이드바 너비 조절", expandDragTitle: "드래그하여 펼치기, 더블 클릭하여 초기화", resizeTitle: "드래그하여 너비 조절, 더블 클릭하여 초기화", railAriaLabel: "사이드바 너비 조절 또는 접기 전환", railTitle: "드래그로 너비 조절, 클릭으로 전환, 더블 클릭으로 초기화" },
+  es: { title: "Barra lateral", toggle: "Alternar barra lateral", togglePrimary: "Alternar barra lateral principal", toggleSecondary: "Alternar barra lateral secundaria", fullWidth: "Expandir a todo el ancho", restoreWidth: "Restaurar ancho", expandDragAriaLabel: "Arrastra para expandir la barra lateral", resizeAriaLabel: "Cambiar ancho de la barra lateral", expandDragTitle: "Arrastra para expandir, doble clic para restablecer", resizeTitle: "Arrastra para redimensionar, doble clic para restablecer", railAriaLabel: "Redimensionar o alternar barra lateral", railTitle: "Arrastra para redimensionar, clic para alternar, doble clic para restablecer" },
+  fr: { title: "Barre latérale", toggle: "Basculer la barre latérale", togglePrimary: "Basculer la barre latérale principale", toggleSecondary: "Basculer la barre latérale secondaire", fullWidth: "Afficher en pleine largeur", restoreWidth: "Rétablir la largeur", expandDragAriaLabel: "Glisser pour déployer la barre latérale", resizeAriaLabel: "Redimensionner la barre latérale", expandDragTitle: "Glisser pour déployer, double-clic pour réinitialiser", resizeTitle: "Glisser pour redimensionner, double-clic pour réinitialiser", railAriaLabel: "Redimensionner ou basculer la barre latérale", railTitle: "Glisser pour redimensionner, cliquer pour basculer, double-clic pour réinitialiser" },
+  de: { title: "Seitenleiste", toggle: "Seitenleiste umschalten", togglePrimary: "Primäre Seitenleiste umschalten", toggleSecondary: "Sekundäre Seitenleiste umschalten", fullWidth: "Auf volle Breite erweitern", restoreWidth: "Breite wiederherstellen", expandDragAriaLabel: "Ziehen zum Erweitern der Seitenleiste", resizeAriaLabel: "Breite der Seitenleiste anpassen", expandDragTitle: "Ziehen zum Erweitern, Doppelklick zum Zurücksetzen", resizeTitle: "Ziehen zum Anpassen, Doppelklick zum Zurücksetzen", railAriaLabel: "Seitenleiste anpassen oder umschalten", railTitle: "Ziehen zum Anpassen, Klick zum Umschalten, Doppelklick zum Zurücksetzen" },
+  pt: { title: "Barra lateral", toggle: "Alternar barra lateral", togglePrimary: "Alternar barra lateral principal", toggleSecondary: "Alternar barra lateral secundária", fullWidth: "Expandir para a largura total", restoreWidth: "Restaurar largura", expandDragAriaLabel: "Arraste para expandir a barra lateral", resizeAriaLabel: "Redimensionar barra lateral", expandDragTitle: "Arraste para expandir, clique duplo para redefinir", resizeTitle: "Arraste para redimensionar, clique duplo para redefinir", railAriaLabel: "Redimensionar ou alternar barra lateral", railTitle: "Arraste para redimensionar, clique para alternar, clique duplo para redefinir" },
+  ru: { title: "Боковая панель", toggle: "Переключить боковую панель", togglePrimary: "Переключить основную боковую панель", toggleSecondary: "Переключить дополнительную боковую панель", fullWidth: "Развернуть на всю ширину", restoreWidth: "Восстановить ширину", expandDragAriaLabel: "Потяните, чтобы развернуть панель", resizeAriaLabel: "Изменить ширину боковой панели", expandDragTitle: "Потяните, чтобы развернуть, двойной клик — сброс", resizeTitle: "Потяните для изменения ширины, двойной клик — сброс", railAriaLabel: "Изменить ширину или свернуть панель", railTitle: "Потяните для ширины, клик — свернуть, двойной клик — сброс" },
+  it: { title: "Barra laterale", toggle: "Attiva/disattiva barra laterale", togglePrimary: "Attiva/disattiva barra laterale principale", toggleSecondary: "Attiva/disattiva barra laterale secondaria", fullWidth: "Espandi a tutta larghezza", restoreWidth: "Ripristina larghezza", expandDragAriaLabel: "Trascina per espandere la barra laterale", resizeAriaLabel: "Ridimensiona barra laterale", expandDragTitle: "Trascina per espandere, doppio clic per ripristinare", resizeTitle: "Trascina per ridimensionare, doppio clic per ripristinare", railAriaLabel: "Ridimensiona o comprimi barra laterale", railTitle: "Trascina per ridimensionare, clic per comprimere, doppio clic per ripristinare" },
+  ar: { title: "الشريط الجانبي", toggle: "تبديل الشريط الجانبي", togglePrimary: "تبديل الشريط الجانبي الأساسي", toggleSecondary: "تبديل الشريط الجانبي الثانوي", fullWidth: "توسيع إلى العرض الكامل", restoreWidth: "استعادة العرض", expandDragAriaLabel: "اسحب لتوسيع الشريط الجانبي", resizeAriaLabel: "تغيير عرض الشريط الجانبي", expandDragTitle: "اسحب للتوسيع، انقر مرتين لإعادة الضبط", resizeTitle: "اسحب لتغيير العرض، انقر مرتين لإعادة الضبط", railAriaLabel: "تغيير عرض الشريط الجانبي أو طيه", railTitle: "اسحب لتغيير العرض، انقر للتبديل، انقر مرتين لإعادة الضبط" },
 }
 import {
   DropdownMenu,
@@ -128,11 +137,16 @@ type SidebarContextProps = {
   maxWidth: number
   defaultWidth: number | undefined
   clampWidth: (nextWidth: number) => number
+  /** Whether the sidebar takes the whole width while open. */
+  isFullWidth: boolean
+  setIsFullWidth: (isFullWidth: boolean) => void
 }
 
 /** Without `side="double"`, `left` and `right` are the same shared state. */
 const SidebarContext = React.createContext<{
   isDouble: boolean
+  /** Side whose sidebar currently hides everything else on desktop. */
+  coveringSide: SidebarSide | null
   left: SidebarContextProps
   right: SidebarContextProps
 } | null>(null)
@@ -330,6 +344,8 @@ function useSidebarState({
   isMobile,
   openMobileSide,
   setOpenMobileSide,
+  fullWidthSide,
+  setFullWidthSide,
   wrapperRef,
   defaultOpen = true,
   open: openProp,
@@ -345,6 +361,8 @@ function useSidebarState({
   isMobile: boolean
   openMobileSide: SidebarSide | null
   setOpenMobileSide: React.Dispatch<React.SetStateAction<SidebarSide | null>>
+  fullWidthSide: SidebarSide | null
+  setFullWidthSide: React.Dispatch<React.SetStateAction<SidebarSide | null>>
   wrapperRef: React.RefObject<HTMLDivElement | null>
   defaultOpen?: boolean
   open?: boolean
@@ -368,6 +386,16 @@ function useSidebarState({
       })
     },
     [setOpenMobileSide, side]
+  )
+
+  // Kept while the sidebar is closed, so it reopens the way it was left
+  const isFullWidth = fullWidthSide === side
+  const setIsFullWidth = React.useCallback(
+    (value: boolean) =>
+      setFullWidthSide((current) =>
+        value ? side : current === side ? null : current
+      ),
+    [setFullWidthSide, side]
   )
 
   const [_width, _setWidth] = React.useState<number | null>(defaultWidth ?? null)
@@ -461,6 +489,8 @@ function useSidebarState({
       maxWidth,
       defaultWidth,
       clampWidth,
+      isFullWidth,
+      setIsFullWidth,
     }),
     [
       state,
@@ -477,6 +507,8 @@ function useSidebarState({
       maxWidth,
       defaultWidth,
       clampWidth,
+      isFullWidth,
+      setIsFullWidth,
     ]
   )
 }
@@ -555,6 +587,8 @@ function SidebarProviderRoot({
   const isMobile = useIsMobile()
   const [openMobileSide, setOpenMobileSide] =
     React.useState<SidebarSide | null>(null)
+  const [fullWidthSide, setFullWidthSide] =
+    React.useState<SidebarSide | null>(null)
   const wrapperRef = React.useRef<HTMLDivElement>(null)
 
   const optionsOf = (of: SidebarSide) => ({
@@ -563,6 +597,8 @@ function SidebarProviderRoot({
     isMobile,
     openMobileSide,
     setOpenMobileSide,
+    fullWidthSide,
+    setFullWidthSide,
     wrapperRef,
     defaultOpen: pickSide(defaultOpen, of),
     open: pickSide(open, of),
@@ -577,8 +613,12 @@ function SidebarProviderRoot({
   const ownRight = useSidebarState(optionsOf("right"))
   const right = isDouble ? ownRight : left
 
-  const toggleLeft = left.toggleSidebar
-  const toggleRight = right.toggleSidebar
+  const coveringSide =
+    !isMobile &&
+    fullWidthSide !== null &&
+    (fullWidthSide === "left" ? left : right).open
+      ? fullWidthSide
+      : null
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -590,18 +630,24 @@ function SidebarProviderRoot({
           (isRight && event.code === "KeyB"))
       ) {
         event.preventDefault()
-        if (isRight) toggleRight()
-        else toggleLeft()
+        const target = isRight ? right : left
+        if (isDouble && coveringSide && target !== (coveringSide === "left" ? left : right)) {
+          // Hidden behind the full-width one: show it rather than toggle it out of sight
+          setFullWidthSide(null)
+          target.setOpen(true)
+        } else {
+          target.toggleSidebar()
+        }
       }
     }
 
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [isDouble, toggleLeft, toggleRight])
+  }, [coveringSide, isDouble, left, right])
 
   const contextValue = React.useMemo(
-    () => ({ isDouble, left, right }),
-    [isDouble, left, right]
+    () => ({ isDouble, coveringSide, left, right }),
+    [isDouble, coveringSide, left, right]
   )
 
   return (
@@ -899,6 +945,10 @@ function SidebarResizeHandle({
   )
 }
 
+/** Hides what a full-width sidebar covers, once it has grown over it. */
+const sidebarCoveredClassName =
+  "md:invisible md:transition-[visibility] md:duration-260"
+
 function Sidebar(props: React.ComponentProps<typeof SidebarImpl>) {
   // The component's own settings reach everything it renders (parts, children, overlays)
   return (
@@ -925,9 +975,16 @@ function SidebarImpl({
   const glass = useInheritedGlass(glassProp)
   const reduceMotion = useLiquidReducedMotion()
   const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
-  const { isDouble } = useSidebarSides()
-  const { isMobile, state, openMobile, setOpenMobile, sidebarWidth } =
-    useSidebar(side)
+  const { isDouble, coveringSide } = useSidebarSides()
+  const {
+    isMobile,
+    state,
+    openMobile,
+    setOpenMobile,
+    sidebarWidth,
+    isFullWidth,
+  } = useSidebar(side)
+  const isCovered = isDouble && coveringSide !== null && coveringSide !== side
   const isRtl = useDirection() === "rtl"
   const instanceCtx = React.useMemo(
     () => ({ side, collapsible }),
@@ -948,7 +1005,18 @@ function SidebarImpl({
           data-glass={glass ? "true" : "false"}
           className={cn(
             "relative isolate flex h-full min-h-0 w-(--sidebar-width) shrink-0 flex-col overflow-clip bg-transparent text-sidebar-foreground",
-            className
+            "z-0",
+            !reduceMotion &&
+              "transition-[width,margin,z-index] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[resizing=true]/sidebar-wrapper:transition-none",
+            className,
+            // The negative margin keeps the content beside it where it is
+            isFullWidth && [
+              "z-20 w-full",
+              side === "left"
+                ? "me-[calc(var(--sidebar-width)-100%)]"
+                : "ms-[calc(var(--sidebar-width)-100%)]",
+            ],
+            isCovered && sidebarCoveredClassName
           )}
           {...liquidOpaqueSurfaceProps(!glass)}
           {...props}
@@ -956,7 +1024,7 @@ function SidebarImpl({
         >
           <SidebarGlassLayer glass={glass} variant={variant} />
           <OverGlass opaque={!glass}>{children}</OverGlass>
-          {showBuiltInResizeHandle ? (
+          {showBuiltInResizeHandle && !isFullWidth ? (
             <SidebarResizeHandle side={side} variant={variant} inline />
           ) : null}
         </div>
@@ -985,7 +1053,10 @@ function SidebarImpl({
             showCloseButton={false}
             className={cn(
               "p-0 text-sidebar-foreground",
-              isHorizontalMobileSide && "w-(--sidebar-width)"
+              isHorizontalMobileSide && "w-(--sidebar-width)",
+              !reduceMotion && "transition-[transform,opacity,width,max-width]",
+              isFullWidth &&
+                "data-[side=left]:w-full data-[side=left]:max-w-full data-[side=right]:w-full data-[side=right]:max-w-full"
             )}
             style={
               isHorizontalMobileSide
@@ -1009,10 +1080,16 @@ function SidebarImpl({
     )
   }
 
+  const isFull = isFullWidth && state === "expanded"
+
   return (
     <SidebarInstanceContext.Provider value={instanceCtx}>
       <div
-        className="group peer hidden text-sidebar-foreground md:block"
+        className={cn(
+          "group peer hidden text-sidebar-foreground md:block",
+          isCovered && sidebarCoveredClassName
+        )}
+        data-full-width={isFull ? "true" : undefined}
         data-state={state}
         data-collapsible={state === "collapsed" ? collapsible : ""}
         data-variant={variant}
@@ -1042,14 +1119,16 @@ function SidebarImpl({
           data-slot="sidebar-container"
           data-side={side}
           className={cn(
-            "fixed inset-y-0 z-10 hidden w-(--sidebar-width) transition-[inset-inline-start,inset-inline-end,width] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[resizing=true]/sidebar-wrapper:transition-none motion-reduce:transition-none",
+            "fixed inset-y-0 z-10 hidden w-(--sidebar-width) transition-[inset-inline-start,inset-inline-end,width,z-index] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[resizing=true]/sidebar-wrapper:transition-none motion-reduce:transition-none",
             reduceMotion && "transition-none",
             "data-[side=left]:start-0 data-[side=left]:group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]",
             "data-[side=right]:end-0 data-[side=right]:group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)] md:flex",
             variant === "floating" || variant === "inset"
               ? "p-2.5 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(5)))]"
               : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-e group-data-[side=left]:border-black/[0.07] group-data-[side=right]:border-s group-data-[side=right]:border-black/[0.07] dark:group-data-[side=left]:border-white/[0.1] dark:group-data-[side=right]:border-white/[0.1]",
-            className
+            className,
+            // Grows over the content, which keeps its layout underneath
+            isFull && "z-20 w-full"
           )}
           {...props}
         >
@@ -1067,7 +1146,7 @@ function SidebarImpl({
             <SidebarGlassLayer glass={glass} variant={variant} />
             <OverGlass opaque={!glass}>{children}</OverGlass>
           </div>
-          {showBuiltInResizeHandle ? (
+          {showBuiltInResizeHandle && !isFull ? (
             <SidebarResizeHandle side={side} variant={variant} />
           ) : null}
         </div>
@@ -1115,6 +1194,45 @@ function SidebarTrigger({
           : side === "right"
             ? t.toggleSecondary
             : t.togglePrimary}
+      </span>
+    </Button>
+  )
+}
+
+/** Expands the sidebar over everything beside it, and back on the next press. */
+function SidebarFullWidthTrigger({
+  side,
+  className,
+  onClick,
+  ...props
+}: React.ComponentProps<typeof Button> & {
+  /** Sidebar to expand. Defaults to the `Sidebar` the trigger is in. */
+  side?: SidebarSide
+}) {
+  const { isFullWidth, setIsFullWidth } = useSidebar(side)
+  const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
+
+  return (
+    <Button
+      data-sidebar="full-width-trigger"
+      data-slot="sidebar-full-width-trigger"
+      variant="ghost"
+      size="icon-sm"
+      className={cn(
+        "shrink-0 rounded-full group-data-[collapsible=icon]:hidden",
+        // A sheet from the top or bottom already spans the screen
+        "[[data-mobile=true]:is([data-side=top],[data-side=bottom])_&]:hidden",
+        className
+      )}
+      onClick={(event) => {
+        onClick?.(event)
+        setIsFullWidth(!isFullWidth)
+      }}
+      {...props}
+    >
+      {isFullWidth ? <Minimize2Icon /> : <Maximize2Icon />}
+      <span className="sr-only">
+        {isFullWidth ? t.restoreWidth : t.fullWidth}
       </span>
     </Button>
   )
@@ -1247,7 +1365,7 @@ function SidebarRail({
       }}
       title={t.railTitle}
       className={cn(
-        "absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear group-data-[side=left]:-end-4 group-data-[side=right]:start-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] after:rounded-full hover:after:bg-(--liquid-blue)/45 data-[resizing=true]:after:bg-(--liquid-blue) sm:flex ltr:-translate-x-1/2 rtl:translate-x-1/2",
+        "group-data-[full-width=true]:hidden absolute inset-y-0 z-20 hidden w-4 touch-none transition-all ease-linear group-data-[side=left]:-end-4 group-data-[side=right]:start-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] after:rounded-full hover:after:bg-(--liquid-blue)/45 data-[resizing=true]:after:bg-(--liquid-blue) sm:flex ltr:-translate-x-1/2 rtl:translate-x-1/2",
         "cursor-col-resize",
         "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize rtl:[[data-side=left][data-state=collapsed]_&]:cursor-w-resize rtl:[[data-side=right][data-state=collapsed]_&]:cursor-e-resize",
         "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:start-full hover:group-data-[collapsible=offcanvas]:bg-black/[0.04] dark:hover:group-data-[collapsible=offcanvas]:bg-white/[0.06]",
@@ -1288,7 +1406,8 @@ function SidebarInsetImpl({
   ...props
 }: SidebarInsetProps) {
   const glass = useInheritedGlass(glassProp)
-  const isDouble = React.useContext(SidebarContext)?.isDouble
+  const sides = React.useContext(SidebarContext)
+  const isDouble = sides?.isDouble
   return (
     <main
       data-slot="sidebar-inset"
@@ -1312,7 +1431,8 @@ function SidebarInsetImpl({
         // Same elevation as the floating glass Sidebar panel, shown whenever the
         // inset sits beside a floating / inset sidebar (desktop only: on phones it is flush).
         "md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]",
-        className
+        className,
+        sides?.coveringSide && sidebarCoveredClassName
       )}
       {...liquidOpaqueSurfaceProps(!glass)}
       {...props}
@@ -2005,6 +2125,7 @@ export {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarFullWidthTrigger,
   SidebarGroup,
   SidebarGroupAction,
   SidebarGroupContent,

@@ -121,6 +121,10 @@ Main content container (`<main>`). Shares the `large` Liquid Glass surface (`Liq
 
 Forwards all `Button` props. Pass `<SidebarTrigger glass />` outside glass containers; automatically switches to Over-Glass inside `SidebarInset`. Under `side="double"`, pass `side="left"` or `side="right"` to choose which sidebar it toggles.
 
+### `SidebarFullWidthTrigger`
+
+Optional. Place it anywhere inside a `Sidebar`, such as the end of `SidebarHeader`: the first press expands that sidebar to the full width, the next one restores it, on desktop and mobile. Without it the sidebar has no full-width button. Forwards all `Button` props; to use your own control, call `setIsFullWidth` from `useSidebar()`.
+
 {/* i18n:auto */}
 
 ## Language & Text
@@ -138,6 +142,8 @@ Forwards all `Button` props. Pass `<SidebarTrigger glass />` outside glass conta
 | `toggle` | Toggle Sidebar |
 | `togglePrimary` | Toggle Primary Sidebar |
 | `toggleSecondary` | Toggle Secondary Sidebar |
+| `fullWidth` | Expand to Full Width |
+| `restoreWidth` | Restore Width |
 | `expandDragAriaLabel` | Drag to expand sidebar |
 | `resizeAriaLabel` | Resize sidebar |
 | `expandDragTitle` | Drag to expand sidebar, double-click to reset |

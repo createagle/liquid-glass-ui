@@ -121,6 +121,10 @@ Conteneur de contenu principal (`<main>`). Partage la surface Liquid Glass `larg
 
 Transmet toutes les props de `Button`. Passez `<SidebarTrigger glass />` hors des conteneurs en verre ; bascule automatiquement en Over-Glass dans `SidebarInset`. Avec `side="double"`, passez `side="left"` ou `side="right"` pour choisir la barre à basculer.
 
+### `SidebarFullWidthTrigger`
+
+Facultatif. Placez-le où vous voulez dans un `Sidebar`, par exemple à la fin de `SidebarHeader` : un premier appui étend cette barre sur toute la largeur, le suivant la rétablit, sur ordinateur et mobile. Sans lui, la barre n'a pas de bouton pleine largeur. Transmet toutes les props de `Button` ; pour votre propre contrôle, appelez `setIsFullWidth` depuis `useSidebar()`.
+
 {/* i18n:auto */}
 
 ## Langue et textes
@@ -138,6 +142,8 @@ Transmet toutes les props de `Button`. Passez `<SidebarTrigger glass />` hors de
 | `toggle` | Basculer la barre latérale |
 | `togglePrimary` | Basculer la barre latérale principale |
 | `toggleSecondary` | Basculer la barre latérale secondaire |
+| `fullWidth` | Afficher en pleine largeur |
+| `restoreWidth` | Rétablir la largeur |
 | `expandDragAriaLabel` | Glisser pour déployer la barre latérale |
 | `resizeAriaLabel` | Redimensionner la barre latérale |
 | `expandDragTitle` | Glisser pour déployer, double-clic pour réinitialiser |
