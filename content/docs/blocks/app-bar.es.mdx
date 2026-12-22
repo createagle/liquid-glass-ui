@@ -95,6 +95,53 @@ La barra de pestañas flota sobre la página, así que el contenido pasa por deb
 />
 ```
 
+## Accesorios de página
+
+`AppBarAccessory` coloca un control de una página concreta en la barra de pestañas móvil, como la barra «En reproducción» de Música en iOS. Escríbelo en cualquier lugar de esa página; `AppBar` puede seguir en tu layout y el accesorio desaparece al salir de la página.
+
+- **En reposo**: una cápsula de cristal sobre la barra de pestañas.
+- **Al desplazarse hacia abajo**: la barra se pliega en un botón redondo con el icono de la página actual y el accesorio baja a su lado. Con `title`, el control se separa: se convierte en un botón redondo al final y el título aparece en el centro.
+- **Después permanece plegada**, también al desplazarse hacia arriba y en la siguiente página con accesorio. Se abre de nuevo al tocar el botón redondo o al volver hasta el principio de la página.
+
+<ComponentPreview name="app-bar-accessory" />
+
+```tsx
+// app/articles/[slug]/page.tsx
+<AppBarAccessory title={article.title}>
+  <ArticleToc />
+</AppBarAccessory>
+```
+
+Con `title`, en el botón redondo solo quedan los primeros 38px de los hijos, así que empieza la fila con un icono. Sin él, los hijos ocupan todo el centro. Para dar estilo a cada estado, usa `group-data-minimized/app-bar:` o la variable `--app-bar-minimized`, que va de 0 a 1 con la animación. `--app-bar-bottom` incluye el accesorio. En escritorio no hay barra de pestañas, así que no se muestra.
+
+### Inicio, centro y final
+
+Como en iOS, la fila plegada se compone de tres piezas de cristal independientes:
+
+- **Inicio**: la propia barra de pestañas; plegada, el icono de la página actual.
+- **Centro**: el `AppBarAccessory`, en reposo sobre la barra de pestañas.
+- **Final**: botones redondos con icono. Un elemento con `detached` (p. ej. la búsqueda) es una pestaña normal en reposo y se separa de la barra al plegarse. El control de un accesorio con `title` también acaba aquí. `placement="end"` coloca un botón de la página siempre junto a la barra.
+
+<ComponentPreview name="app-bar-slots" />
+
+```tsx
+// Layout: la búsqueda es una pestaña en reposo y se separa al plegarse la barra
+const items: AppBarItem[] = [
+  // …
+  { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+]
+
+// Página: un reproductor en el centro y el botón propio de la página al final
+<AppBarAccessory>
+  <MiniPlayer />
+</AppBarAccessory>
+<AppBarAccessory placement="end">
+  <AppBarTab icon={<BookmarkIcon />} label="Save" onClick={save} />
+</AppBarAccessory>
+```
+
+Para que un elemento esté separado también en reposo, como en iOS 26, usa `detached: "always"`. `detached` solo afecta al móvil; en la barra de escritorio el elemento es un enlace normal. Para un botón que no es un enlace (p. ej. el que abre un `Command`), usa `placement="end"` con un `AppBarTab`; en el layout aparece en todas las páginas. La barra solo se pliega en páginas con un `AppBarAccessory`, en cualquier `placement`.
+
 ## Props API
 
 ### `AppBar`
@@ -111,7 +158,7 @@ La barra de pestañas flota sobre la página, así que el contenido pasa por deb
 | `glass` | `boolean` | `true` | Barras de Liquid Glass; `glass={false}` es 100% opaco |
 | `disableMotion` | `boolean` | `false` | Desactiva los resortes, el arrastre y la refracción del indicador |
 | `className` | `string` | — | Contenedor de la barra de escritorio, por ejemplo `max-w-7xl` para alinearla con el contenido |
-| `tabBarClassName` | `string` | — | Cápsula de la barra de pestañas |
+| `tabBarClassName` | `string` | — | Barra de pestañas móvil, p. ej. `max-w-lg` para ensancharla |
 
 ### `AppBarItem`
 
@@ -122,6 +169,7 @@ La barra de pestañas flota sobre la página, así que el contenido pasa por deb
 | `icon` | `ReactNode` | — | Icono en la barra de pestañas |
 | `show` | `'desktop' \| 'mobile'` | — | Solo en escritorio o solo en teléfonos; ambos si se omite |
 | `featured` | `boolean` | `false` | Eleva el icono sobre la barra de pestañas en un bloque con el color de acento |
+| `detached` | `boolean \| 'always'` | `false` | Móvil: pestaña normal que, al plegarse la barra, se separa como botón redondo con icono al final de la fila (iOS 27); con `"always"` está separada también en reposo (iOS 26). En escritorio es un enlace normal |
 | `exact` | `boolean` | `false` | Actual solo en esta ruta exacta, no en las páginas inferiores |
 
 ### `AppBarTab`
@@ -133,6 +181,16 @@ También acepta todas las props de `<button>`.
 | `icon` | `ReactNode` | — | Icono |
 | `label` | `ReactNode` | — | Texto |
 | `active` | `boolean` | `false` | Muestra la celda como seleccionada |
+
+### `AppBarAccessory`
+
+También acepta todas las props de `<div>`.
+
+| Prop | Tipo | Por defecto | Descripción |
+| :--- | :--- | :--- | :--- |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` está sobre la barra de pestañas y, al plegarse, en el centro; `end` es un botón redondo siempre visible junto a la barra |
+| `title` | `ReactNode` | — | Se muestra en el centro al plegarse; los hijos se convierten en un botón redondo con su icono al final. Sin él ocupan todo el centro. Solo para `center` |
+| `children` | `ReactNode` | — | El control en sí, p. ej. un índice |
 
 {/* i18n:auto */}
 
@@ -148,3 +206,4 @@ También acepta todas las props de `<button>`.
 | Clave | Texto integrado (Español) |
 | :--- | :--- |
 | `label` | Navegación principal |
+| `expand` | Mostrar navegación |

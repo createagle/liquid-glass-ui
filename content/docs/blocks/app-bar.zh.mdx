@@ -97,6 +97,53 @@ export function SiteNavigation() {
 />
 ```
 
+## 页面附件
+
+`AppBarAccessory` 把某个页面自己的控件放到手机标签栏上，类似 iOS 音乐的「正在播放」条。写在该页面的任意位置即可，`AppBar` 仍留在布局里；离开页面时附件随之消失。
+
+- **静止时**：一条玻璃胶囊，浮在标签栏上方。
+- **向下滚动**：标签栏收成只有当前页图标的圆钮，附件落到同一行。传了 `title` 时，控件会分出去：缩成右边单独的圆钮，中间显示标题。
+- **之后一直保持收缩**：向上滚动或进入下一个带附件的页面都不会展开，点左侧圆钮或滚回最顶部才复原。
+
+<ComponentPreview name="app-bar-accessory" />
+
+```tsx
+// app/articles/[slug]/page.tsx
+<AppBarAccessory title={article.title}>
+  <ArticleToc />
+</AppBarAccessory>
+```
+
+传了 `title` 时，圆钮里只保留子元素开头的 38px，所以这一行应以图标开头；不传则子元素收缩后占满中间。需要自己控制两种状态的样式时，用 `group-data-minimized/app-bar:`，或随动画从 0 变到 1 的变量 `--app-bar-minimized`。`--app-bar-bottom` 已包含附件的高度。桌面端没有标签栏，因此不显示附件。
+
+### 左、中、右三个位置
+
+和 iOS 一样，收缩后这一行由三块独立的玻璃组成：
+
+- **左**：标签栏本身，收缩后是当前页的图标。
+- **中**：`AppBarAccessory`，静止时在标签栏上方。
+- **右**：圆形图标按钮。给导航项加 `detached`（如搜索），它平时是标签栏里普通的一格，收缩时从栏里分出来；带 `title` 的附件，它的控件收缩后也在这里。在页面里写 `placement="end"` 的按钮则始终显示在标签栏旁边。
+
+<ComponentPreview name="app-bar-slots" />
+
+```tsx
+// 布局：搜索平时在标签栏里，收缩时分到右侧
+const items: AppBarItem[] = [
+  // …
+  { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+]
+
+// 页面：中间是播放条，右侧是这一页自己的按钮
+<AppBarAccessory>
+  <MiniPlayer />
+</AppBarAccessory>
+<AppBarAccessory placement="end">
+  <AppBarTab icon={<BookmarkIcon />} label="Save" onClick={save} />
+</AppBarAccessory>
+```
+
+想让某一项平时也和标签栏分开（iOS 26 的样式），写 `detached: "always"`。`detached` 只影响手机端，在桌面顶栏里仍是普通链接。右侧按钮不是链接时（如打开 `Command`），用 `placement="end"` 配合 `AppBarTab`；写在布局里就对所有页面生效。页面里有 `AppBarAccessory`（中间或右边都可以）时，标签栏才会随滚动收缩。
+
 ## Props API
 
 ### `AppBar`
@@ -113,7 +160,7 @@ export function SiteNavigation() {
 | `glass` | `boolean` | `true` | 液态玻璃；`glass={false}` 为 100% 不透明 |
 | `disableMotion` | `boolean` | `false` | 关闭指示器的弹簧、拖动与折射 |
 | `className` | `string` | — | 桌面顶栏容器，如用 `max-w-7xl` 与内容对齐 |
-| `tabBarClassName` | `string` | — | 手机标签栏胶囊 |
+| `tabBarClassName` | `string` | — | 手机标签栏，如用 `max-w-lg` 加宽 |
 
 ### `AppBarItem`
 
@@ -124,6 +171,7 @@ export function SiteNavigation() {
 | `icon` | `ReactNode` | — | 手机标签栏里的图标 |
 | `show` | `'desktop' \| 'mobile'` | — | 只在桌面端或只在手机端显示；不传则两端都显示 |
 | `featured` | `boolean` | `false` | 在手机标签栏里用强调色图标块凸出显示 |
+| `detached` | `boolean \| 'always'` | `false` | 手机端平时是标签栏里的一格，收缩时分出去成为右侧的圆形图标按钮（iOS 27）；`"always"` 平时也分开（iOS 26）。桌面端仍是普通链接 |
 | `exact` | `boolean` | `false` | 只在路径完全一致时为当前项，不含其下级页面 |
 
 ### `AppBarTab`
@@ -135,6 +183,16 @@ export function SiteNavigation() {
 | `icon` | `ReactNode` | — | 图标 |
 | `label` | `ReactNode` | — | 文字 |
 | `active` | `boolean` | `false` | 显示为选中状态 |
+
+### `AppBarAccessory`
+
+同时支持 `<div>` 的全部属性。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` 在标签栏上方，收缩后落到中间；`end` 是标签栏旁边始终显示的圆形按钮 |
+| `title` | `ReactNode` | — | 收缩后显示在中间，子元素缩成右边单独的圆钮，只剩图标；不传则子元素占满中间。仅用于 `center` |
+| `children` | `ReactNode` | — | 控件本身，如文章目录 |
 
 {/* i18n:auto */}
 
@@ -150,3 +208,4 @@ export function SiteNavigation() {
 | 键 | 内置文案（简体中文） |
 | :--- | :--- |
 | `label` | 主导航 |
+| `expand` | 展开导航 |

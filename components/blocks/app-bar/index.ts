@@ -1,4 +1,9 @@
 export {
+  AppBarAccessory,
+  type AppBarAccessoryPlacement,
+  type AppBarAccessoryProps,
+} from "./accessory"
+export {
   AppBar,
   AppBarTab,
   type AppBarItem,

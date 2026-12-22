@@ -95,6 +95,53 @@ The tab bar floats above the page, so content passes under it while scrolling.
 />
 ```
 
+## Page Accessories
+
+`AppBarAccessory` puts a control of one page on the phone tab bar, like the "Now Playing" bar of iOS Music. Render it anywhere in that page; the `AppBar` can stay in your layout, and the accessory goes away with the page.
+
+- **At rest**: a glass capsule above the tab bar.
+- **Scrolling down**: the tab bar folds into a round button with the icon of the current page, and the accessory comes down beside it. With a `title`, the control splits off: it becomes a round button at the end, and the title appears in the middle.
+- **It stays folded from then on**, while scrolling up and on the next page with an accessory too. Tapping the round button or scrolling back to the very top opens the bar again.
+
+<ComponentPreview name="app-bar-accessory" />
+
+```tsx
+// app/articles/[slug]/page.tsx
+<AppBarAccessory title={article.title}>
+  <ArticleToc />
+</AppBarAccessory>
+```
+
+With a `title`, the first 38px of the children are what remains in the round button, so start the row with an icon. Without one, the children keep the middle to themselves. To style the two states yourself, use `group-data-minimized/app-bar:` or the `--app-bar-minimized` variable, which runs from 0 to 1 with the animation. `--app-bar-bottom` includes the accessory. Desktop has no tab bar, so nothing is shown there.
+
+### Start, Center and End
+
+As in iOS, the minimized row is made of three separate pieces of glass:
+
+- **Start**: the tab bar itself, once minimized the icon of the current page.
+- **Center**: the `AppBarAccessory`, above the tab bar at rest.
+- **End**: round icon buttons. An item marked as `detached` (e.g. search) is an ordinary tab at rest and splits off when the bar is minimized. The control of an accessory with a `title` ends up here too. `placement="end"` puts a button of the page beside the bar at all times.
+
+<ComponentPreview name="app-bar-slots" />
+
+```tsx
+// Layout: search is a tab at rest and splits off when the bar is minimized
+const items: AppBarItem[] = [
+  // …
+  { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+]
+
+// Page: a player in the center, the page's own button at the end
+<AppBarAccessory>
+  <MiniPlayer />
+</AppBarAccessory>
+<AppBarAccessory placement="end">
+  <AppBarTab icon={<BookmarkIcon />} label="Save" onClick={save} />
+</AppBarAccessory>
+```
+
+To set an item apart from the open bar too, as in iOS 26, use `detached: "always"`. `detached` only matters on phones; in the desktop bar the item is an ordinary link. For a button that is not a link (e.g. one that opens a `Command`), use `placement="end"` with an `AppBarTab`; in the layout it is there on every page. The bar only minimizes on pages with an `AppBarAccessory`, at either `placement`.
+
 ## Props API
 
 ### `AppBar`
@@ -111,7 +158,7 @@ The tab bar floats above the page, so content passes under it while scrolling.
 | `glass` | `boolean` | `true` | Liquid Glass bars; `glass={false}` is 100% opaque |
 | `disableMotion` | `boolean` | `false` | Disables the indicator's springs, dragging and refraction |
 | `className` | `string` | — | Desktop bar container, such as `max-w-7xl` to line up with your content |
-| `tabBarClassName` | `string` | — | Phone tab bar capsule |
+| `tabBarClassName` | `string` | — | Phone tab bar, e.g. `max-w-lg` to make it wider |
 
 ### `AppBarItem`
 
@@ -122,6 +169,7 @@ The tab bar floats above the page, so content passes under it while scrolling.
 | `icon` | `ReactNode` | — | Icon in the phone tab bar |
 | `show` | `'desktop' \| 'mobile'` | — | Only on desktop or only on phones; both when omitted |
 | `featured` | `boolean` | `false` | Raises the icon out of the phone tab bar on an accent tile |
+| `detached` | `boolean \| 'always'` | `false` | Phones: an ordinary tab that splits off as a round icon button at the end of the row when the bar is minimized (iOS 27); `"always"` sets it apart at rest too (iOS 26). An ordinary link on desktop |
 | `exact` | `boolean` | `false` | Current only on this exact path, not on pages below it |
 
 ### `AppBarTab`
@@ -133,6 +181,16 @@ Also accepts every `<button>` prop.
 | `icon` | `ReactNode` | — | Icon |
 | `label` | `ReactNode` | — | Text |
 | `active` | `boolean` | `false` | Draws the cell as selected |
+
+### `AppBarAccessory`
+
+Also accepts all `<div>` props.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` is above the tab bar and in the middle once minimized; `end` is a round button beside the tab bar at all times |
+| `title` | `ReactNode` | — | Shown in the middle once minimized; the children then become a round button with their icon at the end. Without it they keep the middle to themselves. Only for `center` |
+| `children` | `ReactNode` | — | The control itself, e.g. a table of contents |
 
 {/* i18n:auto */}
 
@@ -148,3 +206,4 @@ Also accepts every `<button>` prop.
 | Key | Built-in text (English) |
 | :--- | :--- |
 | `label` | Main navigation |
+| `expand` | Show navigation |

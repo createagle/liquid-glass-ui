@@ -95,6 +95,53 @@ export function SiteNavigation() {
 />
 ```
 
+## ページのアクセサリ
+
+`AppBarAccessory` は、特定のページのコントロールをモバイルのタブバーに載せます。iOS ミュージックの「再生中」バーと同じ考え方です。そのページのどこに書いてもよく、`AppBar` はレイアウトに置いたままで構いません。ページを離れるとアクセサリも消えます。
+
+- **静止時**：タブバーの上に浮かぶガラスのカプセル。
+- **下にスクロール**：タブバーは現在のページのアイコンだけの丸いボタンに縮み、アクセサリが同じ行に下りてきます。`title` を渡すとコントロールが分かれ、右端の独立した丸いボタンになり、中央にタイトルが表示されます。
+- **その後は縮んだまま**：上にスクロールしても、アクセサリのある次のページに移動しても開きません。左の丸いボタンをタップするか、ページの一番上まで戻ると元に戻ります。
+
+<ComponentPreview name="app-bar-accessory" />
+
+```tsx
+// app/articles/[slug]/page.tsx
+<AppBarAccessory title={article.title}>
+  <ArticleToc />
+</AppBarAccessory>
+```
+
+`title` を渡すと、丸いボタンには子要素の先頭 38px だけが残るため、行の先頭にはアイコンを置いてください。渡さない場合、縮んだあとの子要素は中央いっぱいに表示されます。2 つの状態を自分でスタイルするには `group-data-minimized/app-bar:` か、アニメーションに合わせて 0 から 1 に変わる変数 `--app-bar-minimized` を使います。`--app-bar-bottom` にはアクセサリの高さも含まれます。デスクトップにはタブバーがないため表示されません。
+
+### 左・中央・右の 3 つの位置
+
+iOS と同じく、縮んだあとのこの行は 3 つの独立したガラスで構成されます。
+
+- **左**：タブバー本体。縮むと現在のページのアイコンになります。
+- **中央**：`AppBarAccessory`。静止時はタブバーの上にあります。
+- **右**：丸いアイコンボタン。`detached` を付けた項目（検索など）は、静止時はタブバー内の普通のタブで、縮むときにバーから分かれます。`title` 付きアクセサリのコントロールも、縮むとここに入ります。ページで `placement="end"` を使うと、ボタンが常にタブバーの横に表示されます。
+
+<ComponentPreview name="app-bar-slots" />
+
+```tsx
+// レイアウト：検索は静止時はタブバーの中にあり、縮むと右に分かれる
+const items: AppBarItem[] = [
+  // …
+  { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+]
+
+// ページ：中央に再生バー、右にこのページ専用のボタン
+<AppBarAccessory>
+  <MiniPlayer />
+</AppBarAccessory>
+<AppBarAccessory placement="end">
+  <AppBarTab icon={<BookmarkIcon />} label="Save" onClick={save} />
+</AppBarAccessory>
+```
+
+iOS 26 のように静止時も切り離しておくには `detached: "always"` を使います。`detached` はモバイルでのみ有効で、デスクトップのバーでは通常のリンクです。リンクではないボタン（`Command` を開くなど）には、`placement="end"` と `AppBarTab` を組み合わせます。レイアウトに書けばすべてのページに表示されます。タブバーが縮むのは、`AppBarAccessory` があるページだけです（`placement` はどちらでも構いません）。
+
 ## Props API
 
 ### `AppBar`
@@ -111,7 +158,7 @@ export function SiteNavigation() {
 | `glass` | `boolean` | `true` | Liquid Glass。`glass={false}` で 100% 不透明 |
 | `disableMotion` | `boolean` | `false` | インジケータのスプリング、ドラッグ、屈折を無効化 |
 | `className` | `string` | — | デスクトップバーのコンテナ。`max-w-7xl` などでコンテンツと揃えます |
-| `tabBarClassName` | `string` | — | モバイルタブバーのカプセル |
+| `tabBarClassName` | `string` | — | モバイルのタブバー。`max-w-lg` で幅を広げるなど |
 
 ### `AppBarItem`
 
@@ -122,6 +169,7 @@ export function SiteNavigation() {
 | `icon` | `ReactNode` | — | モバイルタブバーのアイコン |
 | `show` | `'desktop' \| 'mobile'` | — | デスクトップのみ、またはモバイルのみ表示。省略時は両方 |
 | `featured` | `boolean` | `false` | モバイルタブバーでアクセントカラーのタイルに載せて浮き上がらせる |
+| `detached` | `boolean \| 'always'` | `false` | モバイルでは静止時は普通のタブで、縮むと行末の丸いアイコンボタンとして分かれる（iOS 27）。`"always"` は静止時も切り離す（iOS 26）。デスクトップでは通常のリンク |
 | `exact` | `boolean` | `false` | パスが完全に一致するときだけ現在の項目にし、下位ページは含めない |
 
 ### `AppBarTab`
@@ -133,6 +181,16 @@ export function SiteNavigation() {
 | `icon` | `ReactNode` | — | アイコン |
 | `label` | `ReactNode` | — | テキスト |
 | `active` | `boolean` | `false` | 選択状態で表示 |
+
+### `AppBarAccessory`
+
+`<div>` の全プロパティも受け取ります。
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` はタブバーの上にあり、縮むと中央に入ります。`end` はタブバーの横に常に表示される丸いボタンです |
+| `title` | `ReactNode` | — | 縮んだときに中央に表示され、子要素は右端でアイコンだけの丸いボタンになります。渡さない場合、子要素は中央いっぱいに表示されます。`center` 専用 |
+| `children` | `ReactNode` | — | コントロール本体（記事の目次など） |
 
 {/* i18n:auto */}
 
@@ -148,3 +206,4 @@ export function SiteNavigation() {
 | キー | 組み込みテキスト（日本語） |
 | :--- | :--- |
 | `label` | メインナビゲーション |
+| `expand` | ナビゲーションを表示 |

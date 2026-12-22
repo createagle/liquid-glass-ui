@@ -1010,6 +1010,20 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 720,
     tabletHeight: 560,
   },
+  'app-bar-accessory': {
+    title: 'Tab Bar Accessory',
+    filePath: 'components/demos/app-bar-demos.tsx',
+    exportName: 'AppBarAccessoryDemo',
+    mobileHeight: 720,
+    tabletHeight: 560,
+  },
+  'app-bar-slots': {
+    title: 'Start, Center and End',
+    filePath: 'components/demos/app-bar-demos.tsx',
+    exportName: 'AppBarSlotsDemo',
+    mobileHeight: 720,
+    tabletHeight: 560,
+  },
   'sidebar-liquid-hero': {
     title: 'Floating Liquid Glass Sidebar',
     filePath: 'components/demos/sidebar-demos.tsx',

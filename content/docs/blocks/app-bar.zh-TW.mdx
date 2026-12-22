@@ -97,6 +97,53 @@ export function SiteNavigation() {
 />
 ```
 
+## 頁面附件
+
+`AppBarAccessory` 把某個頁面自己的控制項放到手機標籤列上，類似 iOS 音樂的「播放中」列。寫在該頁面的任意位置即可，`AppBar` 仍留在版面配置裡；離開頁面時附件隨之消失。
+
+- **靜止時**：一條玻璃膠囊，浮在標籤列上方。
+- **向下捲動**：標籤列收成只有目前頁面圖示的圓鈕，附件落到同一行。傳了 `title` 時，控制項會分出去：縮成右邊單獨的圓鈕，中間顯示標題。
+- **之後一直保持收縮**：向上捲動或進入下一個帶附件的頁面都不會展開，點左側圓鈕或捲回最頂部才復原。
+
+<ComponentPreview name="app-bar-accessory" />
+
+```tsx
+// app/articles/[slug]/page.tsx
+<AppBarAccessory title={article.title}>
+  <ArticleToc />
+</AppBarAccessory>
+```
+
+傳了 `title` 時，圓鈕裡只保留子元素開頭的 38px，所以這一行應以圖示開頭；不傳則子元素收縮後佔滿中間。需要自己控制兩種狀態的樣式時，用 `group-data-minimized/app-bar:`，或隨動畫從 0 變到 1 的變數 `--app-bar-minimized`。`--app-bar-bottom` 已包含附件的高度。桌面端沒有標籤列，因此不顯示附件。
+
+### 左、中、右三個位置
+
+和 iOS 一樣，收縮後這一行由三塊獨立的玻璃組成：
+
+- **左**：標籤列本身，收縮後是目前頁面的圖示。
+- **中**：`AppBarAccessory`，靜止時在標籤列上方。
+- **右**：圓形圖示按鈕。給導覽項目加 `detached`（如搜尋），它平時是標籤列裡普通的一格，收縮時從列裡分出來；帶 `title` 的附件，它的控制項收縮後也在這裡。在頁面裡寫 `placement="end"` 的按鈕則始終顯示在標籤列旁邊。
+
+<ComponentPreview name="app-bar-slots" />
+
+```tsx
+// 版面配置：搜尋平時在標籤列裡，收縮時分到右側
+const items: AppBarItem[] = [
+  // …
+  { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+]
+
+// 頁面：中間是播放列，右側是這一頁自己的按鈕
+<AppBarAccessory>
+  <MiniPlayer />
+</AppBarAccessory>
+<AppBarAccessory placement="end">
+  <AppBarTab icon={<BookmarkIcon />} label="Save" onClick={save} />
+</AppBarAccessory>
+```
+
+想讓某一項平時也和標籤列分開（iOS 26 的樣式），寫 `detached: "always"`。`detached` 只影響手機端，在桌面頂欄裡仍是一般連結。右側按鈕不是連結時（如開啟 `Command`），用 `placement="end"` 搭配 `AppBarTab`；寫在版面配置裡就對所有頁面生效。頁面裡有 `AppBarAccessory`（中間或右邊都可以）時，標籤列才會隨捲動收縮。
+
 ## Props API
 
 ### `AppBar`
@@ -113,7 +160,7 @@ export function SiteNavigation() {
 | `glass` | `boolean` | `true` | 液態玻璃；`glass={false}` 為 100% 不透明 |
 | `disableMotion` | `boolean` | `false` | 關閉指示器的彈簧、拖曳與折射 |
 | `className` | `string` | — | 桌面頂欄容器，如用 `max-w-7xl` 與內容對齊 |
-| `tabBarClassName` | `string` | — | 手機標籤列膠囊 |
+| `tabBarClassName` | `string` | — | 手機標籤列，如用 `max-w-lg` 加寬 |
 
 ### `AppBarItem`
 
@@ -124,6 +171,7 @@ export function SiteNavigation() {
 | `icon` | `ReactNode` | — | 手機標籤列裡的圖示 |
 | `show` | `'desktop' \| 'mobile'` | — | 只在桌面端或只在手機端顯示；不傳則兩端都顯示 |
 | `featured` | `boolean` | `false` | 在手機標籤列裡用強調色圖示塊凸出顯示 |
+| `detached` | `boolean \| 'always'` | `false` | 手機端平時是標籤列裡的一格，收縮時分出去成為右側的圓形圖示按鈕（iOS 27）；`"always"` 平時也分開（iOS 26）。桌面端仍是一般連結 |
 | `exact` | `boolean` | `false` | 只在路徑完全一致時為目前項目，不含其下層頁面 |
 
 ### `AppBarTab`
@@ -135,6 +183,16 @@ export function SiteNavigation() {
 | `icon` | `ReactNode` | — | 圖示 |
 | `label` | `ReactNode` | — | 文字 |
 | `active` | `boolean` | `false` | 顯示為選中狀態 |
+
+### `AppBarAccessory`
+
+同時支援 `<div>` 的全部屬性。
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` 在標籤列上方，收縮後落到中間；`end` 是標籤列旁邊始終顯示的圓形按鈕 |
+| `title` | `ReactNode` | — | 收縮後顯示在中間，子元素縮成右邊單獨的圓鈕，只剩圖示；不傳則子元素佔滿中間。僅用於 `center` |
+| `children` | `ReactNode` | — | 控制項本身，如文章目錄 |
 
 {/* i18n:auto */}
 
@@ -150,3 +208,4 @@ export function SiteNavigation() {
 | 鍵 | 內建文案（繁體中文） |
 | :--- | :--- |
 | `label` | 主導覽 |
+| `expand` | 展開導覽 |

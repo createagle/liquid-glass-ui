@@ -2000,6 +2000,11 @@
       "description": "Site navigation that changes place with the viewport: a sticky top bar on desktop that shrinks into a floating Liquid Glass capsule on scroll, and a floating iOS 27 tab bar at the bottom on phones.",
       "files": [
         {
+          "path": "components/blocks/app-bar/accessory.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/app-bar/accessory.tsx"
+        },
+        {
           "path": "components/blocks/app-bar/app-bar.tsx",
           "type": "registry:component",
           "target": "@components/blocks/app-bar/app-bar.tsx"
@@ -2013,6 +2018,11 @@
           "path": "components/blocks/app-bar/messages.ts",
           "type": "registry:component",
           "target": "@components/blocks/app-bar/messages.ts"
+        },
+        {
+          "path": "components/blocks/app-bar/shared.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/app-bar/shared.ts"
         }
       ],
       "categories": [
@@ -2021,7 +2031,8 @@
       ],
       "docs": "Import from \"@/components/blocks/app-bar\". Pass `pathname={usePathname()}` and `linkComponent={Link}`, and set `viewport-fit=cover` so the phone tab bar clears the safe area.",
       "dependencies": [
-        "cn"
+        "cn",
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",

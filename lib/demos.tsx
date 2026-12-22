@@ -1451,6 +1451,30 @@ export const DEMO_REGISTRY = {
     mobileHeight: 720,
     tabletHeight: 560,
   },
+  'app-bar-accessory': {
+    title: '标签栏附件（文章目录 / 滚动收缩）',
+    component: dynamic(() =>
+      import('@/components/demos/app-bar-demos').then((m) => m.AppBarAccessoryDemo)
+    ),
+    filePath: 'components/demos/app-bar-demos.tsx',
+    exportName: 'AppBarAccessoryDemo',
+    glassCompare: true,
+    fullBleed: true,
+    mobileHeight: 720,
+    tabletHeight: 560,
+  },
+  'app-bar-slots': {
+    title: '标签栏左 / 中 / 右三个位置',
+    component: dynamic(() =>
+      import('@/components/demos/app-bar-demos').then((m) => m.AppBarSlotsDemo)
+    ),
+    filePath: 'components/demos/app-bar-demos.tsx',
+    exportName: 'AppBarSlotsDemo',
+    glassCompare: true,
+    fullBleed: true,
+    mobileHeight: 720,
+    tabletHeight: 560,
+  },
   'sidebar-liquid-hero': {
     title: 'macOS 27 悬浮液态玻璃侧边栏（Floating）',
     component: dynamic(() =>
