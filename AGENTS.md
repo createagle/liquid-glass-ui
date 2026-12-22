@@ -125,7 +125,7 @@
 | `lib/liquid-motion.ts` | Apple macOS 27 / iOS 27 Motion 弹簧阻尼预设（`macosPress` / `iosPress` / `morph` / `specular`） |
 | `hooks/use-mobile.ts` | 基于 `768px` 断点的设备宽度检测 Hook（`useIsMobile()`） |
 | `components/demos/*-demos.tsx` | 文档站交互 Demo 组件 |
-| `lib/demos.tsx` & `lib/demo-source.ts` | **Demo 注册表与源码自动提取器**（新增 Demo 必须在两处同步注册，以供 `/preview/[name]` 静态路由与 `Code` Tab 使用；`lib/demos.tsx` 中的 `component` 一律写成 `dynamic(() => import(…).then((m) => m.XDemo))`，勿改回顶部静态导入，否则每个预览框都会加载全部示例） |
+| `lib/demos.tsx` & `lib/demo-source.ts` | **Demo 注册表与源码自动提取器**（新增 Demo 必须在两处同步注册，以供 `/preview/[name]` 静态路由与 `Code` Tab 使用；`Code` 先显示示例函数，再附上它用到的同文件组件、常量与类型，超过 40 行的示例数据只留开头几条，因此要演示的组件应直接写在示例函数里、不要藏进辅助组件；`lib/demos.tsx` 中的 `component` 一律写成 `dynamic(() => import(…).then((m) => m.XDemo))`，勿改回顶部静态导入，否则每个预览框都会加载全部示例） |
 | `components/component-preview.tsx` & `component-preview-client.tsx` | shadcn 风格 `Preview / Code` + 桌面/平板(`768px`)/手机(`390px`)真实视口 `iframe` 切换预览器 |
 | `components/preview-settings.tsx` | 「外观」面板与其状态：强调色、玻璃通透度、预览背景（`漂浮胶囊 / 文字折射线 / 深色极光 / 纯色`）、减少动态效果 |
 | `components/preview-scene.tsx` | 预览背景的画面 `PreviewScene`，以及首页各舞台用的 `BackdropStage`（背景随设置变化，深色极光时自带 `dark`）。动画统一用 `useSceneMotion()`：离开屏幕即暂停，减少动态效果时静止，设备连续低于 24 帧时自动停下。背景一动，上面的玻璃就要重画，因此运动的元素不要超过二十来个，不要用 `filter: blur()`（柔光用径向渐变），新增或改动后须在首页实测帧率（Chromium 与 WebKit）。导出的页面对所有人相同：React 读到设置之前由 `lib/backdrop.ts` 的 `<head>` 脚本与 `app/global.css` 的 `[data-scene]` 选出用户所选的背景，新增背景须同时在这两处登记，否则刷新时会先闪过默认背景 |

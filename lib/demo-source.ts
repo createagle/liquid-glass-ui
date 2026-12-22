@@ -1632,113 +1632,81 @@ function isIdentifierUsed(code: string, identifier: string): boolean {
   return pattern.test(code);
 }
 
-function extractFunctionBlock(source: string, exportName: string): string | null {
-  const fnRegex = new RegExp(`export function ${escapeRegExp(exportName)}\\b`);
-  const match = fnRegex.exec(source);
-  if (!match) return null;
+interface Declaration {
+  names: string[];
+  code: string;
+}
 
-  const startIndex = match.index;
-  // Skip the parameter list (demos take `{ glass = true }`) before the body brace
-  const parenStart = source.indexOf('(', startIndex);
-  if (parenStart === -1) return null;
-  let parenDepth = 0;
-  let parenEnd = -1;
-  for (let i = parenStart; i < source.length; i++) {
-    const ch = source[i];
-    if (ch === '(') parenDepth++;
-    else if (ch === ')') {
-      parenDepth--;
-      if (parenDepth === 0) {
-        parenEnd = i;
-        break;
-      }
-    }
-  }
-  if (parenEnd === -1) return null;
-  const braceStart = source.indexOf('{', parenEnd);
-  if (braceStart === -1) return null;
+const DECLARATION =
+  /^(?:export\s+)?(?:async\s+)?(?:function|const|let|type|interface|class|enum)\s+(\w+|[{[][^}\]]*[}\]])/;
 
-  let depth = 0;
-  let inSingle = false;
-  let inDouble = false;
+/** Backticks that open or close a template literal: not escaped, not in a regular expression. */
+const countBackticks = (line: string) =>
+  line.replace(/\\`|\/(?:\\.|\[[^\]]*\]|[^/\\[])+\/\w*(?=[),.;])/g, '').split('`').length - 1;
+
+/** The top-level declarations of a formatted file, each with the comment above it. */
+function readDeclarations(source: string): Declaration[] {
+  const declarations: { names: string[]; lines: string[] }[] = [];
+  let current: string[] | null = null;
+  let comment: string[] = [];
   let inTemplate = false;
-  let inLineComment = false;
-  let inBlockComment = false;
 
-  for (let i = braceStart; i < source.length; i++) {
-    const ch = source[i];
-    const next = source[i + 1];
+  for (const line of source.split('\n')) {
+    // Text in a template literal can start at the margin without being code
+    const isCode = !inTemplate;
+    if (countBackticks(line) % 2 === 1) inTemplate = !inTemplate;
 
-    if (inLineComment) {
-      if (ch === '\n') inLineComment = false;
+    if (!isCode || !/^[^\s)\]}]/.test(line)) {
+      if (current) current.push(line);
+      else if (comment.length > 0 && line.trim()) comment.push(line);
+      else comment = [];
       continue;
     }
-    if (inBlockComment) {
-      if (ch === '*' && next === '/') {
-        inBlockComment = false;
-        i++;
-      }
-      continue;
-    }
-    if (inSingle) {
-      if (ch === '\\') {
-        i++;
-        continue;
-      }
-      if (ch === "'") inSingle = false;
-      continue;
-    }
-    if (inDouble) {
-      if (ch === '\\') {
-        i++;
-        continue;
-      }
-      if (ch === '"') inDouble = false;
-      continue;
-    }
-    if (inTemplate) {
-      if (ch === '\\') {
-        i++;
-        continue;
-      }
-      if (ch === '`') inTemplate = false;
-      continue;
-    }
-
-    if (ch === '/' && next === '/') {
-      inLineComment = true;
-      i++;
-      continue;
-    }
-    if (ch === '/' && next === '*') {
-      inBlockComment = true;
-      i++;
-      continue;
-    }
-    if (ch === "'") {
-      inSingle = true;
-      continue;
-    }
-    if (ch === '"') {
-      inDouble = true;
-      continue;
-    }
-    if (ch === '`') {
-      inTemplate = true;
-      continue;
-    }
-
-    if (ch === '{') {
-      depth++;
-    } else if (ch === '}') {
-      depth--;
-      if (depth === 0) {
-        return source.slice(startIndex, i + 1);
-      }
+    const match = DECLARATION.exec(line);
+    if (match) {
+      current = [...comment, line];
+      declarations.push({ names: match[1].match(/\w+/g) ?? [], lines: current });
+      comment = [];
+    } else {
+      current = null;
+      comment = /^\/[/*]/.test(line) ? [...comment, line] : [];
     }
   }
 
-  return null;
+  return declarations.map(({ names, lines }) => ({ names, code: lines.join('\n').trimEnd() }));
+}
+
+/** Sample data longer than this only shows its first entries. */
+const MAX_DATA_LINES = 40;
+
+function shortenData(code: string): string {
+  const lines = code.split('\n');
+  const start = lines.findIndex((line) => DECLARATION.test(line));
+  if (lines.length <= MAX_DATA_LINES || !/=\s*[[{]$/.test(lines[start])) return code;
+  // Cut after a whole entry
+  const end = lines.findIndex((line, index) => index >= start + 10 && /^ {2}[)\]}]+,?$/.test(line));
+  if (end === -1 || end > lines.length - 4) return code;
+  return [...lines.slice(0, end + 1), '  // …', lines[lines.length - 1]].join('\n');
+}
+
+/** Whether `code` refers to `name`, other than as a property, in a string or in a class name. */
+const refersTo = (code: string, name: string) =>
+  new RegExp(`(?<![\\w'"-]|(?<!\\.\\.)\\.)${name}\\b(?!['"])`).test(code);
+
+/** The demo, then everything else of its file that it uses, directly or not. */
+function extractDemo(source: string, exportName: string): string | null {
+  const declarations = readDeclarations(source);
+  const demo = declarations.find(({ names }) => names[0] === exportName);
+  if (!demo) return null;
+
+  const used = new Set([demo]);
+  for (const { code } of used) {
+    for (const other of declarations) {
+      if (other.names.some((name) => refersTo(code, name))) used.add(other);
+    }
+  }
+  const helpers = declarations.filter((other) => other !== demo && used.has(other));
+  return [demo.code, ...helpers.map(({ code }) => shortenData(code))].join('\n\n');
 }
 
 function filterImportsForBody(source: string, body: string): string[] {
@@ -1797,16 +1765,16 @@ export function getDemoSourceCode(name: string): string | null {
   if (!meta) return null;
 
   const source = readWorkspaceFile(meta.filePath);
-  const fnBlock = extractFunctionBlock(source, meta.exportName);
-  if (!fnBlock) return null;
+  const code = extractDemo(source, meta.exportName);
+  if (!code) return null;
 
-  const imports = filterImportsForBody(source, fnBlock);
+  const imports = filterImportsForBody(source, code);
   const hasUseClient = source.trimStart().startsWith("'use client'") || source.trimStart().startsWith('"use client"');
 
   return [
     hasUseClient ? "'use client';" : null,
     imports.length > 0 ? imports.join('\n') : null,
-    fnBlock,
+    code,
   ]
     .filter(Boolean)
     .join('\n\n');
