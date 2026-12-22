@@ -243,6 +243,8 @@ Passe `summary` para adicionar uma linha de totais escrita com `TableRow` / `Tab
 | `showViewToggle` | `boolean` | `false` | Exibe o menu suspenso Lista / Grade na barra (ícone + nome no desktop, só ícone no mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Quantidade de colunas por linha conforme o breakpoint no modo grade |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Cartão automático | Renderizador personalizado de cartão no modo grade; padrão gera um cartão responsivo das colunas visíveis |
+| `collapsibleCards` | `boolean` | `true` | Permite recolher os cartões ao cabeçalho na visualização em cartões móvel (`< 768px`), com um botão na barra de ferramentas para expandir ou recolher tudo (no desktop permanecem expandidos) |
+| `defaultCardsCollapsed` | `boolean` | `false` | Estado inicial recolhido dos cartões móveis quando `collapsibleCards` é `true` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Linha de totais: `TableRow` / `TableCell` com `colSpan`; no rodapé na visualização em lista e como cartão na grade. A forma de função recebe as colunas visíveis |
 | `glass` | `boolean` | `true` | Material Liquid Glass para tabela e barra; `false` renderiza 100% opaco |
 | `className` | `string` | — | Classe CSS do contêiner raiz |

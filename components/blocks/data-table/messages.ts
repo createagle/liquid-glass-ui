@@ -36,6 +36,10 @@ export interface DataTableMessages {
   selectAll: string
   expand: string
   collapse: string
+  /** Mobile card view button to expand all collapsed cards. */
+  expandAll: string
+  /** Mobile card view button to collapse all expanded cards. */
+  collapseAll: string
   /** Button after the loaded sub-rows when `loadSubRows` reports `hasMore`. */
   loadMore: string
   selected: (count: number) => string
@@ -106,6 +110,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "Select all",
     expand: "Expand",
     collapse: "Collapse",
+    expandAll: "Expand all",
+    collapseAll: "Collapse all",
     loadMore: "Load more",
     selected: (count) => `${count} selected`,
     total: (count) => `${count} total`,
@@ -196,6 +202,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "全选",
     expand: "展开",
     collapse: "收起",
+    expandAll: "全部展开",
+    collapseAll: "全部收起",
     loadMore: "加载更多",
     selected: (count) => `已选 ${count} 项`,
     total: (count) => `共 ${count} 条`,
@@ -286,6 +294,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "全選",
     expand: "展開",
     collapse: "收合",
+    expandAll: "全部展開",
+    collapseAll: "全部收合",
     loadMore: "載入更多",
     selected: (count) => `已選 ${count} 項`,
     total: (count) => `共 ${count} 筆`,
@@ -376,6 +386,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "すべて選択",
     expand: "展開",
     collapse: "折りたたむ",
+    expandAll: "すべて展開",
+    collapseAll: "すべて折りたたむ",
     loadMore: "さらに読み込む",
     selected: (count) => `${count} 件選択中`,
     total: (count) => `全 ${count} 件`,
@@ -466,6 +478,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "모두 선택",
     expand: "펼치기",
     collapse: "접기",
+    expandAll: "모두 펼치기",
+    collapseAll: "모두 접기",
     loadMore: "더 불러오기",
     selected: (count) => `${count}개 선택됨`,
     total: (count) => `총 ${count}개`,
@@ -556,6 +570,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "Seleccionar todo",
     expand: "Expandir",
     collapse: "Contraer",
+    expandAll: "Expandir todo",
+    collapseAll: "Contraer todo",
     loadMore: "Cargar más",
     selected: (count) => `${count} seleccionados`,
     total: (count) => `${count} en total`,
@@ -646,6 +662,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "Tout sélectionner",
     expand: "Déplier",
     collapse: "Replier",
+    expandAll: "Tout déplier",
+    collapseAll: "Tout replier",
     loadMore: "Charger plus",
     selected: (count) => `${count} sélectionnés`,
     total: (count) => `${count} au total`,
@@ -736,6 +754,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "Alle auswählen",
     expand: "Aufklappen",
     collapse: "Zuklappen",
+    expandAll: "Alle aufklappen",
+    collapseAll: "Alle zuklappen",
     loadMore: "Mehr laden",
     selected: (count) => `${count} ausgewählt`,
     total: (count) => `Gesamt: ${count}`,
@@ -826,6 +846,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "Selecionar tudo",
     expand: "Expandir",
     collapse: "Recolher",
+    expandAll: "Expandir tudo",
+    collapseAll: "Recolher tudo",
     loadMore: "Carregar mais",
     selected: (count) => `${count} selecionados`,
     total: (count) => `${count} no total`,
@@ -916,6 +938,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "Выбрать все",
     expand: "Развернуть",
     collapse: "Свернуть",
+    expandAll: "Развернуть все",
+    collapseAll: "Свернуть все",
     loadMore: "Загрузить ещё",
     selected: (count) => `Выбрано: ${count}`,
     total: (count) => `Всего: ${count}`,
@@ -1006,6 +1030,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "Seleziona tutto",
     expand: "Espandi",
     collapse: "Comprimi",
+    expandAll: "Espandi tutto",
+    collapseAll: "Comprimi tutto",
     loadMore: "Carica altri",
     selected: (count) => `${count} selezionati`,
     total: (count) => `${count} in totale`,
@@ -1096,6 +1122,8 @@ export const DATA_TABLE_MESSAGES: Record<LiquidGlassLocale, DataTableMessages> =
     selectAll: "تحديد الكل",
     expand: "توسيع",
     collapse: "طي",
+    expandAll: "توسيع الكل",
+    collapseAll: "طي الكل",
     loadMore: "تحميل المزيد",
     selected: (count) => `تم تحديد ${count}`,
     total: (count) => `الإجمالي ${count}`,

@@ -18,7 +18,7 @@ keywords:
 - **选中行**：在 `TableRow` 上设置 `data-state="selected"` 显示主题强调色浅底。
 - **表头**：小号半粗体次要文字（移动端 13px ↔ 桌面端 11.5px）。
 - **默认液态玻璃**：表格默认放在圆角液态玻璃面板中（玻璃层位于横向滚动容器之外，不会随滚动移走）；传入 `glass={false}` 改为无背景表格。
-- **列表 / 网格卡片视图**：不传 `defaultView` 时桌面端（`>= 768px`）默认 `'list'`、移动端（`< 768px`）默认 `'grid'`，也可显式指定 `'list'` 或 `'grid'`。网格模式将每行渲染为响应式的液态玻璃卡片（默认按桌面 / 平板 / 手机断点自动排为 `4 / 2 / 1` 列，可用 `gridColumns` 配置；卡片内部按宽度自适应排版）；传入 `showViewToggle` 显示下拉视图切换按钮（展示图标与当前视图名称，移动端仅图标）。
+- **列表 / 网格卡片视图**：不传 `defaultView` 时桌面端（`>= 768px`）默认 `'list'`、移动端（`< 768px`）默认 `'grid'`，也可显式指定 `'list'` 或 `'grid'`。网格模式将每行渲染为响应式的液态玻璃卡片（默认按桌面 / 平板 / 手机断点自动排为 `4 / 2 / 1` 列，可用 `gridColumns` 配置；卡片内部按宽度自适应排版）。移动端（`< 768px`）默认支持通过卡片标题栏右侧的折叠按钮收起至标题栏，并在顶部提供「全部收起 / 全部展开」批量控制（可通过 `collapsibleCards` / `defaultCardsCollapsed` 配置；桌面端卡片保持常展开）；传入 `showViewToggle` 显示下拉视图切换按钮（展示图标与当前视图名称，移动端仅图标）。
 
 <ComponentPreview name="table-demo" />
 
@@ -91,6 +91,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | 桌面 `'list'` / 移动 `'grid'` | 初始（或未开启切换时固定的）展示形态：`'list'` 表格列表或 `'grid'` 响应式卡片网格 |
 | `showViewToggle` | `boolean` | `false` | 是否在上方显示列表 / 网格切换下拉菜单（桌面显示图标与当前视图名，移动端仅显示图标） |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 网格模式下各设备断点每行卡片数量 |
+| `collapsibleCards` | `boolean` | `true` | 是否允许在移动端（`< 768px`）卡片视图中折叠每张卡片至标题栏，并在顶部提供「全部展开 / 全部收起」控制（桌面端卡片常展开） |
+| `defaultCardsCollapsed` | `boolean` | `false` | 开启 `collapsibleCards` 时，移动端卡片默认是否折叠 |
 | `loading` | `boolean` | `false` | 行数据还没拿到：表体没有行时显示占位行（网格视图为占位卡片），已有的行照常显示 |
 | `loadingRows` | `number` | `5` | `loading` 时占位行 / 卡片的数量 |
 | `TableCell` (`label`) | `ReactNode` | — | 卡片视图中的字段名，默认取单元格上方的表头。空单元格不在卡片中显示，第一个显示的单元格为卡片标题 |
@@ -116,3 +118,5 @@ const tree = useTableTree({
 | `gridView` | 网格 |
 | `expand` | 展开 |
 | `collapse` | 收起 |
+| `expandAll` | 全部展开 |
+| `collapseAll` | 全部收起 |

@@ -90,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | デスクトップ `'list'` / モバイル `'grid'` | 初期（切り替え非表示時は固定の）表示モード：`'list'` テーブル／`'grid'` レスポンシブカード |
 | `showViewToggle` | `boolean` | `false` | 上部にリスト／グリッド切り替えドロップダウンを表示（デスクトップはアイコン＋名称、モバイルはアイコンのみ） |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | グリッド表示時のブレイクポイント別列数 |
+| `collapsibleCards` | `boolean` | `true` | モバイル（`< 768px`）のカード表示で各カードをヘッダーまで折りたたむ機能と、上部の「すべて展開 / すべて折りたたむ」ボタンを有効にします（デスクトップでは常に展開） |
+| `defaultCardsCollapsed` | `boolean` | `false` | `collapsibleCards` が有効なとき、モバイルのカードを初期状態で折りたたむかどうか |
 | `loading` | `boolean` | `false` | 行データ未着：行のない本体はプレースホルダーの行（グリッド表示ではカード）を表示し、すでにある行はそのまま |
 | `loadingRows` | `number` | `5` | `loading` 時のプレースホルダー行 / カードの数 |
 | `TableCell` (`label`) | `ReactNode` | — | グリッド表示での項目名（既定はセルの上にあるヘッダー）。空のセルはカードに表示されず、最初に表示されるセルがカードの見出しになります |
@@ -115,3 +117,5 @@ const tree = useTableTree({
 | `gridView` | グリッド |
 | `expand` | 展開 |
 | `collapse` | 折りたたむ |
+| `expandAll` | すべて展開 |
+| `collapseAll` | すべて折りたたむ |

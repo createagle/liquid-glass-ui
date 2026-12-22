@@ -90,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | سطح المكتب `'list'` / الجوّال `'grid'` | نمط العرض الابتدائي (أو الثابت عند تعطيل `showViewToggle`): `'list'` أو `'grid'` |
 | `showViewToggle` | `boolean` | `false` | إظهار قائمة منسدلة لتبديل القائمة / الشبكة أعلى الجدول (أيقونة واسم على سطح المكتب وأيقونة فقط على الجوّال) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | عدد الأعمدة في الصف حسب نقاط توقّف الأجهزة في وضع الشبكة |
+| `collapsibleCards` | `boolean` | `true` | يتيح طي البطاقات إلى شريط العنوان فقط في عرض البطاقات على الهاتف (`< 768px`) مع زر توسيع الكل / طي الكل (تبقى البطاقات موسّعة على سطح المكتب) |
+| `defaultCardsCollapsed` | `boolean` | `false` | الحالة الأولية لطي البطاقات على الهاتف عند تفعيل `collapsibleCards` |
 | `loading` | `boolean` | `false` | الصفوف لم تصل بعد: يعرض الجسم الخالي من الصفوف صفوفًا نائبة (بطاقات في عرض الشبكة)، وتبقى الصفوف الموجودة |
 | `loadingRows` | `number` | `5` | عدد الصفوف / البطاقات النائبة أثناء `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | اسم الحقل في عرض الشبكة (افتراضيًا الرأس الذي فوق الخلية). لا تظهر الخلايا الفارغة في البطاقة، وأول خلية معروضة هي عنوانها |
@@ -115,3 +117,5 @@ const tree = useTableTree({
 | `gridView` | شبكة |
 | `expand` | توسيع |
 | `collapse` | طي |
+| `expandAll` | توسيع الكل |
+| `collapseAll` | طي الكل |

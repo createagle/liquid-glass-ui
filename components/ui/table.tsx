@@ -1,7 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { ChevronRightIcon, LayoutGridIcon, ListIcon } from "lucide-react"
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ChevronsDownUpIcon,
+  ChevronsUpDownIcon,
+  LayoutGridIcon,
+  ListIcon,
+} from "lucide-react"
 import { cn } from "cn"
 
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -53,21 +60,25 @@ export interface TableMessages {
   expand: string
   /** `TableExpandButton` label while expanded. */
   collapse: string
+  /** Mobile card view button to expand all collapsed cards. */
+  expandAll: string
+  /** Mobile card view button to collapse all expanded cards. */
+  collapseAll: string
 }
 
 const TABLE_MESSAGES: Record<LiquidGlassLocale, TableMessages> = {
-  en: { view: "View", listView: "List", gridView: "Grid", expand: "Expand", collapse: "Collapse" },
-  "zh-CN": { view: "视图", listView: "列表", gridView: "网格", expand: "展开", collapse: "收起" },
-  "zh-TW": { view: "檢視", listView: "列表", gridView: "網格", expand: "展開", collapse: "收合" },
-  ja: { view: "表示", listView: "リスト", gridView: "グリッド", expand: "展開", collapse: "折りたたむ" },
-  ko: { view: "보기", listView: "목록", gridView: "그리드", expand: "펼치기", collapse: "접기" },
-  es: { view: "Vista", listView: "Lista", gridView: "Cuadrícula", expand: "Expandir", collapse: "Contraer" },
-  fr: { view: "Affichage", listView: "Liste", gridView: "Grille", expand: "Déplier", collapse: "Replier" },
-  de: { view: "Ansicht", listView: "Liste", gridView: "Raster", expand: "Aufklappen", collapse: "Zuklappen" },
-  pt: { view: "Visualização", listView: "Lista", gridView: "Grade", expand: "Expandir", collapse: "Recolher" },
-  ru: { view: "Вид", listView: "Список", gridView: "Сетка", expand: "Развернуть", collapse: "Свернуть" },
-  it: { view: "Vista", listView: "Elenco", gridView: "Griglia", expand: "Espandi", collapse: "Comprimi" },
-  ar: { view: "العرض", listView: "قائمة", gridView: "شبكة", expand: "توسيع", collapse: "طي" },
+  en: { view: "View", listView: "List", gridView: "Grid", expand: "Expand", collapse: "Collapse", expandAll: "Expand all", collapseAll: "Collapse all" },
+  "zh-CN": { view: "视图", listView: "列表", gridView: "网格", expand: "展开", collapse: "收起", expandAll: "全部展开", collapseAll: "全部收起" },
+  "zh-TW": { view: "檢視", listView: "列表", gridView: "網格", expand: "展開", collapse: "收合", expandAll: "全部展開", collapseAll: "全部收合" },
+  ja: { view: "表示", listView: "リスト", gridView: "グリッド", expand: "展開", collapse: "折りたたむ", expandAll: "すべて展開", collapseAll: "すべて折りたたむ" },
+  ko: { view: "보기", listView: "목록", gridView: "그리드", expand: "펼치기", collapse: "접기", expandAll: "모두 펼치기", collapseAll: "모두 접기" },
+  es: { view: "Vista", listView: "Lista", gridView: "Cuadrícula", expand: "Expandir", collapse: "Contraer", expandAll: "Expandir todo", collapseAll: "Contraer todo" },
+  fr: { view: "Affichage", listView: "Liste", gridView: "Grille", expand: "Déplier", collapse: "Replier", expandAll: "Tout déplier", collapseAll: "Tout replier" },
+  de: { view: "Ansicht", listView: "Liste", gridView: "Raster", expand: "Aufklappen", collapse: "Zuklappen", expandAll: "Alle aufklappen", collapseAll: "Alle zuklappen" },
+  pt: { view: "Visualização", listView: "Lista", gridView: "Grade", expand: "Expandir", collapse: "Recolher", expandAll: "Expandir tudo", collapseAll: "Recolher tudo" },
+  ru: { view: "Вид", listView: "Список", gridView: "Сетка", expand: "Развернуть", collapse: "Свернуть", expandAll: "Развернуть все", collapseAll: "Свернуть все" },
+  it: { view: "Vista", listView: "Elenco", gridView: "Griglia", expand: "Espandi", collapse: "Comprimi", expandAll: "Espandi tutto", collapseAll: "Comprimi tutto" },
+  ar: { view: "العرض", listView: "قائمة", gridView: "شبكة", expand: "توسيع", collapse: "طي", expandAll: "توسيع الكل", collapseAll: "طي الكل" },
 }
 
 const DEFAULT_GRID_COLUMNS: Required<TableGridColumns> = {
@@ -101,13 +112,32 @@ interface TableContextValue {
   gridColumns?: TableGridColumns
   /** Placeholder rows `TableBody` draws while loading with no rows; `0` when not loading. */
   loadingRows: number
+  /** Whether mobile grid cards can collapse to their header. */
+  collapsibleCards: boolean
+  /** Default collapsed state for mobile grid cards (also updated by Expand/Collapse all). */
+  cardsCollapsedByDefault: boolean
+  /** Per-card collapse overrides keyed by each row's React `useId()`. */
+  cardCollapseOverrides: Record<string, boolean>
+  onToggleCardCollapse: (id: string, currentlyCollapsed: boolean) => void
+  registerCollapsibleCard: (id: string) => () => void
 }
+
+const NOOP = () => {}
+const NOOP_REGISTER = () => NOOP
 
 const TableContext = React.createContext<TableContextValue>({
   view: "list",
   columns: [],
   loadingRows: 0,
+  collapsibleCards: false,
+  cardsCollapsedByDefault: false,
+  cardCollapseOverrides: {},
+  onToggleCardCollapse: NOOP,
+  registerCollapsibleCard: NOOP_REGISTER,
 })
+
+/** Distinguishes footer/summary rows from body rows in grid card view. */
+const TableSectionContext = React.createContext<"body" | "footer">("body")
 
 interface TableGridCellContextValue {
   label?: React.ReactNode
@@ -125,7 +155,7 @@ const TableRowContext = React.createContext<{ depth: number }>({ depth: 0 })
 const TREE_INDENT = 20
 
 const GRID_BODY_CLASS =
-  "grid w-full gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
+  "grid w-full gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] max-md:items-start md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
 
 interface GridTreeNode {
   element: React.ReactNode
@@ -342,6 +372,18 @@ export interface TableProps
    * @default 5
    */
   loadingRows?: number
+  /**
+   * Allow collapsing cards to their header on mobile (`< 768px`) in grid view,
+   * with a batch Expand all / Collapse all control above the cards. Desktop
+   * grid cards always stay expanded.
+   * @default true
+   */
+  collapsibleCards?: boolean
+  /**
+   * Initial collapsed state of mobile grid cards when `collapsibleCards` is `true`.
+   * @default false
+   */
+  defaultCardsCollapsed?: boolean
 }
 
 function Table({ locale, messages, ...props }: TableProps) {
@@ -368,6 +410,8 @@ function TableImpl({
   containerClassName,
   loading = false,
   loadingRows = 5,
+  collapsibleCards = true,
+  defaultCardsCollapsed = false,
   children,
   ...props
 }: Omit<TableProps, "locale" | "messages">) {
@@ -385,6 +429,50 @@ function TableImpl({
   }
   const view: TableView = userView ?? defaultView ?? (isMobile ? "grid" : "list")
 
+  const [cardCollapseAll, setCardCollapseAll] = React.useState(
+    defaultCardsCollapsed
+  )
+  const [cardCollapseOverrides, setCardCollapseOverrides] = React.useState<
+    Record<string, boolean>
+  >({})
+  const prevDefaultCardsCollapsedRef = React.useRef(defaultCardsCollapsed)
+  if (defaultCardsCollapsed !== prevDefaultCardsCollapsedRef.current) {
+    prevDefaultCardsCollapsedRef.current = defaultCardsCollapsed
+    setCardCollapseAll(defaultCardsCollapsed)
+    setCardCollapseOverrides({})
+  }
+  const [registeredCardIds, setRegisteredCardIds] = React.useState<string[]>([])
+
+  const registerCollapsibleCard = React.useCallback((id: string) => {
+    setRegisteredCardIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+    return () => {
+      setRegisteredCardIds((prev) =>
+        prev.includes(id) ? prev.filter((item) => item !== id) : prev
+      )
+      setCardCollapseOverrides((prev) => {
+        if (!(id in prev)) return prev
+        const next = { ...prev }
+        delete next[id]
+        return next
+      })
+    }
+  }, [])
+
+  const onToggleCardCollapse = React.useCallback(
+    (id: string, currentlyCollapsed: boolean) => {
+      setCardCollapseOverrides((prev) => ({
+        ...prev,
+        [id]: !currentlyCollapsed,
+      }))
+    },
+    []
+  )
+
+  const setAllCardsCollapsed = React.useCallback((collapsed: boolean) => {
+    setCardCollapseAll(collapsed)
+    setCardCollapseOverrides({})
+  }, [])
+
   // Grid cards name their fields after the header; placeholder rows need its column count.
   const needsColumns = view === "grid" || loading
   const columns = React.useMemo(
@@ -401,52 +489,106 @@ function TableImpl({
       columns,
       gridColumns,
       loadingRows: placeholderRows,
+      collapsibleCards,
+      cardsCollapsedByDefault: cardCollapseAll,
+      cardCollapseOverrides,
+      onToggleCardCollapse,
+      registerCollapsibleCard,
     }),
-    [view, glass, surfaceProp, columns, gridColumns, placeholderRows]
+    [
+      view,
+      glass,
+      surfaceProp,
+      columns,
+      gridColumns,
+      placeholderRows,
+      collapsibleCards,
+      cardCollapseAll,
+      cardCollapseOverrides,
+      onToggleCardCollapse,
+      registerCollapsibleCard,
+    ]
   )
+
+  const showCollapseAll =
+    view === "grid" && collapsibleCards && registeredCardIds.length > 0
+  const allCardsCollapsed =
+    showCollapseAll &&
+    registeredCardIds.every(
+      (id) => cardCollapseOverrides[id] ?? cardCollapseAll
+    )
 
   const currentViewLabel = view === "grid" ? t.gridView : t.listView
 
-  const viewToggle = showViewToggle ? (
-    <div data-slot="table-toolbar" className="flex items-center justify-end">
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={currentViewLabel}
-            >
-              {view === "grid" ? <LayoutGridIcon /> : <ListIcon />}
-              <span className="hidden md:inline">{currentViewLabel}</span>
-            </Button>
-          }
-        />
-        <DropdownMenuContent align="end" title={t.view}>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel className="max-md:hidden">
-              {t.view}
-            </DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={view}
-              onValueChange={(next) => {
-                if (next === "list" || next === "grid") setUserView(next)
-              }}
-            >
-              <DropdownMenuRadioItem value="list" closeOnClick>
-                <ListIcon />
-                {t.listView}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="grid" closeOnClick>
-                <LayoutGridIcon />
-                {t.gridView}
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+  const viewToggleDropdown = showViewToggle ? (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            className="max-md:aspect-square max-md:px-0"
+            aria-label={currentViewLabel}
+          >
+            {view === "grid" ? <LayoutGridIcon /> : <ListIcon />}
+            <span className="hidden md:inline">{currentViewLabel}</span>
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end" title={t.view}>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="max-md:hidden">
+            {t.view}
+          </DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={view}
+            onValueChange={(next) => {
+              if (next === "list" || next === "grid") setUserView(next)
+            }}
+          >
+            <DropdownMenuRadioItem value="list" closeOnClick>
+              <ListIcon />
+              {t.listView}
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="grid" closeOnClick>
+              <LayoutGridIcon />
+              {t.gridView}
+            </DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   ) : null
+
+  const viewToggle =
+    showViewToggle || showCollapseAll ? (
+      <div
+        data-slot="table-toolbar"
+        className={cn(
+          "flex items-center justify-end gap-2",
+          !showViewToggle && "md:hidden"
+        )}
+      >
+        {showCollapseAll ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-slot="table-collapse-all"
+            onClick={() => setAllCardsCollapsed(!allCardsCollapsed)}
+            className={cn("md:hidden", showViewToggle && "me-auto")}
+          >
+            {allCardsCollapsed ? (
+              <ChevronsUpDownIcon />
+            ) : (
+              <ChevronsDownUpIcon />
+            )}
+            {allCardsCollapsed ? t.expandAll : t.collapseAll}
+          </Button>
+        ) : null}
+        {viewToggleDropdown}
+      </div>
+    ) : null
 
   if (view === "grid") {
     return (
@@ -703,14 +845,16 @@ function TableFooter({ className, children, ...props }: React.ComponentProps<"tf
 
   if (view === "grid") {
     return (
-      <div
-        data-slot="table-footer"
-        data-view="grid"
-        className={cn("flex w-full flex-col gap-2", className)}
-        {...(props as React.ComponentProps<"div">)}
-      >
-        {children}
-      </div>
+      <TableSectionContext.Provider value="footer">
+        <div
+          data-slot="table-footer"
+          data-view="grid"
+          className={cn("flex w-full flex-col gap-2", className)}
+          {...(props as React.ComponentProps<"div">)}
+        >
+          {children}
+        </div>
+      </TableSectionContext.Provider>
     )
   }
 
@@ -755,27 +899,58 @@ function TableRowImpl({
   children,
   ...props
 }: React.ComponentProps<"tr">) {
-  const { view, glass, surface, columns } = React.useContext(TableContext)
+  const {
+    view,
+    glass,
+    surface,
+    columns,
+    collapsibleCards,
+    cardsCollapsedByDefault,
+    cardCollapseOverrides,
+    onToggleCardCollapse,
+    registerCollapsibleCard,
+  } = React.useContext(TableContext)
+  const tableSection = React.useContext(TableSectionContext)
+  const t = useLiquidGlassTranslation("table", TABLE_MESSAGES)
+  const reduceMotion = useLiquidReducedMotion()
   const sectionId = React.useId()
 
+  const gridCells: { element: React.ReactElement<TableCellProps>; colIndex: number }[] = []
   if (view === "grid") {
-    const items = flattenChildren(children)
-    const cells: { element: React.ReactElement<TableCellProps>; colIndex: number }[] = []
     let colIndex = 0
-    for (const item of items) {
+    for (const item of flattenChildren(children)) {
       if (React.isValidElement<TableCellProps>(item) && item.type === TableCell) {
         // Empty cells (padding in a totals row, a missing value) add nothing to a card;
         // they still take up their columns so later fields keep the right names.
-        if (!isBlank(item.props.children)) cells.push({ element: item, colIndex })
+        if (!isBlank(item.props.children)) gridCells.push({ element: item, colIndex })
         colIndex += item.props.colSpan ?? 1
       }
     }
+  }
 
+  const isFullWidthGridRow =
+    view === "grid" &&
+    gridCells.length === 1 &&
+    (gridCells[0].element.props.colSpan ?? 1) > 1
+  const canCollapse =
+    view === "grid" &&
+    collapsibleCards &&
+    tableSection !== "footer" &&
+    !isFullWidthGridRow &&
+    gridCells.length > 1
+
+  React.useEffect(() => {
+    if (!canCollapse) return
+    return registerCollapsibleCard(sectionId)
+  }, [canCollapse, sectionId, registerCollapsibleCard])
+
+  if (view === "grid") {
+    const cells = gridCells
     const isSelected =
       (props as Record<string, unknown>)["data-state"] === "selected"
 
     // Full-width single-cell row (e.g. empty state or summary span)
-    if (cells.length === 1 && (cells[0].element.props.colSpan ?? 1) > 1) {
+    if (isFullWidthGridRow) {
       return (
         <Card
           size="sm"
@@ -800,6 +975,9 @@ function TableRowImpl({
 
     // Same as DataTable: the first cell shown in the card is its title.
     const [primaryEntry, ...secondaryEntries] = cells
+    const collapsed =
+      canCollapse && (cardCollapseOverrides[sectionId] ?? cardsCollapsedByDefault)
+    const bodyId = `${sectionId}-body`
 
     // Multi-row headers: neighbouring fields under the same group headers form one
     // section, titled by those headers (outermost first).
@@ -830,6 +1008,44 @@ function TableRowImpl({
         </TableGridCellContext.Provider>
       ))
 
+    const sectionElements = sections.map((section, index) =>
+      section.groups.length === 0 ? (
+        <div
+          key={index}
+          className={cn(GRID_SECTION_CLASS, GRID_FIELDS_CLASS)}
+        >
+          {renderFields(section.entries)}
+        </div>
+      ) : (
+        <div
+          key={index}
+          role="group"
+          aria-labelledby={`${sectionId}-${index}`}
+          data-slot="table-card-section"
+          className={GRID_SECTION_CLASS}
+        >
+          <div
+            id={`${sectionId}-${index}`}
+            className="mb-2 truncate text-[12.5px] leading-snug font-semibold text-foreground md:text-[11.5px]"
+          >
+            {section.groups.map((group, groupIndex) => (
+              <React.Fragment key={group.id}>
+                {groupIndex > 0 ? (
+                  <span aria-hidden="true" className="mx-1 text-muted-foreground">
+                    ·
+                  </span>
+                ) : null}
+                {group.label}
+              </React.Fragment>
+            ))}
+          </div>
+          <div className={GRID_FIELDS_CLASS}>
+            {renderFields(section.entries)}
+          </div>
+        </div>
+      )
+    )
+
     return (
       <Card
         size="sm"
@@ -849,59 +1065,75 @@ function TableRowImpl({
             className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-(--liquid-blue)/[0.08] ring-2 ring-inset ring-(--liquid-blue)/75 dark:bg-(--liquid-blue)/[0.14]"
           />
         ) : null}
-        <div className="@container/table-card relative z-10 flex min-w-0 flex-1 flex-col gap-2.5">
+        <div className="@container/table-card relative z-10 flex min-w-0 flex-1 flex-col">
           {primaryEntry ? (
-            <div className="min-w-0 px-(--card-spacing)">
-              <TableGridCellContext.Provider
-                value={{
-                  label:
-                    primaryEntry.element.props.label ??
-                    columns[primaryEntry.colIndex]?.label,
-                  primary: true,
-                  fullWidth: false,
-                }}
-              >
-                {primaryEntry.element}
-              </TableGridCellContext.Provider>
+            <div className="flex min-w-0 items-center gap-2 px-(--card-spacing)">
+              <div className="min-w-0 flex-1">
+                <TableGridCellContext.Provider
+                  value={{
+                    label:
+                      primaryEntry.element.props.label ??
+                      columns[primaryEntry.colIndex]?.label,
+                    primary: true,
+                    fullWidth: false,
+                  }}
+                >
+                  {primaryEntry.element}
+                </TableGridCellContext.Provider>
+              </div>
+              {canCollapse ? (
+                <Button
+                  type="button"
+                  glass={false}
+                  variant="ghost"
+                  size="icon-xs"
+                  data-slot="table-card-collapse-trigger"
+                  aria-expanded={!collapsed}
+                  aria-controls={bodyId}
+                  aria-label={collapsed ? t.expand : t.collapse}
+                  className="-my-1 -me-1 shrink-0 text-muted-foreground md:hidden"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onToggleCardCollapse(sectionId, collapsed)
+                  }}
+                >
+                  <ChevronDownIcon
+                    className={cn(
+                      "size-4 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
+                      !collapsed && "rotate-180",
+                      reduceMotion && "transition-none"
+                    )}
+                  />
+                </Button>
+              ) : null}
             </div>
           ) : null}
-          {sections.map((section, index) =>
-            section.groups.length === 0 ? (
+          {sections.length > 0 ? (
+            canCollapse ? (
               <div
-                key={index}
-                className={cn(GRID_SECTION_CLASS, GRID_FIELDS_CLASS)}
+                id={bodyId}
+                data-slot="table-card-body"
+                data-state={collapsed ? "collapsed" : "expanded"}
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+                  reduceMotion && "transition-none",
+                  collapsed
+                    ? "max-md:invisible max-md:grid-rows-[0fr] max-md:opacity-0"
+                    : "grid-rows-[1fr] opacity-100"
+                )}
               >
-                {renderFields(section.entries)}
+                <div className="min-h-0 overflow-hidden">
+                  <div className="flex flex-col gap-2.5 pt-2.5">
+                    {sectionElements}
+                  </div>
+                </div>
               </div>
             ) : (
-              <div
-                key={index}
-                role="group"
-                aria-labelledby={`${sectionId}-${index}`}
-                data-slot="table-card-section"
-                className={GRID_SECTION_CLASS}
-              >
-                <div
-                  id={`${sectionId}-${index}`}
-                  className="mb-2 truncate text-[12.5px] leading-snug font-semibold text-foreground md:text-[11.5px]"
-                >
-                  {section.groups.map((group, groupIndex) => (
-                    <React.Fragment key={group.id}>
-                      {groupIndex > 0 ? (
-                        <span aria-hidden="true" className="mx-1 text-muted-foreground">
-                          ·
-                        </span>
-                      ) : null}
-                      {group.label}
-                    </React.Fragment>
-                  ))}
-                </div>
-                <div className={GRID_FIELDS_CLASS}>
-                  {renderFields(section.entries)}
-                </div>
+              <div className="flex flex-col gap-2.5 pt-2.5">
+                {sectionElements}
               </div>
             )
-          )}
+          ) : null}
         </div>
       </Card>
     )

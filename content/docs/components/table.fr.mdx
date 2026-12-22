@@ -90,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Bureau `'list'` / Mobile `'grid'` | Mode initial (ou fixe si `showViewToggle` vaut `false`) : tableau `'list'` ou cartes `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Affiche le menu déroulant Liste / Grille au-dessus du tableau (icône + nom sur bureau, icône seule sur mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Nombre de colonnes par ligne selon le point de rupture en mode grille |
+| `collapsibleCards` | `boolean` | `true` | Permet de replier les cartes sur leur en-tête en vue cartes mobile (`< 768px`), avec un bouton Tout déplier / Tout replier (les cartes restent dépliées sur bureau) |
+| `defaultCardsCollapsed` | `boolean` | `false` | État replié initial des cartes mobiles lorsque `collapsibleCards` vaut `true` |
 | `loading` | `boolean` | `false` | Lignes pas encore là : un corps sans lignes affiche des lignes réservées (des cartes en vue grille) ; les lignes existantes restent |
 | `loadingRows` | `number` | `5` | Nombre de lignes / cartes réservées pendant `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Nom du champ en vue grille (par défaut l’en-tête au-dessus de la cellule). Les cellules vides n’apparaissent pas dans la carte ; la première cellule affichée en est le titre |
@@ -115,3 +117,5 @@ const tree = useTableTree({
 | `gridView` | Grille |
 | `expand` | Déplier |
 | `collapse` | Replier |
+| `expandAll` | Tout déplier |
+| `collapseAll` | Tout replier |

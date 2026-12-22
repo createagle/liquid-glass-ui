@@ -90,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobil `'grid'` | Anfänglicher (oder fester, wenn `showViewToggle` `false` ist) Ansichtsmodus: `'list'` oder `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Zeigt das Listen-/Raster-Dropdown oberhalb der Tabelle (Symbol + Name am Desktop, nur Symbol mobil) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Anzahl der Spalten pro Zeile je Geräte-Breakpoint im Rastermodus |
+| `collapsibleCards` | `boolean` | `true` | Erlaubt das Zuklappen von Karten auf ihre Kopfzeile in der mobilen Kartenansicht (`< 768px`) samt Schaltfläche „Alle aufklappen / Alle zuklappen“ (auf dem Desktop immer aufgeklappt) |
+| `defaultCardsCollapsed` | `boolean` | `false` | Anfänglicher Zuklappzustand mobiler Karten bei aktiviertem `collapsibleCards` |
 | `loading` | `boolean` | `false` | Zeilen noch nicht da: Ein Körper ohne Zeilen zeigt Platzhalterzeilen (Karten in der Rasteransicht); vorhandene Zeilen bleiben |
 | `loadingRows` | `number` | `5` | Anzahl der Platzhalterzeilen / -karten während `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Feldname in der Rasteransicht (standardmäßig die Kopfzelle darüber). Leere Zellen erscheinen nicht in der Karte; die erste angezeigte Zelle ist der Kartentitel |
@@ -115,3 +117,5 @@ const tree = useTableTree({
 | `gridView` | Raster |
 | `expand` | Aufklappen |
 | `collapse` | Zuklappen |
+| `expandAll` | Alle aufklappen |
+| `collapseAll` | Alle zuklappen |

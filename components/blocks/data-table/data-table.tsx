@@ -19,6 +19,8 @@ import { useVirtualizer } from "@tanstack/react-virtual"
 import {
   ChevronDownIcon,
   ChevronRightIcon,
+  ChevronsDownUpIcon,
+  ChevronsUpDownIcon,
   DatabaseIcon,
 } from "lucide-react"
 import { cn } from "cn"
@@ -40,6 +42,7 @@ import {
 import {
   LiquidGlassComponentConfig,
   useLiquidGlassTranslation,
+  useLiquidReducedMotion,
   type LiquidGlassLocaleInput,
 } from "@/components/ui/liquid-glass-provider"
 import { SkeletonText } from "@/components/ui/skeleton"
@@ -365,6 +368,17 @@ export interface DataTableProps<TData extends RowData> {
    */
   renderCard?: (row: DataTableRow<TData>) => React.ReactNode
   /**
+   * 是否允许在移动端（`< 768px`）卡片视图中折叠每张卡片（仅保留标题栏），并在表格工具栏提供「全部展开 / 全部收起」按钮。
+   * 桌面端网格卡片始终展开。
+   * @default true
+   */
+  collapsibleCards?: boolean
+  /**
+   * 开启 `collapsibleCards` 时，移动端卡片默认是否处于折叠状态。
+   * @default false
+   */
+  defaultCardsCollapsed?: boolean
+  /**
    * 合计行：写成 `<TableRow>` + `<TableCell colSpan>`，列表视图放在表尾，网格视图在卡片下方显示为卡片
    * （字段名取对应列的标题，与普通卡片一致）。`colSpan` 按 `columns` 里的可见列计算，拖动手柄列自动补上。
    * 用户可以在「显示列」里隐藏列，传函数时会收到当前可见的列，据此计算 `colSpan`。
@@ -430,6 +444,8 @@ export function DataTable<TData extends RowData>({
   showViewToggle = false,
   gridColumns,
   renderCard,
+  collapsibleCards = true,
+  defaultCardsCollapsed = false,
   summary,
   glass: glassProp,
   className,
@@ -458,6 +474,29 @@ export function DataTable<TData extends RowData>({
   }
   const chosenView = userView ?? defaultView
   const currentView: DataTableView = chosenView ?? (isMobile ? "grid" : "list")
+  const [cardCollapseAll, setCardCollapseAll] = React.useState(
+    defaultCardsCollapsed
+  )
+  const [cardCollapseOverrides, setCardCollapseOverrides] = React.useState<
+    Record<string, boolean>
+  >({})
+  const prevDefaultCardsCollapsedRef = React.useRef(defaultCardsCollapsed)
+  if (defaultCardsCollapsed !== prevDefaultCardsCollapsedRef.current) {
+    prevDefaultCardsCollapsedRef.current = defaultCardsCollapsed
+    setCardCollapseAll(defaultCardsCollapsed)
+    setCardCollapseOverrides({})
+  }
+  const isCardCollapsed = (rowId: string) =>
+    cardCollapseOverrides[rowId] ?? cardCollapseAll
+  const toggleCardCollapsed = (rowId: string) =>
+    setCardCollapseOverrides((prev) => ({
+      ...prev,
+      [rowId]: !(prev[rowId] ?? cardCollapseAll),
+    }))
+  const setAllCardsCollapsed = (collapsed: boolean) => {
+    setCardCollapseAll(collapsed)
+    setCardCollapseOverrides({})
+  }
   // 没有指定视图、又还不知道视口宽度（服务端渲染的 HTML 与水合）时两种视图都渲染，
   // 由 CSS 按 `md:` 断点只显示其一：手机上不会先显示列表视图再换成网格视图。
   const viewPending = chosenView === undefined && isMobileLayout === null
@@ -796,6 +835,29 @@ export function DataTable<TData extends RowData>({
   ) => {
     const prev = expandedRef.current
     const next = functionalUpdate(updater, prev)
+    // 展开行详情时若该卡片当前处于移动端折叠态，顺带展开卡片，避免详情被折叠在卡片内看不见。
+    if (renderExpandedRow && collapsibleCards) {
+      if (next === true) {
+        if (prev !== true) setAllCardsCollapsed(false)
+      } else {
+        const newlyExpanded = Object.entries(next)
+          .filter(([id, isOpen]) => isOpen && !(prev === true || prev[id]))
+          .map(([id]) => id)
+        if (newlyExpanded.length > 0) {
+          setCardCollapseOverrides((current) => {
+            let changed = false
+            const updated = { ...current }
+            for (const id of newlyExpanded) {
+              if ((updated[id] ?? cardCollapseAll) === true) {
+                updated[id] = false
+                changed = true
+              }
+            }
+            return changed ? updated : current
+          })
+        }
+      }
+    }
     if (loadSubRowsRef.current && next !== true) {
       const immediateNext: Record<string, boolean> = { ...next }
       let intercepted = false
@@ -1018,6 +1080,8 @@ export function DataTable<TData extends RowData>({
             isTree={isTree}
             showDragHandle={false}
             dragLabel={t.dragHandle}
+            collapsible={collapsibleCards}
+            collapsed={collapsibleCards && isCardCollapsed(activeRow.id)}
             overlay
           />
           {descendantCount > 0 ? (
@@ -1277,6 +1341,18 @@ export function DataTable<TData extends RowData>({
     return () => observer.disconnect()
   }, [currentView, hasSummary, pinningKey, visibilityKey])
 
+  const collapsibleRowIds =
+    showsGrid && collapsibleCards && !renderCard && !showPlaceholder
+      ? rows
+          .filter(
+            (row) => placeholderDataColumns.length > 1 || isDetailShown(row)
+          )
+          .map((row) => row.id)
+      : []
+  const showCollapseAll = collapsibleRowIds.length > 0
+  const allCardsCollapsed =
+    showCollapseAll && collapsibleRowIds.every((id) => isCardCollapsed(id))
+
   const renderGridCard = (row: DataTableRow<TData>) => {
     const cardContent = renderCard ? (
       renderCard(row)
@@ -1287,6 +1363,9 @@ export function DataTable<TData extends RowData>({
         isTree={isTree}
         showDragHandle={showDragColumn}
         dragLabel={t.dragHandle}
+        collapsible={collapsibleCards}
+        collapsed={collapsibleCards && isCardCollapsed(row.id)}
+        onToggleCollapse={() => toggleCardCollapsed(row.id)}
         detail={isDetailShown(row) ? renderExpandedRow?.(row) : undefined}
         detailId={detailIdOf(row.id)}
       />
@@ -1510,7 +1589,28 @@ export function DataTable<TData extends RowData>({
             onDraftSortingChange={setDraftSorting}
             onSearch={search}
             onDiscard={discardDraft}
-            extraBars={extraBars}
+            extraBars={
+              <>
+                {extraBars}
+                {showCollapseAll ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    data-slot="data-table-collapse-all"
+                    aria-label={allCardsCollapsed ? t.expandAll : t.collapseAll}
+                    onClick={() => setAllCardsCollapsed(!allCardsCollapsed)}
+                    className="md:hidden"
+                  >
+                    {allCardsCollapsed ? (
+                      <ChevronsUpDownIcon />
+                    ) : (
+                      <ChevronsDownUpIcon />
+                    )}
+                  </Button>
+                ) : null}
+              </>
+            }
             refresh={refresh}
             loading={loading}
             view={viewPending ? null : currentView}
@@ -1611,7 +1711,12 @@ export function DataTable<TData extends RowData>({
                   )}
                   {summaryRows ? (
                     // 借用 Table 的卡片视图：表头只用来给合计卡片里的字段取名，不会渲染。
-                    <Table glass={glass} defaultView="grid" containerClassName="mt-3">
+                    <Table
+                      glass={glass}
+                      defaultView="grid"
+                      collapsibleCards={false}
+                      containerClassName="mt-3"
+                    >
                       <TableHeader>
                         {table.getHeaderGroups().map((headerGroup) => (
                           <TableRow key={headerGroup.id}>
@@ -2172,7 +2277,7 @@ function DataTablePlaceholderCard<TData extends RowData>({
 }
 
 const GRID_LEVEL_CLASS =
-  "grid gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
+  "grid gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] max-md:items-start md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
 
 /** 虚拟滚动时代替未渲染的行撑起高度。 */
 function VirtualSpacer({ height, colSpan }: { height: number; colSpan: number }) {
@@ -2209,6 +2314,9 @@ function DataTableGridCard<TData extends RowData>({
   isTree = false,
   showDragHandle = false,
   dragLabel,
+  collapsible = false,
+  collapsed = false,
+  onToggleCollapse,
   overlay = false,
   detail,
   detailId,
@@ -2218,12 +2326,17 @@ function DataTableGridCard<TData extends RowData>({
   isTree?: boolean
   showDragHandle?: boolean
   dragLabel: string
+  collapsible?: boolean
+  collapsed?: boolean
+  onToggleCollapse?: () => void
   overlay?: boolean
   /** 展开的行详情，显示在卡片底部。 */
   detail?: React.ReactNode
   detailId?: string
 }) {
   "use no memo"
+  const t = useDataTableMessages()
+  const reduceMotion = useLiquidReducedMotion()
   const selected = row.getIsSelected()
   const cells = row
     .getVisibleCells()
@@ -2266,6 +2379,79 @@ function DataTableGridCard<TData extends RowData>({
 
   const sectionId = React.useId()
   const rowLoading = useDataTableRowLoading(row.id)
+  const hasDetail = detail !== undefined && detail !== null && detail !== false
+  const hasBody = sections.length > 0 || hasDetail
+  const canCollapse = collapsible && hasBody
+  const isCollapsed = canCollapse && collapsed
+  const showCollapseTrigger = canCollapse && !overlay
+  const bodyId = `${sectionId}-body`
+
+  const bodyContent = (
+    <div className="flex flex-col gap-2.5 pt-2.5">
+      {sections.map((section, index) => {
+        const fields = (
+          <div className={CARD_FIELDS_CLASS}>
+            {section.cells.map((cell) => (
+              <div
+                key={cell.id}
+                data-slot="data-table-card-field"
+                className="flex min-w-0 items-baseline justify-between gap-3 @[260px]/table-card:flex-col @[260px]/table-card:items-start @[260px]/table-card:gap-0.5"
+              >
+                <span className="shrink-0 text-[12px] leading-snug text-muted-foreground md:text-[11px]">
+                  {getLabel(cell)}
+                </span>
+                <div className="min-w-0 truncate text-end text-[13.5px] leading-snug text-foreground @[260px]/table-card:w-full @[260px]/table-card:text-start md:text-[12.5px]">
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+        if (section.groups.length === 0)
+          return (
+            <div key={index} className={CARD_SECTION_CLASS}>
+              {fields}
+            </div>
+          )
+        return (
+          <div
+            key={index}
+            role="group"
+            aria-labelledby={`${sectionId}-${index}`}
+            data-slot="data-table-card-section"
+            className={CARD_SECTION_CLASS}
+          >
+            <div
+              id={`${sectionId}-${index}`}
+              className="mb-2 truncate text-[12.5px] leading-snug font-semibold text-foreground md:text-[11.5px]"
+            >
+              {section.groups.map((group, groupIndex) => (
+                <React.Fragment key={group.id}>
+                  {groupIndex > 0 ? (
+                    <span aria-hidden="true" className="mx-1 text-muted-foreground">
+                      ·
+                    </span>
+                  ) : null}
+                  {group.title}
+                </React.Fragment>
+              ))}
+            </div>
+            {fields}
+          </div>
+        )
+      })}
+
+      {hasDetail ? (
+        <div
+          id={detailId}
+          data-slot="data-table-card-detail"
+          className={cn(CARD_SECTION_CLASS, "min-w-0")}
+        >
+          {detail}
+        </div>
+      ) : null}
+    </div>
+  )
 
   return (
     <Card
@@ -2286,8 +2472,12 @@ function DataTableGridCard<TData extends RowData>({
           className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-(--liquid-blue)/[0.08] ring-2 ring-inset ring-(--liquid-blue)/75 dark:bg-(--liquid-blue)/[0.14]"
         />
       ) : null}
-      <div className="@container/table-card relative z-10 flex min-w-0 flex-1 flex-col gap-2.5">
-        {showDragHandle || selectCell || primaryCell || actionCells.length > 0 ? (
+      <div className="@container/table-card relative z-10 flex min-w-0 flex-1 flex-col">
+        {showDragHandle ||
+        selectCell ||
+        primaryCell ||
+        actionCells.length > 0 ||
+        showCollapseTrigger ? (
           <div className="flex min-w-0 items-center gap-2 px-(--card-spacing)">
             {showDragHandle ? (
               <div className="-ms-1.5 flex shrink-0 items-center">
@@ -2316,79 +2506,67 @@ function DataTableGridCard<TData extends RowData>({
                 )}
               </div>
             ) : null}
-            {actionCells.length > 0 ? (
-              <div className="ms-auto flex shrink-0 items-center gap-1">
+            {actionCells.length > 0 || showCollapseTrigger ? (
+              <div
+                className={cn(
+                  "ms-auto flex shrink-0 items-center gap-1",
+                  actionCells.length === 0 && "md:hidden"
+                )}
+              >
                 {actionCells.map((cell) => (
                   <React.Fragment key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </React.Fragment>
                 ))}
+                {showCollapseTrigger ? (
+                  <Button
+                    type="button"
+                    glass={false}
+                    variant="ghost"
+                    size="icon-xs"
+                    data-slot="data-table-card-collapse-trigger"
+                    aria-expanded={!isCollapsed}
+                    aria-controls={bodyId}
+                    aria-label={isCollapsed ? t.expand : t.collapse}
+                    className="-my-1 -me-1 shrink-0 text-muted-foreground md:hidden"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      onToggleCollapse?.()
+                    }}
+                  >
+                    <ChevronDownIcon
+                      className={cn(
+                        "size-4 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
+                        !isCollapsed && "rotate-180",
+                        reduceMotion && "transition-none"
+                      )}
+                    />
+                  </Button>
+                ) : null}
               </div>
             ) : null}
           </div>
         ) : null}
 
-        {sections.map((section, index) => {
-          const fields = (
-            <div className={CARD_FIELDS_CLASS}>
-              {section.cells.map((cell) => (
-                <div
-                  key={cell.id}
-                  data-slot="data-table-card-field"
-                  className="flex min-w-0 items-baseline justify-between gap-3 @[260px]/table-card:flex-col @[260px]/table-card:items-start @[260px]/table-card:gap-0.5"
-                >
-                  <span className="shrink-0 text-[12px] leading-snug text-muted-foreground md:text-[11px]">
-                    {getLabel(cell)}
-                  </span>
-                  <div className="min-w-0 truncate text-end text-[13.5px] leading-snug text-foreground @[260px]/table-card:w-full @[260px]/table-card:text-start md:text-[12.5px]">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )
-          if (section.groups.length === 0)
-            return (
-              <div key={index} className={CARD_SECTION_CLASS}>
-                {fields}
-              </div>
-            )
-          return (
+        {hasBody ? (
+          canCollapse ? (
             <div
-              key={index}
-              role="group"
-              aria-labelledby={`${sectionId}-${index}`}
-              data-slot="data-table-card-section"
-              className={CARD_SECTION_CLASS}
+              id={bodyId}
+              data-slot="data-table-card-body"
+              data-state={isCollapsed ? "collapsed" : "expanded"}
+              className={cn(
+                "grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
+                reduceMotion && "transition-none",
+                isCollapsed
+                  ? "max-md:invisible max-md:grid-rows-[0fr] max-md:opacity-0"
+                  : "grid-rows-[1fr] opacity-100"
+              )}
             >
-              <div
-                id={`${sectionId}-${index}`}
-                className="mb-2 truncate text-[12.5px] leading-snug font-semibold text-foreground md:text-[11.5px]"
-              >
-                {section.groups.map((group, groupIndex) => (
-                  <React.Fragment key={group.id}>
-                    {groupIndex > 0 ? (
-                      <span aria-hidden="true" className="mx-1 text-muted-foreground">
-                        ·
-                      </span>
-                    ) : null}
-                    {group.title}
-                  </React.Fragment>
-                ))}
-              </div>
-              {fields}
+              <div className="min-h-0 overflow-hidden">{bodyContent}</div>
             </div>
+          ) : (
+            bodyContent
           )
-        })}
-
-        {detail !== undefined && detail !== null && detail !== false ? (
-          <div
-            id={detailId}
-            data-slot="data-table-card-detail"
-            className={cn(CARD_SECTION_CLASS, "min-w-0")}
-          >
-            {detail}
-          </div>
         ) : null}
       </div>
     </Card>

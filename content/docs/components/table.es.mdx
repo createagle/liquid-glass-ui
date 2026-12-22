@@ -90,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Escritorio `'list'` / Móvil `'grid'` | Modo inicial (o fijo si `showViewToggle` es `false`): tabla `'list'` o tarjetas `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Muestra el menú desplegable Lista / Cuadrícula sobre la tabla (icono + nombre en escritorio, solo icono en móvil) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Número de columnas por fila según el punto de ruptura en modo cuadrícula |
+| `collapsibleCards` | `boolean` | `true` | Permite contraer las tarjetas hasta su encabezado en la vista de tarjetas móvil (`< 768px`), con un control para expandir o contraer todo (en escritorio permanecen expandidas) |
+| `defaultCardsCollapsed` | `boolean` | `false` | Estado inicial contraído de las tarjetas móviles cuando `collapsibleCards` es `true` |
 | `loading` | `boolean` | `false` | Filas aún no disponibles: un cuerpo sin filas muestra filas de marcador (tarjetas en la vista de cuadrícula); las filas existentes se quedan |
 | `loadingRows` | `number` | `5` | Número de filas / tarjetas de marcador durante `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Nombre del campo en la vista de cuadrícula (por defecto, el encabezado sobre la celda). Las celdas vacías no aparecen en la tarjeta; la primera celda mostrada es el título |
@@ -115,3 +117,5 @@ const tree = useTableTree({
 | `gridView` | Cuadrícula |
 | `expand` | Expandir |
 | `collapse` | Contraer |
+| `expandAll` | Expandir todo |
+| `collapseAll` | Contraer todo |

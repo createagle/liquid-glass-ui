@@ -54,6 +54,8 @@ import type {
 } from "./features"
 import { useDataTableMessages } from "./messages"
 
+const mobileIconButton = "max-md:aspect-square max-md:px-0"
+
 /** 「显示列」：只列出有数据的列，操作列这类不能隐藏。 */
 function DataTableViewOptions<TData extends RowData>({
   table,
@@ -73,9 +75,14 @@ function DataTableViewOptions<TData extends RowData>({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" size="sm" aria-label={columnsLabel}>
+          <Button
+            variant="outline"
+            size="sm"
+            className={mobileIconButton}
+            aria-label={columnsLabel}
+          >
             <Columns3Icon />
-            <span className="hidden sm:inline">{columnsLabel}</span>
+            <span className="hidden md:inline">{columnsLabel}</span>
           </Button>
         }
       />
@@ -208,9 +215,14 @@ function DataTableFilterPanel<TData extends RowData>({
     >
       <DropdownMenuTrigger
         render={
-          <Button variant="outline" size="sm" aria-label={ariaLabel}>
+          <Button
+            variant="outline"
+            size="sm"
+            className={total === 0 ? mobileIconButton : undefined}
+            aria-label={ariaLabel}
+          >
             {hasFields ? <FunnelIcon /> : <ArrowUpDownIcon />}
-            <span className="hidden sm:inline">{buttonLabel}</span>
+            <span className="hidden md:inline">{buttonLabel}</span>
             {total > 0 && (
               // 子部件：材质归属按钮，固定不透明（按钮内不叠第二层玻璃）
               <Badge glass={false} size="sm" className="h-4 min-w-4 px-1 tabular-nums">
@@ -483,6 +495,7 @@ export function DataTableToolbar<TData extends RowData>({
                 <Button
                   variant="outline"
                   size="sm"
+                  className={mobileIconButton}
                   aria-label={
                     view === "grid" ? t.gridView : view === "list" ? t.listView : t.view
                   }
@@ -531,11 +544,12 @@ export function DataTableToolbar<TData extends RowData>({
           <Button
             variant="outline"
             size="sm"
+            className={mobileIconButton}
             aria-label={refreshLabel}
             onClick={() => refresh()}
           >
             <RefreshCwIcon className={cn(loading && "animate-spin")} />
-            <span className="hidden sm:inline">{refreshLabel}</span>
+            <span className="hidden md:inline">{refreshLabel}</span>
           </Button>
         )}
         <DataTableViewOptions table={table} />

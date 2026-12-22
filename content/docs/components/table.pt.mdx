@@ -90,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Modo inicial (ou fixo quando `showViewToggle` é `false`): tabela `'list'` ou cartões `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Exibe o menu suspenso Lista / Grade acima da tabela (ícone + nome no desktop, só ícone no mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Quantidade de colunas por linha conforme o breakpoint no modo grade |
+| `collapsibleCards` | `boolean` | `true` | Permite recolher os cartões ao cabeçalho na visualização em cartões móvel (`< 768px`), com controle para expandir ou recolher tudo (no desktop permanecem expandidos) |
+| `defaultCardsCollapsed` | `boolean` | `false` | Estado inicial recolhido dos cartões móveis quando `collapsibleCards` é `true` |
 | `loading` | `boolean` | `false` | Linhas ainda não chegaram: um corpo sem linhas mostra linhas reservadas (cards na grade); as linhas existentes continuam |
 | `loadingRows` | `number` | `5` | Número de linhas / cards de espaço reservado durante `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Nome do campo na visualização em grade (por padrão, o cabeçalho acima da célula). Células vazias não aparecem no cartão; a primeira célula exibida é o título |
@@ -115,3 +117,5 @@ const tree = useTableTree({
 | `gridView` | Grade |
 | `expand` | Expandir |
 | `collapse` | Recolher |
+| `expandAll` | Expandir tudo |
+| `collapseAll` | Recolher tudo |

@@ -243,6 +243,8 @@ Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableC
 | `showViewToggle` | `boolean` | `false` | Muestra el menú desplegable Lista / Cuadrícula en la barra (icono + nombre en escritorio, solo icono en móvil) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Número de columnas por fila según el punto de ruptura en modo cuadrícula |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Tarjeta automática | Renderizador personalizado de tarjetas; por defecto crea una tarjeta adaptable con las columnas visibles |
+| `collapsibleCards` | `boolean` | `true` | Permite contraer las tarjetas hasta su encabezado en la vista de tarjetas móvil (`< 768px`), con un botón de la barra de herramientas para expandir o contraer todo (en escritorio permanecen expandidas) |
+| `defaultCardsCollapsed` | `boolean` | `false` | Estado inicial contraído de las tarjetas móviles cuando `collapsibleCards` es `true` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Fila de totales: `TableRow` / `TableCell` con `colSpan`; en el pie de la tabla en vista de lista y como tarjeta en cuadrícula. La forma de función recibe las columnas visibles |
 | `glass` | `boolean` | `true` | Material Liquid Glass para la tabla y la barra; `false` renderiza 100% opaco |
 | `className` | `string` | — | Nombre de clase del contenedor raíz |

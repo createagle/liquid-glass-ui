@@ -243,6 +243,8 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | `showViewToggle` | `boolean` | `false` | Zeigt das Listen-/Raster-Dropdown in der Symbolleiste (Symbol + Name am Desktop, nur Symbol mobil) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Anzahl der Spalten pro Zeile je Geräte-Breakpoint im Rastermodus |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Automatische Karte | Benutzerdefinierter Karten-Renderer im Rastermodus; Standard ist eine responsive Karte aus den sichtbaren Spalten |
+| `collapsibleCards` | `boolean` | `true` | Erlaubt das Zuklappen von Karten auf ihre Kopfzeile in der mobilen Kartenansicht (`< 768px`) mit der Schaltfläche „Alle aufklappen / Alle zuklappen“ in der Symbolleiste (auf dem Desktop immer aufgeklappt) |
+| `defaultCardsCollapsed` | `boolean` | `false` | Anfänglicher Zuklappzustand mobiler Karten bei aktiviertem `collapsibleCards` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Summenzeile: `TableRow` / `TableCell` mit `colSpan`; in der Listenansicht im Tabellenfuß, in der Rasteransicht als Karte. Die Funktionsform erhält die sichtbaren Spalten |
 | `glass` | `boolean` | `true` | Liquid Glass-Material für Tabelle und Symbolleiste; `false` rendert 100 % deckend |
 | `className` | `string` | — | CSS-Klasse des Root-Containers |

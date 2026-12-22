@@ -246,6 +246,8 @@ const columns: DataTableColumnDef<Member>[] = [
 | `showViewToggle` | `boolean` | `false` | 是否在工具欄顯示列表 / 網格切換下拉選單（桌面顯示圖示與目前檢視名，行動端僅圖示） |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 網格模式下各裝置斷點每列卡片數量 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動產生卡片 | 網格模式下自訂每張卡片的渲染；不傳時依可見欄自動產生響應式液態玻璃卡片 |
+| `collapsibleCards` | `boolean` | `true` | 是否允許在行動端（`< 768px`）卡片檢視中折疊卡片至標題列，並在工具列提供「全部展開 / 全部收合」圖示按鈕（桌面端卡片維持常展開） |
+| `defaultCardsCollapsed` | `boolean` | `false` | 開啟 `collapsibleCards` 時，行動端卡片預設是否處於折疊狀態 |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計列：用 `TableRow` / `TableCell`（可 `colSpan`）書寫，列表檢視在表尾、網格檢視為卡片；傳函式時收到目前可見的欄 |
 | `glass` | `boolean` | `true` | 表格面板與工具欄的液態玻璃材質；`false` 為 100% 不透明，未傳時繼承所在表面 |
 | `className` | `string` | — | 根容器類名 |

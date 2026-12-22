@@ -243,6 +243,8 @@ const columns: DataTableColumnDef<Member>[] = [
 | `showViewToggle` | `boolean` | `false` | Показать выпадающее меню «Список / Сетка» в панели инструментов (иконка и название на десктопе, на мобильных только иконка) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Количество колонок в строке по брейкпоинтам устройств в режиме сетки |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Автокарточка | Пользовательский рендер карточки в режиме сетки; по умолчанию адаптивная карточка из видимых столбцов |
+| `collapsibleCards` | `boolean` | `true` | Позволяет сворачивать карточки до заголовка в мобильном режиме карточек (`< 768px`) с кнопкой «Развернуть все / Свернуть все» на панели инструментов (на десктопе карточки всегда развёрнуты) |
+| `defaultCardsCollapsed` | `boolean` | `false` | Начальное свёрнутое состояние мобильных карточек при включённом `collapsibleCards` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Итоговая строка: `TableRow` / `TableCell` с `colSpan`; в режиме списка — в подвале таблицы, в сетке — карточка. Функция получает видимые столбцы |
 | `glass` | `boolean` | `true` | Материал Liquid Glass для таблицы и тулбара; `false` делает блок 100% непрозрачным |
 | `className` | `string` | — | CSS-класс корневого контейнера |

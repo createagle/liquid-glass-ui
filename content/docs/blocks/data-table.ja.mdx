@@ -243,6 +243,8 @@ const columns: DataTableColumnDef<Member>[] = [
 | `showViewToggle` | `boolean` | `false` | ツールバーにリスト／グリッド切り替えドロップダウンを表示（デスクトップはアイコン＋名称、モバイルはアイコンのみ） |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | グリッド表示時のブレイクポイント別列数 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動生成カード | グリッド表示時のカスタムカード描画。省略時は表示列からレスポンシブカードを自動生成 |
+| `collapsibleCards` | `boolean` | `true` | モバイル（`< 768px`）のカード表示で各カードをヘッダーまで折りたたむ機能と、ツールバーの「すべて展開 / すべて折りたたむ」アイコンボタンを有効にします（デスクトップでは常に展開） |
+| `defaultCardsCollapsed` | `boolean` | `false` | `collapsibleCards` が有効なとき、モバイルのカードを初期状態で折りたたむかどうか |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計行。`TableRow` / `TableCell`（`colSpan` 可）で書き、リスト表示ではフッター、グリッド表示ではカード。関数で渡すと表示中の列を受け取ります |
 | `glass` | `boolean` | `true` | Liquid Glass 材質（`false` で 100% 不透明） |
 | `className` | `string` | — | ルートコンテナのクラス名 |

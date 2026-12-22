@@ -243,6 +243,8 @@ const columns: DataTableColumnDef<Member>[] = [
 | `showViewToggle` | `boolean` | `false` | إظهار قائمة منسدلة لتبديل القائمة / الشبكة في شريط الأدوات (أيقونة واسم على سطح المكتب وأيقونة فقط على الجوّال) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | عدد الأعمدة في الصف حسب نقاط توقّف الأجهزة في وضع الشبكة |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | بطاقة تلقائية | دالة تخصيص رسم البطاقة في وضع الشبكة؛ افتراضيًا تُبنى بطاقة متجاوبة من الأعمدة الظاهرة |
+| `collapsibleCards` | `boolean` | `true` | يتيح طي البطاقات إلى شريط العنوان فقط في عرض البطاقات على الهاتف (`< 768px`) مع زر توسيع الكل / طي الكل في شريط الأدوات (تبقى البطاقات موسّعة على سطح المكتب) |
+| `defaultCardsCollapsed` | `boolean` | `false` | الحالة الأولية لطي البطاقات على الهاتف عند تفعيل `collapsibleCards` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | صف الإجمالي: `TableRow` / `TableCell` مع `colSpan`؛ في تذييل الجدول بعرض القائمة وبطاقة في عرض الشبكة. تتلقى صيغة الدالة الأعمدة الظاهرة |
 | `glass` | `boolean` | `true` | خامة Liquid Glass للجدول وشريط الأدوات؛ `false` يعرضه معتماً 100% |
 | `className` | `string` | — | فئة CSS للحاوية الجذرية |

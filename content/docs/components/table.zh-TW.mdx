@@ -91,6 +91,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | 桌面 `'list'` / 行動 `'grid'` | 初始（或未開啟切換時固定的）展示形態：`'list'` 表格列表或 `'grid'` 響應式卡片網格 |
 | `showViewToggle` | `boolean` | `false` | 是否在上方顯示列表 / 網格切換下拉選單（桌面顯示圖示與目前檢視名，行動端僅圖示） |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 網格模式下各裝置斷點每列卡片數量 |
+| `collapsibleCards` | `boolean` | `true` | 是否允許在行動端（`< 768px`）卡片檢視中折疊卡片至標題列，並在上方提供「全部展開 / 全部收合」控制（桌面端卡片維持常展開） |
+| `defaultCardsCollapsed` | `boolean` | `false` | 開啟 `collapsibleCards` 時，行動端卡片預設是否處於折疊狀態 |
 | `loading` | `boolean` | `false` | 行資料還沒拿到：表體沒有行時顯示佔位行（網格檢視為佔位卡片），已有的行照常顯示 |
 | `loadingRows` | `number` | `5` | `loading` 時佔位列 / 卡片的數量 |
 | `TableCell` (`label`) | `ReactNode` | — | 卡片檢視中的欄位名稱，預設取儲存格上方的表頭。空儲存格不在卡片中顯示，第一個顯示的儲存格為卡片標題 |
@@ -116,3 +118,5 @@ const tree = useTableTree({
 | `gridView` | 網格 |
 | `expand` | 展開 |
 | `collapse` | 收合 |
+| `expandAll` | 全部展開 |
+| `collapseAll` | 全部收合 |

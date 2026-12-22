@@ -90,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Modalità iniziale (o fissa se `showViewToggle` è `false`): tabella `'list'` o schede `'grid'` |
 | `showViewToggle` | `boolean` | `false` | Mostra il menu a discesa Elenco / Griglia sopra la tabella (icona + nome su desktop, solo icona su mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Colonne per riga in base al breakpoint dispositivo in modalità griglia |
+| `collapsibleCards` | `boolean` | `true` | Consente di comprimere le schede fino all’intestazione nella vista a schede mobile (`< 768px`), con un pulsante Espandi tutto / Comprimi tutto (su desktop restano sempre espanse) |
+| `defaultCardsCollapsed` | `boolean` | `false` | Stato iniziale compresso delle schede mobili quando `collapsibleCards` è `true` |
 | `loading` | `boolean` | `false` | Righe non ancora arrivate: un corpo senza righe mostra righe segnaposto (schede nella vista a griglia); le righe presenti restano |
 | `loadingRows` | `number` | `5` | Numero di righe / schede segnaposto durante `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Nome del campo nella vista griglia (predefinito: l’intestazione sopra la cella). Le celle vuote non compaiono nella scheda; la prima cella mostrata ne è il titolo |
@@ -115,3 +117,5 @@ const tree = useTableTree({
 | `gridView` | Griglia |
 | `expand` | Espandi |
 | `collapse` | Comprimi |
+| `expandAll` | Espandi tutto |
+| `collapseAll` | Comprimi tutto |

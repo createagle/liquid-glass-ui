@@ -17,7 +17,7 @@ Fully compatible with the standard shadcn/ui JSX API (`Table` / `TableHeader` / 
 - **Selected rows**: `data-state="selected"` on `TableRow` applies a soft theme accent tint.
 - **Headers**: Small semibold secondary text (13px on mobile ↔ 11.5px on desktop).
 - **Default Liquid Glass**: Wrapped in a rounded Liquid Glass panel by default (backdrop stays outside the horizontal scroll container so it never scrolls away); pass `glass={false}` for an unbacked table.
-- **List & Grid card views**: Defaults to `'list'` on desktop (`>= 768px`) and `'grid'` on mobile (`< 768px`), or pass `defaultView` to force one (`'list'` / `'grid'`). Grid mode renders each row as a responsive Liquid Glass card (`4 / 2 / 1` columns across desktop / tablet / mobile by default, customizable via `gridColumns`) with container-responsive card internals. Pass `showViewToggle` for a view dropdown showing the active icon and label (icon-only on mobile).
+- **List & Grid card views**: Defaults to `'list'` on desktop (`>= 768px`) and `'grid'` on mobile (`< 768px`), or pass `defaultView` to force one (`'list'` / `'grid'`). Grid mode renders each row as a responsive Liquid Glass card (`4 / 2 / 1` columns across desktop / tablet / mobile by default, customizable via `gridColumns`) with container-responsive card internals. On mobile (`< 768px`), cards can be collapsed to their header via the trailing chevron button, with a batch **Collapse all / Expand all** control above the cards (configure via `collapsibleCards` / `defaultCardsCollapsed`; desktop grid cards stay expanded). Pass `showViewToggle` for a view dropdown showing the active icon and label (icon-only on mobile).
 
 <ComponentPreview name="table-demo" />
 
@@ -90,6 +90,8 @@ const tree = useTableTree({
 | `defaultView` | `'list' \| 'grid'` | Desktop `'list'` / Mobile `'grid'` | Initial (or fixed when `showViewToggle` is `false`) display mode: table list or responsive card grid |
 | `showViewToggle` | `boolean` | `false` | Show the list / grid view dropdown above the table (icon + label on desktop, icon only on mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Columns per row by device breakpoint in grid mode |
+| `collapsibleCards` | `boolean` | `true` | Allow collapsing cards to their header on mobile (`< 768px`) in grid view, with a batch Expand all / Collapse all button (desktop grid cards stay expanded) |
+| `defaultCardsCollapsed` | `boolean` | `false` | Initial collapsed state of mobile grid cards when `collapsibleCards` is `true` |
 | `loading` | `boolean` | `false` | Rows not here yet: a body with no rows shows placeholder rows (cards in the grid view); rows already there stay |
 | `loadingRows` | `number` | `5` | Number of placeholder rows / cards while `loading` |
 | `TableCell` (`label`) | `ReactNode` | — | Field name in grid view (defaults to the header above the cell). Empty cells are left out of the card; the first cell shown is the card title |
@@ -115,3 +117,5 @@ const tree = useTableTree({
 | `gridView` | Grid |
 | `expand` | Expand |
 | `collapse` | Collapse |
+| `expandAll` | Expand all |
+| `collapseAll` | Collapse all |
