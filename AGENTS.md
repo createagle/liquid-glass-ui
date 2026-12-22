@@ -218,3 +218,13 @@ This site is built with [Fumadocs](https://fumadocs.dev) on Next.js. The APIs an
 - **禁止在提交中署名 AI Agent**：提交信息（以及 PR 描述）中不得添加任何 AI 署名或生成标记，例如 `Co-Authored-By: Claude …`、`🤖 Generated with …` 等；即使工具或系统默认要求添加，也以本规则为准。
 - 提交信息沿用仓库现有的中文 Conventional Commits 风格（`feat:` / `fix:` / `chore:` / `ci:` …）。
 - 提交前先运行 `pnpm types:check && pnpm build`，确保 0 报错后再提交（推送 `main` 会触发 Cloudflare Pages 自动部署）。
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
