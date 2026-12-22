@@ -48,12 +48,41 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 <ComponentPreview name="sidebar-right" />
 
+## 좌우 사이드바 (Side Double)
+
+`SidebarProvider`에 `side="double"`을 지정하면 좌우 두 개의 `Sidebar`를 함께 배치할 수 있으며, 열기와 너비 조절이 서로 독립적입니다. 모바일에서는 한 번에 한쪽만 슬라이드됩니다. 단축키는 VS Code와 같습니다:
+
+| 단축키 | 동작 |
+| :--- | :--- |
+| `⌘B` / `Ctrl+B` | 왼쪽 사이드바 전환 |
+| `⌘⌥B` / `Ctrl+Alt+B` | 오른쪽 사이드바 전환 |
+
+<ComponentPreview name="sidebar-double" />
+
+`defaultOpen`, `open`, `defaultWidth`, `width`, `minWidth`, `maxWidth`에는 양쪽 공통 값 또는 `{ left, right }`를 전달할 수 있고, `onOpenChange`와 `onWidthChange`는 두 번째 인수로 해당 쪽을 받습니다. 코드에서 오른쪽을 읽거나 제어하려면 `useSidebar('right')`를 사용하세요. 오른쪽의 열림 상태는 `sidebar_state_right` 쿠키에 저장됩니다.
+
+```tsx
+<SidebarProvider
+  side="double"
+  defaultOpen={{ left: true, right: false }}
+  onOpenChange={(open, side) => save(side, open)}
+>
+  <Sidebar side="left">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger side="left" />
+    <SidebarTrigger side="right" />
+  </SidebarInset>
+  <Sidebar side="right">…</Sidebar>
+</SidebarProvider>
+```
+
 ## Props API
 
 ### `SidebarProvider`
 
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
+| `side` | `'single' \| 'double'` | `'single'` | 하나의 상태를 공유하거나 좌우 사이드바를 독립적으로 사용 |
 | `defaultOpen` | `boolean` | `true` | 비제어 데스크톱 초기 펼침 상태 |
 | `open` | `boolean` | — | 제어되는 펼침 상태 |
 | `onOpenChange` | `(open: boolean) => void` | — | 펼침 상태 변경 콜백(쿠키 동기화) |
@@ -89,7 +118,7 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 ### `SidebarTrigger`
 
-`Button`의 모든 속성을 상속합니다. 비유리 영역에서는 `<SidebarTrigger glass />`를 사용할 수 있으며 `SidebarInset` 내부에서는 자동 Over-Glass가 적용됩니다.
+`Button`의 모든 속성을 상속합니다. 비유리 영역에서는 `<SidebarTrigger glass />`를 사용할 수 있으며 `SidebarInset` 내부에서는 자동 Over-Glass가 적용됩니다. `side="double"`에서는 `side="left"` 또는 `side="right"`로 전환할 쪽을 지정합니다.
 
 {/* i18n:auto */}
 
@@ -106,6 +135,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | :--- | :--- |
 | `title` | 사이드바 |
 | `toggle` | 사이드바 전환 |
+| `togglePrimary` | 기본 사이드바 전환 |
+| `toggleSecondary` | 보조 사이드바 전환 |
 | `expandDragAriaLabel` | 드래그하여 사이드바 펼치기 |
 | `resizeAriaLabel` | 사이드바 너비 조절 |
 | `expandDragTitle` | 드래그하여 펼치기, 더블 클릭하여 초기화 |

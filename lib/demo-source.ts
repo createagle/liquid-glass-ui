@@ -1024,6 +1024,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 480,
     tabletHeight: 440,
   },
+  'sidebar-double': {
+    title: 'Left and Right Sidebars',
+    filePath: 'components/demos/sidebar-demos.tsx',
+    exportName: 'SidebarDoubleDemo',
+    mobileHeight: 480,
+    tabletHeight: 440,
+  },
   'docs-page-liquid-hero': {
     title: 'DocsPage (Desktop Sidebar ↔ Mobile Collapsible)',
     filePath: 'components/demos/docs-page-demos.tsx',

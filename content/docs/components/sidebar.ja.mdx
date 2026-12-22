@@ -48,12 +48,41 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 <ComponentPreview name="sidebar-right" />
 
+## 左右のサイドバー（Side Double）
+
+`SidebarProvider` に `side="double"` を指定すると、左右 2 つの `Sidebar` を同時に配置でき、開閉と幅の調整はそれぞれ独立します。モバイルでは一度に片側だけがスライド表示されます。ショートカットは VS Code と同じです：
+
+| ショートカット | 動作 |
+| :--- | :--- |
+| `⌘B` / `Ctrl+B` | 左サイドバーを切り替え |
+| `⌘⌥B` / `Ctrl+Alt+B` | 右サイドバーを切り替え |
+
+<ComponentPreview name="sidebar-double" />
+
+`defaultOpen`、`open`、`defaultWidth`、`width`、`minWidth`、`maxWidth` には両側共通の値または `{ left, right }` を渡せます。`onOpenChange` と `onWidthChange` は第 2 引数で対象の側を受け取ります。コードから右側を読み取り・操作するには `useSidebar('right')` を使います。右側の開閉状態は `sidebar_state_right` Cookie に保存されます。
+
+```tsx
+<SidebarProvider
+  side="double"
+  defaultOpen={{ left: true, right: false }}
+  onOpenChange={(open, side) => save(side, open)}
+>
+  <Sidebar side="left">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger side="left" />
+    <SidebarTrigger side="right" />
+  </SidebarInset>
+  <Sidebar side="right">…</Sidebar>
+</SidebarProvider>
+```
+
 ## Props API
 
 ### `SidebarProvider`
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
+| `side` | `'single' \| 'double'` | `'single'` | 状態を 1 つ共有するか、左右のサイドバーを独立させるか |
 | `defaultOpen` | `boolean` | `true` | 非制御時のデスクトップ初期開閉状態 |
 | `open` | `boolean` | — | 制御された開閉状態 |
 | `onOpenChange` | `(open: boolean) => void` | — | 開閉変更コールバック（Cookie 同期） |
@@ -89,7 +118,7 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 ### `SidebarTrigger`
 
-`Button` の全プロパティを継承します。非ガラス領域では `<SidebarTrigger glass />` が利用でき、`SidebarInset` 内では自動で Over-Glass になります。
+`Button` の全プロパティを継承します。非ガラス領域では `<SidebarTrigger glass />` が利用でき、`SidebarInset` 内では自動で Over-Glass になります。`side="double"` では `side="left"` または `side="right"` で切り替える側を指定します。
 
 {/* i18n:auto */}
 
@@ -106,6 +135,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | :--- | :--- |
 | `title` | サイドバー |
 | `toggle` | サイドバーを切り替え |
+| `togglePrimary` | プライマリサイドバーを切り替え |
+| `toggleSecondary` | セカンダリサイドバーを切り替え |
 | `expandDragAriaLabel` | ドラッグしてサイドバーを展開 |
 | `resizeAriaLabel` | サイドバーの幅を調整 |
 | `expandDragTitle` | ドラッグして展開、ダブルクリックでリセット |

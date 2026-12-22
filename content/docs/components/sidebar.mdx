@@ -49,12 +49,41 @@ Set `side="right"` for a trailing design-tool inspector while keeping full optic
 
 <ComponentPreview name="sidebar-right" />
 
+## Left and Right Sidebars (`side="double"`)
+
+Set `side="double"` on `SidebarProvider` to hold a left and a right `Sidebar` that open and resize on their own. On mobile only one slides in at a time. The shortcuts match VS Code:
+
+| Shortcut | Action |
+| :--- | :--- |
+| `⌘B` / `Ctrl+B` | Toggle the left sidebar |
+| `⌘⌥B` / `Ctrl+Alt+B` | Toggle the right sidebar |
+
+<ComponentPreview name="sidebar-double" />
+
+`defaultOpen`, `open`, `defaultWidth`, `width`, `minWidth` and `maxWidth` take one value for both sides or `{ left, right }`, and `onOpenChange` / `onWidthChange` receive the side as a second argument. Use `useSidebar('right')` to read or control the right one in code; its open state is saved in the `sidebar_state_right` cookie.
+
+```tsx
+<SidebarProvider
+  side="double"
+  defaultOpen={{ left: true, right: false }}
+  onOpenChange={(open, side) => save(side, open)}
+>
+  <Sidebar side="left">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger side="left" />
+    <SidebarTrigger side="right" />
+  </SidebarInset>
+  <Sidebar side="right">…</Sidebar>
+</SidebarProvider>
+```
+
 ## Props API
 
 ### `SidebarProvider`
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
+| `side` | `'single' \| 'double'` | `'single'` | One shared state, or independent left and right sidebars |
 | `defaultOpen` | `boolean` | `true` | Initial uncontrolled desktop open state |
 | `open` | `boolean` | — | Controlled open state |
 | `onOpenChange` | `(open: boolean) => void` | — | Callback fired when open state changes (persisted via cookie) |
@@ -90,7 +119,7 @@ Main content container (`<main>`). Shares the `large` Liquid Glass surface (`Liq
 
 ### `SidebarTrigger`
 
-Forwards all `Button` props. Pass `<SidebarTrigger glass />` outside glass containers; automatically switches to Over-Glass inside `SidebarInset`.
+Forwards all `Button` props. Pass `<SidebarTrigger glass />` outside glass containers; automatically switches to Over-Glass inside `SidebarInset`. Under `side="double"`, pass `side="left"` or `side="right"` to choose which sidebar it toggles.
 
 {/* i18n:auto */}
 
@@ -107,6 +136,8 @@ Forwards all `Button` props. Pass `<SidebarTrigger glass />` outside glass conta
 | :--- | :--- |
 | `title` | Sidebar |
 | `toggle` | Toggle Sidebar |
+| `togglePrimary` | Toggle Primary Sidebar |
+| `toggleSecondary` | Toggle Secondary Sidebar |
 | `expandDragAriaLabel` | Drag to expand sidebar |
 | `resizeAriaLabel` | Resize sidebar |
 | `expandDragTitle` | Drag to expand sidebar, double-click to reset |

@@ -6,7 +6,7 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { CheckIcon, PanelLeftIcon } from "lucide-react"
+import { CheckIcon, PanelLeftIcon, PanelRightIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
@@ -22,6 +22,10 @@ import {
 export interface SidebarMessages {
   title: string
   toggle: string
+  /** Left trigger label when the provider has `side="double"`. */
+  togglePrimary: string
+  /** Right trigger label when the provider has `side="double"`. */
+  toggleSecondary: string
   expandDragAriaLabel: string
   resizeAriaLabel: string
   expandDragTitle: string
@@ -31,18 +35,18 @@ export interface SidebarMessages {
 }
 
 const SIDEBAR_MESSAGES: Record<LiquidGlassLocale, SidebarMessages> = {
-  en: { title: "Sidebar", toggle: "Toggle Sidebar", expandDragAriaLabel: "Drag to expand sidebar", resizeAriaLabel: "Resize sidebar", expandDragTitle: "Drag to expand sidebar, double-click to reset", resizeTitle: "Drag to resize, double-click to reset", railAriaLabel: "Resize or toggle sidebar", railTitle: "Drag to resize, click to toggle, double-click to reset" },
-  "zh-CN": { title: "侧边栏", toggle: "切换侧边栏", expandDragAriaLabel: "拖动展开侧边栏", resizeAriaLabel: "调整侧边栏宽度", expandDragTitle: "拖动展开侧边栏，双击重置展开", resizeTitle: "拖动调整宽度，双击重置", railAriaLabel: "调整侧边栏宽度或切换折叠", railTitle: "拖动调整宽度，点击切换折叠，双击重置" },
-  "zh-TW": { title: "側邊欄", toggle: "切換側邊欄", expandDragAriaLabel: "拖曳展開側邊欄", resizeAriaLabel: "調整側邊欄寬度", expandDragTitle: "拖曳展開側邊欄，雙擊重設", resizeTitle: "拖曳調整寬度，雙擊重設", railAriaLabel: "調整側邊欄寬度或切換折疊", railTitle: "拖曳調整寬度，點擊切換折疊，雙擊重設" },
-  ja: { title: "サイドバー", toggle: "サイドバーを切り替え", expandDragAriaLabel: "ドラッグしてサイドバーを展開", resizeAriaLabel: "サイドバーの幅を調整", expandDragTitle: "ドラッグして展開、ダブルクリックでリセット", resizeTitle: "ドラッグして幅を調整、ダブルクリックでリセット", railAriaLabel: "サイドバーの幅調整または折りたたみ切り替え", railTitle: "ドラッグで幅調整、クリックで切り替え、ダブルクリックでリセット" },
-  ko: { title: "사이드바", toggle: "사이드바 전환", expandDragAriaLabel: "드래그하여 사이드바 펼치기", resizeAriaLabel: "사이드바 너비 조절", expandDragTitle: "드래그하여 펼치기, 더블 클릭하여 초기화", resizeTitle: "드래그하여 너비 조절, 더블 클릭하여 초기화", railAriaLabel: "사이드바 너비 조절 또는 접기 전환", railTitle: "드래그로 너비 조절, 클릭으로 전환, 더블 클릭으로 초기화" },
-  es: { title: "Barra lateral", toggle: "Alternar barra lateral", expandDragAriaLabel: "Arrastra para expandir la barra lateral", resizeAriaLabel: "Cambiar ancho de la barra lateral", expandDragTitle: "Arrastra para expandir, doble clic para restablecer", resizeTitle: "Arrastra para redimensionar, doble clic para restablecer", railAriaLabel: "Redimensionar o alternar barra lateral", railTitle: "Arrastra para redimensionar, clic para alternar, doble clic para restablecer" },
-  fr: { title: "Barre latérale", toggle: "Basculer la barre latérale", expandDragAriaLabel: "Glisser pour déployer la barre latérale", resizeAriaLabel: "Redimensionner la barre latérale", expandDragTitle: "Glisser pour déployer, double-clic pour réinitialiser", resizeTitle: "Glisser pour redimensionner, double-clic pour réinitialiser", railAriaLabel: "Redimensionner ou basculer la barre latérale", railTitle: "Glisser pour redimensionner, cliquer pour basculer, double-clic pour réinitialiser" },
-  de: { title: "Seitenleiste", toggle: "Seitenleiste umschalten", expandDragAriaLabel: "Ziehen zum Erweitern der Seitenleiste", resizeAriaLabel: "Breite der Seitenleiste anpassen", expandDragTitle: "Ziehen zum Erweitern, Doppelklick zum Zurücksetzen", resizeTitle: "Ziehen zum Anpassen, Doppelklick zum Zurücksetzen", railAriaLabel: "Seitenleiste anpassen oder umschalten", railTitle: "Ziehen zum Anpassen, Klick zum Umschalten, Doppelklick zum Zurücksetzen" },
-  pt: { title: "Barra lateral", toggle: "Alternar barra lateral", expandDragAriaLabel: "Arraste para expandir a barra lateral", resizeAriaLabel: "Redimensionar barra lateral", expandDragTitle: "Arraste para expandir, clique duplo para redefinir", resizeTitle: "Arraste para redimensionar, clique duplo para redefinir", railAriaLabel: "Redimensionar ou alternar barra lateral", railTitle: "Arraste para redimensionar, clique para alternar, clique duplo para redefinir" },
-  ru: { title: "Боковая панель", toggle: "Переключить боковую панель", expandDragAriaLabel: "Потяните, чтобы развернуть панель", resizeAriaLabel: "Изменить ширину боковой панели", expandDragTitle: "Потяните, чтобы развернуть, двойной клик — сброс", resizeTitle: "Потяните для изменения ширины, двойной клик — сброс", railAriaLabel: "Изменить ширину или свернуть панель", railTitle: "Потяните для ширины, клик — свернуть, двойной клик — сброс" },
-  it: { title: "Barra laterale", toggle: "Attiva/disattiva barra laterale", expandDragAriaLabel: "Trascina per espandere la barra laterale", resizeAriaLabel: "Ridimensiona barra laterale", expandDragTitle: "Trascina per espandere, doppio clic per ripristinare", resizeTitle: "Trascina per ridimensionare, doppio clic per ripristinare", railAriaLabel: "Ridimensiona o comprimi barra laterale", railTitle: "Trascina per ridimensionare, clic per comprimere, doppio clic per ripristinare" },
-  ar: { title: "الشريط الجانبي", toggle: "تبديل الشريط الجانبي", expandDragAriaLabel: "اسحب لتوسيع الشريط الجانبي", resizeAriaLabel: "تغيير عرض الشريط الجانبي", expandDragTitle: "اسحب للتوسيع، انقر مرتين لإعادة الضبط", resizeTitle: "اسحب لتغيير العرض، انقر مرتين لإعادة الضبط", railAriaLabel: "تغيير عرض الشريط الجانبي أو طيه", railTitle: "اسحب لتغيير العرض، انقر للتبديل، انقر مرتين لإعادة الضبط" },
+  en: { title: "Sidebar", toggle: "Toggle Sidebar", togglePrimary: "Toggle Primary Sidebar", toggleSecondary: "Toggle Secondary Sidebar", expandDragAriaLabel: "Drag to expand sidebar", resizeAriaLabel: "Resize sidebar", expandDragTitle: "Drag to expand sidebar, double-click to reset", resizeTitle: "Drag to resize, double-click to reset", railAriaLabel: "Resize or toggle sidebar", railTitle: "Drag to resize, click to toggle, double-click to reset" },
+  "zh-CN": { title: "侧边栏", toggle: "切换侧边栏", togglePrimary: "切换主侧边栏", toggleSecondary: "切换辅助侧边栏", expandDragAriaLabel: "拖动展开侧边栏", resizeAriaLabel: "调整侧边栏宽度", expandDragTitle: "拖动展开侧边栏，双击重置展开", resizeTitle: "拖动调整宽度，双击重置", railAriaLabel: "调整侧边栏宽度或切换折叠", railTitle: "拖动调整宽度，点击切换折叠，双击重置" },
+  "zh-TW": { title: "側邊欄", toggle: "切換側邊欄", togglePrimary: "切換主側邊欄", toggleSecondary: "切換輔助側邊欄", expandDragAriaLabel: "拖曳展開側邊欄", resizeAriaLabel: "調整側邊欄寬度", expandDragTitle: "拖曳展開側邊欄，雙擊重設", resizeTitle: "拖曳調整寬度，雙擊重設", railAriaLabel: "調整側邊欄寬度或切換折疊", railTitle: "拖曳調整寬度，點擊切換折疊，雙擊重設" },
+  ja: { title: "サイドバー", toggle: "サイドバーを切り替え", togglePrimary: "プライマリサイドバーを切り替え", toggleSecondary: "セカンダリサイドバーを切り替え", expandDragAriaLabel: "ドラッグしてサイドバーを展開", resizeAriaLabel: "サイドバーの幅を調整", expandDragTitle: "ドラッグして展開、ダブルクリックでリセット", resizeTitle: "ドラッグして幅を調整、ダブルクリックでリセット", railAriaLabel: "サイドバーの幅調整または折りたたみ切り替え", railTitle: "ドラッグで幅調整、クリックで切り替え、ダブルクリックでリセット" },
+  ko: { title: "사이드바", toggle: "사이드바 전환", togglePrimary: "기본 사이드바 전환", toggleSecondary: "보조 사이드바 전환", expandDragAriaLabel: "드래그하여 사이드바 펼치기", resizeAriaLabel: "사이드바 너비 조절", expandDragTitle: "드래그하여 펼치기, 더블 클릭하여 초기화", resizeTitle: "드래그하여 너비 조절, 더블 클릭하여 초기화", railAriaLabel: "사이드바 너비 조절 또는 접기 전환", railTitle: "드래그로 너비 조절, 클릭으로 전환, 더블 클릭으로 초기화" },
+  es: { title: "Barra lateral", toggle: "Alternar barra lateral", togglePrimary: "Alternar barra lateral principal", toggleSecondary: "Alternar barra lateral secundaria", expandDragAriaLabel: "Arrastra para expandir la barra lateral", resizeAriaLabel: "Cambiar ancho de la barra lateral", expandDragTitle: "Arrastra para expandir, doble clic para restablecer", resizeTitle: "Arrastra para redimensionar, doble clic para restablecer", railAriaLabel: "Redimensionar o alternar barra lateral", railTitle: "Arrastra para redimensionar, clic para alternar, doble clic para restablecer" },
+  fr: { title: "Barre latérale", toggle: "Basculer la barre latérale", togglePrimary: "Basculer la barre latérale principale", toggleSecondary: "Basculer la barre latérale secondaire", expandDragAriaLabel: "Glisser pour déployer la barre latérale", resizeAriaLabel: "Redimensionner la barre latérale", expandDragTitle: "Glisser pour déployer, double-clic pour réinitialiser", resizeTitle: "Glisser pour redimensionner, double-clic pour réinitialiser", railAriaLabel: "Redimensionner ou basculer la barre latérale", railTitle: "Glisser pour redimensionner, cliquer pour basculer, double-clic pour réinitialiser" },
+  de: { title: "Seitenleiste", toggle: "Seitenleiste umschalten", togglePrimary: "Primäre Seitenleiste umschalten", toggleSecondary: "Sekundäre Seitenleiste umschalten", expandDragAriaLabel: "Ziehen zum Erweitern der Seitenleiste", resizeAriaLabel: "Breite der Seitenleiste anpassen", expandDragTitle: "Ziehen zum Erweitern, Doppelklick zum Zurücksetzen", resizeTitle: "Ziehen zum Anpassen, Doppelklick zum Zurücksetzen", railAriaLabel: "Seitenleiste anpassen oder umschalten", railTitle: "Ziehen zum Anpassen, Klick zum Umschalten, Doppelklick zum Zurücksetzen" },
+  pt: { title: "Barra lateral", toggle: "Alternar barra lateral", togglePrimary: "Alternar barra lateral principal", toggleSecondary: "Alternar barra lateral secundária", expandDragAriaLabel: "Arraste para expandir a barra lateral", resizeAriaLabel: "Redimensionar barra lateral", expandDragTitle: "Arraste para expandir, clique duplo para redefinir", resizeTitle: "Arraste para redimensionar, clique duplo para redefinir", railAriaLabel: "Redimensionar ou alternar barra lateral", railTitle: "Arraste para redimensionar, clique para alternar, clique duplo para redefinir" },
+  ru: { title: "Боковая панель", toggle: "Переключить боковую панель", togglePrimary: "Переключить основную боковую панель", toggleSecondary: "Переключить дополнительную боковую панель", expandDragAriaLabel: "Потяните, чтобы развернуть панель", resizeAriaLabel: "Изменить ширину боковой панели", expandDragTitle: "Потяните, чтобы развернуть, двойной клик — сброс", resizeTitle: "Потяните для изменения ширины, двойной клик — сброс", railAriaLabel: "Изменить ширину или свернуть панель", railTitle: "Потяните для ширины, клик — свернуть, двойной клик — сброс" },
+  it: { title: "Barra laterale", toggle: "Attiva/disattiva barra laterale", togglePrimary: "Attiva/disattiva barra laterale principale", toggleSecondary: "Attiva/disattiva barra laterale secondaria", expandDragAriaLabel: "Trascina per espandere la barra laterale", resizeAriaLabel: "Ridimensiona barra laterale", expandDragTitle: "Trascina per espandere, doppio clic per ripristinare", resizeTitle: "Trascina per ridimensionare, doppio clic per ripristinare", railAriaLabel: "Ridimensiona o comprimi barra laterale", railTitle: "Trascina per ridimensionare, clic per comprimere, doppio clic per ripristinare" },
+  ar: { title: "الشريط الجانبي", toggle: "تبديل الشريط الجانبي", togglePrimary: "تبديل الشريط الجانبي الأساسي", toggleSecondary: "تبديل الشريط الجانبي الثانوي", expandDragAriaLabel: "اسحب لتوسيع الشريط الجانبي", resizeAriaLabel: "تغيير عرض الشريط الجانبي", expandDragTitle: "اسحب للتوسيع، انقر مرتين لإعادة الضبط", resizeTitle: "اسحب لتغيير العرض، انقر مرتين لإعادة الضبط", railAriaLabel: "تغيير عرض الشريط الجانبي أو طيه", railTitle: "اسحب لتغيير العرض، انقر للتبديل، انقر مرتين لإعادة الضبط" },
 }
 import {
   DropdownMenu,
@@ -80,17 +84,33 @@ import {
 } from "@/components/ui/tooltip"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
+const SIDEBAR_COOKIE_NAME_RIGHT = "sidebar_state_right"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 const SIDEBAR_WIDTH = "16rem"
 const SIDEBAR_WIDTH_DEFAULT_PX = 256
 const SIDEBAR_WIDTH_MIN = 180
 const SIDEBAR_WIDTH_MAX = 480
 const SIDEBAR_MAX_RATIO = 0.55
+/** Widest share both sidebars may take together, so the content always keeps some room. */
+const SIDEBAR_DOUBLE_MAX_RATIO = 0.75
 const SIDEBAR_COLLAPSE_OVERSHOOT = 48
 const SIDEBAR_EXPAND_THRESHOLD = 32
 const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3.25rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
+
+/** Follows the layout: "left" is the leading edge (on the right in RTL), "right" the trailing one. */
+type SidebarSide = "left" | "right"
+
+/** One value for both sidebars, or one per side. */
+type SidebarSideValue<T> = T | { left?: T; right?: T }
+
+function pickSide<T extends boolean | number>(
+  value: SidebarSideValue<T> | undefined,
+  side: SidebarSide
+): T | undefined {
+  return typeof value === "object" ? value[side] : value
+}
 
 type SidebarContextProps = {
   state: "expanded" | "collapsed"
@@ -110,15 +130,20 @@ type SidebarContextProps = {
   clampWidth: (nextWidth: number) => number
 }
 
-const SidebarContext = React.createContext<SidebarContextProps | null>(null)
+/** Without `side="double"`, `left` and `right` are the same shared state. */
+const SidebarContext = React.createContext<{
+  isDouble: boolean
+  left: SidebarContextProps
+  right: SidebarContextProps
+} | null>(null)
 
 /** `side` follows the layout: "left" is the leading edge, so it sits on the right in RTL. */
-function isSidebarOnLeft(element: Element, side: "left" | "right") {
+function isSidebarOnLeft(element: Element, side: SidebarSide) {
   return (side === "left") !== (getComputedStyle(element).direction === "rtl")
 }
 
 const SidebarInstanceContext = React.createContext<{
-  side: "left" | "right"
+  side: SidebarSide
   collapsible: "offcanvas" | "icon" | "none"
 }>({
   side: "left",
@@ -279,7 +304,7 @@ function stripTrailingIcons(children: React.ReactNode): React.ReactNode {
   return end === arr.length ? children : arr.slice(0, end)
 }
 
-function useSidebar() {
+function useSidebarSides() {
   const context = React.useContext(SidebarContext)
   if (!context) {
     throw new Error("useSidebar must be used within a SidebarProvider.")
@@ -288,54 +313,62 @@ function useSidebar() {
   return context
 }
 
-function SidebarProvider({
-  locale,
-  messages,
-  ...props
-}: React.ComponentProps<typeof SidebarProviderRoot> & LiquidGlassTextProps<SidebarMessages>) {
-  return (
-    <LiquidGlassComponentConfig
-      component="sidebar"
-      locale={locale}
-      messages={messages}
-    >
-      <SidebarProviderRoot {...props} />
-    </LiquidGlassComponentConfig>
-  )
+/**
+ * State of the sidebar on `side`. Only matters with `<SidebarProvider side="double">`, where it
+ * defaults to the `Sidebar` the caller is in, and to the left one anywhere else.
+ */
+function useSidebar(side?: SidebarSide) {
+  const sides = useSidebarSides()
+  const instance = React.useContext(SidebarInstanceContext)
+  return sides[side ?? instance.side]
 }
 
-function SidebarProviderRoot({
+/** Open state, width and mobile sheet of one sidebar. */
+function useSidebarState({
+  side,
+  isDouble,
+  isMobile,
+  openMobileSide,
+  setOpenMobileSide,
+  wrapperRef,
   defaultOpen = true,
   open: openProp,
-  onOpenChange: setOpenProp,
+  onOpenChange,
   defaultWidth,
   width: widthProp,
   onWidthChange,
   minWidth = SIDEBAR_WIDTH_MIN,
   maxWidth = SIDEBAR_WIDTH_MAX,
-  className,
-  style,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
+}: {
+  side: SidebarSide
+  isDouble: boolean
+  isMobile: boolean
+  openMobileSide: SidebarSide | null
+  setOpenMobileSide: React.Dispatch<React.SetStateAction<SidebarSide | null>>
+  wrapperRef: React.RefObject<HTMLDivElement | null>
   defaultOpen?: boolean
   open?: boolean
-  onOpenChange?: (open: boolean) => void
-  /** Initial desktop sidebar width in pixels (defaults to 16rem / 256px). */
+  onOpenChange?: SidebarProviderDoubleProps["onOpenChange"]
   defaultWidth?: number
-  /** Controlled desktop sidebar width in pixels. */
   width?: number
-  /** Callback fired while dragging or resetting the sidebar resize handle. */
-  onWidthChange?: (width: number) => void
-  /** Minimum resizable width in pixels. @default 180 */
+  onWidthChange?: SidebarProviderDoubleProps["onWidthChange"]
   minWidth?: number
-  /** Maximum resizable width in pixels. @default 480 */
   maxWidth?: number
-}) {
-  const isMobile = useIsMobile()
-  const [openMobile, setOpenMobile] = React.useState(false)
-  const wrapperRef = React.useRef<HTMLDivElement>(null)
+}): SidebarContextProps {
   const [isResizing, setIsResizing] = React.useState(false)
+
+  const openMobile = openMobileSide === side
+  const setOpenMobile = React.useCallback(
+    (value: boolean | ((value: boolean) => boolean)) => {
+      // One sheet at a time: opening this side closes the other
+      setOpenMobileSide((current) => {
+        const isOpen = current === side
+        const next = typeof value === "function" ? value(isOpen) : value
+        return next ? side : isOpen ? null : current
+      })
+    },
+    [setOpenMobileSide, side]
+  )
 
   const [_width, _setWidth] = React.useState<number | null>(defaultWidth ?? null)
   const sidebarWidth = widthProp ?? _width
@@ -344,25 +377,45 @@ function SidebarProviderRoot({
       if (widthProp === undefined) {
         _setWidth(nextWidth)
       }
-      onWidthChange?.(nextWidth ?? defaultWidth ?? SIDEBAR_WIDTH_DEFAULT_PX)
+      onWidthChange?.(
+        nextWidth ?? defaultWidth ?? SIDEBAR_WIDTH_DEFAULT_PX,
+        side
+      )
     },
-    [defaultWidth, onWidthChange, widthProp]
+    [defaultWidth, onWidthChange, side, widthProp]
   )
 
   const clampWidth = React.useCallback(
     (nextWidth: number) => {
-      const containerWidth =
-        wrapperRef.current?.getBoundingClientRect().width ?? 0
-      const dynamicMax =
-        containerWidth > 0
-          ? Math.max(
-              minWidth,
-              Math.min(maxWidth, Math.round(containerWidth * SIDEBAR_MAX_RATIO))
+      const wrapper = wrapperRef.current
+      const containerWidth = wrapper?.getBoundingClientRect().width ?? 0
+      let dynamicMax = maxWidth
+      if (wrapper && containerWidth > 0) {
+        dynamicMax = Math.min(
+          maxWidth,
+          Math.round(containerWidth * SIDEBAR_MAX_RATIO)
+        )
+        if (isDouble) {
+          const other = Array.from(
+            wrapper.querySelectorAll(
+              `[data-slot="sidebar"][data-side="${side === "left" ? "right" : "left"}"]`
             )
-          : maxWidth
+          ).find(
+            (el) => el.closest('[data-slot="sidebar-wrapper"]') === wrapper
+          )
+          dynamicMax = Math.min(
+            dynamicMax,
+            Math.round(
+              containerWidth * SIDEBAR_DOUBLE_MAX_RATIO -
+                (other?.getBoundingClientRect().width ?? 0)
+            )
+          )
+        }
+        dynamicMax = Math.max(minWidth, dynamicMax)
+      }
       return Math.round(Math.min(dynamicMax, Math.max(minWidth, nextWidth)))
     },
-    [maxWidth, minWidth]
+    [isDouble, maxWidth, minWidth, side, wrapperRef]
   )
 
   const [_open, _setOpen] = React.useState(defaultOpen)
@@ -370,39 +423,28 @@ function SidebarProviderRoot({
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value
-      if (setOpenProp) {
-        setOpenProp(openState)
+      if (onOpenChange) {
+        onOpenChange(openState, side)
       } else {
         _setOpen(openState)
       }
 
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+      const cookieName =
+        isDouble && side === "right"
+          ? SIDEBAR_COOKIE_NAME_RIGHT
+          : SIDEBAR_COOKIE_NAME
+      document.cookie = `${cookieName}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
     },
-    [setOpenProp, open]
+    [isDouble, onOpenChange, open, side]
   )
 
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
   }, [isMobile, setOpen, setOpenMobile])
 
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
-        (event.metaKey || event.ctrlKey)
-      ) {
-        event.preventDefault()
-        toggleSidebar()
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [toggleSidebar])
-
   const state = open ? "expanded" : "collapsed"
 
-  const contextValue = React.useMemo<SidebarContextProps>(
+  return React.useMemo<SidebarContextProps>(
     () => ({
       state,
       open,
@@ -437,6 +479,130 @@ function SidebarProviderRoot({
       clampWidth,
     ]
   )
+}
+
+function SidebarProvider({
+  locale,
+  messages,
+  ...props
+}: SidebarProviderProps & LiquidGlassTextProps<SidebarMessages>) {
+  return (
+    <LiquidGlassComponentConfig
+      component="sidebar"
+      locale={locale}
+      messages={messages}
+    >
+      <SidebarProviderRoot {...props} />
+    </LiquidGlassComponentConfig>
+  )
+}
+
+interface SidebarProviderSingleProps {
+  /**
+   * `single` shares one open state and width between everything inside. `double` holds a left and
+   * a right `Sidebar` that open, resize and slide in on their own: `⌘B` / `Ctrl+B` toggles the
+   * left one, `⌘⌥B` / `Ctrl+Alt+B` the right one, as in VS Code.
+   * @default "single"
+   */
+  side?: "single"
+  defaultOpen?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** Initial desktop sidebar width in pixels (defaults to 16rem / 256px). */
+  defaultWidth?: number
+  /** Controlled desktop sidebar width in pixels. */
+  width?: number
+  /** Callback fired while dragging or resetting the sidebar resize handle. */
+  onWidthChange?: (width: number) => void
+  /** Minimum resizable width in pixels. @default 180 */
+  minWidth?: number
+  /** Maximum resizable width in pixels. @default 480 */
+  maxWidth?: number
+}
+
+/** With `side="double"` each value is for both sidebars, or `{ left, right }`. */
+interface SidebarProviderDoubleProps {
+  side: "double"
+  defaultOpen?: SidebarSideValue<boolean>
+  open?: SidebarSideValue<boolean>
+  onOpenChange?: (open: boolean, side: SidebarSide) => void
+  defaultWidth?: SidebarSideValue<number>
+  width?: SidebarSideValue<number>
+  onWidthChange?: (width: number, side: SidebarSide) => void
+  minWidth?: SidebarSideValue<number>
+  maxWidth?: SidebarSideValue<number>
+}
+
+export type SidebarProviderProps = React.ComponentProps<"div"> &
+  (SidebarProviderSingleProps | SidebarProviderDoubleProps)
+
+function SidebarProviderRoot({
+  side = "single",
+  defaultOpen,
+  open,
+  onOpenChange,
+  defaultWidth,
+  width,
+  onWidthChange,
+  minWidth,
+  maxWidth,
+  className,
+  style,
+  children,
+  ...props
+}: SidebarProviderProps) {
+  const isDouble = side === "double"
+  const isMobile = useIsMobile()
+  const [openMobileSide, setOpenMobileSide] =
+    React.useState<SidebarSide | null>(null)
+  const wrapperRef = React.useRef<HTMLDivElement>(null)
+
+  const optionsOf = (of: SidebarSide) => ({
+    side: of,
+    isDouble,
+    isMobile,
+    openMobileSide,
+    setOpenMobileSide,
+    wrapperRef,
+    defaultOpen: pickSide(defaultOpen, of),
+    open: pickSide(open, of),
+    onOpenChange,
+    defaultWidth: pickSide(defaultWidth, of),
+    width: pickSide(width, of),
+    onWidthChange,
+    minWidth: pickSide(minWidth, of),
+    maxWidth: pickSide(maxWidth, of),
+  })
+  const left = useSidebarState(optionsOf("left"))
+  const ownRight = useSidebarState(optionsOf("right"))
+  const right = isDouble ? ownRight : left
+
+  const toggleLeft = left.toggleSidebar
+  const toggleRight = right.toggleSidebar
+
+  React.useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const isRight = isDouble && event.altKey
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        (event.key === SIDEBAR_KEYBOARD_SHORTCUT ||
+          // On macOS ⌥ turns the key into another character ("∫"), so read the physical one
+          (isRight && event.code === "KeyB"))
+      ) {
+        event.preventDefault()
+        if (isRight) toggleRight()
+        else toggleLeft()
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [isDouble, toggleLeft, toggleRight])
+
+  const contextValue = React.useMemo(
+    () => ({ isDouble, left, right }),
+    [isDouble, left, right]
+  )
 
   return (
     <SidebarContext.Provider value={contextValue}>
@@ -444,14 +610,15 @@ function SidebarProviderRoot({
         <div
           ref={wrapperRef}
           data-slot="sidebar-wrapper"
-          data-resizing={isResizing ? "true" : undefined}
+          data-resizing={left.isResizing || right.isResizing ? "true" : undefined}
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH,
               "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
               ...style,
-              ...(sidebarWidth !== null
-                ? { "--sidebar-width": `${sidebarWidth}px` }
+              // With two sidebars each one sets its own width
+              ...(!isDouble && left.sidebarWidth !== null
+                ? { "--sidebar-width": `${left.sidebarWidth}px` }
                 : null),
             } as React.CSSProperties
           }
@@ -473,7 +640,7 @@ export interface SidebarProps extends React.ComponentProps<"div"> {
    * Side on which the sidebar is anchored.
    * @default "left"
    */
-  side?: "left" | "right"
+  side?: SidebarSide
   /**
    * Edge from which the mobile sheet opens. Defaults to `side`.
    */
@@ -551,7 +718,7 @@ function SidebarResizeHandle({
   variant,
   inline = false,
 }: {
-  side: "left" | "right"
+  side: SidebarSide
   variant: "sidebar" | "floating" | "inset"
   inline?: boolean
 }) {
@@ -758,19 +925,26 @@ function SidebarImpl({
   const glass = useInheritedGlass(glassProp)
   const reduceMotion = useLiquidReducedMotion()
   const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isDouble } = useSidebarSides()
+  const { isMobile, state, openMobile, setOpenMobile, sidebarWidth } =
+    useSidebar(side)
   const isRtl = useDirection() === "rtl"
   const instanceCtx = React.useMemo(
     () => ({ side, collapsible }),
     [side, collapsible]
   )
   const showBuiltInResizeHandle = resizable && !hasSidebarRail(children)
+  const ownWidth =
+    isDouble && sidebarWidth !== null
+      ? ({ "--sidebar-width": `${sidebarWidth}px` } as React.CSSProperties)
+      : undefined
 
   if (collapsible === "none") {
     return (
       <SidebarInstanceContext.Provider value={instanceCtx}>
         <div
           data-slot="sidebar"
+          data-side={side}
           data-glass={glass ? "true" : "false"}
           className={cn(
             "relative isolate flex h-full min-h-0 w-(--sidebar-width) shrink-0 flex-col overflow-clip bg-transparent text-sidebar-foreground",
@@ -778,6 +952,7 @@ function SidebarImpl({
           )}
           {...liquidOpaqueSurfaceProps(!glass)}
           {...props}
+          style={{ ...ownWidth, ...props.style }}
         >
           <SidebarGlassLayer glass={glass} variant={variant} />
           <OverGlass opaque={!glass}>{children}</OverGlass>
@@ -844,6 +1019,7 @@ function SidebarImpl({
         data-side={side}
         data-glass={glass ? "true" : "false"}
         data-slot="sidebar"
+        style={ownWidth}
       >
         {/* Layout spacer matching desktop sidebar width */}
         <div
@@ -852,6 +1028,10 @@ function SidebarImpl({
             "relative w-(--sidebar-width) bg-transparent transition-[width] duration-260 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[resizing=true]/sidebar-wrapper:transition-none motion-reduce:transition-none",
             reduceMotion && "transition-none",
             "group-data-[collapsible=offcanvas]:w-0",
+            // Leaves the inset its margin once the panel has slid away
+            isDouble &&
+              variant !== "sidebar" &&
+              "group-data-[collapsible=offcanvas]:w-2.5",
             "group-data-[side=right]:rotate-180",
             variant === "floating" || variant === "inset"
               ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(5)))]"
@@ -897,12 +1077,23 @@ function SidebarImpl({
 }
 
 function SidebarTrigger({
+  side: sideProp,
   className,
   onClick,
   ...props
-}: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+}: React.ComponentProps<typeof Button> & {
+  /**
+   * Sidebar to toggle under `<SidebarProvider side="double">`. Defaults to the `Sidebar` the
+   * trigger is in, and to the left one anywhere else.
+   */
+  side?: SidebarSide
+}) {
+  const { isDouble } = useSidebarSides()
+  const instance = React.useContext(SidebarInstanceContext)
+  const side = sideProp ?? (isDouble ? instance.side : "left")
+  const { toggleSidebar } = useSidebar(side)
   const t = useLiquidGlassTranslation("sidebar", SIDEBAR_MESSAGES)
+  const Icon = side === "right" ? PanelRightIcon : PanelLeftIcon
 
   return (
     <Button
@@ -917,8 +1108,14 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <PanelLeftIcon className="rtl:rotate-180" />
-      <span className="sr-only">{t.toggle}</span>
+      <Icon className="rtl:rotate-180" />
+      <span className="sr-only">
+        {!isDouble
+          ? t.toggle
+          : side === "right"
+            ? t.toggleSecondary
+            : t.togglePrimary}
+      </span>
     </Button>
   )
 }
@@ -1091,6 +1288,7 @@ function SidebarInsetImpl({
   ...props
 }: SidebarInsetProps) {
   const glass = useInheritedGlass(glassProp)
+  const isDouble = React.useContext(SidebarContext)?.isDouble
   return (
     <main
       data-slot="sidebar-inset"
@@ -1098,8 +1296,19 @@ function SidebarInsetImpl({
       className={cn(
         "relative flex w-full min-w-0 flex-1 flex-col",
         "isolate bg-transparent",
-        "md:peer-data-[variant=inset]:m-2.5 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-[20px]",
-        "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2.5",
+        isDouble
+          ? // `peer` only sees the sidebar before the inset, so look at the whole wrapper. A floating
+            // or inset sidebar brings its own gap; the margin stays on a side that has none.
+            [
+              "md:group-has-data-[variant=floating]/sidebar-wrapper:m-2.5 md:group-has-data-[variant=floating]/sidebar-wrapper:rounded-[22px]",
+              "md:group-has-data-[variant=inset]/sidebar-wrapper:m-2.5 md:group-has-data-[variant=inset]/sidebar-wrapper:rounded-[20px]",
+              "md:group-has-[[data-side=left][data-variant]:not([data-variant=sidebar])]/sidebar-wrapper:ms-0",
+              "md:group-has-[[data-side=right][data-variant]:not([data-variant=sidebar])]/sidebar-wrapper:me-0",
+            ]
+          : [
+              "md:peer-data-[variant=inset]:m-2.5 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-[20px]",
+              "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2.5",
+            ],
         // Same elevation as the floating glass Sidebar panel, shown whenever the
         // inset sits beside a floating / inset sidebar (desktop only: on phones it is flush).
         "md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]",

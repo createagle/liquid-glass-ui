@@ -49,12 +49,41 @@ Définissez `side="right"` pour un inspecteur latéral d'outil de design tout en
 
 <ComponentPreview name="sidebar-right" />
 
+## Barres latérales gauche et droite (`side="double"`)
+
+Définissez `side="double"` sur `SidebarProvider` pour placer un `Sidebar` à gauche et un autre à droite, qui s'ouvrent et se redimensionnent séparément. Sur mobile, un seul glisse à la fois. Les raccourcis sont ceux de VS Code :
+
+| Raccourci | Action |
+| :--- | :--- |
+| `⌘B` / `Ctrl+B` | Basculer la barre de gauche |
+| `⌘⌥B` / `Ctrl+Alt+B` | Basculer la barre de droite |
+
+<ComponentPreview name="sidebar-double" />
+
+`defaultOpen`, `open`, `defaultWidth`, `width`, `minWidth` et `maxWidth` acceptent une valeur pour les deux côtés ou `{ left, right }`, et `onOpenChange` / `onWidthChange` reçoivent le côté en second argument. Utilisez `useSidebar('right')` pour lire ou contrôler la barre de droite dans le code ; son état est enregistré dans le cookie `sidebar_state_right`.
+
+```tsx
+<SidebarProvider
+  side="double"
+  defaultOpen={{ left: true, right: false }}
+  onOpenChange={(open, side) => save(side, open)}
+>
+  <Sidebar side="left">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger side="left" />
+    <SidebarTrigger side="right" />
+  </SidebarInset>
+  <Sidebar side="right">…</Sidebar>
+</SidebarProvider>
+```
+
 ## Props API
 
 ### `SidebarProvider`
 
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |
+| `side` | `'single' \| 'double'` | `'single'` | Un état partagé, ou des barres gauche et droite indépendantes |
 | `defaultOpen` | `boolean` | `true` | État ouvert initial non contrôlé sur ordinateur |
 | `open` | `boolean` | — | État ouvert contrôlé |
 | `onOpenChange` | `(open: boolean) => void` | — | Callback déclenché lorsque l'état ouvert change (persisté par cookie) |
@@ -90,7 +119,7 @@ Conteneur de contenu principal (`<main>`). Partage la surface Liquid Glass `larg
 
 ### `SidebarTrigger`
 
-Transmet toutes les props de `Button`. Passez `<SidebarTrigger glass />` hors des conteneurs en verre ; bascule automatiquement en Over-Glass dans `SidebarInset`.
+Transmet toutes les props de `Button`. Passez `<SidebarTrigger glass />` hors des conteneurs en verre ; bascule automatiquement en Over-Glass dans `SidebarInset`. Avec `side="double"`, passez `side="left"` ou `side="right"` pour choisir la barre à basculer.
 
 {/* i18n:auto */}
 
@@ -107,6 +136,8 @@ Transmet toutes les props de `Button`. Passez `<SidebarTrigger glass />` hors de
 | :--- | :--- |
 | `title` | Barre latérale |
 | `toggle` | Basculer la barre latérale |
+| `togglePrimary` | Basculer la barre latérale principale |
+| `toggleSecondary` | Basculer la barre latérale secondaire |
 | `expandDragAriaLabel` | Glisser pour déployer la barre latérale |
 | `resizeAriaLabel` | Redimensionner la barre latérale |
 | `expandDragTitle` | Glisser pour déployer, double-clic pour réinitialiser |

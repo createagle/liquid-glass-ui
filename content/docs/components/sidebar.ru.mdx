@@ -49,12 +49,41 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 <ComponentPreview name="sidebar-right" />
 
+## Левая и правая панели (`side="double"`)
+
+Задайте `side="double"` у `SidebarProvider`, чтобы разместить левый и правый `Sidebar`, которые открываются и меняют ширину независимо. На мобильных одновременно выдвигается только одна панель. Горячие клавиши такие же, как в VS Code:
+
+| Клавиши | Действие |
+| :--- | :--- |
+| `⌘B` / `Ctrl+B` | Переключить левую панель |
+| `⌘⌥B` / `Ctrl+Alt+B` | Переключить правую панель |
+
+<ComponentPreview name="sidebar-double" />
+
+`defaultOpen`, `open`, `defaultWidth`, `width`, `minWidth` и `maxWidth` принимают одно значение для обеих сторон или `{ left, right }`, а `onOpenChange` / `onWidthChange` получают сторону вторым аргументом. Чтобы читать состояние правой панели или управлять ею в коде, используйте `useSidebar('right')`; её состояние хранится в cookie `sidebar_state_right`.
+
+```tsx
+<SidebarProvider
+  side="double"
+  defaultOpen={{ left: true, right: false }}
+  onOpenChange={(open, side) => save(side, open)}
+>
+  <Sidebar side="left">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger side="left" />
+    <SidebarTrigger side="right" />
+  </SidebarInset>
+  <Sidebar side="right">…</Sidebar>
+</SidebarProvider>
+```
+
 ## Props API
 
 ### `SidebarProvider`
 
 | Свойство | Тип | По умолчанию | Описание |
 | :--- | :--- | :--- | :--- |
+| `side` | `'single' \| 'double'` | `'single'` | Одно общее состояние или независимые левая и правая панели |
 | `defaultOpen` | `boolean` | `true` | Начальное неуправляемое состояние открытия на десктопе |
 | `open` | `boolean` | — | Управляемое состояние открытия |
 | `onOpenChange` | `(open: boolean) => void` | — | Коллбэк при изменении состояния открытия (сохраняется в cookie) |
@@ -90,7 +119,7 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 ### `SidebarTrigger`
 
-Передаёт все пропы `Button`. Используйте `<SidebarTrigger glass />` вне стеклянных контейнеров; внутри `SidebarInset` автоматически переключается на Over-Glass.
+Передаёт все пропы `Button`. Используйте `<SidebarTrigger glass />` вне стеклянных контейнеров; внутри `SidebarInset` автоматически переключается на Over-Glass. При `side="double"` укажите `side="left"` или `side="right"`, чтобы выбрать переключаемую панель.
 
 {/* i18n:auto */}
 
@@ -107,6 +136,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | :--- | :--- |
 | `title` | Боковая панель |
 | `toggle` | Переключить боковую панель |
+| `togglePrimary` | Переключить основную боковую панель |
+| `toggleSecondary` | Переключить дополнительную боковую панель |
 | `expandDragAriaLabel` | Потяните, чтобы развернуть панель |
 | `resizeAriaLabel` | Изменить ширину боковой панели |
 | `expandDragTitle` | Потяните, чтобы развернуть, двойной клик — сброс |

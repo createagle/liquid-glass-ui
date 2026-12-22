@@ -1488,6 +1488,19 @@ export const DEMO_REGISTRY = {
     mobileHeight: 480,
     tabletHeight: 440,
   },
+  'sidebar-double': {
+    title: '左右双侧边栏（Side Double）',
+    component: dynamic(() =>
+      import('@/components/demos/sidebar-demos').then((m) => m.SidebarDoubleDemo)
+    ),
+    filePath: 'components/demos/sidebar-demos.tsx',
+    exportName: 'SidebarDoubleDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    fullBleed: true,
+    mobileHeight: 480,
+    tabletHeight: 440,
+  },
   'docs-page-liquid-hero': {
     title: '文档页目录导航（PC 侧边栏 ↔ 移动折叠栏）',
     component: dynamic(() =>

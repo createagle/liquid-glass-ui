@@ -5,6 +5,7 @@ import {
   ChevronRightIcon,
   ClockIcon,
   CloudIcon,
+  FileTextIcon,
   FolderIcon,
   HardDriveIcon,
   InboxIcon,
@@ -414,6 +415,92 @@ export function SidebarRightDemo({ glass = true }: { glass?: boolean }) {
                     onCheckedChange={setLivePreview}
                   />
                 </div>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>
+    </div>
+  );
+}
+
+export function SidebarDoubleDemo({ glass = true }: { glass?: boolean }) {
+  const [file, setFile] = React.useState('Button.tsx');
+  const [section, setSection] = React.useState('Variants');
+
+  const files = ['Button.tsx', 'Card.tsx', 'Dialog.tsx', 'Sidebar.tsx'];
+  const outline = ['Imports', 'Variants', 'Props', 'Component'];
+
+  return (
+    <div className="relative h-full min-h-[380px] w-full overflow-hidden bg-background/25">
+      <SidebarProvider
+        side="double"
+        defaultWidth={{ left: 220, right: 200 }}
+        className="h-full min-h-0"
+      >
+        <Sidebar glass={glass} side="left" variant="floating" className="absolute">
+          <SidebarHeader>
+            <div className="px-2 py-1 text-[13px] font-semibold">Explorer</div>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>components</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {files.map((name) => (
+                    <SidebarMenuItem key={name}>
+                      <SidebarMenuButton
+                        isActive={file === name}
+                        onClick={() => setFile(name)}
+                      >
+                        <FileTextIcon />
+                        <span>{name}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+
+        <SidebarInset glass={glass}>
+          <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-black/[0.06] px-3 dark:border-white/[0.08]">
+            <div className="flex min-w-0 items-center gap-2">
+              <SidebarTrigger side="left" />
+              <span className="truncate text-[13px] font-semibold">{file}</span>
+            </div>
+            <SidebarTrigger side="right" />
+          </header>
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+            <p className="text-[14px] font-semibold">{section}</p>
+            <div className="flex flex-wrap justify-center gap-2" dir="ltr">
+              <Badge glass={glass} variant="secondary">⌘B</Badge>
+              <Badge glass={glass} variant="secondary">⌘⌥B</Badge>
+            </div>
+          </div>
+        </SidebarInset>
+
+        <Sidebar glass={glass} side="right" variant="floating" className="absolute">
+          <SidebarHeader>
+            <div className="px-2 py-1 text-[13px] font-semibold">Outline</div>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>{file}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {outline.map((name) => (
+                    <SidebarMenuItem key={name}>
+                      <SidebarMenuButton
+                        isActive={section === name}
+                        onClick={() => setSection(name)}
+                      >
+                        <span>{name}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>

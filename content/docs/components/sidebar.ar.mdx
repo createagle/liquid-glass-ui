@@ -49,12 +49,41 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 <ComponentPreview name="sidebar-right" />
 
+## شريطان جانبيان (`side="double"`)
+
+اضبط `side="double"` على `SidebarProvider` لوضع `Sidebar` في كل جانب، يُفتح كلٌّ منهما ويتغيّر عرضه باستقلال. وعلى الجوّال ينزلق شريط واحد فقط في كل مرة. الاختصارات مطابقة لـ VS Code، ويشير `left` إلى جانب البداية (اليمين في الواجهات العربية):
+
+| الاختصار | الإجراء |
+| :--- | :--- |
+| `⌘B` / `Ctrl+B` | تبديل الشريط `left` |
+| `⌘⌥B` / `Ctrl+Alt+B` | تبديل الشريط `right` |
+
+<ComponentPreview name="sidebar-double" />
+
+تقبل `defaultOpen` و`open` و`defaultWidth` و`width` و`minWidth` و`maxWidth` قيمة واحدة للجانبين أو `{ left, right }`، ويتلقى `onOpenChange` و`onWidthChange` الجانب كوسيط ثانٍ. استخدم `useSidebar('right')` لقراءة حالة شريط `right` أو التحكم به في الشيفرة؛ وتُحفظ حالته في ملف تعريف الارتباط `sidebar_state_right`.
+
+```tsx
+<SidebarProvider
+  side="double"
+  defaultOpen={{ left: true, right: false }}
+  onOpenChange={(open, side) => save(side, open)}
+>
+  <Sidebar side="left">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger side="left" />
+    <SidebarTrigger side="right" />
+  </SidebarInset>
+  <Sidebar side="right">…</Sidebar>
+</SidebarProvider>
+```
+
 ## Props API
 
 ### `SidebarProvider`
 
 | الخاصية | النوع | الافتراضي | الوصف |
 | :--- | :--- | :--- | :--- |
+| `side` | `'single' \| 'double'` | `'single'` | حالة واحدة مشتركة، أو شريطان مستقلان |
 | `defaultOpen` | `boolean` | `true` | حالة الفتح الابتدائية غير المتحكّم بها على سطح المكتب |
 | `open` | `boolean` | — | حالة الفتح المتحكم بها |
 | `onOpenChange` | `(open: boolean) => void` | — | دالة استدعاء تُطلق عند تغيّر حالة الفتح (تُحفظ عبر ملف تعريف ارتباط) |
@@ -90,7 +119,7 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 ### `SidebarTrigger`
 
-يمرّر جميع خصائص `Button`. مرّر `<SidebarTrigger glass />` خارج الحاويات الزجاجية؛ ويتحوّل تلقائيًا إلى Over-Glass داخل `SidebarInset`.
+يمرّر جميع خصائص `Button`. مرّر `<SidebarTrigger glass />` خارج الحاويات الزجاجية؛ ويتحوّل تلقائيًا إلى Over-Glass داخل `SidebarInset`. مع `side="double"` مرّر `side="left"` أو `side="right"` لتحديد الشريط المطلوب تبديله.
 
 {/* i18n:auto */}
 
@@ -107,6 +136,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | :--- | :--- |
 | `title` | الشريط الجانبي |
 | `toggle` | تبديل الشريط الجانبي |
+| `togglePrimary` | تبديل الشريط الجانبي الأساسي |
+| `toggleSecondary` | تبديل الشريط الجانبي الثانوي |
 | `expandDragAriaLabel` | اسحب لتوسيع الشريط الجانبي |
 | `resizeAriaLabel` | تغيير عرض الشريط الجانبي |
 | `expandDragTitle` | اسحب للتوسيع، انقر مرتين لإعادة الضبط |

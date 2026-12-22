@@ -49,12 +49,41 @@ Setzen Sie `side="right"` für einen rechtsseitigen Design-Tool-Inspektor bei vo
 
 <ComponentPreview name="sidebar-right" />
 
+## Linke und rechte Seitenleiste (`side="double"`)
+
+Mit `side="double"` am `SidebarProvider` lassen sich ein linkes und ein rechtes `Sidebar` platzieren, die sich unabhängig öffnen und in der Breite anpassen lassen. Auf Mobilgeräten gleitet immer nur eines herein. Die Tastenkürzel entsprechen VS Code:
+
+| Tastenkürzel | Aktion |
+| :--- | :--- |
+| `⌘B` / `Ctrl+B` | Linke Seitenleiste umschalten |
+| `⌘⌥B` / `Ctrl+Alt+B` | Rechte Seitenleiste umschalten |
+
+<ComponentPreview name="sidebar-double" />
+
+`defaultOpen`, `open`, `defaultWidth`, `width`, `minWidth` und `maxWidth` akzeptieren einen Wert für beide Seiten oder `{ left, right }`; `onOpenChange` / `onWidthChange` erhalten die Seite als zweites Argument. Mit `useSidebar('right')` lesen oder steuern Sie die rechte Seite im Code; ihr Zustand wird im Cookie `sidebar_state_right` gespeichert.
+
+```tsx
+<SidebarProvider
+  side="double"
+  defaultOpen={{ left: true, right: false }}
+  onOpenChange={(open, side) => save(side, open)}
+>
+  <Sidebar side="left">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger side="left" />
+    <SidebarTrigger side="right" />
+  </SidebarInset>
+  <Sidebar side="right">…</Sidebar>
+</SidebarProvider>
+```
+
 ## Props API
 
 ### `SidebarProvider`
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
+| `side` | `'single' \| 'double'` | `'single'` | Ein gemeinsamer Zustand oder unabhängige linke und rechte Seitenleisten |
 | `defaultOpen` | `boolean` | `true` | Anfänglicher ungesteuerter Öffnungszustand auf dem Desktop |
 | `open` | `boolean` | — | Kontrollierter Öffnungszustand |
 | `onOpenChange` | `(open: boolean) => void` | — | Callback bei Änderung des Öffnungszustands (per Cookie gespeichert) |
@@ -90,7 +119,7 @@ Hauptinhaltscontainer (`<main>`). Teilt standardmäßig die `large`-Liquid-Glass
 
 ### `SidebarTrigger`
 
-Leitet alle `Button`-Props weiter. Übergeben Sie `<SidebarTrigger glass />` außerhalb von Glascontainern; schaltet in `SidebarInset` automatisch auf Over-Glass um.
+Leitet alle `Button`-Props weiter. Übergeben Sie `<SidebarTrigger glass />` außerhalb von Glascontainern; schaltet in `SidebarInset` automatisch auf Over-Glass um. Bei `side="double"` legen Sie mit `side="left"` oder `side="right"` fest, welche Seitenleiste umgeschaltet wird.
 
 {/* i18n:auto */}
 
@@ -107,6 +136,8 @@ Leitet alle `Button`-Props weiter. Übergeben Sie `<SidebarTrigger glass />` au�
 | :--- | :--- |
 | `title` | Seitenleiste |
 | `toggle` | Seitenleiste umschalten |
+| `togglePrimary` | Primäre Seitenleiste umschalten |
+| `toggleSecondary` | Sekundäre Seitenleiste umschalten |
 | `expandDragAriaLabel` | Ziehen zum Erweitern der Seitenleiste |
 | `resizeAriaLabel` | Breite der Seitenleiste anpassen |
 | `expandDragTitle` | Ziehen zum Erweitern, Doppelklick zum Zurücksetzen |

@@ -51,12 +51,41 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 <ComponentPreview name="sidebar-right" />
 
+## 左右雙側邊欄（Side Double）
+
+為 `SidebarProvider` 設定 `side="double"`，即可同時放置左右兩個 `Sidebar`，各自獨立開合、調整寬度；行動端同一時間只滑出一側。快捷鍵與 VS Code 一致：
+
+| 快捷鍵 | 作用 |
+| :--- | :--- |
+| `⌘B` / `Ctrl+B` | 切換左側邊欄 |
+| `⌘⌥B` / `Ctrl+Alt+B` | 切換右側邊欄 |
+
+<ComponentPreview name="sidebar-double" />
+
+`defaultOpen`、`open`、`defaultWidth`、`width`、`minWidth`、`maxWidth` 可傳一個值（兩側共用）或 `{ left, right }`，`onOpenChange` 與 `onWidthChange` 的第二個參數為所在的一側。在程式碼中用 `useSidebar('right')` 讀取或控制右側；右側的展開狀態寫入 `sidebar_state_right` Cookie。
+
+```tsx
+<SidebarProvider
+  side="double"
+  defaultOpen={{ left: true, right: false }}
+  onOpenChange={(open, side) => save(side, open)}
+>
+  <Sidebar side="left">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger side="left" />
+    <SidebarTrigger side="right" />
+  </SidebarInset>
+  <Sidebar side="right">…</Sidebar>
+</SidebarProvider>
+```
+
 ## Props API
 
 ### `SidebarProvider`
 
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
+| `side` | `'single' \| 'double'` | `'single'` | 共用一份狀態，或左右兩個側邊欄各自獨立 |
 | `defaultOpen` | `boolean` | `true` | 非受控模式下桌面端初始展開狀態 |
 | `open` | `boolean` | — | 受控展開狀態 |
 | `onOpenChange` | `(open: boolean) => void` | — | 展開狀態變更回調（同步寫入 Cookie） |
@@ -92,7 +121,7 @@ npx shadcn@latest add @liquid-glass/sidebar
 
 ### `SidebarTrigger`
 
-繼承 `Button` 的全部屬性。在非玻璃容器上可傳入 `<SidebarTrigger glass />` 開啓液態玻璃材質；位於玻璃 `SidebarInset` 內時自動切換為 Over-Glass 樣式。
+繼承 `Button` 的全部屬性。在非玻璃容器上可傳入 `<SidebarTrigger glass />` 開啓液態玻璃材質；位於玻璃 `SidebarInset` 內時自動切換為 Over-Glass 樣式。在 `side="double"` 下，傳入 `side="left"` 或 `side="right"` 指定切換哪一側。
 
 {/* i18n:auto */}
 
@@ -109,6 +138,8 @@ npx shadcn@latest add @liquid-glass/sidebar
 | :--- | :--- |
 | `title` | 側邊欄 |
 | `toggle` | 切換側邊欄 |
+| `togglePrimary` | 切換主側邊欄 |
+| `toggleSecondary` | 切換輔助側邊欄 |
 | `expandDragAriaLabel` | 拖曳展開側邊欄 |
 | `resizeAriaLabel` | 調整側邊欄寬度 |
 | `expandDragTitle` | 拖曳展開側邊欄，雙擊重設 |

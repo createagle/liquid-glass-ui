@@ -49,12 +49,41 @@ Imposta `side="right"` per un ispettore laterale da strumento di design mantenen
 
 <ComponentPreview name="sidebar-right" />
 
+## Barre laterali sinistra e destra (`side="double"`)
+
+Imposta `side="double"` su `SidebarProvider` per avere un `Sidebar` a sinistra e uno a destra, che si aprono e si ridimensionano in modo indipendente. Su mobile ne scorre uno solo alla volta. Le scorciatoie sono quelle di VS Code:
+
+| Scorciatoia | Azione |
+| :--- | :--- |
+| `⌘B` / `Ctrl+B` | Apri o chiudi la barra sinistra |
+| `⌘⌥B` / `Ctrl+Alt+B` | Apri o chiudi la barra destra |
+
+<ComponentPreview name="sidebar-double" />
+
+`defaultOpen`, `open`, `defaultWidth`, `width`, `minWidth` e `maxWidth` accettano un valore per entrambi i lati oppure `{ left, right }`, e `onOpenChange` / `onWidthChange` ricevono il lato come secondo argomento. Usa `useSidebar('right')` per leggere o controllare la barra destra nel codice; il suo stato è salvato nel cookie `sidebar_state_right`.
+
+```tsx
+<SidebarProvider
+  side="double"
+  defaultOpen={{ left: true, right: false }}
+  onOpenChange={(open, side) => save(side, open)}
+>
+  <Sidebar side="left">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger side="left" />
+    <SidebarTrigger side="right" />
+  </SidebarInset>
+  <Sidebar side="right">…</Sidebar>
+</SidebarProvider>
+```
+
 ## Props API
 
 ### `SidebarProvider`
 
 | Prop | Tipo | Predefinito | Descrizione |
 | :--- | :--- | :--- | :--- |
+| `side` | `'single' \| 'double'` | `'single'` | Uno stato condiviso, oppure barre sinistra e destra indipendenti |
 | `defaultOpen` | `boolean` | `true` | Stato aperto iniziale non controllato su desktop |
 | `open` | `boolean` | — | Stato aperto controllato |
 | `onOpenChange` | `(open: boolean) => void` | — | Callback invocato al cambio dello stato aperto (persistito tramite cookie) |
@@ -90,7 +119,7 @@ Contenitore del contenuto principale (`<main>`). Condivide per impostazione pred
 
 ### `SidebarTrigger`
 
-Inoltra tutte le prop di `Button`. Passa `<SidebarTrigger glass />` fuori dai contenitori in vetro; passa automaticamente a Over-Glass dentro `SidebarInset`.
+Inoltra tutte le prop di `Button`. Passa `<SidebarTrigger glass />` fuori dai contenitori in vetro; passa automaticamente a Over-Glass dentro `SidebarInset`. Con `side="double"`, passa `side="left"` o `side="right"` per scegliere quale barra aprire o chiudere.
 
 {/* i18n:auto */}
 
@@ -107,6 +136,8 @@ Inoltra tutte le prop di `Button`. Passa `<SidebarTrigger glass />` fuori dai co
 | :--- | :--- |
 | `title` | Barra laterale |
 | `toggle` | Attiva/disattiva barra laterale |
+| `togglePrimary` | Attiva/disattiva barra laterale principale |
+| `toggleSecondary` | Attiva/disattiva barra laterale secondaria |
 | `expandDragAriaLabel` | Trascina per espandere la barra laterale |
 | `resizeAriaLabel` | Ridimensiona barra laterale |
 | `expandDragTitle` | Trascina per espandere, doppio clic per ripristinare |
