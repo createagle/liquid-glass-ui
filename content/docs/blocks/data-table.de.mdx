@@ -129,6 +129,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## Eigene Karten
+
+In der Rasteransicht zeichnen Sie mit `renderCard` jede Karte selbst. Beim ersten Laden gibt es noch keine Zeile, die übergeben werden könnte; `renderCardSkeleton` zeichnet deshalb die Platzhalterkarten. Meist rendern beide dieselbe Komponente: Ohne Daten zeichnet `<Card loading>` Platzhalter für leere Titel, Beschreibungen und Inhalte, Bilder oder Avatare ersetzt ein `<Skeleton>`.
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+Anzahl und Anordnung der Platzhalter übernimmt `DataTable`, passend zu den echten Karten. Sie lassen sich weder anklicken noch fokussieren und werden von Screenreadern übersprungen. Ohne `renderCardSkeleton` entstehen die Platzhalterkarten aus den sichtbaren Spalten und können vom Layout Ihrer Karte abweichen.
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## Virtuelles Scrollen
 
 Für Tausende auf einmal geladene Zeilen ohne Seitenaufteilung übergib `virtualize`; dann werden nur die Zeilen nahe dem sichtbaren Bereich gerendert:
@@ -280,6 +310,7 @@ Mit `summary` fügen Sie eine Summenzeile hinzu. Sie wird mit `TableRow` / `Tabl
 | `showViewToggle` | `boolean` | `false` | Zeigt das Listen-/Raster-Dropdown in der Symbolleiste (Symbol + Name am Desktop, nur Symbol mobil) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Anzahl der Spalten pro Zeile je Geräte-Breakpoint im Rastermodus |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Automatische Karte | Benutzerdefinierter Karten-Renderer im Rastermodus; Standard ist eine responsive Karte aus den sichtbaren Spalten |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | Standard-Platzhalterkarte | Zusammen mit `renderCard`: zeichnet jede Platzhalterkarte beim ersten Laden (noch keine Zeilen). Ohne Angabe entstehen sie aus den sichtbaren Spalten |
 | `collapsibleCards` | `boolean` | `true` | Erlaubt das Zuklappen von Karten auf ihre Kopfzeile in der mobilen Kartenansicht (`< 768px`) mit der Schaltfläche „Alle aufklappen / Alle zuklappen“ in der Symbolleiste (auf dem Desktop immer aufgeklappt) |
 | `defaultCardsCollapsed` | `boolean` | `false` | Anfänglicher Zuklappzustand mobiler Karten bei aktiviertem `collapsibleCards` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Summenzeile: `TableRow` / `TableCell` mit `colSpan`; in der Listenansicht im Tabellenfuß, in der Rasteransicht als Karte. Die Funktionsform erhält die sichtbaren Spalten |

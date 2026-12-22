@@ -129,6 +129,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## Schede personalizzate
+
+Nella vista griglia `renderCard` ti permette di disegnare ogni scheda. Al primo caricamento non c’è ancora una riga da passargli, quindi usa anche `renderCardSkeleton` per disegnare le schede segnaposto. Di solito entrambi mostrano lo stesso componente: senza dati, `<Card loading>` disegna i segnaposto per titolo, descrizione e contenuto vuoti, mentre immagini e avatar si sostituiscono con `<Skeleton>`.
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+`DataTable` decide quanti segnaposto mostrare e li dispone come le schede reali. Non si possono cliccare né mettere a fuoco e gli screen reader li ignorano. Senza `renderCardSkeleton` le schede segnaposto vengono generate dalle colonne visibili e possono differire dalla tua scheda.
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## Scorrimento virtuale
 
 Per migliaia di righe caricate in una volta senza paginazione, passa `virtualize` per disegnare solo le righe vicine all’area visibile:
@@ -280,6 +310,7 @@ Passa `summary` per aggiungere una riga dei totali scritta con `TableRow` / `Tab
 | `showViewToggle` | `boolean` | `false` | Mostra il menu a discesa Elenco / Griglia nella barra strumenti (icona + nome su desktop, solo icona su mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Colonne per riga in base al breakpoint dispositivo in modalità griglia |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Scheda automatica | Renderer personalizzato per le schede in modalità griglia; per default genera una scheda reattiva dalle colonne visibili |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | Scheda segnaposto predefinita | Insieme a `renderCard`: disegna ogni scheda segnaposto al primo caricamento (ancora nessuna riga). Se omesso, vengono generate dalle colonne visibili |
 | `collapsibleCards` | `boolean` | `true` | Consente di comprimere le schede fino all’intestazione nella vista a schede mobile (`< 768px`), con un pulsante Espandi tutto / Comprimi tutto nella barra degli strumenti (su desktop restano sempre espanse) |
 | `defaultCardsCollapsed` | `boolean` | `false` | Stato iniziale compresso delle schede mobili quando `collapsibleCards` è `true` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Riga dei totali: `TableRow` / `TableCell` con `colSpan`; nel piè di pagina in vista elenco, una scheda in vista griglia. La forma a funzione riceve le colonne visibili |

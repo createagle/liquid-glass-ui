@@ -129,6 +129,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## Tarjetas personalizadas
+
+En la vista de cuadrícula, `renderCard` te permite dibujar cada tarjeta. Durante la primera carga aún no hay ninguna fila que pasarle, así que usa también `renderCardSkeleton` para dibujar las tarjetas de marcador. Lo habitual es que ambos rendericen el mismo componente: sin datos, `<Card loading>` dibuja marcadores en el título, la descripción y el contenido vacíos, y las imágenes o avatares se sustituyen por un `<Skeleton>`.
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+`DataTable` decide cuántos marcadores hay y los distribuye igual que las tarjetas reales. No se pueden pulsar ni enfocar, y los lectores de pantalla los omiten. Sin `renderCardSkeleton`, las tarjetas de marcador se generan a partir de las columnas visibles y pueden no coincidir con tu tarjeta.
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## Desplazamiento virtual
 
 Para miles de filas cargadas de una vez sin paginación, pasa `virtualize` y solo se renderizan las filas cercanas a la zona visible:
@@ -280,6 +310,7 @@ Pasa `summary` para añadir una fila de totales escrita con `TableRow` / `TableC
 | `showViewToggle` | `boolean` | `false` | Muestra el menú desplegable Lista / Cuadrícula en la barra (icono + nombre en escritorio, solo icono en móvil) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Número de columnas por fila según el punto de ruptura en modo cuadrícula |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Tarjeta automática | Renderizador personalizado de tarjetas; por defecto crea una tarjeta adaptable con las columnas visibles |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | Tarjeta de marcador predeterminada | Junto con `renderCard`: dibuja cada tarjeta de marcador en la primera carga (aún sin filas). Si no se indica, se generan a partir de las columnas visibles |
 | `collapsibleCards` | `boolean` | `true` | Permite contraer las tarjetas hasta su encabezado en la vista de tarjetas móvil (`< 768px`), con un botón de la barra de herramientas para expandir o contraer todo (en escritorio permanecen expandidas) |
 | `defaultCardsCollapsed` | `boolean` | `false` | Estado inicial contraído de las tarjetas móviles cuando `collapsibleCards` es `true` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Fila de totales: `TableRow` / `TableCell` con `colSpan`; en el pie de la tabla en vista de lista y como tarjeta en cuadrícula. La forma de función recibe las columnas visibles |

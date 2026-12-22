@@ -129,6 +129,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## Собственные карточки
+
+В режиме сетки `renderCard` позволяет рисовать каждую карточку самостоятельно. При первой загрузке строк ещё нет и передать в него нечего, поэтому укажите и `renderCardSkeleton` — он рисует карточки-заглушки. Обычно оба возвращают один и тот же компонент: без данных `<Card loading>` рисует заглушки вместо пустых заголовка, описания и содержимого, а изображения и аватары заменяет `<Skeleton>`.
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+Число заглушек определяет `DataTable`, а располагаются они так же, как настоящие карточки. Их нельзя нажать или выделить фокусом, программы чтения с экрана их пропускают. Без `renderCardSkeleton` заглушки строятся по видимым столбцам и могут отличаться от вашей карточки.
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## Виртуальная прокрутка
 
 Если тысячи строк загружаются сразу, без пагинации, передайте `virtualize`, и отрисовываться будут только строки рядом с видимой областью:
@@ -280,6 +310,7 @@ const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
 | `showViewToggle` | `boolean` | `false` | Показать выпадающее меню «Список / Сетка» в панели инструментов (иконка и название на десктопе, на мобильных только иконка) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Количество колонок в строке по брейкпоинтам устройств в режиме сетки |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Автокарточка | Пользовательский рендер карточки в режиме сетки; по умолчанию адаптивная карточка из видимых столбцов |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | Карточка-заглушка по умолчанию | Вместе с `renderCard`: рисует каждую карточку-заглушку при первой загрузке (строк ещё нет). Если не указано, они строятся по видимым столбцам |
 | `collapsibleCards` | `boolean` | `true` | Позволяет сворачивать карточки до заголовка в мобильном режиме карточек (`< 768px`) с кнопкой «Развернуть все / Свернуть все» на панели инструментов (на десктопе карточки всегда развёрнуты) |
 | `defaultCardsCollapsed` | `boolean` | `false` | Начальное свёрнутое состояние мобильных карточек при включённом `collapsibleCards` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Итоговая строка: `TableRow` / `TableCell` с `colSpan`; в режиме списка — в подвале таблицы, в сетке — карточка. Функция получает видимые столбцы |

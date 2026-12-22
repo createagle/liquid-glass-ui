@@ -129,6 +129,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## Cartes personnalisées
+
+En vue grille, `renderCard` vous laisse dessiner chaque carte. Au premier chargement, il n'y a encore aucune ligne à lui passer : ajoutez `renderCardSkeleton` pour dessiner les cartes d'attente. Le plus souvent, les deux affichent le même composant : sans données, `<Card loading>` dessine des barres d'attente pour le titre, la description et le contenu vides, et un `<Skeleton>` remplace les images ou avatars.
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+`DataTable` décide du nombre de cartes d'attente et les dispose comme les vraies. Elles ne peuvent être ni cliquées ni ciblées au clavier, et les lecteurs d'écran les ignorent. Sans `renderCardSkeleton`, elles sont générées à partir des colonnes visibles et peuvent différer de votre carte.
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## Défilement virtuel
 
 Pour des milliers de lignes chargées d’un coup sans pagination, passez `virtualize` afin de n’afficher que les lignes proches de la zone visible :
@@ -280,6 +310,7 @@ Passez `summary` pour ajouter une ligne de total, écrite avec les `TableRow` / 
 | `showViewToggle` | `boolean` | `false` | Affiche le menu déroulant Liste / Grille dans la barre d’outils (icône + nom sur bureau, icône seule sur mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Nombre de colonnes par ligne selon le point de rupture en mode grille |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Carte générée | Rendu personnalisé de carte en mode grille ; sinon carte réactive générée à partir des colonnes visibles |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | Carte d'attente par défaut | Avec `renderCard` : dessine chaque carte d'attente au premier chargement (aucune ligne). Sinon, elles sont générées à partir des colonnes visibles |
 | `collapsibleCards` | `boolean` | `true` | Permet de replier les cartes sur leur en-tête en vue cartes mobile (`< 768px`), avec un bouton Tout déplier / Tout replier dans la barre d’outils (les cartes restent dépliées sur bureau) |
 | `defaultCardsCollapsed` | `boolean` | `false` | État replié initial des cartes mobiles lorsque `collapsibleCards` vaut `true` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Ligne de total : `TableRow` / `TableCell` avec `colSpan` ; dans le pied du tableau en vue liste, une carte en vue grille. La forme fonction reçoit les colonnes visibles |

@@ -129,6 +129,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## Cards personalizados
+
+Na visualização em grade, `renderCard` permite desenhar cada card. No primeiro carregamento ainda não há uma linha para passar a ele, então use também `renderCardSkeleton` para desenhar os cards de espaço reservado. Em geral os dois renderizam o mesmo componente: sem dados, `<Card loading>` desenha esqueletos no título, na descrição e no conteúdo vazios, e imagens ou avatares dão lugar a um `<Skeleton>`.
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+O `DataTable` decide quantos espaços reservados exibir e os organiza como os cards reais. Eles não podem ser clicados nem focados, e leitores de tela os ignoram. Sem `renderCardSkeleton`, os cards de espaço reservado são gerados a partir das colunas visíveis e podem não corresponder ao seu card.
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## Rolagem virtual
 
 Para milhares de linhas carregadas de uma vez sem paginação, passe `virtualize` para renderizar só as linhas próximas da área visível:
@@ -280,6 +310,7 @@ Passe `summary` para adicionar uma linha de totais escrita com `TableRow` / `Tab
 | `showViewToggle` | `boolean` | `false` | Exibe o menu suspenso Lista / Grade na barra (ícone + nome no desktop, só ícone no mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Quantidade de colunas por linha conforme o breakpoint no modo grade |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Cartão automático | Renderizador personalizado de cartão no modo grade; padrão gera um cartão responsivo das colunas visíveis |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | Card de espaço reservado padrão | Junto com `renderCard`: desenha cada card de espaço reservado no primeiro carregamento (ainda sem linhas). Sem ele, são gerados a partir das colunas visíveis |
 | `collapsibleCards` | `boolean` | `true` | Permite recolher os cartões ao cabeçalho na visualização em cartões móvel (`< 768px`), com um botão na barra de ferramentas para expandir ou recolher tudo (no desktop permanecem expandidos) |
 | `defaultCardsCollapsed` | `boolean` | `false` | Estado inicial recolhido dos cartões móveis quando `collapsibleCards` é `true` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Linha de totais: `TableRow` / `TableCell` com `colSpan`; no rodapé na visualização em lista e como cartão na grade. A forma de função recebe as colunas visíveis |

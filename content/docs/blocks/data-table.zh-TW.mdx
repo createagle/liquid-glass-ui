@@ -132,6 +132,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## 自訂卡片
+
+網格檢視中可以用 `renderCard` 自己畫每張卡片。首次載入時還沒有列資料可以傳給它，所以再傳一個 `renderCardSkeleton` 來畫佔位卡片。通常兩者渲染同一個元件：不給資料時，`<Card loading>` 會把沒有內容的標題、描述和內文畫成骨架條，圖片、頭像等用 `<Skeleton>` 代替。
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+佔位的數量由 `DataTable` 決定，排列與真實卡片相同；佔位不能點擊或聚焦，螢幕閱讀器也會略過。不傳 `renderCardSkeleton` 時依可見欄畫預設的骨架卡片，版面可能與你的卡片不同。
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## 虛擬捲動
 
 一次載入數千上萬列、不分頁時，傳入 `virtualize`，只渲染可見區域附近的列：
@@ -283,6 +313,7 @@ const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
 | `showViewToggle` | `boolean` | `false` | 是否在工具欄顯示列表 / 網格切換下拉選單（桌面顯示圖示與目前檢視名，行動端僅圖示） |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | 網格模式下各裝置斷點每列卡片數量 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動產生卡片 | 網格模式下自訂每張卡片的渲染；不傳時依可見欄自動產生響應式液態玻璃卡片 |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | 預設骨架卡片 | 搭配 `renderCard`：首次載入（還沒有列）時每張佔位卡片的渲染；不傳時依可見欄產生 |
 | `collapsibleCards` | `boolean` | `true` | 是否允許在行動端（`< 768px`）卡片檢視中折疊卡片至標題列，並在工具列提供「全部展開 / 全部收合」圖示按鈕（桌面端卡片維持常展開） |
 | `defaultCardsCollapsed` | `boolean` | `false` | 開啟 `collapsibleCards` 時，行動端卡片預設是否處於折疊狀態 |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計列：用 `TableRow` / `TableCell`（可 `colSpan`）書寫，列表檢視在表尾、網格檢視為卡片；傳函式時收到目前可見的欄 |

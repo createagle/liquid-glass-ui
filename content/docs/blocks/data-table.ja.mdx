@@ -129,6 +129,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## カードのカスタマイズ
+
+グリッド表示では `renderCard` で各カードを自由に描画できます。初回読み込み中は渡せる行がまだないため、`renderCardSkeleton` でプレースホルダーカードを描画します。通常は両方で同じコンポーネントを使います。データがないとき、`<Card loading>` は空のタイトル・説明・本文をスケルトンで描画し、画像やアバターは `<Skeleton>` で置き換えます。
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+プレースホルダーの数は `DataTable` が決め、実際のカードと同じ並びで表示します。クリックやフォーカスはできず、スクリーンリーダーも読み飛ばします。`renderCardSkeleton` を省略すると表示列から既定のプレースホルダーを生成するため、独自カードとレイアウトが異なることがあります。
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## 仮想スクロール
 
 ページ分割せずに数千〜数万行を一度に読み込む場合は、`virtualize` を渡すと表示範囲付近の行だけを描画します：
@@ -280,6 +310,7 @@ const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
 | `showViewToggle` | `boolean` | `false` | ツールバーにリスト／グリッド切り替えドロップダウンを表示（デスクトップはアイコン＋名称、モバイルはアイコンのみ） |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | グリッド表示時のブレイクポイント別列数 |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | 自動生成カード | グリッド表示時のカスタムカード描画。省略時は表示列からレスポンシブカードを自動生成 |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | 既定のプレースホルダーカード | `renderCard` と併用：初回読み込み時（まだ行がない）の各プレースホルダーカードを描画。省略時は表示列から生成 |
 | `collapsibleCards` | `boolean` | `true` | モバイル（`< 768px`）のカード表示で各カードをヘッダーまで折りたたむ機能と、ツールバーの「すべて展開 / すべて折りたたむ」アイコンボタンを有効にします（デスクトップでは常に展開） |
 | `defaultCardsCollapsed` | `boolean` | `false` | `collapsibleCards` が有効なとき、モバイルのカードを初期状態で折りたたむかどうか |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | 合計行。`TableRow` / `TableCell`（`colSpan` 可）で書き、リスト表示ではフッター、グリッド表示ではカード。関数で渡すと表示中の列を受け取ります |

@@ -150,6 +150,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## Custom Cards
+
+In grid view, `renderCard` draws each card yourself. While the first rows load there is no row to pass to it, so also pass `renderCardSkeleton` to draw the placeholder cards. Usually both render the same component: without data, `<Card loading>` draws skeletons for the title, description and content that are empty, and images or avatars take a `<Skeleton>`.
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+`DataTable` decides how many placeholders there are and lays them out like the cards. They cannot be clicked or focused and are hidden from screen readers. Without `renderCardSkeleton`, the default placeholder cards are built from the visible columns, which may not match your own card.
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## Virtual Scrolling
 
 For thousands of rows loaded at once without pagination, pass `virtualize` to render only the rows near the visible area:
@@ -324,6 +354,7 @@ Pass `summary` to add a totals row, written with `TableRow` / `TableCell` from T
 | `showViewToggle` | `boolean` | `false` | Show the list / grid view dropdown in the toolbar (icon + active label on desktop, icon only on mobile) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | Columns per row by device breakpoint in grid mode |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | Auto-generated card | Custom card renderer in grid mode; defaults to a responsive Liquid Glass card built from visible columns |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | Default placeholder card | With `renderCard`: draws each placeholder card during the first load (no rows yet). Without it, the placeholders are built from the visible columns |
 | `collapsibleCards` | `boolean` | `true` | Allow collapsing default cards to their header on mobile (`< 768px`) in grid view, with an Expand all / Collapse all icon button in the toolbar (desktop grid cards stay expanded) |
 | `defaultCardsCollapsed` | `boolean` | `false` | Initial collapsed state of mobile grid cards when `collapsibleCards` is `true` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | Totals row: `TableRow` / `TableCell` with `colSpan`; in the table footer in list view, a card in grid view. The function form receives the visible columns |

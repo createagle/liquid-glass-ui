@@ -129,6 +129,36 @@ const columns: DataTableColumnDef<Shipment>[] = [
 
 <ComponentPreview name="data-table-row-detail" />
 
+## بطاقات مخصّصة
+
+في عرض الشبكة يتيح لك `renderCard` رسم كل بطاقة بنفسك. أثناء التحميل الأول لا توجد صفوف بعد لتمريرها إليه، لذا مرّر أيضًا `renderCardSkeleton` لرسم البطاقات النائبة. وعادةً ما يعرض الاثنان المكوّن نفسه: من دون بيانات يرسم `<Card loading>` عناصر نائبة مكان العنوان والوصف والمحتوى الفارغة، ويحل `<Skeleton>` محل الصور والصور الرمزية.
+
+```tsx
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? <Cover src={course.cover} /> : <Skeleton className="h-24 rounded-xl" />}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course?.teacher}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+<DataTable
+  // …
+  renderCard={(row) => <CourseCard course={row.original} />}
+  renderCardSkeleton={() => <CourseCard />}
+/>
+```
+
+يحدّد `DataTable` عدد البطاقات النائبة ويرتّبها مثل البطاقات الحقيقية. لا يمكن النقر عليها أو التركيز عليها، وتتجاهلها قارئات الشاشة. من دون `renderCardSkeleton` تُبنى البطاقات النائبة من الأعمدة الظاهرة، وقد يختلف تخطيطها عن بطاقتك.
+
+<ComponentPreview name="data-table-custom-card" />
+
 ## التمرير الافتراضي
 
 عند تحميل آلاف الصفوف دفعة واحدة دون ترقيم صفحات، مرّر `virtualize` لعرض الصفوف القريبة من المنطقة المرئية فقط:
@@ -280,6 +310,7 @@ const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({})
 | `showViewToggle` | `boolean` | `false` | إظهار قائمة منسدلة لتبديل القائمة / الشبكة في شريط الأدوات (أيقونة واسم على سطح المكتب وأيقونة فقط على الجوّال) |
 | `gridColumns` | `{ desktop?: number; tablet?: number; mobile?: number }` | `{ desktop: 4, tablet: 2, mobile: 1 }` | عدد الأعمدة في الصف حسب نقاط توقّف الأجهزة في وضع الشبكة |
 | `renderCard` | `(row: DataTableRow<TData>) => ReactNode` | بطاقة تلقائية | دالة تخصيص رسم البطاقة في وضع الشبكة؛ افتراضيًا تُبنى بطاقة متجاوبة من الأعمدة الظاهرة |
+| `renderCardSkeleton` | `(index: number) => ReactNode` | بطاقة نائبة افتراضية | مع `renderCard`: يرسم كل بطاقة نائبة أثناء التحميل الأول (لا صفوف بعد). من دونه تُبنى من الأعمدة الظاهرة |
 | `collapsibleCards` | `boolean` | `true` | يتيح طي البطاقات إلى شريط العنوان فقط في عرض البطاقات على الهاتف (`< 768px`) مع زر توسيع الكل / طي الكل في شريط الأدوات (تبقى البطاقات موسّعة على سطح المكتب) |
 | `defaultCardsCollapsed` | `boolean` | `false` | الحالة الأولية لطي البطاقات على الهاتف عند تفعيل `collapsibleCards` |
 | `summary` | `ReactNode \| ((columns: DataTableColumn<TData>[]) => ReactNode)` | — | صف الإجمالي: `TableRow` / `TableCell` مع `colSpan`؛ في تذييل الجدول بعرض القائمة وبطاقة في عرض الشبكة. تتلقى صيغة الدالة الأعمدة الظاهرة |

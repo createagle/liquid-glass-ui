@@ -55,6 +55,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 900,
     tabletHeight: 620,
   },
+  'data-table-custom-card': {
+    title: 'Custom Cards and Placeholders',
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableCustomCardDemo',
+    mobileHeight: 720,
+    tabletHeight: 520,
+  },
   'data-table-virtualized': {
     title: 'Virtualized Data Table (10,000 rows)',
     filePath: 'components/demos/data-table-demos.tsx',

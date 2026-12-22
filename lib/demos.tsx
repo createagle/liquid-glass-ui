@@ -1935,6 +1935,18 @@ export const DEMO_REGISTRY = {
     mobileHeight: 900,
     tabletHeight: 620,
   },
+  'data-table-custom-card': {
+    title: '自定义卡片与加载占位',
+    component: dynamic(() =>
+      import('@/components/demos/data-table-demos').then((m) => m.DataTableCustomCardDemo)
+    ),
+    filePath: 'components/demos/data-table-demos.tsx',
+    exportName: 'DataTableCustomCardDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    mobileHeight: 720,
+    tabletHeight: 520,
+  },
   'data-table-virtualized': {
     title: '虚拟滚动（1 万行）',
     component: dynamic(() =>

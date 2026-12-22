@@ -37,6 +37,13 @@ import {
 } from '@/components/blocks/data-table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import {
@@ -46,6 +53,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { TableCell, TableRow } from '@/components/ui/table';
 
 /* -------------------------------------------------------------------------- */
@@ -946,6 +954,95 @@ export function DataTableRowDetailDemo({ glass = true }: { glass?: boolean }) {
         getRowCanExpand={(row) => row.items.length > 0}
         renderExpandedRow={(row) => <ShipmentDetail shipment={row.original} />}
         defaultExpanded={{ 'SHP-2043': true }}
+        showPageOptions={false}
+        showViewToggle
+      />
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Custom cards: one component draws both the card and its placeholder       */
+/* -------------------------------------------------------------------------- */
+
+interface Course {
+  id: string;
+  title: string;
+  teacher: string;
+  lessons: number;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  cover: string;
+}
+
+const COURSES: Course[] = [
+  { id: 'c1', title: 'Light at the Edge', teacher: 'Maya Lin', lessons: 12, level: 'Beginner', cover: 'from-sky-400 to-indigo-500' },
+  { id: 'c2', title: 'Depth and Layers', teacher: 'Ethan Chen', lessons: 9, level: 'Intermediate', cover: 'from-fuchsia-400 to-rose-500' },
+  { id: 'c3', title: 'Choosing a Tint', teacher: 'Chloe Zhao', lessons: 7, level: 'Beginner', cover: 'from-amber-300 to-orange-500' },
+  { id: 'c4', title: 'Motion in Glass', teacher: 'Noah Zhou', lessons: 15, level: 'Advanced', cover: 'from-emerald-300 to-teal-500' },
+];
+
+const courseColumns: DataTableColumnDef<Course>[] = [
+  { accessorKey: 'title', header: 'Course' },
+  { accessorKey: 'teacher', header: 'Teacher' },
+  { accessorKey: 'lessons', header: 'Lessons', meta: { align: 'end' } },
+  { accessorKey: 'level', header: 'Level' },
+];
+
+/** Without a course it is its own placeholder: `Card` draws skeletons for the parts that are empty. */
+function CourseCard({ course }: { course?: Course }) {
+  return (
+    <Card size="sm" loading={!course}>
+      <CardContent>
+        {course ? (
+          <div className={cn('h-24 rounded-xl bg-linear-to-br', course.cover)} />
+        ) : (
+          <Skeleton className="h-24 rounded-xl" />
+        )}
+      </CardContent>
+      <CardHeader>
+        <CardTitle>{course?.title}</CardTitle>
+        <CardDescription>{course && `${course.teacher} · ${course.lessons} lessons`}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Badge variant="secondary">
+          {course?.level ?? <SkeletonText className="w-[5em]" />}
+        </Badge>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function DataTableCustomCardDemo({ glass = true }: { glass?: boolean }) {
+  const [courses, setCourses] = React.useState<Course[]>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  // Stand-in for a request. Refreshing starts from nothing, to show the placeholders again;
+  // rows that stay in `data` would be kept under a spinner instead.
+  const load = React.useCallback(() => {
+    setCourses([]);
+    setLoading(true);
+    const timer = window.setTimeout(() => {
+      setCourses(COURSES);
+      setLoading(false);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  React.useEffect(load, [load]);
+
+  return (
+    <div className="flex w-full flex-col">
+      <DataTable
+        glass={glass}
+        columns={courseColumns}
+        data={courses}
+        total={courses.length}
+        getRowId={(row) => row.id}
+        loading={loading}
+        pagination={{ pageIndex: 0, pageSize: 4 }}
+        defaultView="grid"
+        renderCard={(row) => <CourseCard course={row.original} />}
+        renderCardSkeleton={() => <CourseCard />}
+        refresh={load}
         showPageOptions={false}
         showViewToggle
       />

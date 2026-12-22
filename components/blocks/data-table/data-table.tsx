@@ -394,6 +394,11 @@ export interface DataTableProps<TData extends RowData> {
    */
   renderCard?: (row: DataTableRow<TData>) => React.ReactNode
   /**
+   * 配合 `renderCard`：首次加载（还没有行）时每张占位卡片的渲染；不传时按可见列画默认的骨架卡片，
+   * 与自定义卡片的布局不同。通常渲染同一个卡片组件，不给数据（`<Card loading>` 会把没有内容的部分画成骨架条）。
+   */
+  renderCardSkeleton?: (index: number) => React.ReactNode
+  /**
    * 是否允许在移动端（`< 768px`）卡片视图中折叠每张卡片（仅保留标题栏），并在表格工具栏提供「全部展开 / 全部收起」按钮。
    * 桌面端网格卡片始终展开。
    * @default true
@@ -474,6 +479,7 @@ export function DataTable<TData extends RowData>({
   showViewToggle = false,
   gridColumns,
   renderCard,
+  renderCardSkeleton,
   collapsibleCards = true,
   defaultCardsCollapsed = false,
   summary,
@@ -1830,14 +1836,20 @@ export function DataTable<TData extends RowData>({
                     >
                       {Array.from(
                         { length: Math.min(Math.max(pageSize, 1), 8) },
-                        (_, index) => (
-                          <DataTablePlaceholderCard
-                            key={index}
-                            index={index}
-                            glass={glass}
-                            columns={placeholderDataColumns}
-                          />
-                        )
+                        (_, index) =>
+                          renderCardSkeleton ? (
+                            // 占位里的按钮等不能点击或聚焦，读屏也不读；`contents` 让卡片仍是网格的直接子项
+                            <div key={index} inert data-placeholder="" className="contents">
+                              {renderCardSkeleton(index)}
+                            </div>
+                          ) : (
+                            <DataTablePlaceholderCard
+                              key={index}
+                              index={index}
+                              glass={glass}
+                              columns={placeholderDataColumns}
+                            />
+                          )
                       )}
                     </div>
                   ) : (
