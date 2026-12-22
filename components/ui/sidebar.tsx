@@ -796,7 +796,6 @@ function SidebarImpl({
       (isRtl ? (side === "left" ? "right" : "left") : side)
     const isHorizontalMobileSide =
       resolvedMobileSide === "left" || resolvedMobileSide === "right"
-    const isRoundedMobile = variant === "floating" || variant === "inset"
     return (
       <SidebarInstanceContext.Provider value={instanceCtx}>
         <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
@@ -806,7 +805,8 @@ function SidebarImpl({
             data-slot="sidebar"
             data-mobile="true"
             glass={glass}
-            rounded={isRoundedMobile}
+            // Flush with the screen edge on phones, whatever the `variant`
+            rounded={false}
             showCloseButton={false}
             className={cn(
               "p-0 text-sidebar-foreground",
