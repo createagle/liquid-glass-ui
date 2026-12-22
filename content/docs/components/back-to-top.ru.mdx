@@ -1,0 +1,91 @@
+---
+title: BackToTop
+description: "Кнопка, которая появляется при прокрутке и возвращает наверх. По умолчанию — триггер Liquid Glass, его можно заменить любым элементом."
+keywords:
+  - BackToTop
+  - Наверх
+  - Прокрутка вверх
+  - Плавающая кнопка
+  - Свой триггер
+---
+
+- **Триггер по умолчанию**: круглая кнопка `Button` Liquid Glass в нижнем углу, 44px на телефоне и 32px на компьютере. Настраивается через `variant`, `size` и `children`.
+- **Свой триггер**: передайте в `render` любой элемент или компонент. Все его стили сохраняются; `BackToTop` отвечает только за положение, видимость и прокрутку.
+- **Страница или контейнер**: по умолчанию следит за страницей; передайте `scrollContainer`, чтобы следить за отдельным элементом.
+- **Доступность**: скрытая кнопка недоступна по Tab; при уменьшении движения переход наверх мгновенный.
+
+Прокрутите список, и кнопка появится:
+
+<ComponentPreview name="back-to-top-demo" />
+
+## Установка (Shadcn Registry)
+
+```bash title="1. Установка напрямую по URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. Зарегистрировать Registry и установить"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## Прокрутка страницы
+
+Достаточно добавить один раз в макет. Кнопка не перекрывает безопасную зону и мобильную панель вкладок `AppBar`.
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## Прокрутка контейнера
+
+Поместите `BackToTop` рядом с прокручиваемым элементом внутри родителя с `relative`. Подойдёт и ref компонента `ScrollArea`.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## Свой триггер
+
+Измените вид и содержимое стандартной кнопки или замените её через `render`. Элемент `render` без дочерних элементов получает стандартные стрелку и подпись; если внутри только иконка, добавьте `aria-label`. `className` применяется к внешнему блоку, который задаёт положение, — используйте его, чтобы переместить кнопку:
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| Проп | Тип | По умолчанию | Описание |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | страница | Прокручиваемый элемент: сам элемент, его ref или ref компонента `ScrollArea` |
+| `threshold` | `number` | `400` | Сколько пикселей прокрутить до появления кнопки |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | Заменяет стандартную кнопку; функция получает `{ visible }` |
+| `children` | `ReactNode` | — | Содержимое триггера; по умолчанию стрелка и скрытая подпись |
+| `variant` | `Button['variant']` | `'secondary'` | Вариант стандартной кнопки |
+| `size` | `Button['size']` | `'icon'` | Размер стандартной кнопки |
+| `glass` | `boolean` | `true` | `false` делает кнопку полностью непрозрачной |
+| `disableMotion` | `boolean` | `false` | Переход наверх без анимации |
+| `className` | `string` | — | Классы внешнего блока, задающего положение |
+| `onClick` | `(event) => void` | — | Выполняется до прокрутки; вызовите `event.preventDefault()`, чтобы прокручивать самостоятельно |
+
+Остальные пропы передаются триггеру.
+
+{/* i18n:auto */}
+
+## Язык и тексты
+
+`BackToTop` принимает `locale` и `messages`, которые применяются ко всем частям и всплывающим слоям и имеют приоритет над глобальным `<LiquidGlassProvider locale messages>`. Для глобального переопределения укажите `messages.backToTop` в провайдере. См. [Интернационализация](/ru/docs/i18n).
+
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Язык интерфейса компонента (любой тег BCP 47; неподдерживаемые откатываются на английский) |
+| `messages` | `Partial<BackToTopMessages>` | Переопределения текстов поверх встроенных и глобального `messages.backToTop` |
+
+| Ключ | Встроенный текст (Русский) |
+| :--- | :--- |
+| `backToTop` | Наверх |

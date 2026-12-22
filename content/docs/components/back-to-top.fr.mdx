@@ -1,0 +1,91 @@
+---
+title: BackToTop
+description: "Bouton qui apparaît après défilement et ramène en haut, avec un déclencheur Liquid Glass par défaut remplaçable par n’importe quel élément."
+keywords:
+  - BackToTop
+  - Retour en haut
+  - Haut de page
+  - Bouton flottant
+  - Déclencheur personnalisé
+---
+
+- **Déclencheur par défaut** : un `Button` Liquid Glass rond dans l’angle inférieur de fin, 44px sur mobile et 32px sur ordinateur. Modifiez-le avec `variant`, `size` et `children`.
+- **Déclencheur personnalisé** : passez n’importe quel élément ou composant à `render`. Il garde tous ses styles ; `BackToTop` gère seulement la position, la visibilité et le défilement.
+- **Page ou conteneur** : suit la page par défaut ; passez `scrollContainer` pour suivre un élément précis.
+- **Accessible** : masqué, le bouton sort de l’ordre de tabulation ; avec les animations réduites, il remonte immédiatement.
+
+Faites défiler la liste et le bouton apparaît :
+
+<ComponentPreview name="back-to-top-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Installer directement par URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. Enregistrer le Registry puis installer"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## Suivre la page
+
+Placez-le une fois dans votre layout. Il évite la zone de sécurité et la barre d’onglets mobile de `AppBar`.
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## Suivre un conteneur
+
+Placez `BackToTop` à côté de l’élément qui défile, dans un parent `relative`. La ref d’un `ScrollArea` convient aussi.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## Déclencheur personnalisé
+
+Changez l’apparence et le contenu du bouton par défaut, ou remplacez-le avec `render`. Un élément `render` sans enfant reçoit la flèche et le libellé par défaut ; si le vôtre ne contient qu’une icône, ajoutez un `aria-label`. `className` s’applique à la boîte qui positionne le bouton : utilisez-le pour le déplacer :
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | la page | Élément qui défile : l’élément, sa ref ou la ref d’un `ScrollArea` |
+| `threshold` | `number` | `400` | Pixels à faire défiler avant l’apparition du bouton |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | Remplace le bouton par défaut ; la forme fonction reçoit `{ visible }` |
+| `children` | `ReactNode` | — | Contenu du déclencheur ; par défaut une flèche et un libellé masqué |
+| `variant` | `Button['variant']` | `'secondary'` | Variante du bouton par défaut |
+| `size` | `Button['size']` | `'icon'` | Taille du bouton par défaut |
+| `glass` | `boolean` | `true` | `false` rend le bouton 100% opaque |
+| `disableMotion` | `boolean` | `false` | Remonte sans animation |
+| `className` | `string` | — | Classes de la boîte de positionnement |
+| `onClick` | `(event) => void` | — | Exécuté avant le défilement ; appelez `event.preventDefault()` pour le gérer vous-même |
+
+Les autres props sont transmises au déclencheur.
+
+{/* i18n:auto */}
+
+## Langue et textes
+
+`BackToTop` accepte `locale` et `messages`, appliqués à toutes ses sous-parties et fenêtres ouvertes, avec priorité sur `<LiquidGlassProvider locale messages>`. Pour remplacer les textes globalement, définissez `messages.backToTop` sur le provider. Voir [Internationalisation](/fr/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Langue d’interface de ce composant (toute balise BCP 47 ; repli en anglais si non prise en charge) |
+| `messages` | `Partial<BackToTopMessages>` | Surcharges de texte fusionnées sur les textes intégrés et le `messages.backToTop` global |
+
+| Clé | Texte intégré (Français) |
+| :--- | :--- |
+| `backToTop` | Retour en haut |

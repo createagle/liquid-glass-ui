@@ -113,7 +113,7 @@
 
 | 路径 | 说明 |
 | :--- | :--- |
-| `components/ui/` | 组件库核心源码（68 个组件 + `liquid-*` 玻璃内核与 `form-value` 等基础文件，`scripts/sync-registry.mjs` 自动扫描源） |
+| `components/ui/` | 组件库核心源码（69 个组件 + `liquid-*` 玻璃内核与 `form-value` 等基础文件，`scripts/sync-registry.mjs` 自动扫描源） |
 | `components/blocks/<name>/` | 多文件区块（如 `data-table`）：整个目录由 `scripts/sync-registry.mjs` 打成一个 `registry:block`，文件安装到用户项目的 `@components/blocks/<name>/…`；目录内只用相对路径互相引用（脚本会拒绝 `@/components/blocks/<自身>` 与越出目录的相对导入），可选 `registry-item.json` 覆盖标题 / 描述 / 分类 / 安装提示并锁定依赖版本（如 `@tanstack/react-table@^9.3.1`）；文案按 §2.2「组件内置 i18n」约定放在区块自己的 `messages.ts`（参考 `file-preview/messages.ts`） |
 | `components/ui/liquid-glass-provider.tsx` | 全局/局部 Liquid Glass 通透度 `LiquidGlassProvider`、`useLiquidGlass` 与 `LiquidGlassTintSlider` |
 | `components/ui/liquid-lens.tsx` | 零脏边/零灰化圆角 SDF 光学凸透镜折射水滴组件（含安全单通道 Alpha SVG 滤镜） |
@@ -182,10 +182,10 @@ pnpm start           # 启动静态产物预览服务 (serve out)
   - `liquid-glass`（基础样式 & Token 包） + `lib/liquid-motion.ts`
   - `components/ui/liquid-glass-provider.tsx`（`LiquidGlassProvider` + `useLiquidGlass` + `LiquidGlassTintSlider`）
   - `components/ui/liquid-lens.tsx`（清洁无脏边 SDF 光学水滴透镜）
-- **已完成改造并文档化的组件（68 个，P1 / P2 全部完成，Registry 100% 覆盖）**：
+- **已完成改造并文档化的组件（69 个，P1 / P2 全部完成，Registry 100% 覆盖）**：
   - **基础与表单**：`button`、`button-group`、`toggle`、`toggle-group`、`input`、`input-group`、`input-otp`、`textarea`、`checkbox`、`radio-group`、`switch`、`slider`、`select`、`combobox`、`calendar`、`field`、`label`、`color-picker`（`react-colorful` 色谱，色块按钮 + 十六进制 `Input`，面板走 `Popover`；react-colorful 样式未分层，覆盖需加 `!` 且用结构选择器——Tailwind 任意变体里的 `_` 会被当成空格）
   - **浮层与弹窗**：`dialog`、`alert-dialog`、`drawer`、`sheet`、`popover`、`dropdown-menu`、`context-menu`、`command`
-  - **导航与布局**：`tabs`、`menubar`、`navigation-menu`、`sidebar`、`breadcrumb`、`pagination`、`accordion`、`collapsible`、`scroll-area`、`resizable`、`separator`、`carousel`
+  - **导航与布局**：`tabs`、`menubar`、`navigation-menu`、`sidebar`、`breadcrumb`、`pagination`、`back-to-top`（外层只管定位与显隐，触发器样式完全归 `render` 传入的元素，勿把定位类合并到触发器上；传 `scrollContainer` 时改为 `absolute`）、`accordion`、`collapsible`、`scroll-area`、`resizable`、`separator`、`carousel`
   - **反馈与展示**：`card`、`badge`、`toast`、`tooltip`、`hover-card`、`alert`、`avatar`、`progress`、`spinner`、`skeleton`、`table`、`item`、`empty`、`kbd`、`glass-text`（玻璃文字，见 §2.3「任意轮廓的玻璃」）、`upload`（拖拽上传区 + 文件校验 + 上传进度，触发器可完全自定义）、`ellipsis`（按行数 / 高度截断，超出时悬停 Tooltip 显示全文或 `expandable` 展开 / 收起，见 §2.4「文字超出」）
   - **聊天与消息**：`bubble`、`message`、`attachment`、`message-scroller`（`Bubble`、`Attachment` 默认玻璃，`glass={false}` 为不透明；紧凑玻璃统一用 `liquidCompactPanelGlassClassName` + `<LiquidSurfaceBackdrop size="menu" />`）
   - **开发者与数据展示**：`code-block`（默认玻璃）、`marker`、`trace`、`tree`（`Tree` 大纲列表 + `TreeSelect`，触发器复用 `selectTriggerVariants`，桌面菜单与 `SelectContent` 同一表面；移动端两者都是 iOS 逐级进入导航，每页一层 + 返回，单选时行首为单选圆点（父节点就地可选，点行进入下一层），`TreeSelect multiple` 复用 Tree 的父子联动勾选，TreeSelect 弹层用 `usePopoverIsMobile()` 跟随 Popover 根的形态，勿再单独调 `useIsMobile()`）、`questionnaire`（选项走 `Bordered` / Over-Glass 填充，文字题复用 `Input`、导航复用 `Button`）、`chart`（`--chart-1~5` 为 Apple 系统色，Tooltip 用 `menu` 档玻璃）

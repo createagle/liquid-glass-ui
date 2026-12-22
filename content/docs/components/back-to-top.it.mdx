@@ -1,0 +1,91 @@
+---
+title: BackToTop
+description: "Pulsante che appare dopo lo scorrimento e riporta in cima, con un trigger Liquid Glass predefinito sostituibile con qualsiasi elemento."
+keywords:
+  - BackToTop
+  - Torna su
+  - Torna in cima
+  - Pulsante flottante
+  - Trigger personalizzato
+---
+
+- **Trigger predefinito**: un `Button` Liquid Glass rotondo nell’angolo finale in basso, 44px su mobile e 32px su desktop. Modificalo con `variant`, `size` e `children`.
+- **Trigger personalizzato**: passa a `render` qualsiasi elemento o componente. Mantiene tutti i suoi stili; `BackToTop` gestisce solo posizione, visibilità e scorrimento.
+- **Pagina o contenitore**: segue la pagina per impostazione predefinita; passa `scrollContainer` per seguire un elemento specifico.
+- **Accessibile**: da nascosto, il pulsante è fuori dall’ordine di tabulazione; con movimento ridotto torna subito in cima.
+
+Scorri l’elenco e il pulsante appare:
+
+<ComponentPreview name="back-to-top-demo" />
+
+## Installazione (Shadcn Registry)
+
+```bash title="1. Installa direttamente tramite URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. Registra il Registry e poi installa"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## Seguire la pagina
+
+Inseriscilo una volta nel layout. Evita l’area sicura e la barra delle schede mobile di `AppBar`.
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## Seguire un contenitore
+
+Metti `BackToTop` accanto all’elemento che scorre, dentro un genitore `relative`. Va bene anche la ref di uno `ScrollArea`.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## Trigger personalizzato
+
+Usa il pulsante predefinito con un altro aspetto e contenuto, oppure sostituiscilo con `render`. Un elemento `render` senza figli riceve la freccia e l’etichetta predefinite; se il tuo contiene solo un’icona, aggiungi `aria-label`. `className` si applica al riquadro che posiziona il pulsante: usalo per spostarlo:
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | la pagina | Elemento che scorre: l’elemento, la sua ref o la ref di uno `ScrollArea` |
+| `threshold` | `number` | `400` | Pixel di scorrimento prima che il pulsante appaia |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | Sostituisce il pulsante predefinito; la forma a funzione riceve `{ visible }` |
+| `children` | `ReactNode` | — | Contenuto del trigger; per impostazione predefinita una freccia e un’etichetta nascosta |
+| `variant` | `Button['variant']` | `'secondary'` | Variante del pulsante predefinito |
+| `size` | `Button['size']` | `'icon'` | Dimensione del pulsante predefinito |
+| `glass` | `boolean` | `true` | `false` rende il pulsante opaco al 100% |
+| `disableMotion` | `boolean` | `false` | Torna in cima senza animazione |
+| `className` | `string` | — | Classi del riquadro di posizionamento |
+| `onClick` | `(event) => void` | — | Eseguito prima dello scorrimento; chiama `event.preventDefault()` per gestirlo da te |
+
+Le altre prop vengono passate al trigger.
+
+{/* i18n:auto */}
+
+## Lingua e testi
+
+`BackToTop` accetta `locale` e `messages`, applicati a tutte le parti e agli overlay aperti, con priorità rispetto a `<LiquidGlassProvider locale messages>`. Per sovrascrivere i testi globalmente usa `messages.backToTop` sul provider. Vedi [Internazionalizzazione](/it/docs/i18n).
+
+| Prop | Tipo | Descrizione |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Lingua dell’interfaccia di questo componente (qualsiasi tag BCP 47; fallback in inglese se non supportata) |
+| `messages` | `Partial<BackToTopMessages>` | Sovrascritture di testo unite ai testi integrati e al `messages.backToTop` globale |
+
+| Chiave | Testo integrato (Italiano) |
+| :--- | :--- |
+| `backToTop` | Torna su |

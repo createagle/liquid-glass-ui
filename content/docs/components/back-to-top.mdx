@@ -1,0 +1,91 @@
+---
+title: BackToTop
+description: "A button that appears once the page is scrolled and takes you back to the top, with a Liquid Glass default trigger you can replace with any element."
+keywords:
+  - BackToTop
+  - Back to Top
+  - Scroll to Top
+  - Custom Trigger
+  - Floating Button
+---
+
+- **Default trigger**: a round Liquid Glass `Button` in the bottom end corner, 44px on phones and 32px on desktop. Change it with `variant`, `size` and `children`.
+- **Custom trigger**: pass any element or component to `render`. It keeps all of its own styles; `BackToTop` only handles position, visibility and scrolling.
+- **Page or container**: follows the page by default; pass `scrollContainer` to follow one scrolling element.
+- **Accessible**: the hidden button is out of the tab order, and with reduced motion it jumps to the top at once.
+
+Scroll the list below and the button appears:
+
+<ComponentPreview name="back-to-top-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Install directly via URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. Register registry, then install"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## Follow the page
+
+Place it once in your layout. It stays clear of the safe area and of the phone tab bar of `AppBar`.
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## Follow a container
+
+Put `BackToTop` next to the scrolling element, inside a `relative` parent. The ref of a `ScrollArea` works too.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## Custom trigger
+
+Use the default button with another look and your own content, or replace it through `render`. A `render` element without children gets the default arrow and label; if yours only holds an icon, give it an `aria-label`. `className` applies to the box that positions the button, so use it to move the button:
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | the page | The element that scrolls: an element, its ref, or the ref of a `ScrollArea` |
+| `threshold` | `number` | `400` | Pixels to scroll before the button appears |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | Replaces the default button; the function form receives `{ visible }` |
+| `children` | `ReactNode` | — | Content of the trigger; an arrow and a hidden label by default |
+| `variant` | `Button['variant']` | `'secondary'` | Variant of the default button |
+| `size` | `Button['size']` | `'icon'` | Size of the default button |
+| `glass` | `boolean` | `true` | `false` makes the button 100% opaque |
+| `disableMotion` | `boolean` | `false` | Jumps to the top without animation |
+| `className` | `string` | — | Classes for the positioning box |
+| `onClick` | `(event) => void` | — | Runs before scrolling; call `event.preventDefault()` to handle the scrolling yourself |
+
+Other props are passed to the trigger.
+
+{/* i18n:auto */}
+
+## Language & Text
+
+`BackToTop` accepts `locale` and `messages`, which apply to all of its parts and the overlays it opens and win over the global `<LiquidGlassProvider locale messages>`. To override the text globally, put it under `messages.backToTop` on the provider. See [Internationalization](/docs/i18n).
+
+| Prop | Type | Description |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI language of this component (any BCP 47 tag; unsupported ones fall back to English) |
+| `messages` | `Partial<BackToTopMessages>` | Text overrides, merged over the built-in text and the global `messages.backToTop` |
+
+| Key | Built-in text (English) |
+| :--- | :--- |
+| `backToTop` | Back to top |

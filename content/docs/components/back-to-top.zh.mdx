@@ -1,0 +1,92 @@
+---
+title: BackToTop 返回顶部
+description: "页面滚动后出现、点击回到顶部的按钮：默认是液态玻璃触发器，也可以换成任意元素。"
+keywords:
+  - BackToTop
+  - 返回顶部
+  - 回到顶部
+  - 滚动到顶部
+  - 悬浮按钮
+  - 自定义触发器
+---
+
+- **默认触发器**：右下角的圆形液态玻璃 `Button`，手机端 44px、桌面端 32px，可用 `variant`、`size` 与 `children` 调整。
+- **自定义触发器**：把任意元素或组件传给 `render`，它自己的样式全部保留；`BackToTop` 只负责位置、显示隐藏与滚动。
+- **整页或容器**：默认跟随整页滚动，传入 `scrollContainer` 则跟随某个滚动容器。
+- **无障碍**：隐藏时不能用 Tab 键选中；减少动态效果时直接跳到顶部。
+
+滚动下面的列表，按钮就会出现：
+
+<ComponentPreview name="back-to-top-demo" />
+
+## 安装（Shadcn Registry）
+
+```bash title="1. 直接通过完整 URL 安装"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. 先注册 Registry，再安装"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## 跟随整页
+
+在布局中放一次即可。它会自动避开安全区与 `AppBar` 的手机标签栏。
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## 跟随滚动容器
+
+把 `BackToTop` 放在滚动元素旁边，外层加 `relative`。也可以直接传 `ScrollArea` 的 ref。
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## 自定义触发器
+
+可以给默认按钮换外观和内容，也可以用 `render` 整个替换。传给 `render` 的元素没有子内容时，会使用默认的箭头与文案；如果你的内容只有图标，请加上 `aria-label`。`className` 作用于负责定位的外层，用来调整按钮位置：
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | 整页 | 滚动的元素：元素本身、它的 ref，或 `ScrollArea` 的 ref |
+| `threshold` | `number` | `400` | 滚动多少像素后出现 |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | 替换默认按钮；函数写法可拿到 `{ visible }` |
+| `children` | `ReactNode` | — | 触发器内容，默认是箭头与隐藏文案 |
+| `variant` | `Button['variant']` | `'secondary'` | 默认按钮的变体 |
+| `size` | `Button['size']` | `'icon'` | 默认按钮的尺寸 |
+| `glass` | `boolean` | `true` | `false` 时按钮 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | 直接跳到顶部，不使用动画 |
+| `className` | `string` | — | 定位外层的类名 |
+| `onClick` | `(event) => void` | — | 在滚动之前执行；调用 `event.preventDefault()` 可自行处理滚动 |
+
+其余属性会传给触发器。
+
+{/* i18n:auto */}
+
+## 语言与文案
+
+`BackToTop` 支持 `locale` 与 `messages`，作用于其全部子部件及打开的浮层，优先级高于全局 `<LiquidGlassProvider locale messages>`。全局覆盖文案时写在 Provider 的 `messages.backToTop` 下。详见 [多语言](/zh/docs/i18n)。
+
+| 属性 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 该组件的界面语言（任意 BCP 47 标签，未内置的语言回退英文） |
+| `messages` | `Partial<BackToTopMessages>` | 覆盖文案，深合并在内置文案与全局 `messages.backToTop` 之上 |
+
+| 键 | 内置文案（简体中文） |
+| :--- | :--- |
+| `backToTop` | 返回顶部 |

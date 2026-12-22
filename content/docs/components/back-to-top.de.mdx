@@ -1,0 +1,91 @@
+---
+title: BackToTop
+description: "Schaltfläche, die nach dem Scrollen erscheint und zum Seitenanfang zurückführt – mit Liquid-Glass-Trigger als Standard, ersetzbar durch jedes Element."
+keywords:
+  - BackToTop
+  - Nach oben
+  - Zum Seitenanfang
+  - Schwebende Schaltfläche
+  - Eigener Trigger
+---
+
+- **Standard-Trigger**: ein runder Liquid-Glass-`Button` in der unteren End-Ecke, 44px mobil und 32px auf dem Desktop. Anpassbar mit `variant`, `size` und `children`.
+- **Eigener Trigger**: Übergib `render` ein beliebiges Element oder eine Komponente. Alle eigenen Stile bleiben erhalten; `BackToTop` übernimmt nur Position, Sichtbarkeit und Scrollen.
+- **Seite oder Container**: folgt standardmäßig der Seite; mit `scrollContainer` einem bestimmten Element.
+- **Barrierefrei**: Ausgeblendet ist die Schaltfläche nicht per Tab erreichbar; bei reduzierter Bewegung springt sie sofort nach oben.
+
+Scrolle die Liste, dann erscheint die Schaltfläche:
+
+<ComponentPreview name="back-to-top-demo" />
+
+## Installation (Shadcn Registry)
+
+```bash title="1. Direkt per URL installieren"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. Registry registrieren und installieren"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## Der Seite folgen
+
+Einmal im Layout platzieren. Sie hält Abstand zum sicheren Bereich und zur mobilen Tab-Leiste von `AppBar`.
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## Einem Container folgen
+
+Platziere `BackToTop` neben dem scrollenden Element in einem `relative`-Elternelement. Auch die Ref einer `ScrollArea` funktioniert.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## Eigener Trigger
+
+Gib der Standard-Schaltfläche ein anderes Aussehen und eigenen Inhalt oder ersetze sie über `render`. Ein `render`-Element ohne Kinder erhält den Standardpfeil samt Beschriftung; enthält deines nur ein Symbol, ergänze ein `aria-label`. `className` gilt für die Box, die die Schaltfläche positioniert – damit verschiebst du sie:
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | die Seite | Das scrollende Element: das Element selbst, seine Ref oder die Ref einer `ScrollArea` |
+| `threshold` | `number` | `400` | Scrollweg in Pixeln, bis die Schaltfläche erscheint |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | Ersetzt die Standard-Schaltfläche; die Funktionsform erhält `{ visible }` |
+| `children` | `ReactNode` | — | Inhalt des Triggers; standardmäßig ein Pfeil und eine verborgene Beschriftung |
+| `variant` | `Button['variant']` | `'secondary'` | Variante der Standard-Schaltfläche |
+| `size` | `Button['size']` | `'icon'` | Größe der Standard-Schaltfläche |
+| `glass` | `boolean` | `true` | `false` macht die Schaltfläche 100% deckend |
+| `disableMotion` | `boolean` | `false` | Springt ohne Animation nach oben |
+| `className` | `string` | — | Klassen der Positionierungs-Box |
+| `onClick` | `(event) => void` | — | Läuft vor dem Scrollen; mit `event.preventDefault()` übernimmst du das Scrollen selbst |
+
+Weitere Props gehen an den Trigger.
+
+{/* i18n:auto */}
+
+## Sprache & Texte
+
+`BackToTop` akzeptiert `locale` und `messages`, die für alle Teilkomponenten und geöffneten Overlays gelten und das globale `<LiquidGlassProvider locale messages>` überschreiben. Für globale Anpassungen nutze `messages.backToTop` am Provider. Siehe [Internationalisierung](/de/docs/i18n).
+
+| Prop | Typ | Beschreibung |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | UI-Sprache dieser Komponente (beliebiges BCP-47-Tag; nicht unterstützte fallen auf Englisch zurück) |
+| `messages` | `Partial<BackToTopMessages>` | Text-Überschreibungen, zusammengeführt mit den Standardtexten und globalem `messages.backToTop` |
+
+| Schlüssel | Integrierter Text (Deutsch) |
+| :--- | :--- |
+| `backToTop` | Nach oben |

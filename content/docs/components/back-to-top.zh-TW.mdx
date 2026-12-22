@@ -1,0 +1,92 @@
+---
+title: BackToTop 返回頂部
+description: "頁面捲動後出現、點擊回到頂部的按鈕：預設是液態玻璃觸發器，也可以換成任意元素。"
+keywords:
+  - BackToTop
+  - 返回頂部
+  - 回到頂部
+  - 捲動到頂部
+  - 懸浮按鈕
+  - 自訂觸發器
+---
+
+- **預設觸發器**：右下角的圓形液態玻璃 `Button`，行動端 44px、桌面端 32px，可用 `variant`、`size` 與 `children` 調整。
+- **自訂觸發器**：把任意元素或元件傳給 `render`，它自己的樣式全部保留；`BackToTop` 只負責位置、顯示隱藏與捲動。
+- **整頁或容器**：預設跟隨整頁捲動，傳入 `scrollContainer` 則跟隨某個捲動容器。
+- **無障礙**：隱藏時不能用 Tab 鍵選取；減少動態效果時直接跳到頂部。
+
+捲動下面的清單，按鈕就會出現：
+
+<ComponentPreview name="back-to-top-demo" />
+
+## 安裝（Shadcn Registry）
+
+```bash title="1. 直接透過完整 URL 安裝"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. 先註冊 Registry，再安裝"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## 跟隨整頁
+
+在版面中放一次即可。它會自動避開安全區與 `AppBar` 的手機標籤列。
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## 跟隨捲動容器
+
+把 `BackToTop` 放在捲動元素旁邊，外層加 `relative`。也可以直接傳 `ScrollArea` 的 ref。
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## 自訂觸發器
+
+可以給預設按鈕換外觀和內容，也可以用 `render` 整個替換。傳給 `render` 的元素沒有子內容時，會使用預設的箭頭與文案；如果你的內容只有圖示，請加上 `aria-label`。`className` 作用於負責定位的外層，用來調整按鈕位置：
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| 屬性 | 類型 | 預設值 | 說明 |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | 整頁 | 捲動的元素：元素本身、它的 ref，或 `ScrollArea` 的 ref |
+| `threshold` | `number` | `400` | 捲動多少像素後出現 |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | 替換預設按鈕；函式寫法可取得 `{ visible }` |
+| `children` | `ReactNode` | — | 觸發器內容，預設是箭頭與隱藏文案 |
+| `variant` | `Button['variant']` | `'secondary'` | 預設按鈕的變體 |
+| `size` | `Button['size']` | `'icon'` | 預設按鈕的尺寸 |
+| `glass` | `boolean` | `true` | `false` 時按鈕 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | 直接跳到頂部，不使用動畫 |
+| `className` | `string` | — | 定位外層的類別名稱 |
+| `onClick` | `(event) => void` | — | 在捲動之前執行；呼叫 `event.preventDefault()` 可自行處理捲動 |
+
+其餘屬性會傳給觸發器。
+
+{/* i18n:auto */}
+
+## 語言與文案
+
+`BackToTop` 支援 `locale` 與 `messages`，作用於其全部子部件及開啟的浮層，優先權高於全域 `<LiquidGlassProvider locale messages>`。全域覆蓋文案時寫在 Provider 的 `messages.backToTop` 下。詳見 [多語言](/zh-TW/docs/i18n)。
+
+| 屬性 | 型別 | 說明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | 該元件的介面語言（任意 BCP 47 標籤，未內建的語言回退英文） |
+| `messages` | `Partial<BackToTopMessages>` | 覆蓋文案，深合併在內建文案與全域 `messages.backToTop` 之上 |
+
+| 鍵 | 內建文案（繁體中文） |
+| :--- | :--- |
+| `backToTop` | 返回頂部 |

@@ -1,0 +1,91 @@
+---
+title: BackToTop
+description: "Botón que aparece al desplazarse y vuelve al inicio de la página, con un disparador Liquid Glass por defecto que puedes sustituir por cualquier elemento."
+keywords:
+  - BackToTop
+  - Volver arriba
+  - Ir al inicio
+  - Botón flotante
+  - Disparador personalizado
+---
+
+- **Disparador por defecto**: un `Button` Liquid Glass redondo en la esquina inferior final, de 44px en móvil y 32px en escritorio. Cámbialo con `variant`, `size` y `children`.
+- **Disparador personalizado**: pasa cualquier elemento o componente a `render`. Conserva todos sus estilos; `BackToTop` solo gestiona la posición, la visibilidad y el desplazamiento.
+- **Página o contenedor**: sigue la página por defecto; pasa `scrollContainer` para seguir un elemento concreto.
+- **Accesible**: oculto, el botón queda fuera del orden de tabulación; con movimiento reducido salta arriba al instante.
+
+Desplaza la lista y aparecerá el botón:
+
+<ComponentPreview name="back-to-top-demo" />
+
+## Instalación (Shadcn Registry)
+
+```bash title="1. Instalar directamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. Registrar el Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## Seguir la página
+
+Colócalo una vez en tu layout. Evita el área segura y la barra de pestañas móvil de `AppBar`.
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## Seguir un contenedor
+
+Coloca `BackToTop` junto al elemento que se desplaza, dentro de un padre `relative`. También sirve la ref de un `ScrollArea`.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## Disparador personalizado
+
+Usa el botón por defecto con otro aspecto y contenido, o sustitúyelo con `render`. Un elemento de `render` sin hijos recibe la flecha y la etiqueta por defecto; si el tuyo solo contiene un icono, añade `aria-label`. `className` se aplica a la caja que posiciona el botón, así que úsalo para moverlo:
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| Prop | Tipo | Por defecto | Descripción |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | la página | Elemento que se desplaza: el elemento, su ref o la ref de un `ScrollArea` |
+| `threshold` | `number` | `400` | Píxeles de desplazamiento antes de que aparezca el botón |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | Sustituye el botón por defecto; la forma de función recibe `{ visible }` |
+| `children` | `ReactNode` | — | Contenido del disparador; por defecto, una flecha y una etiqueta oculta |
+| `variant` | `Button['variant']` | `'secondary'` | Variante del botón por defecto |
+| `size` | `Button['size']` | `'icon'` | Tamaño del botón por defecto |
+| `glass` | `boolean` | `true` | `false` hace el botón 100% opaco |
+| `disableMotion` | `boolean` | `false` | Salta arriba sin animación |
+| `className` | `string` | — | Clases de la caja de posición |
+| `onClick` | `(event) => void` | — | Se ejecuta antes del desplazamiento; llama a `event.preventDefault()` para gestionarlo tú |
+
+Las demás props se pasan al disparador.
+
+{/* i18n:auto */}
+
+## Idioma y textos
+
+`BackToTop` acepta `locale` y `messages`, que se aplican a todas sus partes y superposiciones y tienen prioridad sobre `<LiquidGlassProvider locale messages>`. Para sobrescribir los textos globalmente, usa `messages.backToTop` en el provider. Consulta [Internacionalización](/es/docs/i18n).
+
+| Prop | Tipo | Descripción |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma de la interfaz de este componente (cualquier etiqueta BCP 47; las no compatibles recurren al inglés) |
+| `messages` | `Partial<BackToTopMessages>` | Textos personalizados combinados sobre los integrados y el `messages.backToTop` global |
+
+| Clave | Texto integrado (Español) |
+| :--- | :--- |
+| `backToTop` | Volver arriba |

@@ -355,6 +355,27 @@
       ]
     },
     {
+      "name": "back-to-top",
+      "type": "registry:ui",
+      "title": "Back To Top",
+      "description": "Back To Top component from liquid-glass-ui.",
+      "files": [
+        {
+          "path": "components/ui/back-to-top.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://liquid-glass-ui.createagle.top/r/button.json",
+        "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json"
+      ]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",

@@ -129,7 +129,7 @@ const en: HomeMessages = {
     more: 'More',
   },
   stats: [
-    { value: '68', label: 'Components' },
+    { value: '69', label: 'Components' },
     { value: '5', label: 'Ready-made blocks' },
     { value: '12', label: 'Built-in languages' },
     { value: '1', label: 'Command to install' },
@@ -262,7 +262,7 @@ const zh: HomeMessages = {
     more: '更多',
   },
   stats: [
-    { value: '68', label: '个组件' },
+    { value: '69', label: '个组件' },
     { value: '5', label: '个开箱即用区块' },
     { value: '12', label: '种内置语言' },
     { value: '1', label: '条命令即可安装' },
@@ -389,7 +389,7 @@ const ja: HomeMessages = {
     more: 'その他',
   },
   stats: [
-    { value: '68', label: 'コンポーネント' },
+    { value: '69', label: 'コンポーネント' },
     { value: '5', label: 'すぐ使えるブロック' },
     { value: '12', label: '内蔵言語' },
     { value: '1', label: 'コマンドで導入' },
@@ -516,7 +516,7 @@ const ko: HomeMessages = {
     more: '더 보기',
   },
   stats: [
-    { value: '68', label: '개 컴포넌트' },
+    { value: '69', label: '개 컴포넌트' },
     { value: '5', label: '개 즉시 사용 블록' },
     { value: '12', label: '개 내장 언어' },
     { value: '1', label: '줄 명령어로 설치' },
@@ -643,7 +643,7 @@ const zhTW: HomeMessages = {
     more: '更多',
   },
   stats: [
-    { value: '68', label: '個元件' },
+    { value: '69', label: '個元件' },
     { value: '5', label: '個開箱即用區塊' },
     { value: '12', label: '種內建語言' },
     { value: '1', label: '條指令即可安裝' },
@@ -770,7 +770,7 @@ const es: HomeMessages = {
     more: 'Más',
   },
   stats: [
-    { value: '68', label: 'Componentes' },
+    { value: '69', label: 'Componentes' },
     { value: '5', label: 'Bloques listos' },
     { value: '12', label: 'Idiomas integrados' },
     { value: '1', label: 'Comando para instalar' },
@@ -903,7 +903,7 @@ const fr: HomeMessages = {
     more: 'Plus',
   },
   stats: [
-    { value: '68', label: 'Composants' },
+    { value: '69', label: 'Composants' },
     { value: '5', label: 'Blocs prêts à l’emploi' },
     { value: '12', label: 'Langues intégrées' },
     { value: '1', label: 'Commande d’installation' },
@@ -1036,7 +1036,7 @@ const de: HomeMessages = {
     more: 'Mehr',
   },
   stats: [
-    { value: '68', label: 'Komponenten' },
+    { value: '69', label: 'Komponenten' },
     { value: '5', label: 'Fertige Blöcke' },
     { value: '12', label: 'Integrierte Sprachen' },
     { value: '1', label: 'Befehl zur Installation' },
@@ -1169,7 +1169,7 @@ const pt: HomeMessages = {
     more: 'Mais',
   },
   stats: [
-    { value: '68', label: 'Componentes' },
+    { value: '69', label: 'Componentes' },
     { value: '5', label: 'Blocos prontos' },
     { value: '12', label: 'Idiomas integrados' },
     { value: '1', label: 'Comando para instalar' },
@@ -1302,7 +1302,7 @@ const ru: HomeMessages = {
     more: 'Ещё',
   },
   stats: [
-    { value: '68', label: 'Компонентов' },
+    { value: '69', label: 'Компонентов' },
     { value: '5', label: 'Готовых блоков' },
     { value: '12', label: 'Встроенных языков' },
     { value: '1', label: 'Команда установки' },
@@ -1435,7 +1435,7 @@ const it: HomeMessages = {
     more: 'Altro',
   },
   stats: [
-    { value: '68', label: 'Componenti' },
+    { value: '69', label: 'Componenti' },
     { value: '5', label: 'Blocchi pronti' },
     { value: '12', label: 'Lingue integrate' },
     { value: '1', label: 'Comando di installazione' },
@@ -1568,7 +1568,7 @@ const ar: HomeMessages = {
     more: 'المزيد',
   },
   stats: [
-    { value: '68', label: 'مكوّنًا' },
+    { value: '69', label: 'مكوّنًا' },
     { value: '5', label: 'قوالب جاهزة' },
     { value: '12', label: 'لغة مدمجة' },
     { value: '1', label: 'أمر للتثبيت' },

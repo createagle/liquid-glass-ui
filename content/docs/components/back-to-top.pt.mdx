@@ -1,0 +1,91 @@
+---
+title: BackToTop
+description: "Botão que aparece ao rolar e volta ao topo, com um acionador Liquid Glass padrão que você pode trocar por qualquer elemento."
+keywords:
+  - BackToTop
+  - Voltar ao topo
+  - Rolar para o topo
+  - Botão flutuante
+  - Acionador personalizado
+---
+
+- **Acionador padrão**: um `Button` Liquid Glass redondo no canto inferior final, com 44px no celular e 32px no desktop. Altere com `variant`, `size` e `children`.
+- **Acionador personalizado**: passe qualquer elemento ou componente para `render`. Ele mantém todos os seus estilos; `BackToTop` cuida só da posição, da visibilidade e da rolagem.
+- **Página ou contêiner**: segue a página por padrão; passe `scrollContainer` para seguir um elemento específico.
+- **Acessível**: oculto, o botão sai da ordem de tabulação; com movimento reduzido, vai ao topo na hora.
+
+Role a lista abaixo e o botão aparece:
+
+<ComponentPreview name="back-to-top-demo" />
+
+## Instalação (Shadcn Registry)
+
+```bash title="1. Instalar diretamente por URL"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. Registrar o Registry e instalar"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## Seguir a página
+
+Coloque uma vez no layout. Ele evita a área segura e a barra de abas móvel do `AppBar`.
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## Seguir um contêiner
+
+Coloque `BackToTop` ao lado do elemento que rola, dentro de um pai `relative`. A ref de um `ScrollArea` também funciona.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## Acionador personalizado
+
+Use o botão padrão com outra aparência e conteúdo, ou troque-o com `render`. Um elemento de `render` sem filhos recebe a seta e o rótulo padrão; se o seu tiver só um ícone, adicione `aria-label`. `className` se aplica à caixa que posiciona o botão, então use-o para movê-lo:
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | a página | Elemento que rola: o elemento, sua ref ou a ref de um `ScrollArea` |
+| `threshold` | `number` | `400` | Pixels de rolagem até o botão aparecer |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | Substitui o botão padrão; a forma de função recebe `{ visible }` |
+| `children` | `ReactNode` | — | Conteúdo do acionador; por padrão, uma seta e um rótulo oculto |
+| `variant` | `Button['variant']` | `'secondary'` | Variante do botão padrão |
+| `size` | `Button['size']` | `'icon'` | Tamanho do botão padrão |
+| `glass` | `boolean` | `true` | `false` deixa o botão 100% opaco |
+| `disableMotion` | `boolean` | `false` | Vai ao topo sem animação |
+| `className` | `string` | — | Classes da caixa de posicionamento |
+| `onClick` | `(event) => void` | — | Executa antes da rolagem; chame `event.preventDefault()` para cuidar dela você mesmo |
+
+As demais props são passadas ao acionador.
+
+{/* i18n:auto */}
+
+## Idioma e textos
+
+`BackToTop` aceita `locale` e `messages`, aplicados a todas as suas partes e sobreposições, com prioridade sobre `<LiquidGlassProvider locale messages>`. Para substituir textos globalmente, defina `messages.backToTop` no provider. Veja [Internacionalização](/pt/docs/i18n).
+
+| Prop | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | Idioma da interface deste componente (qualquer tag BCP 47; idiomas não suportados usam inglês) |
+| `messages` | `Partial<BackToTopMessages>` | Substituições de texto mescladas sobre os textos integrados e o `messages.backToTop` global |
+
+| Chave | Texto integrado (Português) |
+| :--- | :--- |
+| `backToTop` | Voltar ao topo |

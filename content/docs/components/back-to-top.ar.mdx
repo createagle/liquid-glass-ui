@@ -1,0 +1,91 @@
+---
+title: BackToTop
+description: "زر يظهر بعد التمرير ويعيدك إلى أعلى الصفحة، بمشغّل Liquid Glass افتراضي يمكن استبداله بأي عنصر."
+keywords:
+  - BackToTop
+  - العودة إلى الأعلى
+  - التمرير إلى الأعلى
+  - زر عائم
+  - مشغّل مخصص
+---
+
+- **المشغّل الافتراضي**: زر `Button` دائري من Liquid Glass في الزاوية السفلية عند نهاية السطر، بحجم 44px على الهاتف و32px على سطح المكتب. عدّله عبر `variant` و`size` و`children`.
+- **مشغّل مخصص**: مرّر أي عنصر أو مكوّن إلى `render`. يحتفظ بكل أنماطه، ويتولى `BackToTop` الموضع والظهور والتمرير فقط.
+- **الصفحة أو حاوية**: يتبع الصفحة افتراضيًا، ومرّر `scrollContainer` ليتبع عنصرًا محددًا.
+- **إمكانية الوصول**: لا يمكن الوصول إلى الزر المخفي بمفتاح Tab، ومع تقليل الحركة ينتقل إلى الأعلى فورًا.
+
+مرّر القائمة أدناه وسيظهر الزر:
+
+<ComponentPreview name="back-to-top-demo" />
+
+## التثبيت (Shadcn Registry)
+
+```bash title="1. التثبيت مباشرةً عبر الرابط الكامل"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. تسجيل Registry أولًا ثم التثبيت"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## تتبّع الصفحة
+
+ضعه مرة واحدة في التخطيط. يتجنب المنطقة الآمنة وشريط التبويب في `AppBar` على الهاتف.
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## تتبّع حاوية
+
+ضع `BackToTop` بجانب العنصر القابل للتمرير داخل عنصر أب `relative`. ويمكن أيضًا تمرير ref الخاص بـ `ScrollArea`.
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## مشغّل مخصص
+
+غيّر مظهر الزر الافتراضي ومحتواه، أو استبدله عبر `render`. إذا لم يكن لعنصر `render` محتوى فسيحصل على السهم والتسمية الافتراضيين، وإذا احتوى على أيقونة فقط فأضف `aria-label`. تُطبَّق `className` على الحاوية التي تحدد الموضع، فاستخدمها لنقل الزر:
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | الصفحة | العنصر القابل للتمرير: العنصر نفسه أو ref الخاص به أو ref الخاص بـ `ScrollArea` |
+| `threshold` | `number` | `400` | عدد البكسلات قبل ظهور الزر |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | يستبدل الزر الافتراضي، وتستقبل صيغة الدالة `{ visible }` |
+| `children` | `ReactNode` | — | محتوى المشغّل، وهو افتراضيًا سهم وتسمية مخفية |
+| `variant` | `Button['variant']` | `'secondary'` | نمط الزر الافتراضي |
+| `size` | `Button['size']` | `'icon'` | حجم الزر الافتراضي |
+| `glass` | `boolean` | `true` | `false` يجعل الزر معتمًا بنسبة 100% |
+| `disableMotion` | `boolean` | `false` | ينتقل إلى الأعلى دون حركة |
+| `className` | `string` | — | أصناف الحاوية التي تحدد الموضع |
+| `onClick` | `(event) => void` | — | يُنفَّذ قبل التمرير، واستدعِ `event.preventDefault()` لتتولى التمرير بنفسك |
+
+تُمرَّر بقية الخصائص إلى المشغّل.
+
+{/* i18n:auto */}
+
+## اللغة والنصوص
+
+يدعم `BackToTop` الخاصيتين `locale` و`messages`، وتنطبقان على جميع أجزائه والنوافذ المنبثقة التي يفتحها بأولوية أعلى من `<LiquidGlassProvider locale messages>` العام. لتخصيص النصوص عالميًا استخدم `messages.backToTop` في المزوّد. راجع [تعدد اللغات](/ar/docs/i18n).
+
+| الخاصية | النوع | الوصف |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | لغة واجهة هذا المكوّن (أي وسم BCP 47؛ اللغات غير المدعومة تعود للإنجليزية) |
+| `messages` | `Partial<BackToTopMessages>` | تجاوزات النصوص المدمجة فوق النصوص الافتراضية و`messages.backToTop` العام |
+
+| المفتاح | النص المدمج (العربية) |
+| :--- | :--- |
+| `backToTop` | العودة إلى الأعلى |

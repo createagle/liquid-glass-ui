@@ -5,6 +5,7 @@ import {
   AppWindowIcon,
   ArrowDownToLineIcon,
   ArrowLeftRightIcon,
+  ArrowUpToLineIcon,
   BadgeIcon,
   BellIcon,
   BellRingIcon,
@@ -175,6 +176,7 @@ const COMPONENT_ICONS: Record<string, DocsIcon> = {
   'navigation-menu': CompassIcon,
   breadcrumb: ChevronsRightIcon,
   pagination: EllipsisIcon,
+  'back-to-top': ArrowUpToLineIcon,
   // Layout
   accordion: ListCollapseIcon,
   collapsible: ChevronsDownUpIcon,

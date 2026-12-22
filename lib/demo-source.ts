@@ -1321,6 +1321,21 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 760,
     tabletHeight: 620,
   },
+  'back-to-top-demo': {
+    title: 'Back to Top',
+    filePath: 'components/demos/back-to-top-demos.tsx',
+    exportName: 'BackToTopDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/back-to-top',
+    mobileHeight: 480,
+    tabletHeight: 480,
+  },
+  'back-to-top-custom-trigger': {
+    title: 'Custom Trigger',
+    filePath: 'components/demos/back-to-top-demos.tsx',
+    exportName: 'BackToTopCustomTriggerDemo',
+    mobileHeight: 480,
+    tabletHeight: 480,
+  },
   'scroll-area-demo': {
     title: 'Overlay Scrollbar',
     filePath: 'components/demos/display-demos.tsx',

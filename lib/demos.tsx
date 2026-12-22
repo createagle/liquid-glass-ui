@@ -2060,6 +2060,29 @@ export const DEMO_REGISTRY = {
     mobileHeight: 760,
     tabletHeight: 620,
   },
+  'back-to-top-demo': {
+    title: '返回顶部',
+    component: dynamic(() =>
+      import('@/components/demos/back-to-top-demos').then((m) => m.BackToTopDemo)
+    ),
+    filePath: 'components/demos/back-to-top-demos.tsx',
+    exportName: 'BackToTopDemo',
+    glassCompare: true,
+    installCommand: 'npx shadcn@latest add @liquid-glass/back-to-top',
+    mobileHeight: 480,
+    tabletHeight: 480,
+  },
+  'back-to-top-custom-trigger': {
+    title: '自定义触发器',
+    component: dynamic(() =>
+      import('@/components/demos/back-to-top-demos').then((m) => m.BackToTopCustomTriggerDemo)
+    ),
+    filePath: 'components/demos/back-to-top-demos.tsx',
+    exportName: 'BackToTopCustomTriggerDemo',
+    glassCompare: true,
+    mobileHeight: 480,
+    tabletHeight: 480,
+  },
   'scroll-area-demo': {
     title: '悬浮滚动条',
     component: dynamic(() =>

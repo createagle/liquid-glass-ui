@@ -1,0 +1,91 @@
+---
+title: BackToTop トップへ戻る
+description: "スクロールすると現れ、押すと先頭へ戻るボタン。標準は Liquid Glass のトリガーで、任意の要素に置き換えられます。"
+keywords:
+  - BackToTop
+  - トップへ戻る
+  - 先頭へスクロール
+  - フローティングボタン
+  - カスタムトリガー
+---
+
+- **標準トリガー**：右下に置かれる円形の Liquid Glass `Button`。モバイルは 44px、デスクトップは 32px で、`variant`・`size`・`children` で変更できます。
+- **カスタムトリガー**：任意の要素やコンポーネントを `render` に渡せます。要素自身のスタイルはそのまま残り、`BackToTop` は位置・表示・スクロールだけを担当します。
+- **ページまたはコンテナ**：標準ではページのスクロールに追従し、`scrollContainer` を渡すと特定の要素に追従します。
+- **アクセシビリティ**：非表示の間は Tab キーの対象から外れ、視差効果を減らす設定ではすぐに先頭へ移動します。
+
+下のリストをスクロールするとボタンが現れます：
+
+<ComponentPreview name="back-to-top-demo" />
+
+## インストール（Shadcn Registry）
+
+```bash title="1. URL から直接インストール"
+npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/back-to-top.json
+```
+
+```bash title="2. Registry を登録してからインストール"
+npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
+npx shadcn@latest add @liquid-glass/back-to-top
+```
+
+## ページに追従
+
+レイアウトに一度置くだけです。セーフエリアと `AppBar` のモバイルタブバーを自動的に避けます。
+
+```tsx
+import { BackToTop } from '@/components/ui/back-to-top';
+
+<BackToTop />
+```
+
+## コンテナに追従
+
+`relative` を付けた親の中で、スクロールする要素の隣に `BackToTop` を置きます。`ScrollArea` の ref も渡せます。
+
+```tsx
+const scrollRef = React.useRef<HTMLDivElement>(null);
+
+<div className="relative">
+  <div ref={scrollRef} className="h-96 overflow-y-auto">…</div>
+  <BackToTop scrollContainer={scrollRef} threshold={120} />
+</div>
+```
+
+## カスタムトリガー
+
+標準ボタンの見た目と内容を変えることも、`render` で丸ごと置き換えることもできます。`render` の要素に子がなければ標準の矢印とラベルが入ります。アイコンだけを入れる場合は `aria-label` を付けてください。`className` は位置を決める外側の要素に適用されるので、ボタンの移動に使います：
+
+<ComponentPreview name="back-to-top-custom-trigger" />
+
+## Props API
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `scrollContainer` | `HTMLElement \| RefObject<HTMLElement>` | ページ | スクロールする要素：要素自体、その ref、または `ScrollArea` の ref |
+| `threshold` | `number` | `400` | ボタンが現れるまでのスクロール量（ピクセル） |
+| `render` | `ReactElement \| ((props, state) => ReactElement)` | — | 標準ボタンを置き換える。関数形式では `{ visible }` を受け取る |
+| `children` | `ReactNode` | — | トリガーの内容。標準は矢印と非表示ラベル |
+| `variant` | `Button['variant']` | `'secondary'` | 標準ボタンのバリアント |
+| `size` | `Button['size']` | `'icon'` | 標準ボタンのサイズ |
+| `glass` | `boolean` | `true` | `false` で 100% 不透明 |
+| `disableMotion` | `boolean` | `false` | アニメーションなしで先頭へ移動 |
+| `className` | `string` | — | 位置を決める外側の要素のクラス |
+| `onClick` | `(event) => void` | — | スクロール前に実行。`event.preventDefault()` を呼ぶとスクロールを自分で処理できる |
+
+その他のプロパティはトリガーに渡されます。
+
+{/* i18n:auto */}
+
+## 言語とテキスト
+
+`BackToTop` は `locale` と `messages` を受け取り、すべてのパーツと開いたオーバーレイに適用されます。グローバルの `<LiquidGlassProvider locale messages>` より優先されます。全体でテキストを上書きする場合は Provider の `messages.backToTop` に指定します。詳しくは [多言語対応](/ja/docs/i18n) を参照してください。
+
+| プロパティ | 型 | 説明 |
+| :--- | :--- | :--- |
+| `locale` | `LiquidGlassLocaleInput` | このコンポーネントの表示言語（任意の BCP 47 タグ。未対応の言語は英語にフォールバック） |
+| `messages` | `Partial<BackToTopMessages>` | テキストの上書き。組み込みテキストとグローバルの `messages.backToTop` の上にマージ |
+
+| キー | 組み込みテキスト（日本語） |
+| :--- | :--- |
+| `backToTop` | トップへ戻る |
