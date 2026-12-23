@@ -14,7 +14,7 @@ keywords:
 Zwei Exporte in einer Datei:
 
 - **`DynamicIcon`** rendert jedes Iconify-Icon per Name (`"mdi:home"` oder bloßer Lucide-Name wie `"BookOpen"` / `"book-open"`). Die Icondaten werden beim ersten Einsatz von der Iconify-API geladen und gecacht, sodass in einer Datenbank gespeicherte Namen ohne Bündelung ganzer Icon-Sets gerendert werden. Während des Ladens verhindert ein gleich großer pulsierender Platzhalter Layout-Sprünge.
-- **`IconPicker`** ist ein Formular-Steuerelement. Der Auslöser entspricht `SelectTrigger` (Glaskapsel, Bordered oder Over-Glass) mit Löschen-Button. Das Panel enthält ein Suchfeld (300 ms Debounce), ein Icon-Set-`Select` (alle 200+ Sets nach Kategorie gruppiert) und ein virtualisiertes Raster, das nur sichtbare Zeilen rendert, sodass selbst Sets mit 7.000 Icons flüssig scrollen.
+- **`IconPicker`** ist ein Formular-Steuerelement. Der Auslöser entspricht `SelectTrigger` (Glaskapsel, Bordered oder Over-Glass) mit Löschen-Button. Das Panel enthält ein Suchfeld (300 ms Debounce), eine durchsuchbare Icon-Set-Liste (alle 200+ Sets nach Kategorie gruppiert; Suche nach Name, Präfix wie `mdi` oder Kategorie) und ein virtualisiertes Raster, das nur sichtbare Zeilen rendert, sodass selbst Sets mit 7.000 Icons flüssig scrollen.
   - **Desktop (`>= 768px` · macOS 27)**: Ein Liquid-Glass-Popover mit 8 Spalten aus 32px-Zellen.
   - **Mobil (`< 768px` · iOS 27)**: Der standardmäßige Bottom-Drawer mit 7 Spalten aus 44pt-Zellen; das Suchfeld wird nicht automatisch fokussiert, damit die Tastatur das Sheet nicht verdeckt.
 
@@ -83,6 +83,8 @@ Akzeptiert alle `Icon`-Props von `@iconify/react` außer `icon`, plus `name` (vo
 | `searchPlaceholder` | Symbole suchen |
 | `collection` | Symbolpaket |
 | `allCollections` | Alle Pakete |
+| `collectionSearchPlaceholder` | Pakete suchen |
+| `collectionEmpty` | Keine passenden Pakete |
 | `searchTitle` | Iconify durchsuchen |
 | `searchDescription` | Gib einen Suchbegriff ein, um über 200.000 Open-Source-Symbole zu durchsuchen. |
 | `loadFailedTitle` | Symbole konnten nicht geladen werden |

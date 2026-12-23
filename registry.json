@@ -1027,6 +1027,7 @@
       ],
       "registryDependencies": [
         "https://liquid-glass-ui.createagle.top/r/button.json",
+        "https://liquid-glass-ui.createagle.top/r/combobox.json",
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/empty.json",
         "https://liquid-glass-ui.createagle.top/r/input-group.json",

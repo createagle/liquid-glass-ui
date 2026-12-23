@@ -14,7 +14,7 @@ keywords:
 Dos exportaciones en un solo archivo:
 
 - **`DynamicIcon`** renderiza cualquier icono de Iconify por nombre (`"mdi:home"`, o un nombre de Lucide como `"BookOpen"` / `"book-open"`). Los datos del icono se obtienen de la API de Iconify en el primer uso y se almacenan en caché, así los nombres guardados en base de datos se muestran sin empaquetar colecciones enteras. Mientras carga, un marcador pulsante del mismo tamaño evita saltos de diseño.
-- **`IconPicker`** es un control de formulario. Su disparador es idéntico a `SelectTrigger` (cápsula de cristal, Bordered u Over-Glass) con botón de limpieza. Su panel incluye campo de búsqueda (debounce de 300 ms), un `Select` de colecciones (las más de 200 colecciones agrupadas por categoría) y una cuadrícula virtualizada que solo renderiza las filas visibles para desplazar con fluidez sets de 7000 iconos.
+- **`IconPicker`** es un control de formulario. Su disparador es idéntico a `SelectTrigger` (cápsula de cristal, Bordered u Over-Glass) con botón de limpieza. Su panel incluye campo de búsqueda (debounce de 300 ms), una lista de colecciones con búsqueda (las más de 200 colecciones agrupadas por categoría; busca por nombre, prefijo como `mdi` o categoría) y una cuadrícula virtualizada que solo renderiza las filas visibles para desplazar con fluidez sets de 7000 iconos.
   - **Escritorio (`>= 768px` · macOS 27)**: popover Liquid Glass con 8 columnas de celdas de 32px.
   - **Móvil (`< 768px` · iOS 27)**: Drawer inferior estándar con 7 columnas de celdas de 44pt; el campo de búsqueda no recibe foco automático para que el teclado no tape la hoja.
 
@@ -83,6 +83,8 @@ Acepta todas las props de `Icon` de `@iconify/react` excepto `icon`, además de 
 | `searchPlaceholder` | Buscar iconos |
 | `collection` | Colección |
 | `allCollections` | Todas |
+| `collectionSearchPlaceholder` | Buscar colecciones |
+| `collectionEmpty` | No hay colecciones que coincidan |
 | `searchTitle` | Buscar en Iconify |
 | `searchDescription` | Escribe una palabra clave para buscar entre más de 200 mil iconos. |
 | `loadFailedTitle` | No se pudieron cargar los iconos |

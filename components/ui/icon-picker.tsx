@@ -10,6 +10,18 @@ import { motion } from "motion/react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { LIQUID_PRESS_SCALE, LIQUID_SPRINGS } from "@/lib/liquid-motion"
 import { Button } from "@/components/ui/button"
+import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@/components/ui/combobox"
 import { DrawerPageChevron } from "@/components/ui/drawer"
 import {
   Empty,
@@ -38,6 +50,8 @@ export interface IconPickerMessages {
   searchPlaceholder: string
   collection: string
   allCollections: string
+  collectionSearchPlaceholder: string
+  collectionEmpty: string
   searchTitle: string
   searchDescription: string
   loadFailedTitle: string
@@ -49,18 +63,18 @@ export interface IconPickerMessages {
 }
 
 const ICON_PICKER_MESSAGES: Record<LiquidGlassLocale, IconPickerMessages> = {
-  en: { placeholder: "Choose an icon", label: "Icon", searchPlaceholder: "Search icons", collection: "Icon set", allCollections: "All sets", searchTitle: "Search Iconify", searchDescription: "Type a keyword to search 200k+ open-source icons.", loadFailedTitle: "Couldn’t load icons", loadFailedDescription: "The Iconify API is unreachable. Check your connection and try again.", retry: "Retry", emptyTitle: "No matching icons", emptyDescription: "Try another keyword or search all sets.", clear: "Clear" },
-  "zh-CN": { placeholder: "请选择图标", label: "图标", searchPlaceholder: "搜索图标", collection: "图标集", allCollections: "全部图标集", searchTitle: "搜索 Iconify 图标", searchDescription: "输入关键词，在 20 万+ 开源图标里搜索。", loadFailedTitle: "加载失败", loadFailedDescription: "连不上 Iconify，检查网络后重试。", retry: "重试", emptyTitle: "没有匹配的图标", emptyDescription: "换个关键词，或者在全部图标集里搜。", clear: "清除" },
-  "zh-TW": { placeholder: "請選擇圖示", label: "圖示", searchPlaceholder: "搜尋圖示", collection: "圖示集", allCollections: "全部圖示集", searchTitle: "搜尋 Iconify 圖示", searchDescription: "輸入關鍵字，在 20 萬+ 開源圖示中搜尋。", loadFailedTitle: "載入失敗", loadFailedDescription: "無法連線到 Iconify，請檢查網路後重試。", retry: "重試", emptyTitle: "沒有符合的圖示", emptyDescription: "換個關鍵字，或在全部圖示集中搜尋。", clear: "清除" },
-  ja: { placeholder: "アイコンを選択", label: "アイコン", searchPlaceholder: "アイコンを検索", collection: "アイコンセット", allCollections: "すべてのセット", searchTitle: "Iconify を検索", searchDescription: "キーワードを入力して 20 万以上のオープンソースアイコンから検索します。", loadFailedTitle: "読み込めませんでした", loadFailedDescription: "Iconify に接続できません。ネットワークを確認して再試行してください。", retry: "再試行", emptyTitle: "一致するアイコンがありません", emptyDescription: "別のキーワードを試すか、すべてのセットで検索してください。", clear: "クリア" },
-  ko: { placeholder: "아이콘 선택", label: "아이콘", searchPlaceholder: "아이콘 검색", collection: "아이콘 세트", allCollections: "모든 세트", searchTitle: "Iconify 검색", searchDescription: "키워드를 입력해 20만 개 이상의 오픈 소스 아이콘에서 검색합니다.", loadFailedTitle: "불러오지 못했습니다", loadFailedDescription: "Iconify에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도하세요.", retry: "다시 시도", emptyTitle: "일치하는 아이콘이 없습니다", emptyDescription: "다른 키워드를 입력하거나 모든 세트에서 검색하세요.", clear: "지우기" },
-  es: { placeholder: "Elegir un icono", label: "Icono", searchPlaceholder: "Buscar iconos", collection: "Colección", allCollections: "Todas", searchTitle: "Buscar en Iconify", searchDescription: "Escribe una palabra clave para buscar entre más de 200 mil iconos.", loadFailedTitle: "No se pudieron cargar los iconos", loadFailedDescription: "No se puede conectar con Iconify. Comprueba tu conexión e inténtalo de nuevo.", retry: "Reintentar", emptyTitle: "No hay iconos coincidentes", emptyDescription: "Prueba otra palabra clave o busca en todas las colecciones.", clear: "Borrar" },
-  fr: { placeholder: "Choisir une icône", label: "Icône", searchPlaceholder: "Rechercher des icônes", collection: "Pack d’icônes", allCollections: "Tous les packs", searchTitle: "Rechercher sur Iconify", searchDescription: "Saisissez un mot-clé pour chercher parmi plus de 200 000 icônes.", loadFailedTitle: "Impossible de charger les icônes", loadFailedDescription: "L’API Iconify est inaccessible. Vérifiez votre connexion et réessayez.", retry: "Réessayer", emptyTitle: "Aucune icône correspondante", emptyDescription: "Essayez un autre mot-clé ou recherchez dans tous les packs.", clear: "Effacer" },
-  de: { placeholder: "Symbol auswählen", label: "Symbol", searchPlaceholder: "Symbole suchen", collection: "Symbolpaket", allCollections: "Alle Pakete", searchTitle: "Iconify durchsuchen", searchDescription: "Gib einen Suchbegriff ein, um über 200.000 Open-Source-Symbole zu durchsuchen.", loadFailedTitle: "Symbole konnten nicht geladen werden", loadFailedDescription: "Die Iconify-API ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.", retry: "Erneut versuchen", emptyTitle: "Keine passenden Symbole", emptyDescription: "Probiere einen anderen Begriff oder durchsuche alle Pakete.", clear: "Löschen" },
-  pt: { placeholder: "Escolher ícone", label: "Ícone", searchPlaceholder: "Pesquisar ícones", collection: "Conjunto", allCollections: "Todos os conjuntos", searchTitle: "Pesquisar no Iconify", searchDescription: "Digite uma palavra-chave para pesquisar mais de 200 mil ícones.", loadFailedTitle: "Não foi possível carregar os ícones", loadFailedDescription: "A API do Iconify está indisponível. Verifique sua conexão e tente novamente.", retry: "Tentar novamente", emptyTitle: "Nenhum ícone encontrado", emptyDescription: "Tente outra palavra-chave ou pesquise em todos os conjuntos.", clear: "Limpar" },
-  ru: { placeholder: "Выберите значок", label: "Значок", searchPlaceholder: "Поиск значков", collection: "Набор значков", allCollections: "Все наборы", searchTitle: "Поиск в Iconify", searchDescription: "Введите ключевое слово для поиска среди 200 000+ значков.", loadFailedTitle: "Не удалось загрузить значки", loadFailedDescription: "API Iconify недоступен. Проверьте подключение и повторите попытку.", retry: "Повторить", emptyTitle: "Значки не найдены", emptyDescription: "Попробуйте другой запрос или поиск по всем наборам.", clear: "Очистить" },
-  it: { placeholder: "Scegli un’icona", label: "Icona", searchPlaceholder: "Cerca icone", collection: "Set di icone", allCollections: "Tutti i set", searchTitle: "Cerca su Iconify", searchDescription: "Digita una parola chiave per cercare tra oltre 200.000 icone.", loadFailedTitle: "Impossibile caricare le icone", loadFailedDescription: "L’API Iconify non è raggiungibile. Controlla la connessione e riprova.", retry: "Riprova", emptyTitle: "Nessuna icona trovata", emptyDescription: "Prova un’altra parola chiave o cerca in tutti i set.", clear: "Cancella" },
-  ar: { placeholder: "اختر أيقونة", label: "أيقونة", searchPlaceholder: "البحث عن الأيقونات", collection: "مجموعة الأيقونات", allCollections: "كل المجموعات", searchTitle: "البحث في Iconify", searchDescription: "اكتب كلمة للبحث في أكثر من 200 ألف أيقونة مفتوحة المصدر.", loadFailedTitle: "تعذر تحميل الأيقونات", loadFailedDescription: "تعذر الوصول إلى Iconify. تحقق من الاتصال وحاول مرة أخرى.", retry: "إعادة المحاولة", emptyTitle: "لا توجد أيقونات مطابقة", emptyDescription: "جرّب كلمة أخرى أو ابحث في جميع المجموعات.", clear: "مسح" },
+  en: { placeholder: "Choose an icon", label: "Icon", searchPlaceholder: "Search icons", collection: "Icon set", allCollections: "All sets", collectionSearchPlaceholder: "Search icon sets", collectionEmpty: "No matching icon sets", searchTitle: "Search Iconify", searchDescription: "Type a keyword to search 200k+ open-source icons.", loadFailedTitle: "Couldn’t load icons", loadFailedDescription: "The Iconify API is unreachable. Check your connection and try again.", retry: "Retry", emptyTitle: "No matching icons", emptyDescription: "Try another keyword or search all sets.", clear: "Clear" },
+  "zh-CN": { placeholder: "请选择图标", label: "图标", searchPlaceholder: "搜索图标", collection: "图标集", allCollections: "全部图标集", collectionSearchPlaceholder: "搜索图标集", collectionEmpty: "没有匹配的图标集", searchTitle: "搜索 Iconify 图标", searchDescription: "输入关键词，在 20 万+ 开源图标里搜索。", loadFailedTitle: "加载失败", loadFailedDescription: "连不上 Iconify，检查网络后重试。", retry: "重试", emptyTitle: "没有匹配的图标", emptyDescription: "换个关键词，或者在全部图标集里搜。", clear: "清除" },
+  "zh-TW": { placeholder: "請選擇圖示", label: "圖示", searchPlaceholder: "搜尋圖示", collection: "圖示集", allCollections: "全部圖示集", collectionSearchPlaceholder: "搜尋圖示集", collectionEmpty: "沒有符合的圖示集", searchTitle: "搜尋 Iconify 圖示", searchDescription: "輸入關鍵字，在 20 萬+ 開源圖示中搜尋。", loadFailedTitle: "載入失敗", loadFailedDescription: "無法連線到 Iconify，請檢查網路後重試。", retry: "重試", emptyTitle: "沒有符合的圖示", emptyDescription: "換個關鍵字，或在全部圖示集中搜尋。", clear: "清除" },
+  ja: { placeholder: "アイコンを選択", label: "アイコン", searchPlaceholder: "アイコンを検索", collection: "アイコンセット", allCollections: "すべてのセット", collectionSearchPlaceholder: "アイコンセットを検索", collectionEmpty: "一致するセットがありません", searchTitle: "Iconify を検索", searchDescription: "キーワードを入力して 20 万以上のオープンソースアイコンから検索します。", loadFailedTitle: "読み込めませんでした", loadFailedDescription: "Iconify に接続できません。ネットワークを確認して再試行してください。", retry: "再試行", emptyTitle: "一致するアイコンがありません", emptyDescription: "別のキーワードを試すか、すべてのセットで検索してください。", clear: "クリア" },
+  ko: { placeholder: "아이콘 선택", label: "아이콘", searchPlaceholder: "아이콘 검색", collection: "아이콘 세트", allCollections: "모든 세트", collectionSearchPlaceholder: "아이콘 세트 검색", collectionEmpty: "일치하는 세트가 없습니다", searchTitle: "Iconify 검색", searchDescription: "키워드를 입력해 20만 개 이상의 오픈 소스 아이콘에서 검색합니다.", loadFailedTitle: "불러오지 못했습니다", loadFailedDescription: "Iconify에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도하세요.", retry: "다시 시도", emptyTitle: "일치하는 아이콘이 없습니다", emptyDescription: "다른 키워드를 입력하거나 모든 세트에서 검색하세요.", clear: "지우기" },
+  es: { placeholder: "Elegir un icono", label: "Icono", searchPlaceholder: "Buscar iconos", collection: "Colección", allCollections: "Todas", collectionSearchPlaceholder: "Buscar colecciones", collectionEmpty: "No hay colecciones que coincidan", searchTitle: "Buscar en Iconify", searchDescription: "Escribe una palabra clave para buscar entre más de 200 mil iconos.", loadFailedTitle: "No se pudieron cargar los iconos", loadFailedDescription: "No se puede conectar con Iconify. Comprueba tu conexión e inténtalo de nuevo.", retry: "Reintentar", emptyTitle: "No hay iconos coincidentes", emptyDescription: "Prueba otra palabra clave o busca en todas las colecciones.", clear: "Borrar" },
+  fr: { placeholder: "Choisir une icône", label: "Icône", searchPlaceholder: "Rechercher des icônes", collection: "Pack d’icônes", allCollections: "Tous les packs", collectionSearchPlaceholder: "Rechercher un pack", collectionEmpty: "Aucun pack correspondant", searchTitle: "Rechercher sur Iconify", searchDescription: "Saisissez un mot-clé pour chercher parmi plus de 200 000 icônes.", loadFailedTitle: "Impossible de charger les icônes", loadFailedDescription: "L’API Iconify est inaccessible. Vérifiez votre connexion et réessayez.", retry: "Réessayer", emptyTitle: "Aucune icône correspondante", emptyDescription: "Essayez un autre mot-clé ou recherchez dans tous les packs.", clear: "Effacer" },
+  de: { placeholder: "Symbol auswählen", label: "Symbol", searchPlaceholder: "Symbole suchen", collection: "Symbolpaket", allCollections: "Alle Pakete", collectionSearchPlaceholder: "Pakete suchen", collectionEmpty: "Keine passenden Pakete", searchTitle: "Iconify durchsuchen", searchDescription: "Gib einen Suchbegriff ein, um über 200.000 Open-Source-Symbole zu durchsuchen.", loadFailedTitle: "Symbole konnten nicht geladen werden", loadFailedDescription: "Die Iconify-API ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.", retry: "Erneut versuchen", emptyTitle: "Keine passenden Symbole", emptyDescription: "Probiere einen anderen Begriff oder durchsuche alle Pakete.", clear: "Löschen" },
+  pt: { placeholder: "Escolher ícone", label: "Ícone", searchPlaceholder: "Pesquisar ícones", collection: "Conjunto", allCollections: "Todos os conjuntos", collectionSearchPlaceholder: "Pesquisar conjuntos", collectionEmpty: "Nenhum conjunto encontrado", searchTitle: "Pesquisar no Iconify", searchDescription: "Digite uma palavra-chave para pesquisar mais de 200 mil ícones.", loadFailedTitle: "Não foi possível carregar os ícones", loadFailedDescription: "A API do Iconify está indisponível. Verifique sua conexão e tente novamente.", retry: "Tentar novamente", emptyTitle: "Nenhum ícone encontrado", emptyDescription: "Tente outra palavra-chave ou pesquise em todos os conjuntos.", clear: "Limpar" },
+  ru: { placeholder: "Выберите значок", label: "Значок", searchPlaceholder: "Поиск значков", collection: "Набор значков", allCollections: "Все наборы", collectionSearchPlaceholder: "Поиск наборов", collectionEmpty: "Подходящих наборов нет", searchTitle: "Поиск в Iconify", searchDescription: "Введите ключевое слово для поиска среди 200 000+ значков.", loadFailedTitle: "Не удалось загрузить значки", loadFailedDescription: "API Iconify недоступен. Проверьте подключение и повторите попытку.", retry: "Повторить", emptyTitle: "Значки не найдены", emptyDescription: "Попробуйте другой запрос или поиск по всем наборам.", clear: "Очистить" },
+  it: { placeholder: "Scegli un’icona", label: "Icona", searchPlaceholder: "Cerca icone", collection: "Set di icone", allCollections: "Tutti i set", collectionSearchPlaceholder: "Cerca set", collectionEmpty: "Nessun set corrispondente", searchTitle: "Cerca su Iconify", searchDescription: "Digita una parola chiave per cercare tra oltre 200.000 icone.", loadFailedTitle: "Impossibile caricare le icone", loadFailedDescription: "L’API Iconify non è raggiungibile. Controlla la connessione e riprova.", retry: "Riprova", emptyTitle: "Nessuna icona trovata", emptyDescription: "Prova un’altra parola chiave o cerca in tutti i set.", clear: "Cancella" },
+  ar: { placeholder: "اختر أيقونة", label: "أيقونة", searchPlaceholder: "البحث عن الأيقونات", collection: "مجموعة الأيقونات", allCollections: "كل المجموعات", collectionSearchPlaceholder: "البحث عن المجموعات", collectionEmpty: "لا توجد مجموعات مطابقة", searchTitle: "البحث في Iconify", searchDescription: "اكتب كلمة للبحث في أكثر من 200 ألف أيقونة مفتوحة المصدر.", loadFailedTitle: "تعذر تحميل الأيقونات", loadFailedDescription: "تعذر الوصول إلى Iconify. تحقق من الاتصال وحاول مرة أخرى.", retry: "إعادة المحاولة", emptyTitle: "لا توجد أيقونات مطابقة", emptyDescription: "جرّب كلمة أخرى أو ابحث في جميع المجموعات.", clear: "مسح" },
 }
 import {
   LiquidSurfaceBackdrop,
@@ -73,16 +87,7 @@ import {
   PopoverTrigger,
   usePopoverIsMobile,
 } from "@/components/ui/popover"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-  selectTriggerVariants,
-} from "@/components/ui/select"
+import { selectTriggerVariants } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 
@@ -363,6 +368,122 @@ function VirtualizedIconGrid({
 }
 
 /* -------------------------------------------------------------------------- */
+/*                               Icon set picker                              */
+/* -------------------------------------------------------------------------- */
+
+interface CollectionGroup {
+  /** Iconify category; empty for the "All sets" entry, which has no heading. */
+  value: string
+  /** Prefixes of the sets. */
+  items: string[]
+}
+
+/**
+ * Searchable list of icon sets, grouped by category. One request returns every
+ * set, so searching is local: it matches the name, the prefix (`mdi`) and the category.
+ */
+function CollectionPicker({
+  collections,
+  loading,
+  value,
+  onValueChange,
+}: {
+  collections: IconCollection[] | undefined
+  loading: boolean
+  value: string
+  onValueChange: (prefix: string) => void
+}) {
+  const mobile = usePopoverIsMobile()
+  const onGlass = useOverGlass()
+  const t = useLiquidGlassTranslation("iconPicker", ICON_PICKER_MESSAGES)
+  const [query, setQuery] = React.useState("")
+
+  const names = React.useMemo(
+    () =>
+      new Map([
+        [ALL_COLLECTIONS, t.allCollections],
+        ...(collections ?? []).map((item) => [item.prefix, item.name] as const),
+      ]),
+    [collections, t.allCollections]
+  )
+  const label = (prefix: string) => names.get(prefix) ?? prefix
+
+  const groups = React.useMemo(() => {
+    const keyword = query.trim().toLowerCase()
+    const matches = (...texts: string[]) =>
+      texts.some((text) => text.toLowerCase().includes(keyword))
+    const byCategory = new Map<string, string[]>()
+    if (matches(t.allCollections)) byCategory.set("", [ALL_COLLECTIONS])
+    for (const { prefix, name, category } of collections ?? []) {
+      if (!matches(name, prefix, category)) continue
+      byCategory.set(category, [...(byCategory.get(category) ?? []), prefix])
+    }
+    return [...byCategory].map(
+      ([category, items]): CollectionGroup => ({ value: category, items })
+    )
+  }, [collections, query, t.allCollections])
+
+  return (
+    <Combobox<string>
+      items={groups}
+      value={value}
+      onValueChange={(next) => next && onValueChange(next)}
+      itemToStringLabel={label}
+      // `items` is already filtered; this only reports what is typed ("" on every
+      // open, so the field is cleared together with the list)
+      inputValue={query}
+      onSearch={(next) => {
+        setQuery(next)
+      }}
+      debounceMs={0}
+      loading={loading}
+      autoHighlight
+      messages={{ searchPlaceholder: t.collectionSearchPlaceholder }}
+    >
+      <ComboboxTrigger
+        data-size="sm"
+        aria-label={`${t.collection}: ${label(value)}`}
+        className={cn(
+          selectTriggerVariants({
+            variant: onGlass ? "over-glass" : "default",
+            size: "sm",
+          }),
+          "w-32 shrink-0"
+        )}
+      >
+        <span className="truncate">{label(value)}</span>
+      </ComboboxTrigger>
+      <ComboboxContent mobileTitle={t.collection} align="end" className="w-64">
+        {/* The phone sheet brings its own search field */}
+        {mobile ? null : (
+          <div className="p-1.5 pb-0">
+            <ComboboxInput
+              showTrigger={false}
+              placeholder={t.collectionSearchPlaceholder}
+            />
+          </div>
+        )}
+        <ComboboxEmpty>{t.collectionEmpty}</ComboboxEmpty>
+        <ComboboxList>
+          {(group: CollectionGroup) => (
+            <ComboboxGroup key={group.value} items={group.items}>
+              {group.value ? <ComboboxLabel>{group.value}</ComboboxLabel> : null}
+              <ComboboxCollection>
+                {(prefix: string) => (
+                  <ComboboxItem key={prefix} value={prefix}>
+                    <span className="truncate">{label(prefix)}</span>
+                  </ComboboxItem>
+                )}
+              </ComboboxCollection>
+            </ComboboxGroup>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
 /*                                 IconPicker                                 */
 /* -------------------------------------------------------------------------- */
 
@@ -408,23 +529,6 @@ function IconPickerPanelRoot({
     () => fetchIcons(keyword, prefix)
   )
 
-  const allLabel = t.allCollections
-  const selectItems = React.useMemo(() => {
-    const record: Record<string, React.ReactNode> = {
-      [ALL_COLLECTIONS]: allLabel,
-    }
-    for (const item of collections.data ?? []) record[item.prefix] = item.name
-    return record
-  }, [collections.data, allLabel])
-
-  const groupedCollections = React.useMemo(() => {
-    const groups = new Map<string, IconCollection[]>()
-    for (const item of collections.data ?? []) {
-      groups.set(item.category, [...(groups.get(item.category) ?? []), item])
-    }
-    return [...groups.entries()]
-  }, [collections.data])
-
   const emptyBox = mobile ? "h-[300px]" : "h-64"
 
   return (
@@ -448,34 +552,12 @@ function IconPickerPanelRoot({
             </InputGroupAddon>
           ) : null}
         </InputGroup>
-        <Select
-          items={selectItems}
+        <CollectionPicker
+          collections={collections.data}
+          loading={collections.loading}
           value={prefix}
-          onValueChange={(next) => next && setPrefix(next)}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-32 shrink-0"
-            aria-label={t.collection}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent title={t.collection}>
-            <SelectGroup>
-              <SelectItem value={ALL_COLLECTIONS}>{allLabel}</SelectItem>
-            </SelectGroup>
-            {groupedCollections.map(([category, items]) => (
-              <SelectGroup key={category}>
-                <SelectLabel>{category}</SelectLabel>
-                {items.map((item) => (
-                  <SelectItem key={item.prefix} value={item.prefix}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            ))}
-          </SelectContent>
-        </Select>
+          onValueChange={setPrefix}
+        />
       </div>
 
       {!browsable ? (

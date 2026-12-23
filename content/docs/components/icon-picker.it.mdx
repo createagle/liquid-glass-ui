@@ -14,7 +14,7 @@ keywords:
 Due esportazioni in un solo file:
 
 - **`DynamicIcon`** renderizza qualsiasi icona Iconify per nome (`"mdi:home"` o un nome Lucide come `"BookOpen"` / `"book-open"`). I dati vengono scaricati dall'API Iconify al primo utilizzo e salvati in cache, così i nomi salvati in database si visualizzano senza includere interi set nel bundle. Durante il caricamento un segnaposto pulsante di pari dimensione evita salti di layout.
-- **`IconPicker`** è un controllo modulo. Il trigger è identico a `SelectTrigger` (capsula in vetro, Bordered o Over-Glass) con pulsante di cancellazione. Il pannello include campo di ricerca (debounce 300 ms), `Select` di raccolte (oltre 200 set raggruppati per categoria) e griglia virtualizzata che renderizza solo le righe visibili per scorrere fluidamente set da 7.000 icone.
+- **`IconPicker`** è un controllo modulo. Il trigger è identico a `SelectTrigger` (capsula in vetro, Bordered o Over-Glass) con pulsante di cancellazione. Il pannello include campo di ricerca (debounce 300 ms), elenco di set con ricerca (oltre 200 set raggruppati per categoria; ricerca per nome, prefisso come `mdi` o categoria) e griglia virtualizzata che renderizza solo le righe visibili per scorrere fluidamente set da 7.000 icone.
   - **Desktop (`>= 768px` · macOS 27)**: popover Liquid Glass, 8 colonne di celle da 32px.
   - **Mobile (`< 768px` · iOS 27)**: Drawer inferiore standard, 7 colonne di celle da 44pt; il campo di ricerca non riceve focus automatico così la tastiera non copre il foglio.
 
@@ -83,6 +83,8 @@ Accetta tutte le prop `Icon` di `@iconify/react` tranne `icon`, più `name` (ID 
 | `searchPlaceholder` | Cerca icone |
 | `collection` | Set di icone |
 | `allCollections` | Tutti i set |
+| `collectionSearchPlaceholder` | Cerca set |
+| `collectionEmpty` | Nessun set corrispondente |
 | `searchTitle` | Cerca su Iconify |
 | `searchDescription` | Digita una parola chiave per cercare tra oltre 200.000 icone. |
 | `loadFailedTitle` | Impossibile caricare le icone |

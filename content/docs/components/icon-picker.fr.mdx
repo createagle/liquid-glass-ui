@@ -14,7 +14,7 @@ keywords:
 Deux exports dans un seul fichier :
 
 - **`DynamicIcon`** affiche n'importe quelle icône Iconify par nom (`"mdi:home"`, ou un nom Lucide comme `"BookOpen"` / `"book-open"`). Les données sont récupérées depuis l'API Iconify à la première utilisation puis mises en cache, permettant d'afficher des noms stockés en base sans embarquer des collections entières. Pendant le chargement, un espace réservé pulsant de même taille évite tout décalage.
-- **`IconPicker`** est un contrôle de formulaire. Son déclencheur est identique à `SelectTrigger` (capsule en verre, Bordered ou Over-Glass) avec bouton d'effacement. Son panneau comprend un champ de recherche (debounce 300 ms), un `Select` de collections (plus de 200 collections groupées par catégorie) et une grille virtualisée ne rendant que les lignes visibles pour faire défiler sans accroc des sets de 7 000 icônes.
+- **`IconPicker`** est un contrôle de formulaire. Son déclencheur est identique à `SelectTrigger` (capsule en verre, Bordered ou Over-Glass) avec bouton d'effacement. Son panneau comprend un champ de recherche (debounce 300 ms), une liste de collections avec recherche (plus de 200 collections groupées par catégorie ; recherche par nom, préfixe comme `mdi` ou catégorie) et une grille virtualisée ne rendant que les lignes visibles pour faire défiler sans accroc des sets de 7 000 icônes.
   - **Bureau (`>= 768px` · macOS 27)** : popover Liquid Glass, 8 colonnes de cellules de 32px.
   - **Mobile (`< 768px` · iOS 27)** : Drawer inférieur standard, 7 colonnes de cellules de 44pt ; le champ de recherche n'est pas auto-focalisé pour éviter que le clavier ne recouvre la feuille.
 
@@ -83,6 +83,8 @@ Accepte toutes les props `Icon` de `@iconify/react` sauf `icon`, plus `name` (ID
 | `searchPlaceholder` | Rechercher des icônes |
 | `collection` | Pack d’icônes |
 | `allCollections` | Tous les packs |
+| `collectionSearchPlaceholder` | Rechercher un pack |
+| `collectionEmpty` | Aucun pack correspondant |
 | `searchTitle` | Rechercher sur Iconify |
 | `searchDescription` | Saisissez un mot-clé pour chercher parmi plus de 200 000 icônes. |
 | `loadFailedTitle` | Impossible de charger les icônes |

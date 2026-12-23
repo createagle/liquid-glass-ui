@@ -16,7 +16,7 @@ keywords:
 一个文件导出两个组件：
 
 - **`DynamicIcon`**：按名字渲染任意 Iconify 图标（`"mdi:home"`，或不带前缀的 Lucide 名称如 `"BookOpen"` / `"book-open"`）。图标数据在首次使用时从 Iconify API 获取并缓存，数据库里存的图标名直接就能显示，不必把整套图标打进包里；加载期间显示同尺寸的脉冲占位，布局不跳动。
-- **`IconPicker`**：表单控件。触发器与 `SelectTrigger` 完全一致（玻璃胶囊、Bordered 或 Over-Glass），带清除按钮。面板包含搜索框（300ms 防抖）、图标集 `Select`（200+ 套，按分类分组）与虚拟滚动网格——只渲染可见的几行，7000 个图标的图标集也能顺滑滚动。
+- **`IconPicker`**：表单控件。触发器与 `SelectTrigger` 完全一致（玻璃胶囊、Bordered 或 Over-Glass），带清除按钮。面板包含搜索框（300ms 防抖）、可搜索的图标集列表（200+ 套，按分类分组，可按名称、`mdi` 这样的前缀或分类搜索）与虚拟滚动网格——只渲染可见的几行，7000 个图标的图标集也能顺滑滚动。
   - **桌面端（`>= 768px` · macOS 27）**：液态玻璃气泡，8 列 32px 单元格。
   - **移动端（`< 768px` · iOS 27）**：统一规范的底部 Drawer，7 列 44pt 单元格；搜索框不自动聚焦，避免键盘挡住面板。
 
@@ -85,6 +85,8 @@ npx shadcn@latest add @liquid-glass/icon-picker
 | `searchPlaceholder` | 搜索图标 |
 | `collection` | 图标集 |
 | `allCollections` | 全部图标集 |
+| `collectionSearchPlaceholder` | 搜索图标集 |
+| `collectionEmpty` | 没有匹配的图标集 |
 | `searchTitle` | 搜索 Iconify 图标 |
 | `searchDescription` | 输入关键词，在 20 万+ 开源图标里搜索。 |
 | `loadFailedTitle` | 加载失败 |

@@ -14,7 +14,7 @@ keywords:
 Duas exportações em um único arquivo:
 
 - **`DynamicIcon`** renderiza qualquer ícone Iconify pelo nome (`"mdi:home"` ou um nome Lucide como `"BookOpen"` / `"book-open"`). Os dados do ícone são buscados na API do Iconify no primeiro uso e armazenados em cache, permitindo renderizar nomes vindos do banco sem empacotar coleções inteiras. Durante o carregamento, um espaço pulsante do mesmo tamanho evita saltos de layout.
-- **`IconPicker`** é um controle de formulário. O gatilho é idêntico ao `SelectTrigger` (cápsula de vidro, Bordered ou Over-Glass) com botão de limpar. Seu painel tem campo de busca (debounce de 300 ms), um `Select` de coleções (mais de 200 coleções agrupadas por categoria) e uma grade virtualizada que renderiza apenas linhas visíveis, garantindo rolagem fluida mesmo em sets de 7.000 ícones.
+- **`IconPicker`** é um controle de formulário. O gatilho é idêntico ao `SelectTrigger` (cápsula de vidro, Bordered ou Over-Glass) com botão de limpar. Seu painel tem campo de busca (debounce de 300 ms), uma lista de coleções com busca (mais de 200 coleções agrupadas por categoria; busca por nome, prefixo como `mdi` ou categoria) e uma grade virtualizada que renderiza apenas linhas visíveis, garantindo rolagem fluida mesmo em sets de 7.000 ícones.
   - **Desktop (`>= 768px` · macOS 27)**: popover Liquid Glass com 8 colunas de células de 32px.
   - **Celular (`< 768px` · iOS 27)**: Drawer inferior padrão com 7 colunas de células de 44pt; o campo de busca não recebe foco automático para que o teclado não cubra a gaveta.
 
@@ -83,6 +83,8 @@ Aceita todas as props de `Icon` de `@iconify/react` exceto `icon`, mais `name` (
 | `searchPlaceholder` | Pesquisar ícones |
 | `collection` | Conjunto |
 | `allCollections` | Todos os conjuntos |
+| `collectionSearchPlaceholder` | Pesquisar conjuntos |
+| `collectionEmpty` | Nenhum conjunto encontrado |
 | `searchTitle` | Pesquisar no Iconify |
 | `searchDescription` | Digite uma palavra-chave para pesquisar mais de 200 mil ícones. |
 | `loadFailedTitle` | Não foi possível carregar os ícones |

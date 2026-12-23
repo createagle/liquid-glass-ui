@@ -14,7 +14,7 @@ keywords:
 1 つのファイルから 2 つのコンポーネントをエクスポートします：
 
 - **`DynamicIcon`**：名前で任意の Iconify アイコンを描画します（`"mdi:home"`、またはプレフィックスなしの Lucide 名 `"BookOpen"` / `"book-open"`）。アイコンデータは初回使用時に Iconify API から取得してキャッシュするため、アイコンセット全体をバンドルしなくても、データベースに保存した名前を描画できます。読み込み中は同サイズの点滅プレースホルダーを表示し、レイアウトはずれません。
-- **`IconPicker`**：フォームコントロールです。トリガーは `SelectTrigger` と同一（ガラスカプセル、Bordered、Over-Glass）で、クリアボタンが付きます。パネルは検索欄（300ms デバウンス）、アイコンセットの `Select`（200 以上のセットをカテゴリ別に表示）、仮想スクロールグリッドで構成されます。表示中の行だけを描画するため、7,000 個のアイコンを含むセットも滑らかにスクロールします。
+- **`IconPicker`**：フォームコントロールです。トリガーは `SelectTrigger` と同一（ガラスカプセル、Bordered、Over-Glass）で、クリアボタンが付きます。パネルは検索欄（300ms デバウンス）、検索できるアイコンセット一覧（200 以上のセットをカテゴリ別に表示。名前、`mdi` などの接頭辞、カテゴリで検索可能）、仮想スクロールグリッドで構成されます。表示中の行だけを描画するため、7,000 個のアイコンを含むセットも滑らかにスクロールします。
   - **デスクトップ（`>= 768px` · macOS 27）**：Liquid Glass ポップオーバー、32px セルの 8 列。
   - **モバイル（`< 768px` · iOS 27）**：標準のボトム Drawer、44pt セルの 7 列。キーボードがシートを隠さないよう、検索欄には自動フォーカスしません。
 
@@ -83,6 +83,8 @@ npx shadcn@latest add @liquid-glass/icon-picker
 | `searchPlaceholder` | アイコンを検索 |
 | `collection` | アイコンセット |
 | `allCollections` | すべてのセット |
+| `collectionSearchPlaceholder` | アイコンセットを検索 |
+| `collectionEmpty` | 一致するセットがありません |
 | `searchTitle` | Iconify を検索 |
 | `searchDescription` | キーワードを入力して 20 万以上のオープンソースアイコンから検索します。 |
 | `loadFailedTitle` | 読み込めませんでした |
