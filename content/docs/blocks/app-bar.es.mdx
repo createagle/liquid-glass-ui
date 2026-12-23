@@ -97,11 +97,12 @@ La barra de pestañas flota sobre la página, así que el contenido pasa por deb
 
 ## Accesorios de página
 
-`AppBarAccessory` coloca un control de una página concreta en la barra de pestañas móvil, como la barra «En reproducción» de Música en iOS. Escríbelo en cualquier lugar de esa página; `AppBar` puede seguir en tu layout y el accesorio desaparece al salir de la página.
+`AppBarAccessory` coloca un control de una página concreta en la barra de navegación, como la barra «En reproducción» de Música en iOS. Escríbelo en cualquier lugar de esa página; `AppBar` puede seguir en tu layout y el accesorio desaparece al salir de la página.
 
 - **En reposo**: una cápsula de cristal sobre la barra de pestañas.
 - **Al desplazarse hacia abajo**: la barra se pliega en un botón redondo con el icono de la página actual y el accesorio baja a su lado. Con `title`, el control se separa: se convierte en un botón redondo al final y el título aparece en el centro.
 - **Después permanece plegada**, también al desplazarse hacia arriba y en la siguiente página con accesorio. Se abre de nuevo al tocar el botón redondo o al volver hasta el principio de la página.
+- **En escritorio**, lo mismo pero al revés: el accesorio flota debajo de la barra superior. Al desplazarse hacia abajo, la barra se reduce primero al logo y la página actual, con las `actions` al final en su propio cristal; después el accesorio sube y ocupa el espacio entre ambos. Al hacer clic en la página actual se abre de nuevo.
 
 <ComponentPreview name="app-bar-accessory" />
 
@@ -112,7 +113,7 @@ La barra de pestañas flota sobre la página, así que el contenido pasa por deb
 </AppBarAccessory>
 ```
 
-Con `title`, en el botón redondo solo quedan los primeros 38px de los hijos, así que empieza la fila con un icono. Sin él, los hijos ocupan todo el centro. Para dar estilo a cada estado, usa `group-data-minimized/app-bar:` o la variable `--app-bar-minimized`, que va de 0 a 1 con la animación. `--app-bar-bottom` incluye el accesorio. En escritorio no hay barra de pestañas, así que no se muestra.
+Con `title`, en el botón redondo solo quedan los primeros 38px de los hijos, así que empieza la fila con un icono. Sin él, los hijos ocupan todo el centro. Para dar estilo a cada estado, usa `group-data-minimized/app-bar:` o la variable `--app-bar-minimized`, que va de 0 a 1 con la animación. `--app-bar-bottom` incluye el accesorio. El espacio bajo la barra de escritorio se reserva con CSS puro desde el primer renderizado. Con `show="mobile"` o `show="desktop"` el accesorio solo aparece en esa barra, p. ej. si la página de escritorio ya tiene su propio índice.
 
 ### Inicio, centro y final
 
@@ -120,7 +121,7 @@ Como en iOS, la fila plegada se compone de tres piezas de cristal independientes
 
 - **Inicio**: la propia barra de pestañas; plegada, el icono de la página actual.
 - **Centro**: el `AppBarAccessory`, en reposo sobre la barra de pestañas.
-- **Final**: botones redondos con icono. Un elemento con `detached` (p. ej. la búsqueda) es una pestaña normal en reposo y se separa de la barra al plegarse. El control de un accesorio con `title` también acaba aquí. `placement="end"` coloca un botón de la página siempre junto a la barra.
+- **Final**: botones redondos con icono. Un elemento con `detached` (p. ej. la búsqueda) es una pestaña normal en reposo y se separa de la barra al plegarse. El control de un accesorio con `title` también acaba aquí. `placement="end"` coloca un botón de la página siempre junto a la barra. En escritorio ese botón va junto a las `actions`.
 
 <ComponentPreview name="app-bar-slots" />
 
@@ -140,7 +141,7 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-Para que un elemento esté separado también en reposo, como en iOS 26, usa `detached: "always"`. `detached` solo afecta al móvil; en la barra de escritorio el elemento es un enlace normal. Para un botón que no es un enlace (p. ej. el que abre un `Command`), usa `placement="end"` con un `AppBarTab`; en el layout aparece en todas las páginas. La barra solo se pliega en páginas con un `AppBarAccessory`, en cualquier `placement`.
+Para que un elemento esté separado también en reposo, como en iOS 26, usa `detached: "always"`. En la barra de escritorio el elemento es en ambos casos un enlace normal, y se separa como icono al plegarse la barra. Para un botón que no es un enlace (p. ej. el que abre un `Command`), usa `placement="end"` con un `AppBarTab`; en el layout aparece en todas las páginas. La barra solo se pliega en páginas con un `AppBarAccessory`, en cualquier `placement`.
 
 ## Props API
 
@@ -166,10 +167,10 @@ Para que un elemento esté separado también en reposo, como en iOS 26, usa `det
 | :--- | :--- | :--- | :--- |
 | `href` | `string` | — | Destino del enlace; también identifica al elemento, así que debe ser único |
 | `label` | `ReactNode` | — | Texto |
-| `icon` | `ReactNode` | — | Icono en la barra de pestañas |
+| `icon` | `ReactNode` | — | Icono en la barra de pestañas; en escritorio, también para los elementos `detached` de la barra plegada |
 | `show` | `'desktop' \| 'mobile'` | — | Solo en escritorio o solo en teléfonos; ambos si se omite |
 | `featured` | `boolean` | `false` | Eleva el icono sobre la barra de pestañas en un bloque con el color de acento |
-| `detached` | `boolean \| 'always'` | `false` | Móvil: pestaña normal que, al plegarse la barra, se separa como botón redondo con icono al final de la fila (iOS 27); con `"always"` está separada también en reposo (iOS 26). En escritorio es un enlace normal |
+| `detached` | `boolean \| 'always'` | `false` | Móvil: pestaña normal que, al plegarse la barra, se separa como botón redondo con icono al final de la fila (iOS 27); con `"always"` está separada también en reposo (iOS 26). En escritorio es un enlace normal que se separa como icono al plegarse la barra |
 | `exact` | `boolean` | `false` | Actual solo en esta ruta exacta, no en las páginas inferiores |
 
 ### `AppBarTab`
@@ -188,8 +189,9 @@ También acepta todas las props de `<div>`.
 
 | Prop | Tipo | Por defecto | Descripción |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` está sobre la barra de pestañas y, al plegarse, en el centro; `end` es un botón redondo siempre visible junto a la barra |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` está sobre la barra de pestañas en el móvil y bajo la barra en escritorio y, al plegarse, en el centro; `end` es un botón redondo siempre visible, junto a la barra de pestañas o a las `actions` de escritorio |
 | `title` | `ReactNode` | — | Se muestra en el centro al plegarse; los hijos se convierten en un botón redondo con su icono al final. Sin él ocupan todo el centro. Solo para `center` |
+| `show` | `'desktop' \| 'mobile'` | — | Solo en la barra de escritorio o solo en la barra de pestañas; en ambas si se omite |
 | `children` | `ReactNode` | — | El control en sí, p. ej. un índice |
 
 {/* i18n:auto */}

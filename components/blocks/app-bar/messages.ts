@@ -3,7 +3,7 @@ import type { LiquidGlassLocale } from "@/components/ui/liquid-glass-provider"
 export interface AppBarMessages {
   /** Accessible name of the navigation. */
   label: string
-  /** Button that opens the minimized phone tab bar again. */
+  /** Button that brings the links of the minimized bar back. */
   expand: string
 }
 

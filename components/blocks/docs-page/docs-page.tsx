@@ -1509,7 +1509,8 @@ function DocsPageRoot({
   return (
     <DocsPageContext.Provider value={pageCtxValue}>
       <DocsPageTOCProvider
-        toc={tocEnabled || tocPopoverEnabled ? toc : []}
+        // With neither shown, the page may have its own (`useDocsPageTOCState`, e.g. on an AppBar)
+        toc={toc}
         single={single}
         scrollContainer={scrollContainer}
       >

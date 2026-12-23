@@ -97,11 +97,12 @@ A barra de abas flutua sobre a página, então o conteúdo passa por baixo dela 
 
 ## Acessórios de página
 
-`AppBarAccessory` coloca um controle de uma página específica na barra de abas do mobile, como a barra "Tocando Agora" do Música no iOS. Escreva-o em qualquer lugar dessa página; o `AppBar` pode continuar no layout, e o acessório some junto com a página.
+`AppBarAccessory` coloca um controle de uma página específica na barra de navegação, como a barra "Tocando Agora" do Música no iOS. Escreva-o em qualquer lugar dessa página; o `AppBar` pode continuar no layout, e o acessório some junto com a página.
 
 - **Em repouso**: uma cápsula de vidro acima da barra de abas.
 - **Ao rolar para baixo**: a barra se dobra em um botão redondo com o ícone da página atual, e o acessório desce para o lado dela. Com `title`, o controle se separa: vira um botão redondo no final, e o título aparece no centro.
 - **Depois disso ela continua recolhida**, também ao rolar para cima e na próxima página com acessório. Toque no botão redondo ou volte até o topo da página para abri-la de novo.
+- **No desktop**, o mesmo de cabeça para baixo: o acessório flutua abaixo da barra superior. Ao rolar para baixo, a barra primeiro se reduz ao logo e à página atual, com as `actions` no final em seu próprio vidro; depois o acessório sobe e entra entre os dois. Clique na página atual para abrir a barra de novo.
 
 <ComponentPreview name="app-bar-accessory" />
 
@@ -112,7 +113,7 @@ A barra de abas flutua sobre a página, então o conteúdo passa por baixo dela 
 </AppBarAccessory>
 ```
 
-Com `title`, só os primeiros 38px dos filhos ficam no botão redondo, então comece a linha com um ícone. Sem ele, os filhos ocupam todo o centro. Para estilizar os dois estados, use `group-data-minimized/app-bar:` ou a variável `--app-bar-minimized`, que vai de 0 a 1 com a animação. `--app-bar-bottom` inclui o acessório. No desktop não há barra de abas, então nada é exibido.
+Com `title`, só os primeiros 38px dos filhos ficam no botão redondo, então comece a linha com um ícone. Sem ele, os filhos ocupam todo o centro. Para estilizar os dois estados, use `group-data-minimized/app-bar:` ou a variável `--app-bar-minimized`, que vai de 0 a 1 com a animação. `--app-bar-bottom` inclui o acessório. O espaço abaixo da barra do desktop é reservado com CSS puro desde a primeira renderização. Com `show="mobile"` ou `show="desktop"`, o acessório aparece só nessa barra, ex.: quando a página do desktop já tem um sumário próprio.
 
 ### Início, centro e fim
 
@@ -120,7 +121,7 @@ Como no iOS, a linha recolhida é formada por três peças de vidro separadas:
 
 - **Início**: a própria barra de abas; recolhida, o ícone da página atual.
 - **Centro**: o `AppBarAccessory`, em repouso acima da barra de abas.
-- **Fim**: botões redondos com ícone. Um item com `detached` (ex.: a busca) é uma aba comum em repouso e se separa da barra quando ela se recolhe. O controle de um acessório com `title` também vem para cá. `placement="end"` deixa um botão da página sempre ao lado da barra.
+- **Fim**: botões redondos com ícone. Um item com `detached` (ex.: a busca) é uma aba comum em repouso e se separa da barra quando ela se recolhe. O controle de um acessório com `title` também vem para cá. `placement="end"` deixa um botão da página sempre ao lado da barra. No desktop, esse botão fica junto das `actions`.
 
 <ComponentPreview name="app-bar-slots" />
 
@@ -140,7 +141,7 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-Para manter um item separado também em repouso, como no iOS 26, use `detached: "always"`. `detached` só vale no mobile; na barra do desktop o item é um link comum. Para um botão que não é um link (ex.: abrir um `Command`), use `placement="end"` com um `AppBarTab`; no layout ele aparece em todas as páginas. A barra só se recolhe em páginas com um `AppBarAccessory`, em qualquer `placement`.
+Para manter um item separado também em repouso, como no iOS 26, use `detached: "always"`. Na barra do desktop o item é um link comum nos dois casos e se separa como ícone quando a barra se recolhe. Para um botão que não é um link (ex.: abrir um `Command`), use `placement="end"` com um `AppBarTab`; no layout ele aparece em todas as páginas. A barra só se recolhe em páginas com um `AppBarAccessory`, em qualquer `placement`.
 
 ## Props API
 
@@ -166,10 +167,10 @@ Para manter um item separado também em repouso, como no iOS 26, use `detached: 
 | :--- | :--- | :--- | :--- |
 | `href` | `string` | — | Destino do link; também identifica o item, portanto deve ser único |
 | `label` | `ReactNode` | — | Texto |
-| `icon` | `ReactNode` | — | Ícone na barra de abas |
+| `icon` | `ReactNode` | — | Ícone na barra de abas; no desktop, também para os itens `detached` da barra recolhida |
 | `show` | `'desktop' \| 'mobile'` | — | Só no desktop ou só no celular; ambos se omitido |
 | `featured` | `boolean` | `false` | Eleva o ícone acima da barra de abas em um bloco com a cor de destaque |
-| `detached` | `boolean \| 'always'` | `false` | Mobile: aba comum que, quando a barra se recolhe, se separa como botão redondo com ícone no fim da linha (iOS 27); com `"always"` fica separada também em repouso (iOS 26). No desktop é um link comum |
+| `detached` | `boolean \| 'always'` | `false` | Mobile: aba comum que, quando a barra se recolhe, se separa como botão redondo com ícone no fim da linha (iOS 27); com `"always"` fica separada também em repouso (iOS 26). No desktop é um link comum que se separa como ícone quando a barra se recolhe |
 | `exact` | `boolean` | `false` | Atual somente neste caminho exato, não nas páginas abaixo dele |
 
 ### `AppBarTab`
@@ -188,8 +189,9 @@ Também aceita todas as props de `<div>`.
 
 | Prop | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` fica acima da barra de abas e, recolhida, no centro; `end` é um botão redondo sempre visível ao lado da barra |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` fica acima da barra de abas no mobile e abaixo da barra no desktop e, recolhida, no centro; `end` é um botão redondo sempre visível, ao lado da barra de abas ou junto das `actions` no desktop |
 | `title` | `ReactNode` | — | Exibido no centro quando a barra está recolhida; os filhos viram um botão redondo com o ícone no final. Sem ele, ocupam todo o centro. Somente para `center` |
+| `show` | `'desktop' \| 'mobile'` | — | Só na barra do desktop ou só na barra de abas; em ambas quando omitido |
 | `children` | `ReactNode` | — | O controle em si, ex.: um sumário |
 
 {/* i18n:auto */}

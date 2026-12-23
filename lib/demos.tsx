@@ -1452,7 +1452,7 @@ export const DEMO_REGISTRY = {
     tabletHeight: 560,
   },
   'app-bar-accessory': {
-    title: '标签栏附件（文章目录 / 滚动收缩）',
+    title: '页面附件（文章目录 / 滚动时并入导航栏）',
     component: dynamic(() =>
       import('@/components/demos/app-bar-demos').then((m) => m.AppBarAccessoryDemo)
     ),
@@ -1464,7 +1464,7 @@ export const DEMO_REGISTRY = {
     tabletHeight: 560,
   },
   'app-bar-slots': {
-    title: '标签栏左 / 中 / 右三个位置',
+    title: '导航栏左 / 中 / 右三个位置',
     component: dynamic(() =>
       import('@/components/demos/app-bar-demos').then((m) => m.AppBarSlotsDemo)
     ),

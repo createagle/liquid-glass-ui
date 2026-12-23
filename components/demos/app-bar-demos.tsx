@@ -171,7 +171,7 @@ const ARTICLE_PATH = '/courses/liquid-glass';
 const ARTICLE_TITLE = 'Designing with Glass';
 const ARTICLE_ITEMS: AppBarItem[] = [
   ...ITEMS,
-  { href: '/search', label: 'Search', icon: <SearchIcon />, detached: true, show: 'mobile' },
+  { href: '/search', label: 'Search', icon: <SearchIcon />, detached: true },
 ];
 const SECTIONS = [
   'Why Glass',
@@ -184,7 +184,7 @@ const SECTIONS = [
   'Checklist',
 ];
 
-/** The table of contents: a full-width row above the tab bar, only its ring once minimized. */
+/** The table of contents: a row above the tab bar or below the top bar, only its ring once minimized. */
 function ArticleToc() {
   const items = useDocsPageTOCState();
   const index = items.findLastIndex((item) => item.active);
@@ -222,7 +222,7 @@ function ArticleToc() {
           {Math.max(1, index + 1)} / {items.length}
         </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent>
+      <DropdownMenuContent sideOffset={12}>
         <DropdownMenuGroup>
           <DropdownMenuLabel>On This Page</DropdownMenuLabel>
           {items.map((item) => (
@@ -258,15 +258,16 @@ function Article({
     <DocsPage
       toc={toc}
       scrollContainer={scrollRef}
-      // On phones the table of contents is on the tab bar instead
+      // The table of contents is on the AppBar instead
+      tableOfContent={{ enabled: false }}
       tableOfContentPopover={{ enabled: false }}
-      className="[--docs-toc-top:5.5rem]"
+      className="mx-auto max-w-3xl"
     >
       {children}
       <DocsTitle>{ARTICLE_TITLE}</DocsTitle>
       <DocsDescription>
-        Scroll down on a phone: the tab bar folds into the icon of this page and the table of
-        contents comes down beside it. Tap the icon to open the bar again.
+        Scroll down: the bar folds into the current page, and the title and the table of contents
+        join it in one row. Click the current page to open the bar again.
       </DocsDescription>
       <DocsBody>
         {SECTIONS.map((title, index) => (
@@ -323,7 +324,7 @@ export function AppBarAccessoryDemo({ glass = true }: { glass?: boolean }) {
                 <CardHeader>
                   <CardTitle>{page?.label}</CardTitle>
                   <CardDescription>
-                    This page has no accessory, so the tab bar is on its own.
+                    This page has no accessory, so the bar is on its own.
                   </CardDescription>
                   <Button
                     glass={glass}
@@ -361,6 +362,11 @@ export function AppBarSlotsDemo({ glass = true }: { glass?: boolean }) {
             linkComponent={DemoLink}
             reserveSpace={false}
             brand={<span className="text-[17px] font-semibold tracking-tight">Atelier</span>}
+            actions={
+              <Button variant="ghost" size="icon" aria-label="Appearance">
+                <MoonIcon />
+              </Button>
+            }
           />
 
           <AppBarAccessory className="gap-2.5 pe-2.5">

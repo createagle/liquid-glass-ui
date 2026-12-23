@@ -97,11 +97,12 @@ Die Tab-Leiste schwebt über der Seite, beim Scrollen läuft der Inhalt darunter
 
 ## Seitenzubehör
 
-`AppBarAccessory` setzt ein Bedienelement einer bestimmten Seite auf die mobile Tab-Leiste, wie die „Jetzt läuft“-Leiste in Musik unter iOS. Platzieren Sie es irgendwo auf dieser Seite; `AppBar` kann im Layout bleiben, und das Zubehör verschwindet mit der Seite.
+`AppBarAccessory` setzt ein Bedienelement einer bestimmten Seite auf die Navigationsleiste, wie die „Jetzt läuft“-Leiste in Musik unter iOS. Platzieren Sie es irgendwo auf dieser Seite; `AppBar` kann im Layout bleiben, und das Zubehör verschwindet mit der Seite.
 
 - **In Ruhe**: eine Glaskapsel über der Tab-Leiste.
 - **Beim Scrollen nach unten**: Die Tab-Leiste faltet sich zu einem runden Button mit dem Symbol der aktuellen Seite, und das Zubehör rückt daneben. Mit `title` löst sich das Bedienelement ab: Es wird zu einem runden Button am Ende, und der Titel erscheint in der Mitte.
 - **Danach bleibt sie eingeklappt**, auch beim Scrollen nach oben und auf der nächsten Seite mit Zubehör. Erst ein Tippen auf den runden Button oder das Scrollen bis ganz nach oben öffnet die Leiste wieder.
+- **Auf dem Desktop** dasselbe umgekehrt: Das Zubehör schwebt unter der oberen Leiste. Beim Scrollen nach unten zieht sich die Leiste zuerst auf Logo und aktuelle Seite zurück, die `actions` bleiben am Ende auf eigenem Glas; dann rückt das Zubehör dazwischen nach oben. Ein Klick auf die aktuelle Seite öffnet die Leiste wieder.
 
 <ComponentPreview name="app-bar-accessory" />
 
@@ -112,7 +113,7 @@ Die Tab-Leiste schwebt über der Seite, beim Scrollen läuft der Inhalt darunter
 </AppBarAccessory>
 ```
 
-Mit `title` bleiben im runden Button nur die ersten 38px der Kinder sichtbar; beginnen Sie die Zeile daher mit einem Symbol. Ohne `title` füllen die Kinder die Mitte. Um beide Zustände selbst zu gestalten, nutzen Sie `group-data-minimized/app-bar:` oder die Variable `--app-bar-minimized`, die mit der Animation von 0 bis 1 läuft. `--app-bar-bottom` enthält das Zubehör. Auf dem Desktop gibt es keine Tab-Leiste, dort wird nichts angezeigt.
+Mit `title` bleiben im runden Button nur die ersten 38px der Kinder sichtbar; beginnen Sie die Zeile daher mit einem Symbol. Ohne `title` füllen die Kinder die Mitte. Um beide Zustände selbst zu gestalten, nutzen Sie `group-data-minimized/app-bar:` oder die Variable `--app-bar-minimized`, die mit der Animation von 0 bis 1 läuft. `--app-bar-bottom` enthält das Zubehör. Der Platz unter der Desktop-Leiste ist mit reinem CSS ab dem ersten Rendern reserviert. Mit `show="mobile"` oder `show="desktop"` erscheint das Zubehör nur auf dieser Leiste, z. B. wenn die Desktop-Seite ein eigenes Inhaltsverzeichnis hat.
 
 ### Anfang, Mitte und Ende
 
@@ -120,7 +121,7 @@ Wie in iOS besteht die eingeklappte Zeile aus drei getrennten Glasflächen:
 
 - **Anfang**: die Tab-Leiste selbst, eingeklappt das Symbol der aktuellen Seite.
 - **Mitte**: das `AppBarAccessory`, in Ruhe über der Tab-Leiste.
-- **Ende**: runde Symbol-Buttons. Ein Eintrag mit `detached` (z. B. die Suche) ist in Ruhe ein normaler Tab und löst sich beim Einklappen aus der Leiste. Auch das Bedienelement eines Zubehörs mit `title` landet hier. `placement="end"` setzt einen Button der Seite dauerhaft neben die Leiste.
+- **Ende**: runde Symbol-Buttons. Ein Eintrag mit `detached` (z. B. die Suche) ist in Ruhe ein normaler Tab und löst sich beim Einklappen aus der Leiste. Auch das Bedienelement eines Zubehörs mit `title` landet hier. `placement="end"` setzt einen Button der Seite dauerhaft neben die Leiste. Auf dem Desktop steht dieser Button bei den `actions`.
 
 <ComponentPreview name="app-bar-slots" />
 
@@ -140,7 +141,7 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-Soll ein Eintrag wie in iOS 26 auch in Ruhe getrennt stehen, verwenden Sie `detached: "always"`. `detached` wirkt nur auf Smartphones; in der Desktop-Leiste ist der Eintrag ein normaler Link. Für einen Button, der kein Link ist (z. B. zum Öffnen eines `Command`), nutzen Sie `placement="end"` mit einem `AppBarTab`; im Layout gilt er für alle Seiten. Die Leiste klappt nur auf Seiten mit einem `AppBarAccessory` ein, egal mit welchem `placement`.
+Soll ein Eintrag wie in iOS 26 auch in Ruhe getrennt stehen, verwenden Sie `detached: "always"`. In der Desktop-Leiste ist der Eintrag in beiden Fällen ein normaler Link und löst sich beim Einklappen als Symbol ab. Für einen Button, der kein Link ist (z. B. zum Öffnen eines `Command`), nutzen Sie `placement="end"` mit einem `AppBarTab`; im Layout gilt er für alle Seiten. Die Leiste klappt nur auf Seiten mit einem `AppBarAccessory` ein, egal mit welchem `placement`.
 
 ## Props API
 
@@ -166,10 +167,10 @@ Soll ein Eintrag wie in iOS 26 auch in Ruhe getrennt stehen, verwenden Sie `deta
 | :--- | :--- | :--- | :--- |
 | `href` | `string` | — | Linkziel; identifiziert zugleich den Eintrag und muss eindeutig sein |
 | `label` | `ReactNode` | — | Text |
-| `icon` | `ReactNode` | — | Symbol in der Tab-Leiste |
+| `icon` | `ReactNode` | — | Symbol in der Tab-Leiste; auf dem Desktop auch für `detached`-Einträge der eingeklappten Leiste |
 | `show` | `'desktop' \| 'mobile'` | — | Nur auf dem Desktop oder nur auf Smartphones; ohne Angabe beides |
 | `featured` | `boolean` | `false` | Hebt das Symbol auf einer Kachel in Akzentfarbe aus der Tab-Leiste heraus |
-| `detached` | `boolean \| 'always'` | `false` | Smartphones: ein normaler Tab, der sich beim Einklappen als runder Symbol-Button am Ende der Zeile löst (iOS 27); mit `"always"` steht er auch in Ruhe getrennt (iOS 26). Auf dem Desktop ein normaler Link |
+| `detached` | `boolean \| 'always'` | `false` | Smartphones: ein normaler Tab, der sich beim Einklappen als runder Symbol-Button am Ende der Zeile löst (iOS 27); mit `"always"` steht er auch in Ruhe getrennt (iOS 26). Auf dem Desktop ein normaler Link, der sich beim Einklappen als Symbol ablöst |
 | `exact` | `boolean` | `false` | Nur bei exakt diesem Pfad aktuell, nicht auf untergeordneten Seiten |
 
 ### `AppBarTab`
@@ -188,8 +189,9 @@ Akzeptiert außerdem alle `<div>`-Props.
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` liegt über der Tab-Leiste und eingeklappt in der Mitte; `end` ist ein runder Button, der immer neben der Tab-Leiste steht |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` liegt mobil über der Tab-Leiste, auf dem Desktop unter der Leiste und eingeklappt in der Mitte; `end` ist ein runder Button, der immer sichtbar ist, neben der Tab-Leiste oder bei den `actions` auf dem Desktop |
 | `title` | `ReactNode` | — | Erscheint eingeklappt in der Mitte; die Kinder werden am Ende zu einem runden Button mit ihrem Symbol. Ohne `title` füllen sie die Mitte. Nur für `center` |
+| `show` | `'desktop' \| 'mobile'` | — | Nur auf der Desktop-Leiste oder nur auf der Tab-Leiste; ohne Angabe auf beiden |
 | `children` | `ReactNode` | — | Das Bedienelement selbst, z. B. ein Inhaltsverzeichnis |
 
 {/* i18n:auto */}

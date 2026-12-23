@@ -99,11 +99,12 @@ export function SiteNavigation() {
 
 ## 頁面附件
 
-`AppBarAccessory` 把某個頁面自己的控制項放到手機標籤列上，類似 iOS 音樂的「播放中」列。寫在該頁面的任意位置即可，`AppBar` 仍留在版面配置裡；離開頁面時附件隨之消失。
+`AppBarAccessory` 把某個頁面自己的控制項放到導覽列上，類似 iOS 音樂的「播放中」列。寫在該頁面的任意位置即可，`AppBar` 仍留在版面配置裡；離開頁面時附件隨之消失。
 
 - **靜止時**：一條玻璃膠囊，浮在標籤列上方。
 - **向下捲動**：標籤列收成只有目前頁面圖示的圓鈕，附件落到同一行。傳了 `title` 時，控制項會分出去：縮成右邊單獨的圓鈕，中間顯示標題。
 - **之後一直保持收縮**：向上捲動或進入下一個帶附件的頁面都不會展開，點左側圓鈕或捲回最頂部才復原。
+- **桌面端**與手機端上下對稱：附件懸浮在頂欄下方。向下捲動時，頂欄先收成 Logo 和目前頁面，`actions` 留在末尾成為單獨的一塊玻璃，隨後附件升上來，與它們併成一行。點目前頁面即可展開。
 
 <ComponentPreview name="app-bar-accessory" />
 
@@ -114,7 +115,7 @@ export function SiteNavigation() {
 </AppBarAccessory>
 ```
 
-傳了 `title` 時，圓鈕裡只保留子元素開頭的 38px，所以這一行應以圖示開頭；不傳則子元素收縮後佔滿中間。需要自己控制兩種狀態的樣式時，用 `group-data-minimized/app-bar:`，或隨動畫從 0 變到 1 的變數 `--app-bar-minimized`。`--app-bar-bottom` 已包含附件的高度。桌面端沒有標籤列，因此不顯示附件。
+傳了 `title` 時，圓鈕裡只保留子元素開頭的 38px，所以這一行應以圖示開頭；不傳則子元素收縮後佔滿中間。需要自己控制兩種狀態的樣式時，用 `group-data-minimized/app-bar:`，或隨動畫從 0 變到 1 的變數 `--app-bar-minimized`。`--app-bar-bottom` 已包含附件的高度。桌面頂欄下方的位置由純 CSS 預留，首屏不會跳動。只想在一端顯示時寫 `show="mobile"` 或 `show="desktop"`，例如桌面端頁面旁邊已有目錄。
 
 ### 左、中、右三個位置
 
@@ -122,7 +123,7 @@ export function SiteNavigation() {
 
 - **左**：標籤列本身，收縮後是目前頁面的圖示。
 - **中**：`AppBarAccessory`，靜止時在標籤列上方。
-- **右**：圓形圖示按鈕。給導覽項目加 `detached`（如搜尋），它平時是標籤列裡普通的一格，收縮時從列裡分出來；帶 `title` 的附件，它的控制項收縮後也在這裡。在頁面裡寫 `placement="end"` 的按鈕則始終顯示在標籤列旁邊。
+- **右**：圓形圖示按鈕。給導覽項目加 `detached`（如搜尋），它平時是標籤列裡普通的一格，收縮時從列裡分出來；帶 `title` 的附件，它的控制項收縮後也在這裡。在頁面裡寫 `placement="end"` 的按鈕則始終顯示在標籤列旁邊。桌面端則放在 `actions` 旁邊。
 
 <ComponentPreview name="app-bar-slots" />
 
@@ -142,7 +143,7 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-想讓某一項平時也和標籤列分開（iOS 26 的樣式），寫 `detached: "always"`。`detached` 只影響手機端，在桌面頂欄裡仍是一般連結。右側按鈕不是連結時（如開啟 `Command`），用 `placement="end"` 搭配 `AppBarTab`；寫在版面配置裡就對所有頁面生效。頁面裡有 `AppBarAccessory`（中間或右邊都可以）時，標籤列才會隨捲動收縮。
+想讓某一項平時也和標籤列分開（iOS 26 的樣式），寫 `detached: "always"`。兩種寫法在桌面頂欄裡平時都是一般連結，收縮時分離成圖示圓鈕。右側按鈕不是連結時（如開啟 `Command`），用 `placement="end"` 搭配 `AppBarTab`；寫在版面配置裡就對所有頁面生效。頁面裡有 `AppBarAccessory`（中間或右邊都可以）時，標籤列才會隨捲動收縮。
 
 ## Props API
 
@@ -168,10 +169,10 @@ const items: AppBarItem[] = [
 | :--- | :--- | :--- | :--- |
 | `href` | `string` | — | 連結位址，同時用作識別，不能重複 |
 | `label` | `ReactNode` | — | 文字 |
-| `icon` | `ReactNode` | — | 手機標籤列裡的圖示 |
+| `icon` | `ReactNode` | — | 手機標籤列裡的圖示；桌面端收縮後，`detached` 項目也用它 |
 | `show` | `'desktop' \| 'mobile'` | — | 只在桌面端或只在手機端顯示；不傳則兩端都顯示 |
 | `featured` | `boolean` | `false` | 在手機標籤列裡用強調色圖示塊凸出顯示 |
-| `detached` | `boolean \| 'always'` | `false` | 手機端平時是標籤列裡的一格，收縮時分出去成為右側的圓形圖示按鈕（iOS 27）；`"always"` 平時也分開（iOS 26）。桌面端仍是一般連結 |
+| `detached` | `boolean \| 'always'` | `false` | 手機端平時是標籤列裡的一格，收縮時分出去成為右側的圓形圖示按鈕（iOS 27）；`"always"` 平時也分開（iOS 26）。桌面端平時是一般連結，收縮時分離成圖示圓鈕 |
 | `exact` | `boolean` | `false` | 只在路徑完全一致時為目前項目，不含其下層頁面 |
 
 ### `AppBarTab`
@@ -190,8 +191,9 @@ const items: AppBarItem[] = [
 
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` 在標籤列上方，收縮後落到中間；`end` 是標籤列旁邊始終顯示的圓形按鈕 |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` 在手機標籤列上方、桌面頂欄下方，收縮後併入中間；`end` 是始終顯示的圓形按鈕，在標籤列旁邊或桌面端的 `actions` 旁邊 |
 | `title` | `ReactNode` | — | 收縮後顯示在中間，子元素縮成右邊單獨的圓鈕，只剩圖示；不傳則子元素佔滿中間。僅用於 `center` |
+| `show` | `'desktop' \| 'mobile'` | — | 只在桌面頂欄或只在手機標籤列顯示；不傳則兩端都顯示 |
 | `children` | `ReactNode` | — | 控制項本身，如文章目錄 |
 
 {/* i18n:auto */}

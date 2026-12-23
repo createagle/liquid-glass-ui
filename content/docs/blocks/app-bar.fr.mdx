@@ -97,11 +97,12 @@ La barre d'onglets flotte au-dessus de la page : le contenu passe dessous pendan
 
 ## Accessoires de page
 
-`AppBarAccessory` place le contrôle d'une page précise sur la barre d'onglets mobile, comme la barre « À l'écoute » de Musique sur iOS. Écrivez-le n'importe où dans cette page ; `AppBar` peut rester dans votre layout, et l'accessoire disparaît avec la page.
+`AppBarAccessory` place le contrôle d'une page précise sur la barre de navigation, comme la barre « À l'écoute » de Musique sur iOS. Écrivez-le n'importe où dans cette page ; `AppBar` peut rester dans votre layout, et l'accessoire disparaît avec la page.
 
 - **Au repos** : une capsule de verre au-dessus de la barre d'onglets.
 - **En défilant vers le bas** : la barre se replie en un bouton rond portant l'icône de la page actuelle, et l'accessoire descend à côté. Avec `title`, le contrôle se détache : il devient un bouton rond en fin de ligne et le titre apparaît au centre.
 - **Elle reste ensuite repliée**, même en remontant et sur la page suivante dotée d'un accessoire. Touchez le bouton rond ou revenez tout en haut de la page pour la rouvrir.
+- **Sur ordinateur**, la même chose à l'envers : l'accessoire flotte sous la barre supérieure. En défilant vers le bas, la barre se réduit d'abord au logo et à la page actuelle, les `actions` restant en fin de ligne sur leur propre verre ; l'accessoire remonte ensuite entre les deux. Un clic sur la page actuelle rouvre la barre.
 
 <ComponentPreview name="app-bar-accessory" />
 
@@ -112,7 +113,7 @@ La barre d'onglets flotte au-dessus de la page : le contenu passe dessous pendan
 </AppBarAccessory>
 ```
 
-Avec `title`, seuls les 38 premiers pixels des enfants restent dans le bouton rond : commencez donc la ligne par une icône. Sans lui, les enfants occupent tout le centre. Pour styliser vous-même les deux états, utilisez `group-data-minimized/app-bar:` ou la variable `--app-bar-minimized`, qui va de 0 à 1 avec l'animation. `--app-bar-bottom` inclut l'accessoire. Sur ordinateur il n'y a pas de barre d'onglets, rien n'est donc affiché.
+Avec `title`, seuls les 38 premiers pixels des enfants restent dans le bouton rond : commencez donc la ligne par une icône. Sans lui, les enfants occupent tout le centre. Pour styliser vous-même les deux états, utilisez `group-data-minimized/app-bar:` ou la variable `--app-bar-minimized`, qui va de 0 à 1 avec l'animation. `--app-bar-bottom` inclut l'accessoire. La place sous la barre de bureau est réservée en CSS pur dès le premier affichage. Avec `show="mobile"` ou `show="desktop"`, l'accessoire n'apparaît que sur cette barre, p. ex. si la page a déjà son sommaire sur ordinateur.
 
 ### Début, centre et fin
 
@@ -120,7 +121,7 @@ Comme sur iOS, la ligne repliée se compose de trois pièces de verre distinctes
 
 - **Début** : la barre d'onglets elle-même ; repliée, l'icône de la page actuelle.
 - **Centre** : l'`AppBarAccessory`, placé au repos au-dessus de la barre d'onglets.
-- **Fin** : des boutons ronds à icône. Un élément marqué `detached` (p. ex. la recherche) est un onglet ordinaire au repos et se détache de la barre quand elle se replie. Le contrôle d'un accessoire avec `title` arrive aussi ici. `placement="end"` place un bouton de la page à côté de la barre en permanence.
+- **Fin** : des boutons ronds à icône. Un élément marqué `detached` (p. ex. la recherche) est un onglet ordinaire au repos et se détache de la barre quand elle se replie. Le contrôle d'un accessoire avec `title` arrive aussi ici. `placement="end"` place un bouton de la page à côté de la barre en permanence. Sur ordinateur, ce bouton se place à côté des `actions`.
 
 <ComponentPreview name="app-bar-slots" />
 
@@ -140,7 +141,7 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-Pour qu'un élément soit séparé même au repos, comme sur iOS 26, utilisez `detached: "always"`. `detached` ne concerne que le mobile ; dans la barre de bureau, l'élément reste un lien ordinaire. Pour un bouton qui n'est pas un lien (p. ex. pour ouvrir un `Command`), utilisez `placement="end"` avec un `AppBarTab` ; placé dans le layout, il apparaît sur toutes les pages. La barre ne se replie que sur les pages dotées d'un `AppBarAccessory`, quel que soit son `placement`.
+Pour qu'un élément soit séparé même au repos, comme sur iOS 26, utilisez `detached: "always"`. Dans la barre de bureau, l'élément est dans les deux cas un lien ordinaire, qui se détache en icône quand la barre se replie. Pour un bouton qui n'est pas un lien (p. ex. pour ouvrir un `Command`), utilisez `placement="end"` avec un `AppBarTab` ; placé dans le layout, il apparaît sur toutes les pages. La barre ne se replie que sur les pages dotées d'un `AppBarAccessory`, quel que soit son `placement`.
 
 ## Props API
 
@@ -166,10 +167,10 @@ Pour qu'un élément soit séparé même au repos, comme sur iOS 26, utilisez `d
 | :--- | :--- | :--- | :--- |
 | `href` | `string` | — | Cible du lien ; identifie aussi l'élément, donc unique |
 | `label` | `ReactNode` | — | Texte |
-| `icon` | `ReactNode` | — | Icône dans la barre d'onglets |
+| `icon` | `ReactNode` | — | Icône dans la barre d'onglets ; sur ordinateur, aussi pour les éléments `detached` de la barre repliée |
 | `show` | `'desktop' \| 'mobile'` | — | Uniquement sur bureau ou sur téléphone ; les deux par défaut |
 | `featured` | `boolean` | `false` | Fait dépasser l'icône de la barre d'onglets sur un bloc de couleur d'accent |
-| `detached` | `boolean \| 'always'` | `false` | Mobile : onglet ordinaire qui se détache en bouton rond à icône en fin de ligne quand la barre se replie (iOS 27) ; avec `"always"`, il est séparé même au repos (iOS 26). Lien ordinaire sur ordinateur |
+| `detached` | `boolean \| 'always'` | `false` | Mobile : onglet ordinaire qui se détache en bouton rond à icône en fin de ligne quand la barre se replie (iOS 27) ; avec `"always"`, il est séparé même au repos (iOS 26). Sur ordinateur, lien ordinaire qui se détache en icône quand la barre se replie |
 | `exact` | `boolean` | `false` | Courant uniquement sur ce chemin exact, pas sur les pages inférieures |
 
 ### `AppBarTab`
@@ -188,8 +189,9 @@ Accepte aussi toutes les props de `<div>`.
 
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` est au-dessus de la barre d'onglets, puis au centre une fois repliée ; `end` est un bouton rond toujours visible à côté de la barre |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` est au-dessus de la barre d'onglets sur mobile et sous la barre sur ordinateur, puis au centre une fois repliée ; `end` est un bouton rond toujours visible, à côté de la barre d'onglets ou des `actions` sur ordinateur |
 | `title` | `ReactNode` | — | Affiché au centre une fois la barre repliée ; les enfants deviennent un bouton rond avec leur icône en fin de ligne. Sans lui, ils occupent tout le centre. Uniquement pour `center` |
+| `show` | `'desktop' \| 'mobile'` | — | Uniquement sur la barre de bureau ou uniquement sur la barre d'onglets ; sur les deux par défaut |
 | `children` | `ReactNode` | — | Le contrôle lui-même, p. ex. un sommaire |
 
 {/* i18n:auto */}

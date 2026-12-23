@@ -97,11 +97,12 @@ La barra delle schede fluttua sopra la pagina, quindi durante lo scorrimento il 
 
 ## Accessori di pagina
 
-`AppBarAccessory` mette un controllo di una pagina specifica sulla barra delle schede mobile, come la barra "In riproduzione" di Musica su iOS. Scrivilo in qualsiasi punto della pagina; `AppBar` può restare nel layout e l'accessorio scompare insieme alla pagina.
+`AppBarAccessory` mette un controllo di una pagina specifica sulla barra di navigazione, come la barra "In riproduzione" di Musica su iOS. Scrivilo in qualsiasi punto della pagina; `AppBar` può restare nel layout e l'accessorio scompare insieme alla pagina.
 
 - **A riposo**: una capsula di vetro sopra la barra delle schede.
 - **Scorrendo verso il basso**: la barra si ripiega in un pulsante rotondo con l'icona della pagina corrente e l'accessorio scende al suo fianco. Con `title` il controllo si stacca: diventa un pulsante rotondo in fondo alla riga e il titolo appare al centro.
 - **Da quel momento resta ripiegata**, anche scorrendo verso l'alto e nella pagina successiva con un accessorio. Si riapre toccando il pulsante rotondo o tornando fino in cima alla pagina.
+- **Su desktop**, lo stesso ma capovolto: l'accessorio fluttua sotto la barra superiore. Scorrendo verso il basso, la barra si riduce prima al logo e alla pagina corrente, con le `actions` in fondo su un vetro proprio; poi l'accessorio sale e si inserisce tra i due. Un clic sulla pagina corrente riapre la barra.
 
 <ComponentPreview name="app-bar-accessory" />
 
@@ -112,7 +113,7 @@ La barra delle schede fluttua sopra la pagina, quindi durante lo scorrimento il 
 </AppBarAccessory>
 ```
 
-Con `title`, nel pulsante rotondo restano solo i primi 38px dei figli, quindi inizia la riga con un'icona. Senza, i figli occupano tutto il centro. Per definire tu lo stile dei due stati usa `group-data-minimized/app-bar:` o la variabile `--app-bar-minimized`, che va da 0 a 1 con l'animazione. `--app-bar-bottom` include l'accessorio. Su desktop non c'è la barra delle schede, quindi non viene mostrato nulla.
+Con `title`, nel pulsante rotondo restano solo i primi 38px dei figli, quindi inizia la riga con un'icona. Senza, i figli occupano tutto il centro. Per definire tu lo stile dei due stati usa `group-data-minimized/app-bar:` o la variabile `--app-bar-minimized`, che va da 0 a 1 con l'animazione. `--app-bar-bottom` include l'accessorio. Lo spazio sotto la barra desktop è riservato in CSS puro fin dal primo rendering. Con `show="mobile"` o `show="desktop"` l'accessorio compare solo su quella barra, ad es. quando la pagina desktop ha già un proprio indice.
 
 ### Inizio, centro e fine
 
@@ -120,7 +121,7 @@ Come in iOS, la riga ripiegata è composta da tre pezzi di vetro separati:
 
 - **Inizio**: la barra delle schede stessa; ripiegata, l'icona della pagina corrente.
 - **Centro**: l'`AppBarAccessory`, a riposo sopra la barra delle schede.
-- **Fine**: pulsanti rotondi con icona. Una voce con `detached` (ad es. la ricerca) è una normale scheda a riposo e si stacca dalla barra quando si ripiega. Anche il controllo di un accessorio con `title` finisce qui. `placement="end"` mette un pulsante della pagina sempre accanto alla barra.
+- **Fine**: pulsanti rotondi con icona. Una voce con `detached` (ad es. la ricerca) è una normale scheda a riposo e si stacca dalla barra quando si ripiega. Anche il controllo di un accessorio con `title` finisce qui. `placement="end"` mette un pulsante della pagina sempre accanto alla barra. Su desktop quel pulsante sta accanto alle `actions`.
 
 <ComponentPreview name="app-bar-slots" />
 
@@ -140,7 +141,7 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-Per tenere una voce separata anche a riposo, come in iOS 26, usa `detached: "always"`. `detached` vale solo su mobile; nella barra desktop la voce è un normale link. Per un pulsante che non è un link (ad es. per aprire un `Command`) usa `placement="end"` con un `AppBarTab`; nel layout compare in tutte le pagine. La barra si ripiega solo nelle pagine con un `AppBarAccessory`, in qualsiasi `placement`.
+Per tenere una voce separata anche a riposo, come in iOS 26, usa `detached: "always"`. Nella barra desktop la voce è in entrambi i casi un normale link e si stacca come icona quando la barra si ripiega. Per un pulsante che non è un link (ad es. per aprire un `Command`) usa `placement="end"` con un `AppBarTab`; nel layout compare in tutte le pagine. La barra si ripiega solo nelle pagine con un `AppBarAccessory`, in qualsiasi `placement`.
 
 ## Props API
 
@@ -166,10 +167,10 @@ Per tenere una voce separata anche a riposo, come in iOS 26, usa `detached: "alw
 | :--- | :--- | :--- | :--- |
 | `href` | `string` | — | Destinazione del link; identifica anche la voce, quindi deve essere unica |
 | `label` | `ReactNode` | — | Testo |
-| `icon` | `ReactNode` | — | Icona nella barra delle schede |
+| `icon` | `ReactNode` | — | Icona nella barra delle schede; su desktop, anche per le voci `detached` della barra ripiegata |
 | `show` | `'desktop' \| 'mobile'` | — | Solo su desktop o solo su telefono; entrambi se omesso |
 | `featured` | `boolean` | `false` | Solleva l'icona sopra la barra delle schede su un riquadro del colore d'accento |
-| `detached` | `boolean \| 'always'` | `false` | Mobile: scheda normale che, quando la barra si ripiega, si stacca come pulsante rotondo con icona in fondo alla riga (iOS 27); con `"always"` è separata anche a riposo (iOS 26). Su desktop è un normale link |
+| `detached` | `boolean \| 'always'` | `false` | Mobile: scheda normale che, quando la barra si ripiega, si stacca come pulsante rotondo con icona in fondo alla riga (iOS 27); con `"always"` è separata anche a riposo (iOS 26). Su desktop è un normale link che si stacca come icona quando la barra si ripiega |
 | `exact` | `boolean` | `false` | Attuale solo su questo percorso esatto, non sulle pagine sottostanti |
 
 ### `AppBarTab`
@@ -188,8 +189,9 @@ Accetta anche tutte le prop di `<div>`.
 
 | Prop | Tipo | Predefinito | Descrizione |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` sta sopra la barra delle schede e, ripiegata, al centro; `end` è un pulsante rotondo sempre visibile accanto alla barra |
+| `placement` | `'center' \| 'end'` | `'center'` | `center` sta sopra la barra delle schede su mobile e sotto la barra su desktop e, ripiegata, al centro; `end` è un pulsante rotondo sempre visibile, accanto alla barra delle schede o alle `actions` su desktop |
 | `title` | `ReactNode` | — | Mostrato al centro a barra ripiegata; i figli diventano un pulsante rotondo con la loro icona in fondo. Senza, occupano tutto il centro. Solo per `center` |
+| `show` | `'desktop' \| 'mobile'` | — | Solo sulla barra desktop o solo sulla barra delle schede; su entrambe se omesso |
 | `children` | `ReactNode` | — | Il controllo vero e proprio, ad es. un indice |
 
 {/* i18n:auto */}

@@ -2019,12 +2019,16 @@
       "name": "app-bar",
       "type": "registry:block",
       "title": "App Bar",
-      "description": "Site navigation that changes place with the viewport: a sticky top bar on desktop that shrinks into a floating Liquid Glass capsule on scroll, and a floating iOS 27 tab bar at the bottom on phones.",
+      "description": "Site navigation that changes place with the viewport: a sticky top bar on desktop that shrinks into a floating Liquid Glass capsule on scroll, and a floating iOS 27 tab bar at the bottom on phones. A page can put a control of its own beside it that joins the minimized bar on scroll.",
       "files": [
         {
           "path": "components/blocks/app-bar/accessory.tsx",
           "type": "registry:component",
           "target": "@components/blocks/app-bar/accessory.tsx"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
         },
         {
           "path": "components/blocks/app-bar/app-bar.tsx",

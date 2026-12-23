@@ -4,6 +4,7 @@ import * as React from "react"
 import { createPortal } from "react-dom"
 import { cn } from "cn"
 
+import { useIsMobileLayout } from "@/hooks/use-mobile"
 import { LiquidGlassConfig } from "@/components/ui/liquid-glass-provider"
 import {
   LiquidOpaqueSurface,
@@ -12,13 +13,14 @@ import {
   OverGlass,
 } from "@/components/ui/liquid-surface"
 
-import { BAR_SHADOW, useDesktopEntries } from "./shared"
+import { BAR_KEEP, BAR_SHADOW } from "./shared"
 
 export type AppBarAccessoryPlacement = "center" | "end"
 
-/** What a phone tab bar offers to the accessories of the page. */
+/** What an `AppBar` offers to the accessories of the page. */
 export interface AppBarHost {
-  slots: Record<AppBarAccessoryPlacement, HTMLElement>
+  /** Where they go in the top bar of desktop, and in the tab bar of phones. */
+  slots: Record<"desktop" | "mobile", Record<AppBarAccessoryPlacement, HTMLElement>>
   glass: boolean
   disableMotion: boolean
   /** Tells the bar that it has an accessory; returns the way to take it back. */
@@ -130,11 +132,26 @@ export function AppBarDetached({
   )
 }
 
+/** The same button among the `actions` of the desktop bar, on the glass they share. */
+export function AppBarInlineButton({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="app-bar-detached"
+      className={cn(
+        "relative flex size-8 shrink-0 items-center justify-center rounded-full *:min-w-0 **:data-[slot=app-bar-tab-label]:sr-only",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 export interface AppBarAccessoryProps
   extends Omit<React.ComponentProps<"div">, "title"> {
   /**
-   * `center`: above the tab bar, and between its two ends once minimized. `end`: a round button of
-   * its own beside the tab bar at all times, usually an `<AppBarTab>`.
+   * `center`: above the phone tab bar and below the desktop bar, and between the two ends of either
+   * once minimized. `end`: a round button that is there at all times, beside the tab bar or among the
+   * `actions` of the desktop bar; usually an `<AppBarTab>`.
    * @default "center"
    */
   placement?: AppBarAccessoryPlacement
@@ -144,13 +161,14 @@ export interface AppBarAccessoryProps
    * Without a title they keep the middle to themselves. Only for `center`.
    */
   title?: React.ReactNode
+  /** Only in the desktop bar or only on the phone tab bar. Both by default. */
+  show?: "desktop" | "mobile"
 }
 
 /**
- * A page's own control on the phone tab bar, like the "Now Playing" bar of iOS Music. Render it
- * anywhere in the page: it floats above the tab bar, and scrolling down minimizes the tab bar to the
- * icon of the current page with the accessory beside it. Gone with the page that renders it. A page
- * can have one at each `placement`.
+ * A page's own control on the `AppBar`, like the "Now Playing" bar of iOS Music. Render it anywhere
+ * in the page: it floats above the phone tab bar and below the desktop bar, and scrolling down
+ * minimizes the bar to the current page with the accessory beside it. Gone with the page that renders it. A page can have one at each `placement`.
  *
  * Inside it, `group-data-minimized/app-bar:` styles the minimized state, and `--app-bar-minimized`
  * runs from 0 to 1 along with the animation.
@@ -158,49 +176,46 @@ export interface AppBarAccessoryProps
 export function AppBarAccessory({
   placement = "center",
   title,
+  show,
   className,
   children,
   ...props
 }: AppBarAccessoryProps) {
   const host = React.useSyncExternalStore(subscribe, getHost, getServerHost)
+  const mobile = useIsMobileLayout()
+  const shown = mobile !== null && (!show || (show === "mobile") === mobile)
   const attach = host?.attach
   // Before the paint, so a page that follows another with an accessory finds the bar as it was
-  React.useLayoutEffect(() => attach?.(placement), [attach, placement])
-  const desktopEntries = useDesktopEntries()
+  React.useLayoutEffect(
+    () => (shown ? attach?.(placement) : undefined),
+    [attach, placement, shown]
+  )
 
-  if (!host) return null
+  // In the page from the server on, so that its room is there on the first paint (see `APP_BAR_CSS`)
+  const mark =
+    placement === "center" ? (
+      <span hidden data-slot="app-bar-accessory-mark" data-show={show} />
+    ) : null
+  if (!host || !shown) return mark
   const { glass, disableMotion } = host
 
-  if (placement === "end") {
-    return createPortal(
-      <LiquidGlassConfig glass={glass} disableMotion={disableMotion || undefined}>
-        <AppBarDetached
-          key={desktopEntries}
-          glass={glass}
-          disableMotion={disableMotion}
-          className={className}
-          {...props}
-        >
-          {children}
-        </AppBarDetached>
-      </LiquidGlassConfig>,
-      host.slots.end
-    )
-  }
-
-  const split = title != null
-
-  return createPortal(
-    <LiquidGlassConfig glass={glass} disableMotion={disableMotion || undefined}>
-      {/* Remounted on the way to desktop, which closes whatever was opened from it */}
-      <div key={desktopEntries} className="contents not-last:hidden">
+  let accessory: React.ReactNode
+  if (placement === "center") {
+    const split = title != null
+    // A sticky bar loses what is painted on it when iOS bounces, a fixed one does not
+    const keep = !mobile && BAR_KEEP
+    accessory = (
+      <div className="contents not-last:hidden">
         {split ? (
           <Piece
             data-slot="app-bar-accessory-title"
             glass={glass}
             disableMotion={disableMotion}
             fade="opacity-[calc((var(--app-bar-drop)-0.18)*8)]"
-            className="pointer-events-none absolute flex h-[50px] items-center justify-center px-4 text-[14px] font-semibold group-data-minimized/app-bar:pointer-events-auto"
+            className={cn(
+              "pointer-events-none absolute flex h-[50px] items-center justify-center px-4 text-[14px] font-semibold group-data-minimized/app-bar:pointer-events-auto",
+              keep
+            )}
           >
             <span className="truncate opacity-[calc((var(--app-bar-drop)-0.65)*4)]">{title}</span>
           </Piece>
@@ -212,6 +227,7 @@ export function AppBarAccessory({
           disableMotion={disableMotion}
           className={cn(
             "absolute flex h-[50px] items-center p-1.5 text-[14px]",
+            keep,
             className
           )}
           {...props}
@@ -228,7 +244,39 @@ export function AppBarAccessory({
           )}
         </Piece>
       </div>
-    </LiquidGlassConfig>,
-    host.slots.center
+    )
+  } else if (mobile) {
+    accessory = (
+      <AppBarDetached
+        glass={glass}
+        disableMotion={disableMotion}
+        className={className}
+        {...props}
+      >
+        {children}
+      </AppBarDetached>
+    )
+  } else {
+    accessory = (
+      <OverGlass enabled opaque={!glass}>
+        <AppBarInlineButton className={className} {...props}>
+          {children}
+        </AppBarInlineButton>
+      </OverGlass>
+    )
+  }
+
+  // The other bar is another container, and there everything starts anew: whatever was opened from
+  // the accessory closes, instead of staying behind without its trigger
+  return (
+    <>
+      {mark}
+      {createPortal(
+        <LiquidGlassConfig glass={glass} disableMotion={disableMotion || undefined}>
+          {accessory}
+        </LiquidGlassConfig>,
+        host.slots[mobile ? "mobile" : "desktop"][placement]
+      )}
+    </>
   )
 }

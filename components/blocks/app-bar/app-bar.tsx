@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { MenuIcon } from "lucide-react"
+import { ChevronRightIcon, MenuIcon } from "lucide-react"
 
 import {
   LiquidGlassComponentConfig,
@@ -25,12 +25,19 @@ import {
   type AppBarAccessoryPlacement,
 } from "./accessory"
 import { APP_BAR_MESSAGES, type AppBarMessages } from "./messages"
-import { BAR_SHADOW, useDesktopEntries } from "./shared"
+import {
+  BAR_FADE,
+  BAR_INSET_END,
+  BAR_INSET_START,
+  BAR_KEEP,
+  BAR_SHADOW,
+  useDesktopEntries,
+} from "./shared"
 
 export interface AppBarItem {
   href: string
   label: React.ReactNode
-  /** Shown in the phone tab bar. */
+  /** Shown in the phone tab bar, and in the minimized desktop bar for a `detached` item. */
   icon?: React.ReactNode
   /** Only on desktop (top bar) or only on phones (tab bar). Both by default. */
   show?: "desktop" | "mobile"
@@ -39,7 +46,7 @@ export interface AppBarItem {
   /**
    * Phones: an ordinary tab that splits off when the bar is minimized, as a round icon button at
    * the end of the row (e.g. search), as in iOS 27. `"always"` sets it apart from the open bar too,
-   * as in iOS 26. An ordinary link on desktop.
+   * as in iOS 26. On desktop an ordinary link, of which the icon stays when the bar is minimized.
    */
   detached?: boolean | "always"
   /** Current only on this exact path, not on pages below it. */
@@ -118,28 +125,52 @@ export interface AppBarProps {
  * An accessory with a title draws back towards the end, down to a round button with its icon, and
  * the title's own glass grows into the room it leaves. That starts out invisible at the size it ends
  * up with, not at none: glass that never outgrows its canvas needs no new one halfway.
+ *
+ * The desktop bar is the same upside down: the accessory hangs below it, and the header is taller by
+ * as much from the first paint on (`app-bar-accessory-mark` is in the page of the server already).
+ * First the glass of the bar draws back to the logo and the current link, off the `actions`, which
+ * have their own by then. Only after that does the accessory come up between the two, so they never
+ * run into each other: `--app-bar-fold` slows down into its end (from `--app-bar-early`) and
+ * `--app-bar-drop` starts slowly (from `--app-bar-late`). Both ends are as wide as their content, so `useBarWidths` measures them:
+ * `--app-bar-lead` is the width of the minimized bar, `--app-bar-tail` that of the actions with the
+ * gap before them. `--app-bar-place` and `--app-bar-middle` are where the accessory ends up and how
+ * wide: in the center of the bar, unless one of the ends is in the way.
  */
 const APP_BAR_CSS = `
 @property --app-bar-minimized{syntax:"<number>";inherits:true;initial-value:0}
 @property --app-bar-ends{syntax:"<number>";inherits:true;initial-value:0}
 :root{--app-bar-bottom:0px;--app-bar-accessory:0px;--app-bar-inset:max(12px,calc(env(safe-area-inset-bottom) - 10px))}
 @media (max-width:767.98px){
-:root:has([data-slot=app-bar-accessory]){--app-bar-accessory:60px}
+:root:has([data-slot=app-bar-accessory-mark]:not([data-show=desktop])){--app-bar-accessory:60px}
 :root:has([data-slot=app-bar-tab-bar]){--app-bar-bottom:calc(62px + 12px + var(--app-bar-accessory) + var(--app-bar-inset))}
 body:has([data-slot=app-bar-tab-bar][data-reserve-space]){padding-top:env(safe-area-inset-top);padding-bottom:var(--app-bar-bottom)}
 :root:has([data-open][data-swipe-direction=down],[data-open][data-slot=sheet-content][data-side=bottom]) [data-slot=app-bar-tab-bar]{translate:0 calc(100% + 24px + var(--app-bar-accessory))}
 }
+@media (min-width:768px){
+:root:has([data-slot=app-bar-accessory-mark]:not([data-show=mobile])) [data-slot=app-bar]{padding-bottom:calc(0.75rem + 58px)}
+}
 [data-slot=app-bar-dock]{--app-bar-open:calc(100cqw - var(--app-bar-ends)*70px);--app-bar-fold:min(1,var(--app-bar-minimized)*1.5);--app-bar-drop:max(0,(var(--app-bar-minimized) - 0.3)/0.7);--app-bar-side:calc((var(--app-bar-ends) + var(--app-bar-splits))*58px);--app-bar-yield:calc(min(1,var(--app-bar-drop)*1.5)*(100% - var(--app-bar-side) - 50px))}
 [data-slot=app-bar-tabs]{width:calc(var(--app-bar-open) - var(--app-bar-fold)*(var(--app-bar-open) - 50px));height:calc(62px - var(--app-bar-fold)*12px)}
 [data-slot=app-bar-row]{width:var(--app-bar-open);opacity:calc(1 - var(--app-bar-fold)*4)}
-[data-slot=app-bar-expand]{opacity:calc(var(--app-bar-fold)*4);inset-inline-start:calc((1 - var(--app-bar-fold))*(var(--app-bar-from,25px) - 25px));translate:0 calc((1 - var(--app-bar-fold))*-13px)}
-[data-slot=app-bar-detached]{width:calc(62px - var(--app-bar-fold)*12px);height:calc(62px - var(--app-bar-fold)*12px)}
+[data-slot=app-bar-expand]{opacity:calc(var(--app-bar-fold)*4)}
+[data-slot=app-bar-tabs] [data-slot=app-bar-expand]{inset-inline-start:calc((1 - var(--app-bar-fold))*(var(--app-bar-from,25px) - 25px));translate:0 calc((1 - var(--app-bar-fold))*-13px)}
+[data-slot=app-bar-dock] [data-slot=app-bar-detached]{width:calc(62px - var(--app-bar-fold)*12px);height:calc(62px - var(--app-bar-fold)*12px)}
 [data-slot=app-bar-detached] :is([data-slot=app-bar-link],[data-slot=app-bar-tab])[data-active]{background:none;color:var(--liquid-blue)}
-[data-slot=app-bar-accessory],[data-slot=app-bar-accessory-title]{inset-inline-start:calc(var(--app-bar-drop)*58px);bottom:calc((1 - var(--app-bar-drop))*72px)}
-[data-slot=app-bar-accessory]{inset-inline-end:calc(min(1,var(--app-bar-drop)*3)*var(--app-bar-side))}
-[data-slot=app-bar-accessory][data-splits]{inset-inline-start:var(--app-bar-yield)}
-[data-slot=app-bar-accessory-title]{width:max(var(--app-bar-yield) - 8px - var(--app-bar-drop)*58px,(1 - var(--app-bar-drop)*10)*(100% - var(--app-bar-side) - 116px))}
+[data-slot=app-bar-dock] :is([data-slot=app-bar-accessory],[data-slot=app-bar-accessory-title]){inset-inline-start:calc(var(--app-bar-drop)*58px);bottom:calc((1 - var(--app-bar-drop))*72px)}
+[data-slot=app-bar-dock] [data-slot=app-bar-accessory]{inset-inline-end:calc(min(1,var(--app-bar-drop)*3)*var(--app-bar-side))}
+[data-slot=app-bar-dock] [data-slot=app-bar-accessory][data-splits]{inset-inline-start:var(--app-bar-yield)}
+[data-slot=app-bar-dock] [data-slot=app-bar-accessory-title]{width:max(var(--app-bar-yield) - 8px - var(--app-bar-drop)*58px,(1 - var(--app-bar-drop)*10)*(100% - var(--app-bar-side) - 116px))}
 [data-slot=app-bar-accessory-control]{mask-image:linear-gradient(to var(--app-bar-end),#000 38px,rgb(0 0 0/calc(1 - var(--app-bar-drop)*3)) 38px)}
+[data-slot=app-bar-surface]{--app-bar-early:min(1,var(--app-bar-minimized)*1.7);--app-bar-late:max(0,(var(--app-bar-minimized) - 0.3)/0.7);--app-bar-fold:calc(var(--app-bar-early)*(2 - var(--app-bar-early)));--app-bar-drop:calc(var(--app-bar-late)*var(--app-bar-late)*(2 - var(--app-bar-late)));--app-bar-aside:calc(var(--app-bar-tail) + var(--app-bar-splits)*58px);--app-bar-room:var(--app-bar-aside);--app-bar-rest:min(448px,100%);--app-bar-middle:max(160px,min(448px,100% - var(--app-bar-lead) - 8px - var(--app-bar-room)));--app-bar-place:max(var(--app-bar-lead) + 8px,min((100% - var(--app-bar-middle))/2,100% - var(--app-bar-room) - var(--app-bar-middle)));--app-bar-from-rest:calc((100% - var(--app-bar-rest))/2 + min(1,var(--app-bar-drop)*5)*(var(--app-bar-place) - (100% - var(--app-bar-rest))/2));--app-bar-yield:calc((100% - var(--app-bar-rest))/2 + var(--app-bar-drop)*(100% - var(--app-bar-aside) - 50px - (100% - var(--app-bar-rest))/2))}
+[data-slot=app-bar-surface]:has([data-slot=app-bar-accessory][data-splits]){--app-bar-room:calc(var(--app-bar-aside) + 58px)}
+[data-slot=app-bar-surface]>[data-app-bar-body]{inset-inline-end:calc(var(--app-bar-fold)*(100% - var(--app-bar-lead)));inset-block:calc(var(--app-bar-fold)*3px)}
+[data-slot=app-bar-surface] [data-slot=app-bar-list]{opacity:calc(1 - var(--app-bar-fold)*4);inset-inline-start:calc(var(--app-bar-fold)*var(--app-bar-link,0px)*-1)}
+[data-slot=app-bar-surface] [data-slot=app-bar-expand]{inset-inline-start:calc((1 - var(--app-bar-fold))*var(--app-bar-link,0px) - var(--app-bar-fold)*var(--app-bar-tuck,0px))}
+[data-slot=app-bar-surface] [data-slot=app-bar-tail]{inset-inline-end:calc(var(--app-bar-fold)*-1px)}
+[data-slot=app-bar-surface] :is([data-slot=app-bar-accessory],[data-slot=app-bar-accessory-title]){top:calc(64px - var(--app-bar-drop)*61px);inset-inline-start:var(--app-bar-from-rest)}
+[data-slot=app-bar-surface] [data-slot=app-bar-accessory]{width:calc(var(--app-bar-rest) + min(1,var(--app-bar-drop)*5)*(var(--app-bar-middle) - var(--app-bar-rest)))}
+[data-slot=app-bar-surface] [data-slot=app-bar-accessory][data-splits]{inset-inline-start:var(--app-bar-yield);width:calc(var(--app-bar-rest) - var(--app-bar-drop)*(var(--app-bar-rest) - 50px))}
+[data-slot=app-bar-surface] [data-slot=app-bar-accessory-title]{width:max(min(var(--app-bar-middle),var(--app-bar-yield) - 8px - var(--app-bar-from-rest)),(1 - var(--app-bar-drop)*10)*var(--app-bar-middle))}
 [data-slot=app-bar]{container-type:scroll-state}
 [data-slot=app-bar]>*{--app-bar-scrolled:0}
 [data-slot=app-bar][data-scrolled]>*{--app-bar-scrolled:1}
@@ -153,34 +184,6 @@ body:has([data-slot=app-bar-tab-bar][data-reserve-space]){padding-top:env(safe-a
 @keyframes app-bar-fade{from{opacity:0}to{opacity:1}}
 @keyframes app-bar-inset{from{translate:0}to{translate:var(--app-bar-shift)}}`
 
-/**
- * Everything that changes with `--app-bar-scrolled` shares one timing and only
- * touches `opacity` / `translate`: no layout per frame, and the browser can run
- * it off the main thread.
- */
-const BAR_TIMING =
-  "duration-400 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
-
-const BAR_FADE = cn("opacity-(--app-bar-scrolled) transition-opacity", BAR_TIMING)
-
-/** Content moves in from the capsule's round ends. */
-const BAR_INSET_START = cn(
-  "translate-x-[calc(var(--app-bar-scrolled)*var(--app-bar-shift))] transition-[translate] [--app-bar-shift:20px] rtl:[--app-bar-shift:-20px]",
-  BAR_TIMING
-)
-const BAR_INSET_END = cn(
-  "translate-x-[calc(var(--app-bar-scrolled)*var(--app-bar-shift))] transition-[translate] [--app-bar-shift:-10px] rtl:[--app-bar-shift:10px]",
-  BAR_TIMING
-)
-
-/**
- * When the page bounces at its end, iOS takes a sticky bar to be above the screen and lets go of
- * everything painted on it: for a moment there is only an empty capsule. What reaches down into the
- * screen is kept, so each part of the bar has an invisible tail, longer than the bounce goes.
- */
-const BAR_KEEP =
-  "supports-[-webkit-touch-callout:none]:after:pointer-events-none supports-[-webkit-touch-callout:none]:after:absolute supports-[-webkit-touch-callout:none]:after:start-0 supports-[-webkit-touch-callout:none]:after:top-full supports-[-webkit-touch-callout:none]:after:h-[min(320px,40dvh)] supports-[-webkit-touch-callout:none]:after:w-px"
-
 /** Same label colors as `TabsTrigger`. */
 const ITEM_TEXT =
   "text-neutral-600 hover:text-neutral-950 data-active:font-semibold data-active:text-neutral-950 dark:text-white/70 dark:hover:text-white dark:data-active:text-white"
@@ -189,6 +192,8 @@ const TAB_CELL = cn(
   "relative z-10 flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[10px] leading-tight font-medium outline-none select-none [-webkit-touch-callout:none]",
   "transition-colors duration-200 ease-out focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  // At the end of the desktop bar, like the icon buttons there
+  "md:hover:bg-(--liquid-fill-bordered-mac) md:active:bg-(--liquid-fill-bordered-mac-pressed) md:[&_svg:not([class*='size-'])]:size-4",
   ITEM_TEXT
 )
 
@@ -217,7 +222,8 @@ function findCurrent(items: readonly AppBarItem[], pathname: string) {
  * Site navigation that changes place with the viewport: a top bar on desktop
  * (full width at the top of the page, a floating glass capsule once scrolled),
  * a floating iOS 27 tab bar at the bottom on phones. One list of links feeds
- * both; the current one carries the same liquid indicator as `Tabs`.
+ * both; the current one carries the same liquid indicator as `Tabs`. On a page with an
+ * `<AppBarAccessory>`, both minimize on the way down to make room for it.
  *
  * Render it as a direct child of the page's scroll content, before the content:
  * the top bar is sticky.
@@ -272,6 +278,31 @@ function AppBarRoot({
     return () => clearTimeout(timeout)
   }, [pending])
 
+  // Where the accessories of the page go. One is only in the bar that is showing, so this is the
+  // number of those in either.
+  const [accessories, setAccessories] = React.useState({ center: 0, end: 0 })
+  const attach = React.useCallback((placement: AppBarAccessoryPlacement) => {
+    const add = (count: number) =>
+      setAccessories((counts) => ({ ...counts, [placement]: counts[placement] + count }))
+    add(1)
+    return () => add(-1)
+  }, [])
+  const desktop = useSlots()
+  const mobile = useSlots()
+  const desktopSlots = desktop.slots
+  const mobileSlots = mobile.slots
+  React.useEffect(() => {
+    if (!desktopSlots || !mobileSlots) return
+    return registerAppBarHost({
+      slots: { desktop: desktopSlots, mobile: mobileSlots },
+      glass,
+      disableMotion: reduceMotion,
+      attach,
+    })
+  }, [attach, desktopSlots, glass, mobileSlots, reduceMotion])
+  const hasAccessory = accessories.center + accessories.end > 0
+  const [minimized, expand] = useMinimizeOnScroll(hasAccessory, pathname, sentinelRef)
+
   const navigation = {
     label: t.label,
     current,
@@ -280,6 +311,15 @@ function AppBarRoot({
     linkComponent,
     onNavigate: setPending,
   }
+
+  const links = items.filter((item) => item.show !== "mobile")
+  const splitting = hasAccessory ? links.filter((item) => item.detached && item.icon) : []
+  const shownLink = useShownItem(
+    links.filter((item) => !splitting.includes(item)),
+    navigation.active
+  )
+  const surfaceRef = useBarWidths(shownLink?.href, minimized, hasAccessory, brand != null)
+  const tailGlass = "-inset-x-[9px] inset-y-[calc((100%-50px)/2)] opacity-[calc(var(--app-bar-fold)*12)]"
 
   return (
     <>
@@ -298,15 +338,25 @@ function AppBarRoot({
         )}
       >
         <div
-          className="pointer-events-auto relative isolate flex h-14 items-center gap-4 rounded-full"
+          ref={surfaceRef}
+          data-slot="app-bar-surface"
+          data-minimized={minimized ? "" : undefined}
+          style={{ "--app-bar-splits": splitting.length } as React.CSSProperties}
+          className={cn(
+            // Minimized, the page can be reached between the pieces
+            "group/app-bar pointer-events-auto relative isolate flex h-14 items-center gap-4 rounded-full data-minimized:pointer-events-none",
+            "[--app-bar-minimized:0] data-minimized:[--app-bar-minimized:1] [transition:--app-bar-minimized_650ms_cubic-bezier(0.4,0,0.15,1)] motion-reduce:[transition:none]",
+            reduceMotion && "[transition:none]"
+          )}
           {...liquidOpaqueSurfaceProps(!glass)}
         >
           <LiquidOpaqueSurface enabled={!glass}>
             <div
               aria-hidden="true"
+              data-app-bar-body=""
               data-app-bar-scroll={reduceMotion ? undefined : "fade"}
               className={cn(
-                "pointer-events-none absolute inset-0 -z-10 rounded-[inherit]",
+                "absolute inset-0 -z-10 rounded-[inherit] group-data-minimized/app-bar:pointer-events-auto",
                 BAR_KEEP,
                 BAR_SHADOW,
                 BAR_FADE,
@@ -315,46 +365,146 @@ function AppBarRoot({
             />
             <LiquidSurfaceBackdrop
               size="menu"
-              radius={28}
+              radius="auto"
+              data-app-bar-body=""
               data-app-bar-scroll={reduceMotion ? undefined : "fade"}
               className={cn(BAR_FADE, reduceMotion && "transition-none")}
             />
             <OverGlass enabled opaque={!glass}>
               {brand ? (
                 <div
+                  data-slot="app-bar-brand"
                   data-app-bar-scroll={reduceMotion ? undefined : "inset"}
-                  className={cn("relative flex shrink-0", BAR_KEEP, BAR_INSET_START, reduceMotion && "transition-none")}
+                  className={cn("pointer-events-auto relative flex shrink-0", BAR_KEEP, BAR_INSET_START, reduceMotion && "transition-none")}
                 >
                   {brand}
                 </div>
               ) : null}
               <TopNavigation
                 {...navigation}
-                items={items.filter((item) => item.show !== "mobile")}
+                items={links}
+                shown={shownLink}
+                foldable={hasAccessory}
+                folded={minimized}
+                onExpand={expand}
               />
-              {actions ? (
-                <div
-                  data-app-bar-scroll={reduceMotion ? undefined : "inset"}
-                  className={cn("relative flex shrink-0 items-center gap-2", BAR_KEEP, BAR_INSET_END, reduceMotion && "transition-none")}
+              <div ref={desktop.center} data-slot="app-bar-accessory-slot" className="contents" />
+              {splitting.map((item, index) => (
+                <AppBarDetached
+                  key={item.href}
+                  splits
+                  glass={glass}
+                  disableMotion={reduceMotion}
+                  inert={!minimized}
+                  style={{
+                    insetInlineEnd: `calc(var(--app-bar-tail) + ${58 * (splitting.length - 1 - index)}px)`,
+                  }}
+                  className={cn(
+                    "pointer-events-none absolute top-[3px] size-[50px] group-data-minimized/app-bar:pointer-events-auto",
+                    BAR_KEEP
+                  )}
                 >
-                  {actions}
-                </div>
-              ) : null}
+                  <DetachedLink {...navigation} item={item} />
+                </AppBarDetached>
+              ))}
+              <div
+                data-slot="app-bar-tail"
+                data-app-bar-scroll={reduceMotion ? undefined : "inset"}
+                className={cn(
+                  "pointer-events-auto relative isolate flex shrink-0 items-center gap-2 rounded-full",
+                  BAR_KEEP,
+                  BAR_INSET_END,
+                  reduceMotion && "transition-none",
+                  !actions && !accessories.end && "hidden"
+                )}
+              >
+                {hasAccessory ? (
+                  <>
+                    <div
+                      aria-hidden="true"
+                      className={cn("absolute -z-10 rounded-[inherit]", BAR_SHADOW, tailGlass)}
+                    />
+                    <LiquidSurfaceBackdrop size="menu" radius="auto" className={tailGlass} />
+                  </>
+                ) : null}
+                <div ref={desktop.end} data-slot="app-bar-end-slot" className="contents" />
+                {actions}
+              </div>
             </OverGlass>
           </LiquidOpaqueSurface>
         </div>
       </header>
       <TabBar
         {...navigation}
-        pathname={pathname}
-        sentinelRef={sentinelRef}
         items={items.filter((item) => item.show !== "desktop")}
+        accessories={accessories}
+        centerRef={mobile.center}
+        endRef={mobile.end}
+        minimized={minimized}
+        onExpand={expand}
         lastCell={tabBarEnd}
         reserveSpace={reserveSpace}
         className={tabBarClassName}
       />
     </>
   )
+}
+
+/** Where a bar takes the accessories of the page, once it is there. */
+function useSlots() {
+  const [center, setCenter] = React.useState<HTMLElement | null>(null)
+  const [end, setEnd] = React.useState<HTMLElement | null>(null)
+  const slots = React.useMemo(() => (center && end ? { center, end } : null), [center, end])
+  return { slots, center: setCenter, end: setEnd }
+}
+
+/** The active one of `items`. On the page of none of them (a detached one), the last that was. */
+function useShownItem(items: readonly AppBarItem[], active: string | undefined) {
+  const [shown, setShown] = React.useState(active)
+  if (shown !== active && items.some((item) => item.href === active)) setShown(active)
+  return items.find((item) => item.href === shown)
+}
+
+/** Measures the two ends of the desktop bar that its accessory goes between, see `APP_BAR_CSS`. */
+function useBarWidths(
+  shown: string | undefined,
+  minimized: boolean,
+  hasAccessory: boolean,
+  hasBrand: boolean
+) {
+  const surfaceRef = React.useRef<HTMLDivElement>(null)
+  // Again when it folds: the row of links may have been scrolled since
+  React.useLayoutEffect(() => {
+    const surface = surfaceRef.current
+    if (!surface || !hasAccessory) return
+    const find = (slot: string) => surface.querySelector<HTMLElement>(`[data-slot="${slot}"]`)
+    const brand = hasBrand ? find("app-bar-brand") : null
+    const list = find("app-bar-list")
+    const current = find("app-bar-expand")
+    const tail = find("app-bar-tail")
+    const measure = () => {
+      const set = (name: string, width: number) =>
+        surface.style.setProperty(`--app-bar-${name}`, `${width}px`)
+      // The current link is 9px from the end of its glass, all around; a logo has 20px before it
+      set("lead", (brand ? 20 + brand.offsetWidth + 16 : 9) + (current?.offsetWidth ?? 0) + 9)
+      set("tuck", brand ? 0 : 11)
+      set("tail", tail?.offsetWidth ? tail.offsetWidth + 18 + 8 : 0)
+      const link = [...(list?.children ?? [])].find(
+        (child) => child instanceof HTMLElement && child.dataset.href === shown
+      )
+      if (!list || !(link instanceof HTMLElement)) return set("link", 0)
+      const offset =
+        getComputedStyle(list).direction === "rtl"
+          ? list.offsetWidth - link.offsetLeft - link.offsetWidth
+          : link.offsetLeft
+      set("link", Math.max(0, offset - Math.abs(list.parentElement?.scrollLeft ?? 0)))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    for (const part of [brand, list, current, tail]) if (part) observer.observe(part)
+    return () => observer.disconnect()
+  }, [hasAccessory, hasBrand, minimized, shown])
+  return surfaceRef
 }
 
 /**
@@ -484,9 +634,21 @@ function useNavigationIndicator(
   }
 }
 
-function TopNavigation(props: NavigationProps) {
+function TopNavigation({
+  shown,
+  foldable,
+  folded,
+  onExpand,
+  ...props
+}: NavigationProps & {
+  /** What is left of the links once they are folded. */
+  shown: AppBarItem | undefined
+  foldable: boolean
+  folded: boolean
+  onExpand: () => void
+}) {
   const reduceMotion = useLiquidReducedMotion()
-  const navRef = React.useRef<HTMLElement>(null)
+  const viewportRef = React.useRef<HTMLDivElement>(null)
   // Too many links for the width: the row scrolls, and dragging means scrolling.
   const [overflowing, setOverflowing] = React.useState(false)
   const { listRef, listProps, children } = useNavigationIndicator(props, {
@@ -501,60 +663,152 @@ function TopNavigation(props: NavigationProps) {
   })
 
   React.useEffect(() => {
-    const nav = navRef.current
+    const viewport = viewportRef.current
     const list = listRef.current
-    if (!nav || !list) return
+    if (!viewport || !list) return
     const observer = new ResizeObserver(() =>
-      setOverflowing(list.offsetWidth > nav.clientWidth)
+      setOverflowing(list.offsetWidth > viewport.clientWidth)
     )
-    observer.observe(nav)
+    observer.observe(viewport)
     observer.observe(list)
     return () => observer.disconnect()
   }, [listRef])
 
   return (
     <nav
-      ref={navRef}
       aria-label={props.label}
       data-app-bar-scroll={reduceMotion ? undefined : "inset"}
       className={cn(
         // The end margin is the room both insets take up once scrolled
         "relative me-[30px] min-w-0 flex-1",
+        BAR_KEEP,
         BAR_INSET_START,
-        reduceMotion && "transition-none",
-        overflowing
-          ? "overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
-          : BAR_KEEP
+        reduceMotion && "transition-none"
       )}
     >
       <div
-        ref={listRef}
-        data-slot="app-bar-list"
+        ref={viewportRef}
+        inert={folded}
         className={cn(
-          "relative isolate flex w-max items-center gap-1",
-          !overflowing && "touch-pan-y"
+          overflowing && "overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
         )}
-        {...listProps}
       >
-        {children}
+        <div
+          ref={listRef}
+          data-slot="app-bar-list"
+          className={cn(
+            "relative isolate flex w-max items-center gap-1",
+            !overflowing && "touch-pan-y"
+          )}
+          {...listProps}
+        >
+          {children}
+        </div>
       </div>
+      {foldable ? (
+        <ExpandButton
+          listRef={listRef}
+          minimized={folded}
+          onExpand={onExpand}
+          className="top-0 flex h-8 items-center gap-1 bg-(--liquid-fill-bordered-mac) px-3.5 text-[14px] font-semibold whitespace-nowrap hover:bg-(--liquid-fill-bordered-mac-hover) [&_svg:not([class*='size-'])]:size-4"
+        >
+          {shown ? (
+            <>
+              {shown.label}
+              <ChevronRightIcon className="-me-1 size-3.5 opacity-50 rtl:rotate-180" />
+            </>
+          ) : (
+            <MenuIcon />
+          )}
+        </ExpandButton>
+      ) : null}
     </nav>
   )
 }
 
-/** How far the page scrolls down before the tab bar answers. */
+/** What the minimized navigation of either bar has become: brings the links back. */
+function ExpandButton({
+  listRef,
+  minimized,
+  onExpand,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"button"> & {
+  listRef: React.RefObject<HTMLElement | null>
+  minimized: boolean
+  onExpand: () => void
+}) {
+  const t = useLiquidGlassTranslation("appBar", APP_BAR_MESSAGES)
+  return (
+    <button
+      type="button"
+      data-slot="app-bar-expand"
+      aria-expanded={minimized ? false : undefined}
+      inert={!minimized}
+      className={cn(
+        "pointer-events-auto absolute cursor-pointer rounded-full text-neutral-950 outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 dark:text-white",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+        className
+      )}
+      onClick={(event) => {
+        onExpand()
+        // From the keyboard: on to the links that have come back
+        if (event.detail === 0) {
+          requestAnimationFrame(() =>
+            (
+              listRef.current?.querySelector<HTMLElement>("[data-active]") ??
+              listRef.current?.querySelector("a")
+            )?.focus()
+          )
+        }
+      }}
+      {...props}
+    >
+      {children}
+      <span className="sr-only">{t.expand}</span>
+    </button>
+  )
+}
+
+/** A link that has been set apart from the others, as an icon. */
+function DetachedLink({
+  item,
+  active,
+  current,
+  linkComponent: Link,
+  onNavigate,
+}: Omit<NavigationProps, "items"> & { item: AppBarItem }) {
+  return (
+    <Link
+      href={item.href}
+      draggable={false}
+      data-slot="app-bar-link"
+      data-href={item.href}
+      data-active={item.href === active ? "" : undefined}
+      aria-current={item.href === current ? "page" : undefined}
+      className={TAB_CELL}
+      onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+        if (!opensElsewhere(event)) onNavigate(item.href)
+      }}
+    >
+      <TabContent icon={item.icon} label={item.label} />
+    </Link>
+  )
+}
+
+/** How far the page scrolls down before the bars answer. */
 const MINIMIZE_TRAVEL = 24
 
 /**
- * Minimizes the tab bar when the page scrolls down. As in iOS it stays that way, on the way up and
- * on the next page too, until it is tapped or someone has scrolled back to the very top. Listens to
+ * Minimizes both bars when the page scrolls down. As in iOS they stay that way, on the way up and
+ * on the next page too, until one is tapped or someone has scrolled back to the very top. Listens to
  * whichever element scrolls the bar's own page.
  */
 function useMinimizeOnScroll(
   enabled: boolean,
   pathname: string | null | undefined,
-  sentinelRef: React.RefObject<HTMLElement | null>,
-  listRef: React.RefObject<HTMLElement | null>
+  sentinelRef: React.RefObject<HTMLElement | null>
 ) {
   const [minimized, setMinimized] = React.useState(false)
   const travel = React.useRef(0)
@@ -591,7 +845,7 @@ function useMinimizeOnScroll(
       } else if (
         travel.current > MINIMIZE_TRAVEL &&
         // Someone is moving through the links with the keyboard
-        !listRef.current?.querySelector(":focus-visible")
+        !document.activeElement?.matches('[data-slot="app-bar-list"] :focus-visible')
       ) {
         setMinimized(true)
       }
@@ -601,7 +855,7 @@ function useMinimizeOnScroll(
       document.removeEventListener("scroll", onScroll, { capture: true })
       setMinimized(false)
     }
-  }, [enabled, listRef, sentinelRef])
+  }, [enabled, sentinelRef])
 
   const expand = React.useCallback(() => {
     travel.current = 0
@@ -615,24 +869,29 @@ function TabBar({
   lastCell,
   reserveSpace,
   className,
-  pathname,
-  sentinelRef,
+  accessories,
+  centerRef,
+  endRef,
+  minimized,
+  onExpand,
   items: allItems,
   ...navigation
 }: NavigationProps & {
   lastCell?: React.ReactNode
   reserveSpace: boolean
   className?: string
-  pathname: string | null | undefined
-  sentinelRef: React.RefObject<HTMLElement | null>
+  accessories: Record<AppBarAccessoryPlacement, number>
+  centerRef: React.Ref<HTMLDivElement>
+  endRef: React.Ref<HTMLDivElement>
+  minimized: boolean
+  onExpand: () => void
 }) {
   const reduceMotion = useLiquidReducedMotion()
-  const t = useLiquidGlassTranslation("appBar", APP_BAR_MESSAGES)
   const items = allItems.filter((item) => item.detached !== "always")
   const splitting = items.filter((item) => item.detached)
   const apart = allItems.filter((item) => item.detached === "always")
   const props = { ...navigation, items }
-  const { glass, active, current, linkComponent: Link, onNavigate } = props
+  const { glass, active } = props
   const desktopEntries = useDesktopEntries()
   const { listRef, listProps, children } = useNavigationIndicator(props, {
     swell: { padX: 12, padY: 12 },
@@ -642,39 +901,7 @@ function TabBar({
     itemClassName: TAB_CELL,
   })
 
-  const [center, setCenter] = React.useState<HTMLElement | null>(null)
-  const [end, setEnd] = React.useState<HTMLElement | null>(null)
-  const [accessories, setAccessories] = React.useState({ center: 0, end: 0 })
-  const attach = React.useCallback((placement: AppBarAccessoryPlacement) => {
-    const add = (count: number) =>
-      setAccessories((counts) => ({ ...counts, [placement]: counts[placement] + count }))
-    add(1)
-    return () => add(-1)
-  }, [])
-  React.useEffect(() => {
-    if (!center || !end) return
-    return registerAppBarHost({
-      slots: { center, end },
-      glass,
-      disableMotion: reduceMotion,
-      attach,
-    })
-  }, [attach, center, end, glass, reduceMotion])
-
-  const hasAccessory = accessories.center + accessories.end > 0
-  const [minimized, expand] = useMinimizeOnScroll(
-    hasAccessory,
-    pathname,
-    sentinelRef,
-    listRef
-  )
-
-  // On the page of a detached item, the tabs keep the place they were left at
-  const [shownTab, setShownTab] = React.useState(active)
-  if (shownTab !== active && items.some((item) => item.href === active && !item.detached)) {
-    setShownTab(active)
-  }
-  const tab = items.find((item) => item.href === shownTab && !item.detached)
+  const tab = useShownItem(items.filter((item) => !item.detached), active)
 
   // Where the middle of a tab is in the open bar, for its icon to leave from and return to
   const cells = items.length + (lastCell ? 1 : 0)
@@ -683,23 +910,6 @@ function TabBar({
     const share = (from === "start" ? index : cells - index) / cells
     return `6px + (var(--app-bar-open) - 12px) * ${share}`
   }
-
-  const renderDetached = (item: AppBarItem) => (
-    <Link
-      href={item.href}
-      draggable={false}
-      data-slot="app-bar-link"
-      data-href={item.href}
-      data-active={item.href === active ? "" : undefined}
-      aria-current={item.href === current ? "page" : undefined}
-      className={TAB_CELL}
-      onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
-        if (!opensElsewhere(event)) onNavigate(item.href)
-      }}
-    >
-      <TabContent icon={item.icon} label={item.label} />
-    </Link>
-  )
 
   return (
     <nav
@@ -761,42 +971,26 @@ function TabBar({
                   </div>
                 ) : null}
               </div>
-              {hasAccessory ? (
-                <button
-                  type="button"
-                  data-slot="app-bar-expand"
-                  aria-expanded={minimized ? false : undefined}
-                  inert={!minimized}
+              {accessories.center + accessories.end > 0 ? (
+                <ExpandButton
+                  listRef={listRef}
+                  minimized={minimized}
+                  onExpand={onExpand}
                   style={
                     tab &&
                     ({
                       "--app-bar-from": `calc(${middleOf(tab, "start")})`,
                     } as React.CSSProperties)
                   }
-                  className={cn(
-                    "absolute bottom-0 grid size-[50px] cursor-pointer place-items-center rounded-full text-neutral-950 outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 dark:text-white",
-                    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5"
-                  )}
-                  onClick={(event) => {
-                    expand()
-                    // From the keyboard: on to the links that have come back
-                    if (event.detail === 0) {
-                      requestAnimationFrame(() =>
-                        listRef.current
-                          ?.querySelector<HTMLElement>("[data-active], a")
-                          ?.focus()
-                      )
-                    }
-                  }}
+                  className="bottom-0 grid size-[50px] place-items-center [&_svg:not([class*='size-'])]:size-5"
                 >
                   {tab?.icon ?? <MenuIcon />}
-                  <span className="sr-only">{t.expand}</span>
-                </button>
+                </ExpandButton>
               ) : null}
             </OverGlass>
           </LiquidOpaqueSurface>
         </div>
-        <div ref={setCenter} data-slot="app-bar-accessory-slot" className="contents" />
+        <div ref={centerRef} data-slot="app-bar-accessory-slot" className="contents" />
         <div className="absolute end-0 bottom-0 flex items-end gap-2">
           {splitting.map((item, index) => (
             <AppBarDetached
@@ -812,13 +1006,13 @@ function TabBar({
                 } as React.CSSProperties
               }
             >
-              {renderDetached(item)}
+              <DetachedLink {...navigation} item={item} />
             </AppBarDetached>
           ))}
-          <div ref={setEnd} data-slot="app-bar-end-slot" className="contents" />
+          <div ref={endRef} data-slot="app-bar-end-slot" className="contents" />
           {apart.map((item) => (
             <AppBarDetached key={item.href} glass={glass} disableMotion={reduceMotion}>
-              {renderDetached(item)}
+              <DetachedLink {...navigation} item={item} />
             </AppBarDetached>
           ))}
         </div>

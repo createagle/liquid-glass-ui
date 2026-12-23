@@ -1018,7 +1018,7 @@ export const DEMO_META: Record<string, DemoMeta> = {
     tabletHeight: 560,
   },
   'app-bar-accessory': {
-    title: 'Tab Bar Accessory',
+    title: 'Page Accessory',
     filePath: 'components/demos/app-bar-demos.tsx',
     exportName: 'AppBarAccessoryDemo',
     mobileHeight: 720,
