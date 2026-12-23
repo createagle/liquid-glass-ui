@@ -32,6 +32,7 @@ function CodeBlockViewBase({
   extension,
   node,
   getPos,
+  updateAttributes,
   messages: m,
 }: ReactNodeViewProps & { messages: VellumMessages }) {
   const [search, setSearch] = React.useState("")
@@ -46,15 +47,24 @@ function CodeBlockViewBase({
     if (!language || language === "plaintext") return
     let cancelled = false
     void ensureLowlightGrammars().then((justLoaded) => {
-      if (!cancelled && justLoaded && !editor.isDestroyed) {
-        // Trigger a no-op transaction so CodeBlockLowlight recalculates decorations.
-        editor.view.dispatch(editor.state.tr.setMeta("lowlightLoaded", true))
-      }
+      if (cancelled || !justLoaded || editor.isDestroyed) return
+      const pos = getPos()
+      const current = pos === undefined ? null : editor.state.doc.nodeAt(pos)
+      if (pos === undefined || current?.type.name !== "codeBlock") return
+      // CodeBlockLowlight only recalculates decorations when the document
+      // changes, so rewrite this block with its own attributes. The content
+      // stays the same: keep it out of the undo history and `onUpdate`.
+      editor.view.dispatch(
+        editor.state.tr
+          .setNodeMarkup(pos, undefined, current.attrs)
+          .setMeta("addToHistory", false)
+          .setMeta("preventUpdate", true),
+      )
     })
     return () => {
       cancelled = true
     }
-  }, [editor, language])
+  }, [editor, getPos, language])
 
   const deleteNode = () => {
     const pos = getPos()
@@ -114,11 +124,9 @@ function CodeBlockViewBase({
                     type="button"
                     className="flex w-full cursor-default items-center gap-2 rounded-[7px] px-2 py-1 text-start font-mono text-xs hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)"
                     onClick={() => {
-                      editor
-                        .chain()
-                        .focus(undefined, { scrollIntoView: false })
-                        .setCodeBlock({ language: item })
-                        .run()
+                      // Not `setCodeBlock`: that targets the block holding the
+                      // caret, which may be a different one.
+                      updateAttributes({ language: item })
                       setLanguageOpen(false)
                     }}
                   >
