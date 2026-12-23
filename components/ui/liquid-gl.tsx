@@ -481,6 +481,13 @@ const CORNER_CALM = 0.5
 const MAX_DPR = 2
 /** Glass that blurs the page by this much shows no more of it than a picture with 1 px per CSS px has, CSS px. */
 const SOFT_BLUR = 1.5
+/**
+ * Widest deviation a blur is worked out with, px of its picture: a wider one is drawn on a coarser
+ * picture, down to `COARSEST` px per CSS px. It looks the same, costs less, and stays within the
+ * reach of the shader (21 px) on dense screens.
+ */
+const WIDE_BLUR = 8
+const COARSEST = 0.5
 /** Largest picture side, device px. */
 const MAX_SNAPSHOT = 4096
 /** Room the picture behind a scroller keeps around its box, CSS px. */
@@ -2278,7 +2285,11 @@ function createEngine(): Engine | null {
     const lightRad = (optics.lightAngle * Math.PI) / 180
     passes.forEach((pass, i) => {
       const { box } = pass
-      const fit = Math.min(dpr, MAX_SNAPSHOT / Math.max(box.width, box.height))
+      const fit = Math.min(
+        dpr,
+        Math.max(COARSEST, WIDE_BLUR / Math.max(optics.blur, 0.01)),
+        MAX_SNAPSHOT / Math.max(box.width, box.height)
+      )
       const base = borrow(
         Math.max(1, Math.round(box.width * fit)),
         Math.max(1, Math.round(box.height * fit))

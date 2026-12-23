@@ -58,18 +58,18 @@ const GLASS_SPECS: Record<LiquidGlassSize, { blur: number; distortion: number }>
 /**
  * Backdrop blur (CSS `stdDeviation`, px) at Clear and at Tinted.
  *
- * Calibrated to Apple macOS 27 / iOS 27 Liquid Glass, scaling smoothly with
- * surface thickness from `small` (Sketch radius 6) up to `large` (Sketch radius
- * 30). Controls drawn with WebGL2 stay clear instead (`clearBlurPx`): frost over
+ * Panels diffuse what lies behind them at every tint, Clear included: letters of
+ * the page must dissolve into tone, or they mix with the text on the glass (Apple
+ * publishes no radius; the values are judged by eye). Controls drawn with WebGL2 stay clear instead (`clearBlurPx`): frost over
  * a whole button hides the bend of its rim, and the button reads as frosted glass.
  */
 // Mirrored as CSS tokens `--liquid-blur-{small,menu,medium,large}` (app/liquid-glass.css)
 // for frost-only surfaces; keep both in sync.
 const GLASS_BLUR: Record<LiquidGlassSize, { clear: number; tinted: number }> = {
   small: { clear: 1.1, tinted: 2.7 },
-  menu: { clear: 1.6, tinted: 4 },
-  medium: { clear: 1.8, tinted: 4.6 },
-  large: { clear: 2.2, tinted: 5.4 },
+  menu: { clear: 6, tinted: 11 },
+  medium: { clear: 7, tinted: 12 },
+  large: { clear: 8, tinted: 14 },
 }
 
 const GLASS_RIM_BLUR_CLEAR: Record<LiquidGlassSize, number> = {
@@ -584,7 +584,7 @@ export function useLiquidRefraction(
             peak: glPull * 2,
             blur: clear ? material.clearBlurPx : material.blurPx,
             rimFocus: 0,
-            rimSoftness: round(clear ? 0.35 : Math.max(0.35, material.blurPx * 0.35)),
+            rimSoftness: round(clear ? 0.35 : Math.min(1.6, Math.max(0.35, material.blurPx * 0.35))),
             specularOpacity: 0,
             specularSaturation: 1,
             colouredRimOpacity: 0,
