@@ -139,8 +139,10 @@ async function mountCodeBlocks(root: HTMLElement): Promise<Array<() => void>> {
         ),
       ),
     )
+    // Put the original block back, so running the effect again finds it.
     cleanups.push(() => {
       reactRoot.unmount()
+      host.replaceWith(pre)
     })
   }
   return cleanups
@@ -569,13 +571,9 @@ function VellumRendererRoot({
   onExpandedChange,
 }: VellumRendererProps) {
   const [previewFile, setPreviewFile] = React.useState<Attachment | null>(null)
-  const rootRef = React.useRef<HTMLElement | null>(null)
+  // State, not a ref: the effects below mount blocks into the article, and must
+  // run once it exists instead of running twice and tearing down the first pass.
   const [rootNode, setRootNode] = React.useState<HTMLElement | null>(null)
-  const rootReady = rootNode !== null
-  const setRoot = React.useCallback((node: HTMLElement | null) => {
-    rootRef.current = node
-    setRootNode(node)
-  }, [])
   const theme = useDocumentTheme()
   const messages = useVellumMessages(messagesProp)
   const messagesRef = React.useRef(messages)
@@ -607,7 +605,7 @@ function VellumRendererRoot({
   })
 
   React.useEffect(() => {
-    const root = rootRef.current
+    const root = rootNode
     if (!root) return
 
     let cancelled = false
@@ -650,13 +648,13 @@ function VellumRendererRoot({
       codeCleanups.forEach((fn) => fn())
       cleanupImages()
     }
-  }, [rootReady, html])
+  }, [rootNode, html])
 
   React.useEffect(() => {
-    const root = rootRef.current
+    const root = rootNode
     if (!root) return
     void renderMermaid(root, theme === "dark")
-  }, [rootReady, html, theme])
+  }, [rootNode, html, theme])
 
   // Track diagram cleanups in a ref so the teardown callback always has
   // access to them — even when the effect re-runs before the async
@@ -680,7 +678,7 @@ function VellumRendererRoot({
   // one on every theme toggle would just reset the reader's pan/zoom/expand
   // state for nothing.
   React.useEffect(() => {
-    const root = rootRef.current
+    const root = rootNode
     if (!root) return
 
     // Tear down any diagram instances from the previous render first.
@@ -736,7 +734,7 @@ function VellumRendererRoot({
       diagramCleanupsRef.current.forEach((fn) => fn())
       diagramCleanupsRef.current = []
     }
-  }, [rootReady, html, attachFullscreen])
+  }, [rootNode, html, attachFullscreen])
 
   const collapse = useCollapse({
     article: rootNode,
@@ -749,7 +747,7 @@ function VellumRendererRoot({
 
   const article = (
     <article
-      ref={setRoot}
+      ref={setRootNode}
       id={contentId}
       // Marks the content as read-only for the shared stylesheet rules.
       contentEditable={false}
