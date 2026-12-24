@@ -113,6 +113,19 @@ export function AppearanceSettings() {
 
 `LiquidGlassConfig` 的值是固定的（由你控制）。如果局部区域需要用户用自己的滑块调节，再嵌套一层 `<LiquidGlassProvider>`：嵌套的 Provider 会自动变为局部，不再需要手写 `syncToRoot={false}`。
 
+## 面板投影
+
+平铺在页面上的面板（Card、Sidebar、Table、Accordion、TabsList……）在浅色模式下共用一套投影，由两个 CSS 变量控制：大范围的柔和投影，以及紧贴边缘的一圈。投影特意设得很轻：太重会压暗面板四周的背景，通透的面板看起来就像垫了一层白底。需要更强或更弱的层次时，在 `:root` 上覆盖即可：
+
+```css
+:root {
+  --liquid-panel-shadow: rgb(0 0 0 / 0.07);
+  --liquid-panel-shadow-contact: rgb(0 0 0 / 0.03);
+}
+```
+
+深色模式，以及浮在内容上方的浮层（菜单、对话框、消息提示），各自使用自己的投影，不受影响。
+
 ## 组件覆盖与优先级
 
 `<LiquidGlassProvider>` 提供所有组件共同继承的默认设置——`locale`（语言）、`messages`（文案）、`glass`（材质，玻璃自带边缘折射）与 `disableMotion`（关闭动效），每个组件都可以用自己的同名属性覆盖。优先级从高到低：

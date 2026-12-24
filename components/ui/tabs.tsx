@@ -117,7 +117,7 @@ const tabsListVariants = cva(
         default: [
           "rounded-full p-1 text-neutral-800/75 dark:text-white/75",
           "bg-white dark:bg-[#1c1c1e]",
-          "shadow-[0_10px_30px_-8px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.5)]",
+          "shadow-[0_10px_30px_-8px_var(--liquid-panel-shadow),0_2px_8px_-2px_var(--liquid-panel-shadow-contact),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.5)]",
           "dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.08)]",
           "group-data-horizontal/tabs:min-h-[calc(var(--tabs-trigger-h)+0.5rem)]",
           "group-data-vertical/tabs:rounded-[24px] group-data-vertical/tabs:p-1.5",
@@ -128,7 +128,7 @@ const tabsListVariants = cva(
         // LiquidLens refraction)
         glass: [
           "rounded-full p-1 text-neutral-800/75 dark:text-white/75",
-          "shadow-[0_10px_30px_-8px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.5)]",
+          "shadow-[0_10px_30px_-8px_var(--liquid-panel-shadow),0_2px_8px_-2px_var(--liquid-panel-shadow-contact),0_0_0_0.5px_rgba(0,0,0,0.07),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.5)]",
           "dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.48),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.08)]",
           "group-data-horizontal/tabs:min-h-[calc(var(--tabs-trigger-h)+0.5rem)]",
           "group-data-vertical/tabs:rounded-[24px] group-data-vertical/tabs:p-1.5",

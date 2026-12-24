@@ -109,6 +109,19 @@ El tinte y el acento siguen el mismo modelo global / local que los demás ajuste
 
 Los valores de `LiquidGlassConfig` son fijos (los controlas tú). Si quieres un tinte local que el usuario pueda cambiar con su propio slider, anida un segundo `<LiquidGlassProvider>`: un provider anidado es local automáticamente, así que `syncToRoot={false}` ya no hace falta.
 
+## Sombra de los paneles
+
+Los paneles que descansan sobre la página (Card, Sidebar, Table, Accordion, TabsList…) comparten una sombra en modo claro, definida por dos variables CSS: la sombra amplia y suave, y la estrecha justo bajo el borde. Es ligera a propósito: una sombra más intensa oscurece la página alrededor de un panel transparente, que entonces parece una lámina blanca. Sobrescribe las variables en `:root` para dar más o menos profundidad:
+
+```css
+:root {
+  --liquid-panel-shadow: rgb(0 0 0 / 0.07);
+  --liquid-panel-shadow-contact: rgb(0 0 0 / 0.03);
+}
+```
+
+El modo oscuro y las capas que flotan sobre el contenido (menús, diálogos, notificaciones) conservan sus propias sombras.
+
 ## Sobrescrituras por componente y prioridad
 
 `<LiquidGlassProvider>` define los valores predeterminados que hereda cada componente (`locale`, `messages`, `glass` y `disableMotion`), y cada componente puede sobrescribirlos con sus propias props. De mayor a menor prioridad:

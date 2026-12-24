@@ -109,6 +109,19 @@ Tönung und Akzentfarbe folgen demselben Modell aus global und lokal wie die üb
 
 Die Werte von `LiquidGlassConfig` sind fest (du steuerst sie). Soll der Nutzer eine lokale Tönung mit einem eigenen Regler ändern können, verschachtele einen zweiten `<LiquidGlassProvider>`: Ein verschachtelter Provider ist automatisch lokal, `syncToRoot={false}` ist nicht mehr nötig.
 
+## Schatten der Panels
+
+Panels, die auf der Seite liegen (Card, Sidebar, Table, Accordion, TabsList …), teilen sich im hellen Modus einen Schatten, den zwei CSS-Variablen festlegen: den breiten, weichen Schatten und den schmalen direkt unter der Kante. Er ist bewusst leicht: Ein stärkerer Schatten dunkelt die Seite rund um ein durchsichtiges Panel ab, das dann wie ein weißes Blatt wirkt. Für mehr oder weniger Tiefe die Variablen auf `:root` überschreiben:
+
+```css
+:root {
+  --liquid-panel-shadow: rgb(0 0 0 / 0.07);
+  --liquid-panel-shadow-contact: rgb(0 0 0 / 0.03);
+}
+```
+
+Der dunkle Modus und Overlays, die über dem Inhalt schweben (Menüs, Dialoge, Toasts), behalten ihre eigenen Schatten.
+
 ## Überschreibungen & Priorität
 
 `<LiquidGlassProvider>` legt die Standardwerte fest, die jede Komponente erbt (`locale`, `messages`, `glass` und `disableMotion`). Jede Komponente kann sie mit ihren eigenen Props überschreiben. Von höchster zu niedrigster Priorität:

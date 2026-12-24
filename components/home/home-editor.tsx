@@ -104,7 +104,7 @@ function buildSampleDoc(s: Sample): string {
 
 function EditorSkeleton() {
   return (
-    <div className="flex w-full flex-col overflow-hidden rounded-[26px] bg-white/45 shadow-[0_14px_38px_-10px_rgba(0,0,0,0.16)] backdrop-blur-xl md:rounded-[22px] dark:bg-neutral-900/55">
+    <div className="flex w-full flex-col overflow-hidden rounded-[26px] bg-white/45 shadow-[0_14px_38px_-10px_var(--liquid-panel-shadow)] backdrop-blur-xl md:rounded-[22px] dark:bg-neutral-900/55">
       {/* As high as the editor's toolbar, so the page does not move when the editor takes its place */}
       <div className="flex h-[87px] shrink-0 items-center gap-1.5 border-b border-black/[0.06] px-3 md:h-[45px] dark:border-white/[0.08]">
         {Array.from({ length: 9 }, (_, i) => (

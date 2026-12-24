@@ -376,7 +376,7 @@ function CommandRoot({
               ? "rounded-none bg-transparent text-inherit"
               : [
                   "rounded-[22px] bg-transparent text-neutral-900 dark:text-white",
-                  "shadow-[0_18px_46px_-8px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
+                  "shadow-[0_18px_46px_-8px_var(--liquid-panel-shadow),0_4px_14px_-2px_var(--liquid-panel-shadow-contact),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92),inset_0_-0.5px_0_rgba(255,255,255,0.35)]",
                   "dark:shadow-[0_22px_54px_-8px_rgba(0,0,0,0.65),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-0.5px_0_rgba(255,255,255,0.06)]",
                 ],
             className,

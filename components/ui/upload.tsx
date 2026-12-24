@@ -1226,8 +1226,8 @@ function UploadTriggerImpl({
         isGlass
           ? [
               "bg-transparent",
-              "shadow-[0_14px_36px_-10px_rgba(0,0,0,0.14),0_2px_10px_-2px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.88)]",
-              "hover:shadow-[0_18px_42px_-10px_rgba(0,0,0,0.18),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.11),inset_0_1px_0_rgba(255,255,255,0.95)]",
+              "shadow-[0_14px_36px_-10px_var(--liquid-panel-shadow),0_2px_10px_-2px_var(--liquid-panel-shadow-contact),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.88)]",
+              "hover:shadow-[0_18px_42px_-10px_var(--liquid-panel-shadow),0_4px_14px_-2px_var(--liquid-panel-shadow-contact),0_0_0_0.5px_rgba(0,0,0,0.11),inset_0_1px_0_rgba(255,255,255,0.95)]",
               "dark:shadow-[0_18px_42px_-10px_rgba(0,0,0,0.56),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
               "dark:hover:shadow-[0_22px_48px_-10px_rgba(0,0,0,0.68),0_0_0_0.5px_rgba(255,255,255,0.24),inset_0_1px_0_rgba(255,255,255,0.28)]",
             ]

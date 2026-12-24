@@ -130,7 +130,7 @@ export function ButtonSizesDemo({ glass = true }: { glass?: boolean }) {
 
 export function ButtonOverGlassDemo() {
   return (
-    <div className="relative isolate flex flex-wrap items-center gap-2.5 rounded-full px-4 py-2.5 shadow-[0_18px_46px_-10px_rgba(0,0,0,0.18),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.6),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.2)]">
+    <div className="relative isolate flex flex-wrap items-center gap-2.5 rounded-full px-4 py-2.5 shadow-[0_18px_46px_-10px_var(--liquid-panel-shadow),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.6),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.2)]">
       <LiquidSurfaceBackdrop size="medium" radius="auto" bezel={16} />
       <OverGlass>
         <Button variant="default" glass size="sm">

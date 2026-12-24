@@ -109,6 +109,19 @@ Tinta e accento seguono lo stesso modello globale / locale delle altre impostazi
 
 I valori di `LiquidGlassConfig` sono fissi (li controlli tu). Per una tinta locale che l’utente possa modificare con un proprio cursore, annida un secondo `<LiquidGlassProvider>`: un provider annidato è automaticamente locale, quindi `syncToRoot={false}` non serve più.
 
+## Ombra dei pannelli
+
+I pannelli appoggiati sulla pagina (Card, Sidebar, Table, Accordion, TabsList…) condividono un’ombra in modalità chiara, definita da due variabili CSS: l’ombra ampia e morbida e quella stretta subito sotto il bordo. È leggera di proposito: un’ombra più marcata scurisce la pagina attorno a un pannello trasparente, che finisce per sembrare un foglio bianco. Sovrascrivi le variabili su `:root` per dare più o meno profondità:
+
+```css
+:root {
+  --liquid-panel-shadow: rgb(0 0 0 / 0.07);
+  --liquid-panel-shadow-contact: rgb(0 0 0 / 0.03);
+}
+```
+
+La modalità scura e gli elementi che fluttuano sopra il contenuto (menu, finestre di dialogo, notifiche) mantengono le proprie ombre.
+
 ## Sovrascritture per componente e priorità
 
 `<LiquidGlassProvider>` imposta i valori predefiniti ereditati da ogni componente (`locale`, `messages`, `glass` e `disableMotion`), e ogni componente può sovrascriverli con le proprie prop. Dalla priorità più alta alla più bassa:

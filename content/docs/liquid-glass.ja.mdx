@@ -110,6 +110,19 @@ export function AppearanceSettings() {
 
 `LiquidGlassConfig` の値は固定（あなたが制御）です。ユーザーが独自のスライダーで調整できるローカルなティントが必要なら `<LiquidGlassProvider>` をもう一つ入れ子にします。入れ子の Provider は自動的にローカルになるため、`syncToRoot={false}` を書く必要はありません。
 
+## パネルの影
+
+ページ上に置かれるパネル（Card、Sidebar、Table、Accordion、TabsList など）は、ライトモードで共通の影を使います。広くやわらかい影と、縁のすぐ下の細い影を 2 つの CSS 変数で設定します。影はあえて薄くしています。濃くするとパネルの周囲の背景が暗くなり、透明なパネルが白い板のように見えるためです。奥行きを調整するには `:root` で上書きします：
+
+```css
+:root {
+  --liquid-panel-shadow: rgb(0 0 0 / 0.07);
+  --liquid-panel-shadow-contact: rgb(0 0 0 / 0.03);
+}
+```
+
+ダークモードと、コンテンツの上に浮かぶオーバーレイ（メニュー、ダイアログ、トースト）は、それぞれ独自の影を使います。
+
 ## コンポーネント単位の上書きと優先順位
 
 `<LiquidGlassProvider>` はすべてのコンポーネントが継承する既定値（`locale`・`messages`・`glass`・`disableMotion`）を提供し、各コンポーネントは同名のプロパティで上書きできます。優先度の高い順：

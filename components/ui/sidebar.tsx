@@ -1139,7 +1139,7 @@ function SidebarImpl({
             className={cn(
               "relative isolate flex size-full min-h-0 min-w-0 flex-col overflow-clip bg-transparent",
               "group-data-[variant=floating]:rounded-[22px]",
-              "group-data-[variant=floating]:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:group-data-[variant=floating]:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
+              "group-data-[variant=floating]:shadow-[0_18px_46px_-10px_var(--liquid-panel-shadow),0_4px_14px_-2px_var(--liquid-panel-shadow-contact),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:group-data-[variant=floating]:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)]",
               "group-data-[variant=inset]:rounded-[18px] group-data-[variant=inset]:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:group-data-[variant=inset]:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]"
             )}
           >
@@ -1430,7 +1430,7 @@ function SidebarInsetImpl({
             ],
         // Same elevation as the floating glass Sidebar panel, shown whenever the
         // inset sits beside a floating / inset sidebar (desktop only: on phones it is flush).
-        "md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_rgba(0,0,0,0.2),0_4px_14px_-2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]",
+        "md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_18px_46px_-10px_var(--liquid-panel-shadow),0_4px_14px_-2px_var(--liquid-panel-shadow-contact),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.92)] dark:md:group-has-data-[variant=floating]/sidebar-wrapper:shadow-[0_22px_54px_-10px_rgba(0,0,0,0.64),0_0_0_0.5px_rgba(255,255,255,0.16),inset_0_1px_0_rgba(255,255,255,0.22)] md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.65)] dark:md:group-has-data-[variant=inset]/sidebar-wrapper:shadow-[0_0_0_0.5px_rgba(255,255,255,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]",
         className,
         sides?.coveringSide && sidebarCoveredClassName
       )}

@@ -109,6 +109,19 @@ A tonalidade e o destaque seguem o mesmo modelo global / local das outras config
 
 Os valores de `LiquidGlassConfig` são fixos (você os controla). Para uma tonalidade local que o usuário possa alterar com um slider próprio, aninhe um segundo `<LiquidGlassProvider>`: um provider aninhado é local automaticamente, então `syncToRoot={false}` não é mais necessário.
 
+## Sombra dos painéis
+
+Os painéis que ficam sobre a página (Card, Sidebar, Table, Accordion, TabsList…) compartilham uma sombra no modo claro, definida por duas variáveis CSS: a sombra ampla e suave e a estreita logo abaixo da borda. Ela é leve de propósito: uma sombra mais forte escurece a página em volta de um painel transparente, que passa a parecer uma folha branca. Substitua as variáveis em `:root` para dar mais ou menos profundidade:
+
+```css
+:root {
+  --liquid-panel-shadow: rgb(0 0 0 / 0.07);
+  --liquid-panel-shadow-contact: rgb(0 0 0 / 0.03);
+}
+```
+
+O modo escuro e as camadas que flutuam sobre o conteúdo (menus, diálogos, notificações) mantêm suas próprias sombras.
+
 ## Substituições por componente e prioridade
 
 `<LiquidGlassProvider>` define os padrões que todos os componentes herdam (`locale`, `messages`, `glass` e `disableMotion`), e cada componente pode substituí-los com as próprias props. Da maior para a menor prioridade:

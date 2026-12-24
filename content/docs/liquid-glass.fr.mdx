@@ -109,6 +109,19 @@ La teinte et l’accentuation suivent le même modèle global / local que les au
 
 Les valeurs de `LiquidGlassConfig` sont fixes (c’est vous qui les contrôlez). Pour une teinte locale que l’utilisateur peut modifier avec son propre curseur, imbriquez un second `<LiquidGlassProvider>` : un provider imbriqué est automatiquement local, `syncToRoot={false}` n’est donc plus nécessaire.
 
+## Ombre des panneaux
+
+Les panneaux posés sur la page (Card, Sidebar, Table, Accordion, TabsList…) partagent une même ombre en mode clair, définie par deux variables CSS : l’ombre large et douce, et l’ombre étroite juste sous le bord. Elle est volontairement légère : une ombre plus marquée assombrit la page autour d’un panneau transparent, qui ressemble alors à une feuille blanche. Redéfinissez les variables sur `:root` pour plus ou moins de profondeur :
+
+```css
+:root {
+  --liquid-panel-shadow: rgb(0 0 0 / 0.07);
+  --liquid-panel-shadow-contact: rgb(0 0 0 / 0.03);
+}
+```
+
+Le mode sombre et les éléments qui flottent au-dessus du contenu (menus, boîtes de dialogue, notifications) gardent leurs propres ombres.
+
 ## Surcharges par composant et priorité
 
 `<LiquidGlassProvider>` définit les valeurs par défaut héritées par chaque composant (`locale`, `messages`, `glass` et `disableMotion`), et chaque composant peut les remplacer avec ses propres props. De la plus haute à la plus basse priorité :

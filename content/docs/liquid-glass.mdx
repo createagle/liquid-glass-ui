@@ -112,6 +112,19 @@ Tint and accent follow the same global / local model as the other settings. The 
 
 `LiquidGlassConfig` values are fixed (you control them). For a local tint the user can change with its own slider, nest a second `<LiquidGlassProvider>`: a nested provider is automatically local, so `syncToRoot={false}` is no longer needed.
 
+## Panel Shadow
+
+Panels that rest on the page (Card, Sidebar, Table, Accordion, TabsList…) share one light-mode drop shadow, set by two CSS variables: the wide soft shadow, and the tight one right under the edge. It is light on purpose: a heavier shadow darkens the page around a clear panel, which then looks like a white sheet. Override the variables on `:root` for more or less depth:
+
+```css
+:root {
+  --liquid-panel-shadow: rgb(0 0 0 / 0.07);
+  --liquid-panel-shadow-contact: rgb(0 0 0 / 0.03);
+}
+```
+
+Dark mode and overlays that float over content (menus, dialogs, toasts) keep their own shadows.
+
 ## Per-Component Overrides & Priority
 
 `<LiquidGlassProvider>` sets the defaults every component inherits — `locale`, `messages`, `glass` and `disableMotion` — and every component can override them with its own props. Highest priority first:
