@@ -113,6 +113,7 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `name` | `string` | — | اسم الملف؛ يظهر في البطاقة البديلة ويساعد في اكتشاف الصيغة |
 | `mimeType` | `string` | — | نوع MIME للملف |
 | `onError` | `(error: Error) => void` | — | خطأ تحميل أو مهلة 120 ثانية أو صيغة غير مدعومة |
+| `onDownload` | `() => void` | — | يستبدل التنزيل المدمج في شريط الأدوات وبطاقة التنزيل. يلزم عندما يكون `source` من أصل آخر: يتجاهل المتصفح `download` ويفتح الملف |
 | `excludePlugins` | `FilePreviewPluginName[]` | `[]` | عائلات الصيغ المراد استبعادها |
 | `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | موارد LibreDWG لإضافة CAD |
 | `plugins` | `PreviewPlugin[]` | الكل | يستبدل قائمة الإضافات (متقدم) |

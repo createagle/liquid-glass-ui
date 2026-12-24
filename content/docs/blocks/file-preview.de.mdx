@@ -113,6 +113,7 @@ Zwei Assets kommen standardmäßig von jsDelivr, sodass nichts nach `public/` ko
 | `name` | `string` | — | Dateiname; wird im Fallback gezeigt und hilft bei der Formaterkennung |
 | `mimeType` | `string` | — | MIME-Typ der Datei |
 | `onError` | `(error: Error) => void` | — | Ladefehler, 120-s-Timeout oder nicht unterstütztes Format |
+| `onDownload` | `() => void` | — | Ersetzt den integrierten Download in Symbolleiste und Download-Karte. Nötig, wenn `source` von einem anderen Ursprung kommt: Browser ignorieren dort `download` und öffnen die Datei |
 | `excludePlugins` | `FilePreviewPluginName[]` | `[]` | Auszuschließende Formatfamilien |
 | `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | LibreDWG-Assets für das CAD-Plugin |
 | `plugins` | `PreviewPlugin[]` | alle | Ersetzt die Plugin-Liste (fortgeschritten) |

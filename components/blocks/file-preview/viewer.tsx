@@ -697,6 +697,7 @@ export default function Viewer({
   name,
   mimeType,
   onError,
+  onDownload,
   excludePlugins,
   cadAssets,
   plugins: pluginsProp,
@@ -1112,6 +1113,7 @@ export default function Viewer({
         name={name}
         reason={failure}
         messages={messages}
+        onDownload={onDownload}
       />
     )
   }
@@ -1121,7 +1123,12 @@ export default function Viewer({
       <style href="liquid-glass-file-preview" precedence="default">
         {VIEWER_THEME_CSS}
       </style>
-      <FilePreviewToolbar ctx={ctx} text={text} glass={glass} />
+      <FilePreviewToolbar
+        ctx={ctx}
+        text={text}
+        glass={glass}
+        onDownload={onDownload}
+      />
       <div ref={hostRef} className="min-h-0 flex-1" />
       {tabGroups.map((group) =>
         group.container.isConnected
@@ -1312,10 +1319,12 @@ function FilePreviewToolbar({
   ctx,
   text,
   glass,
+  onDownload,
 }: {
   ctx: PreviewToolbarRenderContext | null
   text: FilePreviewMessages
   glass?: boolean
+  onDownload?: () => void
 }) {
   const dialog = React.useContext(PreviewDialogContext)
   const [query, setQuery] = React.useState("")
@@ -1458,7 +1467,7 @@ function FilePreviewToolbar({
 
         <ButtonGroup glass={glass}>
           {iconButton(text.downloadFile, <DownloadIcon />, () =>
-            ctx?.download()
+            onDownload ? onDownload() : ctx?.download()
           )}
           {iconButton(text.print, <PrinterIcon />, () => ctx?.print())}
         </ButtonGroup>

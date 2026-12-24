@@ -113,6 +113,7 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `name` | `string` | — | ファイル名。ダウンロードカードに表示し、形式の判定にも使用 |
 | `mimeType` | `string` | — | ファイルの MIME タイプ |
 | `onError` | `(error: Error) => void` | — | 読み込み失敗、120 秒のタイムアウト、非対応形式 |
+| `onDownload` | `() => void` | — | ツールバーとダウンロードカードの組み込みダウンロードを置き換えます。`source` が別オリジンのときに必要です（ブラウザーは `download` を無視してファイルを開くため） |
 | `excludePlugins` | `FilePreviewPluginName[]` | `[]` | 除外する形式 |
 | `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | CAD プラグインの LibreDWG アセット |
 | `plugins` | `PreviewPlugin[]` | すべて | プラグインリストを置き換え（上級者向け） |

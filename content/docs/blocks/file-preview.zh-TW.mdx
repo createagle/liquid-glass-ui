@@ -114,6 +114,7 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `name` | `string` | — | 檔案名；顯示在下載卡片中，並輔助識別格式 |
 | `mimeType` | `string` | — | 檔案 MIME 類型 |
 | `onError` | `(error: Error) => void` | — | 加載失敗、120 秒超時或格式不支援 |
+| `onDownload` | `() => void` | — | 取代工具列和下載卡片裡的內建下載。`source` 跨網域時需要：瀏覽器會忽略 `download`，直接開啟檔案 |
 | `excludePlugins` | `FilePreviewPluginName[]` | `[]` | 要去掉的格式類別 |
 | `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | CAD 外掛的 LibreDWG 資源 |
 | `plugins` | `PreviewPlugin[]` | 全部 | 替換整個外掛列表（高級） |

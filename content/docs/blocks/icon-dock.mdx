@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Width of the Details
 
-The title and description stay on one line each and end in an ellipsis, up to `15rem` wide (narrowing first when a row runs out of room). Change it with the `--icon-dock-label-width` variable, such as `className="[--icon-dock-label-width:20rem]"`.
+The title and description stay on one line each and end in an ellipsis, up to `15rem` wide (narrowing first when a row runs out of room). Change it with the `--icon-dock-label-width` variable, such as `className="[--icon-dock-label-width:20rem]"`. `--icon-dock-details-end` sets the space after the text, for example to lay a close button over the end of the open item.
 
 ## Props API
 
@@ -103,6 +103,7 @@ Also accepts every `<div>` prop.
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Lays out icons in a row or a column (both open sideways) |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm` keeps the 36px desktop icons on phones too, for dense rows such as a toolbar; by default they grow to 44px touch targets there |
 | `value` | `string \| null` | — | The open item (controlled) |
 | `defaultValue` | `string \| null` | `null` | The item open on first render |
 | `onValueChange` | `(value: string \| null) => void` | — | Called when an item opens, or with `null` when all of them fold back |

@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Largura dos detalhes
 
-Título e descrição ficam em uma linha cada e terminam em reticências, com até `15rem` de largura (estreitando primeiro o item aberto quando faltar espaço na fileira). Altere com a variável `--icon-dock-label-width`, por exemplo `className="[--icon-dock-label-width:20rem]"`.
+Título e descrição ficam em uma linha cada e terminam em reticências, com até `15rem` de largura (estreitando primeiro o item aberto quando faltar espaço na fileira). Altere com a variável `--icon-dock-label-width`, por exemplo `className="[--icon-dock-label-width:20rem]"`. `--icon-dock-details-end` é o espaço depois do texto, por exemplo para sobrepor um botão de fechar ao fim do item aberto.
 
 ## Props API
 
@@ -103,6 +103,7 @@ Também aceita todas as props de `<div>`.
 | Prop | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Dispõe os ícones em fileira ou em coluna (ambas se abrem para o lado) |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm` mantém também no celular os ícones de 36px do desktop, para fileiras compactas como uma barra de ferramentas; por padrão eles crescem para 44px no celular |
 | `value` | `string \| null` | — | O item aberto (controlado) |
 | `defaultValue` | `string \| null` | `null` | O item aberto na primeira renderização |
 | `onValueChange` | `(value: string \| null) => void` | — | Chamada quando um item se abre, ou com `null` quando todos se recolhem |

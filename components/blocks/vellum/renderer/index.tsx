@@ -141,7 +141,8 @@ async function mountCodeBlocks(root: HTMLElement): Promise<Array<() => void>> {
     )
     // Put the original block back, so running the effect again finds it.
     cleanups.push(() => {
-      reactRoot.unmount()
+      // Effects are cleaned up while React is rendering, when a root cannot be unmounted
+      setTimeout(() => reactRoot.unmount(), 0)
       host.replaceWith(pre)
     })
   }
@@ -459,7 +460,7 @@ async function mountChartBlocks(
     const reactRoot = createRoot(mountPoint)
     reactRoot.render(React.createElement(ChartCanvas, { data, height }))
     cleanups.push(() => {
-      reactRoot.unmount()
+      setTimeout(() => reactRoot.unmount(), 0)
     })
     cleanups.push(attachFullscreen(node))
   }

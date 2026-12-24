@@ -94,7 +94,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## 詳情寬度
 
-標題和描述各佔一行，超出顯示省略號，最寬 `15rem`（整列空間不夠時展開項先變窄）。用 `--icon-dock-label-width` 變數修改，例如 `className="[--icon-dock-label-width:20rem]"`。
+標題和描述各佔一行，超出顯示省略號，最寬 `15rem`（整列空間不夠時展開項先變窄）。用 `--icon-dock-label-width` 變數修改，例如 `className="[--icon-dock-label-width:20rem]"`。`--icon-dock-details-end` 是文字後面的留白，例如要在展開項末端疊一個關閉按鈕時加大它。
 
 ## Props API
 
@@ -105,6 +105,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 | 屬性 | 型別 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 橫向一列或縱向一欄（均向旁邊展開） |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm` 在手機端也保持桌面端的 36px 圖示，用於工具列這類緊湊的一列；預設在手機端放大到 44px，便於觸控 |
 | `value` | `string \| null` | — | 目前展開的項（受控） |
 | `defaultValue` | `string \| null` | `null` | 首次渲染時展開的項 |
 | `onValueChange` | `(value: string \| null) => void` | — | 有項展開時呼叫；全部收起時傳 `null` |

@@ -113,6 +113,7 @@ Dois recursos vêm do jsDelivr por padrão para não precisar copiar nada em `pu
 | `name` | `string` | — | Nome do arquivo; exibido no fallback e ajuda a detectar o formato |
 | `mimeType` | `string` | — | Tipo MIME do arquivo |
 | `onError` | `(error: Error) => void` | — | Erro de carregamento, timeout de 120 s ou formato não suportado |
+| `onDownload` | `() => void` | — | Substitui o download integrado da barra de ferramentas e do cartão de download. Necessário quando `source` é de outra origem: o navegador ignora `download` e abre o arquivo |
 | `excludePlugins` | `FilePreviewPluginName[]` | `[]` | Famílias de formatos a omitir |
 | `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | Recursos LibreDWG para o plugin CAD |
 | `plugins` | `PreviewPlugin[]` | todos | Substitui a lista de plugins (avançado) |

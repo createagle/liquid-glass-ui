@@ -113,6 +113,7 @@ Two assets come from jsDelivr by default so that nothing has to be copied into `
 | `name` | `string` | — | File name; shown in the fallback, helps detect the format |
 | `mimeType` | `string` | — | MIME type of the file |
 | `onError` | `(error: Error) => void` | — | Load error, 120 s timeout or unsupported format |
+| `onDownload` | `() => void` | — | Replaces the built-in download of the toolbar and the download card. Needed for a cross-origin `source`, where browsers ignore `download` and open the file |
 | `excludePlugins` | `FilePreviewPluginName[]` | `[]` | Format families to leave out |
 | `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | LibreDWG assets for the CAD plugin |
 | `plugins` | `PreviewPlugin[]` | all | Replaces the plugin list (advanced) |

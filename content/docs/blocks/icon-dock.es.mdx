@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Ancho de los detalles
 
-El título y la descripción ocupan una línea cada uno y terminan en puntos suspensivos, con un máximo de `15rem` de ancho (estrechándose primero el elemento abierto si falta espacio en la fila). Cámbialo con la variable `--icon-dock-label-width`, por ejemplo `className="[--icon-dock-label-width:20rem]"`.
+El título y la descripción ocupan una línea cada uno y terminan en puntos suspensivos, con un máximo de `15rem` de ancho (estrechándose primero el elemento abierto si falta espacio en la fila). Cámbialo con la variable `--icon-dock-label-width`, por ejemplo `className="[--icon-dock-label-width:20rem]"`. `--icon-dock-details-end` es el espacio tras el texto, por ejemplo para superponer un botón de cerrar al final del elemento abierto.
 
 ## Props API
 
@@ -103,6 +103,7 @@ También acepta todas las props de `<div>`.
 | Prop | Tipo | Predeterminado | Descripción |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Coloca los iconos en fila o en columna (ambas se abren hacia el lado) |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm` mantiene también en móvil los iconos de 36px del escritorio, para filas compactas como una barra de herramientas; por defecto crecen a 44px en móvil |
 | `value` | `string \| null` | — | El elemento abierto (controlado) |
 | `defaultValue` | `string \| null` | `null` | El elemento abierto en el primer renderizado |
 | `onValueChange` | `(value: string \| null) => void` | — | Se llama al abrirse un elemento, o con `null` cuando se pliegan todos |

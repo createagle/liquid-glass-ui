@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Largeur des détails
 
-Le titre et la description tiennent chacun sur une ligne et se terminent par des points de suspension, jusqu'à `15rem` de large (l'élément ouvert rétrécit d'abord quand la place manque dans la rangée). Changez-la avec la variable `--icon-dock-label-width`, par exemple `className="[--icon-dock-label-width:20rem]"`.
+Le titre et la description tiennent chacun sur une ligne et se terminent par des points de suspension, jusqu'à `15rem` de large (l'élément ouvert rétrécit d'abord quand la place manque dans la rangée). Changez-la avec la variable `--icon-dock-label-width`, par exemple `className="[--icon-dock-label-width:20rem]"`. `--icon-dock-details-end` est l'espace après le texte, par exemple pour superposer un bouton de fermeture à la fin de l'élément ouvert.
 
 ## Props API
 
@@ -103,6 +103,7 @@ Accepte aussi toutes les props de `<div>`.
 | Prop | Type | Défaut | Description |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Dispose les icônes en rangée ou en colonne (les deux s'ouvrent sur le côté) |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm` garde aussi sur mobile les icônes de 36px de l'ordinateur, pour une rangée compacte comme une barre d'outils ; par défaut, elles passent à 44px sur mobile |
 | `value` | `string \| null` | — | L'élément ouvert (contrôlé) |
 | `defaultValue` | `string \| null` | `null` | L'élément ouvert au premier rendu |
 | `onValueChange` | `(value: string \| null) => void` | — | Appelée quand un élément s'ouvre, ou avec `null` quand tous se replient |

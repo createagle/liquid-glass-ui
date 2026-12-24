@@ -93,7 +93,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## 詳細の幅
 
-タイトルと説明はそれぞれ 1 行で、はみ出すと省略記号になり、最大幅は `15rem` です（行の幅が足りないときは開いた項目から狭まります）。`--icon-dock-label-width` 変数で変更できます（例：`className="[--icon-dock-label-width:20rem]"`）。
+タイトルと説明はそれぞれ 1 行で、はみ出すと省略記号になり、最大幅は `15rem` です（行の幅が足りないときは開いた項目から狭まります）。`--icon-dock-label-width` 変数で変更できます（例：`className="[--icon-dock-label-width:20rem]"`）。`--icon-dock-details-end` は文字の後ろの余白です。開いた項目の末尾に閉じるボタンを重ねるときなどに広げます。
 
 ## Props API
 
@@ -104,6 +104,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 横並びの行または縦並びの列（どちらも横に展開） |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm` はスマホでもデスクトップの 36px のアイコンを保ちます（ツールバーなど詰まった行向け）。既定ではスマホで 44px に広がります |
 | `value` | `string \| null` | — | 開いている項目（制御） |
 | `defaultValue` | `string \| null` | `null` | 初回表示時に開く項目 |
 | `onValueChange` | `(value: string \| null) => void` | — | 項目が開いたとき、またはすべて閉じたとき（`null`）に呼ばれます |

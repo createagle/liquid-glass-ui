@@ -191,7 +191,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
     <ToastPrimitive.Title
       data-slot="toast-title"
       className={cn(
-        "text-[14px] leading-snug font-semibold tracking-[-0.01em] text-foreground md:text-[13px]",
+        "text-[14px] leading-snug font-semibold tracking-[-0.01em] wrap-anywhere text-foreground md:text-[13px]",
         className
       )}
       {...props}
@@ -207,7 +207,7 @@ function ToastDescription({
     <ToastPrimitive.Description
       data-slot="toast-description"
       className={cn(
-        "text-[13px] leading-snug text-muted-foreground md:text-[12.5px]",
+        "text-[13px] leading-snug wrap-anywhere text-muted-foreground md:text-[12.5px]",
         className
       )}
       {...props}

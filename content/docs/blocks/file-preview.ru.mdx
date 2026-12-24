@@ -113,6 +113,7 @@ export function Attachment({ url, name, mimeType }: { url: string; name: string;
 | `name` | `string` | — | Имя файла; показывается в фолбэке и помогает определить формат |
 | `mimeType` | `string` | — | MIME-тип файла |
 | `onError` | `(error: Error) => void` | — | Ошибка загрузки, таймаут 120 с или неподдерживаемый формат |
+| `onDownload` | `() => void` | — | Заменяет встроенное скачивание на панели инструментов и в карточке скачивания. Нужно, если `source` с другого источника: браузер игнорирует `download` и открывает файл |
 | `excludePlugins` | `FilePreviewPluginName[]` | `[]` | Семейства форматов для исключения |
 | `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | Ресурсы LibreDWG для плагина CAD |
 | `plugins` | `PreviewPlugin[]` | все | Заменяет список плагинов (продвинутый режим) |

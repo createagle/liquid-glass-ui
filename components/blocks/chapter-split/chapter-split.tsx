@@ -714,6 +714,8 @@ export interface ChapterSplitListProps
   extends Omit<React.ComponentProps<"section">, "title"> {
   /** Heading of the pane and its accessible name; `null` hides it (then pass `aria-label`). @default messages.contents */
   title?: React.ReactNode
+  /** Buttons at the end of the heading's row, e.g. "New". */
+  actions?: React.ReactNode
   /** Under the heading, outside the scroll area: a cover, progress, a search field… */
   header?: React.ReactNode
   /** Pinned under the scroll area. */
@@ -748,6 +750,7 @@ const LIST_PLACEHOLDER = [
  */
 export function ChapterSplitList({
   title,
+  actions,
   header,
   footer,
   glass,
@@ -770,6 +773,7 @@ export function ChapterSplitList({
   const pageClassName = usePageClassName("list")
   const headingId = `${React.useId()}-title`
   const heading = title === undefined ? text.contents : title
+  const hasTitleRow = heading !== null || Boolean(actions)
 
   return (
     <Pane
@@ -805,18 +809,28 @@ export function ChapterSplitList({
       )}
       {...props}
     >
-      {heading !== null || header ? (
+      {hasTitleRow || header ? (
         <div className="shrink-0 px-5 pt-5 pb-2 md:px-4 md:pt-4 md:pb-1.5">
-          {heading !== null ? (
-            <h2
-              id={headingId}
-              className="truncate text-[26px] leading-tight font-bold tracking-[-0.02em] text-foreground md:text-[15px] md:font-semibold md:tracking-[-0.01em]"
-            >
-              {heading}
-            </h2>
+          {hasTitleRow ? (
+            <div className="flex items-center gap-2">
+              {heading !== null ? (
+                <h2
+                  id={headingId}
+                  className="min-w-0 flex-1 truncate text-[26px] leading-tight font-bold tracking-[-0.02em] text-foreground md:text-[15px] md:font-semibold md:tracking-[-0.01em]"
+                >
+                  {heading}
+                </h2>
+              ) : null}
+              {actions ? (
+                // Buttons are taller than the heading: they do not add to the height of the row
+                <div className="-my-1.5 ms-auto flex shrink-0 items-center gap-1 md:-my-1">
+                  {actions}
+                </div>
+              ) : null}
+            </div>
           ) : null}
           {header ? (
-            <div className={cn(heading !== null && "mt-3 md:mt-2.5")}>
+            <div className={cn(hasTitleRow && "mt-3 md:mt-2.5")}>
               {header}
             </div>
           ) : null}

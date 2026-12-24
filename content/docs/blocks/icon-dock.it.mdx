@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Larghezza dei dettagli
 
-Titolo e descrizione occupano una riga ciascuno e terminano con i puntini di sospensione, fino a `15rem` di larghezza (dove se manca spazio nella fila si restringe prima l'elemento aperto). Cambiala con la variabile `--icon-dock-label-width`, ad esempio `className="[--icon-dock-label-width:20rem]"`.
+Titolo e descrizione occupano una riga ciascuno e terminano con i puntini di sospensione, fino a `15rem` di larghezza (dove se manca spazio nella fila si restringe prima l'elemento aperto). Cambiala con la variabile `--icon-dock-label-width`, ad esempio `className="[--icon-dock-label-width:20rem]"`. `--icon-dock-details-end` è lo spazio dopo il testo, ad esempio per sovrapporre un pulsante di chiusura alla fine dell'elemento aperto.
 
 ## Props API
 
@@ -103,6 +103,7 @@ Accetta anche tutte le prop di `<div>`.
 | Prop | Tipo | Predefinito | Descrizione |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Dispone le icone in fila o in colonna (entrambe si aprono di lato) |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm` mantiene anche su smartphone le icone da 36px del desktop, per file compatte come una barra degli strumenti; per impostazione predefinita lì crescono a 44px |
 | `value` | `string \| null` | — | L'elemento aperto (controllato) |
 | `defaultValue` | `string \| null` | `null` | L'elemento aperto al primo rendering |
 | `onValueChange` | `(value: string \| null) => void` | — | Chiamata quando un elemento si apre, o con `null` quando tutti si richiudono |

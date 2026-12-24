@@ -183,7 +183,7 @@ function AlertDialogTitle({
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
       className={cn(
-        "font-heading text-[17px] leading-[1.3] font-semibold tracking-[-0.015em] text-foreground md:text-[15px] md:leading-[1.35] md:font-semibold md:tracking-[-0.01em]",
+        "font-heading text-[17px] leading-[1.3] font-semibold wrap-anywhere tracking-[-0.015em] text-foreground md:text-[15px] md:leading-[1.35] md:font-semibold md:tracking-[-0.01em]",
         className
       )}
       {...props}
@@ -199,7 +199,7 @@ function AlertDialogDescription({
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
       className={cn(
-        "text-[15px] leading-[1.4] text-balance text-muted-foreground md:text-[13.5px] md:leading-[1.5] md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-[15px] leading-[1.4] text-balance wrap-anywhere text-muted-foreground md:text-[13.5px] md:leading-[1.5] md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
         className
       )}
       {...props}

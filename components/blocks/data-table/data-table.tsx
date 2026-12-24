@@ -1783,7 +1783,6 @@ export function DataTable<TData extends RowData>({
             metaMap={sortTree.metaMap}
             isTree={isTree}
             layout={currentView}
-            disabled={!showDragColumn}
             onSort={sortEnabled ? onSort : undefined}
             onAutoExpand={handleAutoExpand}
             renderOverlay={renderDragOverlay}
@@ -2218,7 +2217,6 @@ function MaybeSortableRows({
   metaMap,
   isTree,
   layout,
-  disabled,
   onSort,
   onAutoExpand,
   renderOverlay,
@@ -2231,7 +2229,6 @@ function MaybeSortableRows({
   metaMap: Map<string, SortableRowMeta>
   isTree: boolean
   layout: "list" | "grid"
-  disabled: boolean
   onSort: ((event: DataTableSortEvent) => void) | undefined
   onAutoExpand: (rowId: string) => void
   renderOverlay: (rowId: string, descendantCount: number) => React.ReactNode
@@ -2247,7 +2244,6 @@ function MaybeSortableRows({
       metaMap={metaMap}
       isTree={isTree}
       layout={layout}
-      disabled={disabled}
       onSort={onSort}
       onAutoExpand={onAutoExpand}
       renderOverlay={renderOverlay}

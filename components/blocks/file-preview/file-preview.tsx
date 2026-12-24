@@ -43,6 +43,12 @@ export interface FilePreviewProps {
   /** Fires when the preview fails (load error, timeout, unsupported format). */
   onError?: (error: Error) => void
   /**
+   * Replaces the built-in download, both the toolbar button and the button of
+   * the fallback card. For a cross-origin `source`, whose `download` attribute
+   * browsers ignore: they open the file instead.
+   */
+  onDownload?: () => void
+  /**
    * Format families to leave out; they show the download card instead.
    * The viewer stays one lazily loaded chunk either way.
    */
@@ -113,7 +119,8 @@ export function PreviewFallback({
   name,
   reason,
   messages,
-}: Pick<FilePreviewProps, "source" | "name" | "messages"> & {
+  onDownload,
+}: Pick<FilePreviewProps, "source" | "name" | "messages" | "onDownload"> & {
   reason?: string
 }) {
   const text = useFilePreviewMessages(messages)
@@ -133,7 +140,12 @@ export function PreviewFallback({
           {text.failed}
         </p>
       </div>
-      {safeSource ? (
+      {onDownload ? (
+        <Button variant="secondary" size="sm" onClick={onDownload}>
+          <DownloadIcon />
+          {text.download}
+        </Button>
+      ) : safeSource ? (
         <Button
           variant="secondary"
           size="sm"
@@ -155,7 +167,7 @@ export function PreviewFallback({
 }
 
 class PreviewBoundary extends React.Component<
-  Pick<FilePreviewProps, "source" | "name" | "messages" | "onError"> & {
+  Pick<FilePreviewProps, "source" | "name" | "messages" | "onError" | "onDownload"> & {
     children: React.ReactNode
   },
   { failed: boolean }
@@ -173,6 +185,7 @@ class PreviewBoundary extends React.Component<
         source={this.props.source}
         name={this.props.name}
         messages={this.props.messages}
+        onDownload={this.props.onDownload}
       />
     ) : (
       this.props.children
@@ -229,6 +242,7 @@ function FilePreviewRoot({
       name={props.name}
       messages={props.messages}
       onError={props.onError}
+      onDownload={props.onDownload}
     >
       <React.Suspense fallback={<PreviewLoading messages={props.messages} />}>
         <Viewer {...props} />

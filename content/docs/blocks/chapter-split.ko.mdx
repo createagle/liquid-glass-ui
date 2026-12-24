@@ -175,6 +175,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `title` | `ReactNode` | 기본 텍스트 | 패널 제목과 접근 가능한 이름. `null`이면 숨김(이때는 `aria-label` 지정) |
+| `actions` | `ReactNode` | — | 제목 줄 끝에 놓이는 버튼(예: “새로 만들기”) |
 | `header` / `footer` | `ReactNode` | — | 제목 아래(표지, 진행률, 검색) / 스크롤 영역 아래 고정 |
 | `glass` | `boolean` | — | 이 패널의 재질. 지정하지 않으면 `ChapterSplit`을 따름 |
 | `loading` | `boolean` | `false` | 자식이 없는 동안 `ChapterSplitItem` 모양의 자리 표시 행을 표시하고, 이미 있는 항목은 그대로 둡니다 |

@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## عرض التفاصيل
 
-يشغل كل من العنوان والوصف سطرًا واحدًا وينتهي بعلامة حذف، بعرض أقصاه `15rem` (حيث يضيق العنصر المفتوح أولًا عند ضيق المساحة). غيّره بالمتغير `--icon-dock-label-width`، مثل `className="[--icon-dock-label-width:20rem]"`.
+يشغل كل من العنوان والوصف سطرًا واحدًا وينتهي بعلامة حذف، بعرض أقصاه `15rem` (حيث يضيق العنصر المفتوح أولًا عند ضيق المساحة). غيّره بالمتغير `--icon-dock-label-width`، مثل `className="[--icon-dock-label-width:20rem]"`. يحدد `--icon-dock-details-end` المسافة بعد النص، مثلًا لوضع زر إغلاق فوق نهاية العنصر المفتوح.
 
 ## Props API
 
@@ -103,6 +103,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 | الخاصية | النوع | الافتراضي | الوصف |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | صف أفقي أو عمود رأسي (كلاهما ينفتح جانبيًا) |
+| `size` | `'default' \| 'sm'` | `'default'` | يُبقي `sm` أيقونات سطح المكتب بحجم 36px على الهاتف أيضًا، للصفوف المتراصة مثل شريط الأدوات؛ وافتراضيًا تكبر هناك إلى 44px |
 | `value` | `string \| null` | — | العنصر المفتوح (متحكَّم به) |
 | `defaultValue` | `string \| null` | `null` | العنصر المفتوح عند العرض الأول |
 | `onValueChange` | `(value: string \| null) => void` | — | تُستدعى عند فتح عنصر، أو بالقيمة `null` عند طي جميع العناصر |

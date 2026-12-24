@@ -93,7 +93,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## 상세 너비
 
-제목과 설명은 각각 한 줄이며 넘치면 말줄임표로 끝납니다. 최대 너비는 `15rem`이고 줄의 공간이 부족하면 펼쳐진 항목부터 좁아집니다. `--icon-dock-label-width` 변수로 바꿉니다. 예: `className="[--icon-dock-label-width:20rem]"`.
+제목과 설명은 각각 한 줄이며 넘치면 말줄임표로 끝납니다. 최대 너비는 `15rem`이고 줄의 공간이 부족하면 펼쳐진 항목부터 좁아집니다. `--icon-dock-label-width` 변수로 바꿉니다. 예: `className="[--icon-dock-label-width:20rem]"`. `--icon-dock-details-end`는 글자 뒤의 여백입니다. 예를 들어 펼쳐진 항목 끝에 닫기 버튼을 겹쳐 놓을 때 늘립니다.
 
 ## Props API
 
@@ -104,6 +104,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 가로 줄 또는 세로 열(둘 다 옆으로 펼쳐짐) |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm`은 휴대폰에서도 데스크톱의 36px 아이콘을 유지합니다(도구 모음처럼 촘촘한 줄에 사용). 기본값은 휴대폰에서 44px로 커집니다 |
 | `value` | `string \| null` | — | 펼쳐진 항목(제어) |
 | `defaultValue` | `string \| null` | `null` | 처음 렌더링할 때 펼칠 항목 |
 | `onValueChange` | `(value: string \| null) => void` | — | 항목이 펼쳐지거나 모두 접힐 때(`null`) 호출됩니다 |

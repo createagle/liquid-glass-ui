@@ -175,6 +175,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
 | `title` | `ReactNode` | 組み込みテキスト | パネルの見出しとアクセシブルネーム。`null` で非表示（その場合は `aria-label` を指定） |
+| `actions` | `ReactNode` | — | 見出しの行の末尾に置くボタン（「新規」など） |
 | `header` / `footer` | `ReactNode` | — | 見出しの下（表紙・進捗・検索）／スクロール領域の下に固定 |
 | `glass` | `boolean` | — | このパネルの素材。未指定なら `ChapterSplit` を継承 |
 | `loading` | `boolean` | `false` | 子要素がない間は `ChapterSplitItem` の形のプレースホルダーの行を表示し、すでにある項目はそのまま |

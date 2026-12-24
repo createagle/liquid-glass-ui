@@ -113,6 +113,7 @@ Deux ressources proviennent de jsDelivr par défaut pour éviter toute copie dan
 | `name` | `string` | — | Nom du fichier ; affiché en secours et utile à la détection du format |
 | `mimeType` | `string` | — | Type MIME du fichier |
 | `onError` | `(error: Error) => void` | — | Erreur de chargement, délai de 120 s dépassé ou format non pris en charge |
+| `onDownload` | `() => void` | — | Remplace le téléchargement intégré de la barre d’outils et de la carte de téléchargement. Nécessaire si `source` vient d’une autre origine : le navigateur ignore `download` et ouvre le fichier |
 | `excludePlugins` | `FilePreviewPluginName[]` | `[]` | Familles de formats à exclure |
 | `cadAssets` | `{ wasmBaseUrl, workerModuleUrl }` | jsDelivr | Ressources LibreDWG pour le plugin CAO |
 | `plugins` | `PreviewPlugin[]` | tous | Remplace la liste des plugins (avancé) |

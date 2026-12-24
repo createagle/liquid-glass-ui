@@ -38,6 +38,7 @@ type ExpandSource = "pointer" | "focus" | "touch"
 interface IconDockContextValue {
   value: string | null
   orientation: "horizontal" | "vertical"
+  size: "default" | "sm"
   reduceMotion: boolean
   expand: (value: string | null, source: ExpandSource) => void
 }
@@ -59,6 +60,12 @@ export interface IconDockProps
    * @default "horizontal"
    */
   orientation?: "horizontal" | "vertical"
+  /**
+   * `sm` keeps the compact desktop size (36px items) on phones too, for a
+   * dense row such as a toolbar; `default` grows to 44px touch targets on phones.
+   * @default "default"
+   */
+  size?: "default" | "sm"
   /** The open item (controlled); `null` for none. */
   value?: string | null
   /** The item open on first render. */
@@ -86,6 +93,7 @@ function IconDock(props: IconDockProps) {
 
 function IconDockRoot({
   orientation = "horizontal",
+  size = "default",
   value: valueProp,
   defaultValue = null,
   onValueChange,
@@ -134,8 +142,8 @@ function IconDockRoot({
   }, [value, expand])
 
   const contextValue = React.useMemo<IconDockContextValue>(
-    () => ({ value, orientation, reduceMotion, expand }),
-    [value, orientation, reduceMotion, expand]
+    () => ({ value, orientation, size, reduceMotion, expand }),
+    [value, orientation, size, reduceMotion, expand]
   )
 
   return (
@@ -145,7 +153,8 @@ function IconDockRoot({
       data-slot="icon-dock"
       data-orientation={orientation}
       className={cn(
-        "flex w-fit max-w-full gap-2 md:gap-1.5",
+        "flex w-fit max-w-full",
+        size === "sm" ? "gap-1.5" : "gap-2 md:gap-1.5",
         orientation === "horizontal" ? "items-center" : "flex-col items-start",
         className
       )}
@@ -229,7 +238,8 @@ function IconDockItem({
   const value = valueProp ?? generatedValue
   const descriptionId = React.useId()
   const pointerType = React.useRef<string | null>(null)
-  const { reduceMotion, orientation } = dock
+  const { reduceMotion, orientation, size } = dock
+  const sm = size === "sm"
 
   const hasTitle = hasContent(title)
   const hasDescription = hasContent(description)
@@ -257,7 +267,8 @@ function IconDockItem({
       "aria-disabled": render && disabled ? true : undefined,
       "aria-describedby": hasTitle && hasDescription ? descriptionId : undefined,
       className: cn(
-        "group/icon-dock-item relative isolate flex h-11 min-w-0 max-w-full shrink-0 cursor-pointer items-center rounded-full text-start outline-none select-none md:h-9",
+        "group/icon-dock-item relative isolate flex min-w-0 max-w-full shrink-0 cursor-pointer items-center rounded-full text-start outline-none select-none",
+        sm ? "h-9" : "h-11 md:h-9",
         // Only the open item gives way when the row runs out of room (its text truncates)
         orientation === "horizontal" && "data-expanded:shrink",
         "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
@@ -273,7 +284,10 @@ function IconDockItem({
           "bg-(--liquid-fill-bordered-ios) text-foreground active:bg-(--liquid-fill-bordered-ios-pressed) md:bg-(--liquid-fill-bordered-mac) md:hover:bg-(--liquid-fill-bordered-mac-hover) md:active:bg-(--liquid-fill-bordered-mac-pressed)",
         // Opacity on the host would make it a Backdrop Root and blank the glass
         "data-disabled:pointer-events-none data-disabled:*:opacity-45",
-        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-[18px]",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+        sm
+          ? "[&_svg:not([class*='size-'])]:size-[18px]"
+          : "[&_svg:not([class*='size-'])]:size-5 md:[&_svg:not([class*='size-'])]:size-[18px]",
         className
       ),
       onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {
@@ -309,7 +323,10 @@ function IconDockItem({
           {material === "glass" ? <LiquidSurfaceBackdrop size="small" /> : null}
           <span
             aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center md:size-9"
+            className={cn(
+              "flex shrink-0 items-center justify-center",
+              sm ? "size-9" : "size-11 md:size-9"
+            )}
           >
             {icon}
           </span>
@@ -334,10 +351,22 @@ function IconDockItem({
                       }
                 }
                 transition={reduceMotion ? FADE_ONLY : expanded ? DETAILS_IN : DETAILS_OUT}
-                className="flex min-w-0 flex-col items-start pe-4 leading-tight whitespace-nowrap md:pe-3.5"
+                // --icon-dock-details-end reserves room after the text (e.g. for a
+                // close button laid over the open item); it grows with the item
+                className={cn(
+                  "flex min-w-0 flex-col items-start leading-tight whitespace-nowrap",
+                  sm
+                    ? "pe-(--icon-dock-details-end,0.875rem)"
+                    : "pe-(--icon-dock-details-end,1rem) md:pe-(--icon-dock-details-end,0.875rem)"
+                )}
               >
                 {hasTitle ? (
-                  <span className="max-w-(--icon-dock-label-width,15rem) truncate text-[15px] font-semibold tracking-[-0.01em] md:text-[13px]">
+                  <span
+                    className={cn(
+                      "max-w-(--icon-dock-label-width,15rem) truncate font-semibold tracking-[-0.01em]",
+                      sm ? "text-[13px]" : "text-[15px] md:text-[13px]"
+                    )}
+                  >
                     {title}
                   </span>
                 ) : null}
@@ -348,7 +377,8 @@ function IconDockItem({
                     // the description instead; alone, it names the item
                     aria-hidden={hasTitle ? true : undefined}
                     className={cn(
-                      "max-w-(--icon-dock-label-width,15rem) truncate text-[13px] text-muted-foreground md:text-[11.5px]",
+                      "max-w-(--icon-dock-label-width,15rem) truncate text-muted-foreground",
+                      sm ? "text-[11.5px]" : "text-[13px] md:text-[11.5px]",
                       material === "glass" && "text-(--lq-text-dim)"
                     )}
                   >

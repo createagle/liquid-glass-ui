@@ -176,6 +176,7 @@ function ManualTree({ selected, onSelect }: { selected: string | null; onSelect:
 | 屬性 | 類型 | 默認值 | 說明 |
 | :--- | :--- | :--- | :--- |
 | `title` | `ReactNode` | 內建文案 | 面板標題及其無障礙名稱；傳 `null` 隱藏（此時請傳 `aria-label`） |
+| `actions` | `ReactNode` | — | 標題這一列末端的按鈕，如「新增」 |
 | `header` / `footer` | `ReactNode` | — | 標題下方（封面、進度、搜尋框）/ 固定在捲動區底部 |
 | `glass` | `boolean` | — | 該面板的材質；未傳時繼承 `ChapterSplit` |
 | `loading` | `boolean` | `false` | 沒有子元素時顯示 `ChapterSplitItem` 形狀的佔位行，已有的列表項照常顯示 |

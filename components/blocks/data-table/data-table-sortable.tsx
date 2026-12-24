@@ -133,7 +133,6 @@ export function SortableRows({
   metaMap,
   isTree,
   layout = "list",
-  disabled,
   onSort,
   onAutoExpand,
   renderOverlay,
@@ -146,7 +145,6 @@ export function SortableRows({
   metaMap: Map<string, SortableRowMeta>
   isTree: boolean
   layout?: "list" | "grid"
-  disabled: boolean
   onSort: (event: DataTableSortEvent) => void
   onAutoExpand?: (rowId: string) => void
   renderOverlay?: (rowId: string, descendantCount: number) => React.ReactNode
@@ -1137,7 +1135,9 @@ export function SortableRows({
   return (
     <DndContext
       id={dndId}
-      sensors={disabled ? [] : sensors}
+      // Always the same list, also while nothing can be dragged (each row is disabled then): dnd-kit
+      // uses it as the dependencies of an effect, whose length must not change
+      sensors={sensors}
       collisionDetection={tableCollisionDetection}
       measuring={TABLE_DND_MEASURING}
       accessibility={{

@@ -92,7 +92,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## Breite der Details
 
-Titel und Beschreibung stehen jeweils auf einer Zeile und enden mit Auslassungspunkten, bis zu `15rem` breit (wobei bei Platzmangel in einer Reihe zuerst das geöffnete Element schmaler wird). Ändern Sie das mit der Variable `--icon-dock-label-width`, etwa `className="[--icon-dock-label-width:20rem]"`.
+Titel und Beschreibung stehen jeweils auf einer Zeile und enden mit Auslassungspunkten, bis zu `15rem` breit (wobei bei Platzmangel in einer Reihe zuerst das geöffnete Element schmaler wird). Ändern Sie das mit der Variable `--icon-dock-label-width`, etwa `className="[--icon-dock-label-width:20rem]"`. `--icon-dock-details-end` ist der Abstand hinter dem Text, etwa um eine Schließen-Schaltfläche über das Ende des geöffneten Elements zu legen.
 
 ## Props API
 
@@ -103,6 +103,7 @@ Akzeptiert außerdem alle `<div>`-Props.
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Ordnet Icons in einer Reihe oder einer Spalte an (beide öffnen sich zur Seite) |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm` behält auch auf dem Smartphone die 36px großen Desktop-Icons, für dichte Reihen wie eine Symbolleiste; standardmäßig wachsen sie dort auf 44px |
 | `value` | `string \| null` | — | Das geöffnete Element (kontrolliert) |
 | `defaultValue` | `string \| null` | `null` | Das beim ersten Rendern geöffnete Element |
 | `onValueChange` | `(value: string \| null) => void` | — | Wird aufgerufen, wenn sich ein Element öffnet, oder mit `null`, wenn alle zuklappen |

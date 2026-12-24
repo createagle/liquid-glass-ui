@@ -94,7 +94,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 
 ## 详情宽度
 
-标题和描述各占一行，超出显示省略号，最宽 `15rem`（整行空间不够时展开项先变窄）。用 `--icon-dock-label-width` 变量修改，例如 `className="[--icon-dock-label-width:20rem]"`。
+标题和描述各占一行，超出显示省略号，最宽 `15rem`（整行空间不够时展开项先变窄）。用 `--icon-dock-label-width` 变量修改，例如 `className="[--icon-dock-label-width:20rem]"`。`--icon-dock-details-end` 是文字后面的留白，例如要在展开项末端叠一个关闭按钮时加大它。
 
 ## Props API
 
@@ -105,6 +105,7 @@ const [open, setOpen] = React.useState<string | null>(null)
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 横向一行或纵向一列（均向旁边展开） |
+| `size` | `'default' \| 'sm'` | `'default'` | `sm` 在手机端也保持桌面端的 36px 图标，用于工具栏这类紧凑的一行；默认在手机端放大到 44px，便于触控 |
 | `value` | `string \| null` | — | 当前展开的项（受控） |
 | `defaultValue` | `string \| null` | `null` | 首次渲染时展开的项 |
 | `onValueChange` | `(value: string \| null) => void` | — | 有项展开时调用；全部收起时传 `null` |
