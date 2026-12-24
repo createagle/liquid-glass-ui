@@ -13,9 +13,11 @@ import {
   OverGlass,
 } from "@/components/ui/liquid-surface"
 
-import { BAR_KEEP, BAR_SHADOW } from "./shared"
+import { BAR_KEEP, BAR_SHADOW, reserveCss } from "./shared"
 
-export type AppBarAccessoryPlacement = "center" | "end"
+export const PLACEMENTS = ["center", "center-start", "center-end", "end"] as const
+
+export type AppBarAccessoryPlacement = (typeof PLACEMENTS)[number]
 
 /** What an `AppBar` offers to the accessories of the page. */
 export interface AppBarHost {
@@ -51,6 +53,26 @@ function subscribe(listener: () => void) {
 const getHost = () => hosts[hosts.length - 1] ?? null
 const getServerHost = () => null
 
+/** Whether a media query matches; without one, always. */
+function useMedia(query: string | undefined) {
+  return React.useSyncExternalStore(
+    React.useCallback(
+      (onChange: () => void) => {
+        if (!query) return () => {}
+        const media = window.matchMedia(query)
+        media.addEventListener("change", onChange)
+        return () => media.removeEventListener("change", onChange)
+      },
+      [query]
+    ),
+    () => !query || window.matchMedia(query).matches,
+    () => false
+  )
+}
+
+const ARRIVING =
+  "transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0"
+
 /**
  * One of the pieces of glass that the row is made of. `fade` is an opacity that follows the bar: it
  * is put on each part of the piece, as glass inside of something translucent has nothing to refract.
@@ -71,8 +93,7 @@ function Piece({
     <div
       className={cn(
         "pointer-events-auto isolate rounded-full text-foreground",
-        !fade &&
-          "transition-opacity duration-300 motion-reduce:transition-none starting:opacity-0",
+        !fade && ARRIVING,
         disableMotion && "transition-none",
         className
       )}
@@ -146,11 +167,27 @@ export function AppBarInlineButton({ className, ...props }: React.ComponentProps
   )
 }
 
+/** The one piece of glass that `center-start` and `center-end` are on once they have met. */
+export function AppBarJoint(props: { glass: boolean; disableMotion: boolean }) {
+  return (
+    <Piece
+      aria-hidden="true"
+      data-slot="app-bar-joint"
+      fade="opacity-(--app-bar-joined)"
+      className="pointer-events-none absolute h-[50px]"
+      {...props}
+    >
+      <span className="absolute inset-y-3.5 start-1/2 w-px bg-foreground/15 opacity-(--app-bar-joined)" />
+    </Piece>
+  )
+}
+
 export interface AppBarAccessoryProps
   extends Omit<React.ComponentProps<"div">, "title"> {
   /**
    * `center`: above the phone tab bar and below the desktop bar, and between the two ends of either
-   * once minimized. `end`: a round button that is there at all times, beside the tab bar or among the
+   * once minimized. `center-start` and `center-end`: the same as two pieces, one at each side, which
+   * join into one in the middle (not together with a `center` one). `end`: a round button that is there at all times, beside the tab bar or among the
    * `actions` of the desktop bar; usually an `<AppBarTab>`.
    * @default "center"
    */
@@ -163,12 +200,18 @@ export interface AppBarAccessoryProps
   title?: React.ReactNode
   /** Only in the desktop bar or only on the phone tab bar. Both by default. */
   show?: "desktop" | "mobile"
+  /**
+   * Only while this media query matches, e.g. `(width < 64rem)` for what a wider page shows in a
+   * column of its own.
+   */
+  media?: string
 }
 
 /**
  * A page's own control on the `AppBar`, like the "Now Playing" bar of iOS Music. Render it anywhere
  * in the page: it floats above the phone tab bar and below the desktop bar, and scrolling down
- * minimizes the bar to the current page with the accessory beside it. Gone with the page that renders it. A page can have one at each `placement`.
+ * minimizes the bar to the current page with the accessory beside it. Gone with the page that
+ * renders it. A page can have one at each `placement`.
  *
  * Inside it, `group-data-minimized/app-bar:` styles the minimized state, and `--app-bar-minimized`
  * runs from 0 to 1 along with the animation.
@@ -177,13 +220,15 @@ export function AppBarAccessory({
   placement = "center",
   title,
   show,
+  media,
   className,
   children,
   ...props
 }: AppBarAccessoryProps) {
   const host = React.useSyncExternalStore(subscribe, getHost, getServerHost)
   const mobile = useIsMobileLayout()
-  const shown = mobile !== null && (!show || (show === "mobile") === mobile)
+  const matches = useMedia(media)
+  const shown = mobile !== null && matches && (!show || (show === "mobile") === mobile)
   const attach = host?.attach
   // Before the paint, so a page that follows another with an accessory finds the bar as it was
   React.useLayoutEffect(
@@ -192,16 +237,30 @@ export function AppBarAccessory({
   )
 
   // In the page from the server on, so that its room is there on the first paint (see `APP_BAR_CSS`)
+  const mediaId = media?.replace(/[^\w-]+/g, "-")
   const mark =
-    placement === "center" ? (
-      <span hidden data-slot="app-bar-accessory-mark" data-show={show} />
-    ) : null
+    placement === "end" ? null : (
+      <>
+        {media ? (
+          <style href={`liquid-glass-app-bar${mediaId}`} precedence="default">
+            {`@media ${media}{${reserveCss(`[data-slot=app-bar-accessory-mark][data-media="${mediaId}"]`)}}`}
+          </style>
+        ) : null}
+        <span
+          hidden
+          data-slot="app-bar-accessory-mark"
+          data-show={show}
+          data-media={mediaId}
+        />
+      </>
+    )
   if (!host || !shown) return mark
   const { glass, disableMotion } = host
 
   let accessory: React.ReactNode
-  if (placement === "center") {
-    const split = title != null
+  if (placement !== "end") {
+    const half = placement === "center" ? undefined : placement === "center-start" ? "start" : "end"
+    const split = title != null && !half
     // A sticky bar loses what is painted on it when iOS bounces, a fixed one does not
     const keep = !mobile && BAR_KEEP
     accessory = (
@@ -223,10 +282,13 @@ export function AppBarAccessory({
         <Piece
           data-slot="app-bar-accessory"
           data-splits={split ? "" : undefined}
+          data-half={half}
           glass={glass}
           disableMotion={disableMotion}
+          fade={half && "opacity-[calc(1-var(--app-bar-joined))]"}
           className={cn(
             "absolute flex h-[50px] items-center p-1.5 text-[14px]",
+            half && ARRIVING,
             keep,
             className
           )}

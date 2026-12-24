@@ -107,9 +107,13 @@ export function SiteNavigation() {
 
 <ComponentPreview name="app-bar-accessory" />
 
+يمكن أن تحتوي الصفحة على ملحقين أيضًا، `center-start` و`center-end`: واحد في كل جانب في حالة السكون، وعند التمرير لأسفل يتقاربان ليصبحا قطعة زجاجية واحدة في الوسط. ومع `media` لا يظهر الملحق على الشريط إلا ما دام الاستعلام متحققًا. هنا لكل من فهرس الدورة ومحتويات الصفحة عمود خاص بدءًا من `80rem`، وينتقلان إلى الشريط عندما يضيق العرض عن ذلك. والمساحة المحجوزة تتبع الاستعلام نفسه، فلا يتحرك شيء في العرض الأول.
+
 ```tsx
-// app/articles/[slug]/page.tsx
-<AppBarAccessory title={article.title}>
+<AppBarAccessory placement="center-start" media="(width < 80rem)">
+  <CourseMenu />
+</AppBarAccessory>
+<AppBarAccessory placement="center-end" media="(width < 80rem)">
   <ArticleToc />
 </AppBarAccessory>
 ```
@@ -142,7 +146,48 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-ليبقى العنصر منفصلًا في حالة السكون أيضًا كما في iOS 26، استخدم `detached: "always"`. أما في شريط سطح المكتب فالعنصر رابط عادي في الحالتين، وينفصل كأيقونة عند طي الشريط. للأزرار التي ليست روابط (مثل فتح `Command`) استخدم `placement="end"` مع `AppBarTab`، وإذا كُتب في التخطيط ظهر في كل الصفحات. لا ينطوي الشريط إلا في الصفحات التي فيها `AppBarAccessory`، أيًّا كان `placement`.
+ليبقى العنصر منفصلًا في حالة السكون أيضًا كما في iOS 26، استخدم `detached: "always"`. أما في شريط سطح المكتب فالعنصر رابط عادي في الحالتين، وينتقل إلى `actions` عند طي الشريط: بأيقونته، أو بنصه إن لم تكن له أيقونة. للأزرار التي ليست روابط (مثل فتح `Command`) استخدم `placement="end"` مع `AppBarTab`، وإذا كُتب في التخطيط ظهر في كل الصفحات. لا ينطوي الشريط إلا في الصفحات التي فيها `AppBarAccessory`، أيًّا كان `placement`.
+
+### اختيار ما يبقى في `actions`
+
+بعد طي شريط سطح المكتب تبقى `actions` في النهاية على زجاج مستقل، وأنت من يحدد ما يظهر فيه:
+
+- **الإجراءات** تبقى افتراضيًا. ضع الإجراء داخل `<AppBarAction show="open">` ليظهر في الشريط المفتوح فقط، أو داخل `<AppBarAction show="minimized">` ليظهر بعد الطي فقط.
+- **الروابط** تُطوى افتراضيًا، وما يحمل منها `detached` ينتقل إلى `actions`.
+- **أزرار الصفحة** ذات `placement="end"` ظاهرة دائمًا.
+
+```tsx
+<AppBar
+  items={[
+    // …
+    { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+  ]}
+  actions={
+    <>
+      <AppBarAction show="open">
+        <Button variant="secondary"><ShareIcon /> Share</Button>
+      </AppBarAction>
+      <AppBarAction show="minimized">
+        <Button variant="ghost" size="icon" aria-label="Share"><ShareIcon /></Button>
+      </AppBarAction>
+      <ThemeToggle />
+    </>
+  }
+/>
+```
+
+**الصفحة هي التي تقرر**: يتجاوز `useAppBarActions` إعدادات التخطيط ما دامت الصفحة معروضة. القيمة `true` تضع العنصر في نهاية الشريط المطوي، و`false` تزيله: الرابط عبر `href`، والإجراء عبر `name` الخاص بـ `AppBarAction`. وما لا تذكره يبقى كما حدده `AppBar`. وينطبق الأمر نفسه على الروابط في الجوّال: مع `true` ينفصل التبويب عند الطي.
+
+```tsx
+// app/layout.tsx
+<AppBar
+  items={items}
+  actions={<AppBarAction name="theme"><ThemeToggle /></AppBarAction>}
+/>
+
+// In a client component of the page
+useAppBarActions({ "/pricing": true, theme: false })
+```
 
 ## Props API
 
@@ -153,7 +198,7 @@ const items: AppBarItem[] = [
 | `items` | `AppBarItem[]` | — | روابط الشريطين، راجع `AppBarItem` |
 | `pathname` | `string \| null` | — | مسار الصفحة الحالية. العنصر الحالي هو صاحب أطول `href` يطابق هذه الصفحة أو صفحة أعلى منها؛ وإن لم يوجد يُخفى المؤشر |
 | `brand` | `ReactNode` | — | الشعار في بداية شريط سطح المكتب |
-| `actions` | `ReactNode` | — | عناصر التحكم في نهاية شريط سطح المكتب |
+| `actions` | `ReactNode` | — | عناصر التحكم في نهاية شريط سطح المكتب. تبقى ظاهرة بعد الطي، انظر `AppBarAction` |
 | `tabBarEnd` | `ReactNode` | — | الخلية الأخيرة في شريط التبويب، وعادةً `AppBarTab` |
 | `linkComponent` | `ElementType` | `"a"` | مكوّن الرابط، مثل `Link` في Next.js |
 | `reserveSpace` | `boolean` | `true` | على الهواتف: حجز ارتفاع شريط التبويب في نهاية `<body>` |
@@ -171,7 +216,7 @@ const items: AppBarItem[] = [
 | `icon` | `ReactNode` | — | الأيقونة في شريط التبويب، وعلى سطح المكتب لعناصر `detached` في الشريط المطوي أيضًا |
 | `show` | `'desktop' \| 'mobile'` | — | على سطح المكتب فقط أو الهواتف فقط؛ وكلاهما عند الإغفال |
 | `featured` | `boolean` | `false` | يرفع الأيقونة فوق شريط التبويب على مربع بلون التمييز |
-| `detached` | `boolean \| 'always'` | `false` | في الجوّال: تبويب عادي ينفصل عند طي الشريط كزر دائري بأيقونة في نهاية السطر (iOS 27)، ومع `"always"` يكون منفصلًا في حالة السكون أيضًا (iOS 26). على سطح المكتب رابط عادي ينفصل كأيقونة عند طي الشريط |
+| `detached` | `boolean \| 'always'` | `false` | في الجوّال: تبويب عادي ينفصل عند طي الشريط كزر دائري بأيقونة في نهاية السطر (iOS 27)، ومع `"always"` يكون منفصلًا في حالة السكون أيضًا (iOS 26). على سطح المكتب رابط عادي ينتقل إلى `actions` عند طي الشريط |
 | `exact` | `boolean` | `false` | حالي فقط عند تطابق المسار تماماً، من دون الصفحات الفرعية |
 
 ### `AppBarTab`
@@ -190,10 +235,30 @@ const items: AppBarItem[] = [
 
 | الخاصية | النوع | الافتراضي | الوصف |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` فوق شريط التبويب في الجوّال وأسفل الشريط على سطح المكتب، ثم في الوسط بعد الطي، و`end` زر دائري ظاهر دائمًا بجانب شريط التبويب أو بجانب `actions` على سطح المكتب |
+| `placement` | `'center' \| 'center-start' \| 'center-end' \| 'end'` | `'center'` | `center` فوق شريط التبويب في الجوّال وأسفل الشريط على سطح المكتب، ثم في الوسط بعد الطي، و`end` زر دائري ظاهر دائمًا بجانب شريط التبويب أو بجانب `actions` على سطح المكتب، و`center-start` و`center-end` واحد في كل جانب ويلتقيان في الوسط |
 | `title` | `ReactNode` | — | يظهر في الوسط بعد الطي، وتصبح العناصر الأبناء زرًا دائريًا بأيقونتها في نهاية السطر. وبدونه تشغل الوسط كاملًا. لـ `center` فقط |
 | `show` | `'desktop' \| 'mobile'` | — | على شريط سطح المكتب فقط أو على شريط التبويب فقط، وعلى كليهما عند عدم تحديده |
+| `media` | `string` | — | فقط ما دام استعلام الوسائط هذا متحققًا، مثل `(width < 64rem)` |
 | `children` | `ReactNode` | — | عنصر التحكم نفسه، مثل جدول المحتويات |
+
+### `AppBarAction`
+
+يدعم أيضًا جميع خصائص `<div>`.
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `show` | `'open' \| 'minimized'` | — | يختفي `open` عند طي الشريط، ولا يظهر `minimized` إلا بعد الطي، وفي الحالتين عند عدم تحديده |
+| `name` | `string` | — | اسم يتيح للصفحة أن تقرر ظهوره بعد طي الشريط، انظر `useAppBarActions` |
+| `children` | `ReactNode` | — | الإجراء نفسه، مثل `Button` |
+
+### `useAppBarActions`
+
+يُستدعى `useAppBarActions(choices, options?)` في أحد مكوّنات الصفحة. وعند تعدد الاستدعاءات تكون الأولوية لآخر ما ظهر.
+
+| الخاصية | النوع | الافتراضي | الوصف |
+| :--- | :--- | :--- | :--- |
+| `choices` | `Record<string, boolean>` | — | ما يظهر في نهاية الشريط المطوي، حسب `href` للرابط أو `name` لـ `AppBarAction` |
+| `options.show` | `'desktop' \| 'mobile'` | — | لشريط سطح المكتب فقط أو لشريط التبويب فقط، ولكليهما عند عدم تحديده |
 
 {/* i18n:auto */}
 

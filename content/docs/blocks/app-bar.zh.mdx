@@ -108,9 +108,13 @@ export function SiteNavigation() {
 
 <ComponentPreview name="app-bar-accessory" />
 
+一页也可以有两个附件：`center-start` 和 `center-end`。静止时分列两侧，向下滚动时靠拢，合成中间的一块玻璃。`media` 让附件只在媒体查询成立时才出现在导航栏上：上面的示例从 `80rem` 起，课程目录和本页导航各占一栏，更窄时才移到导航栏。预留的位置也跟随同一条件，首屏不会跳动。
+
 ```tsx
-// app/articles/[slug]/page.tsx
-<AppBarAccessory title={article.title}>
+<AppBarAccessory placement="center-start" media="(width < 80rem)">
+  <CourseMenu />
+</AppBarAccessory>
+<AppBarAccessory placement="center-end" media="(width < 80rem)">
   <ArticleToc />
 </AppBarAccessory>
 ```
@@ -143,7 +147,48 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-想让某一项平时也和标签栏分开（iOS 26 的样式），写 `detached: "always"`。两种写法在桌面顶栏里平时都是普通链接，收缩时分离成图标圆钮。右侧按钮不是链接时（如打开 `Command`），用 `placement="end"` 配合 `AppBarTab`；写在布局里就对所有页面生效。页面里有 `AppBarAccessory`（中间或右边都可以）时，标签栏才会随滚动收缩。
+想让某一项平时也和标签栏分开（iOS 26 的样式），写 `detached: "always"`。两种写法在桌面顶栏里平时都是普通链接，收缩时移到 `actions` 里：有图标的显示图标，没有的显示文字。右侧按钮不是链接时（如打开 `Command`），用 `placement="end"` 配合 `AppBarTab`；写在布局里就对所有页面生效。页面里有 `AppBarAccessory`（中间或右边都可以）时，标签栏才会随滚动收缩。
+
+### 控制 `actions` 里保留什么
+
+桌面顶栏收缩后，`actions` 留在末尾，自成一块玻璃。里面显示哪些元素由你决定：
+
+- **操作**：默认保留。包上 `<AppBarAction show="open">` 就只在展开时显示，包上 `<AppBarAction show="minimized">` 就只在收缩后显示。
+- **导航项**：默认收起。标了 `detached` 的会移到 `actions` 里。
+- **页面按钮**：`placement="end"` 的按钮始终显示。
+
+```tsx
+<AppBar
+  items={[
+    // …
+    { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+  ]}
+  actions={
+    <>
+      <AppBarAction show="open">
+        <Button variant="secondary"><ShareIcon /> Share</Button>
+      </AppBarAction>
+      <AppBarAction show="minimized">
+        <Button variant="ghost" size="icon" aria-label="Share"><ShareIcon /></Button>
+      </AppBarAction>
+      <ThemeToggle />
+    </>
+  }
+/>
+```
+
+**由页面决定**：在页面里调用 `useAppBarActions`，就能在该页面显示期间覆盖布局里的设置。`true` 表示收缩后放到右侧，`false` 表示不放；导航项用 `href` 指定，操作用 `AppBarAction` 的 `name` 指定，没写到的沿用 `AppBar` 的设置。手机端对导航项同样有效：`true` 会让那一格在收缩时分离出去。
+
+```tsx
+// app/layout.tsx
+<AppBar
+  items={items}
+  actions={<AppBarAction name="theme"><ThemeToggle /></AppBarAction>}
+/>
+
+// In a client component of the page
+useAppBarActions({ "/pricing": true, theme: false })
+```
 
 ## Props API
 
@@ -154,7 +199,7 @@ const items: AppBarItem[] = [
 | `items` | `AppBarItem[]` | — | 两端共用的导航项，见 `AppBarItem` |
 | `pathname` | `string \| null` | — | 当前页面路径。`href` 与当前页相同或为其上级、且最长的一项为当前项；没有匹配时隐藏指示器 |
 | `brand` | `ReactNode` | — | 桌面顶栏开头的 Logo |
-| `actions` | `ReactNode` | — | 桌面顶栏末尾的操作区 |
+| `actions` | `ReactNode` | — | 桌面顶栏末尾的操作区。收缩后仍然保留，见 `AppBarAction` |
 | `tabBarEnd` | `ReactNode` | — | 手机标签栏的最后一格，通常是 `AppBarTab` |
 | `linkComponent` | `ElementType` | `"a"` | 链接组件，如 Next.js 的 `Link` |
 | `reserveSpace` | `boolean` | `true` | 手机端在 `<body>` 末尾留出标签栏高度 |
@@ -172,7 +217,7 @@ const items: AppBarItem[] = [
 | `icon` | `ReactNode` | — | 手机标签栏里的图标；桌面端收缩后，`detached` 项也用它 |
 | `show` | `'desktop' \| 'mobile'` | — | 只在桌面端或只在手机端显示；不传则两端都显示 |
 | `featured` | `boolean` | `false` | 在手机标签栏里用强调色图标块凸出显示 |
-| `detached` | `boolean \| 'always'` | `false` | 手机端平时是标签栏里的一格，收缩时分出去成为右侧的圆形图标按钮（iOS 27）；`"always"` 平时也分开（iOS 26）。桌面端平时是普通链接，收缩时分离成图标圆钮 |
+| `detached` | `boolean \| 'always'` | `false` | 手机端平时是标签栏里的一格，收缩时分出去成为右侧的圆形图标按钮（iOS 27）；`"always"` 平时也分开（iOS 26）。桌面端平时是普通链接，收缩时移到 `actions` 里 |
 | `exact` | `boolean` | `false` | 只在路径完全一致时为当前项，不含其下级页面 |
 
 ### `AppBarTab`
@@ -191,10 +236,30 @@ const items: AppBarItem[] = [
 
 | 属性 | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` 在手机标签栏上方、桌面顶栏下方，收缩后并入中间；`end` 是始终显示的圆形按钮，在标签栏旁边或桌面端的 `actions` 旁边 |
+| `placement` | `'center' \| 'center-start' \| 'center-end' \| 'end'` | `'center'` | `center` 在手机标签栏上方、桌面顶栏下方，收缩后并入中间；`end` 是始终显示的圆形按钮，在标签栏旁边或桌面端的 `actions` 旁边；`center-start` 和 `center-end` 分列两侧，收缩后在中间合成一块 |
 | `title` | `ReactNode` | — | 收缩后显示在中间，子元素缩成右边单独的圆钮，只剩图标；不传则子元素占满中间。仅用于 `center` |
 | `show` | `'desktop' \| 'mobile'` | — | 只在桌面顶栏或只在手机标签栏显示；不传则两端都显示 |
+| `media` | `string` | — | 只在该媒体查询成立时显示，如 `(width < 64rem)` |
 | `children` | `ReactNode` | — | 控件本身，如文章目录 |
+
+### `AppBarAction`
+
+同时支持 `<div>` 的全部属性。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `show` | `'open' \| 'minimized'` | — | `open` 在收缩后消失；`minimized` 只在收缩后出现；不传则两种状态都显示 |
+| `name` | `string` | — | 名称，供页面决定收缩后是否显示它，见 `useAppBarActions` |
+| `children` | `ReactNode` | — | 操作本身，如 `Button` |
+
+### `useAppBarActions`
+
+在页面的组件里调用 `useAppBarActions(choices, options?)`。同时有多处调用时，后出现的优先。
+
+| 属性 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `choices` | `Record<string, boolean>` | — | 收缩后右侧显示什么，键为导航项的 `href` 或 `AppBarAction` 的 `name` |
+| `options.show` | `'desktop' \| 'mobile'` | — | 只对桌面顶栏或只对手机标签栏生效；不传则两端都生效 |
 
 {/* i18n:auto */}
 

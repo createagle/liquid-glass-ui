@@ -33,6 +33,14 @@ export const BAR_KEEP =
   "supports-[-webkit-touch-callout:none]:after:pointer-events-none supports-[-webkit-touch-callout:none]:after:absolute supports-[-webkit-touch-callout:none]:after:start-0 supports-[-webkit-touch-callout:none]:after:top-full supports-[-webkit-touch-callout:none]:after:h-[min(320px,40dvh)] supports-[-webkit-touch-callout:none]:after:w-px"
 
 /**
+ * The room of an accessory at rest: at the end of the page on phones, below the bar on desktop.
+ * `mark` selects what the accessory leaves in the page (it is in the HTML of the server already).
+ */
+export const reserveCss = (mark: string) => `
+@media (max-width:767.98px){:root:has(${mark}:not([data-show=desktop])){--app-bar-accessory:60px}}
+@media (min-width:768px){:root:has(${mark}:not([data-show=mobile])) [data-slot=app-bar]{padding-bottom:calc(0.75rem + 58px)}}`
+
+/**
  * Counts how often the window has grown out of the phone layout. CSS hides the
  * tab bar then, but not a drawer or menu opened from it: those are portaled to
  * `<body>` and would stay open without their trigger.

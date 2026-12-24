@@ -106,9 +106,13 @@ Die Tab-Leiste schwebt über der Seite, beim Scrollen läuft der Inhalt darunter
 
 <ComponentPreview name="app-bar-accessory" />
 
+Eine Seite kann auch zwei haben, `center-start` und `center-end`: in Ruhe an jeder Seite eines, beim Scrollen nach unten rücken sie zusammen und werden in der Mitte zu einer Glasfläche. Mit `media` ist ein Zubehör nur auf der Leiste, solange die Abfrage zutrifft. Hier haben Kurs und Inhaltsverzeichnis ab `80rem` eigene Spalten und wechseln darunter auf die Leiste. Der reservierte Platz folgt derselben Abfrage, beim ersten Rendern springt also nichts.
+
 ```tsx
-// app/articles/[slug]/page.tsx
-<AppBarAccessory title={article.title}>
+<AppBarAccessory placement="center-start" media="(width < 80rem)">
+  <CourseMenu />
+</AppBarAccessory>
+<AppBarAccessory placement="center-end" media="(width < 80rem)">
   <ArticleToc />
 </AppBarAccessory>
 ```
@@ -141,7 +145,48 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-Soll ein Eintrag wie in iOS 26 auch in Ruhe getrennt stehen, verwenden Sie `detached: "always"`. In der Desktop-Leiste ist der Eintrag in beiden Fällen ein normaler Link und löst sich beim Einklappen als Symbol ab. Für einen Button, der kein Link ist (z. B. zum Öffnen eines `Command`), nutzen Sie `placement="end"` mit einem `AppBarTab`; im Layout gilt er für alle Seiten. Die Leiste klappt nur auf Seiten mit einem `AppBarAccessory` ein, egal mit welchem `placement`.
+Soll ein Eintrag wie in iOS 26 auch in Ruhe getrennt stehen, verwenden Sie `detached: "always"`. In der Desktop-Leiste ist der Eintrag in beiden Fällen ein normaler Link und wechselt beim Einklappen zu den `actions`: als Symbol oder, ohne Symbol, mit seinem Text. Für einen Button, der kein Link ist (z. B. zum Öffnen eines `Command`), nutzen Sie `placement="end"` mit einem `AppBarTab`; im Layout gilt er für alle Seiten. Die Leiste klappt nur auf Seiten mit einem `AppBarAccessory` ein, egal mit welchem `placement`.
+
+### Festlegen, was in `actions` bleibt
+
+Ist die Desktop-Leiste eingeklappt, liegen die `actions` am Ende auf eigenem Glas. Was dort steht, bestimmen Sie:
+
+- **Aktionen** bleiben standardmäßig. In `<AppBarAction show="open">` erscheint eine Aktion nur in der geöffneten Leiste, in `<AppBarAction show="minimized">` nur in der eingeklappten.
+- **Links** werden standardmäßig eingeklappt. Einträge mit `detached` wechseln zu den `actions`.
+- **Buttons der Seite** mit `placement="end"` sind immer da.
+
+```tsx
+<AppBar
+  items={[
+    // …
+    { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+  ]}
+  actions={
+    <>
+      <AppBarAction show="open">
+        <Button variant="secondary"><ShareIcon /> Share</Button>
+      </AppBarAction>
+      <AppBarAction show="minimized">
+        <Button variant="ghost" size="icon" aria-label="Share"><ShareIcon /></Button>
+      </AppBarAction>
+      <ThemeToggle />
+    </>
+  }
+/>
+```
+
+**Die Seite entscheidet**: `useAppBarActions` überschreibt die Vorgaben des Layouts, solange die Seite angezeigt wird. `true` setzt etwas ans Ende der eingeklappten Leiste, `false` lässt es weg: einen Link über sein `href`, eine Aktion über den `name` ihrer `AppBarAction`. Was Sie nicht nennen, bleibt wie im `AppBar` festgelegt. Auf Smartphones gilt dasselbe für die Links: Mit `true` löst sich der Tab ab.
+
+```tsx
+// app/layout.tsx
+<AppBar
+  items={items}
+  actions={<AppBarAction name="theme"><ThemeToggle /></AppBarAction>}
+/>
+
+// In a client component of the page
+useAppBarActions({ "/pricing": true, theme: false })
+```
 
 ## Props API
 
@@ -152,7 +197,7 @@ Soll ein Eintrag wie in iOS 26 auch in Ruhe getrennt stehen, verwenden Sie `deta
 | `items` | `AppBarItem[]` | — | Links beider Leisten, siehe `AppBarItem` |
 | `pathname` | `string \| null` | — | Pfad der aktuellen Seite. Aktuell ist der Eintrag mit dem längsten `href`, der diese Seite oder eine übergeordnete ist; ohne Treffer ist der Indikator ausgeblendet |
 | `brand` | `ReactNode` | — | Logo am Anfang der Desktop-Leiste |
-| `actions` | `ReactNode` | — | Bedienelemente am Ende der Desktop-Leiste |
+| `actions` | `ReactNode` | — | Bedienelemente am Ende der Desktop-Leiste. Sie bleiben beim Einklappen stehen, siehe `AppBarAction` |
 | `tabBarEnd` | `ReactNode` | — | Letzte Zelle der Tab-Leiste, meist ein `AppBarTab` |
 | `linkComponent` | `ElementType` | `"a"` | Link-Komponente, etwa `Link` von Next.js |
 | `reserveSpace` | `boolean` | `true` | Smartphones: am Ende von `<body>` die Höhe der Tab-Leiste freihalten |
@@ -170,7 +215,7 @@ Soll ein Eintrag wie in iOS 26 auch in Ruhe getrennt stehen, verwenden Sie `deta
 | `icon` | `ReactNode` | — | Symbol in der Tab-Leiste; auf dem Desktop auch für `detached`-Einträge der eingeklappten Leiste |
 | `show` | `'desktop' \| 'mobile'` | — | Nur auf dem Desktop oder nur auf Smartphones; ohne Angabe beides |
 | `featured` | `boolean` | `false` | Hebt das Symbol auf einer Kachel in Akzentfarbe aus der Tab-Leiste heraus |
-| `detached` | `boolean \| 'always'` | `false` | Smartphones: ein normaler Tab, der sich beim Einklappen als runder Symbol-Button am Ende der Zeile löst (iOS 27); mit `"always"` steht er auch in Ruhe getrennt (iOS 26). Auf dem Desktop ein normaler Link, der sich beim Einklappen als Symbol ablöst |
+| `detached` | `boolean \| 'always'` | `false` | Smartphones: ein normaler Tab, der sich beim Einklappen als runder Symbol-Button am Ende der Zeile löst (iOS 27); mit `"always"` steht er auch in Ruhe getrennt (iOS 26). Auf dem Desktop ein normaler Link, der beim Einklappen zu den `actions` wechselt |
 | `exact` | `boolean` | `false` | Nur bei exakt diesem Pfad aktuell, nicht auf untergeordneten Seiten |
 
 ### `AppBarTab`
@@ -189,10 +234,30 @@ Akzeptiert außerdem alle `<div>`-Props.
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` liegt mobil über der Tab-Leiste, auf dem Desktop unter der Leiste und eingeklappt in der Mitte; `end` ist ein runder Button, der immer sichtbar ist, neben der Tab-Leiste oder bei den `actions` auf dem Desktop |
+| `placement` | `'center' \| 'center-start' \| 'center-end' \| 'end'` | `'center'` | `center` liegt mobil über der Tab-Leiste, auf dem Desktop unter der Leiste und eingeklappt in der Mitte; `end` ist ein runder Button, der immer sichtbar ist, neben der Tab-Leiste oder bei den `actions` auf dem Desktop; `center-start` und `center-end` liegen an je einer Seite und verbinden sich in der Mitte |
 | `title` | `ReactNode` | — | Erscheint eingeklappt in der Mitte; die Kinder werden am Ende zu einem runden Button mit ihrem Symbol. Ohne `title` füllen sie die Mitte. Nur für `center` |
 | `show` | `'desktop' \| 'mobile'` | — | Nur auf der Desktop-Leiste oder nur auf der Tab-Leiste; ohne Angabe auf beiden |
+| `media` | `string` | — | Nur solange diese Media Query zutrifft, z. B. `(width < 64rem)` |
 | `children` | `ReactNode` | — | Das Bedienelement selbst, z. B. ein Inhaltsverzeichnis |
+
+### `AppBarAction`
+
+Unterstützt außerdem alle `<div>`-Props.
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `show` | `'open' \| 'minimized'` | — | `open` verschwindet beim Einklappen; `minimized` erscheint erst dann; ohne Angabe in beiden Zuständen |
+| `name` | `string` | — | Damit eine Seite bestimmen kann, ob sie eingeklappt sichtbar ist, siehe `useAppBarActions` |
+| `children` | `ReactNode` | — | Die Aktion selbst, z. B. ein `Button` |
+
+### `useAppBarActions`
+
+`useAppBarActions(choices, options?)`, in einer Komponente der Seite. Bei mehreren gilt der zuletzt hinzugekommene Aufruf.
+
+| Prop | Typ | Standard | Beschreibung |
+| :--- | :--- | :--- | :--- |
+| `choices` | `Record<string, boolean>` | — | Was am Ende der eingeklappten Leiste steht, nach `href` eines Links oder `name` einer `AppBarAction` |
+| `options.show` | `'desktop' \| 'mobile'` | — | Nur für die Desktop-Leiste oder nur für die Tab-Leiste; ohne Angabe für beide |
 
 {/* i18n:auto */}
 

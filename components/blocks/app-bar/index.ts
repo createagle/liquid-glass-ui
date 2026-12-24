@@ -1,4 +1,10 @@
 export {
+  AppBarAction,
+  useAppBarActions,
+  type AppBarActionProps,
+  type AppBarActionsOptions,
+} from "./action"
+export {
   AppBarAccessory,
   type AppBarAccessoryPlacement,
   type AppBarAccessoryProps,

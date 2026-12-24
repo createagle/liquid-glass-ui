@@ -1463,7 +1463,7 @@ export const DEMO_REGISTRY = {
     tabletHeight: 560,
   },
   'app-bar-accessory': {
-    title: '页面附件（文章目录 / 滚动时并入导航栏）',
+    title: '文档页：课程目录与本页导航（窄屏移到导航栏）',
     component: dynamic(() =>
       import('@/components/demos/app-bar-demos').then((m) => m.AppBarAccessoryDemo)
     ),

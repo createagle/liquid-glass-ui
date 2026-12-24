@@ -2031,6 +2031,11 @@
           "type": "registry:hook"
         },
         {
+          "path": "components/blocks/app-bar/action.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/app-bar/action.tsx"
+        },
+        {
           "path": "components/blocks/app-bar/app-bar.tsx",
           "type": "registry:component",
           "target": "@components/blocks/app-bar/app-bar.tsx"

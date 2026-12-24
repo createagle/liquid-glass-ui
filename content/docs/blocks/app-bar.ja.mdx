@@ -106,9 +106,13 @@ export function SiteNavigation() {
 
 <ComponentPreview name="app-bar-accessory" />
 
+1 ページに 2 つ置くこともできます。`center-start` と `center-end` は静止時は左右に分かれ、下にスクロールすると近づいて中央で 1 枚のガラスになります。`media` を指定すると、メディアクエリに一致する間だけバーに表示されます。上の例では `80rem` 以上でコース目次とページ内目次がそれぞれの列に並び、それより狭いとバーに移ります。確保する余白も同じ条件に従うため、最初の描画でずれません。
+
 ```tsx
-// app/articles/[slug]/page.tsx
-<AppBarAccessory title={article.title}>
+<AppBarAccessory placement="center-start" media="(width < 80rem)">
+  <CourseMenu />
+</AppBarAccessory>
+<AppBarAccessory placement="center-end" media="(width < 80rem)">
   <ArticleToc />
 </AppBarAccessory>
 ```
@@ -141,7 +145,48 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-iOS 26 のように静止時も切り離しておくには `detached: "always"` を使います。デスクトップのバーではどちらも普段は通常のリンクで、縮むとアイコンの丸いボタンとして分かれます。リンクではないボタン（`Command` を開くなど）には、`placement="end"` と `AppBarTab` を組み合わせます。レイアウトに書けばすべてのページに表示されます。タブバーが縮むのは、`AppBarAccessory` があるページだけです（`placement` はどちらでも構いません）。
+iOS 26 のように静止時も切り離しておくには `detached: "always"` を使います。デスクトップのバーではどちらも普段は通常のリンクで、縮むと `actions` に移ります。アイコンがあればアイコン、なければラベルで表示されます。リンクではないボタン（`Command` を開くなど）には、`placement="end"` と `AppBarTab` を組み合わせます。レイアウトに書けばすべてのページに表示されます。タブバーが縮むのは、`AppBarAccessory` があるページだけです（`placement` はどちらでも構いません）。
+
+### `actions` に残すものを選ぶ
+
+デスクトップのバーが縮むと、`actions` は末尾の独立したガラスに載ります。そこに表示するものは選べます。
+
+- **操作**はそのまま残ります。`<AppBarAction show="open">` で包むと開いているときだけ、`<AppBarAction show="minimized">` で包むと縮んだときだけ表示されます。
+- **リンク**は折りたたまれます。`detached` を付けたものは `actions` に移ります。
+- **ページのボタン**（`placement="end"`）は常に表示されます。
+
+```tsx
+<AppBar
+  items={[
+    // …
+    { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+  ]}
+  actions={
+    <>
+      <AppBarAction show="open">
+        <Button variant="secondary"><ShareIcon /> Share</Button>
+      </AppBarAction>
+      <AppBarAction show="minimized">
+        <Button variant="ghost" size="icon" aria-label="Share"><ShareIcon /></Button>
+      </AppBarAction>
+      <ThemeToggle />
+    </>
+  }
+/>
+```
+
+**ページ側で決める**：ページで `useAppBarActions` を呼ぶと、そのページが表示されている間だけレイアウトの設定を上書きできます。`true` は縮んだバーの末尾に表示、`false` は非表示です。リンクは `href`、操作は `AppBarAction` の `name` で指定し、書かなかったものは `AppBar` の設定のままです。モバイルでもリンクに同じように働き、`true` のタブは縮むときに分かれます。
+
+```tsx
+// app/layout.tsx
+<AppBar
+  items={items}
+  actions={<AppBarAction name="theme"><ThemeToggle /></AppBarAction>}
+/>
+
+// In a client component of the page
+useAppBarActions({ "/pricing": true, theme: false })
+```
 
 ## Props API
 
@@ -152,7 +197,7 @@ iOS 26 のように静止時も切り離しておくには `detached: "always"` 
 | `items` | `AppBarItem[]` | — | 両方のバーのリンク。`AppBarItem` を参照 |
 | `pathname` | `string \| null` | — | 現在のページのパス。このページ自身またはその上位にあたる、最も長い `href` の項目が現在の項目になります。該当がなければインジケータを隠します |
 | `brand` | `ReactNode` | — | デスクトップバー先頭のロゴ |
-| `actions` | `ReactNode` | — | デスクトップバー末尾の操作 |
+| `actions` | `ReactNode` | — | デスクトップバー末尾の操作。縮んでも残ります（`AppBarAction` を参照） |
 | `tabBarEnd` | `ReactNode` | — | モバイルタブバーの最後のセル。通常は `AppBarTab` |
 | `linkComponent` | `ElementType` | `"a"` | リンクコンポーネント（Next.js の `Link` など） |
 | `reserveSpace` | `boolean` | `true` | モバイルで `<body>` の末尾にタブバーの高さ分の余白を確保 |
@@ -170,7 +215,7 @@ iOS 26 のように静止時も切り離しておくには `detached: "always"` 
 | `icon` | `ReactNode` | — | モバイルタブバーのアイコン。デスクトップでは、縮んだバーの `detached` 項目にも使われる |
 | `show` | `'desktop' \| 'mobile'` | — | デスクトップのみ、またはモバイルのみ表示。省略時は両方 |
 | `featured` | `boolean` | `false` | モバイルタブバーでアクセントカラーのタイルに載せて浮き上がらせる |
-| `detached` | `boolean \| 'always'` | `false` | モバイルでは静止時は普通のタブで、縮むと行末の丸いアイコンボタンとして分かれる（iOS 27）。`"always"` は静止時も切り離す（iOS 26）。デスクトップでは通常のリンクで、縮むとアイコンとして分かれる |
+| `detached` | `boolean \| 'always'` | `false` | モバイルでは静止時は普通のタブで、縮むと行末の丸いアイコンボタンとして分かれる（iOS 27）。`"always"` は静止時も切り離す（iOS 26）。デスクトップでは通常のリンクで、縮むと `actions` に移る |
 | `exact` | `boolean` | `false` | パスが完全に一致するときだけ現在の項目にし、下位ページは含めない |
 
 ### `AppBarTab`
@@ -189,10 +234,30 @@ iOS 26 のように静止時も切り離しておくには `detached: "always"` 
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` はモバイルのタブバーの上、デスクトップのバーの下にあり、縮むと中央に入ります。`end` は常に表示される丸いボタンで、タブバーの横、デスクトップでは `actions` の隣に並びます |
+| `placement` | `'center' \| 'center-start' \| 'center-end' \| 'end'` | `'center'` | `center` はモバイルのタブバーの上、デスクトップのバーの下にあり、縮むと中央に入ります。`end` は常に表示される丸いボタンで、タブバーの横、デスクトップでは `actions` の隣に並びます。`center-start` と `center-end` は左右に分かれ、縮むと中央で 1 つになります |
 | `title` | `ReactNode` | — | 縮んだときに中央に表示され、子要素は右端でアイコンだけの丸いボタンになります。渡さない場合、子要素は中央いっぱいに表示されます。`center` 専用 |
 | `show` | `'desktop' \| 'mobile'` | — | デスクトップのバーだけ、またはモバイルのタブバーだけに表示。省略すると両方 |
+| `media` | `string` | — | このメディアクエリに一致する間だけ表示（例: `(width < 64rem)`） |
 | `children` | `ReactNode` | — | コントロール本体（記事の目次など） |
+
+### `AppBarAction`
+
+`<div>` のすべてのプロパティにも対応します。
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `show` | `'open' \| 'minimized'` | — | `open` は縮むと消え、`minimized` は縮んだときだけ表示されます。省略すると両方 |
+| `name` | `string` | — | 縮んだときに表示するかどうかをページ側で決めるための名前（`useAppBarActions` を参照） |
+| `children` | `ReactNode` | — | 操作本体（`Button` など） |
+
+### `useAppBarActions`
+
+ページのコンポーネントで `useAppBarActions(choices, options?)` を呼びます。複数ある場合は、後から現れたものが優先されます。
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `choices` | `Record<string, boolean>` | — | 縮んだバーの末尾に表示するもの。キーはリンクの `href` または `AppBarAction` の `name` |
+| `options.show` | `'desktop' \| 'mobile'` | — | デスクトップのバーだけ、またはモバイルのタブバーだけに適用。省略すると両方 |
 
 {/* i18n:auto */}
 

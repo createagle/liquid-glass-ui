@@ -106,9 +106,13 @@ La barra delle schede fluttua sopra la pagina, quindi durante lo scorrimento il 
 
 <ComponentPreview name="app-bar-accessory" />
 
+Una pagina può averne anche due, `center-start` e `center-end`: a riposo uno per lato, scorrendo verso il basso si avvicinano e diventano un unico vetro al centro. Con `media` un accessorio è sulla barra solo finché la query corrisponde. Qui il corso e l'indice hanno colonne proprie da `80rem` in su e al di sotto passano alla barra. Lo spazio riservato segue la stessa query, quindi al primo rendering non si sposta nulla.
+
 ```tsx
-// app/articles/[slug]/page.tsx
-<AppBarAccessory title={article.title}>
+<AppBarAccessory placement="center-start" media="(width < 80rem)">
+  <CourseMenu />
+</AppBarAccessory>
+<AppBarAccessory placement="center-end" media="(width < 80rem)">
   <ArticleToc />
 </AppBarAccessory>
 ```
@@ -141,7 +145,48 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-Per tenere una voce separata anche a riposo, come in iOS 26, usa `detached: "always"`. Nella barra desktop la voce è in entrambi i casi un normale link e si stacca come icona quando la barra si ripiega. Per un pulsante che non è un link (ad es. per aprire un `Command`) usa `placement="end"` con un `AppBarTab`; nel layout compare in tutte le pagine. La barra si ripiega solo nelle pagine con un `AppBarAccessory`, in qualsiasi `placement`.
+Per tenere una voce separata anche a riposo, come in iOS 26, usa `detached: "always"`. Nella barra desktop la voce è in entrambi i casi un normale link e passa alle `actions` quando la barra si ripiega: come icona o, se non ne ha, con il suo testo. Per un pulsante che non è un link (ad es. per aprire un `Command`) usa `placement="end"` con un `AppBarTab`; nel layout compare in tutte le pagine. La barra si ripiega solo nelle pagine con un `AppBarAccessory`, in qualsiasi `placement`.
+
+### Scegliere cosa resta in `actions`
+
+Con la barra desktop ripiegata, le `actions` stanno in fondo su un vetro proprio. Scegli tu che cosa mostrare:
+
+- **Le azioni** restano per impostazione predefinita. Racchiudine una in `<AppBarAction show="open">` per mostrarla solo nella barra aperta, o in `<AppBarAction show="minimized">` per mostrarla solo in quella ripiegata.
+- **I link** si ripiegano per impostazione predefinita. Quelli con `detached` passano alle `actions`.
+- **I pulsanti della pagina** con `placement="end"` sono sempre visibili.
+
+```tsx
+<AppBar
+  items={[
+    // …
+    { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+  ]}
+  actions={
+    <>
+      <AppBarAction show="open">
+        <Button variant="secondary"><ShareIcon /> Share</Button>
+      </AppBarAction>
+      <AppBarAction show="minimized">
+        <Button variant="ghost" size="icon" aria-label="Share"><ShareIcon /></Button>
+      </AppBarAction>
+      <ThemeToggle />
+    </>
+  }
+/>
+```
+
+**Decide la pagina**: `useAppBarActions` sostituisce le impostazioni del layout finché la pagina è presente. `true` mette un elemento in fondo alla barra ripiegata, `false` lo toglie: un link tramite il suo `href`, un'azione tramite il `name` della sua `AppBarAction`. Ciò che non indichi resta come definito da `AppBar`. Su mobile vale lo stesso per i link: con `true` la scheda si stacca.
+
+```tsx
+// app/layout.tsx
+<AppBar
+  items={items}
+  actions={<AppBarAction name="theme"><ThemeToggle /></AppBarAction>}
+/>
+
+// In a client component of the page
+useAppBarActions({ "/pricing": true, theme: false })
+```
 
 ## Props API
 
@@ -152,7 +197,7 @@ Per tenere una voce separata anche a riposo, come in iOS 26, usa `detached: "alw
 | `items` | `AppBarItem[]` | — | Link di entrambe le barre, vedi `AppBarItem` |
 | `pathname` | `string \| null` | — | Percorso della pagina attuale. La voce attuale è quella con l'`href` più lungo che sia questa pagina o una superiore; se non c'è, l'indicatore è nascosto |
 | `brand` | `ReactNode` | — | Logo all'inizio della barra desktop |
-| `actions` | `ReactNode` | — | Controlli alla fine della barra desktop |
+| `actions` | `ReactNode` | — | Controlli alla fine della barra desktop. Restano a barra ripiegata, vedi `AppBarAction` |
 | `tabBarEnd` | `ReactNode` | — | Ultima cella della barra delle schede, di solito un `AppBarTab` |
 | `linkComponent` | `ElementType` | `"a"` | Componente link, come `Link` di Next.js |
 | `reserveSpace` | `boolean` | `true` | Telefono: riservare alla fine di `<body>` l'altezza della barra delle schede |
@@ -170,7 +215,7 @@ Per tenere una voce separata anche a riposo, come in iOS 26, usa `detached: "alw
 | `icon` | `ReactNode` | — | Icona nella barra delle schede; su desktop, anche per le voci `detached` della barra ripiegata |
 | `show` | `'desktop' \| 'mobile'` | — | Solo su desktop o solo su telefono; entrambi se omesso |
 | `featured` | `boolean` | `false` | Solleva l'icona sopra la barra delle schede su un riquadro del colore d'accento |
-| `detached` | `boolean \| 'always'` | `false` | Mobile: scheda normale che, quando la barra si ripiega, si stacca come pulsante rotondo con icona in fondo alla riga (iOS 27); con `"always"` è separata anche a riposo (iOS 26). Su desktop è un normale link che si stacca come icona quando la barra si ripiega |
+| `detached` | `boolean \| 'always'` | `false` | Mobile: scheda normale che, quando la barra si ripiega, si stacca come pulsante rotondo con icona in fondo alla riga (iOS 27); con `"always"` è separata anche a riposo (iOS 26). Su desktop è un normale link che passa alle `actions` quando la barra si ripiega |
 | `exact` | `boolean` | `false` | Attuale solo su questo percorso esatto, non sulle pagine sottostanti |
 
 ### `AppBarTab`
@@ -189,10 +234,30 @@ Accetta anche tutte le prop di `<div>`.
 
 | Prop | Tipo | Predefinito | Descrizione |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` sta sopra la barra delle schede su mobile e sotto la barra su desktop e, ripiegata, al centro; `end` è un pulsante rotondo sempre visibile, accanto alla barra delle schede o alle `actions` su desktop |
+| `placement` | `'center' \| 'center-start' \| 'center-end' \| 'end'` | `'center'` | `center` sta sopra la barra delle schede su mobile e sotto la barra su desktop e, ripiegata, al centro; `end` è un pulsante rotondo sempre visibile, accanto alla barra delle schede o alle `actions` su desktop; `center-start` e `center-end` stanno uno per lato e si uniscono al centro |
 | `title` | `ReactNode` | — | Mostrato al centro a barra ripiegata; i figli diventano un pulsante rotondo con la loro icona in fondo. Senza, occupano tutto il centro. Solo per `center` |
 | `show` | `'desktop' \| 'mobile'` | — | Solo sulla barra desktop o solo sulla barra delle schede; su entrambe se omesso |
+| `media` | `string` | — | Solo finché questa media query corrisponde, ad es. `(width < 64rem)` |
 | `children` | `ReactNode` | — | Il controllo vero e proprio, ad es. un indice |
+
+### `AppBarAction`
+
+Accetta anche tutte le prop di `<div>`.
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `show` | `'open' \| 'minimized'` | — | `open` scompare quando la barra si ripiega; `minimized` compare solo allora; in entrambi gli stati se omesso |
+| `name` | `string` | — | Permette a una pagina di decidere se mostrarla a barra ripiegata, vedi `useAppBarActions` |
+| `children` | `ReactNode` | — | L'azione vera e propria, ad es. un `Button` |
+
+### `useAppBarActions`
+
+`useAppBarActions(choices, options?)`, in un componente della pagina. Se ce ne sono più di uno, vale l'ultimo comparso.
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `choices` | `Record<string, boolean>` | — | Che cosa c'è in fondo alla barra ripiegata, per `href` di un link o `name` di una `AppBarAction` |
+| `options.show` | `'desktop' \| 'mobile'` | — | Solo per la barra desktop o solo per la barra delle schede; per entrambe se omesso |
 
 {/* i18n:auto */}
 

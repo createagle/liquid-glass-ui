@@ -106,9 +106,13 @@ export function SiteNavigation() {
 
 <ComponentPreview name="app-bar-accessory" />
 
+한 페이지에 두 개를 둘 수도 있습니다. `center-start`와 `center-end`는 평소에는 양쪽에 나뉘어 있다가, 아래로 스크롤하면 모여서 가운데에서 하나의 유리가 됩니다. `media`를 지정하면 미디어 쿼리가 일치하는 동안에만 바에 표시됩니다. 위 예제에서는 `80rem` 이상에서 코스 목차와 페이지 목차가 각각의 열에 있고, 더 좁아지면 바로 옮겨집니다. 확보하는 공간도 같은 조건을 따르므로 첫 화면이 흔들리지 않습니다.
+
 ```tsx
-// app/articles/[slug]/page.tsx
-<AppBarAccessory title={article.title}>
+<AppBarAccessory placement="center-start" media="(width < 80rem)">
+  <CourseMenu />
+</AppBarAccessory>
+<AppBarAccessory placement="center-end" media="(width < 80rem)">
   <ArticleToc />
 </AppBarAccessory>
 ```
@@ -141,7 +145,48 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-iOS 26처럼 정지 상태에서도 분리해 두려면 `detached: "always"`를 사용하세요. 데스크톱 바에서는 어느 쪽이든 평소에는 일반 링크이고, 바가 줄어들면 아이콘 버튼으로 분리됩니다. 링크가 아닌 버튼(예: `Command` 열기)은 `placement="end"`와 `AppBarTab`을 함께 사용하세요. 레이아웃에 작성하면 모든 페이지에 표시됩니다. 탭 바는 `AppBarAccessory`가 있는 페이지에서만 줄어들며, `placement`는 어느 쪽이든 됩니다.
+iOS 26처럼 정지 상태에서도 분리해 두려면 `detached: "always"`를 사용하세요. 데스크톱 바에서는 어느 쪽이든 평소에는 일반 링크이고, 바가 줄어들면 `actions`로 옮겨집니다. 아이콘이 있으면 아이콘으로, 없으면 레이블로 표시됩니다. 링크가 아닌 버튼(예: `Command` 열기)은 `placement="end"`와 `AppBarTab`을 함께 사용하세요. 레이아웃에 작성하면 모든 페이지에 표시됩니다. 탭 바는 `AppBarAccessory`가 있는 페이지에서만 줄어들며, `placement`는 어느 쪽이든 됩니다.
+
+### `actions`에 남길 항목 선택
+
+데스크톱 바가 줄어들면 `actions`는 끝에 있는 독립된 유리 위에 놓입니다. 여기에 표시할 항목을 고를 수 있습니다.
+
+- **동작**은 기본적으로 남습니다. `<AppBarAction show="open">`으로 감싸면 펼쳐졌을 때만, `<AppBarAction show="minimized">`로 감싸면 줄어들었을 때만 표시됩니다.
+- **링크**는 기본적으로 접힙니다. `detached`를 지정한 항목은 `actions`로 옮겨집니다.
+- **페이지 버튼**(`placement="end"`)은 항상 표시됩니다.
+
+```tsx
+<AppBar
+  items={[
+    // …
+    { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+  ]}
+  actions={
+    <>
+      <AppBarAction show="open">
+        <Button variant="secondary"><ShareIcon /> Share</Button>
+      </AppBarAction>
+      <AppBarAction show="minimized">
+        <Button variant="ghost" size="icon" aria-label="Share"><ShareIcon /></Button>
+      </AppBarAction>
+      <ThemeToggle />
+    </>
+  }
+/>
+```
+
+**페이지에서 결정하기**: 페이지에서 `useAppBarActions`를 호출하면 그 페이지가 표시되는 동안 레이아웃의 설정을 덮어씁니다. `true`는 줄어든 바의 끝에 표시하고, `false`는 표시하지 않습니다. 링크는 `href`로, 동작은 `AppBarAction`의 `name`으로 지정하며, 적지 않은 항목은 `AppBar`의 설정을 따릅니다. 모바일에서도 링크에 똑같이 적용되어, `true`인 탭은 바가 줄어들 때 분리됩니다.
+
+```tsx
+// app/layout.tsx
+<AppBar
+  items={items}
+  actions={<AppBarAction name="theme"><ThemeToggle /></AppBarAction>}
+/>
+
+// In a client component of the page
+useAppBarActions({ "/pricing": true, theme: false })
+```
 
 ## Props API
 
@@ -152,7 +197,7 @@ iOS 26처럼 정지 상태에서도 분리해 두려면 `detached: "always"`를 
 | `items` | `AppBarItem[]` | — | 두 바의 링크, `AppBarItem` 참고 |
 | `pathname` | `string \| null` | — | 현재 페이지 경로. 이 페이지 자신이거나 그 상위인 항목 중 `href`가 가장 긴 것이 현재 항목이며, 없으면 인디케이터를 숨깁니다 |
 | `brand` | `ReactNode` | — | 데스크톱 바 앞쪽의 로고 |
-| `actions` | `ReactNode` | — | 데스크톱 바 끝쪽의 컨트롤 |
+| `actions` | `ReactNode` | — | 데스크톱 바 끝쪽의 컨트롤. 줄어들어도 남습니다(`AppBarAction` 참고) |
 | `tabBarEnd` | `ReactNode` | — | 모바일 탭 바의 마지막 칸, 보통 `AppBarTab` |
 | `linkComponent` | `ElementType` | `"a"` | 링크 컴포넌트(예: Next.js `Link`) |
 | `reserveSpace` | `boolean` | `true` | 모바일에서 `<body>` 끝에 탭 바 높이만큼 여백 확보 |
@@ -170,7 +215,7 @@ iOS 26처럼 정지 상태에서도 분리해 두려면 `detached: "always"`를 
 | `icon` | `ReactNode` | — | 모바일 탭 바의 아이콘. 데스크톱에서는 줄어든 바의 `detached` 항목에도 사용 |
 | `show` | `'desktop' \| 'mobile'` | — | 데스크톱 또는 모바일에서만 표시, 생략하면 둘 다 |
 | `featured` | `boolean` | `false` | 모바일 탭 바에서 강조색 타일에 올려 돌출시킴 |
-| `detached` | `boolean \| 'always'` | `false` | 모바일에서 평소에는 일반 탭이고, 바가 줄어들면 줄 끝의 둥근 아이콘 버튼으로 분리(iOS 27). `"always"`는 정지 상태에서도 분리(iOS 26). 데스크톱에서는 일반 링크이며, 바가 줄어들면 아이콘으로 분리 |
+| `detached` | `boolean \| 'always'` | `false` | 모바일에서 평소에는 일반 탭이고, 바가 줄어들면 줄 끝의 둥근 아이콘 버튼으로 분리(iOS 27). `"always"`는 정지 상태에서도 분리(iOS 26). 데스크톱에서는 일반 링크이며, 바가 줄어들면 `actions`로 이동 |
 | `exact` | `boolean` | `false` | 경로가 정확히 같을 때만 현재 항목으로 표시하고 하위 페이지는 제외 |
 
 ### `AppBarTab`
@@ -189,10 +234,30 @@ iOS 26처럼 정지 상태에서도 분리해 두려면 `detached: "always"`를 
 
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center`는 모바일 탭 바 위, 데스크톱 바 아래에 있다가 줄어들면 가운데로 들어갑니다. `end`는 항상 표시되는 둥근 버튼으로, 탭 바 옆이나 데스크톱의 `actions` 옆에 놓입니다 |
+| `placement` | `'center' \| 'center-start' \| 'center-end' \| 'end'` | `'center'` | `center`는 모바일 탭 바 위, 데스크톱 바 아래에 있다가 줄어들면 가운데로 들어갑니다. `end`는 항상 표시되는 둥근 버튼으로, 탭 바 옆이나 데스크톱의 `actions` 옆에 놓입니다. `center-start`와 `center-end`는 양쪽에 있다가 줄어들면 가운데에서 하나가 됩니다 |
 | `title` | `ReactNode` | — | 줄어든 상태에서 가운데에 표시되고 자식은 끝에서 아이콘만 남은 둥근 버튼이 됩니다. 전달하지 않으면 자식이 가운데를 모두 차지합니다. `center` 전용입니다 |
 | `show` | `'desktop' \| 'mobile'` | — | 데스크톱 바에만 또는 모바일 탭 바에만 표시. 생략하면 둘 다 |
+| `media` | `string` | — | 이 미디어 쿼리가 일치하는 동안에만 표시(예: `(width < 64rem)`) |
 | `children` | `ReactNode` | — | 컨트롤 자체(예: 글 목차) |
+
+### `AppBarAction`
+
+`<div>`의 모든 속성도 지원합니다.
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `show` | `'open' \| 'minimized'` | — | `open`은 바가 줄어들면 사라지고, `minimized`는 줄어들었을 때만 나타납니다. 생략하면 둘 다 |
+| `name` | `string` | — | 바가 줄어들었을 때 표시할지를 페이지에서 결정하기 위한 이름(`useAppBarActions` 참고) |
+| `children` | `ReactNode` | — | 동작 자체(예: `Button`) |
+
+### `useAppBarActions`
+
+페이지의 컴포넌트에서 `useAppBarActions(choices, options?)`를 호출합니다. 여러 개가 있으면 나중에 나타난 것이 우선합니다.
+
+| 속성 | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `choices` | `Record<string, boolean>` | — | 줄어든 바의 끝에 표시할 항목. 키는 링크의 `href` 또는 `AppBarAction`의 `name` |
+| `options.show` | `'desktop' \| 'mobile'` | — | 데스크톱 바에만 또는 모바일 탭 바에만 적용. 생략하면 둘 다 |
 
 {/* i18n:auto */}
 

@@ -21,9 +21,13 @@ import {
 
 import {
   AppBarDetached,
+  AppBarInlineButton,
+  AppBarJoint,
+  PLACEMENTS,
   registerAppBarHost,
   type AppBarAccessoryPlacement,
 } from "./accessory"
+import { AppBarPart, useKept, type Kept } from "./action"
 import { APP_BAR_MESSAGES, type AppBarMessages } from "./messages"
 import {
   BAR_FADE,
@@ -31,6 +35,7 @@ import {
   BAR_INSET_START,
   BAR_KEEP,
   BAR_SHADOW,
+  reserveCss,
   useDesktopEntries,
 } from "./shared"
 
@@ -46,7 +51,8 @@ export interface AppBarItem {
   /**
    * Phones: an ordinary tab that splits off when the bar is minimized, as a round icon button at
    * the end of the row (e.g. search), as in iOS 27. `"always"` sets it apart from the open bar too,
-   * as in iOS 26. On desktop an ordinary link, of which the icon stays when the bar is minimized.
+   * as in iOS 26. On desktop an ordinary link, which joins the `actions` when the bar is minimized:
+   * its icon, or its label without one. A page can decide otherwise, see `useAppBarActions`.
    */
   detached?: boolean | "always"
   /** Current only on this exact path, not on pages below it. */
@@ -63,7 +69,11 @@ export interface AppBarProps {
   pathname: string | null | undefined
   /** Logo at the start of the desktop bar. */
   brand?: React.ReactNode
-  /** Controls at the end of the desktop bar. */
+  /**
+   * Controls at the end of the desktop bar. They stay when it is minimized; wrap one in an
+   * `<AppBarAction>` to have it only in the open bar, only in the minimized one, or as the page
+   * says.
+   */
   actions?: React.ReactNode
   /** Last cell of the phone tab bar, usually an `<AppBarTab>` that opens a menu. */
   tabBarEnd?: React.ReactNode
@@ -132,45 +142,73 @@ export interface AppBarProps {
  * have their own by then. Only after that does the accessory come up between the two, so they never
  * run into each other: `--app-bar-fold` slows down into its end (from `--app-bar-early`) and
  * `--app-bar-drop` starts slowly (from `--app-bar-late`). Both ends are as wide as their content, so `useBarWidths` measures them:
- * `--app-bar-lead` is the width of the minimized bar, `--app-bar-tail` that of the actions with the
- * gap before them. `--app-bar-place` and `--app-bar-middle` are where the accessory ends up and how
- * wide: in the center of the bar, unless one of the ends is in the way.
+ * `--app-bar-lead` is the width of the minimized bar, `--app-bar-tail` that of the minimized actions
+ * with the gap before them. `--app-bar-place` and `--app-bar-middle` are where the accessory ends up
+ * and how wide: in the center of the bar, unless one of the ends is in the way. When one is, the
+ * accessory gets clear of it at the start of its way up (`--app-bar-near`).
+ *
+ * Two accessories (`center-start`, `center-end`) are at the two sides at first. They come together
+ * while the bar draws back (`--app-bar-meet`), and as they touch, the glass of each gives way to one
+ * behind both (`--app-bar-joined`), which then goes the way of a single one. `--app-bar-share` is how
+ * many there are: one without the other has the middle to itself.
+ *
+ * An `AppBarPart` is as wide as its content (`--app-bar-action`) times how much of it is there: that
+ * goes from `--app-bar-in-open` to `--app-bar-in-minimized` with the bar, and the latter has a
+ * transition of its own, for a page that chooses differently from the one before. At no width it takes
+ * back the gap beside it, too. `--app-bar-change` is what the actions lose in all,
+ * given back as a margin: the links keep their room. The glass of the actions is as wide as it will
+ * be for as long as it is invisible, for the same reason as that of the title, and never narrower
+ * than a round button.
  */
 const APP_BAR_CSS = `
 @property --app-bar-minimized{syntax:"<number>";inherits:true;initial-value:0}
 @property --app-bar-ends{syntax:"<number>";inherits:true;initial-value:0}
+@property --app-bar-splits{syntax:"<number>";inherits:true;initial-value:0}
+@property --app-bar-tail{syntax:"<length>";inherits:true;initial-value:0px}
+@property --app-bar-change{syntax:"<length>";inherits:true;initial-value:0px}
+@property --app-bar-tailed{syntax:"<number>";inherits:true;initial-value:0}
+@property --app-bar-in-minimized{syntax:"<number>";inherits:false;initial-value:0}
 :root{--app-bar-bottom:0px;--app-bar-accessory:0px;--app-bar-inset:max(12px,calc(env(safe-area-inset-bottom) - 10px))}
 @media (max-width:767.98px){
-:root:has([data-slot=app-bar-accessory-mark]:not([data-show=desktop])){--app-bar-accessory:60px}
 :root:has([data-slot=app-bar-tab-bar]){--app-bar-bottom:calc(62px + 12px + var(--app-bar-accessory) + var(--app-bar-inset))}
 body:has([data-slot=app-bar-tab-bar][data-reserve-space]){padding-top:env(safe-area-inset-top);padding-bottom:var(--app-bar-bottom)}
 :root:has([data-open][data-swipe-direction=down],[data-open][data-slot=sheet-content][data-side=bottom]) [data-slot=app-bar-tab-bar]{translate:0 calc(100% + 24px + var(--app-bar-accessory))}
 }
-@media (min-width:768px){
-:root:has([data-slot=app-bar-accessory-mark]:not([data-show=mobile])) [data-slot=app-bar]{padding-bottom:calc(0.75rem + 58px)}
-}
-[data-slot=app-bar-dock]{--app-bar-open:calc(100cqw - var(--app-bar-ends)*70px);--app-bar-fold:min(1,var(--app-bar-minimized)*1.5);--app-bar-drop:max(0,(var(--app-bar-minimized) - 0.3)/0.7);--app-bar-side:calc((var(--app-bar-ends) + var(--app-bar-splits))*58px);--app-bar-yield:calc(min(1,var(--app-bar-drop)*1.5)*(100% - var(--app-bar-side) - 50px))}
+${reserveCss("[data-slot=app-bar-accessory-mark]:not([data-media])")}
+[data-slot=app-bar-dock],[data-slot=app-bar-surface]{--app-bar-joined:calc((var(--app-bar-share) - 1)*max(0,min(1,(var(--app-bar-meet) - 0.9)*10)))}
+[data-slot=app-bar-dock]{--app-bar-open:calc(100cqw - var(--app-bar-ends)*70px);--app-bar-fold:min(1,var(--app-bar-minimized)*1.5);--app-bar-meet:var(--app-bar-fold);--app-bar-drop:max(0,(var(--app-bar-minimized) - 0.3)/0.7);--app-bar-side:calc((var(--app-bar-ends) + var(--app-bar-splits))*58px);--app-bar-yield:calc(min(1,var(--app-bar-drop)*1.5)*(100% - var(--app-bar-side) - 50px))}
 [data-slot=app-bar-tabs]{width:calc(var(--app-bar-open) - var(--app-bar-fold)*(var(--app-bar-open) - 50px));height:calc(62px - var(--app-bar-fold)*12px)}
 [data-slot=app-bar-row]{width:var(--app-bar-open);opacity:calc(1 - var(--app-bar-fold)*4)}
 [data-slot=app-bar-expand]{opacity:calc(var(--app-bar-fold)*4)}
 [data-slot=app-bar-tabs] [data-slot=app-bar-expand]{inset-inline-start:calc((1 - var(--app-bar-fold))*(var(--app-bar-from,25px) - 25px));translate:0 calc((1 - var(--app-bar-fold))*-13px)}
 [data-slot=app-bar-dock] [data-slot=app-bar-detached]{width:calc(62px - var(--app-bar-fold)*12px);height:calc(62px - var(--app-bar-fold)*12px)}
 [data-slot=app-bar-detached] :is([data-slot=app-bar-link],[data-slot=app-bar-tab])[data-active]{background:none;color:var(--liquid-blue)}
-[data-slot=app-bar-dock] :is([data-slot=app-bar-accessory],[data-slot=app-bar-accessory-title]){inset-inline-start:calc(var(--app-bar-drop)*58px);bottom:calc((1 - var(--app-bar-drop))*72px)}
-[data-slot=app-bar-dock] [data-slot=app-bar-accessory]{inset-inline-end:calc(min(1,var(--app-bar-drop)*3)*var(--app-bar-side))}
+[data-slot=app-bar-dock] :is([data-slot=app-bar-accessory],[data-slot=app-bar-accessory-title],[data-slot=app-bar-joint]){inset-inline-start:calc(var(--app-bar-drop)*58px);bottom:calc((1 - var(--app-bar-drop))*72px)}
+[data-slot=app-bar-dock] :is([data-slot=app-bar-accessory],[data-slot=app-bar-joint]){inset-inline-end:calc(min(1,var(--app-bar-drop)*3)*var(--app-bar-side))}
+[data-slot=app-bar-dock] [data-half]{width:calc((100% - var(--app-bar-drop)*58px - min(1,var(--app-bar-drop)*3)*var(--app-bar-side) - (var(--app-bar-share) - 1)*(1 - var(--app-bar-meet))*8px)/var(--app-bar-share))}
+[data-slot=app-bar-dock] [data-half=start]{inset-inline-end:auto}
+[data-slot=app-bar-dock] [data-half=end]{inset-inline-start:auto}
 [data-slot=app-bar-dock] [data-slot=app-bar-accessory][data-splits]{inset-inline-start:var(--app-bar-yield)}
 [data-slot=app-bar-dock] [data-slot=app-bar-accessory-title]{width:max(var(--app-bar-yield) - 8px - var(--app-bar-drop)*58px,(1 - var(--app-bar-drop)*10)*(100% - var(--app-bar-side) - 116px))}
 [data-slot=app-bar-accessory-control]{mask-image:linear-gradient(to var(--app-bar-end),#000 38px,rgb(0 0 0/calc(1 - var(--app-bar-drop)*3)) 38px)}
-[data-slot=app-bar-surface]{--app-bar-early:min(1,var(--app-bar-minimized)*1.7);--app-bar-late:max(0,(var(--app-bar-minimized) - 0.3)/0.7);--app-bar-fold:calc(var(--app-bar-early)*(2 - var(--app-bar-early)));--app-bar-drop:calc(var(--app-bar-late)*var(--app-bar-late)*(2 - var(--app-bar-late)));--app-bar-aside:calc(var(--app-bar-tail) + var(--app-bar-splits)*58px);--app-bar-room:var(--app-bar-aside);--app-bar-rest:min(448px,100%);--app-bar-middle:max(160px,min(448px,100% - var(--app-bar-lead) - 8px - var(--app-bar-room)));--app-bar-place:max(var(--app-bar-lead) + 8px,min((100% - var(--app-bar-middle))/2,100% - var(--app-bar-room) - var(--app-bar-middle)));--app-bar-from-rest:calc((100% - var(--app-bar-rest))/2 + min(1,var(--app-bar-drop)*5)*(var(--app-bar-place) - (100% - var(--app-bar-rest))/2));--app-bar-yield:calc((100% - var(--app-bar-rest))/2 + var(--app-bar-drop)*(100% - var(--app-bar-aside) - 50px - (100% - var(--app-bar-rest))/2))}
-[data-slot=app-bar-surface]:has([data-slot=app-bar-accessory][data-splits]){--app-bar-room:calc(var(--app-bar-aside) + 58px)}
-[data-slot=app-bar-surface]>[data-app-bar-body]{inset-inline-end:calc(var(--app-bar-fold)*(100% - var(--app-bar-lead)));inset-block:calc(var(--app-bar-fold)*3px)}
+[data-slot=app-bar-surface]{--app-bar-early:min(1,var(--app-bar-minimized)*1.7);--app-bar-late:max(0,(var(--app-bar-minimized) - 0.3)/0.7);--app-bar-fold:calc(var(--app-bar-early)*(2 - var(--app-bar-early)));--app-bar-drop:calc(var(--app-bar-late)*var(--app-bar-late)*(2 - var(--app-bar-late)));--app-bar-room:var(--app-bar-tail);--app-bar-rest:min(448px,100%);--app-bar-middle:max(160px,min(448px,100% - var(--app-bar-lead) - 8px - var(--app-bar-room)));--app-bar-place:max(var(--app-bar-lead) + 8px,min((100% - var(--app-bar-middle))/2,100% - var(--app-bar-room) - var(--app-bar-middle)));--app-bar-near:min(1,var(--app-bar-drop)*5);--app-bar-meet:max(var(--app-bar-near),var(--app-bar-early)*var(--app-bar-early)*(3 - 2*var(--app-bar-early)));--app-bar-half:min(224px,50% - 4px);--app-bar-home:calc((100% - var(--app-bar-rest))/2);--app-bar-from-rest:calc(var(--app-bar-home) + var(--app-bar-near)*(var(--app-bar-place) - var(--app-bar-home)));--app-bar-yield:max(var(--app-bar-from-rest),var(--app-bar-home) + var(--app-bar-drop)*(100% - var(--app-bar-tail) - 50px - var(--app-bar-home)));--app-bar-title:max(0px,min(var(--app-bar-middle),var(--app-bar-yield) - 8px - var(--app-bar-from-rest)),(1 - var(--app-bar-drop)*10)*var(--app-bar-middle))}
+[data-slot=app-bar-surface]:has([data-slot=app-bar-accessory][data-splits]){--app-bar-room:calc(var(--app-bar-tail) + 58px)}
+[data-slot=app-bar-surface]>[data-app-bar-body]{inset-inline-end:calc(var(--app-bar-fold)*(100% - var(--app-bar-lead,0px)));inset-block:calc(var(--app-bar-fold)*3px)}
 [data-slot=app-bar-surface] [data-slot=app-bar-list]{opacity:calc(1 - var(--app-bar-fold)*4);inset-inline-start:calc(var(--app-bar-fold)*var(--app-bar-link,0px)*-1)}
 [data-slot=app-bar-surface] [data-slot=app-bar-expand]{inset-inline-start:calc((1 - var(--app-bar-fold))*var(--app-bar-link,0px) - var(--app-bar-fold)*var(--app-bar-tuck,0px))}
-[data-slot=app-bar-surface] [data-slot=app-bar-tail]{inset-inline-end:calc(var(--app-bar-fold)*-1px)}
-[data-slot=app-bar-surface] :is([data-slot=app-bar-accessory],[data-slot=app-bar-accessory-title]){top:calc(64px - var(--app-bar-drop)*61px);inset-inline-start:var(--app-bar-from-rest)}
-[data-slot=app-bar-surface] [data-slot=app-bar-accessory]{width:calc(var(--app-bar-rest) + min(1,var(--app-bar-drop)*5)*(var(--app-bar-middle) - var(--app-bar-rest)))}
-[data-slot=app-bar-surface] [data-slot=app-bar-accessory][data-splits]{inset-inline-start:var(--app-bar-yield);width:calc(var(--app-bar-rest) - var(--app-bar-drop)*(var(--app-bar-rest) - 50px))}
-[data-slot=app-bar-surface] [data-slot=app-bar-accessory-title]{width:max(min(var(--app-bar-middle),var(--app-bar-yield) - 8px - var(--app-bar-from-rest)),(1 - var(--app-bar-drop)*10)*var(--app-bar-middle))}
+[data-slot=app-bar-surface] [data-slot=app-bar-tail]{inset-inline-end:calc(var(--app-bar-fold)*-1px);margin-inline-start:calc(var(--app-bar-fold)*var(--app-bar-change,0px))}
+[data-app-bar-actions-glass]{inset-block:calc((100% - 50px)/2);inset-inline:min(-9px,100% + 17px - (1 - var(--app-bar-fold)*33)*var(--app-bar-tail),100% + 9px - min(50px,var(--app-bar-tail) - 8px)) -9px;opacity:calc((var(--app-bar-fold) - 0.03)*20*var(--app-bar-tailed))}
+[data-slot=app-bar-action]{--app-bar-in-open:0;--app-bar-in-minimized:0;--app-bar-there:calc((1 - var(--app-bar-fold))*var(--app-bar-in-open) + var(--app-bar-fold)*var(--app-bar-in-minimized));width:calc(var(--app-bar-action,0px)*var(--app-bar-there));margin-inline-end:calc((1 - var(--app-bar-there))*-8px);opacity:calc(var(--app-bar-there)*2 - 1)}
+[data-slot=app-bar-action][data-in-open]{--app-bar-in-open:1;width:calc(var(--app-bar-action)*var(--app-bar-there))}
+[data-slot=app-bar-action][data-in-minimized]{--app-bar-in-minimized:1}
+[data-slot=app-bar-surface] :is([data-slot=app-bar-accessory],[data-slot=app-bar-accessory-title],[data-slot=app-bar-joint]){top:calc(64px - var(--app-bar-drop)*61px);inset-inline-start:var(--app-bar-from-rest)}
+[data-slot=app-bar-surface] [data-slot=app-bar-accessory]{width:calc(var(--app-bar-rest) + var(--app-bar-near)*(var(--app-bar-middle) - var(--app-bar-rest)))}
+[data-slot=app-bar-surface] [data-slot=app-bar-accessory][data-splits]{inset-inline-start:var(--app-bar-yield);width:min(var(--app-bar-rest) - var(--app-bar-drop)*(var(--app-bar-rest) - 50px),100% - var(--app-bar-home) - var(--app-bar-near)*(var(--app-bar-tail) - var(--app-bar-home)) - var(--app-bar-yield))}
+[data-slot=app-bar-surface] [data-slot=app-bar-accessory][data-half]{width:calc(var(--app-bar-half) + var(--app-bar-meet)*(var(--app-bar-middle)/var(--app-bar-share) - var(--app-bar-half)))}
+[data-slot=app-bar-surface] :is([data-half=start],[data-slot=app-bar-joint]){inset-inline-start:calc(var(--app-bar-meet)*var(--app-bar-place))}
+[data-slot=app-bar-surface] :is([data-half=end],[data-slot=app-bar-joint]){inset-inline-end:calc(var(--app-bar-meet)*(100% - var(--app-bar-place) - var(--app-bar-middle)))}
+[data-slot=app-bar-surface] [data-slot=app-bar-accessory][data-half=end]{inset-inline-start:auto}
+[data-slot=app-bar-surface] [data-slot=app-bar-accessory-title]{width:var(--app-bar-title);padding-inline:min(16px,var(--app-bar-title)/2)}
 [data-slot=app-bar]{container-type:scroll-state}
 [data-slot=app-bar]>*{--app-bar-scrolled:0}
 [data-slot=app-bar][data-scrolled]>*{--app-bar-scrolled:1}
@@ -280,7 +318,12 @@ function AppBarRoot({
 
   // Where the accessories of the page go. One is only in the bar that is showing, so this is the
   // number of those in either.
-  const [accessories, setAccessories] = React.useState({ center: 0, end: 0 })
+  const [accessories, setAccessories] = React.useState<Accessories>({
+    center: 0,
+    "center-start": 0,
+    "center-end": 0,
+    end: 0,
+  })
   const attach = React.useCallback((placement: AppBarAccessoryPlacement) => {
     const add = (count: number) =>
       setAccessories((counts) => ({ ...counts, [placement]: counts[placement] + count }))
@@ -300,7 +343,7 @@ function AppBarRoot({
       attach,
     })
   }, [attach, desktopSlots, glass, mobileSlots, reduceMotion])
-  const hasAccessory = accessories.center + accessories.end > 0
+  const hasAccessory = PLACEMENTS.some((placement) => accessories[placement] > 0)
   const [minimized, expand] = useMinimizeOnScroll(hasAccessory, pathname, sentinelRef)
 
   const navigation = {
@@ -313,13 +356,13 @@ function AppBarRoot({
   }
 
   const links = items.filter((item) => item.show !== "mobile")
-  const splitting = hasAccessory ? links.filter((item) => item.detached && item.icon) : []
+  const kept = useKept("desktop")
+  const isKept = (item: AppBarItem) => kept(item.href, Boolean(item.detached))
   const shownLink = useShownItem(
-    links.filter((item) => !splitting.includes(item)),
+    links.filter((item) => !hasAccessory || !isKept(item)),
     navigation.active
   )
-  const surfaceRef = useBarWidths(shownLink?.href, minimized, hasAccessory, brand != null)
-  const tailGlass = "-inset-x-[9px] inset-y-[calc((100%-50px)/2)] opacity-[calc(var(--app-bar-fold)*12)]"
+  const surfaceRef = useBarWidths(shownLink?.href, minimized, hasAccessory, brand != null, kept)
 
   return (
     <>
@@ -341,11 +384,11 @@ function AppBarRoot({
           ref={surfaceRef}
           data-slot="app-bar-surface"
           data-minimized={minimized ? "" : undefined}
-          style={{ "--app-bar-splits": splitting.length } as React.CSSProperties}
+          style={{ "--app-bar-share": shareOf(accessories) } as React.CSSProperties}
           className={cn(
             // Minimized, the page can be reached between the pieces
             "group/app-bar pointer-events-auto relative isolate flex h-14 items-center gap-4 rounded-full data-minimized:pointer-events-none",
-            "[--app-bar-minimized:0] data-minimized:[--app-bar-minimized:1] [transition:--app-bar-minimized_650ms_cubic-bezier(0.4,0,0.15,1)] motion-reduce:[transition:none]",
+            "[--app-bar-minimized:0] data-minimized:[--app-bar-minimized:1] [transition:--app-bar-minimized_650ms_cubic-bezier(0.4,0,0.15,1),--app-bar-tail_300ms_ease,--app-bar-change_300ms_ease,--app-bar-tailed_300ms_ease] motion-reduce:[transition:none]",
             reduceMotion && "[transition:none]"
           )}
           {...liquidOpaqueSurfaceProps(!glass)}
@@ -388,25 +431,12 @@ function AppBarRoot({
                 folded={minimized}
                 onExpand={expand}
               />
-              <div ref={desktop.center} data-slot="app-bar-accessory-slot" className="contents" />
-              {splitting.map((item, index) => (
-                <AppBarDetached
-                  key={item.href}
-                  splits
-                  glass={glass}
-                  disableMotion={reduceMotion}
-                  inert={!minimized}
-                  style={{
-                    insetInlineEnd: `calc(var(--app-bar-tail) + ${58 * (splitting.length - 1 - index)}px)`,
-                  }}
-                  className={cn(
-                    "pointer-events-none absolute top-[3px] size-[50px] group-data-minimized/app-bar:pointer-events-auto",
-                    BAR_KEEP
-                  )}
-                >
-                  <DetachedLink {...navigation} item={item} />
-                </AppBarDetached>
-              ))}
+              <CenterSlots
+                refs={desktop.refs}
+                accessories={accessories}
+                glass={glass}
+                disableMotion={reduceMotion}
+              />
               <div
                 data-slot="app-bar-tail"
                 data-app-bar-scroll={reduceMotion ? undefined : "inset"}
@@ -415,19 +445,35 @@ function AppBarRoot({
                   BAR_KEEP,
                   BAR_INSET_END,
                   reduceMotion && "transition-none",
-                  !actions && !accessories.end && "hidden"
+                  !actions && !hasAccessory && "hidden"
                 )}
               >
                 {hasAccessory ? (
                   <>
                     <div
                       aria-hidden="true"
-                      className={cn("absolute -z-10 rounded-[inherit]", BAR_SHADOW, tailGlass)}
+                      data-app-bar-actions-glass=""
+                      className={cn("absolute -z-10 rounded-[inherit]", BAR_SHADOW)}
                     />
-                    <LiquidSurfaceBackdrop size="menu" radius="auto" className={tailGlass} />
+                    <LiquidSurfaceBackdrop size="menu" radius="auto" data-app-bar-actions-glass="" />
                   </>
                 ) : null}
-                <div ref={desktop.end} data-slot="app-bar-end-slot" className="contents" />
+                {(hasAccessory ? links : []).map((item) => (
+                  <AppBarPart key={item.href} open={false} minimized={isKept(item)}>
+                    {item.icon ? (
+                      <AppBarInlineButton>
+                        <DetachedLink {...navigation} item={item} />
+                      </AppBarInlineButton>
+                    ) : (
+                      <DetachedLink
+                        {...navigation}
+                        item={item}
+                        className="h-8 px-3 text-[14px] whitespace-nowrap"
+                      />
+                    )}
+                  </AppBarPart>
+                ))}
+                <div ref={desktop.refs.end} data-slot="app-bar-end-slot" className="contents" />
                 {actions}
               </div>
             </OverGlass>
@@ -438,8 +484,7 @@ function AppBarRoot({
         {...navigation}
         items={items.filter((item) => item.show !== "desktop")}
         accessories={accessories}
-        centerRef={mobile.center}
-        endRef={mobile.end}
+        slotRefs={mobile.refs}
         minimized={minimized}
         onExpand={expand}
         lastCell={tabBarEnd}
@@ -450,12 +495,59 @@ function AppBarRoot({
   )
 }
 
+/** How many accessories the page has at each placement. */
+type Accessories = Record<AppBarAccessoryPlacement, number>
+type SlotRefs = Record<AppBarAccessoryPlacement, React.RefCallback<HTMLElement>>
+
+/** Whether the middle is for two accessories, `center-start` and `center-end`. */
+const shareOf = (accessories: Accessories) =>
+  !accessories.center && accessories["center-start"] && accessories["center-end"] ? 2 : 1
+
 /** Where a bar takes the accessories of the page, once it is there. */
 function useSlots() {
-  const [center, setCenter] = React.useState<HTMLElement | null>(null)
-  const [end, setEnd] = React.useState<HTMLElement | null>(null)
-  const slots = React.useMemo(() => (center && end ? { center, end } : null), [center, end])
-  return { slots, center: setCenter, end: setEnd }
+  const [elements, setElements] = React.useState<
+    Partial<Record<AppBarAccessoryPlacement, HTMLElement | null>>
+  >({})
+  const [refs] = React.useState(
+    () =>
+      Object.fromEntries(
+        PLACEMENTS.map((placement) => [
+          placement,
+          (element: HTMLElement | null) =>
+            setElements((others) => ({ ...others, [placement]: element })),
+        ])
+      ) as SlotRefs
+  )
+  const slots = PLACEMENTS.every((placement) => elements[placement])
+    ? (elements as Record<AppBarAccessoryPlacement, HTMLElement>)
+    : null
+  return { slots, refs }
+}
+
+/** What goes in the middle of either bar. */
+function CenterSlots({
+  refs,
+  accessories,
+  ...material
+}: {
+  refs: SlotRefs
+  accessories: Accessories
+  glass: boolean
+  disableMotion: boolean
+}) {
+  return (
+    <>
+      {shareOf(accessories) === 2 ? <AppBarJoint {...material} /> : null}
+      {(["center-start", "center-end", "center"] as const).map((placement) => (
+        <div
+          key={placement}
+          ref={refs[placement]}
+          data-slot="app-bar-accessory-slot"
+          className={placement !== "center" && accessories.center ? "hidden" : "contents"}
+        />
+      ))}
+    </>
+  )
 }
 
 /** The active one of `items`. On the page of none of them (a detached one), the last that was. */
@@ -465,15 +557,46 @@ function useShownItem(items: readonly AppBarItem[], active: string | undefined) 
   return items.find((item) => item.href === shown)
 }
 
+/**
+ * The width of the actions in the open bar and in the minimized one, from wherever they are between
+ * the two: an `AppBarPart` comes and goes.
+ */
+function widthsOfTail(tail: HTMLElement) {
+  const actions = [...tail.querySelectorAll<HTMLElement>('[data-slot="app-bar-action"]')].map(
+    (action) => {
+      const there = (action.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0
+      // (Away, it takes back the gap beside it)
+      const takes = (is: boolean) => (is ? there : -8)
+      return {
+        now:
+          action.getBoundingClientRect().width +
+          parseFloat(getComputedStyle(action).marginInlineEnd),
+        open: takes("inOpen" in action.dataset),
+        minimized: takes("inMinimized" in action.dataset),
+      }
+    }
+  )
+  const sum = (state: "now" | "open" | "minimized") =>
+    actions.reduce((total, action) => total + action[state], 0)
+  // No width may stand for less than none, with nothing but parts that are (almost) away
+  const now = tail.getBoundingClientRect().width || sum("now") + 8 * (actions.length - 1)
+  // The same whole number from every step of the way, which are a fraction of a pixel off
+  const width = (state: "open" | "minimized") =>
+    Math.max(0, Math.ceil(now - sum("now") + sum(state) - 0.1))
+  return { open: width("open"), minimized: width("minimized") }
+}
+
 /** Measures the two ends of the desktop bar that its accessory goes between, see `APP_BAR_CSS`. */
 function useBarWidths(
   shown: string | undefined,
   minimized: boolean,
   hasAccessory: boolean,
-  hasBrand: boolean
+  hasBrand: boolean,
+  kept: Kept
 ) {
   const surfaceRef = React.useRef<HTMLDivElement>(null)
-  // Again when it folds: the row of links may have been scrolled since
+  // Again when it folds, as the row of links may have been scrolled since, and when the page chooses
+  // something else for the actions
   React.useLayoutEffect(() => {
     const surface = surfaceRef.current
     if (!surface || !hasAccessory) return
@@ -488,7 +611,10 @@ function useBarWidths(
       // The current link is 9px from the end of its glass, all around; a logo has 20px before it
       set("lead", (brand ? 20 + brand.offsetWidth + 16 : 9) + (current?.offsetWidth ?? 0) + 9)
       set("tuck", brand ? 0 : 11)
-      set("tail", tail?.offsetWidth ? tail.offsetWidth + 18 + 8 : 0)
+      const actions = tail ? widthsOfTail(tail) : { open: 0, minimized: 0 }
+      set("tail", actions.minimized ? actions.minimized + 18 + 8 : 0)
+      set("change", actions.open - actions.minimized)
+      surface.style.setProperty("--app-bar-tailed", actions.minimized ? "1" : "0")
       const link = [...(list?.children ?? [])].find(
         (child) => child instanceof HTMLElement && child.dataset.href === shown
       )
@@ -503,7 +629,7 @@ function useBarWidths(
     const observer = new ResizeObserver(measure)
     for (const part of [brand, list, current, tail]) if (part) observer.observe(part)
     return () => observer.disconnect()
-  }, [hasAccessory, hasBrand, minimized, shown])
+  }, [hasAccessory, hasBrand, kept, minimized, shown])
   return surfaceRef
 }
 
@@ -771,14 +897,15 @@ function ExpandButton({
   )
 }
 
-/** A link that has been set apart from the others, as an icon. */
+/** A link that has been set apart from the others. */
 function DetachedLink({
   item,
   active,
   current,
   linkComponent: Link,
   onNavigate,
-}: Omit<NavigationProps, "items"> & { item: AppBarItem }) {
+  className,
+}: Omit<NavigationProps, "items"> & { item: AppBarItem; className?: string }) {
   return (
     <Link
       href={item.href}
@@ -787,7 +914,7 @@ function DetachedLink({
       data-href={item.href}
       data-active={item.href === active ? "" : undefined}
       aria-current={item.href === current ? "page" : undefined}
-      className={TAB_CELL}
+      className={cn(TAB_CELL, className)}
       onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
         if (!opensElsewhere(event)) onNavigate(item.href)
       }}
@@ -870,8 +997,7 @@ function TabBar({
   reserveSpace,
   className,
   accessories,
-  centerRef,
-  endRef,
+  slotRefs,
   minimized,
   onExpand,
   items: allItems,
@@ -880,15 +1006,15 @@ function TabBar({
   lastCell?: React.ReactNode
   reserveSpace: boolean
   className?: string
-  accessories: Record<AppBarAccessoryPlacement, number>
-  centerRef: React.Ref<HTMLDivElement>
-  endRef: React.Ref<HTMLDivElement>
+  accessories: Accessories
+  slotRefs: SlotRefs
   minimized: boolean
   onExpand: () => void
 }) {
   const reduceMotion = useLiquidReducedMotion()
+  const kept = useKept("mobile")
   const items = allItems.filter((item) => item.detached !== "always")
-  const splitting = items.filter((item) => item.detached)
+  const splitting = items.filter((item) => kept(item.href, Boolean(item.detached)))
   const apart = allItems.filter((item) => item.detached === "always")
   const props = { ...navigation, items }
   const { glass, active } = props
@@ -901,7 +1027,7 @@ function TabBar({
     itemClassName: TAB_CELL,
   })
 
-  const tab = useShownItem(items.filter((item) => !item.detached), active)
+  const tab = useShownItem(items.filter((item) => !splitting.includes(item)), active)
 
   // Where the middle of a tab is in the open bar, for its icon to leave from and return to
   const cells = items.length + (lastCell ? 1 : 0)
@@ -927,12 +1053,13 @@ function TabBar({
         style={
           {
             "--app-bar-ends": apart.length + accessories.end,
+            "--app-bar-share": shareOf(accessories),
             "--app-bar-splits": splitting.length,
           } as React.CSSProperties
         }
         className={cn(
           "group/app-bar @container relative h-[62px] w-full max-w-md [--app-bar-minimized:0] data-minimized:[--app-bar-minimized:1]",
-          "[transition:--app-bar-minimized_550ms_cubic-bezier(0.32,0.72,0,1),--app-bar-ends_550ms_cubic-bezier(0.32,0.72,0,1)] motion-reduce:[transition:none]",
+          "[transition:--app-bar-minimized_550ms_cubic-bezier(0.32,0.72,0,1),--app-bar-ends_550ms_cubic-bezier(0.32,0.72,0,1),--app-bar-splits_550ms_cubic-bezier(0.32,0.72,0,1)] motion-reduce:[transition:none]",
           reduceMotion && "[transition:none]",
           className
         )}
@@ -971,7 +1098,7 @@ function TabBar({
                   </div>
                 ) : null}
               </div>
-              {accessories.center + accessories.end > 0 ? (
+              {PLACEMENTS.some((placement) => accessories[placement] > 0) ? (
                 <ExpandButton
                   listRef={listRef}
                   minimized={minimized}
@@ -990,7 +1117,12 @@ function TabBar({
             </OverGlass>
           </LiquidOpaqueSurface>
         </div>
-        <div ref={centerRef} data-slot="app-bar-accessory-slot" className="contents" />
+        <CenterSlots
+          refs={slotRefs}
+          accessories={accessories}
+          glass={glass}
+          disableMotion={reduceMotion}
+        />
         <div className="absolute end-0 bottom-0 flex items-end gap-2">
           {splitting.map((item, index) => (
             <AppBarDetached
@@ -1009,7 +1141,7 @@ function TabBar({
               <DetachedLink {...navigation} item={item} />
             </AppBarDetached>
           ))}
-          <div ref={endRef} data-slot="app-bar-end-slot" className="contents" />
+          <div ref={slotRefs.end} data-slot="app-bar-end-slot" className="contents" />
           {apart.map((item) => (
             <AppBarDetached key={item.href} glass={glass} disableMotion={reduceMotion}>
               <DetachedLink {...navigation} item={item} />

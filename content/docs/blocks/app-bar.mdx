@@ -106,9 +106,13 @@ The tab bar floats above the page, so content passes under it while scrolling.
 
 <ComponentPreview name="app-bar-accessory" />
 
+A page can also have two, `center-start` and `center-end`: one at each side at rest, and scrolling down brings them together into one piece of glass in the middle. With `media`, an accessory is only on the bar while the query matches. Here the course and the table of contents have columns of their own from `80rem` on, and move to the bar below that. The room it needs follows the same query, so nothing jumps on the first paint.
+
 ```tsx
-// app/articles/[slug]/page.tsx
-<AppBarAccessory title={article.title}>
+<AppBarAccessory placement="center-start" media="(width < 80rem)">
+  <CourseMenu />
+</AppBarAccessory>
+<AppBarAccessory placement="center-end" media="(width < 80rem)">
   <ArticleToc />
 </AppBarAccessory>
 ```
@@ -141,7 +145,48 @@ const items: AppBarItem[] = [
 </AppBarAccessory>
 ```
 
-To set an item apart from the open bar too, as in iOS 26, use `detached: "always"`. In the desktop bar the item is an ordinary link either way, and splits off as an icon when the bar is minimized. For a button that is not a link (e.g. one that opens a `Command`), use `placement="end"` with an `AppBarTab`; in the layout it is there on every page. The bar only minimizes on pages with an `AppBarAccessory`, at either `placement`.
+To set an item apart from the open bar too, as in iOS 26, use `detached: "always"`. In the desktop bar the item is an ordinary link either way, and joins the `actions` when the bar is minimized: as its icon, or as its label without one. For a button that is not a link (e.g. one that opens a `Command`), use `placement="end"` with an `AppBarTab`; in the layout it is there on every page. The bar only minimizes on pages with an `AppBarAccessory`, at either `placement`.
+
+### Choosing What Stays in `actions`
+
+Once the desktop bar is minimized, its `actions` are on a piece of glass of their own at the end. You choose what is on it:
+
+- **Actions** stay by default. Wrap one in `<AppBarAction show="open">` to have it only in the open bar, or in `<AppBarAction show="minimized">` to have it only once the bar is minimized.
+- **Links** of the bar fold away by default. Those marked as `detached` move to the `actions`.
+- **Buttons of the page** with `placement="end"` are always there.
+
+```tsx
+<AppBar
+  items={[
+    // …
+    { href: "/search", label: "Search", icon: <SearchIcon />, detached: true },
+  ]}
+  actions={
+    <>
+      <AppBarAction show="open">
+        <Button variant="secondary"><ShareIcon /> Share</Button>
+      </AppBarAction>
+      <AppBarAction show="minimized">
+        <Button variant="ghost" size="icon" aria-label="Share"><ShareIcon /></Button>
+      </AppBarAction>
+      <ThemeToggle />
+    </>
+  }
+/>
+```
+
+**The page decides**: `useAppBarActions` overrides the layout for as long as the page is there. `true` puts something at the end of the minimized bar, `false` leaves it out: a link by its `href`, an action by the `name` of its `AppBarAction`. What you do not mention stays as the `AppBar` has it. On phones it does the same for the links: `true` makes a tab split off.
+
+```tsx
+// app/layout.tsx
+<AppBar
+  items={items}
+  actions={<AppBarAction name="theme"><ThemeToggle /></AppBarAction>}
+/>
+
+// In a client component of the page
+useAppBarActions({ "/pricing": true, theme: false })
+```
 
 ## Props API
 
@@ -152,7 +197,7 @@ To set an item apart from the open bar too, as in iOS 26, use `detached: "always
 | `items` | `AppBarItem[]` | — | Links of both bars, see `AppBarItem` |
 | `pathname` | `string \| null` | — | Path of the current page. The current item is the one with the longest `href` that is this page or a page above it; with none, the indicator is hidden |
 | `brand` | `ReactNode` | — | Logo at the start of the desktop bar |
-| `actions` | `ReactNode` | — | Controls at the end of the desktop bar |
+| `actions` | `ReactNode` | — | Controls at the end of the desktop bar. They stay when it is minimized, see `AppBarAction` |
 | `tabBarEnd` | `ReactNode` | — | Last cell of the phone tab bar, usually an `AppBarTab` |
 | `linkComponent` | `ElementType` | `"a"` | Link component, such as Next.js `Link` |
 | `reserveSpace` | `boolean` | `true` | Phones: pad the end of `<body>` by the height of the tab bar |
@@ -170,7 +215,7 @@ To set an item apart from the open bar too, as in iOS 26, use `detached: "always
 | `icon` | `ReactNode` | — | Icon in the phone tab bar; also in the minimized desktop bar for `detached` items |
 | `show` | `'desktop' \| 'mobile'` | — | Only on desktop or only on phones; both when omitted |
 | `featured` | `boolean` | `false` | Raises the icon out of the phone tab bar on an accent tile |
-| `detached` | `boolean \| 'always'` | `false` | Phones: an ordinary tab that splits off as a round icon button at the end of the row when the bar is minimized (iOS 27); `"always"` sets it apart at rest too (iOS 26). On desktop an ordinary link that splits off as an icon when the bar is minimized |
+| `detached` | `boolean \| 'always'` | `false` | Phones: an ordinary tab that splits off as a round icon button at the end of the row when the bar is minimized (iOS 27); `"always"` sets it apart at rest too (iOS 26). On desktop an ordinary link that joins the `actions` when the bar is minimized |
 | `exact` | `boolean` | `false` | Current only on this exact path, not on pages below it |
 
 ### `AppBarTab`
@@ -189,10 +234,30 @@ Also accepts all `<div>` props.
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `placement` | `'center' \| 'end'` | `'center'` | `center` is above the phone tab bar and below the desktop bar, then in the middle once minimized; `end` is a round button that is always there, beside the tab bar or among the desktop `actions` |
+| `placement` | `'center' \| 'center-start' \| 'center-end' \| 'end'` | `'center'` | `center` is above the phone tab bar and below the desktop bar, then in the middle once minimized; `end` is a round button that is always there, beside the tab bar or among the desktop `actions`; `center-start` and `center-end` are one at each side, which join in the middle |
 | `title` | `ReactNode` | — | Shown in the middle once minimized; the children then become a round button with their icon at the end. Without it they keep the middle to themselves. Only for `center` |
 | `show` | `'desktop' \| 'mobile'` | — | Only on the desktop bar or only on the phone tab bar; both when omitted |
+| `media` | `string` | — | Only while this media query matches, e.g. `(width < 64rem)` |
 | `children` | `ReactNode` | — | The control itself, e.g. a table of contents |
+
+### `AppBarAction`
+
+Also takes every `<div>` prop.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `show` | `'open' \| 'minimized'` | — | `open` is gone once the bar is minimized; `minimized` is only there from then on; both when omitted |
+| `name` | `string` | — | Lets a page decide whether it is there once the bar is minimized, see `useAppBarActions` |
+| `children` | `ReactNode` | — | The action, e.g. a `Button` |
+
+### `useAppBarActions`
+
+`useAppBarActions(choices, options?)`, in a component of the page. With several, the one that came last wins.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `choices` | `Record<string, boolean>` | — | What is at the end of the minimized bar, by `href` of a link or `name` of an `AppBarAction` |
+| `options.show` | `'desktop' \| 'mobile'` | — | Only for the desktop bar or only for the phone tab bar; both when omitted |
 
 {/* i18n:auto */}
 
