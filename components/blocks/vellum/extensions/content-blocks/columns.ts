@@ -3,6 +3,7 @@ import { mergeAttributes, Node, type JSONContent } from "@tiptap/core"
 import type { VellumMessages } from "../../i18n"
 import { createColumnsNodeView } from "./columns-node-view"
 import {
+  COLUMNS_GRID_CLASS,
   COLUMNS_VARIANT_CLASS,
   normalizeBlockColor,
   normalizeCardVariant,
@@ -197,7 +198,7 @@ function emptyColumnBlock(): JSONContent {
  * node reliably (nested-target scoring always favors the deepest node, i.e.
  * a child card, over its columns parent). The vanilla node view
  * (columns-node-view) keeps the grid itself as the *direct* contentDOM; the
- * responsive grid is pure CSS (`.vellum-columns` in styles.css), so the
+ * responsive grid is pure CSS (`COLUMNS_GRID_CLASS`), so the
  * static renderer needs no JS.
  */
 export const Columns = Node.create<ColumnsOptions>({
@@ -298,7 +299,7 @@ export const Columns = Node.create<ColumnsOptions>({
           ? { "data-color": columnsCustomColor(node.attrs) }
           : {}),
         class:
-          `vellum-columns !mt-0 !mb-6 ${columnsVariantClass(node.attrs)}`.trim(),
+          `${COLUMNS_GRID_CLASS} !mt-0 !mb-6 ${columnsVariantClass(node.attrs)}`.trim(),
         style: [
           `--cols-d:${vars["--cols-d"]};--cols-t:${vars["--cols-t"]};--cols-m:${vars["--cols-m"]};--row-gap:${vars["--row-gap"]};--col-gap:${vars["--col-gap"]}`,
           vars["--tpl-d"] ? `--tpl-d:${vars["--tpl-d"]}` : "",

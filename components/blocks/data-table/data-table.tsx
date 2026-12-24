@@ -2149,11 +2149,20 @@ type DataTableListItem<TData extends RowData> = {
   row: DataTableRow<TData>
 }
 
-const DESKTOP_QUERY = "(min-width: 1024px)"
-const TABLET_QUERY = "(min-width: 768px)"
+let gridQueries: Record<"desktop" | "tablet", string> | undefined
+
+/** `md:` / `lg:` 对应的媒体查询。宽度取自 Tailwind 的主题变量，项目改过断点时也与 GRID_LEVEL_CLASS 一致。 */
+function getGridQueries() {
+  if (gridQueries) return gridQueries
+  const theme = getComputedStyle(document.documentElement)
+  const query = (name: string, fallback: string) =>
+    `(min-width: ${theme.getPropertyValue(`--breakpoint-${name}`).trim() || fallback})`
+  gridQueries = { desktop: query("lg", "64rem"), tablet: query("md", "48rem") }
+  return gridQueries
+}
 
 function subscribeGridBreakpoints(onChange: () => void) {
-  const queries = [DESKTOP_QUERY, TABLET_QUERY].map((query) =>
+  const queries = Object.values(getGridQueries()).map((query) =>
     window.matchMedia(query)
   )
   for (const query of queries) query.addEventListener("change", onChange)
@@ -2163,8 +2172,9 @@ function subscribeGridBreakpoints(onChange: () => void) {
 }
 
 function getGridBreakpoint(): keyof DataTableGridColumns {
-  if (window.matchMedia(DESKTOP_QUERY).matches) return "desktop"
-  if (window.matchMedia(TABLET_QUERY).matches) return "tablet"
+  const { desktop, tablet } = getGridQueries()
+  if (window.matchMedia(desktop).matches) return "desktop"
+  if (window.matchMedia(tablet).matches) return "tablet"
   return "mobile"
 }
 
@@ -2488,8 +2498,9 @@ function DataTablePlaceholderCard<TData extends RowData>({
   )
 }
 
+// 开头两个变量没有样式作用：Tailwind 只输出用到的主题变量，引用后 getGridQueries 才读得到断点。
 const GRID_LEVEL_CLASS =
-  "grid gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] max-md:items-start md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
+  "[--table-md:var(--breakpoint-md)] [--table-lg:var(--breakpoint-lg)] grid gap-3 grid-cols-[repeat(var(--table-cols-mobile,1),minmax(0,1fr))] max-md:items-start md:grid-cols-[repeat(var(--table-cols-tablet,2),minmax(0,1fr))] lg:grid-cols-[repeat(var(--table-cols-desktop,4),minmax(0,1fr))]"
 
 /** 虚拟滚动时代替未渲染的行撑起高度。 */
 function VirtualSpacer({ height, colSpan }: { height: number; colSpan: number }) {

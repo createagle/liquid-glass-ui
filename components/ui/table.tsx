@@ -44,7 +44,7 @@ import { Spinner } from "@/components/ui/spinner"
 export type TableView = "list" | "grid"
 
 export interface TableGridColumns {
-  /** Columns on desktop (`>= 1024px`). @default 4 */
+  /** Columns on desktop (`lg:`, `>= 1024px` by default). @default 4 */
   desktop?: number
   /** Columns on tablet (`>= 768px`). @default 2 */
   tablet?: number

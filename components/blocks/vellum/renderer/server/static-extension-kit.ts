@@ -25,6 +25,7 @@ import {
 } from "../../extensions/content-blocks/toggle"
 import {
   CARD_BODY_CLASS,
+  COLUMNS_GRID_CLASS,
   COLUMNS_VARIANT_CLASS,
   cardAccentClass,
   cardAccentStyle,
@@ -167,7 +168,7 @@ const StaticColumns = Node.create({
           : {}),
         ...(color ? { "data-color": color } : {}),
         class:
-          `vellum-columns !mt-0 !mb-6 ${color ? "rounded-2xl p-4" : COLUMNS_VARIANT_CLASS[normalizeCardVariant(attrs.variant)]}`.trim(),
+          `${COLUMNS_GRID_CLASS} !mt-0 !mb-6 ${color ? "rounded-2xl p-4" : COLUMNS_VARIANT_CLASS[normalizeCardVariant(attrs.variant)]}`.trim(),
         style,
       }),
       0,

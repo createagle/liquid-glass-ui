@@ -13,15 +13,14 @@ import {
   widthsAttrKey,
   widthsTemplate,
 } from "./columns"
+import { COLUMNS_GRID_CLASS } from "./icon"
 
-/** Which resizable device the current viewport renders, matching the CSS
- *  breakpoints in styles.css. Mobile (below 768px) has no ratios — it always
+/** Which resizable device the current viewport renders, as set by the
+ *  breakpoints of `COLUMNS_GRID_CLASS`. Mobile has no ratios — it always
  *  renders equal tracks — so it returns `null` and no handles are drawn. */
-function currentDevice(): ResizableDevice | null {
-  if (typeof window === "undefined") return null
-  if (window.matchMedia("(min-width: 1024px)").matches) return "desktop"
-  if (window.matchMedia("(min-width: 768px)").matches) return "tablet"
-  return null
+function currentDevice(grid: HTMLElement): ResizableDevice | null {
+  const device = getComputedStyle(grid).getPropertyValue("--vellum-device").trim()
+  return device === "desktop" || device === "tablet" ? device : null
 }
 
 function round2(n: number): number {
@@ -216,7 +215,7 @@ export function createColumnsNodeView(): NodeViewRenderer {
     const boundaryNear = (
       event: PointerEvent | MouseEvent,
     ): Boundary | null => {
-      const device = currentDevice()
+      const device = currentDevice(grid)
       if (!device) return null
       const geo = readGeometry(device)
       if (!geo) return null
@@ -228,7 +227,7 @@ export function createColumnsNodeView(): NodeViewRenderer {
 
     const onGridPointerDown = (event: PointerEvent) => {
       if (event.button !== 0 || dragging) return
-      const device = currentDevice()
+      const device = currentDevice(grid)
       if (!device) return
       const geo = readGeometry(device)
       if (!geo) return
@@ -248,7 +247,7 @@ export function createColumnsNodeView(): NodeViewRenderer {
     // Double-clicking a boundary resets that device's ratios to equal.
     const onGridDblClick = (event: MouseEvent) => {
       if (!boundaryNear(event)) return
-      const device = currentDevice()
+      const device = currentDevice(grid)
       if (!device) return
       event.preventDefault()
       event.stopPropagation()
@@ -262,7 +261,7 @@ export function createColumnsNodeView(): NodeViewRenderer {
       clearHandles()
       if (!editor.isEditable) return
 
-      const device = currentDevice()
+      const device = currentDevice(grid)
       if (!device) return
       const geo = readGeometry(device)
       if (!geo) return
@@ -321,7 +320,7 @@ export function createColumnsNodeView(): NodeViewRenderer {
         "background-color",
         color ? `color-mix(in oklch, ${color} 4%, transparent)` : "",
       )
-      grid.className = `vellum-columns ${columnsVariantClass(n.attrs)}`.trim()
+      grid.className = `${COLUMNS_GRID_CLASS} ${columnsVariantClass(n.attrs)}`.trim()
     }
     applyAttrs(node)
 
@@ -334,10 +333,8 @@ export function createColumnsNodeView(): NodeViewRenderer {
     const resizeObserver = new ResizeObserver(scheduleRebuild)
     resizeObserver.observe(grid)
 
-    const desktopMq = window.matchMedia("(min-width: 1024px)")
-    const tabletMq = window.matchMedia("(min-width: 768px)")
-    desktopMq.addEventListener("change", scheduleRebuild)
-    tabletMq.addEventListener("change", scheduleRebuild)
+    // Crossing a breakpoint can change the tracks without resizing the grid.
+    window.addEventListener("resize", scheduleRebuild)
 
     scheduleRebuild()
 
@@ -371,8 +368,7 @@ export function createColumnsNodeView(): NodeViewRenderer {
         grid.removeEventListener("pointermove", onGridPointerMove)
         grid.removeEventListener("dblclick", onGridDblClick)
         resizeObserver.disconnect()
-        desktopMq.removeEventListener("change", scheduleRebuild)
-        tabletMq.removeEventListener("change", scheduleRebuild)
+        window.removeEventListener("resize", scheduleRebuild)
         clearHandles()
       },
     }

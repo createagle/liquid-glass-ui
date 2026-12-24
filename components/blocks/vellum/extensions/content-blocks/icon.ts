@@ -105,6 +105,13 @@ export const CARD_VARIANT_DOT_CLASS: Record<CardVariantKey, string> = {
   neutral: "bg-muted-foreground",
 }
 
+/** The columns grid. `.vellum-columns` (styles.css) reads its tracks from
+ *  `--vellum-tracks`; the tablet and desktop values are set through Tailwind's
+ *  `md:` / `lg:` so they follow the project's own breakpoints. `--vellum-device`
+ *  tells the node view which of them is rendered. */
+export const COLUMNS_GRID_CLASS =
+  "vellum-columns [--vellum-device:mobile] md:[--vellum-device:tablet] md:[--vellum-tracks:var(--tpl-t,repeat(var(--cols-t,2),minmax(0,1fr)))] lg:[--vellum-device:desktop] lg:[--vellum-tracks:var(--tpl-d,repeat(var(--cols-d,3),minmax(0,1fr)))]"
+
 /** Full-section background tint for a Columns container — same accent
  *  palette as Card, but a plain wash (no left border) since it wraps a whole
  *  grid of children rather than framing a single block. `neutral` keeps the

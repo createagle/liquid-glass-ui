@@ -1096,7 +1096,8 @@
 
 /* Responsive column layout (分栏). The column-per-row count is device-scoped:
    the node stores three integers exposed as CSS custom properties, and the
-   media queries pick the one for the current viewport. Used identically by
+   `md:` / `lg:` classes of COLUMNS_GRID_CLASS pick the one for the current
+   viewport, so they follow the project's breakpoints. Used identically by
    the editor node view's grid contentDOM and the static renderer's div, so
    editing and reading render the same. */
 .vellum-columns {
@@ -1107,7 +1108,10 @@
   /* Explicit per-column ratios (`--tpl-*`, set only when the user has dragged a
      column edge) override the equal-track fallback; mobile has no ratios, so it
      always uses the equal fallback. */
-  grid-template-columns: repeat(var(--cols-m, 1), minmax(0, 1fr));
+  grid-template-columns: var(
+    --vellum-tracks,
+    repeat(var(--cols-m, 1), minmax(0, 1fr))
+  );
 }
 
 /* Cards used as column items should fill the full height of their grid row.
@@ -1116,23 +1120,6 @@
 .vellum-columns > [data-content-type="card"],
 .vellum-columns > * > [data-content-type="card"] {
   height: 100%;
-}
-
-@media (min-width: 768px) {
-  .vellum-columns {
-    grid-template-columns: var(
-      --tpl-t,
-      repeat(var(--cols-t, 2), minmax(0, 1fr))
-    );
-  }
-}
-@media (min-width: 1024px) {
-  .vellum-columns {
-    grid-template-columns: var(
-      --tpl-d,
-      repeat(var(--cols-d, 3), minmax(0, 1fr))
-    );
-  }
 }
 
 /* Column-edge resize bars (editor only). Purely visual markers over each
