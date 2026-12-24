@@ -238,6 +238,7 @@ useAppBarActions({ "/pricing": true, theme: false })
 | `title` | `ReactNode` | — | 縮んだときに中央に表示され、子要素は右端でアイコンだけの丸いボタンになります。渡さない場合、子要素は中央いっぱいに表示されます。`center` 専用 |
 | `show` | `'desktop' \| 'mobile'` | — | デスクトップのバーだけ、またはモバイルのタブバーだけに表示。省略すると両方 |
 | `media` | `string` | — | このメディアクエリに一致する間だけ表示（例: `(width < 64rem)`） |
+| `reserveSpace` | `boolean` | `true` | デスクトップ：バーの下に専用の行を確保します。`false` ではページの先頭に重なるため、最初の行の側で場所を空けます（見出しの横に並べるなど） |
 | `children` | `ReactNode` | — | コントロール本体（記事の目次など） |
 
 ### `AppBarAction`

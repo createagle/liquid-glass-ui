@@ -238,6 +238,7 @@ Also accepts all `<div>` props.
 | `title` | `ReactNode` | — | Shown in the middle once minimized; the children then become a round button with their icon at the end. Without it they keep the middle to themselves. Only for `center` |
 | `show` | `'desktop' \| 'mobile'` | — | Only on the desktop bar or only on the phone tab bar; both when omitted |
 | `media` | `string` | — | Only while this media query matches, e.g. `(width < 64rem)` |
+| `reserveSpace` | `boolean` | `true` | Desktop: makes room for it in a row of its own below the bar. With `false` it lies over the top of the page, whose first line keeps clear of it |
 | `children` | `ReactNode` | — | The control itself, e.g. a table of contents |
 
 ### `AppBarAction`

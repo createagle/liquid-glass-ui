@@ -240,6 +240,7 @@ useAppBarActions({ "/pricing": true, theme: false })
 | `title` | `ReactNode` | — | 收縮後顯示在中間，子元素縮成右邊單獨的圓鈕，只剩圖示；不傳則子元素佔滿中間。僅用於 `center` |
 | `show` | `'desktop' \| 'mobile'` | — | 只在桌面頂欄或只在手機標籤列顯示；不傳則兩端都顯示 |
 | `media` | `string` | — | 只在該媒體查詢成立時顯示，如 `(width < 64rem)` |
+| `reserveSpace` | `boolean` | `true` | 桌面端在頂欄下方為它單獨預留一列。`false` 時它直接浮在頁面頂部，由頁面第一列自己讓出位置，例如和標題並排 |
 | `children` | `ReactNode` | — | 控制項本身，如文章目錄 |
 
 ### `AppBarAction`

@@ -205,6 +205,13 @@ export interface AppBarAccessoryProps
    * column of its own.
    */
   media?: string
+  /**
+   * Desktop: makes room for it in a row of its own below the bar. With `false` it lies over the top
+   * of the page instead, whose first line keeps clear of it, e.g. a heading beside it. The end of a
+   * page on phones always has room for it.
+   * @default true
+   */
+  reserveSpace?: boolean
 }
 
 /**
@@ -221,6 +228,7 @@ export function AppBarAccessory({
   title,
   show,
   media,
+  reserveSpace = true,
   className,
   children,
   ...props
@@ -238,8 +246,9 @@ export function AppBarAccessory({
 
   // In the page from the server on, so that its room is there on the first paint (see `APP_BAR_CSS`)
   const mediaId = media?.replace(/[^\w-]+/g, "-")
+  const room = reserveSpace ? show : "mobile"
   const mark =
-    placement === "end" ? null : (
+    placement === "end" || (!reserveSpace && show === "desktop") ? null : (
       <>
         {media ? (
           <style href={`liquid-glass-app-bar${mediaId}`} precedence="default">
@@ -249,7 +258,7 @@ export function AppBarAccessory({
         <span
           hidden
           data-slot="app-bar-accessory-mark"
-          data-show={show}
+          data-show={room}
           data-media={mediaId}
         />
       </>

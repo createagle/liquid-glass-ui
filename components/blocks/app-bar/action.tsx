@@ -137,7 +137,9 @@ export function AppBarPart({
       data-in-open={open ? "" : undefined}
       data-in-minimized={minimized ? "" : undefined}
       className={cn(
-        "shrink-0",
+        // Away, it has no width but still its content, which reaches back into the bar: past the end
+        // it would let the page scroll sideways
+        "flex shrink-0 justify-end",
         // Clipped with some room for focus rings
         !(open && minimized) && "[clip-path:inset(-6px)]",
         // Out of reach while it is away, but only once it is
@@ -151,7 +153,7 @@ export function AppBarPart({
       )}
       {...props}
     >
-      <div ref={contentRef} className="flex w-max items-center gap-2">
+      <div ref={contentRef} className="flex w-max shrink-0 items-center gap-2">
         {children}
       </div>
     </div>
