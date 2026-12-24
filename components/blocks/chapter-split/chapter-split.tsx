@@ -52,6 +52,16 @@ function isRtl(element: Element) {
   return getComputedStyle(element).direction === "rtl"
 }
 
+/** The entry that is open: a `ChapterSplitItem`, a `Tree` row or a link of your own. */
+const CURRENT_ENTRY =
+  "[aria-current]:not([aria-current=false]), [aria-selected=true], [data-active]"
+
+function isScrolledOut(entry: Element, list: Element) {
+  const row = entry.getBoundingClientRect()
+  const box = list.getBoundingClientRect()
+  return row.top < box.top || row.bottom > box.bottom
+}
+
 function useControllable<V>(
   value: V | undefined,
   defaultValue: V,
@@ -302,15 +312,28 @@ function ChapterSplitRoot({
       return
     }
     const pane = listPaneRef.current
+    const list = listScrollRef.current
+    // The content may have been opened by a link or moved on with the pager:
+    // show where it is in the list. Not `scrollIntoView`, which would also
+    // scroll the page around the split.
+    const current = list?.querySelector<HTMLElement>(CURRENT_ENTRY)
+    if (list && current && isScrolledOut(current, list)) {
+      list.scrollTop +=
+        current.getBoundingClientRect().top -
+        list.getBoundingClientRect().top -
+        (list.clientHeight - current.offsetHeight) / 2
+    }
     const previous = returnFocusRef.current
-    if (previous?.isConnected && pane?.contains(previous)) {
+    if (
+      previous?.isConnected &&
+      pane?.contains(previous) &&
+      !(current && list?.contains(previous) && isScrolledOut(previous, list))
+    ) {
       previous.focus(options)
       return
     }
     ;(
-      pane?.querySelector<HTMLElement>(
-        "[aria-current]:not([aria-current=false]), [aria-selected=true], [data-active]"
-      ) ?? pane
+      current ?? pane?.querySelector<HTMLElement>(CURRENT_ENTRY) ?? pane
     )?.focus(options)
   }, [view, isMobile])
 

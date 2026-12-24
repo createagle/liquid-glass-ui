@@ -17,7 +17,7 @@ keywords:
 
 - **Desktop (`>= 768px`)**: the list pane and the content pane sit side by side as two full-height Liquid Glass panes (`large` glass, like `Sidebar`).
 - **Divider**: drag the 12px grip between them to change their share — the list stays between `minSize` and `maxSize` percent. `← →` resize from the keyboard (`Shift` for bigger steps), `Home` / `End` jump to the limits, double-click restores `defaultSize`.
-- **Phone (`< 768px`)**: one pane at a time, like an iOS navigation stack. Picking an entry pushes the content in from the trailing edge; the round back button in the top leading corner — or a swipe from the leading edge — slides back to the list. Focus follows the page and returns to the entry you came from.
+- **Phone (`< 768px`)**: one pane at a time, like an iOS navigation stack. Picking an entry pushes the content in from the trailing edge; the round back button in the top leading corner — or a swipe from the leading edge — slides back to the list. Focus follows the page and returns to the entry you came from. If the content was opened by a link or moved on with the pager, the list scrolls to the current entry.
 - **Any list, any data**: put a flat list, a `Tree`, search results or your own component in `ChapterSplitList`, and call `showContent()` from `useChapterSplit()` when something is picked. `ChapterSplitItem`, `ChapterSplitGroup`, `ChapterSplitPager` and `ChapterSplitEmpty` are optional ready-made parts for the common case.
 - **Controllable**: the phone page (`view`) and the split (`size`) can be controlled, so they can follow the URL or a cookie.
 
@@ -27,7 +27,7 @@ A book with the ready-made rows. Drag the divider, then switch to the **phone** 
 
 ## With a Tree
 
-The list pane takes any component. Here a `Tree` with its own data shape fills it — on phones the tree drills down level by level inside the list page, and picking a page calls `showContent()`:
+The list pane takes any component. Here a `Tree` with its own data shape fills it — on phones the tree drills down level by level inside the list page, and picking a page calls `showContent()`. Pass `mobileLayout="outline"` to the `Tree` to keep every level in that one list:
 
 <ComponentPreview name="chapter-split-tree" />
 

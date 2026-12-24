@@ -18,7 +18,7 @@ keywords:
 
 - **Ordinateur (`>= 768px`)** : le panneau de liste et le panneau de contenu sont côte à côte, deux panneaux Liquid Glass pleine hauteur (verre `large`, comme `Sidebar`).
 - **Séparateur** : faites glisser la poignée de 12px entre eux pour changer leur proportion ; la liste reste entre `minSize` et `maxSize` pour cent. `← →` au clavier (`Shift` pour de plus grands pas), `Home` / `End` vont aux limites, un double-clic rétablit `defaultSize`.
-- **Mobile (`< 768px`)** : un panneau à la fois, comme une pile de navigation iOS. Choisir une entrée fait entrer le contenu depuis le bord de fin ; le bouton rond du coin supérieur de début — ou un balayage depuis le bord de début — revient à la liste. Le focus suit la page et revient à l’entrée de départ.
+- **Mobile (`< 768px`)** : un panneau à la fois, comme une pile de navigation iOS. Choisir une entrée fait entrer le contenu depuis le bord de fin ; le bouton rond du coin supérieur de début — ou un balayage depuis le bord de début — revient à la liste. Le focus suit la page et revient à l’entrée de départ. Si le contenu a été ouvert par un lien ou changé avec le paginateur, la liste défile jusqu'à l'entrée actuelle.
 - **N’importe quelle liste, n’importe quelles données** : placez une liste, un `Tree`, des résultats de recherche ou votre propre composant dans `ChapterSplitList`, et appelez `showContent()` de `useChapterSplit()` lors d’un choix. `ChapterSplitItem`, `ChapterSplitGroup`, `ChapterSplitPager` et `ChapterSplitEmpty` sont des pièces optionnelles pour le cas courant.
 - **Contrôlable** : la page sur mobile (`view`) et la proportion (`size`) sont contrôlables, pour suivre l’URL ou un cookie.
 
@@ -28,7 +28,7 @@ Un livre avec les lignes fournies. Faites glisser le séparateur, puis passez en
 
 ## Avec un Tree
 
-Le panneau de liste accepte n’importe quel composant. Ici, un `Tree` avec sa propre forme de données le remplit : sur mobile, l’arbre descend niveau par niveau dans la page de liste, et choisir une page appelle `showContent()` :
+Le panneau de liste accepte n’importe quel composant. Ici, un `Tree` avec sa propre forme de données le remplit : sur mobile, l’arbre descend niveau par niveau dans la page de liste, et choisir une page appelle `showContent()`. Passez `mobileLayout="outline"` au `Tree` pour garder tous les niveaux dans cette seule liste :
 
 <ComponentPreview name="chapter-split-tree" />
 

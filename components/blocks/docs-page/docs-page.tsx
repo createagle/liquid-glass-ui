@@ -909,7 +909,17 @@ function DocsPageTocAnchorItem({
       event.preventDefault()
       const rootRect = scrollRoot.getBoundingClientRect()
       const targetRect = target.getBoundingClientRect()
-      const nextTop = scrollRoot.scrollTop + (targetRect.top - rootRect.top) - 16
+      // As a link would: clear of a sticky bar by the `scroll-mt-*` of the heading
+      const margin = Math.max(16, parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
+      // The phone panel closes on this click and the article moves up by its height
+      const panel = event.currentTarget.closest<HTMLElement>(
+        '[data-slot="docs-page-toc-popover-content"]'
+      )
+      const nextTop =
+        scrollRoot.scrollTop +
+        (targetRect.top - rootRect.top) -
+        margin -
+        (panel?.offsetHeight ?? 0)
       scrollRoot.scrollTo({
         top: Math.max(0, nextTop),
         behavior: reduceMotion ? "instant" : "smooth",
@@ -1053,7 +1063,10 @@ function ProgressCircle({
   )
 }
 
-export type DocsPageTocProps = DocsPageTableOfContentOptions
+export interface DocsPageTocProps extends DocsPageTableOfContentOptions {
+  /** Called when an entry is chosen, e.g. to close the popover that the list is in. */
+  onItemClick?: () => void
+}
 
 /**
  * Desktop sidebar table of contents: sticky, borderless plain text with
@@ -1066,6 +1079,7 @@ function DocsPageToc({
   header,
   footer,
   className,
+  onItemClick,
 }: DocsPageTocProps) {
   const items = useDocsPageTOCItems()
   const t = useLiquidGlassTranslation("docsPage", DOCS_PAGE_MESSAGES)
@@ -1109,7 +1123,7 @@ function DocsPageToc({
         </div>
       ) : (
         <DocsPageTocScrollArea className="ms-px flex-1">
-          <DocsPageTocItemsList style={style} thumbBox={thumbBox} />
+          <DocsPageTocItemsList style={style} thumbBox={thumbBox} onItemClick={onItemClick} />
         </DocsPageTocScrollArea>
       )}
       {footer}

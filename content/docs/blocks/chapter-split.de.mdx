@@ -17,7 +17,7 @@ keywords:
 
 - **Desktop (`>= 768px`)**: Listen- und Inhaltsbereich stehen nebeneinander, zwei Liquid Glass-Bereiche voller Höhe (`large`-Glas wie `Sidebar`).
 - **Trenner**: Ziehe den 12px-Griff dazwischen, um das Verhältnis zu ändern – die Liste bleibt zwischen `minSize` und `maxSize` Prozent. `← →` per Tastatur (`Shift` für größere Schritte), `Home` / `End` springen zu den Grenzen, Doppelklick stellt `defaultSize` wieder her.
-- **Smartphone (`< 768px`)**: immer nur ein Bereich, wie ein iOS-Navigationsstapel. Die Wahl eines Eintrags schiebt den Inhalt vom End-Rand herein; die runde Zurück-Taste oben am Anfangsrand – oder Wischen vom Anfangsrand – führt zurück zur Liste. Der Fokus folgt der Seite und kehrt zum Ausgangseintrag zurück.
+- **Smartphone (`< 768px`)**: immer nur ein Bereich, wie ein iOS-Navigationsstapel. Die Wahl eines Eintrags schiebt den Inhalt vom End-Rand herein; die runde Zurück-Taste oben am Anfangsrand – oder Wischen vom Anfangsrand – führt zurück zur Liste. Der Fokus folgt der Seite und kehrt zum Ausgangseintrag zurück. Wurde der Inhalt über einen Link geöffnet oder mit dem Pager gewechselt, scrollt die Liste zum aktuellen Eintrag.
 - **Jede Liste, beliebige Daten**: Lege eine Liste, einen `Tree`, Suchergebnisse oder eine eigene Komponente in `ChapterSplitList` und rufe bei einer Auswahl `showContent()` aus `useChapterSplit()` auf. `ChapterSplitItem`, `ChapterSplitGroup`, `ChapterSplitPager` und `ChapterSplitEmpty` sind optionale Bausteine für den häufigen Fall.
 - **Steuerbar**: Smartphone-Seite (`view`) und Aufteilung (`size`) sind steuerbar und können der URL oder einem Cookie folgen.
 
@@ -27,7 +27,7 @@ Ein Buch mit den fertigen Zeilen. Ziehe den Trenner, wechsle dann in die **Smart
 
 ## Mit einem Tree
 
-Der Listenbereich nimmt jede Komponente auf. Hier füllt ihn ein `Tree` mit eigener Datenstruktur – auf dem Smartphone geht der Baum innerhalb der Listenseite Ebene für Ebene tiefer, und die Wahl einer Seite ruft `showContent()` auf:
+Der Listenbereich nimmt jede Komponente auf. Hier füllt ihn ein `Tree` mit eigener Datenstruktur – auf dem Smartphone geht der Baum innerhalb der Listenseite Ebene für Ebene tiefer, und die Wahl einer Seite ruft `showContent()` auf. Mit `mobileLayout="outline"` am `Tree` bleiben alle Ebenen in dieser einen Liste:
 
 <ComponentPreview name="chapter-split-tree" />
 

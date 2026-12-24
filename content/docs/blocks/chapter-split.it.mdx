@@ -18,7 +18,7 @@ keywords:
 
 - **Desktop (`>= 768px`)**: il pannello dell’elenco e quello del contenuto stanno affiancati, due pannelli Liquid Glass a tutta altezza (vetro `large`, come `Sidebar`).
 - **Divisore**: trascina la maniglia di 12px tra i due per cambiarne la proporzione; l’elenco resta tra `minSize` e `maxSize` per cento. `← →` da tastiera (`Shift` per passi più ampi), `Home` / `End` vanno ai limiti, il doppio clic ripristina `defaultSize`.
-- **Smartphone (`< 768px`)**: un pannello alla volta, come uno stack di navigazione iOS. Scegliendo una voce il contenuto entra dal bordo finale; il pulsante rotondo nell’angolo superiore iniziale — o uno scorrimento dal bordo iniziale — torna all’elenco. Il focus segue la pagina e torna alla voce di partenza.
+- **Smartphone (`< 768px`)**: un pannello alla volta, come uno stack di navigazione iOS. Scegliendo una voce il contenuto entra dal bordo finale; il pulsante rotondo nell’angolo superiore iniziale — o uno scorrimento dal bordo iniziale — torna all’elenco. Il focus segue la pagina e torna alla voce di partenza. Se il contenuto è stato aperto da un link o cambiato con il paginatore, l'elenco scorre fino alla voce corrente.
 - **Qualsiasi elenco, qualsiasi dato**: metti in `ChapterSplitList` un elenco, un `Tree`, risultati di ricerca o un tuo componente, e chiama `showContent()` da `useChapterSplit()` quando qualcosa viene scelto. `ChapterSplitItem`, `ChapterSplitGroup`, `ChapterSplitPager` e `ChapterSplitEmpty` sono parti opzionali per il caso comune.
 - **Controllabile**: la pagina su smartphone (`view`) e la proporzione (`size`) sono controllabili, per seguire l’URL o un cookie.
 
@@ -28,7 +28,7 @@ Un libro con le righe pronte. Trascina il divisore, poi passa alla vista **smart
 
 ## Con un Tree
 
-Il pannello dell’elenco accetta qualsiasi componente. Qui lo riempie un `Tree` con la propria struttura dati: su smartphone l’albero scende livello per livello dentro la pagina dell’elenco, e scegliere una pagina chiama `showContent()`:
+Il pannello dell’elenco accetta qualsiasi componente. Qui lo riempie un `Tree` con la propria struttura dati: su smartphone l’albero scende livello per livello dentro la pagina dell’elenco, e scegliere una pagina chiama `showContent()`. Passa `mobileLayout="outline"` al `Tree` per tenere tutti i livelli in quell'unico elenco:
 
 <ComponentPreview name="chapter-split-tree" />
 
