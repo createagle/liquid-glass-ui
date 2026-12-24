@@ -20,7 +20,7 @@ Zwei Komponenten für hierarchische Daten, die beide schlichte `{ id, label | na
 
 - **`Tree`**: eine Gliederungsliste mit Auf-/Zuklappen (höhenanimiert unter Beachtung von `prefers-reduced-motion`), Einzelauswahl und Checkboxen mit Eltern-/Kind-Kaskade sowie unbestimmtem Zustand. Zeilen messen `28px / 13px` auf dem Desktop (macOS 27 Outline View) und `44pt / 16pt` auf Mobilgeräten (iOS-27-Touch-Ziel). Volle Tastaturunterstützung: `↑ ↓` bewegen, `← →` zu-/aufklappen (`←` auf einer zugeklappten Zeile springt zum Elternelement), `Home / End`, `Enter / Space` auswählen oder abhaken.
 - **`TreeSelect`**: wählt einen Knoten aus einem Baum. Der Trigger entspricht `SelectTrigger` (Glaskapsel, Bordered oder Over-Glass). Auf dem Desktop (`>= 768px`) öffnet sich ein `14px`-Liquid-Glass-Menü mit macOS-Menu-Item-Akzenthervorhebung; auf Mobilgeräten (`< 768px`) öffnet sich der standardmäßige untere iOS-27-Drawer.
-- **Mobil (`< 768px` · iOS 27)**: Beide wechseln zur Drill-down-Navigation wie in der Dateien-App oder GitHub auf dem Smartphone – eine Ebene pro Seite in Inset-Grouped-Karten; eine Elternzeile endet auf `›` und schiebt ihre Kinder herein, ein Zurück-Button kehrt um. Die Ansicht öffnet sich auf der Ebene des gewählten Knotens. In der Einzelauswahl hat jede auswählbare Zeile ein vorangestelltes Radio-Feld: Das Radio wählt den Knoten direkt (inkl. Eltern), während Tippen auf eine Elternzeile diese öffnet; Blätter werden durch Tippen auf die gesamte Zeile gewählt. `expandedIds` gilt nur für die Desktop-Gliederung. Ab zwei Ebenen Tiefe führt eine Symboltaste am Ende der Leiste direkt zur obersten Ebene zurück.
+- **Mobil (`< 768px` · iOS 27)**: Beide wechseln zur Drill-down-Navigation wie in der Dateien-App oder GitHub auf dem Smartphone – eine Ebene pro Seite in Inset-Grouped-Karten; eine Elternzeile endet auf `›` und schiebt ihre Kinder herein, ein Zurück-Button kehrt um. Die Ansicht öffnet sich auf der Ebene des gewählten Knotens. In der Einzelauswahl hat jede auswählbare Zeile ein vorangestelltes Radio-Feld: Das Radio wählt den Knoten direkt (inkl. Eltern), während Tippen auf eine Elternzeile diese öffnet; Blätter werden durch Tippen auf die gesamte Zeile gewählt. `expandedIds` gilt nur für die Desktop-Gliederung. Ab zwei Ebenen Tiefe führt eine Symboltaste am Ende der Leiste direkt zur obersten Ebene zurück. `mobileLayout="outline"` zeigt stattdessen [alle Ebenen in einer Liste](#mobile-outline); dort gilt auch `expandedIds`.
 
 ## Navigationsbaum
 
@@ -38,6 +38,12 @@ npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
 npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/tree
 ```
+
+## Alle Ebenen in einer Liste [#mobile-outline]
+
+Auf Smartphones behält `mobileLayout="outline"` den ganzen Baum in einer Liste, die wie auf dem Desktop an Ort und Stelle aufklappt, mit Zeilen in Touch-Größe: `›` öffnet eine Ebene, die Zeile wählt aus. `TreeSelect` nimmt dieselbe Prop: Der Drawer öffnet sich mit der gewählten Zeile in der Mitte, und mit `multiple` bleibt „Fertig“ sichtbar. Geeignet für flache Bäume, bei denen Eltern und Kinder zusammen sichtbar sein sollen; für tiefe Bäume empfiehlt sich der Standardwert. Schalten Sie die Vorschau auf die Smartphone-Ansicht um:
+
+<ComponentPreview name="tree-mobile-outline" />
 
 ## Checkboxen
 
@@ -97,9 +103,10 @@ Auf Smartphones öffnet sich `TreeSelect` in einem unteren Drawer als [nächste 
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Vorangestelltes Symbol (standardmäßig akzentgetönt) |
 | `renderActions` | `(node) => ReactNode` | — | Bedienelemente am Zeilenende |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Zeile deaktivieren / Auswahl eines Knotens verhindern |
-| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Aufklappzustand (Desktop-Gliederung; Mobil navigiert per Drill-down) |
+| `mobileLayout` | `'drill' \| 'outline'` | `'drill'` | Layout auf Smartphones: `'drill'` zeigt eine Ebene auf einmal, `'outline'` alle Ebenen in einer Liste, die an Ort und Stelle aufklappt |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Aufklappzustand der Gliederung (Desktop sowie Mobil mit `mobileLayout="outline"`) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Einzelauswahl; wird durch Angabe einer dieser Props aktiviert |
-| `showSelectedCheck` | `boolean` | `true` | Nachgestelltes Häkchen auf dem Desktop, vorangestelltes Radio auf Mobilgeräten; `false` hebt stattdessen die gesamte Zeile hervor |
+| `showSelectedCheck` | `boolean` | `true` | Nachgestelltes Häkchen in der Gliederung, vorangestelltes Radio beim Drill-down; `false` hebt stattdessen die gesamte Zeile hervor |
 | `checkable` | `boolean` | `false` | Checkboxen aktivieren |
 | `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | Vollständig abgehakte Knoten |
 | `checkStrictly` | `boolean` | `false` | Eltern und Kinder werden unabhängig abgehakt |
@@ -112,7 +119,7 @@ Auf Smartphones öffnet sich `TreeSelect` in einem unteren Drawer als [nächste 
 
 ### `TreeSelect`
 
-Akzeptiert `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` und `disableMotion` wie `Tree`, plus:
+Akzeptiert `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds`, `mobileLayout` und `disableMotion` wie `Tree`, plus:
 
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |

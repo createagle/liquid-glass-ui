@@ -23,7 +23,7 @@ keywords:
 
 - **`Tree`**：可展開收起的大綱列表（高度動畫，遵循「減少動態效果」），支援單選，以及父子聯動、帶半選態的勾選。桌面端行高 `28px / 13px`（macOS 27 Outline View），行動端 `44pt / 16pt`（iOS 27 觸控尺寸）。完整鍵盤操作：`↑ ↓` 移動，`← →` 收起 / 展開（在已收起的行上按 ← 跳到父級），`Home / End`，`Enter / 空格` 選中或勾選。
 - **`TreeSelect`**：從樹裡選一個節點。觸發器與 `SelectTrigger` 完全一致（玻璃膠囊、Bordered 或 Over-Glass）。桌面端（`>= 768px`）彈出 `14px` 圓角液態玻璃選單，行高亮與 macOS 選單項一致；行動端（`< 768px`）彈出統一規範的 iOS 27 底部 Drawer。
-- **行動端（`< 768px` · iOS 27）**：兩者都切換為逐級進入的導覽，和「檔案」App、GitHub 手機端一樣——每頁只顯示一層（Inset Grouped 卡片），有子項的行右側帶 `›`，點擊後滑入下一層，左上角「返回」退回上一層；打開時直接定位到選中項所在的層級。單選模式下，每個可選的行前面有一個單選圓點：點圓點直接選中該節點（父節點也一樣），點父節點的行則進入下一層；葉子節點點整行即可選中。`expandedIds` 只作用於桌面端大綱。進入兩層及更深時，頂欄右側會出現一個圖示按鈕，可直接回到根層級。
+- **行動端（`< 768px` · iOS 27）**：兩者都切換為逐級進入的導覽，和「檔案」App、GitHub 手機端一樣——每頁只顯示一層（Inset Grouped 卡片），有子項的行右側帶 `›`，點擊後滑入下一層，左上角「返回」退回上一層；打開時直接定位到選中項所在的層級。單選模式下，每個可選的行前面有一個單選圓點：點圓點直接選中該節點（父節點也一樣），點父節點的行則進入下一層；葉子節點點整行即可選中。`expandedIds` 只作用於桌面端大綱。進入兩層及更深時，頂欄右側會出現一個圖示按鈕，可直接回到根層級。設定 `mobileLayout="outline"` 可改為[在同一個列表中展示全部層級](#mobile-outline)，此時 `expandedIds` 在行動端同樣生效。
 
 ## 導覽樹
 
@@ -41,6 +41,12 @@ npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
 npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/tree
 ```
+
+## 手機端展示全部層級 [#mobile-outline]
+
+在手機端，`mobileLayout="outline"` 讓整棵樹留在同一個列表裡、原地展開收起，與桌面端一致，行高為觸控尺寸：點 `›` 展開，點行選中。`TreeSelect` 接收同樣的屬性：打開抽屜時選中行位於中間，`multiple` 時「完成」按鈕始終可見。適合層級較淺、需要同時看到上下級的樹；層級很深時建議保留預設值。請把預覽切換到行動端查看：
+
+<ComponentPreview name="tree-mobile-outline" />
 
 ## 勾選
 
@@ -100,9 +106,10 @@ npx shadcn@latest add @liquid-glass/tree
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | 行首圖標（預設強調色） |
 | `renderActions` | `(node) => ReactNode` | — | 行右側的操作 |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | 停用某行 / 讓節點不可選 |
-| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 展開狀態（桌面端大綱；行動端為逐級進入） |
+| `mobileLayout` | `'drill' \| 'outline'` | `'drill'` | 手機端版面：`'drill'` 每次顯示一層、逐級進入；`'outline'` 在同一個列表中展示全部層級，原地展開 |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 大綱的展開狀態（桌面端，以及 `mobileLayout="outline"` 時的行動端） |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 單選；傳入任意一個即開啓 |
-| `showSelectedCheck` | `boolean` | `true` | 桌面端選中行右側打勾、行動端行首單選圓點；`false` 改為整行高亮 |
+| `showSelectedCheck` | `boolean` | `true` | 大綱中選中行右側打勾、逐級進入時行首單選圓點；`false` 改為整行高亮 |
 | `checkable` | `boolean` | `false` | 開啓勾選 |
 | `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | 全選的節點 |
 | `checkStrictly` | `boolean` | `false` | 父子勾選互不聯動 |
@@ -115,7 +122,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ### `TreeSelect`
 
-與 `Tree` 一樣接收 `data`、`getId`、`getChildren`、`getHasChildren`、`loadData`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`disableMotion`，另有：
+與 `Tree` 一樣接收 `data`、`getId`、`getChildren`、`getHasChildren`、`loadData`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`mobileLayout`、`disableMotion`，另有：
 
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |

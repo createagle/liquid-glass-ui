@@ -155,7 +155,7 @@ export interface TreeProps<T> {
   /** Child nodes. Defaults to `node.children`. */
   getChildren?: (node: T) => T[] | undefined
   /**
-   * Whether a node can be expanded (desktop) or drilled into (mobile) before
+   * Whether a node can be expanded (or drilled into on phones) before
    * its children are loaded. Defaults to `Boolean(node.hasChildren)` when
    * `loadData` is provided; nodes that already have children are always expandable.
    */
@@ -182,11 +182,18 @@ export interface TreeProps<T> {
   ) => React.ReactNode
   /**
    * Controls at the end of a row (e.g. a "more" menu). Using them neither
-   * selects nor opens the row, and they are left out of the mobile title bar.
+   * selects nor opens the row, and they are left out of the drill-down title bar.
    * Rows are `group/tree-row`, for controls that only show on hover.
    */
   renderActions?: (node: T) => React.ReactNode
-  /** Expanded nodes (controlled). */
+  /**
+   * How levels are shown on phones (`< 768px`). `"drill"` shows one level at a
+   * time and slides to the next one; `"outline"` keeps every level in the same
+   * list, expanding in place as on desktop, with touch-sized rows.
+   * @default "drill"
+   */
+  mobileLayout?: "drill" | "outline"
+  /** Expanded nodes (controlled). The drill-down layout doesn't use them. */
   expandedIds?: string[]
   /** Initially expanded nodes; `"all"` (default) expands every node. */
   defaultExpandedIds?: string[] | "all"
@@ -197,8 +204,9 @@ export interface TreeProps<T> {
   onSelect?: (id: string, node: T) => void
   /**
    * Trailing checkmark on the selected row (Apple menus keep the check on the
-   * right). Pass `false` for navigation trees, where the selected row is
-   * highlighted as a whole like a Sidebar item.
+   * right); the drill-down layout has a leading radio instead. Pass `false` for
+   * navigation trees, where the selected row is highlighted as a whole like a
+   * Sidebar item.
    * @default true
    */
   showSelectedCheck?: boolean
@@ -228,8 +236,8 @@ export interface TreeProps<T> {
    * Enables drag-and-drop reordering and cross-directory moves: `true` allows
    * dragging any row, or pass a predicate per node (non-draggable rows stay in
    * place and can be crossed over). Drop on the top/bottom quarter of a row to
-   * insert before/after it, or on the middle half to nest inside it; on mobile
-   * drill-down, drop onto the header bar to move up to the parent level.
+   * insert before/after it, or on the middle half to nest inside it; in the
+   * drill-down layout, drop onto the header bar to move up to the parent level.
    * Disabled in `checkable` mode. Pointer/touch only; provide an alternative
    * (e.g. an edit dialog) for keyboard users.
    * @default false
@@ -248,8 +256,8 @@ export interface TreeProps<T> {
   onSort?: (event: TreeSortEvent) => void
   /**
    * The data is still loading: while `data` is empty, draws placeholder
-   * rows (an outline of a few nested rows on desktop, an inset list on
-   * phones). Nodes that are already there, such as those of an earlier load,
+   * rows (an outline of a few nested rows, or an inset list in the drill-down
+   * layout). Nodes that are already there, such as those of an earlier load,
    * stay as they are.
    * For children loaded on demand use `loadData`, which shows a spinner on
    * the row being expanded.
@@ -613,6 +621,7 @@ function TreeRoot<T>({
   canDropIn,
   onSort,
   loading = false,
+  mobileLayout = "drill",
   className,
   ...ariaProps
 }: TreeProps<T>) {
@@ -621,11 +630,14 @@ function TreeRoot<T>({
   const glass = useInheritedGlass(glassProp)
   const reduceMotion = useLiquidReducedMotion(disableMotionProp)
   const animate = !reduceMotion
+  // The outline adapts with CSS alone; only the drill-down layout has a DOM of
+  // its own, and both are rendered until the viewport is known
+  const drillsOnMobile = mobileLayout === "drill"
   const isMobileLayout = useIsMobileLayout()
-  const layoutPending = isMobileLayout === null
-  const isMobile = isMobileLayout === true
-  const showsDrill = layoutPending || isMobile
-  const showsOutline = layoutPending || !isMobile
+  const layoutPending = drillsOnMobile && isMobileLayout === null
+  const isDrill = drillsOnMobile && isMobileLayout === true
+  const showsDrill = layoutPending || isDrill
+  const showsOutline = !isDrill
   const t = useLiquidGlassTranslation("tree", TREE_MESSAGES)
   const rootRef = React.useRef<HTMLElement>(null)
   // Placeholder rows only while there's nothing to show; loaded nodes stay
@@ -841,7 +853,7 @@ function TreeRoot<T>({
 
   /* ------------------------ iOS 27 drill-down state ----------------------- */
 
-  // Mobile shows one level at a time; `drillPath` lists the ids of the
+  // This layout shows one level at a time; `drillPath` lists the ids of the
   // opened parents from the root down. It starts at the level that holds the
   // selected node, so reopening a TreeSelect lands where the user left off.
   const [drillPath, setDrillPath] = React.useState<string[]>(() => {
@@ -1124,7 +1136,7 @@ function TreeRoot<T>({
       if (isExpanded(id)) collectVisible(resolveChildren(node))
     })
   }
-  if (isMobile) {
+  if (isDrill) {
     const levelNodes = levelParent ? resolveChildren(levelParent.node) : data
     levelNodes.forEach((node) => {
       const id = getId(node)
@@ -1290,7 +1302,7 @@ function TreeRoot<T>({
 
       // Mobile drill-down: dropping on the back header moves the node up to the parent level.
       if (overId === DRILL_BACK_DROP_ID) {
-        if (!isMobile || !levelParent) return null
+        if (!isDrill || !levelParent) return null
         return {
           kind: "out",
           event: {
@@ -1327,7 +1339,7 @@ function TreeRoot<T>({
       // Dragging the last child of a folder toward inline-start pulls it out to an ancestor level.
       if (overId === activeId) {
         if (
-          isMobile ||
+          isDrill ||
           zone !== "bottom" ||
           signedDeltaX > -TREE_OUTDENT_STEP ||
           overMeta.parentId === null
@@ -1435,7 +1447,7 @@ function TreeRoot<T>({
 
       // zone === "bottom"
       const isExpandedHere =
-        !isMobile && overMeta.childrenIds.length > 0 && isExpanded(overId)
+        !isDrill && overMeta.childrenIds.length > 0 && isExpanded(overId)
       if (isExpandedHere) {
         if (!canDropIntoOver) return null
         const event: TreeSortEvent = {
@@ -1467,7 +1479,7 @@ function TreeRoot<T>({
 
       let anchorId = overId
       let anchorMeta = overMeta
-      if (!isMobile && signedDeltaX <= -TREE_OUTDENT_STEP) {
+      if (!isDrill && signedDeltaX <= -TREE_OUTDENT_STEP) {
         let steps = Math.floor(-signedDeltaX / TREE_OUTDENT_STEP)
         while (steps > 0 && anchorMeta.parentId !== null) {
           const siblings = getSiblings(anchorMeta.parentId).filter(
@@ -1509,7 +1521,7 @@ function TreeRoot<T>({
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [metaMap, draggedSubtreeIds, canDropIn, rtl, isMobile, levelParent, getSiblings, expandedState]
+    [metaMap, draggedSubtreeIds, canDropIn, rtl, isDrill, levelParent, getSiblings, expandedState]
   )
 
   const treeCollisionDetection: CollisionDetection = React.useCallback((args) => {
@@ -1578,9 +1590,9 @@ function TreeRoot<T>({
     return [{ id: bestId }]
   }, [])
 
-  // Auto-expand a collapsed folder after hovering inside it during drag (desktop outline).
+  // Auto-expand a collapsed folder after hovering inside it during drag (outline).
   const autoExpandId =
-    !isMobile && dropIndicator?.kind === "inside" ? dropIndicator.rowId : null
+    !isDrill && dropIndicator?.kind === "inside" ? dropIndicator.rowId : null
   React.useEffect(() => {
     if (!autoExpandId) return
     const meta = metaMap.get(autoExpandId)
@@ -1754,6 +1766,8 @@ function TreeRoot<T>({
               "group/tree-row relative flex min-h-11 w-full cursor-default items-center gap-1.5 rounded-[10px] pe-2.5 ps-1.5 text-[16px] text-foreground outline-none select-none",
               "transition-colors duration-100 motion-reduce:transition-none",
               "md:min-h-7 md:rounded-[7px] md:pe-2 md:ps-1 md:text-[13px]",
+              // Same row height inside an article with a line height of its own
+              "leading-normal",
               "[&_svg]:pointer-events-none [&_svg]:shrink-0",
               treeRowAppearance[appearance],
               isSelected &&
@@ -1790,7 +1804,9 @@ function TreeRoot<T>({
                   {...drag.listeners}
                   onClick={(event) => event.stopPropagation()}
                   className={cn(
-                    "flex size-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-foreground/40 outline-none transition-colors",
+                    "relative flex size-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-foreground/40 outline-none transition-colors",
+                    // Touch target as tall as the row
+                    "after:absolute after:-inset-y-3 after:-start-2.5 after:-end-0.5 md:after:hidden",
                     "hover:bg-black/[0.06] hover:text-foreground active:cursor-grabbing dark:hover:bg-white/[0.1]",
                     appearance === "menu" &&
                       "md:group-hover/tree-row:bg-transparent md:group-hover/tree-row:text-white/80 md:group-focus-visible/tree-row:text-white/80"
@@ -1820,7 +1836,7 @@ function TreeRoot<T>({
                   "relative flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors md:size-5",
                   canExpand &&
                     !isLoading &&
-                    "after:absolute after:-inset-1.5 hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] md:after:-inset-0.5",
+                    "after:absolute after:-inset-x-1.5 after:-inset-y-2.5 hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] md:after:-inset-0.5",
                   appearance === "menu" &&
                     "md:group-hover/tree-row:bg-transparent md:group-hover/tree-row:text-white/85 md:group-focus-visible/tree-row:text-white/85"
                 )}
@@ -1857,6 +1873,8 @@ function TreeRoot<T>({
                   disabled={disabled}
                   tabIndex={-1}
                   onCheckedChange={() => toggleCheck(id)}
+                  // The whole row checks on touch: leave the space to the chevron
+                  className="max-md:after:hidden"
                 />
               </span>
             )}
@@ -2410,6 +2428,7 @@ interface TreeSelectBaseProps<T>
       | "renderLabel"
       | "renderIcon"
       | "defaultExpandedIds"
+      | "mobileLayout"
       | "disableMotion"
       | "loading"
     >,
@@ -2488,7 +2507,8 @@ function TreeSelectPopup({
 /**
  * Picks one node — or several with `multiple` — from a tree. The trigger looks
  * exactly like `SelectTrigger`; desktop opens a macOS 27 Liquid Glass menu,
- * mobile an iOS 27 bottom Drawer with drill-down navigation.
+ * mobile an iOS 27 bottom Drawer with drill-down navigation, or with the whole
+ * outline when `mobileLayout="outline"`.
  */
 function TreeSelect<T>({
   locale,
@@ -2519,6 +2539,7 @@ function TreeSelectRoot<T>({
   renderLabel = defaultRenderLabel,
   renderIcon,
   defaultExpandedIds = "all",
+  mobileLayout = "drill",
   disableMotion: disableMotionProp,
   loading = false,
   multiple = false,
@@ -2638,6 +2659,7 @@ function TreeSelectRoot<T>({
       : undefined
   )
   const scrollRef = React.useRef<HTMLDivElement>(null)
+  const outlineInDrawer = isMobile && mobileLayout === "outline"
 
   // Nodes shown on the trigger, in tree order. In multiple mode a fully checked
   // parent stands for its whole subtree, so its children aren't listed again.
@@ -2664,21 +2686,34 @@ function TreeSelectRoot<T>({
   React.useEffect(() => {
     if (!open) return
     const frame = requestAnimationFrame(() => {
-      scrollRef.current
-        ?.querySelector<HTMLElement>(
-          '[data-slot="tree-row"][data-selected], [data-slot="tree-row"][aria-checked="true"]'
-        )
-        ?.scrollIntoView({ block: "nearest" })
+      const row = scrollRef.current?.querySelector<HTMLElement>(
+        '[data-slot="tree-row"][data-selected], [data-slot="tree-row"][aria-checked="true"]'
+      )
+      if (!row) return
+      const list = outlineInDrawer
+        ? row.closest<HTMLElement>(".overflow-y-auto")
+        : null
+      if (list) {
+        // In the middle, like the other lists of a drawer. `scrollIntoView`
+        // would also scroll the page behind it.
+        const offset =
+          row.getBoundingClientRect().top - list.getBoundingClientRect().top
+        list.scrollTop += offset - (list.clientHeight - row.offsetHeight) / 2
+      } else {
+        row.scrollIntoView({ block: "nearest" })
+      }
     })
     return () => cancelAnimationFrame(frame)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   const variant = onGlass ? "over-glass" : glass ? "glass" : "default"
   const shouldAnimate = !reduceMotion && !disabled
   const placeholderText = placeholder ?? t.title
+  const hasRows = data.length > 0 || loading
 
   const tree =
-    data.length > 0 || loading ? (
+    hasRows ? (
       <Tree
         data={data}
         getId={getId}
@@ -2690,6 +2725,7 @@ function TreeSelectRoot<T>({
         renderLabel={renderLabel}
         renderIcon={renderIcon}
         defaultExpandedIds={defaultExpandedIds}
+        mobileLayout={mobileLayout}
         disableMotion={disableMotionProp}
         loading={loading}
         aria-label={typeof title === "string" ? title : undefined}
@@ -2817,14 +2853,33 @@ function TreeSelectRoot<T>({
             mobileTitle={title ?? t.title}
             className={contentClassName}
           >
-            {/* Mobile Tree is the iOS 27 drill-down list: one level per page with a back button */}
-            <div ref={scrollRef} data-slot="tree-select-content">
-              {data.length > 0 ? (
+            <div
+              ref={scrollRef}
+              data-slot="tree-select-content"
+              className={cn(
+                hasRows && mobileLayout === "outline" && [
+                  // The list scrolls by itself, which keeps "Done" in view
+                  multiple &&
+                    "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl",
+                  // The drawer keeps the height it opens with: leave room for
+                  // the levels that are still closed
+                  (defaultExpandedIds !== "all" || loadData) &&
+                    "min-h-[40dvh] in-data-[slot=drawer-page]:min-h-0",
+                ]
+              )}
+            >
+              {hasRows && mobileLayout === "drill" ? (
+                // One level per page with a back button; every level draws its own card
                 <TreeOwnsPageContext.Provider value={true}>
                   {tree}
                 </TreeOwnsPageContext.Provider>
               ) : (
-                <div className="rounded-2xl bg-black/[0.04] dark:bg-white/[0.07]">
+                <div
+                  className={cn(
+                    "rounded-2xl bg-black/[0.04] dark:bg-white/[0.07]",
+                    hasRows && "p-1.5"
+                  )}
+                >
                   {tree}
                 </div>
               )}

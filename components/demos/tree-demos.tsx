@@ -325,6 +325,47 @@ export function TreeSelectDemo({ glass = true }: { glass?: boolean }) {
   );
 }
 
+/** On phones both keep every level in one list instead of sliding from level to level; desktop is unchanged. */
+export function TreeMobileOutlineDemo({ glass = true }: { glass?: boolean }) {
+  const uid = React.useId();
+  const [selected, setSelected] = React.useState<string | null>('components/ui/tree.tsx');
+
+  return (
+    <div className="flex w-full max-w-xs flex-col gap-5">
+      <Card glass={glass} className="gap-3">
+        <CardHeader>
+          <CardTitle>Project</CardTitle>
+        </CardHeader>
+        <CardContent className="px-2.5 md:px-2">
+          <Tree
+            mobileLayout="outline"
+            aria-label="Project files"
+            data={FILES}
+            defaultExpandedIds={['components', 'components/ui']}
+            selectedId={selected}
+            onSelect={(id) => setSelected(id)}
+            getSelectable={(node) => !node.children}
+            showSelectedCheck={false}
+            renderIcon={(node, { expanded }) => <FileIcon node={node} expanded={expanded} />}
+          />
+        </CardContent>
+      </Card>
+      <Field>
+        <FieldLabel htmlFor={`${uid}-department`}>Department</FieldLabel>
+        <TreeSelect
+          mobileLayout="outline"
+          id={`${uid}-department`}
+          glass={glass}
+          className="w-full"
+          data={DEPARTMENTS}
+          defaultValue="eng-web"
+          title="Department"
+        />
+      </Field>
+    </div>
+  );
+}
+
 /** The panel is a popover on desktop and a bottom drawer on phones, where everything opened in it is its next page. */
 export function TreeSelectInDrawerDemo({ glass = true }: { glass?: boolean }) {
   const uid = React.useId();

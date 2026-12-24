@@ -20,7 +20,7 @@ Two components for hierarchical data that both read plain `{ id, label | name, c
 
 - **`Tree`**: an outline list with expand / collapse (height-animated, honoring `prefers-reduced-motion`), single selection, and checkboxes with parent / child cascading and an indeterminate state. Rows are `28px / 13px` on desktop (macOS 27 Outline View) and `44pt / 16pt` on mobile (iOS 27 touch target). Full keyboard support: `↑ ↓` move, `← →` collapse / expand (← on a collapsed row jumps to its parent), `Home / End`, `Enter / Space` select or check.
 - **`TreeSelect`**: picks one node from a tree. The trigger is identical to `SelectTrigger` (glass capsule, Bordered or Over-Glass). Desktop (`>= 768px`) opens a `14px` Liquid Glass menu whose rows use the macOS Menu Item accent highlight; mobile (`< 768px`) opens the standard iOS 27 bottom Drawer.
-- **Mobile (`< 768px` · iOS 27)**: both switch to drill-down navigation, like the Files app or GitHub on a phone — one level per page in Inset Grouped cards; a parent row ends in `›` and pushes its children in with a slide, and a back button returns. It opens at the level that holds the selected node. In single-select mode every selectable row has a leading radio: the radio picks the node where it is listed (parents included), while tapping a parent row opens it; leaves are picked by tapping anywhere on the row. `expandedIds` only applies to the desktop outline. Two or more levels deep, an icon button at the end of the bar jumps straight back to the top level.
+- **Mobile (`< 768px` · iOS 27)**: both switch to drill-down navigation, like the Files app or GitHub on a phone — one level per page in Inset Grouped cards; a parent row ends in `›` and pushes its children in with a slide, and a back button returns. It opens at the level that holds the selected node. In single-select mode every selectable row has a leading radio: the radio picks the node where it is listed (parents included), while tapping a parent row opens it; leaves are picked by tapping anywhere on the row. `expandedIds` only applies to the desktop outline. Two or more levels deep, an icon button at the end of the bar jumps straight back to the top level. `mobileLayout="outline"` keeps [every level in one list](#mobile-outline) instead, where `expandedIds` applies too.
 
 ## Navigation Tree
 
@@ -38,6 +38,12 @@ npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
 npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/tree
 ```
+
+## All Levels in One List [#mobile-outline]
+
+On phones, `mobileLayout="outline"` keeps the whole tree in one list that expands in place, as on desktop, with touch-sized rows: the `›` opens a level and the row selects. `TreeSelect` takes the same prop: its drawer opens with the selected row in the middle, and with `multiple` the Done button stays in view. Suited to shallow trees where parents and children should be seen together; for deep ones, keep the default. Switch the preview to the phone view:
+
+<ComponentPreview name="tree-mobile-outline" />
 
 ## Checkboxes
 
@@ -97,9 +103,10 @@ On phones, `TreeSelect` inside a bottom drawer opens as the [next page of that d
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Leading icon (accent-tinted by default) |
 | `renderActions` | `(node) => ReactNode` | — | Controls at the end of the row |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Disable a row / keep a node from being selected |
-| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Expansion state (desktop outline; mobile drills down instead) |
+| `mobileLayout` | `'drill' \| 'outline'` | `'drill'` | Phone layout: one level at a time, or every level in one list that expands in place |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Expansion state of the outline (desktop, and phones with `mobileLayout="outline"`) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Single selection; enabled by passing any of them |
-| `showSelectedCheck` | `boolean` | `true` | Trailing checkmark on desktop, leading radio on mobile; `false` highlights the whole row instead |
+| `showSelectedCheck` | `boolean` | `true` | Trailing checkmark in the outline, leading radio when drilling down; `false` highlights the whole row instead |
 | `checkable` | `boolean` | `false` | Turn on checkboxes |
 | `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | Fully checked nodes |
 | `checkStrictly` | `boolean` | `false` | Parents and children are checked independently |
@@ -112,7 +119,7 @@ On phones, `TreeSelect` inside a bottom drawer opens as the [next page of that d
 
 ### `TreeSelect`
 
-Accepts `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` and `disableMotion` like `Tree`, plus:
+Accepts `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds`, `mobileLayout` and `disableMotion` like `Tree`, plus:
 
 | Prop | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

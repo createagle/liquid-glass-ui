@@ -20,7 +20,7 @@ keywords:
 
 - **`Tree`**：展開／折りたたみ（高さアニメーション、「視差効果を減らす」に追従）、単一選択、親子連動と中間状態つきのチェック。行の高さはデスクトップ `28px / 13px`（macOS 27 Outline View）、モバイル `44pt / 16pt`。キーボード：`↑ ↓` 移動、`← →` 折りたたみ／展開（折りたたみ済みの行で ← は親へ移動）、`Home / End`、`Enter / Space` で選択・チェック。
 - **`TreeSelect`**：ツリーから 1 ノードを選択。トリガーは `SelectTrigger` と同一。デスクトップ（`>= 768px`）は角丸 `14px` の Liquid Glass メニュー、モバイル（`< 768px`）は iOS 27 ボトム Drawer。
-- **モバイル（`< 768px` · iOS 27）**：どちらも「ファイル」App や GitHub モバイルと同じ階層ナビゲーションに切り替わります。1 ページに 1 階層（Inset Grouped カード）、子を持つ行は右端に `›` があり、タップでスライドして次の階層へ、左上の「戻る」で前の階層へ。開いたときは選択中のノードがある階層を表示します。単一選択では選択可能な行の先頭にラジオボタンがあり、ラジオでその場で選択（親も同様）、親の行をタップすると次の階層へ進みます。葉ノードは行のどこをタップしても選択されます。`expandedIds` はデスクトップのアウトラインにのみ適用されます。2 階層以上深く入ると、バー右端のアイコンボタンで最上位に直接戻れます。
+- **モバイル（`< 768px` · iOS 27）**：どちらも「ファイル」App や GitHub モバイルと同じ階層ナビゲーションに切り替わります。1 ページに 1 階層（Inset Grouped カード）、子を持つ行は右端に `›` があり、タップでスライドして次の階層へ、左上の「戻る」で前の階層へ。開いたときは選択中のノードがある階層を表示します。単一選択では選択可能な行の先頭にラジオボタンがあり、ラジオでその場で選択（親も同様）、親の行をタップすると次の階層へ進みます。葉ノードは行のどこをタップしても選択されます。`expandedIds` はデスクトップのアウトラインにのみ適用されます。2 階層以上深く入ると、バー右端のアイコンボタンで最上位に直接戻れます。`mobileLayout="outline"` を指定すると[全階層を 1 つのリストに表示](#mobile-outline)し、`expandedIds` もモバイルで有効になります。
 
 ## ナビゲーションツリー
 
@@ -38,6 +38,12 @@ npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
 npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/tree
 ```
+
+## 全階層を 1 つのリストに表示 [#mobile-outline]
+
+モバイルで `mobileLayout="outline"` を指定すると、デスクトップと同じくツリー全体が 1 つのリストに収まり、その場で開閉します。行はタッチ向けの高さで、`›` で開閉、行のタップで選択します。`TreeSelect` も同じプロパティを受け取り、Drawer は選択中の行が中央に来る位置で開き、`multiple` では「完了」ボタンが常に見えます。親子を同時に見せたい浅いツリー向けで、深いツリーには既定値をおすすめします。プレビューをモバイル表示に切り替えてください：
+
+<ComponentPreview name="tree-mobile-outline" />
 
 ## チェック
 
@@ -97,9 +103,10 @@ npx shadcn@latest add @liquid-glass/tree
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | 先頭アイコン（既定はアクセントカラー） |
 | `renderActions` | `(node) => ReactNode` | — | 行末の操作 |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | 行の無効化／選択不可 |
-| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | 展開状態（デスクトップのみ。モバイルは階層ナビゲーション） |
+| `mobileLayout` | `'drill' \| 'outline'` | `'drill'` | モバイルのレイアウト。`'drill'` は 1 階層ずつ、`'outline'` は全階層を 1 つのリストに表示してその場で開閉 |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | アウトラインの展開状態（デスクトップ、および `mobileLayout="outline"` のモバイル） |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | 単一選択。いずれかを渡すと有効 |
-| `showSelectedCheck` | `boolean` | `true` | デスクトップは右側のチェックマーク、モバイルは先頭のラジオ；`false` で行全体ハイライト |
+| `showSelectedCheck` | `boolean` | `true` | アウトラインでは右側のチェックマーク、階層ナビゲーションでは先頭のラジオ；`false` で行全体ハイライト |
 | `checkable` | `boolean` | `false` | チェックボックスを有効化 |
 | `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | 完全にチェックされたノード |
 | `checkStrictly` | `boolean` | `false` | 親子連動なし |
@@ -112,7 +119,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ### `TreeSelect`
 
-`Tree` と同じ `data`、`getId`、`getChildren`、`getHasChildren`、`loadData`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`disableMotion` に加えて：
+`Tree` と同じ `data`、`getId`、`getChildren`、`getHasChildren`、`loadData`、`getDisabled`、`getSelectable`、`renderLabel`、`renderIcon`、`defaultExpandedIds`、`mobileLayout`、`disableMotion` に加えて：
 
 | プロパティ | 型 | デフォルト | 説明 |
 | :--- | :--- | :--- | :--- |

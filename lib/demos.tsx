@@ -218,6 +218,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 620,
     tabletHeight: 520,
   },
+  'tree-mobile-outline': {
+    title: '手机端展示全部层级',
+    component: dynamic(() =>
+      import('@/components/demos/tree-demos').then((m) => m.TreeMobileOutlineDemo)
+    ),
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeMobileOutlineDemo',
+    glassCompare: true,
+    mobileHeight: 680,
+    tabletHeight: 520,
+  },
   'tree-checkable': {
     title: '勾选（父子联动与半选）',
     component: dynamic(() =>

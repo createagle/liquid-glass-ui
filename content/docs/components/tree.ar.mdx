@@ -20,7 +20,7 @@ keywords:
 
 - **`Tree`**: قائمة هيكلية مع توسيع/طي (حركة ارتفاع تحترم `prefers-reduced-motion`) واختيار فردي ومربّعات اختيار بتتابع أب/ابن وحالة غير محدّدة. تبلغ أبعاد الصفوف `28px / 13px` على سطح المكتب (macOS 27 Outline View) و`44pt / 16pt` على الجوّال (هدف لمس iOS 27). دعم كامل للوحة المفاتيح: `↑ ↓` للتنقّل، `← →` للطي/التوسيع (`←` على صف مطوي ينتقل إلى الأب)، `Home / End`، و`Enter / Space` للاختيار أو التحديد.
 - **`TreeSelect`**: يختار عقدة من شجرة. المشغّل مطابق لـ `SelectTrigger` (كبسولة زجاجية أو Bordered أو Over-Glass). على سطح المكتب (`>= 768px`) يفتح قائمة Liquid Glass بانحناء `14px` تستخدم صفوفها إبراز التمييز الخاص بـ macOS Menu Item؛ وعلى الجوّال (`< 768px`) يفتح الدرج السفلي القياسي لنظام iOS 27.
-- **الجوّال (`< 768px` · iOS 27)**: يتحوّل كلاهما إلى تنقّل متدرّج بالمستويات مثل تطبيق الملفات أو GitHub على الهاتف — مستوى واحد لكل صفحة في بطاقات Inset Grouped؛ ينتهي صف الأب بـ `›` ويدفع أبناءه بانزلاق مع زر رجوع. يفتح عند المستوى الذي يحتوي العقدة المحدّدة. في وضع الاختيار الفردي يحمل كل صف قابل للاختيار زر راديو في البداية: يختار الراديو العقدة مباشرة (بما فيها الآباء)، بينما يفتح النقر على صف الأب محتواه؛ وتُختار الأوراق بالنقر في أي مكان على الصف. تنطبق `expandedIds` على العرض الهيكلي لسطح المكتب فقط. وبدءًا من المستوى الثاني في العمق، يعيدك زر أيقونة في نهاية الشريط مباشرةً إلى المستوى الأول.
+- **الجوّال (`< 768px` · iOS 27)**: يتحوّل كلاهما إلى تنقّل متدرّج بالمستويات مثل تطبيق الملفات أو GitHub على الهاتف — مستوى واحد لكل صفحة في بطاقات Inset Grouped؛ ينتهي صف الأب بـ `›` ويدفع أبناءه بانزلاق مع زر رجوع. يفتح عند المستوى الذي يحتوي العقدة المحدّدة. في وضع الاختيار الفردي يحمل كل صف قابل للاختيار زر راديو في البداية: يختار الراديو العقدة مباشرة (بما فيها الآباء)، بينما يفتح النقر على صف الأب محتواه؛ وتُختار الأوراق بالنقر في أي مكان على الصف. تنطبق `expandedIds` على العرض الهيكلي لسطح المكتب فقط. وبدءًا من المستوى الثاني في العمق، يعيدك زر أيقونة في نهاية الشريط مباشرةً إلى المستوى الأول. أما `mobileLayout="outline"` فتعرض [كل المستويات في قائمة واحدة](#mobile-outline)، وتنطبق فيها `expandedIds` أيضًا.
 
 ## شجرة تنقّل
 
@@ -38,6 +38,12 @@ npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
 npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/tree
 ```
+
+## كل المستويات في قائمة واحدة [#mobile-outline]
+
+على الجوّال، تُبقي `mobileLayout="outline"` الشجرة كاملة في قائمة واحدة تتوسّع في مكانها كما على سطح المكتب، بصفوف مناسبة للّمس: يفتح `›` المستوى، والنقر على الصف يختاره. ويقبل `TreeSelect` الخاصية نفسها: يُفتح الدرج والصف المحدّد في المنتصف، ومع `multiple` يبقى زر «تم» ظاهرًا دائمًا. تناسب الأشجار القليلة العمق التي يُراد فيها رؤية الآباء والأبناء معًا؛ أما العميقة فالأفضل لها القيمة الافتراضية. بدّل المعاينة إلى عرض الجوّال:
+
+<ComponentPreview name="tree-mobile-outline" />
 
 ## مربّعات الاختيار
 
@@ -97,9 +103,10 @@ npx shadcn@latest add @liquid-glass/tree
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | الأيقونة البادئة (بلون التمييز افتراضيًا) |
 | `renderActions` | `(node) => ReactNode` | — | عناصر تحكّم في نهاية الصف |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | تعطيل صف / منع اختيار عقدة |
-| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | حالة التوسيع (عرض سطح المكتب؛ الجوّال يتنقّل بالمستويات) |
+| `mobileLayout` | `'drill' \| 'outline'` | `'drill'` | التخطيط على الجوّال: `'drill'` مستوى واحد في كل مرة، و`'outline'` كل المستويات في قائمة واحدة تتوسّع في مكانها |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | حالة توسيع العرض الهيكلي (سطح المكتب، والجوّال مع `mobileLayout="outline"`) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | اختيار فردي؛ يُفعّل بتمرير أي من هذه الخصائص |
-| `showSelectedCheck` | `boolean` | `true` | علامة اختيار لاحقة على سطح المكتب وراديو بادئ على الجوّال؛ القيمة `false` تُبرز الصف بالكامل بدلًا من ذلك |
+| `showSelectedCheck` | `boolean` | `true` | علامة اختيار لاحقة في العرض الهيكلي وراديو بادئ في التنقّل بالمستويات؛ القيمة `false` تُبرز الصف بالكامل بدلًا من ذلك |
 | `checkable` | `boolean` | `false` | تفعيل مربّعات الاختيار |
 | `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | العقد المحدّدة بالكامل |
 | `checkStrictly` | `boolean` | `false` | يتم تحديد الآباء والأبناء بشكل مستقل |
@@ -112,7 +119,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 ### `TreeSelect`
 
-يقبل `data` و`getId` و`getChildren` و`getHasChildren` و`loadData` و`getDisabled` و`getSelectable` و`renderLabel` و`renderIcon` و`defaultExpandedIds` و`disableMotion` مثل `Tree`، بالإضافة إلى:
+يقبل `data` و`getId` و`getChildren` و`getHasChildren` و`loadData` و`getDisabled` و`getSelectable` و`renderLabel` و`renderIcon` و`defaultExpandedIds` و`mobileLayout` و`disableMotion` مثل `Tree`، بالإضافة إلى:
 
 | الخاصية | النوع | الافتراضي | الوصف |
 | :--- | :--- | :--- | :--- |

@@ -20,7 +20,7 @@ Dois componentes para dados hierárquicos que leem objetos simples `{ id, label 
 
 - **`Tree`**: uma lista hierárquica com expandir/recolher (animação de altura respeitando `prefers-reduced-motion`), seleção única e caixas de seleção com cascata pai/filho e estado indeterminado. As linhas têm `28px / 13px` no desktop (macOS 27 Outline View) e `44pt / 16pt` no mobile (alvo de toque iOS 27). Suporte completo ao teclado: `↑ ↓` mover, `← →` recolher/expandir (`←` em uma linha recolhida salta ao pai), `Home / End`, `Enter / Space` selecionar ou marcar.
 - **`TreeSelect`**: escolhe um nó de uma árvore. O acionador é idêntico a `SelectTrigger` (cápsula de vidro, Bordered ou Over-Glass). No desktop (`>= 768px`), abre um menu Liquid Glass de `14px` cujas linhas usam o destaque de acento macOS Menu Item; no mobile (`< 768px`), abre o Drawer inferior padrão do iOS 27.
-- **Mobile (`< 768px` · iOS 27)**: ambos alternam para navegação por níveis, como o app Arquivos ou GitHub no celular — um nível por página em cartões Inset Grouped; uma linha pai termina em `›` e desliza seus filhos para a tela, com um botão voltar. Abre no nível que contém o nó selecionado. No modo seleção única, cada linha selecionável tem um rádio à esquerda: o rádio escolhe o nó listado (incluindo pais), enquanto tocar em uma linha pai a abre; folhas são escolhidas tocando em qualquer parte da linha. `expandedIds` aplica-se apenas ao esquema desktop. A partir de dois níveis de profundidade, um botão de ícone no fim da barra volta direto ao primeiro nível.
+- **Mobile (`< 768px` · iOS 27)**: ambos alternam para navegação por níveis, como o app Arquivos ou GitHub no celular — um nível por página em cartões Inset Grouped; uma linha pai termina em `›` e desliza seus filhos para a tela, com um botão voltar. Abre no nível que contém o nó selecionado. No modo seleção única, cada linha selecionável tem um rádio à esquerda: o rádio escolhe o nó listado (incluindo pais), enquanto tocar em uma linha pai a abre; folhas são escolhidas tocando em qualquer parte da linha. `expandedIds` aplica-se apenas ao esquema desktop. A partir de dois níveis de profundidade, um botão de ícone no fim da barra volta direto ao primeiro nível. `mobileLayout="outline"` mostra [todos os níveis em uma lista](#mobile-outline), onde `expandedIds` também se aplica.
 
 ## Árvore de navegação
 
@@ -38,6 +38,12 @@ npx shadcn@latest add https://liquid-glass-ui.createagle.top/r/tree.json
 npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle.top/r/{name}.json"
 npx shadcn@latest add @liquid-glass/tree
 ```
+
+## Todos os níveis em uma lista [#mobile-outline]
+
+No mobile, `mobileLayout="outline"` mantém a árvore inteira em uma única lista que se expande no lugar, como no desktop, com linhas no tamanho de toque: `›` abre um nível e a linha seleciona. `TreeSelect` aceita a mesma prop: seu Drawer abre com a linha selecionada no centro e, com `multiple`, o botão Concluir permanece visível. Indicado para árvores rasas em que pais e filhos devem ser vistos juntos; para as profundas, mantenha o padrão. Mude a prévia para a visualização mobile:
+
+<ComponentPreview name="tree-mobile-outline" />
 
 ## Caixas de seleção
 
@@ -97,9 +103,10 @@ No celular, `TreeSelect` dentro de um drawer inferior abre como a [próxima pág
 | `renderIcon` | `(node, { expanded, loading }) => ReactNode` | — | Ícone inicial (com tonalidade de destaque por padrão) |
 | `renderActions` | `(node) => ReactNode` | — | Controles no fim da linha |
 | `getDisabled` / `getSelectable` | `(node) => boolean` | — | Desabilitar uma linha / impedir que um nó seja selecionado |
-| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Estado de expansão (esquema desktop; mobile navega por níveis) |
+| `mobileLayout` | `'drill' \| 'outline'` | `'drill'` | Layout no mobile: `'drill'`, um nível por vez; `'outline'`, todos os níveis em uma lista que se expande no lugar |
+| `expandedIds` / `defaultExpandedIds` / `onExpandedChange` | `string[]` / `string[] \| 'all'` | `'all'` | Estado de expansão do esquema (desktop, e mobile com `mobileLayout="outline"`) |
 | `selectedId` / `defaultSelectedId` / `onSelect` | `string \| null` / `(id, node) => void` | — | Seleção única; ativada ao passar qualquer uma destas props |
-| `showSelectedCheck` | `boolean` | `true` | Marca de seleção ao final no desktop, rádio à esquerda no mobile; `false` destaca toda a linha |
+| `showSelectedCheck` | `boolean` | `true` | Marca de seleção ao final no esquema, rádio à esquerda na navegação por níveis; `false` destaca toda a linha |
 | `checkable` | `boolean` | `false` | Ativar caixas de seleção |
 | `checkedIds` / `defaultCheckedIds` / `onCheckedChange` | `string[]` | `[]` | Nós totalmente marcados |
 | `checkStrictly` | `boolean` | `false` | Pais e filhos são marcados independentemente |
@@ -112,7 +119,7 @@ No celular, `TreeSelect` dentro de um drawer inferior abre como a [próxima pág
 
 ### `TreeSelect`
 
-Aceita `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds` e `disableMotion` como `Tree`, além de:
+Aceita `data`, `getId`, `getChildren`, `getHasChildren`, `loadData`, `getDisabled`, `getSelectable`, `renderLabel`, `renderIcon`, `defaultExpandedIds`, `mobileLayout` e `disableMotion` como `Tree`, além de:
 
 | Prop | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |

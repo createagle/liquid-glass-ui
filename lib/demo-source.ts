@@ -180,6 +180,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 620,
     tabletHeight: 520,
   },
+  'tree-mobile-outline': {
+    title: 'All Levels in One List',
+    filePath: 'components/demos/tree-demos.tsx',
+    exportName: 'TreeMobileOutlineDemo',
+    mobileHeight: 680,
+    tabletHeight: 520,
+  },
   'tree-checkable': {
     title: 'Checkable Tree',
     filePath: 'components/demos/tree-demos.tsx',
