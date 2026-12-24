@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 
 import type { VellumMessages } from "../../i18n"
@@ -41,6 +41,7 @@ export function EmbedInputDialog({
   const [input, setInput] = React.useState(value ?? "")
   const [invalid, setInvalid] = React.useState(false)
   const isEditing = !!value
+  const id = React.useId()
 
   const [isOpenSnapshot, setisOpenSnapshot] = React.useState<
     readonly unknown[] | null
@@ -70,10 +71,11 @@ export function EmbedInputDialog({
             {isEditing ? m.embedDialogUpdateTitle : m.embedDialogTitle}
           </DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="vellum-embed-input">{m.embedInputLabel}</Label>
+        <Field data-invalid={invalid || undefined}>
+          <FieldLabel htmlFor={id}>{m.embedInputLabel}</FieldLabel>
           <Textarea
-            id="vellum-embed-input"
+            id={id}
+            aria-invalid={invalid || undefined}
             value={input}
             onChange={(event) => {
               setInput(event.target.value)
@@ -81,7 +83,7 @@ export function EmbedInputDialog({
             }}
             placeholder={m.embedPlaceholder}
             spellCheck={false}
-            className="field-sizing-fixed max-h-48 min-h-24 max-w-full resize-y break-all text-sm"
+            className="field-sizing-fixed max-h-48 min-h-24 max-w-full resize-y break-all"
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault()
@@ -89,10 +91,8 @@ export function EmbedInputDialog({
               }
             }}
           />
-          {invalid && (
-            <div className="text-sm text-destructive">{m.embedInvalid}</div>
-          )}
-        </div>
+          {invalid && <FieldError>{m.embedInvalid}</FieldError>}
+        </Field>
         <DialogFooter>
           <DialogClose
             render={

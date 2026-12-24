@@ -186,7 +186,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | 내장 툴바 표시 여부 |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | 툴바 스크롤 영역 끝(전체 화면 버튼 앞)에 배치할 사용자 정의 컨트롤 |
 | `showFullscreenButton` | `boolean` | `true` | 내장 툴바 끝에 전체 화면 버튼 표시 여부 |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | 전체 화면 상태(제어 / 초깃값) |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | 전체 화면 상태(제어 / 초깃값), 유리 표면은 그대로 유지 |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | 전체 화면 상태가 바뀔 때 호출 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 업로드를 켜고 저장 키를 해석 |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 어댑터가 있을 때 새 이미지와 다이어그램 노드의 저장 방식, 노드마다 전환 가능 |

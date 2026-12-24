@@ -5,6 +5,12 @@ import * as React from "react"
 import { ImagePlusIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Upload, UploadTrigger } from "@/components/ui/upload"
@@ -34,6 +40,7 @@ export function ImageUpload({
   value = "",
   onValueChange,
 }: ImageUploadProps) {
+  const id = React.useId()
   const [url, setUrl] = React.useState("")
   const [error, setError] = React.useState("")
   const [progress, setProgress] = React.useState<number | null>(null)
@@ -91,7 +98,7 @@ export function ImageUpload({
   }
 
   return (
-    <div className="space-y-3">
+    <FieldGroup className="gap-4">
       {value && (
         <ImageDisplay
           src={value}
@@ -101,30 +108,33 @@ export function ImageUpload({
           className="max-h-52 w-full rounded-xl object-contain"
         />
       )}
-      <div className="flex gap-2">
-        <Input
-          aria-label={m.imageUrl}
-          placeholder={m.imageUrlPlaceholder}
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          disabled={progress !== null}
-        />
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={progress !== null || !url.trim()}
-          onClick={() => {
-            if (!/^https?:\/\/\S+$/i.test(url.trim())) {
-              setError(m.imageInvalid)
-              return
-            }
-            setError("")
-            onValueChange(url.trim())
-          }}
-        >
-          {m.imageApply}
-        </Button>
-      </div>
+      <Field>
+        <FieldLabel htmlFor={id}>{m.imageUrl}</FieldLabel>
+        <div className="flex gap-2">
+          <Input
+            id={id}
+            placeholder={m.imageUrlPlaceholder}
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+            disabled={progress !== null}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={progress !== null || !url.trim()}
+            onClick={() => {
+              if (!/^https?:\/\/\S+$/i.test(url.trim())) {
+                setError(m.imageInvalid)
+                return
+              }
+              setError("")
+              onValueChange(url.trim())
+            }}
+          >
+            {m.imageApply}
+          </Button>
+        </div>
+      </Field>
       {(inline || adapter) && (
         <Upload
           multiple={false}
@@ -145,11 +155,12 @@ export function ImageUpload({
         </Upload>
       )}
       {progress !== null && (
-        <>
-          <Progress value={progress} />
+        <div className="flex items-center gap-3">
+          <Progress value={progress} className="flex-1" />
           <Button
             type="button"
             variant="secondary"
+            size="sm"
             onClick={() => {
               controller.current?.abort()
               controller.current = null
@@ -158,23 +169,21 @@ export function ImageUpload({
           >
             {m.imageUploadCancel}
           </Button>
-        </>
+        </div>
       )}
       {value && (
         <Button
           type="button"
-          variant="ghost"
+          variant="destructive"
+          size="sm"
+          className="self-start"
           disabled={progress !== null}
           onClick={() => onValueChange("")}
         >
           {m.imageRemove}
         </Button>
       )}
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
+      <FieldError>{error}</FieldError>
+    </FieldGroup>
   )
 }

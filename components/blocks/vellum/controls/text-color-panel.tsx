@@ -4,7 +4,7 @@
 import type { Editor } from "@tiptap/core"
 import { useEditorState } from "@tiptap/react"
 
-import { ColorField } from "./color-field"
+import { ColorPanel } from "./color-field"
 import { normalizeColor } from "./color"
 import type { VellumMessages } from "../i18n"
 
@@ -15,7 +15,7 @@ export interface ColorFieldProps {
 
 /**
  * Text color picker for the current selection, built on the shared
- * `ColorField`. Rides the `textStyle` mark's `color` attr
+ * `ColorPanel`. Rides the `textStyle` mark's `color` attr
  * (`@tiptap/extension-text-style`).
  */
 export function TextColorField({ editor, messages: m }: ColorFieldProps) {
@@ -29,7 +29,7 @@ export function TextColorField({ editor, messages: m }: ColorFieldProps) {
     }) ?? ""
 
   const apply = (next: string) => {
-    // No `.focus()`: on desktop these panels live inside a Radix Popover that
+    // No `.focus()`: on desktop these panels live inside a Popover that
     // closes on focus-out, so pulling focus back into the editor on every
     // color change would slam the popover shut mid-interaction. ProseMirror
     // keeps the selection while blurred, so the command still targets it.
@@ -41,8 +41,7 @@ export function TextColorField({ editor, messages: m }: ColorFieldProps) {
   }
 
   return (
-    <ColorField
-      label={m.textColor}
+    <ColorPanel
       clearLabel={m.colorClear}
       placeholder={m.colorPlaceholder}
       value={value}
@@ -78,8 +77,7 @@ export function BackgroundColorField({ editor, messages: m }: ColorFieldProps) {
   }
 
   return (
-    <ColorField
-      label={m.backgroundColor}
+    <ColorPanel
       clearLabel={m.colorClear}
       placeholder={m.colorPlaceholder}
       value={value}

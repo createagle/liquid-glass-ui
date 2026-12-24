@@ -10,10 +10,6 @@ import type { Editor } from "@tiptap/core"
 import { useEditorState } from "@tiptap/react"
 import {
   ALargeSmall,
-  AlignCenter,
-  AlignJustify,
-  AlignLeft,
-  AlignRight,
   ArrowDownToLine,
   ArrowLeftToLine,
   ArrowRightToLine,
@@ -59,50 +55,26 @@ import {
   Underline,
   Undo2,
   Workflow,
-  type LucideIcon,
 } from "lucide-react"
 
 import { ImageUpload } from "../media/image-upload"
 import { getResourceSettings } from "../resources"
 import type { FileStorageAdapter } from "../storage"
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import { Separator } from "@/components/ui/separator"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import {
   LiquidGlassComponentConfig,
   type LiquidGlassLocaleInput,
   type LiquidGlassTextProps,
 } from "@/components/ui/liquid-glass-provider"
 import { cn } from "cn"
-import { useIsMobile } from "@/hooks/use-mobile"
 
 import { normalizeColor } from "../controls/color"
 const ChartEditDialog = React.lazy(() =>
@@ -118,7 +90,22 @@ import {
   TextColorField,
 } from "../controls/text-color-panel"
 import { TextSizeField } from "../controls/text-size-panel"
+import { renderMenuChoices } from "../controls/menu-parts"
+import {
+  ColorIcon,
+  FormatButton,
+  FormatPanel,
+  FormatSeparator,
+  FormatTooltip,
+  LinkForm,
+  type FormatButtonProps,
+} from "./format-controls"
 import { useHorizontalScroll } from "./use-horizontal-scroll"
+import {
+  activeTextAlignment,
+  getTextAlignments,
+  type TextAlignment,
+} from "../blocks/alignments"
 import {
   blockOptionsMenuClassName,
   renderBlockOptions,
@@ -126,129 +113,13 @@ import {
 } from "../blocks/block-options"
 import { useVellumMessages, type VellumMessages } from "../i18n"
 
-/** 桌面悬浮提示；移动端 Tooltip 不拦截点击，按钮照常立即执行。 */
-function ToolbarTooltip({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactElement
-}) {
+export type EditorToolbarButtonProps = FormatButtonProps
+
+function ToolbarButton(props: EditorToolbarButtonProps) {
   return (
-    <Tooltip>
-      <TooltipTrigger render={children} />
-      <TooltipContent side="bottom">{label}</TooltipContent>
-    </Tooltip>
-  )
-}
-
-export interface EditorToolbarButtonProps
-  extends React.ComponentProps<typeof Button> {
-  label: string
-  active?: boolean
-}
-
-function ToolbarButton({
-  label,
-  active = false,
-  className,
-  ...props
-}: EditorToolbarButtonProps) {
-  return (
-    <ToolbarTooltip label={label}>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={label}
-        aria-pressed={active}
-        className={cn(
-          "text-muted-foreground hover:text-foreground",
-          active &&
-            "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
-          className,
-        )}
-        {...props}
-      />
-    </ToolbarTooltip>
-  )
-}
-
-function ToolbarSeparator() {
-  return <Separator orientation="vertical" className="mx-1 h-5! self-center!" />
-}
-
-/**
- * A toolbar button whose icon carries a bottom bar tinted to the currently
- * applied color, opening a single color picker (text or background). Shared
- * shape for the two split color controls.
- */
-function ColorToolbarButton({
-  open,
-  onOpenChange,
-  icon: Icon,
-  label,
-  indicator,
-  children,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  icon: LucideIcon
-  label: string
-  /** Normalized current color, or "" when none is applied. */
-  indicator?: string
-  children: React.ReactNode
-}) {
-  const isMobile = useIsMobile()
-  const button = (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      aria-label={label}
-      className={cn(
-        "text-muted-foreground hover:text-foreground",
-        "relative",
-        indicator &&
-          "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
-      )}
-    >
-      <Icon />
-      <span
-        aria-hidden
-        className="absolute inset-x-1.5 bottom-1 h-[3px] rounded-full"
-        style={{ backgroundColor: indicator || "transparent" }}
-      />
-    </Button>
-  )
-
-  const trigger = (
-    <ToolbarTooltip label={label}>
-      {isMobile ? (
-        <DrawerTrigger render={button} />
-      ) : (
-        <PopoverTrigger render={button} />
-      )}
-    </ToolbarTooltip>
-  )
-
-  return isMobile ? (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      {trigger}
-      <DrawerContent className="p-4">
-        <DrawerHeader className="p-0 pb-3">
-          <DrawerTitle>{label}</DrawerTitle>
-        </DrawerHeader>
-        {children}
-      </DrawerContent>
-    </Drawer>
-  ) : (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      {trigger}
-      <PopoverContent align="start" className="w-64 p-3">
-        {children}
-      </PopoverContent>
-    </Popover>
+    <FormatTooltip label={props.label}>
+      <FormatButton {...props} />
+    </FormatTooltip>
   )
 }
 
@@ -314,6 +185,7 @@ const EMPTY_EDITOR_STATE = {
   isCode: false,
   textColor: "",
   backgroundColor: "",
+  hasHighlight: false,
   hasTextSize: false,
   isLink: false,
   linkHref: "",
@@ -344,9 +216,7 @@ const EMPTY_EDITOR_STATE = {
   isImage: false,
   isFile: false,
   isEmbed: false,
-  isAlignCenter: false,
-  isAlignRight: false,
-  isAlignJustify: false,
+  textAlign: "left" as TextAlignment,
   isInTable: false,
 }
 
@@ -380,7 +250,6 @@ function EditorToolbarRoot({
   const resourceSettings = getResourceSettings(editor)
   const storageAdapter = storageAdapterProp ?? resourceSettings.adapter ?? undefined
   const imageInline = !storageAdapter || resourceSettings.mode === "inline"
-  const isMobile = useIsMobile()
   const state = useEditorState({
     editor,
     selector: ({ editor }) => {
@@ -400,6 +269,7 @@ function EditorToolbarRoot({
         backgroundColor: normalizeColor(
           editor.getAttributes("highlight").color,
         ),
+        hasHighlight: editor.isActive("highlight"),
         hasTextSize: Boolean(
           editor.getAttributes("textStyle").fontSize ||
           editor.getAttributes("textStyle").lineHeight,
@@ -434,9 +304,7 @@ function EditorToolbarRoot({
         isImage: editor.isActive("image"),
         isFile: editor.isActive("file"),
         isEmbed: editor.isActive("embed"),
-        isAlignCenter: editor.isActive({ textAlign: "center" }),
-        isAlignRight: editor.isActive({ textAlign: "right" }),
-        isAlignJustify: editor.isActive({ textAlign: "justify" }),
+        textAlign: activeTextAlignment(editor),
         isInTable: editor.isActive("table"),
       }
     },
@@ -721,50 +589,27 @@ function EditorToolbarRoot({
 
   const currentBlock = blockTypes.find((block) => block.active) ?? blockTypes[0]
 
-  const alignments = [
-    { value: "left", label: m.alignLeft, icon: AlignLeft, active: true },
-    {
-      value: "center",
-      label: m.alignCenter,
-      icon: AlignCenter,
-      active: state?.isAlignCenter ?? false,
-    },
-    {
-      value: "right",
-      label: m.alignRight,
-      icon: AlignRight,
-      active: state?.isAlignRight ?? false,
-    },
-    {
-      value: "justify",
-      label: m.alignJustify,
-      icon: AlignJustify,
-      active: state?.isAlignJustify ?? false,
-    },
-  ]
-  const currentAlignment =
-    alignments.slice(1).find((alignment) => alignment.active) ?? alignments[0]
+  const alignments = getTextAlignments(m)
+  const textAlign = state?.textAlign ?? "left"
+  const AlignmentIcon = (
+    alignments.find((item) => item.value === textAlign) ?? alignments[0]
+  ).icon
 
   const blockPickedRef = React.useRef(false)
   const [linkOpen, setLinkOpen] = React.useState(false)
-  const [linkUrl, setLinkUrl] = React.useState("")
   const [fileOpen, setFileOpen] = React.useState(false)
   const [imageOpen, setImageOpen] = React.useState(false)
   const [mathOpen, setMathOpen] = React.useState(false)
   const [chartOpen, setChartOpen] = React.useState(false)
   const [embedOpen, setEmbedOpen] = React.useState(false)
   const toolbarRef = useHorizontalScroll<HTMLDivElement>()
-  const [textColorOpen, setTextColorOpen] = React.useState(false)
-  const [bgColorOpen, setBgColorOpen] = React.useState(false)
-  const [textSizeOpen, setTextSizeOpen] = React.useState(false)
 
-  const applyLink = () => {
-    const href = linkUrl.trim()
-    if (href) {
-      editor.chain().focus().extendMarkRange("link").setLink({ href }).run()
-    } else {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run()
-    }
+  const applyLink = (href: string) => {
+    editor.chain().focus().extendMarkRange("link").setLink({ href }).run()
+    setLinkOpen(false)
+  }
+  const removeLink = () => {
+    editor.chain().focus().extendMarkRange("link").unsetLink().run()
     setLinkOpen(false)
   }
 
@@ -774,48 +619,6 @@ function EditorToolbarRoot({
     }
     setImageOpen(false)
   }
-
-  const linkForm = (
-    <div className="flex items-center gap-2">
-      <Input
-        value={linkUrl}
-        onChange={(event) => setLinkUrl(event.target.value)}
-        placeholder={m.linkPlaceholder}
-        className="h-8"
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault()
-            applyLink()
-          }
-        }}
-      />
-      <Button type="button" size="sm" onClick={applyLink}>
-        {m.applyLink}
-      </Button>
-    </div>
-  )
-
-  const linkRemoveButton = state?.isLink ? (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      className="mt-1.5 w-full justify-start text-destructive hover:text-destructive"
-      onClick={() => {
-        editor.chain().focus().extendMarkRange("link").unsetLink().run()
-        setLinkOpen(false)
-      }}
-    >
-      {m.removeLink}
-    </Button>
-  ) : null
-
-  const linkContent = (
-    <>
-      {linkForm}
-      {linkRemoveButton}
-    </>
-  )
 
   const imageContent = (
     <ImageUpload
@@ -861,7 +664,7 @@ function EditorToolbarRoot({
           <Redo2 />
         </ToolbarButton>
 
-        <ToolbarSeparator />
+        <FormatSeparator />
 
         {/* Block type */}
         <DropdownMenu
@@ -869,27 +672,23 @@ function EditorToolbarRoot({
             if (open) blockPickedRef.current = false
           }}
         >
-          <ToolbarTooltip label={m.turnInto}>
+          <FormatTooltip label={m.turnInto}>
             <DropdownMenuTrigger
               render={
-                <Button
-                  type="button"
-                  variant="ghost"
+                <FormatButton
+                  label={`${m.turnInto}: ${currentBlock.label}`}
                   size="sm"
-                  className={cn(
-                    "text-muted-foreground hover:text-foreground",
-                    "gap-1 px-2 font-normal",
-                  )}
+                  className="gap-1 px-2 font-normal md:px-2"
                 >
                   <currentBlock.icon />
                   <span className="max-w-24 truncate">
                     {currentBlock.label}
                   </span>
-                  <ChevronDown className="size-3! text-muted-foreground" />
-                </Button>
+                  <ChevronDown className="size-3!" />
+                </FormatButton>
               }
             />
-          </ToolbarTooltip>
+          </FormatTooltip>
           <DropdownMenuContent
             title={m.turnInto}
             align="start"
@@ -909,7 +708,7 @@ function EditorToolbarRoot({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <ToolbarSeparator />
+        <FormatSeparator />
 
         {/* Inline marks */}
         <ToolbarButton
@@ -947,225 +746,101 @@ function EditorToolbarRoot({
         >
           <Code />
         </ToolbarButton>
-        <ColorToolbarButton
-          open={textColorOpen}
-          onOpenChange={setTextColorOpen}
-          icon={Baseline}
-          label={m.textColor}
-          indicator={state?.textColor}
-        >
-          <TextColorField editor={editor} messages={m} />
-        </ColorToolbarButton>
-        <ColorToolbarButton
-          open={bgColorOpen}
-          onOpenChange={setBgColorOpen}
-          icon={Highlighter}
-          label={m.backgroundColor}
-          indicator={state?.backgroundColor}
-        >
-          <BackgroundColorField editor={editor} messages={m} />
-        </ColorToolbarButton>
+        <Popover>
+          <FormatTooltip label={m.textColor}>
+            <PopoverTrigger
+              render={
+                <FormatButton
+                  label={m.textColor}
+                  active={Boolean(state?.textColor)}
+                />
+              }
+            >
+              <ColorIcon icon={Baseline} color={state?.textColor} />
+            </PopoverTrigger>
+          </FormatTooltip>
+          <FormatPanel title={m.textColor}>
+            <TextColorField editor={editor} messages={m} />
+          </FormatPanel>
+        </Popover>
+        <Popover>
+          <FormatTooltip label={m.backgroundColor}>
+            <PopoverTrigger
+              render={
+                <FormatButton
+                  label={m.backgroundColor}
+                  active={state?.hasHighlight}
+                />
+              }
+            >
+              <ColorIcon icon={Highlighter} color={state?.backgroundColor} />
+            </PopoverTrigger>
+          </FormatTooltip>
+          <FormatPanel title={m.backgroundColor}>
+            <BackgroundColorField editor={editor} messages={m} />
+          </FormatPanel>
+        </Popover>
+        <Popover>
+          <FormatTooltip label={m.textSize}>
+            <PopoverTrigger
+              render={
+                <FormatButton label={m.textSize} active={state?.hasTextSize} />
+              }
+            >
+              <ALargeSmall />
+            </PopoverTrigger>
+          </FormatTooltip>
+          <FormatPanel title={m.textSize}>
+            <TextSizeField editor={editor} messages={m} />
+          </FormatPanel>
+        </Popover>
 
-        {/* Font size & line height */}
-        {isMobile ? (
-          <Drawer open={textSizeOpen} onOpenChange={setTextSizeOpen}>
-            <ToolbarTooltip label={m.textSize}>
-              <DrawerTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={m.textSize}
-                    className={cn(
-                      "text-muted-foreground hover:text-foreground",
-                      state?.hasTextSize &&
-                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
-                    )}
-                  >
-                    <ALargeSmall />
-                  </Button>
-                }
-              />
-            </ToolbarTooltip>
-            <DrawerContent className="p-4">
-              <DrawerHeader className="p-0 pb-3">
-                <DrawerTitle>{m.textSize}</DrawerTitle>
-              </DrawerHeader>
-              <TextSizeField editor={editor} messages={m} />
-            </DrawerContent>
-          </Drawer>
-        ) : (
-          <Popover open={textSizeOpen} onOpenChange={setTextSizeOpen}>
-            <ToolbarTooltip label={m.textSize}>
-              <PopoverTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={m.textSize}
-                    className={cn(
-                      "text-muted-foreground hover:text-foreground",
-                      state?.hasTextSize &&
-                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
-                    )}
-                  >
-                    <ALargeSmall />
-                  </Button>
-                }
-              />
-            </ToolbarTooltip>
-            <PopoverContent align="start" className="w-64 p-3">
-              <TextSizeField editor={editor} messages={m} />
-            </PopoverContent>
-          </Popover>
-        )}
-
-        <ToolbarSeparator />
+        <FormatSeparator />
 
         {/* Link */}
-        {isMobile ? (
-          <Drawer
-            open={linkOpen}
-            onOpenChange={(open) => {
-              setLinkOpen(open)
-              if (open) setLinkUrl(state?.linkHref ?? "")
-            }}
-          >
-            <ToolbarTooltip label={m.link}>
-              <DrawerTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={m.link}
-                    className={cn(
-                      "text-muted-foreground hover:text-foreground",
-                      state?.isLink &&
-                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
-                    )}
-                  >
-                    <Link2 />
-                  </Button>
-                }
-              />
-            </ToolbarTooltip>
-            <DrawerContent className="w-full max-w-none">
-              <DrawerHeader className="px-3 pt-0 pb-2">
-                <DrawerTitle>{m.link}</DrawerTitle>
-                <DrawerDescription>{m.linkPlaceholder}</DrawerDescription>
-              </DrawerHeader>
-              <div className="px-3 pb-1">{linkContent}</div>
-            </DrawerContent>
-          </Drawer>
-        ) : (
-          <Popover
-            open={linkOpen}
-            onOpenChange={(open) => {
-              setLinkOpen(open)
-              if (open) setLinkUrl(state?.linkHref ?? "")
-            }}
-          >
-            <ToolbarTooltip label={m.link}>
-              <PopoverTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={m.link}
-                    className={cn(
-                      "text-muted-foreground hover:text-foreground",
-                      state?.isLink &&
-                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
-                    )}
-                  >
-                    <Link2 />
-                  </Button>
-                }
-              />
-            </ToolbarTooltip>
-            <PopoverContent align="start" className="w-80 p-2">
-              {linkContent}
-            </PopoverContent>
-          </Popover>
-        )}
+        <Popover open={linkOpen} onOpenChange={setLinkOpen}>
+          <FormatTooltip label={m.link}>
+            <PopoverTrigger
+              render={<FormatButton label={m.link} active={state?.isLink} />}
+            >
+              <Link2 />
+            </PopoverTrigger>
+          </FormatTooltip>
+          <FormatPanel title={m.link}>
+            <LinkForm
+              href={state?.linkHref ?? ""}
+              messages={m}
+              onApply={applyLink}
+              onRemove={removeLink}
+            />
+          </FormatPanel>
+        </Popover>
 
         {/* 图片插入按钮暂时隐藏，保留实现代码，后续移除 false 条件即可恢复。 */}
-        {false &&
-          (isMobile ? (
-            <Drawer open={imageOpen} onOpenChange={setImageOpen}>
-              <ToolbarTooltip label={m.image}>
-                <DrawerTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={m.image}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <ImagePlus />
-                    </Button>
-                  }
-                />
-              </ToolbarTooltip>
-              <DrawerContent className="w-full max-w-none">
-                <DrawerHeader className="px-3 pt-0 pb-2">
-                  <DrawerTitle>{m.image}</DrawerTitle>
-                  <DrawerDescription>{m.imagePlaceholder}</DrawerDescription>
-                </DrawerHeader>
-                <div className="px-3 pb-1">{imageContent}</div>
-              </DrawerContent>
-            </Drawer>
-          ) : (
-            <Popover open={imageOpen} onOpenChange={setImageOpen}>
-              <ToolbarTooltip label={m.image}>
-                <PopoverTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={m.image}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <ImagePlus />
-                    </Button>
-                  }
-                />
-              </ToolbarTooltip>
-              <PopoverContent align="start" className="w-80 p-3">
-                {imageContent}
-              </PopoverContent>
-            </Popover>
-          ))}
+        {false && (
+          <Popover open={imageOpen} onOpenChange={setImageOpen}>
+            <FormatTooltip label={m.image}>
+              <PopoverTrigger render={<FormatButton label={m.image} />}>
+                <ImagePlus />
+              </PopoverTrigger>
+            </FormatTooltip>
+            <FormatPanel title={m.image} className="w-80">
+              {imageContent}
+            </FormatPanel>
+          </Popover>
+        )}
 
         {/* 表格插入按钮暂时隐藏，保留实现代码，后续移除 false 条件即可恢复。 */}
         {false && (
           <DropdownMenu>
-            <ToolbarTooltip label={m.table}>
+            <FormatTooltip label={m.table}>
               <DropdownMenuTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={m.table}
-                    className={cn(
-                      "text-muted-foreground hover:text-foreground",
-                      state?.isInTable &&
-                        "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
-                    )}
-                  >
-                    <TableIcon />
-                  </Button>
-                }
-              />
-            </ToolbarTooltip>
-            <DropdownMenuContent align="start" className="w-44">
+                render={<FormatButton label={m.table} active={state?.isInTable} />}
+              >
+                <TableIcon />
+              </DropdownMenuTrigger>
+            </FormatTooltip>
+            <DropdownMenuContent title={m.table} align="start">
               {state?.isInTable ? (
                 <>
                   <DropdownMenuItem
@@ -1245,40 +920,29 @@ function EditorToolbarRoot({
 
         {/* Alignment */}
         <DropdownMenu>
-          <ToolbarTooltip label={m.textAlign}>
+          <FormatTooltip label={m.textAlign}>
             <DropdownMenuTrigger
               render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={m.textAlign}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  <currentAlignment.icon />
-                </Button>
+                <FormatButton
+                  label={m.textAlign}
+                  active={textAlign !== "left"}
+                />
               }
-            />
-          </ToolbarTooltip>
-          <DropdownMenuContent align="start" className="w-40">
-            <DropdownMenuRadioGroup value={currentAlignment.value}>
-              {alignments.map((alignment) => (
-                <DropdownMenuRadioItem
-                  key={alignment.value}
-                  value={alignment.value}
-                  onClick={() =>
-                    editor.chain().focus().setTextAlign(alignment.value).run()
-                  }
-                >
-                  <alignment.icon />
-                  {alignment.label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
+            >
+              <AlignmentIcon />
+            </DropdownMenuTrigger>
+          </FormatTooltip>
+          <DropdownMenuContent title={m.textAlign} align="start">
+            {renderMenuChoices({
+              items: alignments,
+              value: textAlign,
+              onSelect: (value) =>
+                editor.chain().focus().setTextAlign(value).run(),
+            })}
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <ToolbarSeparator />
+        <FormatSeparator />
 
         {/* Clear formatting */}
         <ToolbarButton
@@ -1292,7 +956,7 @@ function EditorToolbarRoot({
 
         {hasExtra && (
           <>
-            <ToolbarSeparator />
+            <FormatSeparator />
             {resolvedExtra}
           </>
         )}
@@ -1381,5 +1045,5 @@ function EditorToolbarRoot({
 
 export {
   ToolbarButton as EditorToolbarButton,
-  ToolbarSeparator as EditorToolbarSeparator,
+  FormatSeparator as EditorToolbarSeparator,
 }

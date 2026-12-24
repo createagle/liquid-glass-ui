@@ -9,13 +9,8 @@ import {
 } from "@tiptap/extension-drag-handle-react"
 import type { Node } from "@tiptap/pm/model"
 import {
-  AlignCenter,
-  AlignJustify,
   AlignLeft,
-  AlignRight,
   AlignVerticalJustifyCenter,
-  AlignVerticalJustifyEnd,
-  AlignVerticalJustifyStart,
   ChevronDown,
   ChevronRight,
   Columns3,
@@ -24,20 +19,18 @@ import {
   GripVertical,
   HardDrive,
   Maximize2,
-  Palette,
   Pencil,
   Plus,
   RefreshCw,
   Trash2,
 } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -50,8 +43,8 @@ import {
   BLOCK_NODE_FULLSCREEN_EVENT,
   dispatchBlockNodeEvent,
 } from "./block-node-events"
-import { ColorPickerField } from "../controls/color-field"
-import { ColumnsSettingsItems } from "../extensions/content-blocks/columns-settings-menu"
+import { ColorSubmenu, renderMenuChoices } from "../controls/menu-parts"
+import { renderColumnsSettings } from "../extensions/content-blocks/columns-settings-menu"
 import { EmbedAspectRatioItems } from "../extensions/embed/embed-aspect-ratio-menu"
 import {
   cardCustomColor,
@@ -68,10 +61,18 @@ import {
   nodeResourceMode,
   type ResourceMode,
 } from "../resources"
+import { normalizeBlockVerticalAlign } from "../extensions/block-vertical-align"
+import {
+  getTextAlignments,
+  getVerticalAlignments,
+  type TextAlignment,
+} from "./alignments"
 import {
   ALIGNABLE_NODES,
+  blockTypeLabel,
   getTurnIntoItems,
   TURN_INTO_SOURCE_NODES,
+  turnIntoKeyOf,
 } from "./turn-into"
 
 interface BlockDragHandleProps {
@@ -328,22 +329,6 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
     }
   }
 
-  const alignments = [
-    { value: "left", label: m.alignLeft, icon: AlignLeft },
-    { value: "center", label: m.alignCenter, icon: AlignCenter },
-    { value: "right", label: m.alignRight, icon: AlignRight },
-    { value: "justify", label: m.alignJustify, icon: AlignJustify },
-  ]
-  const verticalAlignments = [
-    { value: "top", label: m.alignTop, icon: AlignVerticalJustifyStart },
-    {
-      value: "center",
-      label: m.alignMiddle,
-      icon: AlignVerticalJustifyCenter,
-    },
-    { value: "bottom", label: m.alignBottom, icon: AlignVerticalJustifyEnd },
-  ]
-
   const primaryName = menuTarget?.primary.name
   const canTurnInto = primaryName
     ? TURN_INTO_SOURCE_NODES.has(primaryName)
@@ -374,7 +359,13 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
       onNodeChange={handleNodeChange}
       nested={NESTED_DRAG_CONFIG}
     >
-      <DropdownMenu open={menuOpen} onOpenChange={handleOpenChange}>
+      <DropdownMenu
+        open={menuOpen}
+        onOpenChange={handleOpenChange}
+        // 取色、步进、比例这些子菜单是表单：拖动取色时指针会划过父菜单的其他项，
+        // 悬停打开的子菜单会因此关掉
+        submenuTrigger="click"
+      >
         <div className="me-1 flex items-center">
           {/* 透明「左侧延伸命中区」：把手紧贴块左缘，越过 grip 左缘一点就会落回
               左侧的父块/单元格内容 —— 插件在 mousemove 里重新命中、把把手跳到
@@ -396,25 +387,24 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                 />
               }
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon-xs"
               tabIndex={-1}
               aria-label={m.dragBlock}
               title={m.dragBlock}
               onClick={() => handleOpenChange(!menuOpen)}
-              className="flex size-6 cursor-grab items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-(--vellum-well) hover:text-foreground active:cursor-grabbing"
+              className="size-6 cursor-grab text-muted-foreground hover:text-foreground active:cursor-grabbing"
             >
-              <GripVertical className="size-4" />
-            </button>
+              <GripVertical />
+            </Button>
           </div>
         </div>
         <DropdownMenuContent
+          title={primaryNode ? blockTypeLabel(primaryNode, m) : undefined}
           side="bottom"
           align="start"
-          // 桌面端固定宽度的下拉菜单；移动端会渲染成底部 Drawer，不能让这个
-          // 固定宽度覆盖 Drawer 本该占满的满宽布局（同 chapters-panel 的
-          // lesson 菜单）。
-          className="w-full min-[769px]:w-max min-[769px]:min-w-48"
           finalFocus={false}
         >
           {canEdit && (
@@ -435,80 +425,57 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                 <HardDrive />
                 {m.resourceStorage}
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="w-full min-[769px]:w-max min-[769px]:min-w-48">
-                <DropdownMenuRadioGroup
-                  value={resourceMode}
-                  onValueChange={(value) => {
-                    if (value !== resourceMode)
-                      switchResourceMode(value as ResourceMode)
-                  }}
-                >
-                  <DropdownMenuRadioItem value="inline">
-                    {m.resourceInline}
-                  </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="upload">
-                    {m.resourceUpload}
-                  </DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
+              <DropdownMenuSubContent>
+                {renderMenuChoices<ResourceMode>({
+                  items: [
+                    { value: "inline", label: m.resourceInline },
+                    { value: "upload", label: m.resourceUpload },
+                  ],
+                  value: resourceMode,
+                  onSelect: (mode) => {
+                    if (mode !== resourceMode) switchResourceMode(mode)
+                  },
+                })}
               </DropdownMenuSubContent>
             </DropdownMenuSub>
           )}
           {settingsTargets.map(({ target, node }) =>
             target.name === "card" || target.name === "toggle" ? (
-              <DropdownMenuSub key={`${target.name}:${target.pos}`}>
-                <DropdownMenuSubTrigger>
-                  <Palette />
-                  {m.cardColor}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-full min-[769px]:w-56">
-                  <div
-                    className="p-4 md:p-2"
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <ColorPickerField
-                      inlineOnMobile
-                      label={m.cardColor}
-                      clearLabel={m.colorClear}
-                      placeholder={m.colorPlaceholder}
-                      value={
-                        cardCustomColor(node.attrs) ||
-                        colorForCardVariant(node.attrs.variant)
-                      }
-                      showLabel={false}
-                      onValueChange={(next) => {
-                        const color = normalizeBlockColor(next)
-                        // No `.focus()`: it would interrupt the picker and open the phone keyboard
-                        editor
-                          .chain()
-                          .command(({ tr }) => {
-                            tr.setNodeAttribute(target.pos, "color", color)
-                            tr.setNodeAttribute(
-                              target.pos,
-                              "variant",
-                              "neutral",
-                            )
-                            return true
-                          })
-                          .run()
-                      }}
-                    />
-                  </div>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
+              <ColorSubmenu
+                key={`${target.name}:${target.pos}`}
+                label={m.cardColor}
+                messages={m}
+                value={
+                  cardCustomColor(node.attrs) ||
+                  colorForCardVariant(node.attrs.variant)
+                }
+                onValueChange={(next) => {
+                  const color = normalizeBlockColor(next)
+                  // No `.focus()`: it would interrupt the picker and open the phone keyboard
+                  editor
+                    .chain()
+                    .command(({ tr }) => {
+                      tr.setNodeAttribute(target.pos, "color", color)
+                      tr.setNodeAttribute(target.pos, "variant", "neutral")
+                      return true
+                    })
+                    .run()
+                }}
+              />
             ) : target.name === "columns" ? (
               <DropdownMenuSub key={`${target.name}:${target.pos}`}>
                 <DropdownMenuSubTrigger>
                   <Columns3 />
                   {m.columnsSettings}
                 </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-full min-[769px]:w-64">
-                  <ColumnsSettingsItems
-                    editor={editor}
-                    node={node}
-                    pos={target.pos}
-                    activePos={menuTarget?.primary.pos}
-                    messages={m}
-                  />
+                <DropdownMenuSubContent className="w-max">
+                  {renderColumnsSettings({
+                    editor,
+                    node,
+                    pos: target.pos,
+                    activePos: menuTarget?.primary.pos,
+                    messages: m,
+                  })}
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             ) : (
@@ -517,7 +484,7 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                   <Frame />
                   {m.embedAspectRatio}
                 </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
+                <DropdownMenuSubContent className="w-64">
                   <EmbedAspectRatioItems
                     editor={editor}
                     node={node}
@@ -571,6 +538,7 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                 {renderBlockOptions({
                   items: turnIntoItems,
                   messages: m,
+                  value: primaryNode ? turnIntoKeyOf(primaryNode) : "",
                   onSelect: (item) => applyToTarget(item.apply),
                 })}
               </DropdownMenuSubContent>
@@ -584,19 +552,12 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                   {m.horizontalAlign}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
-                  {alignments.map((alignment) => (
-                    <DropdownMenuItem
-                      key={alignment.value}
-                      onClick={() =>
-                        applyToTarget((chain) =>
-                          chain.setTextAlign(alignment.value),
-                        )
-                      }
-                    >
-                      <alignment.icon />
-                      {alignment.label}
-                    </DropdownMenuItem>
-                  ))}
+                  {renderMenuChoices<TextAlignment>({
+                    items: getTextAlignments(m),
+                    value: primaryNode?.attrs.textAlign || "left",
+                    onSelect: (value) =>
+                      applyToTarget((chain) => chain.setTextAlign(value)),
+                  })}
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
               <DropdownMenuSub>
@@ -605,30 +566,23 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
                   {m.verticalAlign}
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
-                  {verticalAlignments.map((alignment) => (
-                    <DropdownMenuItem
-                      key={alignment.value}
-                      onClick={() =>
-                        withTarget((_node, pos) => {
-                          editor
-                            .chain()
-                            .focus()
-                            .command(({ tr }) => {
-                              tr.setNodeAttribute(
-                                pos,
-                                "verticalAlign",
-                                alignment.value,
-                              )
-                              return true
-                            })
-                            .run()
-                        })
-                      }
-                    >
-                      <alignment.icon />
-                      {alignment.label}
-                    </DropdownMenuItem>
-                  ))}
+                  {renderMenuChoices({
+                    items: getVerticalAlignments(m),
+                    value: normalizeBlockVerticalAlign(
+                      primaryNode?.attrs.verticalAlign,
+                    ),
+                    onSelect: (value) =>
+                      withTarget((_node, pos) => {
+                        editor
+                          .chain()
+                          .focus()
+                          .command(({ tr }) => {
+                            tr.setNodeAttribute(pos, "verticalAlign", value)
+                            return true
+                          })
+                          .run()
+                      }),
+                  })}
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             </>

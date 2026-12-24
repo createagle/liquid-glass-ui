@@ -21,6 +21,8 @@ import {
 } from "lucide-react"
 
 import { ImageUpload } from "../../../media/image-upload"
+import { renderMenuChoices } from "../../../controls/menu-parts"
+import { FormatButton, FormatSeparator } from "../../../toolbar/format-controls"
 import { useHorizontalScroll } from "../../../toolbar/use-horizontal-scroll"
 import { Button } from "@/components/ui/button"
 import {
@@ -35,14 +37,11 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
-import { cn } from "cn"
 
 import type { VellumMessages } from "../../../i18n"
 import { MathInputDialog } from "../../math"
@@ -169,6 +168,9 @@ async function svgFromExportResult(result: unknown): Promise<string> {
 /* Toolbar building blocks                                             */
 /* ------------------------------------------------------------------ */
 
+/** 带文字的工具栏按钮：比图标按钮多一点左右留白。 */
+const labeledButtonClassName = "gap-1 px-2 font-normal md:px-2"
+
 function ToolbarButton({
   label,
   icon,
@@ -181,22 +183,18 @@ function ToolbarButton({
   disabled?: boolean
 }) {
   return (
-    <Button
-      type="button"
-      variant="ghost"
+    <FormatButton
+      label={label}
       size="sm"
       disabled={disabled}
       onClick={onClick}
-      className="gap-1 font-normal text-muted-foreground hover:text-foreground"
+      aria-pressed={undefined}
+      className={labeledButtonClassName}
     >
       {icon}
       {label}
-    </Button>
+    </FormatButton>
   )
-}
-
-function ToolbarDivider() {
-  return <Separator orientation="vertical" className="mx-1 h-5! self-center" />
 }
 
 /** Which single-field input the secondary dialog is collecting. */
@@ -679,7 +677,7 @@ export function MindMapDialog({
               disabled={!ready || !canRedo}
               onClick={() => run((i) => i.execCommand("FORWARD"))}
             />
-            <ToolbarDivider />
+            <FormatSeparator />
             <ToolbarButton
               label={m.mindMapInsertChild}
               icon={<Plus />}
@@ -698,7 +696,7 @@ export function MindMapDialog({
               disabled={!ready || !hasActiveNode}
               onClick={() => run((i) => i.execCommand("REMOVE_NODE"))}
             />
-            <ToolbarDivider />
+            <FormatSeparator />
             <ToolbarButton
               label={m.mindMapImage}
               icon={<ImagePlus />}
@@ -729,7 +727,7 @@ export function MindMapDialog({
               disabled={!ready || !hasActiveNode}
               onClick={() => openFormulaInput()}
             />
-            <ToolbarDivider />
+            <FormatSeparator />
             <ToolbarButton
               label={m.mindMapSummary}
               icon={<Braces />}
@@ -758,7 +756,7 @@ export function MindMapDialog({
                 run((i) => i.associativeLine?.createLineFromActiveNode())
               }}
             />
-            <ToolbarDivider />
+            <FormatSeparator />
             <ToolbarButton
               label={m.mindMapZoomOut}
               icon={<ZoomOut />}
@@ -774,31 +772,29 @@ export function MindMapDialog({
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <Button
-                    type="button"
-                    variant="ghost"
+                  <FormatButton
+                    label={layoutLabel(layout, m)}
                     size="sm"
                     disabled={!ready}
-                    className="gap-1 font-normal text-muted-foreground hover:text-foreground"
-                  >
-                    {layoutLabel(layout, m)}
-                    <ChevronDown className="size-3! text-muted-foreground" />
-                  </Button>
+                    className={labeledButtonClassName}
+                  />
                 }
-              />
-              <DropdownMenuContent align="start" className="w-40">
-                {MINDMAP_LAYOUTS.map((item) => (
-                  <DropdownMenuItem
-                    key={item}
-                    className={cn(item === layout && "bg-(--vellum-well)")}
-                    onClick={() => {
-                      setLayout(item)
-                      run((i) => i.setLayout(item))
-                    }}
-                  >
-                    {layoutLabel(item, m)}
-                  </DropdownMenuItem>
-                ))}
+              >
+                {layoutLabel(layout, m)}
+                <ChevronDown className="size-3!" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {renderMenuChoices({
+                  items: MINDMAP_LAYOUTS.map((value) => ({
+                    value,
+                    label: layoutLabel(value, m),
+                  })),
+                  value: layout,
+                  onSelect: (value) => {
+                    setLayout(value)
+                    run((i) => i.setLayout(value))
+                  },
+                })}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -822,10 +818,10 @@ export function MindMapDialog({
           />
           <Button
             type="button"
-            disabled={!ready || saving}
+            disabled={!ready}
+            loading={saving}
             onClick={handleSave}
           >
-            {saving && <Spinner data-icon="inline-start" />}
             {data ? m.update : m.insert}
           </Button>
         </DialogFooter>

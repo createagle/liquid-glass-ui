@@ -3,8 +3,6 @@
 
 import * as React from "react"
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react"
-import { Pencil, TriangleAlert } from "lucide-react"
-import { Button } from "@/components/ui/button"
 
 import { cn } from "cn"
 
@@ -16,6 +14,12 @@ import {
 import type { VellumMessages } from "../../i18n"
 import { clampDiagramHeight } from "../diagram/diagram-sizing"
 import { toggleDiagramFullscreen } from "../diagram/viewer/viewer-fullscreen"
+import {
+  NodeEditButton,
+  NodeError,
+  nodeFrameClassName,
+  NodeHeightHandle,
+} from "../node-frame"
 import { normalizeEmbedAspectRatio } from "./embed-sizing"
 import { EmbedInputDialog } from "./embed-input-dialog"
 import { resolveEmbedUrl } from "./providers"
@@ -112,20 +116,13 @@ function EmbedViewBase({
       ref={containerRef}
       data-content-type="embed"
       data-diagram-fullscreen-root=""
-      className="group/embed relative my-3 overflow-hidden rounded-xl bg-(--vellum-well) shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]"
+      className={cn(
+        "group/node relative my-3 overflow-clip",
+        nodeFrameClassName,
+      )}
     >
       {editor.isEditable && (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-sm"
-          aria-label={m.edit}
-          title={m.edit}
-          className="absolute top-2 end-2 z-10"
-          onClick={() => setDialogOpen(true)}
-        >
-          <Pencil />
-        </Button>
+        <NodeEditButton label={m.edit} onClick={() => setDialogOpen(true)} />
       )}
       {resolved ? (
         <div
@@ -147,26 +144,13 @@ function EmbedViewBase({
           />
         </div>
       ) : (
-        <div className="flex items-start gap-2 p-4 text-sm text-destructive">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-          <div className="min-w-0">
-            <div className="font-medium">{m.embedInvalid}</div>
-            {src && (
-              <div className="mt-1 text-xs break-all opacity-80">{src}</div>
-            )}
-          </div>
-        </div>
+        <NodeError title={m.embedInvalid} detail={src} />
       )}
 
       {resolved && !aspectRatio && editor.isEditable && !isFullscreen && (
-        <div
-          contentEditable={false}
-          role="separator"
-          aria-orientation="horizontal"
-          aria-label={m.diagramResizeHeight}
-          title={m.diagramResizeHeight}
+        <NodeHeightHandle
+          label={m.diagramResizeHeight}
           onPointerDown={startHeightDrag}
-          className="vellum-edit-only absolute bottom-1 left-1/2 h-1.5 w-16 -translate-x-1/2 cursor-ns-resize touch-none rounded-full bg-border opacity-0 transition-opacity group-hover/embed:opacity-100 hover:bg-muted-foreground/60"
         />
       )}
 

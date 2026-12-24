@@ -43,7 +43,12 @@ import {
 
 import type { FileStorageAdapter } from "../../storage"
 
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer"
 import {
   LiquidOpaqueSurface,
   liquidOpaqueSurfaceProps,
@@ -475,6 +480,8 @@ function filterSlashMenuItems(
 /* ------------------------------------------------------------------ */
 
 interface SlashMenuProps {
+  /** The query is still running; `items` may be empty only for that reason. */
+  loading: boolean
   items: SlashMenuItem[]
   command: (item: SlashMenuItem) => void
   messages: VellumMessages
@@ -490,7 +497,15 @@ export interface SlashMenuHandle {
 
 const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
   function SlashMenu(
-    { items, command, messages: m, adapter, imageInline, onDismiss },
+    {
+      items,
+      loading,
+      command,
+      messages: m,
+      adapter,
+      imageInline,
+      onDismiss,
+    },
     ref,
   ) {
     const isMobile = useIsMobile()
@@ -573,24 +588,34 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
       },
     }))
 
+    // Tiptap opens the menu before the first results are in. Showing it then would
+    // flash "No results", and the phone drawer would lock its height to that line.
+    if (loading && items.length === 0) return null
+
+    // Hand-made rather than a `DropdownMenu`: the focus has to stay in the editor
+    // while typing the query. Same classes as the menu's parts, so keep in step.
     const list = (
       <>
         {items.length === 0 && (
-          <div className="px-2.5 py-3 text-[13px] text-muted-foreground">
+          <div className="px-2.5 py-3 text-center text-[13px] text-muted-foreground">
             {m.slashNoResults}
           </div>
         )}
         {groupedItems.map((group, groupIndex) => (
-          <div key={group.category} role="group">
+          <div
+            key={group.category}
+            role="group"
+            className={cn(isMobile && "flex shrink-0 flex-col gap-1.5")}
+          >
             {groupIndex > 0 && !isMobile && (
-              <div className="mx-1 my-1 h-px bg-black/[0.06] dark:bg-white/[0.08]" />
+              <div className="mx-2 my-1 h-px bg-black/[0.08] dark:bg-white/[0.11]" />
             )}
             <div
               className={cn(
                 "select-none",
                 isMobile
-                  ? "px-1 pt-3 pb-1.5 text-[13px]/[18px] font-medium text-muted-foreground"
-                  : "px-2.5 pt-1 pb-0.5 text-[11px] font-semibold tracking-[0.01em] text-muted-foreground",
+                  ? "px-1 pt-1 text-[13px] font-medium tracking-[-0.01em] text-muted-foreground"
+                  : "px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-foreground/50",
               )}
             >
               {getBlockCategoryLabel(m, group.category)}
@@ -598,7 +623,7 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
             <div
               className={cn(
                 isMobile &&
-                  "overflow-hidden rounded-[14px] bg-black/[0.05] dark:bg-white/[0.08]",
+                  "divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-black/[0.04] dark:divide-white/[0.08] dark:bg-white/[0.07]",
               )}
             >
               {group.items.map((item) => {
@@ -615,8 +640,8 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
                     className={cn(
                       "flex w-full cursor-default items-center gap-2.5 text-start text-foreground outline-none select-none",
                       isMobile
-                        ? "min-h-14 px-3 py-2 active:bg-black/[0.06] dark:active:bg-white/[0.1] [&:not(:last-child)]:shadow-[inset_0_-0.5px_0_rgba(0,0,0,0.1)] dark:[&:not(:last-child)]:shadow-[inset_0_-0.5px_0_rgba(255,255,255,0.12)]"
-                        : "rounded-[8px] px-2 py-1.5 data-[selected=true]:bg-(--liquid-blue) data-[selected=true]:text-white",
+                        ? "min-h-14 px-3 py-2 active:bg-black/[0.06] dark:active:bg-white/[0.1]"
+                        : "rounded-[8px] py-1.5 ps-2 pe-2.5 text-foreground/90 data-[selected=true]:bg-(--liquid-blue) data-[selected=true]:text-white",
                     )}
                     onPointerEnter={() => setSelectedIndex(index)}
                     onClick={() => selectItem(item)}
@@ -641,7 +666,7 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
         ref={containerRef}
         role="listbox"
         aria-label={m.slashMenuTitle}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(12px+env(safe-area-inset-bottom))]"
+        className="flex flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
       >
         {list}
       </div>
@@ -680,11 +705,12 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
               if (!open) onDismiss()
             }}
           >
-            <DrawerContent
-              aria-describedby={undefined}
-              className="overflow-hidden px-0 pb-0"
-            >
-              <DrawerTitle className="sr-only">{m.slashMenuTitle}</DrawerTitle>
+            <DrawerContent aria-describedby={undefined}>
+              <DrawerHeader className="items-center px-5 pt-3 pb-2 text-center">
+                <DrawerTitle className="text-[18px] leading-snug font-semibold tracking-[-0.015em]">
+                  {m.slashMenuTitle}
+                </DrawerTitle>
+              </DrawerHeader>
               {menu}
             </DrawerContent>
           </Drawer>
@@ -837,7 +863,7 @@ function updateMenuPosition(
   element: HTMLElement,
   clientRect: (() => DOMRect | null) | null | undefined,
 ) {
-  if (window.matchMedia("(max-width: 768px)").matches) {
+  if (window.matchMedia("(max-width: 767px)").matches) {
     element.style.removeProperty("top")
     element.style.removeProperty("left")
     return
@@ -923,9 +949,13 @@ export const SlashCommand = Extension.create<SlashCommandOptions>({
           let component: ReactRenderer<SlashMenuHandle, SlashMenuProps> | null =
             null
           let stopTrackingMenuPosition: (() => void) | null = null
+          // Every keystroke first reports an empty, loading list: keep the last
+          // results up until the new ones arrive.
+          let shownItems: SlashMenuItem[] = []
 
           const toMenuProps = (props: SuggestionProps<SlashMenuItem>) => ({
-            items: props.items,
+            items: props.loading ? shownItems : (shownItems = props.items),
+            loading: props.loading,
             command: props.command,
             messages: getMessages(),
             adapter: getAdapter() ?? null,
@@ -983,6 +1013,7 @@ export const SlashCommand = Extension.create<SlashCommandOptions>({
               component?.element.remove()
               component?.destroy()
               component = null
+              shownItems = []
             },
           }
         },

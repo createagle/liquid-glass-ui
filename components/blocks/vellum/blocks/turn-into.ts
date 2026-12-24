@@ -1,4 +1,5 @@
 import type { ChainedCommands, Editor } from "@tiptap/core"
+import type { Node as PMNode } from "@tiptap/pm/model"
 import {
   Code,
   Heading1,
@@ -136,6 +137,41 @@ export function getTurnIntoItems(m: VellumMessages): TurnIntoItem[] {
       apply: (chain) => chain.toggleCodeBlock(),
     },
   ]
+}
+
+/** 某个块在「转换为」清单里的键；块手柄菜单按目标块（而非选区）标出当前类型。 */
+export function turnIntoKeyOf(node: PMNode): string {
+  return node.type.name === "heading"
+    ? `heading${node.attrs.level}`
+    : node.type.name
+}
+
+/** 块类型的名称，用作手机端块菜单的标题；列表项等没有名称的块为 `undefined`。 */
+export function blockTypeLabel(
+  node: PMNode,
+  m: VellumMessages,
+): string | undefined {
+  const key = turnIntoKeyOf(node)
+  if (key === "horizontalRule") return m.divider
+  if (key === "math") return m.mathFormula
+  const labels: Partial<Record<string, string>> = {
+    ...Object.fromEntries(
+      getTurnIntoItems(m).map((item) => [item.key, item.label]),
+    ),
+    table: m.table,
+    columns: m.columns,
+    card: m.card,
+    toggle: m.toggle,
+    chart: m.chart,
+    mermaid: m.mermaid,
+    excalidraw: m.excalidraw,
+    mindMap: m.mindMap,
+    drawio: m.drawio,
+    file: m.file,
+    image: m.image,
+    embed: m.embed,
+  }
+  return labels[key]
 }
 
 /** 能作为「转换为」出发点的块节点（其余如图片/图表/表格等不提供转换）。 */

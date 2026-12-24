@@ -15,17 +15,26 @@ import {
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import { cn } from "cn"
 
+import { ChoiceChips } from "../../controls/choice-chips"
 import type { VellumMessages } from "../../i18n"
+import { nodeFrameClassName } from "../node-frame"
 import { ChartCanvas } from "./chart-canvas"
 import {
   CHART_COLORS,
@@ -52,6 +61,7 @@ export function ChartEditDialog({
   messages: m,
 }: ChartEditDialogProps) {
   const isEditing = Boolean(value)
+  const id = React.useId()
   const [draft, setDraft] = React.useState<ChartData>(() =>
     cloneChartData(value ?? DEFAULT_CHART_DATA),
   )
@@ -181,217 +191,216 @@ export function ChartEditDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[88dvh] flex-col md:max-w-2xl">
+      <DialogContent className="md:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             {isEditing ? m.chartDialogUpdateTitle : m.chartDialogTitle}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pe-1">
-          {/* Chart type selector */}
-          <div className="flex flex-col gap-1.5">
-            <Label>{m.chartTypeLabel}</Label>
-            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
-              {chartTypeOptions.map(({ type, label, icon: Icon }) => {
-                const active = draft.type === type
-                return (
-                  <Button
-                    key={type}
-                    type="button"
-                    variant={active ? "default" : "secondary"}
-                    size="sm"
-                    onClick={() => setDraft((prev) => ({ ...prev, type }))}
-                    className="justify-center gap-1.5"
-                  >
-                    <Icon className="size-4" />
-                    <span className="truncate">{label}</span>
-                  </Button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Title & description */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="vellum-chart-title">{m.chartTitleLabel}</Label>
-              <Input
-                id="vellum-chart-title"
-                value={draft.title ?? ""}
-                onChange={(event) =>
-                  setDraft((prev) => ({ ...prev, title: event.target.value }))
-                }
-                placeholder={m.chartTitlePlaceholder}
+        <DialogBody>
+          <FieldGroup className="gap-4">
+            <Field>
+              <FieldTitle>{m.chartTypeLabel}</FieldTitle>
+              <ChoiceChips
+                label={m.chartTypeLabel}
+                items={chartTypeOptions.map(({ type, label, icon: Icon }) => ({
+                  value: type,
+                  label: (
+                    <>
+                      <Icon />
+                      <span className="truncate">{label}</span>
+                    </>
+                  ),
+                }))}
+                value={draft.type}
+                onValueChange={(type) => {
+                  if (type) setDraft((prev) => ({ ...prev, type }))
+                }}
+                className="grid-cols-3 sm:grid-cols-6"
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="vellum-chart-desc">{m.chartDescLabel}</Label>
-              <Input
-                id="vellum-chart-desc"
-                value={draft.description ?? ""}
-                onChange={(event) =>
-                  setDraft((prev) => ({
-                    ...prev,
-                    description: event.target.value,
-                  }))
-                }
-                placeholder={m.chartDescPlaceholder}
-              />
-            </div>
-          </div>
+            </Field>
 
-          {/* Live preview */}
-          <div className="rounded-xl bg-black/[0.03] shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] dark:bg-white/[0.04] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]">
-            <ChartCanvas data={draft} height={190} showHeader={false} />
-          </div>
+            {/* Title & description */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+              <Field>
+                <FieldLabel htmlFor={`${id}-title`}>{m.chartTitleLabel}</FieldLabel>
+                <Input
+                  id={`${id}-title`}
+                  value={draft.title ?? ""}
+                  onChange={(event) =>
+                    setDraft((prev) => ({ ...prev, title: event.target.value }))
+                  }
+                  placeholder={m.chartTitlePlaceholder}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor={`${id}-desc`}>{m.chartDescLabel}</FieldLabel>
+                <Input
+                  id={`${id}-desc`}
+                  value={draft.description ?? ""}
+                  onChange={(event) =>
+                    setDraft((prev) => ({
+                      ...prev,
+                      description: event.target.value,
+                    }))
+                  }
+                  placeholder={m.chartDescPlaceholder}
+                />
+              </Field>
+            </div>
 
-          {/* Data entry table */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-2">
-              <Label>{m.chartDataLabel}</Label>
-              <div className="flex items-center gap-1.5">
-                {!isSingleSeries && (
+            {/* Live preview */}
+            <div className={nodeFrameClassName}>
+              <ChartCanvas data={draft} height={190} showHeader={false} />
+            </div>
+
+            {/* Data entry table */}
+            <Field>
+              <div className="flex items-center justify-between gap-2">
+                <FieldTitle>{m.chartDataLabel}</FieldTitle>
+                <div className="flex items-center gap-1.5">
+                  {!isSingleSeries && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={addSeries}
+                    >
+                      <Plus />
+                      {m.chartAddSeries}
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     variant="secondary"
                     size="sm"
-                    onClick={addSeries}
+                    onClick={addRow}
                   >
-                    <Plus className="size-3.5" />
-                    {m.chartAddSeries}
+                    <Plus />
+                    {m.chartAddRow}
                   </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={addRow}
-                >
-                  <Plus className="size-3.5" />
-                  {m.chartAddRow}
-                </Button>
+                </div>
               </div>
-            </div>
 
-            <div className="overflow-x-auto rounded-xl border border-black/[0.08] dark:border-white/[0.1]">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-black/[0.06] bg-black/[0.025] dark:border-white/[0.08] dark:bg-white/[0.04]">
-                    <th className="min-w-28 px-2 py-1.5 text-start text-xs font-medium text-muted-foreground">
-                      {m.chartCategory}
-                    </th>
-                    {visibleSeries.map((s, seriesIndex) => (
-                      <th
-                        key={s.key}
-                        className="min-w-28 px-1.5 py-1.5 text-start"
-                      >
-                        <div className="flex items-center gap-1">
-                          <span
-                            className="size-2.5 shrink-0 rounded-full"
-                            style={{
-                              backgroundColor:
-                                s.color ??
-                                CHART_COLORS[seriesIndex % CHART_COLORS.length],
-                            }}
-                          />
-                          <Input
-                            value={s.label}
-                            onChange={(event) =>
-                              updateSeriesLabel(seriesIndex, event.target.value)
-                            }
-                            aria-label={m.chartSeries}
-                            className="h-7 px-2 text-xs"
-                          />
-                          {!isSingleSeries && draft.series.length > 1 && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-sm"
-                              aria-label={m.deleteBlock}
-                              onClick={() => removeSeries(seriesIndex)}
-                              className="size-6 shrink-0 text-muted-foreground hover:text-destructive"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </Button>
-                          )}
-                        </div>
+              <div className={cn("overflow-x-auto", nodeFrameClassName)}>
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr className="border-b border-black/[0.06] dark:border-white/[0.08]">
+                      <th className="min-w-28 px-3 py-1.5 text-start text-[13px] font-medium text-muted-foreground md:text-[12px]">
+                        {m.chartCategory}
                       </th>
-                    ))}
-                    <th className="w-9 px-1 py-1.5" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {draft.rows.map((row, rowIndex) => (
-                    <tr
-                      key={rowIndex}
-                      className={cn(
-                        rowIndex > 0 &&
-                          "border-t border-black/[0.06] dark:border-white/[0.08]",
-                      )}
-                    >
-                      <td className="px-1.5 py-1.5">
-                        <Input
-                          value={row.label}
-                          onChange={(event) =>
-                            updateRowLabel(rowIndex, event.target.value)
-                          }
-                          aria-label={m.chartCategory}
-                          className="h-8 px-2 text-sm"
-                        />
-                      </td>
-                      {visibleSeries.map((s) => (
-                        <td key={s.key} className="px-1.5 py-1.5">
+                      {visibleSeries.map((s, seriesIndex) => (
+                        <th
+                          key={s.key}
+                          className="min-w-36 px-1.5 py-1.5 text-start font-normal"
+                        >
+                          <div className="flex items-center gap-1">
+                            <span
+                              className="size-2.5 shrink-0 rounded-full"
+                              style={{
+                                backgroundColor:
+                                  s.color ??
+                                  CHART_COLORS[seriesIndex % CHART_COLORS.length],
+                              }}
+                            />
+                            <Input
+                              value={s.label}
+                              onChange={(event) =>
+                                updateSeriesLabel(seriesIndex, event.target.value)
+                              }
+                              aria-label={m.chartSeries}
+                              size="sm"
+                              className="px-2.5 md:px-2.5"
+                            />
+                            {!isSingleSeries && draft.series.length > 1 && (
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={m.deleteBlock}
+                                onClick={() => removeSeries(seriesIndex)}
+                                className="text-muted-foreground hover:text-(--liquid-red)"
+                              >
+                                <Trash2 />
+                              </Button>
+                            )}
+                          </div>
+                        </th>
+                      ))}
+                      <th className="w-9 px-1 py-1.5" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {draft.rows.map((row, rowIndex) => (
+                      <tr
+                        key={rowIndex}
+                        className={cn(
+                          rowIndex > 0 &&
+                            "border-t border-black/[0.06] dark:border-white/[0.08]",
+                        )}
+                      >
+                        <td className="px-1.5 py-1.5">
                           <Input
-                            type="number"
-                            value={String(row.values[s.key] ?? 0)}
+                            value={row.label}
                             onChange={(event) =>
-                              updateCellValue(
-                                rowIndex,
-                                s.key,
-                                event.target.value,
-                              )
+                              updateRowLabel(rowIndex, event.target.value)
                             }
-                            aria-label={s.label}
-                            className="h-8 px-2 text-sm tabular-nums"
+                            aria-label={m.chartCategory}
+                            size="sm"
+                            className="px-2.5 md:px-2.5"
                           />
                         </td>
-                      ))}
-                      <td className="px-1 py-1.5 text-center">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          disabled={draft.rows.length <= 1}
-                          aria-label={m.deleteBlock}
-                          onClick={() => removeRow(rowIndex)}
-                          className="size-7 text-muted-foreground hover:text-destructive"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                        {visibleSeries.map((s) => (
+                          <td key={s.key} className="px-1.5 py-1.5">
+                            <Input
+                              type="number"
+                              value={String(row.values[s.key] ?? 0)}
+                              onChange={(event) =>
+                                updateCellValue(
+                                  rowIndex,
+                                  s.key,
+                                  event.target.value,
+                                )
+                              }
+                              aria-label={s.label}
+                              size="sm"
+                              className="px-2.5 tabular-nums md:px-2.5"
+                            />
+                          </td>
+                        ))}
+                        <td className="px-1 py-1.5 text-center">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-xs"
+                            disabled={draft.rows.length <= 1}
+                            aria-label={m.deleteBlock}
+                            onClick={() => removeRow(rowIndex)}
+                            className="text-muted-foreground hover:text-(--liquid-red)"
+                          >
+                            <Trash2 />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Field>
 
-            <label className="flex cursor-pointer items-center gap-2 pt-1 text-sm text-foreground select-none">
-              <input
-                type="checkbox"
+            <Field orientation="horizontal">
+              <FieldLabel htmlFor={`${id}-legend`}>{m.chartShowLegend}</FieldLabel>
+              <Switch
+                id={`${id}-legend`}
                 checked={draft.showLegend !== false}
-                onChange={(event) =>
-                  setDraft((prev) => ({
-                    ...prev,
-                    showLegend: event.target.checked,
-                  }))
+                onCheckedChange={(showLegend) =>
+                  setDraft((prev) => ({ ...prev, showLegend }))
                 }
-                className="size-4 accent-(--liquid-blue)"
               />
-              {m.chartShowLegend}
-            </label>
-          </div>
-        </div>
+            </Field>
+          </FieldGroup>
+        </DialogBody>
 
         <DialogFooter>
           <DialogClose

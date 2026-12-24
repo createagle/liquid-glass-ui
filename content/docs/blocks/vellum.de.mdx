@@ -184,7 +184,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | Integrierte Symbolleiste rendern |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Benutzerdefinierte Steuerelemente am Ende des scrollbaren Bereichs der Symbolleiste (vor Vollbild) |
 | `showFullscreenButton` | `boolean` | `true` | Vollbild-Schaltfläche am Ende der integrierten Symbolleiste anzeigen |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Vollbildzustand (gesteuert / initial) |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Vollbildzustand (gesteuert / initial); die Glasfläche bleibt erhalten |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Wird bei Änderung des Vollbildzustands aufgerufen |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Aktiviert Uploads und löst Speicherschlüssel auf |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Wie neue Bild- und Diagrammknoten ihre Ressource speichern (mit Adapter); pro Knoten umschaltbar |

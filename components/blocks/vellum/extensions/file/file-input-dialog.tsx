@@ -3,6 +3,12 @@
 import * as React from "react"
 import { storageErrorMessage, type FileStorageAdapter } from "../../storage"
 import { Button } from "@/components/ui/button"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Upload, UploadTrigger } from "@/components/ui/upload"
@@ -49,6 +55,7 @@ function FileInput({
   const [progress, setProgress] = React.useState<number | null>(null)
   const [error, setError] = React.useState("")
   const pending = React.useRef<AbortController | null>(null)
+  const id = React.useId()
   React.useEffect(() => () => pending.current?.abort(), [])
   async function upload(file?: File) {
     if (!file || !adapter || pending.current) return
@@ -90,49 +97,57 @@ function FileInput({
   return (
     <DialogContent className="md:max-w-md">
       <DialogHeader>
-        <DialogTitle>{m.file}</DialogTitle>
+        <DialogTitle>
+          {initialValue ? m.fileDialogUpdateTitle : m.fileDialogTitle}
+        </DialogTitle>
       </DialogHeader>
-      <DialogBody className="space-y-3">
-        <Input
-          aria-label={m.fileUrl}
-          placeholder={m.fileUrlPlaceholder}
-          value={draft.src}
-          disabled={progress !== null}
-          onChange={(event) => {
-            const src = event.target.value
-            setDraft({ src, name: "", mimeType: "", size: 0 })
-          }}
-        />
-        <Input
-          aria-label={m.fileName}
-          placeholder={m.fileNamePlaceholder}
-          value={draft.name}
-          disabled={progress !== null}
-          onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-        />
-        {adapter && (
-          <Upload
-            multiple={false}
-            disabled={progress !== null}
-            value={[]}
-            onFilesAdded={(_items, rawFiles) => {
-              void upload(rawFiles[0])
-            }}
-          >
-            <UploadTrigger
-              size="compact"
-              title={m.fileUpload}
-              description={draft.name || undefined}
-              aria-label={m.fileUpload}
+      <DialogBody>
+        <FieldGroup className="gap-4">
+          <Field>
+            <FieldLabel htmlFor={`${id}-url`}>{m.fileUrl}</FieldLabel>
+            <Input
+              id={`${id}-url`}
+              placeholder={m.fileUrlPlaceholder}
+              value={draft.src}
+              disabled={progress !== null}
+              onChange={(event) => {
+                const src = event.target.value
+                setDraft({ src, name: "", mimeType: "", size: 0 })
+              }}
             />
-          </Upload>
-        )}
-        {progress !== null && <Progress value={progress} />}
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor={`${id}-name`}>{m.fileName}</FieldLabel>
+            <Input
+              id={`${id}-name`}
+              placeholder={m.fileNamePlaceholder}
+              value={draft.name}
+              disabled={progress !== null}
+              onChange={(event) =>
+                setDraft({ ...draft, name: event.target.value })
+              }
+            />
+          </Field>
+          {adapter && (
+            <Upload
+              multiple={false}
+              disabled={progress !== null}
+              value={[]}
+              onFilesAdded={(_items, rawFiles) => {
+                void upload(rawFiles[0])
+              }}
+            >
+              <UploadTrigger
+                size="compact"
+                title={m.fileUpload}
+                description={draft.name || undefined}
+                aria-label={m.fileUpload}
+              />
+            </Upload>
+          )}
+          {progress !== null && <Progress value={progress} />}
+          <FieldError>{error}</FieldError>
+        </FieldGroup>
       </DialogBody>
       <DialogFooter>
         <Button variant="secondary" onClick={() => onOpenChange(false)}>

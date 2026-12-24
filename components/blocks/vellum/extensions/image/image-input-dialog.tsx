@@ -65,7 +65,9 @@ export function ImageInputDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="md:max-w-md">
         <DialogHeader>
-          <DialogTitle>{m.imageDialogTitle}</DialogTitle>
+          <DialogTitle>
+            {initialValue ? m.imageDialogUpdateTitle : m.imageDialogTitle}
+          </DialogTitle>
         </DialogHeader>
         <ImageUpload
           adapter={adapter ?? undefined}

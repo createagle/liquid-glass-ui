@@ -184,7 +184,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | Afficher la barre d'outils intégrée |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Contrôles personnalisés à la fin de la zone défilante de la barre (avant le plein écran) |
 | `showFullscreenButton` | `boolean` | `true` | Afficher le bouton plein écran à l'extrémité de la barre intégrée |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | État plein écran (contrôlé / initial) |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | État plein écran (contrôlé / initial) ; la surface en verre est conservée |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Appelé lorsque l'état plein écran change |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Active les téléversements et résout les clés stockées |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Mode de stockage des ressources des nouveaux nœuds image et diagramme (avec un adaptateur) ; modifiable par nœud |

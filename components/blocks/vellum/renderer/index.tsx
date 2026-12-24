@@ -444,10 +444,9 @@ async function mountChartBlocks(
     node.classList.add(
       "relative",
       "my-3",
-      "rounded-xl",
+      "rounded-(--vellum-radius)",
       "bg-(--vellum-well)",
-      "shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)]",
-      "dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]",
+      "shadow-[var(--vellum-hairline)]",
     )
     const data = parseChartData(node.getAttribute("data-chart-data"))
     const height = clampDiagramHeight(

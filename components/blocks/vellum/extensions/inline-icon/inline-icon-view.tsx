@@ -5,8 +5,7 @@ import * as React from "react"
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react"
 
 import { DynamicIcon, IconPicker } from "@/components/ui/icon-picker"
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
+import { Field, FieldTitle } from "@/components/ui/field"
 import {
   Popover,
   PopoverContent,
@@ -90,12 +89,10 @@ function InlineIconViewBase({
         onValueChange={(next) => updateAttributes({ name: next })}
       />
 
-      <div className="space-y-1.5">
+      <Field>
         <div className="flex items-center justify-between">
-          <Label className="text-xs text-muted-foreground">{m.iconSize}</Label>
-          <span className="font-mono text-xs text-muted-foreground">
-            {size}px
-          </span>
+          <FieldTitle>{m.iconSize}</FieldTitle>
+          <span className="text-muted-foreground tabular-nums">{size}px</span>
         </div>
         <Slider
           min={ICON_MIN_SIZE}
@@ -108,35 +105,19 @@ function InlineIconViewBase({
             })
           }
         />
-      </div>
+      </Field>
 
       <ColorPickerField
         label={m.iconColor}
-        clearLabel={m.colorClear}
-        placeholder={m.colorPlaceholder}
         value={color}
         onValueChange={(next) => updateAttributes({ color: next })}
       />
 
       <ColorPickerField
         label={m.backgroundColor}
-        clearLabel={m.colorClear}
-        placeholder={m.colorPlaceholder}
         value={backgroundColor}
         onValueChange={(next) => updateAttributes({ backgroundColor: next })}
       />
-
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="text-muted-foreground hover:text-foreground"
-          onClick={() => setOpen(false)}
-        >
-          {m.insert}
-        </Button>
-      </div>
     </>
   )
 
@@ -147,7 +128,7 @@ function InlineIconViewBase({
         <PopoverContent
           align="start"
           mobileTitle={m.inlineIcon}
-          className="w-72 md:gap-3 md:p-3"
+          className="w-72"
         >
           {panelContent}
         </PopoverContent>

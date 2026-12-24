@@ -184,7 +184,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | Renderizza la barra strumenti integrata |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Controlli personalizzati alla fine dell'area scorrevole della barra (prima dello schermo intero) |
 | `showFullscreenButton` | `boolean` | `true` | Mostra il pulsante schermo intero alla fine della barra integrata |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Stato schermo intero (controllato / iniziale) |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Stato schermo intero (controllato / iniziale); mantiene la superficie in vetro |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Chiamato quando lo stato schermo intero cambia |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Abilita caricamenti e risolve chiavi salvate |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Come i nuovi nodi immagine e diagramma salvano la propria risorsa (con un adattatore); modificabile per nodo |

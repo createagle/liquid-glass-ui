@@ -4,8 +4,7 @@
 import * as React from "react"
 import { useDocumentTheme } from "../../use-document-theme"
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react"
-import { Loader2, Pencil } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 
 import { cn } from "cn"
@@ -27,6 +26,11 @@ import {
   type FileStorageAdapter,
   type StorageNodeType,
 } from "../../storage"
+import {
+  NodeEditButton,
+  nodeFrameClassName,
+  NodeHeightHandle,
+} from "../node-frame"
 import { clampDiagramHeight, type DiagramNodeConfig } from "./diagram-node"
 import { MindMapNodeViewer } from "./mind-map/mindmap-node-viewer"
 import { PannableSvgViewer } from "./viewer/pannable-svg-view"
@@ -233,26 +237,16 @@ function DiagramViewBase({
       ref={containerRef}
       data-content-type={config.name}
       data-diagram-fullscreen-root=""
-      className="group/diagram relative my-3 rounded-xl bg-(--vellum-well) shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]"
+      className={cn("group/node relative my-3", nodeFrameClassName)}
     >
       {saving && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-xl bg-background/60 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" />
+        <div className="absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-(--vellum-radius) bg-background/60 text-sm text-muted-foreground">
+          <Spinner className="size-4" />
           {m.resourceUploading}
         </div>
       )}
       {editor.isEditable && (data || svg) && (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-sm"
-          aria-label={m.edit}
-          title={m.edit}
-          className="absolute top-2 end-2 z-10"
-          onClick={openDialog}
-        >
-          <Pencil />
-        </Button>
+        <NodeEditButton label={m.edit} onClick={openDialog} />
       )}
       {data && config.name === "mindMap" ? (
         <MindMapNodeViewer data={data} height={height} />
@@ -266,7 +260,7 @@ function DiagramViewBase({
         >
           {loading ? (
             <>
-              <Loader2 className="size-4 animate-spin" />
+              <Spinner className="size-4" />
               {m.diagramLoading}
             </>
           ) : (
@@ -279,7 +273,7 @@ function DiagramViewBase({
           disabled={!editor.isEditable}
           onClick={openDialog}
           className={cn(
-            "flex w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border p-8 text-muted-foreground",
+            "flex w-full flex-col items-center justify-center gap-2 rounded-(--vellum-radius) p-8 text-muted-foreground transition-colors outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
             editor.isEditable && "cursor-pointer hover:bg-(--vellum-well)",
           )}
         >
@@ -292,14 +286,9 @@ function DiagramViewBase({
       )}
 
       {hasContent && editor.isEditable && !isFullscreen && (
-        <div
-          contentEditable={false}
-          role="separator"
-          aria-orientation="horizontal"
-          aria-label={m.diagramResizeHeight}
-          title={m.diagramResizeHeight}
+        <NodeHeightHandle
+          label={m.diagramResizeHeight}
           onPointerDown={startHeightDrag}
-          className="vellum-edit-only absolute bottom-1 left-1/2 h-1.5 w-16 -translate-x-1/2 cursor-ns-resize touch-none rounded-full bg-border opacity-0 transition-opacity group-hover/diagram:opacity-100 hover:bg-muted-foreground/60"
         />
       )}
 

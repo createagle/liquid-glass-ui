@@ -184,7 +184,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | Renderizar a barra de ferramentas integrada |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Controles personalizados no final da área rolável da barra (antes da tela cheia) |
 | `showFullscreenButton` | `boolean` | `true` | Mostrar o botão de tela cheia na extremidade da barra integrada |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Estado de tela cheia (controlado / inicial) |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Estado de tela cheia (controlado / inicial); mantém a superfície de vidro |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Chamado quando o estado de tela cheia muda |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Habilita uploads e resolve chaves armazenadas |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Como novos nós de imagem e diagrama armazenam o recurso (com adaptador); alternável por nó |

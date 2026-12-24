@@ -13,13 +13,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "cn"
 
 import type { VellumMessages } from "../../i18n"
+import { nodeFrameClassName } from "../node-frame"
 
 interface MathSymbol {
   /** LaTeX inserted into the input (cursor lands inside the first `{}`). */
@@ -154,6 +155,7 @@ export function MathInputDialog({
   )
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const isEditing = !!value
+  const id = React.useId()
 
   React.useEffect(() => {
     if (!isOpen || katexReady) return
@@ -213,30 +215,43 @@ export function MathInputDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-3">
+        <FieldGroup className="gap-4">
           {/* Symbol palette */}
           <Tabs defaultValue="common">
-            <TabsList className="w-full">
-              {SYMBOL_GROUPS.map((group) => (
-                <TabsTrigger key={group.key} value={group.key}>
-                  {groupLabels[group.key]}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+            {/* Four labels are wider than a phone in most languages */}
+            <div className="no-scrollbar -m-1 overflow-x-auto p-1">
+              <TabsList className="w-max min-w-full">
+                {SYMBOL_GROUPS.map((group) => (
+                  <TabsTrigger key={group.key} value={group.key}>
+                    {groupLabels[group.key]}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
             {SYMBOL_GROUPS.map((group) => (
               <TabsContent key={group.key} value={group.key}>
-                <div className="flex max-h-32 flex-wrap gap-1 overflow-y-auto rounded-lg border border-border p-2">
+                <div
+                  className={cn(
+                    "flex max-h-32 flex-wrap gap-1 overflow-y-auto p-2",
+                    nodeFrameClassName,
+                  )}
+                >
                   {group.symbols.map((symbol) => (
-                    <button
+                    <Button
                       key={symbol.insert}
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       title={symbol.insert}
                       onClick={() => insertSymbol(symbol.insert)}
-                      className="flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-md px-1.5 text-sm hover:bg-(--vellum-well)"
-                      dangerouslySetInnerHTML={{
-                        __html: renderKatex(symbol.preview ?? symbol.insert),
-                      }}
-                    />
+                      className="h-9 min-w-9 px-2 text-foreground md:h-9 md:min-w-9 md:px-2"
+                    >
+                      <span
+                        dangerouslySetInnerHTML={{
+                          __html: renderKatex(symbol.preview ?? symbol.insert),
+                        }}
+                      />
+                    </Button>
                   ))}
                 </div>
               </TabsContent>
@@ -244,24 +259,25 @@ export function MathInputDialog({
           </Tabs>
 
           {/* LaTeX input */}
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="vellum-math-latex">{m.mathLatexLabel}</Label>
+          <Field>
+            <FieldLabel htmlFor={`${id}-latex`}>{m.mathLatexLabel}</FieldLabel>
             <Textarea
-              id="vellum-math-latex"
+              id={`${id}-latex`}
               ref={textareaRef}
               value={latex}
               onChange={(event) => setLatex(event.target.value)}
               placeholder={m.mathPlaceholder}
               spellCheck={false}
-              className="min-h-20 font-mono text-sm"
+              className="min-h-20 font-mono"
             />
-          </div>
+          </Field>
 
           {/* Live preview */}
           <div
             className={cn(
-              "flex min-h-16 items-center justify-center overflow-x-auto rounded-lg border border-border bg-(--vellum-well) p-3",
-              !latex.trim() && "text-sm text-muted-foreground",
+              "flex min-h-16 items-center justify-center overflow-x-auto p-3",
+              nodeFrameClassName,
+              !latex.trim() && "text-muted-foreground",
             )}
           >
             {latex.trim() ? (
@@ -275,15 +291,17 @@ export function MathInputDialog({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <Field orientation="horizontal">
+            <FieldLabel htmlFor={`${id}-display`}>
+              {m.mathDisplayMode}
+            </FieldLabel>
             <Switch
-              id="vellum-math-display"
+              id={`${id}-display`}
               checked={display}
               onCheckedChange={setDisplay}
             />
-            <Label htmlFor="vellum-math-display">{m.mathDisplayMode}</Label>
-          </div>
-        </div>
+          </Field>
+        </FieldGroup>
 
         <DialogFooter>
           <DialogClose

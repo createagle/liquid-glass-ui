@@ -184,7 +184,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | Отображать встроенную панель инструментов |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Пользовательские элементы в конце прокручиваемой области панели (перед кнопкой полноэкранного режима) |
 | `showFullscreenButton` | `boolean` | `true` | Показывать кнопку полноэкранного режима в конце встроенной панели |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Полноэкранный режим (управляемый / начальный) |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Полноэкранный режим (управляемый / начальный); поверхность остаётся стеклянной |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Вызывается при переключении полноэкранного режима |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Включает загрузку и разрешение ключей хранилища |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Как новые узлы изображений и диаграмм хранят свой ресурс (при наличии адаптера); переключается для каждого узла |

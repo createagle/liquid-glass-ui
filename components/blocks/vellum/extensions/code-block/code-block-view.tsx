@@ -7,7 +7,7 @@ import {
   NodeViewWrapper,
   type ReactNodeViewProps,
 } from "@tiptap/react"
-import { Check, ChevronDown, Trash2 } from "lucide-react"
+import { Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -16,13 +16,16 @@ import {
   CodeBlockCopyButton,
   CodeBlockHeader,
 } from "@/components/ui/code-block"
-import { Input } from "@/components/ui/input"
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import { ScrollArea } from "@/components/ui/scroll-area"
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@/components/ui/combobox"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 import type { VellumMessages } from "../../i18n"
 import { CODE_BLOCK_LANGUAGES, ensureLowlightGrammars } from "./code-block"
@@ -35,8 +38,7 @@ function CodeBlockViewBase({
   updateAttributes,
   messages: m,
 }: ReactNodeViewProps & { messages: VellumMessages }) {
-  const [search, setSearch] = React.useState("")
-  const [languageOpen, setLanguageOpen] = React.useState(false)
+  const mobile = useIsMobile()
 
   const language: string = node.attrs.language || "plaintext"
   const languageClassPrefix: string =
@@ -84,61 +86,48 @@ function CodeBlockViewBase({
     <NodeViewWrapper className="my-3">
       <CodeBlock glass={false} surface="over-glass">
         <CodeBlockHeader contentEditable={false} className="pb-1.5">
-          <Popover
-            open={languageOpen}
-            onOpenChange={(open) => {
-              setLanguageOpen(open)
-              if (open) setSearch("")
-            }}
+          <Combobox<string>
+            items={CODE_BLOCK_LANGUAGES}
+            value={language}
+            // Not `setCodeBlock`: that targets the block holding the caret,
+            // which may be a different one.
+            onValueChange={(next) => next && updateAttributes({ language: next })}
+            autoHighlight
+            messages={{ searchPlaceholder: m.searchLanguage }}
           >
-            <PopoverTrigger
+            <ComboboxTrigger
+              aria-label={`${m.codeLanguage}: ${language}`}
               render={
                 <Button
                   type="button"
                   variant="ghost"
                   size="xs"
-                  aria-label={m.codeLanguage}
-                  className="vellum-edit-interactive -ms-1.5 gap-1 font-mono text-xs text-muted-foreground hover:text-foreground"
-                >
-                  {language}
-                  <ChevronDown className="vellum-edit-only size-3!" />
-                </Button>
+                  className="vellum-edit-interactive -ms-1.5 gap-1 font-mono text-xs text-muted-foreground hover:text-foreground [&_svg]:size-3"
+                />
               }
-            />
-            <PopoverContent align="start" className="w-44 p-1">
-              <Input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={m.searchLanguage}
-                className="mb-1 h-8"
-              />
-              <ScrollArea className="h-56">
-                {CODE_BLOCK_LANGUAGES.filter(
-                  (item) =>
-                    !search ||
-                    item.toLowerCase().startsWith(search.toLowerCase()),
-                ).map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    className="flex w-full cursor-default items-center gap-2 rounded-[7px] px-2 py-1 text-start font-mono text-xs hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)"
-                    onClick={() => {
-                      // Not `setCodeBlock`: that targets the block holding the
-                      // caret, which may be a different one.
-                      updateAttributes({ language: item })
-                      setLanguageOpen(false)
-                    }}
-                  >
-                    <span className="min-w-0 flex-1 truncate">{item}</span>
-                    {item === language && (
-                      <Check className="size-3.5 shrink-0" />
-                    )}
-                  </button>
-                ))}
-              </ScrollArea>
-            </PopoverContent>
-          </Popover>
+            >
+              {language}
+            </ComboboxTrigger>
+            <ComboboxContent mobileTitle={m.codeLanguage} className="w-56">
+              {/* The phone sheet brings its own search field */}
+              {mobile ? null : (
+                <div className="p-1.5 pb-0">
+                  <ComboboxInput
+                    showTrigger={false}
+                    placeholder={m.searchLanguage}
+                  />
+                </div>
+              )}
+              <ComboboxEmpty>{m.slashNoResults}</ComboboxEmpty>
+              <ComboboxList>
+                {(item: string) => (
+                  <ComboboxItem key={item} value={item}>
+                    {item}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
 
           <CodeBlockActions>
             <CodeBlockCopyButton value={node.textContent} />

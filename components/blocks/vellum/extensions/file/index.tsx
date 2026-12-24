@@ -7,6 +7,8 @@ import {
   type NodeViewProps,
 } from "@tiptap/react"
 import { FileText, Pencil } from "lucide-react"
+import { cn } from "cn"
+
 import { Button } from "@/components/ui/button"
 import type { FileStorageAdapter } from "../../storage"
 import type { VellumMessages } from "../../i18n"
@@ -14,6 +16,7 @@ import {
   BLOCK_NODE_EDIT_EVENT,
   useBlockNodeEvent,
 } from "../../blocks/block-node-events"
+import { nodeFrameClassName } from "../node-frame"
 import { FileNode, type Attachment } from "./schema"
 import { FilePreviewDialog } from "./file-preview-dialog"
 import { FileInputDialog } from "./file-input-dialog"
@@ -37,10 +40,10 @@ function FileView({
   useBlockNodeEvent(wrapperRef, BLOCK_NODE_EDIT_EVENT, () => setEdit(true))
   return (
     <NodeViewWrapper ref={wrapperRef} contentEditable={false}>
-      <div className="flex items-center gap-2 rounded-xl bg-(--vellum-well) p-3 text-foreground shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]">
+      <div className={cn("flex items-center gap-2 p-3", nodeFrameClassName)}>
         <Button
           variant="ghost"
-          className="h-auto min-w-0 flex-1 justify-start rounded-lg text-foreground"
+          className="min-w-0 flex-1 justify-start text-foreground"
           onClick={() => setPreview(true)}
         >
           <FileText />
@@ -51,7 +54,8 @@ function FileView({
             variant="ghost"
             size="icon-sm"
             className="text-muted-foreground"
-            aria-label={m.update}
+            aria-label={m.edit}
+            title={m.edit}
             onClick={() => setEdit(true)}
           >
             <Pencil />

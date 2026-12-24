@@ -14,6 +14,10 @@
   /* Over-Glass well: a flat translucent fill that reads on glass and on
      opaque surfaces alike (same values as the library's Over-Glass Card). */
   --vellum-well: rgba(0, 0, 0, 0.04);
+  /* Outline of block frames (diagrams, embeds, files …), as a box-shadow. */
+  --vellum-hairline: 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  /* Corners of the same frames; equals `rounded-xl`. */
+  --vellum-radius: calc(var(--radius, 0.625rem) * 1.4);
   --vellum-blue: #0088ff;
   --vellum-green: #34c759;
   --vellum-orange: #ff8d28;
@@ -26,6 +30,7 @@
 
 .dark {
   --vellum-well: rgba(255, 255, 255, 0.06);
+  --vellum-hairline: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
   --vellum-blue: #0091ff;
   --vellum-green: #30d158;
   --vellum-orange: #ff9f0a;
@@ -411,8 +416,8 @@
    brings its own chrome. */
 [data-slot="vellum"] .vellum-content > pre {
   background: var(--vellum-well);
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
+  border-radius: var(--vellum-radius);
+  box-shadow: var(--vellum-hairline);
   padding: 0.875rem 1rem;
   margin: 0.5rem 0;
   overflow-x: auto;
@@ -462,7 +467,7 @@
 [data-slot="vellum"] .vellum-content img {
   max-width: 100%;
   height: auto;
-  border-radius: 0.6rem;
+  border-radius: var(--vellum-radius);
   display: block;
   margin: 0.5rem 0;
 }
@@ -502,7 +507,7 @@
   margin: 0.5rem 0;
   padding: 0.75rem 1rem;
   border: 1px dashed var(--destructive);
-  border-radius: 0.6rem;
+  border-radius: var(--vellum-radius);
   background: var(--vellum-well);
   color: var(--muted-foreground);
   font-size: 0.875rem;
@@ -538,7 +543,7 @@
 }
 
 [data-slot="vellum"] .node-chart.ProseMirror-selectednode {
-  border-radius: 0.75rem;
+  border-radius: var(--vellum-radius);
   background: transparent;
   outline: 2px solid var(--liquid-blue);
   outline-offset: 2px;
@@ -575,6 +580,13 @@
   pointer-events: none;
 }
 
+[data-slot="vellum"]
+  .vellum-content[contenteditable="false"]
+  .vellum-edit-interactive
+  svg {
+  display: none;
+}
+
 /* Task checkboxes are display-only outside the editor. */
 [data-slot="vellum"]
   .vellum-content[contenteditable="false"]
@@ -602,8 +614,8 @@
 [data-slot="vellum"].vellum-renderer [data-content-type="mermaid"] {
   margin: 0.75rem 0;
   padding: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: var(--vellum-radius);
+  box-shadow: var(--vellum-hairline);
   background: var(--vellum-well);
   overflow-x: auto;
 }
@@ -1066,19 +1078,9 @@
   ) {
   position: relative;
   margin: 0.75rem 0;
-  border-radius: 0.75rem;
+  border-radius: var(--vellum-radius);
   background: var(--vellum-well);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08);
-}
-
-.dark
-  [data-slot="vellum"].vellum-renderer
-  :is(
-    [data-content-type="excalidraw"],
-    [data-content-type="mindMap"],
-    [data-content-type="drawio"]
-  ) {
-  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  box-shadow: var(--vellum-hairline);
 }
 
 /* Embed blocks (bilibili / YouTube / Figma …) in the static renderer: the
@@ -1087,8 +1089,8 @@
 [data-slot="vellum"].vellum-renderer [data-content-type="embed"] {
   margin: 0.75rem 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  border-radius: var(--vellum-radius);
+  box-shadow: var(--vellum-hairline);
   background: var(--vellum-well);
 }
 
@@ -1187,7 +1189,7 @@
   position: absolute;
   display: grid;
   place-items: center;
-  border-radius: 4px;
+  border-radius: 9999px;
   border: 1px solid var(--border);
   background: var(--background);
   color: var(--muted-foreground);
@@ -1197,6 +1199,9 @@
     background 0.12s ease,
     border-color 0.12s ease,
     color 0.12s ease;
+}
+.vellum-table-grip:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--liquid-blue) 45%, transparent);
 }
 .vellum-table-grip:hover,
 .vellum-table-grip.vellum-table-grip-active {
@@ -1240,7 +1245,7 @@
   min-width: 0;
   height: 34px;
   padding: 0 1rem;
-  border-radius: 0.75rem;
+  border-radius: var(--vellum-radius);
   color: var(--foreground);
   font-size: 15px;
   font-weight: 500;

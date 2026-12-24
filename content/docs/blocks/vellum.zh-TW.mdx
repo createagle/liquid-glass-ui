@@ -185,7 +185,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | 是否算繪內置工具欄 |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | 放在工具欄滾動區末尾（全螢幕按鈕前）的自訂按鈕或控制項 |
 | `showFullscreenButton` | `boolean` | `true` | 是否在內置工具欄最右側顯示全螢幕按鈕 |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | 全螢幕狀態（受控 / 初始值） |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | 全螢幕狀態（受控 / 初始值），全螢幕後仍為玻璃表面 |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | 切換全螢幕狀態時呼叫 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 啓用上傳並解析存儲標識 |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 有適配器時新建圖片與圖表節點的資源存儲方式，可逐個節點切換 |

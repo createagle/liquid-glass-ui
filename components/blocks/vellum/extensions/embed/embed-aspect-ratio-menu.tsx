@@ -6,19 +6,24 @@ import * as React from "react"
 import type { Editor } from "@tiptap/core"
 import type { Node as PMNode } from "@tiptap/pm/model"
 
-import { useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { cn } from "cn"
 
+import { ChoiceChips } from "../../controls/choice-chips"
+import { MenuForm } from "../../controls/menu-parts"
 import type { VellumMessages } from "../../i18n"
 import { normalizeEmbedAspectRatio } from "./embed-sizing"
 
-const ASPECT_RATIO_PRESETS = [
-  { label: "16:9", value: "16 / 9" },
-  { label: "4:3", value: "4 / 3" },
-  { label: "1:1", value: "1 / 1" },
-  { label: "9:16", value: "9 / 16" },
-] as const
+const ASPECT_RATIO_PRESETS = ["16:9", "4:3", "1:1", "9:16"] as const
+
+/** The stored number back as the preset it came from ("16:9", not "1.7778"). */
+function presetOf(ratio: string) {
+  return (
+    ASPECT_RATIO_PRESETS.find(
+      (preset) => normalizeEmbedAspectRatio(preset) === ratio,
+    ) ?? null
+  )
+}
 
 export interface EmbedAspectRatioItemsProps {
   editor: Editor
@@ -27,10 +32,10 @@ export interface EmbedAspectRatioItemsProps {
   messages: VellumMessages
 }
 
+// No `.focus()`: it would leave the menu and open the phone keyboard
 function setAspectRatio(editor: Editor, pos: number, value: string | null) {
   editor
     .chain()
-    .focus()
     .command(({ tr }) => {
       tr.setNodeAttribute(pos, "aspectRatio", value)
       return true
@@ -45,20 +50,22 @@ export function EmbedAspectRatioItems({
   pos,
   messages: m,
 }: EmbedAspectRatioItemsProps) {
-  const isMobile = useIsMobile()
   const currentRatio = normalizeEmbedAspectRatio(node.attrs.aspectRatio) ?? ""
-  const [draft, setDraft] = React.useState(currentRatio)
+  const preset = presetOf(currentRatio)
+  const currentText = preset ?? currentRatio
+  const [draft, setDraft] = React.useState(currentText)
 
   const [currentRatioSnapshot, setcurrentRatioSnapshot] = React.useState<
     readonly unknown[] | null
   >(null)
   if (currentRatioSnapshot?.[0] !== currentRatio) {
     setcurrentRatioSnapshot([currentRatio])
-    setDraft(currentRatio)
+    setDraft(currentText)
   }
 
   const commitDraft = () => {
     const value = draft.trim()
+    if (value === currentText) return
     if (!value) {
       setAspectRatio(editor, pos, null)
       return
@@ -66,50 +73,26 @@ export function EmbedAspectRatioItems({
 
     const normalized = normalizeEmbedAspectRatio(value)
     if (!normalized) {
-      setDraft(currentRatio)
+      setDraft(currentText)
       return
     }
     setAspectRatio(editor, pos, normalized)
   }
 
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-2",
-        isMobile ? "px-3 py-2.5" : "w-56 p-1.5",
-      )}
-      onClick={(event) => event.stopPropagation()}
-    >
-      <div
-        className={cn(
-          "text-xs font-medium text-muted-foreground",
-          isMobile && "text-[16px]/[21px] text-foreground",
-        )}
-      >
-        {m.embedAspectRatio}
-      </div>
-      <div className="grid grid-cols-4 gap-1">
-        {ASPECT_RATIO_PRESETS.map((preset) => {
-          const active =
-            currentRatio === normalizeEmbedAspectRatio(preset.value)
-          return (
-            <button
-              key={preset.label}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setAspectRatio(editor, pos, preset.value)}
-              className={cn(
-                "h-8 rounded-md border border-border px-1 text-xs text-foreground transition-colors hover:bg-(--vellum-well)",
-                active && "border-(--liquid-blue) bg-(--vellum-well)",
-              )}
-            >
-              {preset.label}
-            </button>
-          )
-        })}
-      </div>
-      <div className="flex items-center gap-1.5">
+    <MenuForm>
+      <ChoiceChips
+        label={m.embedAspectRatio}
+        items={ASPECT_RATIO_PRESETS.map((value) => ({ value, label: value }))}
+        value={preset}
+        onValueChange={(value) =>
+          setAspectRatio(editor, pos, normalizeEmbedAspectRatio(value))
+        }
+        className="grid-cols-4"
+      />
+      <div className="flex items-center gap-2">
         <Input
+          size="sm"
           value={draft}
           aria-label={m.embedAspectRatioCustom}
           placeholder={m.embedAspectRatioPlaceholder}
@@ -121,17 +104,19 @@ export function EmbedAspectRatioItems({
             }
           }}
           onBlur={commitDraft}
-          className="h-8 min-w-0 text-xs"
         />
-        <button
-          type="button"
-          disabled={!currentRatio}
-          onClick={() => setAspectRatio(editor, pos, null)}
-          className="shrink-0 text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
-        >
-          {m.embedAspectRatioAuto}
-        </button>
+        {currentRatio && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            className="text-muted-foreground"
+            onClick={() => setAspectRatio(editor, pos, null)}
+          >
+            {m.embedAspectRatioAuto}
+          </Button>
+        )}
       </div>
-    </div>
+    </MenuForm>
   )
 }

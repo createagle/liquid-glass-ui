@@ -11,6 +11,7 @@ import {
 import { ChevronRight } from "lucide-react"
 import { cn } from "cn"
 
+import { Button } from "@/components/ui/button"
 import { useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
 
 import type { VellumMessages } from "../../i18n"
@@ -59,12 +60,14 @@ function ToggleView({
       }
     >
       <div className="absolute start-3 top-3 z-10" contentEditable={false}>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           aria-label={expanded ? m.toggleCollapse : m.toggleExpand}
           aria-expanded={expanded}
           aria-controls={bodyId}
-          className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-(--vellum-well) hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="size-9 text-muted-foreground hover:text-foreground md:size-9"
           onClick={() => {
             const pos = getPos()
             if (expanded && typeof pos === "number") {
@@ -80,7 +83,7 @@ function ToggleView({
               expanded ? "rotate-90" : "rtl:rotate-180",
             )}
           />
-        </button>
+        </Button>
       </div>
       <div id={bodyId} className="vellum-toggle-content">
         <NodeViewContent />

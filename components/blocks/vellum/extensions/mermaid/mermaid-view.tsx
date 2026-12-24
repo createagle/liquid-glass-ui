@@ -8,7 +8,6 @@ import {
   NodeViewWrapper,
   type ReactNodeViewProps,
 } from "@tiptap/react"
-import { TriangleAlert } from "lucide-react"
 
 import { cn } from "cn"
 
@@ -17,6 +16,7 @@ import {
   useBlockNodeEvent,
 } from "../../blocks/block-node-events"
 import type { VellumMessages } from "../../i18n"
+import { NodeEditButton, NodeError, nodeFrameClassName } from "../node-frame"
 import { MermaidInputDialog } from "./mermaid-input-dialog"
 
 import { renderMermaidSvg } from "./render"
@@ -72,46 +72,21 @@ function MermaidViewBase({
     <NodeViewWrapper
       ref={rootRef}
       data-content-type="mermaid"
-      className="group/mermaid relative my-3 rounded-xl bg-(--vellum-well) shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] dark:shadow-[0_0_0_0.5px_rgba(255,255,255,0.1)]"
+      className={cn("relative my-3", nodeFrameClassName)}
     >
       {/* Legacy text content needs a contentDOM, but only the rendered SVG is visible. */}
       <NodeViewContent hidden aria-hidden="true" />
+      {editor.isEditable && (
+        <NodeEditButton label={m.edit} onClick={openEditor} />
+      )}
+      {error && <NodeError title={m.mermaidError} detail={error} />}
       <div
-        role={editor.isEditable ? "button" : undefined}
-        tabIndex={editor.isEditable ? 0 : undefined}
-        aria-label={editor.isEditable ? m.mermaidDialogUpdateTitle : undefined}
-        onClick={openEditor}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault()
-            openEditor()
-          }
-        }}
+        ref={containerRef}
         className={cn(
-          "rounded-lg outline-none",
-          editor.isEditable &&
-            "cursor-pointer hover:bg-(--vellum-well) focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/45",
+          "flex justify-center overflow-x-auto p-4 [&_svg]:max-w-full",
+          error && "hidden",
         )}
-      >
-        {error ? (
-          <div className="flex items-start gap-2 p-4 text-sm text-destructive">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-            <div className="min-w-0">
-              <div className="font-medium">{m.mermaidError}</div>
-              <pre className="mt-1 overflow-x-auto text-xs whitespace-pre-wrap opacity-80">
-                {error}
-              </pre>
-            </div>
-          </div>
-        ) : null}
-        <div
-          ref={containerRef}
-          className={cn(
-            "flex justify-center overflow-x-auto p-4 [&_svg]:max-w-full",
-            error && "hidden",
-          )}
-        />
-      </div>
+      />
       <MermaidInputDialog
         value={code}
         isOpen={dialogOpen}

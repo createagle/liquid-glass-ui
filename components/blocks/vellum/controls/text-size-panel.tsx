@@ -6,12 +6,13 @@ import type { Editor } from "@tiptap/core"
 import { useEditorState } from "@tiptap/react"
 
 import { Button } from "@/components/ui/button"
+import { Field, FieldTitle } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { cn } from "cn"
 import type { VellumMessages } from "../i18n"
+import { ChoiceChips } from "./choice-chips"
 
 /** Preset font sizes (px) shown as quick-pick chips. */
-const FONT_SIZE_PRESETS = [12, 14, 16, 18, 20, 24, 30, 36]
+const FONT_SIZE_PRESETS = ["12", "14", "16", "18", "20", "24", "30", "36"]
 /** Preset line-height multipliers (unitless, inherits nicely on inline spans). */
 const LINE_HEIGHT_PRESETS = ["1", "1.15", "1.5", "1.75", "2"]
 
@@ -21,7 +22,7 @@ export interface TextSizeFieldProps {
 }
 
 /** Parse a positive CSS number such as "16px" or "1.5". */
-function parsePx(value: unknown): number | null {
+function parsePositive(value: unknown): number | null {
   if (typeof value !== "string" && typeof value !== "number") return null
   const n = Number.parseFloat(String(value))
   return Number.isFinite(n) && n > 0 ? n : null
@@ -42,7 +43,7 @@ function useTextSizeState(editor: Editor): TextSizeState {
         }
         const attrs = currentEditor.getAttributes("textStyle")
         return {
-          fontSize: parsePx(attrs.fontSize),
+          fontSize: parsePositive(attrs.fontSize),
           lineHeight: (attrs.lineHeight as string | undefined) ?? "",
         }
       },
@@ -50,7 +51,7 @@ function useTextSizeState(editor: Editor): TextSizeState {
   )
 }
 
-// No `.focus()` in these: on desktop the panel lives inside a Radix Popover
+// No `.focus()` in these: on desktop the panel lives inside a Popover
 // that closes on focus-out, so refocusing the editor on every change would
 // shut the popover mid-interaction. ProseMirror keeps the selection while
 // blurred, so the commands still apply to the selected text.
@@ -76,166 +77,121 @@ function sanitizeDecimalInput(value: string): string {
   return fraction.length > 0 ? `${integer}.${fraction.join("")}` : integer
 }
 
-function parseInputNumber(value: string): number | null {
-  const n = Number.parseFloat(value)
-  return Number.isFinite(n) && n > 0 ? n : null
+/** One setting: name, exact value and reset on the first row, presets below. */
+function SizeSetting({
+  label,
+  placeholder,
+  unit,
+  resetLabel,
+  presets,
+  columns,
+  value,
+  onValueChange,
+}: {
+  label: string
+  placeholder: string
+  unit?: string
+  resetLabel: string
+  presets: readonly string[]
+  columns: string
+  /** Current value as text; empty while the default applies. */
+  value: string
+  onValueChange: (value: number | null) => void
+}) {
+  // Local draft so typing in the input doesn't dispatch on every keystroke;
+  // kept in sync when the selection's value changes elsewhere.
+  const [draft, setDraft] = React.useState(value)
+  const [valueSnapshot, setValueSnapshot] = React.useState(value)
+  if (valueSnapshot !== value) {
+    setValueSnapshot(value)
+    setDraft(value)
+  }
+
+  const commitDraft = () => {
+    if (draft.trim() !== value) onValueChange(parsePositive(draft))
+  }
+
+  return (
+    <Field>
+      <div className="flex min-h-9 items-center gap-2 md:min-h-7">
+        <FieldTitle className="me-auto min-w-0">{label}</FieldTitle>
+        {value && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            className="text-muted-foreground"
+            onClick={() => onValueChange(null)}
+          >
+            {resetLabel}
+          </Button>
+        )}
+        <Input
+          size="sm"
+          value={draft}
+          placeholder="–"
+          title={placeholder}
+          inputMode="decimal"
+          aria-label={label}
+          onChange={(event) =>
+            setDraft(sanitizeDecimalInput(event.target.value))
+          }
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault()
+              commitDraft()
+            }
+          }}
+          onBlur={commitDraft}
+          className="w-16 text-center tabular-nums"
+        />
+        {unit && (
+          <span className="shrink-0 text-muted-foreground">{unit}</span>
+        )}
+      </div>
+      <ChoiceChips
+        label={label}
+        items={presets.map((preset) => ({ value: preset, label: preset }))}
+        value={presets.includes(value) ? value : null}
+        onValueChange={(next) => onValueChange(parsePositive(next))}
+        className={columns}
+      />
+    </Field>
+  )
 }
 
 /**
  * Font-size + line-height controls for the current selection. Both ride the
  * `textStyle` mark (`@tiptap/extension-text-style`'s FontSize / LineHeight),
  * so they apply to the selected text (or, on a collapsed cursor, to the next
- * typed characters). This panel is used by the toolbar popover/drawer and the
- * selection bubble menu.
+ * typed characters). Content of the toolbar and selection bubble menu popovers.
  */
 export function TextSizeField({ editor, messages: m }: TextSizeFieldProps) {
   const state = useTextSizeState(editor)
 
-  // Local draft so typing in the input doesn't dispatch on every keystroke;
-  // kept in sync when the selection's font size changes elsewhere.
-  const [draft, setDraft] = React.useState("")
-  const [lineHeightDraft, setLineHeightDraft] = React.useState("")
-  const [state_fontSizeSnapshot, setstate_fontSizeSnapshot] = React.useState<
-    readonly unknown[] | null
-  >(null)
-  if (state_fontSizeSnapshot?.[0] !== state.fontSize) {
-    setstate_fontSizeSnapshot([state.fontSize])
-    setDraft(state.fontSize != null ? String(state.fontSize) : "")
-  }
-
-  const [state_lineHeightSnapshot, setstate_lineHeightSnapshot] =
-    React.useState<readonly unknown[] | null>(null)
-  if (state_lineHeightSnapshot?.[0] !== state.lineHeight) {
-    setstate_lineHeightSnapshot([state.lineHeight])
-    setLineHeightDraft(state.lineHeight)
-  }
-
-  const commitDraft = () => {
-    const trimmed = draft.trim()
-    if (!trimmed) {
-      applyFontSize(editor, null)
-      return
-    }
-    applyFontSize(editor, parseInputNumber(trimmed))
-  }
-
-  const commitLineHeightDraft = () => {
-    applyLineHeight(
-      editor,
-      parseInputNumber(lineHeightDraft)?.toString() ?? null,
-    )
-  }
-
   return (
-    <div className="flex flex-col gap-3">
-      {/* Font size */}
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-muted-foreground">
-            {m.fontSize}
-          </span>
-          <div className="flex min-w-0 items-center gap-1.5">
-            <Input
-              value={draft}
-              placeholder={m.fontSizePlaceholder}
-              inputMode="decimal"
-              onChange={(event) =>
-                setDraft(sanitizeDecimalInput(event.target.value))
-              }
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault()
-                  commitDraft()
-                }
-              }}
-              onBlur={commitDraft}
-              className="h-8 w-16"
-              aria-label={m.fontSize}
-            />
-            <span className="shrink-0 text-xs text-muted-foreground">px</span>
-            <button
-              type="button"
-              className="shrink-0 text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
-              disabled={state.fontSize == null}
-              onClick={() => applyFontSize(editor, null)}
-            >
-              {m.sizeDefault}
-            </button>
-          </div>
-        </div>
-        <div className="grid grid-cols-4 gap-1">
-          {FONT_SIZE_PRESETS.map((px) => (
-            <Button
-              key={px}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => applyFontSize(editor, px)}
-              className={cn(
-                "h-7 px-0 font-normal",
-                state.fontSize === px &&
-                  "border-(--liquid-blue) bg-(--vellum-well) text-foreground",
-              )}
-            >
-              {px}
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      {/* Line height */}
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-muted-foreground">
-            {m.lineHeight}
-          </span>
-          <div className="flex min-w-0 items-center gap-1.5">
-            <Input
-              value={lineHeightDraft}
-              placeholder={m.lineHeightPlaceholder}
-              inputMode="decimal"
-              onChange={(event) =>
-                setLineHeightDraft(sanitizeDecimalInput(event.target.value))
-              }
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault()
-                  commitLineHeightDraft()
-                }
-              }}
-              onBlur={commitLineHeightDraft}
-              className="h-8 w-16"
-              aria-label={m.lineHeight}
-            />
-            <button
-              type="button"
-              className="shrink-0 text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
-              disabled={!state.lineHeight}
-              onClick={() => applyLineHeight(editor, null)}
-            >
-              {m.sizeDefault}
-            </button>
-          </div>
-        </div>
-        <div className="grid grid-cols-5 gap-1">
-          {LINE_HEIGHT_PRESETS.map((value) => (
-            <Button
-              key={value}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => applyLineHeight(editor, value)}
-              className={cn(
-                "h-7 px-0 font-normal",
-                state.lineHeight === value &&
-                  "border-(--liquid-blue) bg-(--vellum-well) text-foreground",
-              )}
-            >
-              {value}
-            </Button>
-          ))}
-        </div>
-      </div>
+    <div className="flex flex-col gap-4">
+      <SizeSetting
+        label={m.fontSize}
+        placeholder={m.fontSizePlaceholder}
+        unit="px"
+        resetLabel={m.sizeDefault}
+        presets={FONT_SIZE_PRESETS}
+        columns="grid-cols-4"
+        value={state.fontSize === null ? "" : String(state.fontSize)}
+        onValueChange={(value) => applyFontSize(editor, value)}
+      />
+      <SizeSetting
+        label={m.lineHeight}
+        placeholder={m.lineHeightPlaceholder}
+        resetLabel={m.sizeDefault}
+        presets={LINE_HEIGHT_PRESETS}
+        columns="grid-cols-5"
+        value={state.lineHeight}
+        onValueChange={(value) =>
+          applyLineHeight(editor, value === null ? null : String(value))
+        }
+      />
     </div>
   )
 }

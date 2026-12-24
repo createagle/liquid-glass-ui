@@ -8,10 +8,6 @@ import { useEditorState } from "@tiptap/react"
 import { BubbleMenu, type BubbleMenuProps } from "@tiptap/react/menus"
 import {
   ALargeSmall,
-  AlignCenter,
-  AlignJustify,
-  AlignLeft,
-  AlignRight,
   Baseline,
   Bold,
   ChevronDown,
@@ -23,23 +19,13 @@ import {
   Underline,
 } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import { Input } from "@/components/ui/input"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { cn } from "cn"
 import {
   LiquidOpaqueSurface,
@@ -49,7 +35,19 @@ import {
   useInheritedGlass,
 } from "@/components/ui/liquid-surface"
 import type { VellumMessages } from "../i18n"
+import {
+  ColorIcon,
+  FormatButton,
+  FormatPanel,
+  FormatSeparator,
+  FormatTooltip,
+  LinkForm,
+  type FormatButtonProps,
+} from "./format-controls"
 import { useHorizontalScroll } from "./use-horizontal-scroll"
+import { activeTextAlignment, getTextAlignments } from "../blocks/alignments"
+import { normalizeColor } from "../controls/color"
+import { renderMenuChoices } from "../controls/menu-parts"
 import {
   BackgroundColorField,
   TextColorField,
@@ -86,30 +84,22 @@ const shouldShow: BubbleMenuProps["shouldShow"] = (props) => {
  * 普通格式按钮阻止 mousedown 转移焦点；作为浮层触发器时，交由
  * DropdownMenu / Popover 管理焦点，操作仍使用编辑器保留的选区。
  */
-function BubbleButton({
-  label,
-  active = false,
-  className,
-  ...props
-}: React.ComponentProps<typeof Button> & { label: string; active?: boolean }) {
+function BubbleButton(props: FormatButtonProps) {
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
+    <FormatButton
       tabIndex={-1}
-      aria-label={label}
-      title={label}
-      aria-pressed={active}
       onMouseDown={(event) => event.preventDefault()}
-      className={cn(
-        "flex h-7 min-w-7 cursor-pointer items-center justify-center gap-1 rounded-full px-1.5 text-[13px] text-foreground/80 transition-colors hover:bg-black/[0.06] hover:text-foreground dark:hover:bg-white/[0.1] [&_svg]:size-4 [&_svg]:shrink-0",
-        active &&
-          "bg-(--liquid-blue) text-white hover:bg-(--liquid-blue) hover:text-white active:bg-(--liquid-blue-pressed)",
-        className,
-      )}
       {...props}
     />
+  )
+}
+
+/** 直接切换格式的按钮；打开浮层的按钮见下方各 Trigger。 */
+function BubbleToggle(props: FormatButtonProps) {
+  return (
+    <FormatTooltip label={props.label} side="top">
+      <BubbleButton {...props} />
+    </FormatTooltip>
   )
 }
 
@@ -133,7 +123,6 @@ export function SelectionBubbleMenu({
     | "bgColor"
     | "textSize"
   >(null)
-  const [linkUrl, setLinkUrl] = React.useState("")
   const scrollRef = useHorizontalScroll<HTMLDivElement>()
 
   // 为虚拟选区补充真实 DOM 上下文，让 Floating UI 识别编辑器的裁剪祖先。
@@ -203,16 +192,17 @@ export function SelectionBubbleMenu({
         isUnderline: editor.isActive("underline"),
         isStrike: editor.isActive("strike"),
         isCode: editor.isActive("code"),
-        hasTextColor: Boolean(editor.getAttributes("textStyle").color),
-        hasBackgroundColor: editor.isActive("highlight"),
+        textColor: normalizeColor(editor.getAttributes("textStyle").color),
+        backgroundColor: normalizeColor(
+          editor.getAttributes("highlight").color,
+        ),
+        hasHighlight: editor.isActive("highlight"),
         hasTextSize: Boolean(
           editor.getAttributes("textStyle").fontSize ||
           editor.getAttributes("textStyle").lineHeight,
         ),
         isLink: editor.isActive("link"),
-        isAlignCenter: editor.isActive({ textAlign: "center" }),
-        isAlignRight: editor.isActive({ textAlign: "right" }),
-        isAlignJustify: editor.isActive({ textAlign: "justify" }),
+        textAlign: activeTextAlignment(editor),
         linkHref:
           (editor.getAttributes("link").href as string | undefined) ?? "",
       }
@@ -232,70 +222,61 @@ export function SelectionBubbleMenu({
   const currentBlock =
     turnIntoItems.find((item) => item.isActive(editor)) ?? turnIntoItems[0]
 
-  const alignments = [
-    { value: "left", label: m.alignLeft, icon: AlignLeft, active: true },
-    {
-      value: "center",
-      label: m.alignCenter,
-      icon: AlignCenter,
-      active: state?.isAlignCenter ?? false,
-    },
-    {
-      value: "right",
-      label: m.alignRight,
-      icon: AlignRight,
-      active: state?.isAlignRight ?? false,
-    },
-    {
-      value: "justify",
-      label: m.alignJustify,
-      icon: AlignJustify,
-      active: state?.isAlignJustify ?? false,
-    },
-  ]
-  const currentAlignment =
-    alignments.slice(1).find((alignment) => alignment.active) ?? alignments[0]
+  const alignments = getTextAlignments(m)
+  const textAlign = state?.textAlign ?? "left"
+  const AlignmentIcon = (
+    alignments.find((item) => item.value === textAlign) ?? alignments[0]
+  ).icon
 
-  const applyLink = () => {
-    const href = linkUrl.trim()
-    if (href) {
-      editor.chain().extendMarkRange("link").setLink({ href }).run()
-    } else {
-      editor.chain().extendMarkRange("link").unsetLink().run()
-    }
-    setPanel(null)
-  }
-
-  const setPopupOpen = (next: Exclude<typeof panel, null>, open: boolean) => {
-    if (open && next === "link") setLinkUrl(state?.linkHref ?? "")
+  const setPopupOpen = (next: Exclude<typeof panel, null>, open: boolean) =>
     setPanel(open ? next : null)
-  }
   const restoreFocus = () => (editor.isDestroyed ? false : editor.view.dom)
   const forms = [
     {
       key: "textColor" as const,
       label: m.textColor,
-      icon: Baseline,
-      active: state?.hasTextColor,
+      icon: <ColorIcon icon={Baseline} color={state?.textColor} />,
+      active: Boolean(state?.textColor),
       content: <TextColorField editor={editor} messages={m} />,
     },
     {
       key: "bgColor" as const,
       label: m.backgroundColor,
-      icon: Highlighter,
-      active: state?.hasBackgroundColor,
+      icon: <ColorIcon icon={Highlighter} color={state?.backgroundColor} />,
+      active: state?.hasHighlight,
       content: <BackgroundColorField editor={editor} messages={m} />,
     },
     {
       key: "textSize" as const,
       label: m.textSize,
-      icon: ALargeSmall,
+      icon: <ALargeSmall />,
       active: state?.hasTextSize,
       content: <TextSizeField editor={editor} messages={m} />,
+    },
+    {
+      key: "link" as const,
+      label: m.link,
+      icon: <Link2 />,
+      active: state?.isLink,
+      content: (
+        <LinkForm
+          href={state?.linkHref ?? ""}
+          messages={m}
+          onApply={(href) => {
+            editor.chain().extendMarkRange("link").setLink({ href }).run()
+            setPanel(null)
+          }}
+          onRemove={() => {
+            editor.chain().extendMarkRange("link").unsetLink().run()
+            setPanel(null)
+          }}
+        />
+      ),
     },
   ]
 
   return (
+    <TooltipProvider delay={300}>
     <BubbleMenu
       editor={editor}
       pluginKey="selectionBubbleMenu"
@@ -325,15 +306,21 @@ export function SelectionBubbleMenu({
           open={panel === "turnInto"}
           onOpenChange={(open) => setPopupOpen("turnInto", open)}
         >
-          <DropdownMenuTrigger
-            render={
-              <BubbleButton label={m.turnInto} active={panel === "turnInto"} />
-            }
-          >
-            <currentBlock.icon />
-            <span className="max-w-20 truncate">{currentBlock.label}</span>
-            <ChevronDown className="size-3!" />
-          </DropdownMenuTrigger>
+          <FormatTooltip label={m.turnInto} side="top">
+            <DropdownMenuTrigger
+              render={
+                <BubbleButton
+                  label={`${m.turnInto}: ${currentBlock.label}`}
+                  size="sm"
+                  className="gap-1 px-2 font-normal md:px-2"
+                />
+              }
+            >
+              <currentBlock.icon />
+              <span className="max-w-20 truncate">{currentBlock.label}</span>
+              <ChevronDown className="size-3!" />
+            </DropdownMenuTrigger>
+          </FormatTooltip>
           <DropdownMenuContent
             title={m.turnInto}
             side="top"
@@ -352,172 +339,105 @@ export function SelectionBubbleMenu({
             })}
           </DropdownMenuContent>
         </DropdownMenu>
-        <div className="mx-0.5 h-4 w-px shrink-0 bg-black/[0.1] dark:bg-white/[0.14]" />
-        <BubbleButton
+        <FormatSeparator />
+        <BubbleToggle
           label={m.bold}
           active={state?.isBold}
           onClick={() => editor.chain().focus().toggleBold().run()}
         >
           <Bold />
-        </BubbleButton>
-        <BubbleButton
+        </BubbleToggle>
+        <BubbleToggle
           label={m.italic}
           active={state?.isItalic}
           onClick={() => editor.chain().focus().toggleItalic().run()}
         >
           <Italic />
-        </BubbleButton>
-        <BubbleButton
+        </BubbleToggle>
+        <BubbleToggle
           label={m.underline}
           active={state?.isUnderline}
           onClick={() => editor.chain().focus().toggleUnderline().run()}
         >
           <Underline />
-        </BubbleButton>
-        <BubbleButton
+        </BubbleToggle>
+        <BubbleToggle
           label={m.strike}
           active={state?.isStrike}
           onClick={() => editor.chain().focus().toggleStrike().run()}
         >
           <Strikethrough />
-        </BubbleButton>
-        <BubbleButton
+        </BubbleToggle>
+        <BubbleToggle
           label={m.inlineCode}
           active={state?.isCode}
           onClick={() => editor.chain().focus().toggleCode().run()}
         >
           <Code />
-        </BubbleButton>
+        </BubbleToggle>
         {forms.map((form) => (
-          <Popover
-            key={form.key}
-            open={panel === form.key}
-            onOpenChange={(open) => setPopupOpen(form.key, open)}
-          >
-            <PopoverTrigger
-              render={
-                <BubbleButton
-                  label={form.label}
-                  active={panel === form.key || form.active}
-                />
-              }
+          <React.Fragment key={form.key}>
+            {form.key === "link" && <FormatSeparator />}
+            <Popover
+              open={panel === form.key}
+              onOpenChange={(open) => setPopupOpen(form.key, open)}
             >
-              <form.icon />
-            </PopoverTrigger>
-            <PopoverContent
-              side="top"
-              align="start"
-              finalFocus={restoreFocus}
-            >
-              <PopoverHeader>
-                <PopoverTitle>{form.label}</PopoverTitle>
-                <PopoverDescription>{m.colorPlaceholder}</PopoverDescription>
-              </PopoverHeader>
-              {form.content}
-            </PopoverContent>
-          </Popover>
+              <FormatTooltip label={form.label} side="top">
+                <PopoverTrigger
+                  render={
+                    <BubbleButton label={form.label} active={form.active} />
+                  }
+                >
+                  {form.icon}
+                </PopoverTrigger>
+              </FormatTooltip>
+              <FormatPanel
+                title={form.label}
+                side="top"
+                finalFocus={restoreFocus}
+              >
+                {form.content}
+              </FormatPanel>
+            </Popover>
+          </React.Fragment>
         ))}
-        <div className="mx-0.5 h-4 w-px shrink-0 bg-black/[0.1] dark:bg-white/[0.14]" />
         <DropdownMenu
           open={panel === "alignment"}
           onOpenChange={(open) => setPopupOpen("alignment", open)}
         >
-          <DropdownMenuTrigger
-            render={
-              <BubbleButton
-                label={m.textAlign}
-                active={
-                  panel === "alignment" || currentAlignment !== alignments[0]
-                }
-              />
-            }
-          >
-            <currentAlignment.icon />
-            <ChevronDown className="size-3!" />
-          </DropdownMenuTrigger>
+          <FormatTooltip label={m.textAlign} side="top">
+            <DropdownMenuTrigger
+              render={
+                <BubbleButton
+                  label={m.textAlign}
+                  active={textAlign !== "left"}
+                />
+              }
+            >
+              <AlignmentIcon />
+            </DropdownMenuTrigger>
+          </FormatTooltip>
           <DropdownMenuContent
             title={m.textAlign}
             side="top"
             align="start"
             finalFocus={restoreFocus}
           >
-            <DropdownMenuRadioGroup value={currentAlignment.value}>
-            {alignments.map((item) => (
-              <DropdownMenuRadioItem
-                key={item.value}
-                value={item.value}
-                onClick={() => {
-                  editor.chain().setTextAlign(item.value).run()
-                  setPanel(null)
-                }}
-              >
-                <item.icon />
-                {item.label}
-              </DropdownMenuRadioItem>
-            ))}
-            </DropdownMenuRadioGroup>
+            {renderMenuChoices({
+              items: alignments,
+              value: textAlign,
+              onSelect: (value) => {
+                editor.chain().setTextAlign(value).run()
+                setPanel(null)
+              },
+            })}
           </DropdownMenuContent>
         </DropdownMenu>
-        <Popover
-          open={panel === "link"}
-          onOpenChange={(open) => setPopupOpen("link", open)}
-        >
-          <PopoverTrigger
-            render={
-              <BubbleButton
-                label={m.link}
-                active={panel === "link" || state?.isLink}
-              />
-            }
-          >
-            <Link2 />
-          </PopoverTrigger>
-          <PopoverContent
-            side="top"
-            align="start"
-            finalFocus={restoreFocus}
-          >
-            <PopoverHeader>
-              <PopoverTitle>{m.link}</PopoverTitle>
-              <PopoverDescription>{m.linkPlaceholder}</PopoverDescription>
-            </PopoverHeader>
-            <Input
-              autoFocus
-              aria-label={m.link}
-              value={linkUrl}
-              onChange={(event) => setLinkUrl(event.target.value)}
-              placeholder={m.linkPlaceholder}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault()
-                  applyLink()
-                }
-              }}
-            />
-            <div className="flex gap-2">
-              <Button size="sm" onClick={applyLink}>
-                {m.applyLink}
-              </Button>
-              {state?.isLink && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive hover:text-destructive"
-                  onClick={() => {
-                    editor.chain().extendMarkRange("link").unsetLink().run()
-                    setPanel(null)
-                  }}
-                >
-                  {m.removeLink}
-                </Button>
-              )}
-            </div>
-          </PopoverContent>
-        </Popover>
         </div>
         </OverGlass>
         </LiquidOpaqueSurface>
       </div>
     </BubbleMenu>
+    </TooltipProvider>
   )
 }

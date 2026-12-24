@@ -2,18 +2,17 @@
 "use no memo"
 
 import * as React from "react"
-import { useIsMobile } from "@/hooks/use-mobile"
 import type { Editor } from "@tiptap/core"
 import type { Node as PMNode } from "@tiptap/pm/model"
 import { Minus, Plus, RotateCcw, Trash2 } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
-import { cn } from "cn"
 
-import { ColorPickerField } from "../../controls/color-field"
+import { ColorSubmenu } from "../../controls/menu-parts"
 import type { VellumMessages } from "../../i18n"
 import {
   clampCols,
@@ -41,91 +40,67 @@ function deviceLabel(m: VellumMessages, device: ColumnsDevice): string {
 }
 
 /**
- * Labeled row for an inline control inside the menu — not a
- * `DropdownMenuItem`, so clicking its stepper/swatches doesn't close the
- * menu. Mobile bottom-sheet mode swaps in the larger touch-row styling
- * automatically (mirrors the chapters-panel "⋯" menu's duration row).
+ * A labeled stepper inside the menu, laid out like a `DropdownMenuItem` but not
+ * one, so clicking it doesn't close the menu.
  */
-function MenuFieldRow({
+function StepperRow({
   label,
-  children,
-}: {
-  label: React.ReactNode
-  children: React.ReactNode
-}) {
-  const drawer = useIsMobile()
-  return (
-    <div
-      className={cn(
-        "flex items-center justify-between gap-2",
-        drawer
-          ? "px-3 py-2.5 text-[16px]/[21px] text-foreground"
-          : "px-1.5 py-1",
-      )}
-      onClick={(event) => event.stopPropagation()}
-    >
-      <span
-        className={cn(
-          drawer
-            ? "text-[16px]/[21px] text-foreground"
-            : "text-xs text-muted-foreground",
-        )}
-      >
-        {label}
-      </span>
-      {children}
-    </div>
-  )
-}
-
-function Stepper({
   value,
   min,
   max,
   step = 1,
   unit = "",
   onChange,
-  ariaLabel,
 }: {
+  label: string
   value: number
   min: number
   max: number
   step?: number
   unit?: string
   onChange: (value: number) => void
-  ariaLabel: string
 }) {
   return (
-    <div className="flex items-center gap-1">
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label={`${ariaLabel} -`}
-        disabled={value <= min}
-        onClick={() => onChange(Math.max(min, value - step))}
-        className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-(--vellum-well) hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
-      >
-        <Minus className="size-3.5" />
-      </button>
-      <span className="w-9 text-center text-xs tabular-nums text-foreground">
-        {value}
-        {unit}
-      </span>
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label={`${ariaLabel} +`}
-        disabled={value >= max}
-        onClick={() => onChange(Math.min(max, value + step))}
-        className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-(--vellum-well) hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
-      >
-        <Plus className="size-3.5" />
-      </button>
+    <div
+      role="group"
+      aria-label={label}
+      className="flex min-h-[50px] items-center justify-between gap-4 px-4 py-2 text-[16px] text-foreground md:min-h-8 md:px-2.5 md:py-1 md:text-[13px] md:font-medium md:text-foreground/90"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <span>{label}</span>
+      <div className="flex shrink-0 items-center gap-0.5">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          tabIndex={-1}
+          aria-label={`${label} -`}
+          disabled={value <= min}
+          onClick={() => onChange(Math.max(min, value - step))}
+        >
+          <Minus />
+        </Button>
+        <span className="min-w-10 text-center tabular-nums">
+          {value}
+          {unit}
+        </span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          tabIndex={-1}
+          aria-label={`${label} +`}
+          disabled={value >= max}
+          onClick={() => onChange(Math.min(max, value + step))}
+        >
+          <Plus />
+        </Button>
+      </div>
     </div>
   )
 }
 
-export interface ColumnsSettingsItemsProps {
+export interface ColumnsSettingsOptions {
   editor: Editor
   /** Live node snapshot resolved by the shared block menu. */
   node: PMNode
@@ -136,18 +111,19 @@ export interface ColumnsSettingsItemsProps {
 }
 
 /**
- * Inline controls rendered inside the shared block drag-handle submenu.
+ * Inline controls rendered inside the shared block drag-handle submenu. Call it
+ * as a function: phone menus split their cards at the direct children.
  * Parent columns are resolved from the hovered node's ancestor chain, so the
  * controls stay reachable even when a nested card/paragraph wins hover hit
  * testing.
  */
-export function ColumnsSettingsItems({
+export function renderColumnsSettings({
   editor,
   node,
   pos,
   activePos,
   messages: m,
-}: ColumnsSettingsItemsProps) {
+}: ColumnsSettingsOptions) {
   const attrs = node.attrs as {
     desktop: number
     tablet: number
@@ -158,10 +134,11 @@ export function ColumnsSettingsItems({
     color: string
   }
 
+  // No `.focus()` in the setters: it would interrupt the menu's own controls and
+  // open the phone keyboard
   const setAttr = (key: string, value: number | string) => {
     editor
       .chain()
-      .focus()
       .command(({ tr }) => {
         tr.setNodeAttribute(pos, key, value)
         return true
@@ -177,7 +154,6 @@ export function ColumnsSettingsItems({
 
   const setColor = (next: string) => {
     const color = normalizeBlockColor(next)
-    // No `.focus()`: it would interrupt the picker and open the phone keyboard
     editor
       .chain()
       .command(({ tr }) => {
@@ -190,10 +166,9 @@ export function ColumnsSettingsItems({
 
   // Whether either device has custom (dragged) width ratios — the reset action
   // is only meaningful (and only shown) when there's something to reset.
-  const hasCustomWidths = React.useMemo(() => {
-    const w = columnsWidths(attrs)
-    return w.desktop.length > 0 || w.tablet.length > 0
-  }, [attrs])
+  const widths = columnsWidths(attrs)
+  const hasCustomWidths =
+    widths.desktop.length > 0 || widths.tablet.length > 0
 
   const resetWidths = () => {
     editor
@@ -253,53 +228,41 @@ export function ColumnsSettingsItems({
   return (
     <>
       {DEVICES.map((device) => (
-        <MenuFieldRow key={device} label={deviceLabel(m, device)}>
-          <Stepper
-            value={clampCols(attrs[device], COLUMNS_DEFAULTS[device])}
-            min={MIN_COLS_PER_ROW}
-            max={MAX_COLS_PER_ROW}
-            onChange={(next) => setDeviceCols(device, next)}
-            ariaLabel={deviceLabel(m, device)}
-          />
-        </MenuFieldRow>
+        <StepperRow
+          key={device}
+          label={deviceLabel(m, device)}
+          value={clampCols(attrs[device], COLUMNS_DEFAULTS[device])}
+          min={MIN_COLS_PER_ROW}
+          max={MAX_COLS_PER_ROW}
+          onChange={(next) => setDeviceCols(device, next)}
+        />
       ))}
       <DropdownMenuSeparator />
-      <MenuFieldRow label={m.columnsRowGap}>
-        <Stepper
-          value={clampGap(attrs.rowGap)}
-          min={MIN_GAP}
-          max={MAX_GAP}
-          step={GAP_STEP}
-          unit="px"
-          onChange={(next) => setGap("rowGap", next)}
-          ariaLabel={m.columnsRowGap}
-        />
-      </MenuFieldRow>
-      <MenuFieldRow label={m.columnsColumnGap}>
-        <Stepper
-          value={clampGap(attrs.columnGap)}
-          min={MIN_GAP}
-          max={MAX_GAP}
-          step={GAP_STEP}
-          unit="px"
-          onChange={(next) => setGap("columnGap", next)}
-          ariaLabel={m.columnsColumnGap}
-        />
-      </MenuFieldRow>
+      <StepperRow
+        label={m.columnsRowGap}
+        value={clampGap(attrs.rowGap)}
+        min={MIN_GAP}
+        max={MAX_GAP}
+        step={GAP_STEP}
+        unit="px"
+        onChange={(next) => setGap("rowGap", next)}
+      />
+      <StepperRow
+        label={m.columnsColumnGap}
+        value={clampGap(attrs.columnGap)}
+        min={MIN_GAP}
+        max={MAX_GAP}
+        step={GAP_STEP}
+        unit="px"
+        onChange={(next) => setGap("columnGap", next)}
+      />
       <DropdownMenuSeparator />
-      <MenuFieldRow label={m.columnsBackground}>
-        <ColorPickerField
-          label={m.columnsBackground}
-          clearLabel={m.colorClear}
-          placeholder={m.colorPlaceholder}
-          showLabel={false}
-          value={
-            columnsCustomColor(attrs) || colorForCardVariant(attrs.variant)
-          }
-          onValueChange={setColor}
-        />
-      </MenuFieldRow>
-      <DropdownMenuSeparator />
+      <ColorSubmenu
+        label={m.columnsBackground}
+        messages={m}
+        value={columnsCustomColor(attrs) || colorForCardVariant(attrs.variant)}
+        onValueChange={setColor}
+      />
       <DropdownMenuItem onClick={addColumn}>
         <Plus />
         {m.columnsAddItem}

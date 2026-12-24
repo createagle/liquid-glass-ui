@@ -184,7 +184,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | Muestra la barra de herramientas integrada |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Controles personalizados al final del área desplazable de la barra (antes de pantalla completa) |
 | `showFullscreenButton` | `boolean` | `true` | Muestra el botón de pantalla completa al final de la barra integrada |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Estado de pantalla completa (controlado / inicial) |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Estado de pantalla completa (controlado / inicial); conserva la superficie de vidrio |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Se llama al cambiar el estado de pantalla completa |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Habilita subidas y resuelve claves almacenadas |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Cómo guardan su recurso los nuevos nodos de imagen y diagrama (con adaptador); se puede cambiar por nodo |

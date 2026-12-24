@@ -149,8 +149,7 @@ export function ExcalidrawDialog({
               </Button>
             }
           />
-          <Button type="button" disabled={saving} onClick={handleSave}>
-            {saving && <Spinner data-icon="inline-start" />}
+          <Button type="button" loading={saving} onClick={handleSave}>
             {data ? m.update : m.insert}
           </Button>
         </DialogFooter>

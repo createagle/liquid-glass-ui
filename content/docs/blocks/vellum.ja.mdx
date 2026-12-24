@@ -185,7 +185,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | 組み込みツールバーを表示する |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | ツールバーのスクロール領域末尾（全画面ボタンの前）に配置するカスタム要素 |
 | `showFullscreenButton` | `boolean` | `true` | 組み込みツールバーの末尾にフルスクリーンボタンを表示する |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | フルスクリーン状態（制御 / 初期値） |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | フルスクリーン状態（制御 / 初期値）。ガラス表面はそのまま |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | フルスクリーン状態が変わったときに呼ばれる |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | アップロードを有効にし保存キーを解決する |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | アダプタがあるとき新しい画像と図のノードの保存方法。ノードごとに切り替え可能 |

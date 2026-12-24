@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { Field, FieldError } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
 
 import type { VellumMessages } from "../../i18n"
@@ -67,19 +68,20 @@ export function MermaidInputDialog({
             {isEditing ? m.mermaidDialogUpdateTitle : m.mermaidDialogTitle}
           </DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col gap-2">
+        <Field data-invalid={Boolean(error) || undefined}>
           <Textarea
-            id="vellum-mermaid-code"
+            aria-label={m.mermaid}
+            aria-invalid={Boolean(error) || undefined}
             placeholder={m.mermaidPlaceholder}
             value={code}
             onChange={(event) => setCode(event.target.value)}
             spellCheck={false}
-            className="max-h-[50vh] min-h-56 font-mono text-sm"
+            className="max-h-[50dvh] min-h-56 font-mono"
           />
-          {error && (
-            <div className="text-sm break-all text-destructive">{error}</div>
-          )}
-        </div>
+          <FieldError className="font-mono wrap-anywhere whitespace-pre-wrap">
+            {error}
+          </FieldError>
+        </Field>
         <DialogFooter>
           <DialogClose
             render={

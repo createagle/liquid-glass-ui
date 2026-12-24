@@ -222,10 +222,6 @@ function VellumEditorRoot({
     glass,
     isFullscreen ? "default" : undefined,
   )
-  // Fullscreen fills the viewport: render the sheet opaque so the page behind
-  // does not bleed through, while menus opened from the toolbar still inherit
-  // the editor's own `glass` setting via `OverGlass`.
-  const surfaceOpaque = opaque || isFullscreen
   const portaled = isFullscreen && mounted
   const locale = useLiquidGlassLocale()
   const messages = useVellumMessages(messagesProp)
@@ -451,15 +447,17 @@ function VellumEditorRoot({
           "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
         ],
       )}
-      {...liquidOpaqueSurfaceProps(surfaceOpaque)}
+      {...liquidOpaqueSurfaceProps(opaque)}
     >
-      <LiquidOpaqueSurface enabled={surfaceOpaque}>
+      <LiquidOpaqueSurface enabled={opaque}>
         {isGlass ? (
           <LiquidSurfaceBackdrop
             key={isFullscreen ? "fullscreen" : "inline"}
             radius={isFullscreen ? 0 : "auto"}
             bezel={24}
-            size="medium"
+            size={isFullscreen ? "large" : "medium"}
+            // Edge to edge: the rim and its refraction stay outside the screen
+            className={isFullscreen ? "-inset-16" : undefined}
           />
         ) : null}
         <OverGlass enabled={isGlass} opaque={opaque}>

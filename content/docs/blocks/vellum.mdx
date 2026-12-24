@@ -184,7 +184,7 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `showToolbar` | `boolean` | `true` | Render the built-in toolbar |
 | `toolbarExtra` | `ReactNode \| ((editor: Editor) => ReactNode)` | — | Custom controls at the end of the scrollable toolbar area (before fullscreen) |
 | `showFullscreenButton` | `boolean` | `true` | Show the fullscreen toggle at the end of the built-in toolbar |
-| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Fullscreen state (controlled / initial) |
+| `fullscreen` / `defaultFullscreen` | `boolean` | `false` | Fullscreen state (controlled / initial); keeps the glass surface |
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Called when fullscreen state changes |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Enables uploads and resolves stored keys |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | How new image and diagram nodes store their resource (with an adapter); switchable per node |

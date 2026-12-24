@@ -2446,6 +2446,11 @@
       "description": "Liquid Glass rich-text editor on Tiptap 3: slash menu, selection bubble, block drag handle, tables, columns, cards, toggles, icons, KaTeX math, code highlighting, embeds, file attachments and Mermaid / Excalidraw / mind map / draw.io diagrams, plus a read-only renderer. Diagram runtimes load on demand.",
       "files": [
         {
+          "path": "components/blocks/vellum/blocks/alignments.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/blocks/alignments.ts"
+        },
+        {
           "path": "components/blocks/vellum/blocks/block-node-events.ts",
           "type": "registry:component",
           "target": "@components/blocks/vellum/blocks/block-node-events.ts"
@@ -2466,18 +2471,24 @@
           "target": "@components/blocks/vellum/blocks/turn-into.ts"
         },
         {
+          "path": "components/blocks/vellum/controls/choice-chips.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/controls/choice-chips.tsx"
+        },
+        {
           "path": "components/blocks/vellum/controls/color-field.tsx",
           "type": "registry:component",
           "target": "@components/blocks/vellum/controls/color-field.tsx"
         },
         {
-          "path": "hooks/use-mobile.ts",
-          "type": "registry:hook"
-        },
-        {
           "path": "components/blocks/vellum/controls/color.ts",
           "type": "registry:component",
           "target": "@components/blocks/vellum/controls/color.ts"
+        },
+        {
+          "path": "components/blocks/vellum/controls/menu-parts.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/controls/menu-parts.tsx"
         },
         {
           "path": "components/blocks/vellum/controls/text-color-panel.tsx",
@@ -2568,6 +2579,10 @@
           "path": "components/blocks/vellum/extensions/code-block/code-block-view.tsx",
           "type": "registry:component",
           "target": "@components/blocks/vellum/extensions/code-block/code-block-view.tsx"
+        },
+        {
+          "path": "hooks/use-mobile.ts",
+          "type": "registry:hook"
         },
         {
           "path": "components/blocks/vellum/extensions/code-block/code-block.ts",
@@ -2860,6 +2875,11 @@
           "target": "@components/blocks/vellum/extensions/mermaid/render.ts"
         },
         {
+          "path": "components/blocks/vellum/extensions/node-frame.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/extensions/node-frame.tsx"
+        },
+        {
           "path": "components/blocks/vellum/extensions/resource-storage.ts",
           "type": "registry:component",
           "target": "@components/blocks/vellum/extensions/resource-storage.ts"
@@ -3034,6 +3054,11 @@
           "target": "@components/blocks/vellum/styles.css"
         },
         {
+          "path": "components/blocks/vellum/toolbar/format-controls.tsx",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/toolbar/format-controls.tsx"
+        },
+        {
           "path": "components/blocks/vellum/toolbar/index.tsx",
           "type": "registry:component",
           "target": "@components/blocks/vellum/toolbar/index.tsx"
@@ -3094,19 +3119,19 @@
         "https://liquid-glass-ui.createagle.top/r/checkbox.json",
         "https://liquid-glass-ui.createagle.top/r/code-block.json",
         "https://liquid-glass-ui.createagle.top/r/color-picker.json",
+        "https://liquid-glass-ui.createagle.top/r/combobox.json",
         "https://liquid-glass-ui.createagle.top/r/dialog.json",
         "https://liquid-glass-ui.createagle.top/r/drawer.json",
         "https://liquid-glass-ui.createagle.top/r/dropdown-menu.json",
+        "https://liquid-glass-ui.createagle.top/r/field.json",
         "https://liquid-glass-ui.createagle.top/r/file-preview.json",
         "https://liquid-glass-ui.createagle.top/r/icon-picker.json",
         "https://liquid-glass-ui.createagle.top/r/input.json",
-        "https://liquid-glass-ui.createagle.top/r/label.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass-provider.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-glass.json",
         "https://liquid-glass-ui.createagle.top/r/liquid-surface.json",
         "https://liquid-glass-ui.createagle.top/r/popover.json",
         "https://liquid-glass-ui.createagle.top/r/progress.json",
-        "https://liquid-glass-ui.createagle.top/r/scroll-area.json",
         "https://liquid-glass-ui.createagle.top/r/separator.json",
         "https://liquid-glass-ui.createagle.top/r/slider.json",
         "https://liquid-glass-ui.createagle.top/r/spinner.json",
@@ -3114,6 +3139,7 @@
         "https://liquid-glass-ui.createagle.top/r/tabs.json",
         "https://liquid-glass-ui.createagle.top/r/textarea.json",
         "https://liquid-glass-ui.createagle.top/r/toast.json",
+        "https://liquid-glass-ui.createagle.top/r/toggle-group.json",
         "https://liquid-glass-ui.createagle.top/r/tooltip.json",
         "https://liquid-glass-ui.createagle.top/r/upload.json"
       ]

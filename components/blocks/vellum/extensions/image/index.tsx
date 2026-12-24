@@ -9,8 +9,6 @@ import {
 } from "@tiptap/react"
 
 import { ImageDisplay } from "../../media/image-display"
-import { Button } from "@/components/ui/button"
-import { Pencil } from "lucide-react"
 import { getResourceSettings, imageResourceMode } from "../../resources"
 import { isDirectUrl } from "../../storage"
 import { cn } from "cn"
@@ -21,6 +19,7 @@ import {
   useBlockNodeEvent,
 } from "../../blocks/block-node-events"
 import type { VellumMessages } from "../../i18n"
+import { NodeEditButton } from "../node-frame"
 import { ImageInputDialog } from "./image-input-dialog"
 
 export interface StorageImageOptions extends ImageOptions {
@@ -133,17 +132,10 @@ function StorageImageView({
       data-drag-handle
     >
       {editor.isEditable && (
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-sm"
-          aria-label={options.getMessages().edit}
-          title={options.getMessages().edit}
-          className="absolute top-2 end-2 z-10"
+        <NodeEditButton
+          label={options.getMessages().edit}
           onClick={() => setEditOpen(true)}
-        >
-          <Pencil />
-        </Button>
+        />
       )}
       <ImageDisplay
         src={src}
@@ -159,8 +151,8 @@ function StorageImageView({
         skeletonClassName="w-full min-h-32"
         style={displayWidth ? { width: displayWidth } : undefined}
         className={cn(
-          "min-h-10 h-auto max-w-full rounded-[0.6rem] object-contain",
-          selected && "outline-2 outline-offset-2 outline-primary",
+          "min-h-10 h-auto max-w-full rounded-(--vellum-radius) object-contain",
+          selected && "outline-2 outline-offset-2 outline-(--liquid-blue)",
         )}
       />
       {editor.isEditable && (
