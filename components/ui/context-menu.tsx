@@ -1105,24 +1105,21 @@ function ContextMenuSubContent({
     const subId = subCtx?.subId
     if (!subId) return null
 
-    const activeSub = subStack[subStack.length - 1]
-    const isActive = activeSub?.id === subId
-    const isAncestor = !isActive && subStack.some((entry) => entry.id === subId)
+    const isActive = subStack[subStack.length - 1]?.id === subId
+    const isOpen = subStack.some((entry) => entry.id === subId)
 
-    if (isActive && subSlotEl) {
+    // With a deeper level open this one stays mounted right here, only hidden:
+    // rendered anywhere else it would remount, and the submenus in it would come
+    // back under new ids that `subStack` doesn't know.
+    if (isOpen && subSlotEl) {
       return createPortal(
-        <div className="flex flex-col gap-3">
+        <div
+          hidden={!isActive}
+          className={isActive ? "flex flex-col gap-3" : "hidden"}
+        >
           {renderMobileGroupedNodes(children)}
         </div>,
         subSlotEl
-      )
-    }
-
-    if (isAncestor) {
-      return (
-        <div hidden aria-hidden="true" className="hidden">
-          {children}
-        </div>
       )
     }
 

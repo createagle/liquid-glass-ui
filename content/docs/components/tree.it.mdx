@@ -73,7 +73,7 @@ Passa `loadData` per caricare i figli su richiesta quando un nodo viene espanso 
 
 Supporta `value` controllato/non controllato, `allowClear`, `size="sm"`, `disabled` e invio nativo di moduli tramite `name` / `required` (un input nascosto). Passa l'etichetta del campo come `title` per l'intestazione del Drawer mobile.
 
-`multiple` passa alle caselle di controllo con la stessa cascata genitore/figlio di `Tree` (`checkStrictly` la disattiva); `value` diventa `string[]`. Il trigger elenca solo le scelte di livello più alto — un genitore completamente spuntato rappresenta l'intero sottoalbero — mostrando la prima più un contatore `+N`. Il menu desktop resta aperto durante la spunta; il Drawer mobile aggiunge un pulsante Fine e `name` invia un input nascosto per id:
+`multiple` passa alle caselle di controllo con la stessa cascata genitore/figlio di `Tree` (`checkStrictly` la disattiva); `value` diventa `string[]`. Il trigger elenca solo le scelte di livello più alto — un genitore completamente spuntato rappresenta l'intero sottoalbero — mostrando la prima più un contatore `+N`. Il menu desktop resta aperto durante la spunta; il Drawer mobile mantiene sempre visibile in basso un pulsante Fine e `name` invia un input nascosto per id:
 
 <ComponentPreview name="tree-select" />
 

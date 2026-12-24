@@ -76,7 +76,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 支援受控 / 非受控 `value`、`allowClear` 清空、`size="sm"`、`disabled`，並可透過 `name` / `required` 參與原生表單提交（隱藏 input）。`title` 傳字段名，作為行動端 Drawer 的標題。
 
-`multiple` 開啓多選，改為與 `Tree` 相同的父子聯動勾選（`checkStrictly` 關閉聯動），`value` 變為 `string[]`。觸發器只顯示最上層的已選項（父級全選時代表整棵子樹），即第一項加 `+N` 計數。桌面端勾選時選單保持打開；行動端 Drawer 底部有「完成」按鈕；`name` 會為每個 id 提交一個隱藏 input：
+`multiple` 開啓多選，改為與 `Tree` 相同的父子聯動勾選（`checkStrictly` 關閉聯動），`value` 變為 `string[]`。觸發器只顯示最上層的已選項（父級全選時代表整棵子樹），即第一項加 `+N` 計數。桌面端勾選時選單保持打開；行動端 Drawer 底部的「完成」按鈕始終可見；`name` 會為每個 id 提交一個隱藏 input：
 
 <ComponentPreview name="tree-select" />
 

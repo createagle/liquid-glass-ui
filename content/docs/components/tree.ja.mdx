@@ -73,7 +73,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 制御／非制御の `value`、`allowClear`、`size="sm"`、`disabled`、`name` / `required` によるフォーム送信（hidden input）に対応。`title` はモバイル Drawer の見出しです。
 
-`multiple` で複数選択になり、`Tree` と同じ親子連動チェック（`checkStrictly` で解除）、`value` は `string[]` になります。トリガーには最上位の選択項目（親が全選択なら子孫全体を代表）を先頭 1 件 + `+N` で表示。デスクトップではチェック中もメニューが開いたまま、モバイル Drawer には「完了」ボタンが付き、`name` は id ごとに hidden input を送信します：
+`multiple` で複数選択になり、`Tree` と同じ親子連動チェック（`checkStrictly` で解除）、`value` は `string[]` になります。トリガーには最上位の選択項目（親が全選択なら子孫全体を代表）を先頭 1 件 + `+N` で表示。デスクトップではチェック中もメニューが開いたまま、モバイル Drawer では「完了」ボタンが常に下部に表示され、`name` は id ごとに hidden input を送信します：
 
 <ComponentPreview name="tree-select" />
 

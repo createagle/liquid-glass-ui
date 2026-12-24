@@ -73,7 +73,7 @@ Passe `loadData` para buscar filhos sob demanda ao expandir um nó (desktop) ou 
 
 Suporta `value` controlado/não controlado, `allowClear`, `size="sm"`, `disabled` e envio nativo de formulário via `name` / `required` (um input oculto). Passe o rótulo do campo como `title` para o cabeçalho do Drawer mobile.
 
-`multiple` alterna para caixas de seleção com a mesma cascata pai/filho de `Tree` (`checkStrictly` a desativa); `value` passa a ser `string[]`. O acionador lista apenas as escolhas de nível superior — um pai totalmente marcado representa toda a sua subárvore — exibindo o primeiro mais um contador `+N`. O menu desktop permanece aberto ao marcar; o Drawer mobile ganha um botão Concluir e `name` envia um input oculto por id:
+`multiple` alterna para caixas de seleção com a mesma cascata pai/filho de `Tree` (`checkStrictly` a desativa); `value` passa a ser `string[]`. O acionador lista apenas as escolhas de nível superior — um pai totalmente marcado representa toda a sua subárvore — exibindo o primeiro mais um contador `+N`. O menu desktop permanece aberto ao marcar; o Drawer mobile mantém um botão Concluir sempre visível embaixo e `name` envia um input oculto por id:
 
 <ComponentPreview name="tree-select" />
 

@@ -73,7 +73,7 @@ Passez `loadData` pour charger les enfants à la demande lorsqu’un nœud est d
 
 Prend en charge `value` contrôlé/non contrôlé, `allowClear`, `size="sm"`, `disabled` et la soumission native de formulaire via `name` / `required` (un champ masqué). Passez le libellé du champ en `title` pour l'en-tête du Drawer mobile.
 
-`multiple` passe aux cases à cocher avec la même cascade parent/enfant que `Tree` (`checkStrictly` la désactive) ; `value` devient `string[]`. Le déclencheur n'affiche que les choix de plus haut niveau — un parent entièrement coché représente tout son sous-arbre — sous forme du premier choix plus un compteur `+N`. Le menu ordinateur reste ouvert pendant la sélection ; le Drawer mobile ajoute un bouton Terminé et `name` soumet un champ masqué par id :
+`multiple` passe aux cases à cocher avec la même cascade parent/enfant que `Tree` (`checkStrictly` la désactive) ; `value` devient `string[]`. Le déclencheur n'affiche que les choix de plus haut niveau — un parent entièrement coché représente tout son sous-arbre — sous forme du premier choix plus un compteur `+N`. Le menu ordinateur reste ouvert pendant la sélection ; le Drawer mobile garde un bouton Terminé toujours visible en bas et `name` soumet un champ masqué par id :
 
 <ComponentPreview name="tree-select" />
 

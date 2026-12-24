@@ -73,7 +73,7 @@ npx shadcn@latest add @liquid-glass/tree
 
 제어/비제어 `value`, `allowClear`, `size="sm"`, `disabled`, `name` / `required`를 통한 폼 제출(hidden input)을 지원합니다. `title`은 모바일 Drawer 제목입니다.
 
-`multiple`을 켜면 `Tree`와 같은 부모·자식 연동 체크(`checkStrictly`로 해제)로 바뀌고 `value`는 `string[]`이 됩니다. 트리거에는 최상위 선택 항목(부모가 모두 체크되면 하위 전체를 대표)만 첫 항목 + `+N`으로 표시합니다. 데스크톱 메뉴는 체크하는 동안 열려 있고, 모바일 Drawer에는 '완료' 버튼이 붙으며, `name`은 id마다 hidden input을 제출합니다:
+`multiple`을 켜면 `Tree`와 같은 부모·자식 연동 체크(`checkStrictly`로 해제)로 바뀌고 `value`는 `string[]`이 됩니다. 트리거에는 최상위 선택 항목(부모가 모두 체크되면 하위 전체를 대표)만 첫 항목 + `+N`으로 표시합니다. 데스크톱 메뉴는 체크하는 동안 열려 있고, 모바일 Drawer에는 '완료' 버튼이 항상 하단에 보이며, `name`은 id마다 hidden input을 제출합니다:
 
 <ComponentPreview name="tree-select" />
 

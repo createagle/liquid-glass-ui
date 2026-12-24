@@ -2266,6 +2266,7 @@ export function FilterForm({
             renderLabel={option.renderLabel}
             renderIcon={option.renderIcon}
             defaultExpandedIds={option.defaultExpandedIds}
+            mobileLayout={option.mobileLayout}
             placeholder={option.placeholder}
             title={option.title}
             allowClear
@@ -2281,6 +2282,7 @@ export function FilterForm({
             renderLabel={option.renderLabel}
             renderIcon={option.renderIcon}
             defaultExpandedIds={option.defaultExpandedIds}
+            mobileLayout={option.mobileLayout}
             placeholder={option.placeholder}
             title={option.title}
             allowClear

@@ -347,6 +347,8 @@ export interface DataFilterTreeSelectOption extends DataFilterOptionBase {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   renderIcon?: (node: any) => React.ReactNode
   defaultExpandedIds?: "all" | string[]
+  /** 手机端布局：`"drill"`（默认）逐级进入，`"outline"` 在同一个列表里展示全部层级。 */
+  mobileLayout?: "drill" | "outline"
 }
 
 export interface DataFilterColorOption extends DataFilterOptionBase {

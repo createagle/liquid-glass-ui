@@ -73,7 +73,7 @@ Pass `loadData` to fetch children on demand when a node is expanded (desktop) or
 
 Supports controlled / uncontrolled `value`, `allowClear`, `size="sm"`, `disabled`, and native form submission through `name` / `required` (a hidden input). Pass the field label as `title` for the mobile Drawer header.
 
-`multiple` switches to checkboxes with the same parent / child cascading as `Tree` (`checkStrictly` turns it off); `value` becomes `string[]`. The trigger lists only the top-most picks — a fully checked parent stands for its whole subtree — as the first one plus a `+N` count. The desktop menu stays open while checking; the mobile Drawer gets a Done button, and `name` submits one hidden input per id:
+`multiple` switches to checkboxes with the same parent / child cascading as `Tree` (`checkStrictly` turns it off); `value` becomes `string[]`. The trigger lists only the top-most picks — a fully checked parent stands for its whole subtree — as the first one plus a `+N` count. The desktop menu stays open while checking; the mobile Drawer keeps a Done button in view at the bottom, and `name` submits one hidden input per id:
 
 <ComponentPreview name="tree-select" />
 

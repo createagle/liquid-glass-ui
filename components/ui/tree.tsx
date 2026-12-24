@@ -532,6 +532,25 @@ const drillVariants = {
   }),
 }
 
+/** Key of the top level, which has no parent id. */
+const DRILL_ROOT_KEY = "\u0000root"
+
+/** The list a drill-down tree scrolls in; `null` when that is the page itself. */
+function drillScrollerOf(tree: HTMLElement | null) {
+  let element = tree?.parentElement ?? null
+  while (element && element !== document.body) {
+    const { overflowY } = getComputedStyle(element)
+    if (
+      (overflowY === "auto" || overflowY === "scroll") &&
+      element.scrollHeight > element.clientHeight
+    ) {
+      return element
+    }
+    element = element.parentElement
+  }
+  return null
+}
+
 /** One level of the mobile drill-down view. */
 function TreeDrillLevel({
   animate,
@@ -886,12 +905,59 @@ function TreeRoot<T>({
   const levelParent = levelPath.length
     ? metaMap.get(levelPath[levelPath.length - 1])
     : undefined
-  const levelKey = levelParent?.id ?? "\u0000root"
+  const levelKey = levelParent?.id ?? DRILL_ROOT_KEY
   const levelPathRef = React.useRef(levelPath)
   levelPathRef.current = levelPath
 
+  // A level opens at its top and is found again where it was left, instead of
+  // inheriting the scroll position of the level before it.
+  const drillScroll = React.useRef<{
+    list: HTMLElement
+    from: number
+    tops: Map<string, number>
+  } | null>(null)
+  const keepDrillScroll = () => {
+    const list = drillScrollerOf(rootRef.current)
+    const path = levelPathRef.current
+    const tops = drillScroll.current?.tops ?? new Map<string, number>()
+    if (list) tops.set(path[path.length - 1] ?? DRILL_ROOT_KEY, list.scrollTop)
+    drillScroll.current = list && { list, from: list.scrollTop, tops }
+  }
+  const keepDrillScrollRef = React.useRef(keepDrillScroll)
+  keepDrillScrollRef.current = keepDrillScroll
+  React.useLayoutEffect(() => {
+    const kept = drillScroll.current
+    const root = rootRef.current
+    if (!kept || !root) return
+    const { list, from, tops } = kept
+    if (drillDirection === 1) {
+      const top =
+        root.getBoundingClientRect().top -
+        list.getBoundingClientRect().top +
+        list.scrollTop -
+        parseFloat(getComputedStyle(list).paddingTop)
+      list.scrollTop = Math.min(from, Math.max(0, top))
+    } else {
+      list.scrollTop = tops.get(levelKey) ?? 0
+    }
+    // The leaving level slides out from where it was on screen. Its content is
+    // moved, not the level: Motion measures the level and cancels any shift.
+    const moved = list.scrollTop - from
+    for (const level of root.querySelectorAll<HTMLElement>(
+      ':scope > [data-slot="tree-drill-level"]'
+    )) {
+      // (Empty for a level that comes back before its slide has ended)
+      const offset = level.hasAttribute("data-exiting") ? `0 ${moved}px` : ""
+      for (const part of level.children) {
+        ;(part as HTMLElement).style.translate = offset
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the level changes
+  }, [levelKey])
+
   const pushLevel = (id: string, viaKeyboard = false) => {
     pendingDrillIdRef.current = null
+    keepDrillScroll()
     focusAfterDrill.current = viaKeyboard
     setDrillDirection(1)
     setDrillPath([...levelPath, id])
@@ -899,6 +965,7 @@ function TreeRoot<T>({
   const popLevel = (viaKeyboard = false) => {
     pendingDrillIdRef.current = null
     if (levelPath.length === 0) return
+    keepDrillScroll()
     focusAfterDrill.current = viaKeyboard
     setDrillDirection(-1)
     setDrillPath(levelPath.slice(0, -1))
@@ -906,6 +973,7 @@ function TreeRoot<T>({
   const popToRoot = (viaKeyboard = false) => {
     pendingDrillIdRef.current = null
     if (levelPath.length === 0) return
+    keepDrillScroll()
     focusAfterDrill.current = viaKeyboard
     setDrillDirection(-1)
     setDrillPath([])
@@ -984,6 +1052,7 @@ function TreeRoot<T>({
               const currentParent =
                 levelPathRef.current[levelPathRef.current.length - 1] ?? null
               if (metaMapRef.current.get(id)?.parentId === currentParent) {
+                keepDrillScrollRef.current()
                 focusAfterDrill.current = Boolean(options.viaKeyboard)
                 setDrillDirection(1)
                 setDrillPath([...levelPathRef.current, id])
@@ -2857,10 +2926,14 @@ function TreeSelectRoot<T>({
               ref={scrollRef}
               data-slot="tree-select-content"
               className={cn(
+                // The list scrolls by itself, which keeps "Done" in view
+                hasRows &&
+                  multiple && [
+                    "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain",
+                    // Levels slide in from the edge of the screen, not of the cards
+                    mobileLayout === "drill" ? "-mx-5 px-5" : "rounded-2xl",
+                  ],
                 hasRows && mobileLayout === "outline" && [
-                  // The list scrolls by itself, which keeps "Done" in view
-                  multiple &&
-                    "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl",
                   // The drawer keeps the height it opens with: leave room for
                   // the levels that are still closed
                   (defaultExpandedIds !== "all" || loadData) &&

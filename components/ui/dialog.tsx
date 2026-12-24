@@ -159,6 +159,10 @@ function isSlotElement(
   return React.isValidElement(node) && node.type === component
 }
 
+/** Reaches 4px into the dialog's padding, so the focus ring of a full-width field isn't cut off. */
+const dialogBodyClassName =
+  "-m-1 min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-1"
+
 function DialogContent(props: React.ComponentProps<typeof DialogContentImpl>) {
   // The component's own settings reach everything it renders (parts, children, overlays)
   return (
@@ -300,7 +304,7 @@ function DialogContentImpl({
               ) : bodyNodes.length > 0 ? (
                 <div
                   data-slot="dialog-body"
-                  className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
+                  className={dialogBodyClassName}
                 >
                   {bodyNodes}
                 </div>
@@ -390,7 +394,7 @@ function DialogBody({
     <div
       data-slot="dialog-body"
       className={cn(
-        "min-h-0 flex-1 overflow-x-hidden overflow-y-auto",
+        dialogBodyClassName,
         className
       )}
       {...props}

@@ -73,7 +73,7 @@ Auf Smartphones behält `mobileLayout="outline"` den ganzen Baum in einer Liste,
 
 Unterstützt gesteuertes / ungesteuertes `value`, `allowClear`, `size="sm"`, `disabled` sowie native Formularübermittlung über `name` / `required` (verstecktes Input-Feld). Übergeben Sie das Feldlabel als `title` für die Kopfzeile des mobilen Drawers.
 
-`multiple` schaltet auf Checkboxen mit derselben Eltern-/Kind-Kaskade wie `Tree` (`checkStrictly` schaltet sie ab); `value` wird zu `string[]`. Der Trigger zeigt nur die obersten Auswahlen – ein vollständig abgehaktes Elternelement steht für seinen gesamten Teilbaum – als ersten Eintrag plus `+N`-Zähler. Das Desktop-Menü bleibt beim Abhaken geöffnet; der mobile Drawer erhält einen Fertig-Button, und `name` sendet pro ID ein verstecktes Input-Feld:
+`multiple` schaltet auf Checkboxen mit derselben Eltern-/Kind-Kaskade wie `Tree` (`checkStrictly` schaltet sie ab); `value` wird zu `string[]`. Der Trigger zeigt nur die obersten Auswahlen – ein vollständig abgehaktes Elternelement steht für seinen gesamten Teilbaum – als ersten Eintrag plus `+N`-Zähler. Das Desktop-Menü bleibt beim Abhaken geöffnet; im mobilen Drawer bleibt unten ein Fertig-Button sichtbar, und `name` sendet pro ID ein verstecktes Input-Feld:
 
 <ComponentPreview name="tree-select" />
 

@@ -73,7 +73,7 @@ Pasa `loadData` para cargar hijos bajo demanda al expandir un nodo (escritorio) 
 
 Admite `value` controlado/no controlado, `allowClear`, `size="sm"`, `disabled` y envío nativo de formularios mediante `name` / `required` (un input oculto). Pasa la etiqueta del campo como `title` para el encabezado del Drawer móvil.
 
-`multiple` cambia a casillas de verificación con la misma cascada padre/hijo que `Tree` (`checkStrictly` la desactiva); `value` pasa a ser `string[]`. El disparador lista solo las selecciones de mayor nivel (un padre totalmente marcado representa todo su subárbol) mostrando el primero más un contador `+N`. El menú de escritorio permanece abierto al marcar; el Drawer móvil añade un botón Listo y `name` envía un input oculto por id:
+`multiple` cambia a casillas de verificación con la misma cascada padre/hijo que `Tree` (`checkStrictly` la desactiva); `value` pasa a ser `string[]`. El disparador lista solo las selecciones de mayor nivel (un padre totalmente marcado representa todo su subárbol) mostrando el primero más un contador `+N`. El menú de escritorio permanece abierto al marcar; el Drawer móvil mantiene siempre visible abajo un botón Listo y `name` envía un input oculto por id:
 
 <ComponentPreview name="tree-select" />
 
