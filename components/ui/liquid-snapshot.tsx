@@ -1043,7 +1043,7 @@ function paintKey(element: Element, holder: Element): [z: number, layer: number]
 }
 
 /** Is `box` painted before (under) `glass`, which is a positioned box? Neither holds the other. */
-function paintsBefore(box: Element, glass: Element) {
+export function paintsBefore(box: Element, glass: Element) {
   let holder: Element | null = box.parentElement
   while (holder && !holder.contains(glass)) holder = holder.parentElement
   if (!holder) return true
@@ -1089,14 +1089,14 @@ export type DomSnapshotOptions = {
   veil?: (blurPx: number) => void
   /** Called when an image or an SVG that was not ready has loaded: draw again. */
   onStale?: () => void
-  /** Called for every `<img>` the page shows and the picture does not: our own copy of it is not there (yet). */
+  /** Called for every `<img>` left out: the page does not show it yet, or our own copy of it is not there. */
   onMissing?: (image: HTMLImageElement) => void
   /** Called for every video painted: it goes on changing while it plays. */
   onVideo?: (video: HTMLVideoElement) => void
   /** Called with every canvas of other glass before it is painted. */
   onGlass?: (canvas: HTMLCanvasElement) => void
-  /** Leave out the lenses of other glass: it is painted as its plain fill. */
-  plain?: boolean
+  /** Leave out the lenses of other glass (of some of it): it is painted as its plain fill. */
+  plain?: boolean | ((lens: Element) => boolean)
   /** Paint no images of any kind, nor load them: it is the text that matters. */
   textOnly?: boolean
   /** Any string that changes when icon colours may have changed, such as the theme name. */
@@ -1284,7 +1284,7 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
   const walk = (element: Element, parentOpacity: number, style = getComputedStyle(element), measured?: DOMRect, apart = false, blurred = false) => {
     if (done) return
     const isTarget = element === target
-    const hidden = style.display === 'none' || style.visibility === 'hidden' || (plain && !isTarget && element.hasAttribute('data-liquid-gl'))
+    const hidden = style.display === 'none' || style.visibility === 'hidden' || (plain && !isTarget && element.hasAttribute('data-liquid-gl') && (plain === true || plain(element)))
     if (isTarget && (!paintTarget || hidden)) done = true
     if (hidden || done) return
     const opacity = parentOpacity * Number(style.opacity)
@@ -1520,13 +1520,15 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
     if (element instanceof HTMLImageElement) {
       const src = element.currentSrc || element.src
       if (!src) return
-      // The element itself when the canvas stays readable, otherwise our own CORS copy.
-      const image = element.complete && element.naturalWidth && isClean(element, src) ? element : imageCopy(src)
-      if (isLoaded(image, onStale) && isClean(image, src)) {
+      // The element itself when the canvas stays readable, otherwise our own CORS copy. That may be there
+      // first: as long as the page does not show the image, the picture does not either.
+      const isShown = isLoaded(element, onStale)
+      const image = isShown && isClean(element, src) ? element : imageCopy(src)
+      if (isShown && isLoaded(image, onStale) && isClean(image, src)) {
         const ctx = on()
         ctx.globalAlpha = opacity
         drawFitted(ctx, image, image.naturalWidth, image.naturalHeight, box, radius, style)
-      } else if (element.complete && element.naturalWidth) onMissing?.(element)
+      } else onMissing?.(element)
       return
     }
     if (element instanceof HTMLVideoElement) {
