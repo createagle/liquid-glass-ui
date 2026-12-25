@@ -571,11 +571,10 @@ const CALM_LIMIT = 1200
 const LENS_OUT = 100
 const LENS_IN = 240
 /**
- * How far the page may scroll from where a pinned lens was drawn for until it is gone, at least
- * (CSS px) and in frames of the scroll going on, and the part of it before it starts to go.
+ * How far the page may scroll from where a pinned lens was drawn for until it is gone (CSS px), and
+ * the part of it before it starts to go.
  */
-const LENS_REACH = 320
-const LENS_FRAMES = 8
+const LENS_REACH = 56
 const LENS_SAFE = 1 / 2
 /** The rim of a lens ends where its bend is down to this, and is solid where it is above that, CSS px. */
 const RIM_GONE = 0.3
@@ -668,6 +667,8 @@ interface Backing {
   /** It is its turn to follow that in this frame. */
   turn: boolean
   videos: HTMLVideoElement[]
+  /** Images the page shows and its pictures do not (yet). */
+  gaps: HTMLImageElement[]
   /** It shows what is on the GPU (the lens of other glass, a video). */
   onGpu: boolean
   /** How long it took (the quicker of the last two), and how long it then took to read its glass back from the GPU, ms. */
@@ -778,7 +779,7 @@ interface ViewState {
   /** The lens on its way out or in. */
   fade: Animation | null
   /** Takes the lens away as the page scrolls on from where it was drawn for (see `tether`). */
-  tether: { animation: Animation; at: number; reach: number } | null
+  tether: { animation: Animation; at: number } | null
   /** The lens is cut to its rim, like this (see `cutToRim`). */
   rim: string | null
   /**
@@ -890,6 +891,7 @@ const newBacking = (target: Element, paintTarget: Backing["paintTarget"]): Backi
   alive: false,
   turn: false,
   videos: [],
+  gaps: [],
   onGpu: false,
   usual: 0,
   cost: 0,
@@ -1500,6 +1502,7 @@ function createEngine(): Engine | null {
     let ground: number[] | null = null
     backing.mixed.clear()
     backing.videos.length = 0
+    backing.gaps.length = 0
     add(home, around)
     try {
       drawDom(scroller ?? document.documentElement, {
@@ -1553,6 +1556,7 @@ function createEngine(): Engine | null {
               ground = channelsOf(color)
             },
         plain,
+        onMissing: (image) => backing.gaps.push(image),
         onVideo: (video) => {
           backing.videos.push(video)
           backing.onGpu = true
@@ -1687,6 +1691,8 @@ function createEngine(): Engine | null {
   /** When the last frame was drawn, whether another was asked for right away, and when one last came late. */
   let lastTick = 0
   let beating = false
+  /** Did a lens start to fade out in the last frame? */
+  let fading = false
   let stalledAt = -Infinity
   /**
    * Is it too early for the lens? Not only the scroll has to be over: a thread that was held up
@@ -1701,6 +1707,18 @@ function createEngine(): Engine | null {
     chainOf(view.backing).some(({ usual }) => usual > (scrollsAhead && view.backing.pin ? SLOW_RIM : SLOW_TAKE))
 
   /**
+   * Does the glass lie over an image its picture has not got (one of another origin is loaded once
+   * more for it)? Its rim would be blank there, right next to the frost that shows the image.
+   */
+  const hollow = (view: ViewState) => {
+    if (!view.rim) return false
+    const box = boxOf(view.host)
+    return chainOf(view.backing).some(({ gaps }) =>
+      gaps.some((image) => image.isConnected && !isFlat(cut(boxOf(image), box)))
+    )
+  }
+
+  /**
    * Does the page scroll under the glass faster than it can be pictured?
    *
    * Glass that is pinned sees another part of the page with every px of a scroll, and needs a new
@@ -1709,11 +1727,16 @@ function createEngine(): Engine | null {
    * once it is there. The browser's own `backdrop-filter` is put together with the page, frame by
    * frame, whatever this thread does: as long as the scroll goes on, frost of the same colour and
    * blur shows instead, and the lens comes back over it once the page has come to rest.
+   *
+   * A lens cut to its rim (iOS, see `cutToRim`) always is outrun. What shows inside it is that very
+   * frost, in step with the page, and next to it the least delay of the rim is seen: another part of
+   * the page all around, as if the glass were two. How late it comes cannot be told ahead either.
    */
   const outruns = (view: ViewState, now: number) => {
-    if (view.frosted || !view.ready || !canFrost(view) || !isSlow(view)) return false
+    if (view.frosted || !view.ready || !canFrost(view) || !(view.rim || isSlow(view))) return false
     const chain = chainOf(view.backing)
     if (distanceOf(view) > FOLLOW_ROOM) return false
+    if (view.rim) return true
     const { host, optics } = view
     const rect = boxOf(host)
     const box = grow(rect, marginOf(optics, host.offsetWidth, host.offsetHeight) * (rect.width / host.offsetWidth || 1) - 1)
@@ -1758,6 +1781,9 @@ function createEngine(): Engine | null {
   const frost = (view: ViewState) => {
     view.frosted = true
     view.host.dataset.liquidFrost = ""
+    // (WebKit fades on its own, however busy this thread is, only without another animation of the opacity)
+    view.tether?.animation.cancel()
+    view.tether = null
     fade(view, 0)
     view.onFrost?.(true)
     // What moved meanwhile is pictured anew for the lens
@@ -1788,11 +1814,10 @@ function createEngine(): Engine | null {
     if (!timeline || !lens || !canFrost(view) || !backing.pin || backing.scroller) return
     const ahead = leadOf(PAGE)[1]
     const at = window.scrollY - ahead
-    const reach = Math.max(LENS_REACH, (Math.abs(ahead) / LEAD) * LENS_FRAMES)
     const off = last ? Math.abs(last.at - at) : Infinity
-    if (last && off < (ahead ? last.reach / 6 : 0.5) && reach <= last.reach && reach > last.reach / 2) return
-    const rangeStart = `${at - reach}px`
-    const rangeEnd = `${at + reach}px`
+    if (last && off < (ahead ? LENS_REACH / 6 : 0.5)) return
+    const rangeStart = `${at - LENS_REACH}px`
+    const rangeEnd = `${at + LENS_REACH}px`
     if (last) {
       Object.assign(last.animation, { rangeStart, rangeEnd })
       // (WebKit goes on showing the old range until something about the effect is set as well)
@@ -1809,10 +1834,10 @@ function createEngine(): Engine | null {
         ],
         { timeline, rangeStart, rangeEnd, fill: "both" } as KeyframeAnimationOptions
       )
-    view.tether = { animation, at, reach }
+    view.tether = { animation, at }
     host.dataset.liquidFrost = ""
     // It had been left behind: not back all at once
-    if (last && !view.frosted && Math.abs(window.scrollY - last.at) > last.reach * (1 + LENS_SAFE) / 2) {
+    if (last && !view.frosted && Math.abs(window.scrollY - last.at) > LENS_REACH * (1 + LENS_SAFE) / 2) {
       view.fade?.cancel()
       view.fade = lens.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LENS_IN, easing: "ease-out" })
     }
@@ -1823,7 +1848,7 @@ function createEngine(): Engine | null {
    * glass, all of it would trail behind the page around it, however often it is drawn. Only its rim
    * bends the page, though: the rest is what the browser's own frost shows, which never lags. So the
    * lens is cut to that rim, over frost of its own colour, blur and saturation, and fades into it
-   * where the bend ends. Not while something takes the glass along: an overlay that fades has no
+   * where the bend ends: when a scroll starts, only the rim has to go (see `outruns`). Not while something takes the glass along: an overlay that fades has no
    * backdrop to frost.
    */
   const cutToRim = (view: ViewState, { w, h, radius, bezel }: Shape) => {
@@ -2760,11 +2785,14 @@ function createEngine(): Engine | null {
     // Frost first, and on the screen right away: whatever else there is to draw comes in the next frame
     let frosts = false
     for (const view of views) {
-      if (!slides(view, now) || !outruns(view, now)) continue
+      if (!(slides(view, now) && outruns(view, now)) && !(view.ready && !view.frosted && canFrost(view) && hollow(view))) continue
       frost(view)
       frosts = true
     }
-    if (frosts) {
+    // (iOS: the system takes the fade over at the end of the frame after it was started, which has to come soon)
+    const handsOver = fading && scrollsAhead
+    fading = frosts
+    if (frosts || handsOver) {
       beating = true
       schedule()
       return
@@ -2811,7 +2839,7 @@ function createEngine(): Engine | null {
         draw(view)
         if (!view.pending && !view.frosted) tether(view)
         // (Not while a picture is still waiting for the page to settle)
-        if (view.frosted && !view.pending && !chainOf(view.backing).some(({ dirty }) => dirty)) thaw(view)
+        if (view.frosted && !view.pending && !chainOf(view.backing).some(({ dirty }) => dirty) && !hollow(view)) thaw(view)
       } else {
         // Off screen: drawn once it comes back, the first time ahead of that
         view.follows = false

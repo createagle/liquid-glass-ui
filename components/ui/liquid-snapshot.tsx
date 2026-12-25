@@ -1089,6 +1089,8 @@ export type DomSnapshotOptions = {
   veil?: (blurPx: number) => void
   /** Called when an image or an SVG that was not ready has loaded: draw again. */
   onStale?: () => void
+  /** Called for every `<img>` the page shows and the picture does not: our own copy of it is not there (yet). */
+  onMissing?: (image: HTMLImageElement) => void
   /** Called for every video painted: it goes on changing while it plays. */
   onVideo?: (video: HTMLVideoElement) => void
   /** Called with every canvas of other glass before it is painted. */
@@ -1200,7 +1202,7 @@ function turnOf(style: CSSStyleDeclaration): DOMMatrix | null {
  * overflow clip their children.
  */
 export function drawDom(root: Element, options: DomSnapshotOptions) {
-  const { target, paintTarget, paintRoot = true, open, split, ground, veil, onStale, onVideo, onGlass, plain = false, textOnly = false, cacheKey = document.documentElement.className } = options
+  const { target, paintTarget, paintRoot = true, open, split, ground, veil, onStale, onMissing, onVideo, onGlass, plain = false, textOnly = false, cacheKey = document.documentElement.className } = options
   const lang = localeOf(document.documentElement.lang)
   const range = document.createRange()
   /** The boxes the target is in: visited whatever their size, as it may stick out of them. */
@@ -1524,7 +1526,7 @@ export function drawDom(root: Element, options: DomSnapshotOptions) {
         const ctx = on()
         ctx.globalAlpha = opacity
         drawFitted(ctx, image, image.naturalWidth, image.naturalHeight, box, radius, style)
-      }
+      } else if (element.complete && element.naturalWidth) onMissing?.(element)
       return
     }
     if (element instanceof HTMLVideoElement) {
