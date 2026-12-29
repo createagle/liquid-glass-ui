@@ -51,6 +51,12 @@ npx shadcn@latest add @liquid-glass/tabs
 
 <ComponentPreview name="tabs-segmented" />
 
+## 內部捲動（Scrollable）
+
+傳入 `scrollable` 後佔滿容器寬度。標籤放不下時在玻璃裡面橫向捲動，玻璃本身不動，內容在碰到邊緣之前淡出，並始終讓目前的標籤可見：
+
+<ComponentPreview name="tabs-scrollable" />
+
 ## 極簡下划線（Line）
 
 適合常規內容區域、表單與設定頁，保留 Apple Blue 彈簧滑動指示條：
@@ -70,6 +76,7 @@ npx shadcn@latest add @liquid-glass/tabs
 | 屬性 | 類型 | 預設值 | 說明 |
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | 佈局：`default` 為分段控制器，`tab-bar` 為響應式圖標導覽欄，`line` 為極簡下划線 |
+| `scrollable` | `boolean` | `false` | 佔滿容器寬度，放不下的標籤在裡面橫向捲動（僅橫向的 `default` 生效，`className` 作用於外框） |
 | `glass` | `boolean` | `true` | 液態玻璃材質：`default` 為懸浮玻璃膠囊（`false` 為 100% 不透明的分段控制器），`tab-bar` 為玻璃導覽欄（`false` 為不透明導覽欄），`line` 忽略。`glass={false}` 時指示器同步去掉液態玻璃水滴折射，保持純實體彈簧滑動 |
 | `refraction` | `number` | `28` | 拖動/切換時懸浮液態玻璃水滴的凸透鏡折射強度（px） |
 | `dispersion` | `number` | `0.055` | 懸浮液態水滴邊緣微弱 RGB 光學色散強度（`0` 為純無色折射） |

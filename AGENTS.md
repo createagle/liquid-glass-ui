@@ -125,7 +125,7 @@
 | `components/blocks/<name>/` | 多文件区块（如 `data-table`）：整个目录由 `scripts/sync-registry.mjs` 打成一个 `registry:block`，文件安装到用户项目的 `@components/blocks/<name>/…`；目录内只用相对路径互相引用（脚本会拒绝 `@/components/blocks/<自身>` 与越出目录的相对导入），可选 `registry-item.json` 覆盖标题 / 描述 / 分类 / 安装提示并锁定依赖版本（如 `@tanstack/react-table@^9.3.1`）；文案按 §2.2「组件内置 i18n」约定放在区块自己的 `messages.ts`（参考 `file-preview/messages.ts`） |
 | `components/ui/liquid-glass-provider.tsx` | 全局/局部 Liquid Glass 通透度 `LiquidGlassProvider`、`useLiquidGlass` 与 `LiquidGlassTintSlider` |
 | `components/ui/liquid-lens.tsx` | 零脏边/零灰化圆角 SDF 光学凸透镜折射水滴组件（含安全单通道 Alpha SVG 滤镜） |
-| `components/ui/liquid-indicator.tsx` | `Tabs` 与 `AppBar` 共用的滑动指示器引擎 `useLiquidIndicator()`（静止胶囊 + 按压 / 拖动折射水滴，拖动时以中心定位、宽度在相邻两项之间连续过渡；`selectOn="release"` 用于链接，松手才跳转），勿另写一套 |
+| `components/ui/liquid-indicator.tsx` | `Tabs` 与 `AppBar` 共用的滑动指示器引擎 `useLiquidIndicator()`（静止胶囊 + 按压 / 拖动折射水滴，拖动时以中心定位、宽度在相邻两项之间连续过渡；`selectOn="release"` 用于链接，松手才跳转），勿另写一套。选项放不下时在玻璃里面横向滚动用 `scrollable`（`TabsList scrollable`、`SettingsTabs`）：检测溢出、定位当前项、两头淡出不碰玻璃边缘、滚轮转横向都在里面，玻璃底板要放在滚动元素外面 |
 | `components/ui/liquid-gl.tsx` | WebGL2 玻璃渲染器（共享上下文、分层截图合成、模糊与折射着色器、图集批量拷贝、滚动时静止的壁纸保持不动），以及 `useLiquidGl` / `useLiquidGlLens` / `getLiquidRenderer` |
 | `components/ui/liquid-outline.tsx` | 文字轮廓：在页面排版的原位重画文字，并算出每一点的深度与斜面，供 `liquid-gl` 的 `optics.outline` 使用（`GlassText`） |
 | `components/ui/liquid-snapshot.tsx` | 把玻璃背后的 DOM 画进 Canvas2D 供 WebGL2 采样（MIT 声明须保留） |

@@ -47,6 +47,12 @@ Aligned with iOS 27 (`44px` capsule track) and macOS 27 (`32px` compact capsule 
 
 <ComponentPreview name="tabs-segmented" />
 
+## Scrolling Tabs
+
+Pass `scrollable` to fill the width of the container. When the labels don't fit, they scroll inside the bar and fade out before its edges, while the glass stays in place; the current tab is kept in view:
+
+<ComponentPreview name="tabs-scrollable" />
+
 ## Minimal Underline (Line)
 
 Ideal for content sections, forms, and settings pages with an Apple Blue spring underline indicator:
@@ -67,6 +73,7 @@ Pass `orientation="vertical"` for a floating vertical Liquid Glass tab rail:
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | Layout mode: `default` segmented control, `tab-bar` responsive icon bar, `line` minimal underline |
 | `size` | `'md' \| 'lg'` | `'lg'` | Segmented control size (`default` only): `lg` (40px desktop / 48px mobile) or `md` (32px desktop / 44px mobile) |
+| `scrollable` | `boolean` | `false` | Fill the container's width and scroll labels that don't fit inside the bar (horizontal `default` only; `className` goes to the bar) |
 | `glass` | `boolean` | `true` | Liquid Glass material (`false` renders 100% opaque segmented/tab bar and solid spring thumb; ignored for `line`) |
 | `refraction` | `number` | `28` | Convex lens refraction strength (px) for the dragged liquid droplet |
 | `dispersion` | `number` | `0.055` | Subtle RGB chromatic dispersion at droplet edges (`0` disables) |

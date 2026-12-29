@@ -35,11 +35,15 @@ const STRETCH_SPEED = 2400
 const SPECULAR_OPACITY = 0.52
 const SPECULAR_SATURATION = 4.2
 const COLOURED_RIM_OPACITY = 0.65
+/** Where a scrolling strip goes on past its edge, its items fade out over this many px. */
+const STRIP_FADE = 32
 
 interface DragItem {
   el: HTMLElement
   value: string
 }
+
+const isRtl = (el: HTMLElement) => getComputedStyle(el).direction === "rtl"
 
 /** Where an item lies along the list. */
 const spanOf = (el: HTMLElement, horizontal: boolean) => {
@@ -82,6 +86,14 @@ export interface LiquidIndicatorOptions {
    * to pan horizontally).
    */
   scrub: boolean | "active-touch"
+  /**
+   * The list may be wider than its frame and scrolls inside it: put `scroller.ref`
+   * and `scroller.className` on an element between the glass and the list, and
+   * make the list `w-max min-w-full`. While it overflows, touch scrubs from the
+   * active item only (see `scrub`), and items fade out before they reach the glass edge.
+   * @default false
+   */
+  scrollable?: boolean
   /** How far the droplet swells past the pill, in px. */
   swell: { padX: number; padY: number }
   /** Corner radius of the resting pill and droplet (px). Omit for a full capsule (`9999px`). */
@@ -120,7 +132,8 @@ export function useLiquidIndicator({
   line = false,
   motion,
   lens,
-  scrub,
+  scrub: scrubProp,
+  scrollable = false,
   swell,
   radius,
   layoutKey,
@@ -147,6 +160,11 @@ export function useLiquidIndicator({
   )
   const [maps, setMaps] = React.useState<LensMaps | null>(null)
   const [isDragging, setIsDragging] = React.useState(false)
+  const [scroller, setScroller] = React.useState<HTMLElement | null>(null)
+  // Until it is measured, assume it does not fit: server-rendered HTML must not widen the page
+  const [overflows, setOverflows] = React.useState(true)
+  const overflowing = scrollable && overflows
+  const scrub = scrubProp && overflowing ? "active-touch" : scrubProp
 
   // WebGL2 droplet in every engine; the SVG lens / frost without WebGL2
   const renderer = useLiquidRenderer(webgl)
@@ -502,7 +520,7 @@ export function useLiquidIndicator({
     if (hasRect && !dragRef.current?.moved) {
       measureActive(true)
     }
-  }, [hasRect, layoutKey, measureActive])
+  }, [hasRect, layoutKey, overflowing, measureActive])
 
   React.useEffect(() => {
     const container = listRef.current
@@ -559,6 +577,65 @@ export function useLiquidIndicator({
       if (glideTimerRef.current) clearTimeout(glideTimerRef.current)
     }
   }, [engine, item, loop, measureActive, valueAttribute])
+
+  // Fade the sides that have more to scroll to, and let a mouse wheel scroll sideways
+  React.useLayoutEffect(() => {
+    const list = listRef.current
+    if (!scrollable || !scroller || !list) return
+    const update = () => {
+      if (scroller.clientWidth === 0) return
+      setOverflows(list.offsetWidth > scroller.clientWidth + 1)
+      const hidden = Math.max(0, list.offsetWidth - scroller.clientWidth)
+      const start = Math.min(hidden, Math.abs(scroller.scrollLeft))
+      const [left, right] = isRtl(scroller)
+        ? [hidden - start, start]
+        : [start, hidden - start]
+      // Grows with the distance scrolled, so nothing changes abruptly
+      const fade = (distance: number) => `${Math.min(distance, STRIP_FADE)}px`
+      scroller.style.setProperty("--strip-fade-left", fade(left))
+      scroller.style.setProperty("--strip-fade-right", fade(right))
+    }
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.shiftKey) return
+      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
+      const before = scroller.scrollLeft
+      const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY
+      scroller.scrollLeft += isRtl(scroller) ? -delta : delta
+      // At either end the page scrolls on
+      if (scroller.scrollLeft !== before) event.preventDefault()
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(scroller)
+    observer.observe(list)
+    scroller.addEventListener("scroll", update, { passive: true })
+    scroller.addEventListener("wheel", onWheel, { passive: false })
+    return () => {
+      observer.disconnect()
+      scroller.removeEventListener("scroll", update)
+      scroller.removeEventListener("wheel", onWheel)
+    }
+  }, [scrollable, scroller])
+
+  // Keep the active item in the middle; in place at first, gliding there afterwards
+  const revealedRef = React.useRef(false)
+  React.useEffect(() => {
+    const active = listRef.current?.querySelector<HTMLElement>(
+      `${item}[data-active]`
+    )
+    if (!scroller || !overflowing || isDragging || !active) return
+    const hidden = scroller.scrollWidth - scroller.clientWidth
+    if (hidden <= 0) return
+    // Scroll only the strip, never the page
+    scroller.scrollTo({
+      left:
+        active.offsetLeft -
+        (scroller.clientWidth - active.offsetWidth) / 2 -
+        (isRtl(scroller) ? hidden : 0),
+      behavior: motion && revealedRef.current ? "smooth" : "auto",
+    })
+    revealedRef.current = true
+  }, [activeValue, isDragging, item, motion, overflowing, scroller])
 
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
     if (!scrub || e.button !== 0) return
@@ -824,6 +901,20 @@ export function useLiquidIndicator({
   return {
     listRef,
     isDragging,
+    /** Whether a `scrollable` list is wider than its frame. */
+    overflowing,
+    /** For the element that scrolls a `scrollable` list. */
+    scroller: {
+      ref: setScroller,
+      // Negative vertical margin + matching padding gives the swollen liquid droplet
+      // room to expand past the track without being clipped by `overflow-x-auto`.
+      className: overflowing
+        ? cn(
+            "pointer-events-none -my-3 overflow-x-auto overscroll-x-contain scroll-px-8 rounded-[24px] py-3 *:pointer-events-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            "[mask-image:linear-gradient(to_right,transparent_calc(var(--strip-fade-left,0px)*0.25),black_var(--strip-fade-left,0px),black_calc(100%-var(--strip-fade-right,0px)),transparent_calc(100%-var(--strip-fade-right,0px)*0.25))]"
+          )
+        : "rounded-full",
+    },
     pointerHandlers: {
       onPointerDown,
       onPointerMove,

@@ -389,7 +389,7 @@ function useSettingsIndicator({
   horizontal,
   glass,
   motion,
-  scrub,
+  scrollable,
   swell,
   radius,
   layoutKey,
@@ -401,32 +401,32 @@ function useSettingsIndicator({
   horizontal: boolean
   glass: boolean
   motion: boolean
-  scrub: boolean | "active-touch"
+  scrollable?: boolean
   swell: { padX: number; padY: number }
   radius?: number
   layoutKey?: unknown
 }) {
   const hasLinks = items.some((item) => Boolean(item.href))
-  const { listRef, isDragging, pointerHandlers, indicator, droplet } =
-    useLiquidIndicator({
-      slot,
-      item: itemSelector,
-      valueAttribute: "data-key",
-      activeValue: activeKey,
-      onSelect: (key, element) => {
-        const target = items.find((item) => item.key === key)
-        if (target?.href) element.click()
-        else target?.onClick?.()
-      },
-      selectOn: hasLinks ? "release" : "move",
-      horizontal,
-      motion,
-      lens: motion && glass,
-      scrub: !motion || activeKey === undefined ? false : scrub,
-      swell,
-      radius,
-      layoutKey,
-    })
+  const { isDragging, pointerHandlers, ...indicator } = useLiquidIndicator({
+    slot,
+    item: itemSelector,
+    valueAttribute: "data-key",
+    activeValue: activeKey,
+    onSelect: (key, element) => {
+      const target = items.find((item) => item.key === key)
+      if (target?.href) element.click()
+      else target?.onClick?.()
+    },
+    selectOn: hasLinks ? "release" : "move",
+    horizontal,
+    motion,
+    lens: motion && glass,
+    scrub: motion && activeKey !== undefined,
+    scrollable,
+    swell,
+    radius,
+    layoutKey,
+  })
 
   // Suppress the browser's synthetic trailing click after a pointer drag ends.
   const dragged = React.useRef(false)
@@ -449,7 +449,7 @@ function useSettingsIndicator({
     },
   }
 
-  return { listRef, isDragging, listProps, indicator, droplet }
+  return { ...indicator, listProps }
 }
 
 /**
@@ -488,7 +488,6 @@ function SettingsNav<T extends SettingsNavItem>({
     horizontal: false,
     glass: resolvedGlass,
     motion: isMotionEnabled,
-    scrub: true,
     swell: { padX: 7, padY: 6 },
     radius: 12,
     layoutKey: `${collapsed}-${resolvedGlass}`,
@@ -625,11 +624,9 @@ function SettingsTabsImpl<T extends SettingsNavItem>({
   const isMotionEnabled = !reduceMotion
   const isGlassSurface = glass && !onGlass
 
-  const navRef = React.useRef<HTMLElement>(null)
-  const [overflowing, setOverflowing] = React.useState(false)
   const activeKey = items.find((item) => item.active)?.key
 
-  const { listRef, isDragging, listProps, indicator, droplet } =
+  const { listRef, overflowing, scroller, listProps, indicator, droplet } =
     useSettingsIndicator({
       slot: "settings-tabs",
       itemSelector: '[data-slot="settings-tab"]',
@@ -638,39 +635,10 @@ function SettingsTabsImpl<T extends SettingsNavItem>({
       horizontal: true,
       glass,
       motion: isMotionEnabled,
-      // When overflowing, mouse can scrub from anywhere; touch scrubs from the active pill and pans elsewhere.
-      scrub: overflowing ? "active-touch" : true,
+      scrollable: true,
       swell: { padX: 11, padY: 9 },
-      layoutKey: `${glass}-${overflowing}-${items.length}`,
+      layoutKey: `${glass}-${items.length}`,
     })
-
-  React.useEffect(() => {
-    const nav = navRef.current
-    const list = listRef.current
-    if (!nav || !list) return
-    const update = () => {
-      if (nav.clientWidth === 0) return
-      setOverflowing(list.offsetWidth > nav.clientWidth + 1)
-    }
-    update()
-    const observer = new ResizeObserver(update)
-    observer.observe(nav)
-    observer.observe(list)
-    return () => observer.disconnect()
-  }, [listRef])
-
-  React.useEffect(() => {
-    if (isDragging) return
-    const nav = navRef.current
-    const current = nav?.querySelector<HTMLElement>("[aria-current=page]")
-    if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return
-    // Scroll only the strip, never the page.
-    nav.scrollTo({
-      left: current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2,
-      behavior: reduceMotion ? "auto" : "smooth",
-    })
-    // The strip only becomes scrollable once `overflowing` is known, after the first run
-  }, [activeKey, isDragging, overflowing, reduceMotion])
 
   return (
     // The glass layer lives on this wrapper: inside the scroller it would scroll away.
@@ -692,23 +660,16 @@ function SettingsTabsImpl<T extends SettingsNavItem>({
         <LiquidSurfaceBackdrop size="small" className="z-0" />
       ) : null}
       <nav
-        ref={navRef}
+        ref={scroller.ref}
         aria-label={label}
-        className={cn(
-          "relative",
-          // Negative vertical margin + matching padding gives the swollen liquid droplet
-          // room to expand past the track without being clipped by `overflow-x-auto`.
-          overflowing
-            ? "pointer-events-none -my-3 overflow-x-auto overscroll-x-contain rounded-[24px] py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            : "rounded-full"
-        )}
+        className={cn("relative", scroller.className)}
       >
         <div
           ref={listRef}
           data-slot="settings-tabs-list"
           data-surface={onGlass ? "over-glass" : undefined}
           className={cn(
-            "pointer-events-auto relative isolate flex min-w-full w-max items-center gap-1 p-1 select-none",
+            "relative isolate flex w-max min-w-full items-center gap-1 p-1 select-none",
             !overflowing && isMotionEnabled && "touch-pan-y"
           )}
           {...listProps}

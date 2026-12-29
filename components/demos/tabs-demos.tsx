@@ -142,6 +142,21 @@ export function TabsSegmentedDemo({ glass = true }: { glass?: boolean }) {
   );
 }
 
+export function TabsScrollableDemo({ glass = true }: { glass?: boolean }) {
+  return (
+    <Tabs defaultValue="design" className="w-full max-w-md">
+      <TabsList glass={glass} scrollable>
+        <TabsTrigger value="design">Design</TabsTrigger>
+        <TabsTrigger value="photography">Photography</TabsTrigger>
+        <TabsTrigger value="illustration">Illustration</TabsTrigger>
+        <TabsTrigger value="typography">Typography</TabsTrigger>
+        <TabsTrigger value="animation">Animation</TabsTrigger>
+        <TabsTrigger value="music">Music</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
+}
+
 export function TabsLineDemo({ glass = true }: { glass?: boolean }) {
   return (
     <Card glass={glass} className="w-full max-w-md gap-0 p-5">

@@ -183,6 +183,13 @@ export interface TabsListProps extends TabsPrimitive.List.Props {
    */
   size?: "md" | "lg"
   /**
+   * Fill the width of the container; labels that don't fit scroll inside the bar,
+   * which stays in place, and fade out before its edges. The current tab is kept in
+   * view. Applies to the horizontal `default` layout; `className` goes to the bar.
+   * @default false
+   */
+  scrollable?: boolean
+  /**
    * Liquid Glass material. On `default` it renders the floating Liquid Glass
    * capsule tabs (`glass={false}`: the opaque Segmented Control); on `tab-bar`
    * a glass bar (`glass={false}`: an opaque bar); ignored on `line`. The
@@ -236,6 +243,7 @@ function TabsListImpl({
   className,
   variant = "default",
   size = "lg",
+  scrollable = false,
   glass: glassProp,
   disableMotion: disableMotionProp,
   dispersion = 0.18,
@@ -267,27 +275,51 @@ function TabsListImpl({
   const isGlassSurface = isGlass && !onGlass
   const useLensDroplet = isMotionEnabled && !isLine && isGlass
   const canScrub = isMotionEnabled && !isLine
+  const scrolls = scrollable && isHorizontal && publicVariant === "default"
 
-  const { listRef, isDragging, pointerHandlers, indicator, droplet } =
-    useLiquidIndicator({
-      slot: "tabs",
-      item: '[data-slot="tabs-trigger"]',
-      valueAttribute: "data-tab-value",
-      activeValue: ctx?.activeValue,
-      onSelect: (value) => ctx?.selectValue(value),
-      horizontal: isHorizontal,
-      line: isLine,
-      motion: isMotionEnabled,
-      lens: useLensDroplet,
-      scrub: canScrub,
-      swell: getSwellPad(resolvedVariant, isMobile),
-      layoutKey: `${resolvedVariant}-${size}-${isMobile}`,
-      dispersion,
-      refraction,
-      curvature,
-    })
+  const {
+    listRef,
+    isDragging,
+    overflowing,
+    scroller,
+    pointerHandlers,
+    indicator,
+    droplet,
+  } = useLiquidIndicator({
+    slot: "tabs",
+    item: '[data-slot="tabs-trigger"]',
+    valueAttribute: "data-tab-value",
+    activeValue: ctx?.activeValue,
+    onSelect: (value) => ctx?.selectValue(value),
+    horizontal: isHorizontal,
+    line: isLine,
+    motion: isMotionEnabled,
+    lens: useLensDroplet,
+    scrub: canScrub,
+    scrollable: scrolls,
+    swell: getSwellPad(resolvedVariant, isMobile),
+    layoutKey: `${resolvedVariant}-${size}-${isMobile}`,
+    dispersion,
+    refraction,
+    curvature,
+  })
 
-  return (
+  const surfaceClassName = cn(
+    tabsListVariants({ variant: resolvedVariant, size }),
+    onGlass &&
+      !isLine &&
+      "bg-(--liquid-fill-over-glass) shadow-none not-data-glass:bg-(--liquid-fill-over-glass) dark:bg-(--liquid-fill-over-glass) dark:shadow-none dark:not-data-glass:bg-(--liquid-fill-over-glass)"
+  )
+  // Control-height sibling glass backdrop so background edges survive for the droplet to refract
+  const backdrop = isGlassSurface ? (
+    <LiquidSurfaceBackdrop
+      size="small"
+      data-slot="tabs-glass-backdrop"
+      className="z-0"
+    />
+  ) : null
+
+  const list = (
     <TabsPrimitive.List
       ref={listRef}
       data-slot="tabs-list"
@@ -312,29 +344,48 @@ function TabsListImpl({
         onPointerCancel?.(event)
         pointerHandlers.onPointerCancel(event)
       }}
-      className={cn(
-        tabsListVariants({ variant: resolvedVariant, size }),
-        onGlass &&
-          !isLine &&
-          "bg-(--liquid-fill-over-glass) shadow-none not-data-glass:bg-(--liquid-fill-over-glass) dark:bg-(--liquid-fill-over-glass) dark:shadow-none dark:not-data-glass:bg-(--liquid-fill-over-glass)",
-        canScrub && (isHorizontal ? "touch-pan-y" : "touch-pan-x"),
-        className
-      )}
+      className={
+        scrolls
+          ? cn(
+              "group/tabs-list relative isolate flex w-max min-w-full items-center p-1 select-none",
+              // While it overflows, touch scrubs from the active tab and pans from the others
+              canScrub &&
+                (overflowing
+                  ? "[&_[data-slot=tabs-trigger][data-active]]:touch-pan-y"
+                  : "touch-pan-y")
+            )
+          : cn(
+              surfaceClassName,
+              canScrub && (isHorizontal ? "touch-pan-y" : "touch-pan-x"),
+              className
+            )
+      }
       {...props}
     >
-      {/* Control-height sibling glass backdrop so background edges survive for the droplet to refract */}
-      {isGlassSurface ? (
-        <LiquidSurfaceBackdrop
-          size="small"
-          data-slot="tabs-glass-backdrop"
-          className="z-0"
-        />
-      ) : null}
-
+      {scrolls ? null : backdrop}
       {indicator}
       <OverGlass enabled={isGlassSurface}>{children}</OverGlass>
       {droplet}
     </TabsPrimitive.List>
+  )
+  if (!scrolls) return list
+
+  return (
+    // The glass lives on this frame: inside the scroller it would scroll away
+    <div
+      data-slot="tabs-list-frame"
+      data-glass={isGlassSurface ? "true" : undefined}
+      className={cn(surfaceClassName, "flex w-full min-w-0 p-0", className)}
+    >
+      {backdrop}
+      <div
+        ref={scroller.ref}
+        data-slot="tabs-list-scroller"
+        className={cn("relative min-w-0 flex-1", scroller.className)}
+      >
+        {list}
+      </div>
+    </div>
   )
 }
 

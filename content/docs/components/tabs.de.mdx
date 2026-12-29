@@ -47,6 +47,12 @@ Abgestimmt auf iOS 27 (`44px`-Kapselspur) und macOS 27 (`32px`-Kompaktspur), mit
 
 <ComponentPreview name="tabs-segmented" />
 
+## Scrollbare Tabs
+
+Mit `scrollable` füllt die Leiste die Breite des Containers. Passen die Beschriftungen nicht hinein, scrollen sie innerhalb der Leiste und blenden vor den Rändern aus, während das Glas stehen bleibt; der aktive Tab bleibt sichtbar:
+
+<ComponentPreview name="tabs-scrollable" />
+
 ## Minimalistische Unterstreichung (Line)
 
 Ideal für Inhaltsabschnitte, Formulare und Einstellungsseiten mit gefedertem Apple-Blue-Unterstrich:
@@ -66,6 +72,7 @@ Ideal für Inhaltsabschnitte, Formulare und Einstellungsseiten mit gefedertem Ap
 | Prop | Typ | Standard | Beschreibung |
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | Layout-Modus: `default` Segmented Control, `tab-bar` responsive Icon-Leiste, `line` minimalistische Unterstreichung |
+| `scrollable` | `boolean` | `false` | Füllt die Breite des Containers und scrollt nicht passende Beschriftungen innerhalb der Leiste (nur horizontales `default`; `className` gilt für die Leiste) |
 | `glass` | `boolean` | `true` | Liquid-Glass-Material (`false` rendert 100 % opake Segment-/Tab-Leiste und festen Federschieber; bei `line` ignoriert) |
 | `refraction` | `number` | `28` | Konvexe Linsenbrechungsstärke (px) für den gezogenen Flüssigkeitstropfen |
 | `dispersion` | `number` | `0.055` | Subtile RGB-Farbdispersion an den Tropfenrändern (`0` deaktiviert sie) |

@@ -47,6 +47,12 @@ Alinhado ao iOS 27 (trilha em cápsula de `44px`) e macOS 27 (trilha em cápsula
 
 <ComponentPreview name="tabs-segmented" />
 
+## Abas com rolagem
+
+Passe `scrollable` para ocupar toda a largura do contêiner. Quando os rótulos não cabem, eles rolam dentro da barra e se esvaem antes das bordas, enquanto o vidro permanece no lugar; a aba atual fica sempre visível:
+
+<ComponentPreview name="tabs-scrollable" />
+
 ## Sublinhado minimalista (Line)
 
 Ideal para seções de conteúdo, formulários e páginas de configurações com indicador sublinhado elástico em Apple Blue:
@@ -66,6 +72,7 @@ Passe `orientation="vertical"` para uma trilha vertical flutuante de abas Liquid
 | Prop | Tipo | Padrão | Descrição |
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | Modo de layout: `default` controle segmentado, `tab-bar` barra de ícones responsiva, `line` sublinhado minimalista |
+| `scrollable` | `boolean` | `false` | Ocupa a largura do contêiner e rola dentro da barra os rótulos que não cabem (apenas `default` horizontal; `className` se aplica à barra) |
 | `glass` | `boolean` | `true` | Material Liquid Glass (`false` renderiza barra segmentada/de abas 100% opaca e alça sólida com mola; ignorado em `line`) |
 | `refraction` | `number` | `28` | Intensidade de refração de lente convexa (px) para a gota líquida arrastada |
 | `dispersion` | `number` | `0.055` | Dispersão cromática RGB sutil nas bordas da gota (`0` desativa) |

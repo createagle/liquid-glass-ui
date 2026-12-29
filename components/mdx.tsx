@@ -33,6 +33,7 @@ import {
   TabsFloatingTabBarDemo,
   TabsLineDemo,
   TabsLiquidHeroDemo,
+  TabsScrollableDemo,
   TabsSegmentedDemo,
   TabsVerticalDemo,
 } from '@/components/demos/tabs-demos';
@@ -174,6 +175,7 @@ export function getMDXComponents(components?: MDXComponents) {
     TabsLiquidHeroDemo,
     TabsFloatingTabBarDemo,
     TabsSegmentedDemo,
+    TabsScrollableDemo,
     TabsLineDemo,
     TabsVerticalDemo,
     SelectLiquidHeroDemo,

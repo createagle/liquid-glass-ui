@@ -158,6 +158,13 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 360,
     tabletHeight: 320,
   },
+  'tabs-scrollable': {
+    title: 'Scrolling Tabs',
+    filePath: 'components/demos/tabs-demos.tsx',
+    exportName: 'TabsScrollableDemo',
+    mobileHeight: 360,
+    tabletHeight: 320,
+  },
   'tabs-line': {
     title: 'Line Tabs',
     filePath: 'components/demos/tabs-demos.tsx',

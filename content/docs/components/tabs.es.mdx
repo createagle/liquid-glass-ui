@@ -47,6 +47,12 @@ Alineado con iOS 27 (pista cápsula de `44px`) y macOS 27 (pista cápsula compac
 
 <ComponentPreview name="tabs-segmented" />
 
+## Pestañas con desplazamiento
+
+Pasa `scrollable` para ocupar todo el ancho del contenedor. Si las etiquetas no caben, se desplazan dentro de la barra y se desvanecen antes de llegar a los bordes, mientras el cristal permanece fijo; la pestaña actual siempre queda a la vista:
+
+<ComponentPreview name="tabs-scrollable" />
+
 ## Subrayado minimalista (Line)
 
 Ideal para secciones de contenido, formularios y páginas de ajustes con un indicador subrayado elástico en Apple Blue:
@@ -66,6 +72,7 @@ Pasa `orientation="vertical"` para una barra vertical flotante de pestañas Liqu
 | Prop | Tipo | Predeterminado | Descripción |
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | Modo de diseño: `default` control segmentado, `tab-bar` barra de iconos adaptable, `line` subrayado minimalista |
+| `scrollable` | `boolean` | `false` | Ocupa el ancho del contenedor y desplaza dentro de la barra las etiquetas que no caben (solo `default` horizontal; `className` se aplica a la barra) |
 | `glass` | `boolean` | `true` | Material Liquid Glass (`false` renderiza barra segmentada/de pestañas 100% opaca y pulgar elástico sólido; se ignora en `line`) |
 | `refraction` | `number` | `28` | Intensidad de refracción de lente convexa (px) para la gota líquida arrastrada |
 | `dispersion` | `number` | `0.055` | Dispersión cromática RGB sutil en los bordes de la gota (`0` la desactiva) |

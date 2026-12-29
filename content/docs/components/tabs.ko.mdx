@@ -48,6 +48,12 @@ iOS 27(`44px` 캡슐 트랙)과 macOS 27(`32px` 컴팩트 트랙) 규격을 따�
 
 <ComponentPreview name="tabs-segmented" />
 
+## 내부 스크롤 (Scrollable)
+
+`scrollable`을 전달하면 컨테이너 너비를 가득 채웁니다. 라벨이 다 들어가지 않으면 글래스는 고정된 채 안쪽에서 가로로 스크롤되고, 가장자리에 닿기 전에 서서히 사라집니다. 현재 탭은 항상 보이는 위치에 유지됩니다:
+
+<ComponentPreview name="tabs-scrollable" />
+
 ## 미니멀 언더라인 (Line)
 
 콘텐츠 섹션, 폼, 설정 페이지에 적합하며 Apple Blue 스프링 밑줄 인디케이터가 표시됩니다:
@@ -67,6 +73,7 @@ iOS 27(`44px` 캡슐 트랙)과 macOS 27(`32px` 컴팩트 트랙) 규격을 따�
 | 속성 | 타입 | 기본값 | 설명 |
 | :--- | :--- | :--- | :--- |
 | `variant` | `'default' \| 'tab-bar' \| 'line'` | `'default'` | 레이아웃: `default` 세그먼트 컨트롤, `tab-bar` 반응형 아이콘 바, `line` 밑줄 |
+| `scrollable` | `boolean` | `false` | 컨테이너 너비를 채우고 넘치는 라벨은 안쪽에서 가로 스크롤(가로 `default`만 해당, `className`은 바깥 틀에 적용) |
 | `glass` | `boolean` | `true` | Liquid Glass 재질(`false`는 100% 불투명·굴절 없음, `line`에서는 무시) |
 | `refraction` | `number` | `28` | 드래그 시 액체 물방울 볼록 렌즈 굴절 강도(px) |
 | `dispersion` | `number` | `0.055` | 물방울 가장자리 RGB 색 분산 강도(`0`으로 끄기) |

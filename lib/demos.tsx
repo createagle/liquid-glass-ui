@@ -117,6 +117,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 360,
     tabletHeight: 320,
   },
+  'tabs-scrollable': {
+    title: '内部滚动（Scrollable）',
+    component: dynamic(() =>
+      import('@/components/demos/tabs-demos').then((m) => m.TabsScrollableDemo)
+    ),
+    filePath: 'components/demos/tabs-demos.tsx',
+    exportName: 'TabsScrollableDemo',
+    glassCompare: true,
+    mobileHeight: 360,
+    tabletHeight: 320,
+  },
   'tabs-line': {
     title: '极简下划线（Line）',
     component: dynamic(() =>
