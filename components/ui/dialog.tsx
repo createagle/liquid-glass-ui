@@ -417,7 +417,10 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex shrink-0 flex-row flex-wrap items-center justify-end gap-2 pt-1",
+        // Mobile (<768px): full-width stacked buttons, last child (primary action) on top
+        // Desktop (>=768px): buttons in a row, aligned to the end
+        "flex shrink-0 flex-col-reverse gap-2.5 pt-1",
+        "md:flex-row md:flex-wrap md:items-center md:justify-end md:gap-2",
         className
       )}
       {...props}
