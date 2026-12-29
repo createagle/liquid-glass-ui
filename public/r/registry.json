@@ -2913,6 +2913,11 @@
           "target": "@components/blocks/vellum/extensions/table/table-controls.ts"
         },
         {
+          "path": "components/blocks/vellum/features.ts",
+          "type": "registry:component",
+          "target": "@components/blocks/vellum/features.ts"
+        },
+        {
           "path": "components/blocks/vellum/i18n/index.ts",
           "type": "registry:component",
           "target": "@components/blocks/vellum/i18n/index.ts"

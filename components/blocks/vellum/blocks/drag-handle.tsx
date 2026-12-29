@@ -61,6 +61,7 @@ import {
   nodeResourceMode,
   type ResourceMode,
 } from "../resources"
+import { getVellumFeatures } from "../features"
 import { normalizeBlockVerticalAlign } from "../extensions/block-vertical-align"
 import {
   getTextAlignments,
@@ -204,7 +205,8 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
     null,
   )
 
-  const turnIntoItems = getTurnIntoItems(m)
+  const { hasBlock, hasFormat } = getVellumFeatures(editor)
+  const turnIntoItems = getTurnIntoItems(m).filter((item) => hasBlock(item.key))
 
   const withTarget = (run: (node: Node, pos: number) => void) => {
     const target = menuTarget?.primary
@@ -330,10 +332,12 @@ export function BlockDragHandle({ editor, messages: m }: BlockDragHandleProps) {
   }
 
   const primaryName = menuTarget?.primary.name
-  const canTurnInto = primaryName
-    ? TURN_INTO_SOURCE_NODES.has(primaryName)
-    : false
-  const canAlign = primaryName ? ALIGNABLE_NODES.has(primaryName) : false
+  const canTurnInto =
+    turnIntoItems.length > 1 && primaryName
+      ? TURN_INTO_SOURCE_NODES.has(primaryName)
+      : false
+  const canAlign =
+    hasFormat("textAlign") && primaryName ? ALIGNABLE_NODES.has(primaryName) : false
   const canEdit = primaryName ? EDITABLE_NODE_NAMES.has(primaryName) : false
   const canFullscreen = primaryName
     ? FULLSCREEN_NODE_NAMES.has(primaryName)

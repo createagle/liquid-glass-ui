@@ -1,6 +1,10 @@
 import { Extension } from "@tiptap/core"
 import { Plugin, PluginKey } from "@tiptap/pm/state"
 
+import { docToHtml } from "../document/doc"
+import { importVellumMarkdown } from "../document/import"
+import { getVellumFeatures } from "../features"
+
 /**
  * Rough check for markdown syntax so plain prose pastes stay untouched.
  * Matches headings, fences, tables, lists, quotes, links/images, bold, and
@@ -21,6 +25,9 @@ export function looksLikeMarkdown(text: string): boolean {
  *   the selection (the HTML flavor is untouched), so pasting into markdown
  *   files or chat apps keeps the formatting.
  * - Paste: plain text that looks like markdown is parsed into rich blocks.
+ *   With `blocks` / `formats` limited, the parsed result would contain nodes
+ *   the schema lacks and insert nothing, so it goes in as HTML instead, where
+ *   unavailable blocks and formats fall back to their text.
  *
  * Requires the `Markdown` extension from `@tiptap/markdown` to be registered.
  */
@@ -45,7 +52,7 @@ export const MarkdownClipboard = Extension.create({
               return fallback()
             }
           },
-          handlePaste: (_view, event) => {
+          handlePaste: (view, event) => {
             const clipboard = event.clipboardData
             if (!clipboard) return false
 
@@ -57,6 +64,10 @@ export const MarkdownClipboard = Extension.create({
             if (!text || !looksLikeMarkdown(text)) return false
 
             try {
+              if (getVellumFeatures(editor).limited) {
+                const html = docToHtml(JSON.stringify(importVellumMarkdown(text)))
+                return !!html && view.pasteHTML(html)
+              }
               return editor
                 .chain()
                 .focus()

@@ -308,6 +308,25 @@ export function VellumEditorDemo({ glass = true }: { glass?: boolean }) {
   );
 }
 
+/** A comment box: only everyday blocks and formats, in a compact toolbar. */
+export function VellumEditorLimitedDemo({ glass = true }: { glass?: boolean }) {
+  const storage = useDemoStorage();
+  const [value, setValue] = React.useState('');
+
+  return (
+    <VellumEditor
+      glass={glass}
+      value={value}
+      onChange={setValue}
+      fileStorageAdapter={storage}
+      blocks={['bulletList', 'orderedList', 'blockquote', 'codeBlock', 'image', 'file']}
+      formats={['bold', 'italic', 'strike', 'code', 'link']}
+      className="w-full max-w-2xl"
+      contentClassName="min-h-28 max-h-72"
+    />
+  );
+}
+
 export function VellumRendererDemo({ glass = true }: { glass?: boolean }) {
   const storage = useDemoStorage();
 

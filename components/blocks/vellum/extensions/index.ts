@@ -32,6 +32,7 @@ import { ResourceStorage } from "./resource-storage"
 import { tableExtensions } from "./table"
 import { TableControls } from "./table/table-controls"
 import type { VellumMessages } from "../i18n"
+import { createVellumFeatures, EditorFeatures, type VellumFeatures } from "../features"
 
 export interface VellumExtensionKitOptions {
   /** 通过 getter 注入，让扩展实例保持稳定的同时读到最新 locale 文案。 */
@@ -47,6 +48,8 @@ export interface VellumExtensionKitOptions {
    * false＝仅 schema 扩展，供 generateHTML/generateJSON 做 JSON↔HTML 互转。
    */
   interactive?: boolean
+  /** 开放哪些块和格式；没开放的不进 schema，粘贴、导入时只留下文字。默认全部开放。 */
+  features?: VellumFeatures
 }
 
 /**
@@ -59,13 +62,33 @@ export function createVellumExtensions({
   getPlaceholder,
   getResourceMode = () => undefined,
   interactive = true,
+  features = createVellumFeatures(),
 }: VellumExtensionKitOptions): AnyExtension[] {
+  const { hasBlock, hasFormat } = features
+  const headingLevels = ([1, 2, 3, 4, 5, 6] as const).filter((level) =>
+    hasBlock(`heading${level}`),
+  )
+  const hasList = hasBlock("bulletList") || hasBlock("orderedList")
+
   return [
+    EditorFeatures.configure({ features }),
+    // StarterKit 的各项传 false 去掉；传 {} 和不传一样，用默认配置
     StarterKit.configure({
-      heading: { levels: [1, 2, 3, 4, 5, 6] },
-      link: { openOnClick: false },
+      heading: headingLevels.length > 0 && { levels: headingLevels },
+      link: hasFormat("link") && { openOnClick: false },
       codeBlock: false,
       dropcursor: { color: "var(--liquid-blue)", width: 2 },
+      bold: hasFormat("bold") && {},
+      italic: hasFormat("italic") && {},
+      underline: hasFormat("underline") && {},
+      strike: hasFormat("strike") && {},
+      code: hasFormat("code") && {},
+      bulletList: hasBlock("bulletList") && {},
+      orderedList: hasBlock("orderedList") && {},
+      listItem: hasList && {},
+      listKeymap: (hasList || hasBlock("taskList")) && {},
+      blockquote: hasBlock("blockquote") && {},
+      horizontalRule: hasBlock("divider") && {},
     }),
     ...(interactive
       ? [
@@ -74,29 +97,35 @@ export function createVellumExtensions({
           }),
         ]
       : []),
-    TextAlign.configure({ types: ["heading", "paragraph"] }),
+    ...(hasFormat("textAlign")
+      ? [
+          TextAlign.configure({
+            types: headingLevels.length > 0 ? ["heading", "paragraph"] : ["paragraph"],
+          }),
+        ]
+      : []),
     BlockVerticalAlignExtension,
-    TextStyle,
-    TextColor,
+    ...(hasFormat("textColor") || hasFormat("textSize") ? [TextStyle] : []),
+    ...(hasFormat("textColor") ? [TextColor] : []),
     // 字号 / 行高：都挂在 textStyle mark 上（inline span 的 font-size /
     // line-height），作用于选中文本，由 toolbar / bubble menu 的字号面板驱动。
-    FontSize,
-    LineHeight,
+    ...(hasFormat("textSize") ? [FontSize, LineHeight] : []),
     // multicolor 打开后，`highlight` mark 承担「文本背景色」——由 selection
     // bubble menu / toolbar 的颜色面板驱动 setHighlight({ color })。
-    Highlight.configure({ multicolor: true }),
+    ...(hasFormat("backgroundColor") ? [Highlight.configure({ multicolor: true })] : []),
     ResourceStorage.configure({ getAdapter, getMode: getResourceMode }),
-    StorageImage.configure({ getMessages, deferLoading: !interactive }),
-    StorageFile.configure({ getAdapter, getMessages }),
-    TaskList,
-    TaskItem.configure({ nested: true }),
-    Columns.configure({ getMessages }),
-    Card.configure({ getMessages }),
-    Toggle.configure({ getMessages }),
-    ToggleTitle,
-    ToggleBody,
-    InlineIcon.configure({ getMessages }),
-    ...tableExtensions,
+    ...(hasBlock("image")
+      ? [StorageImage.configure({ getMessages, deferLoading: !interactive })]
+      : []),
+    ...(hasBlock("file") ? [StorageFile.configure({ getAdapter, getMessages })] : []),
+    ...(hasBlock("taskList") ? [TaskList, TaskItem.configure({ nested: true })] : []),
+    ...(hasBlock("columns") ? [Columns.configure({ getMessages })] : []),
+    ...(hasBlock("card") ? [Card.configure({ getMessages })] : []),
+    ...(hasBlock("toggle")
+      ? [Toggle.configure({ getMessages }), ToggleTitle, ToggleBody]
+      : []),
+    ...(hasBlock("inlineIcon") ? [InlineIcon.configure({ getMessages })] : []),
+    ...(hasBlock("table") ? tableExtensions : []),
     ...(interactive
       ? [
           Markdown.configure({
@@ -107,19 +136,17 @@ export function createVellumExtensions({
           MarkdownClipboard,
         ]
       : []),
-    createCodeBlock(getMessages),
-    Mermaid.configure({ getMessages }),
-    ChartNode.configure({ getMessages }),
-    MathNode.configure({ getMessages }),
-    ExcalidrawNode.configure({ getMessages }),
-    MindMapNode.configure({ getMessages }),
-    DrawioNode.configure({ getMessages }),
-    Embed.configure({ getMessages }),
-    ...(interactive
-      ? [
-          SlashCommand.configure({ getMessages, getAdapter }),
-          TableControls.configure({ getMessages }),
-        ]
+    ...(hasBlock("codeBlock") ? [createCodeBlock(getMessages)] : []),
+    ...(hasBlock("mermaid") ? [Mermaid.configure({ getMessages })] : []),
+    ...(hasBlock("chart") ? [ChartNode.configure({ getMessages })] : []),
+    ...(hasBlock("math") ? [MathNode.configure({ getMessages })] : []),
+    ...(hasBlock("excalidraw") ? [ExcalidrawNode.configure({ getMessages })] : []),
+    ...(hasBlock("mindMap") ? [MindMapNode.configure({ getMessages })] : []),
+    ...(hasBlock("drawio") ? [DrawioNode.configure({ getMessages })] : []),
+    ...(hasBlock("embed") ? [Embed.configure({ getMessages })] : []),
+    ...(interactive ? [SlashCommand.configure({ getMessages, getAdapter })] : []),
+    ...(interactive && hasBlock("table")
+      ? [TableControls.configure({ getMessages })]
       : []),
   ]
 }

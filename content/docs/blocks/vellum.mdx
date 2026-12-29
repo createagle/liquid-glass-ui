@@ -43,6 +43,25 @@ npx shadcn@latest add @liquid-glass/vellum
 - The editor is uncontrolled while typing: an external `value` is applied only when it differs from the current document, so the caret never jumps.
 - Set the editing area's height with `contentClassName` (e.g. `h-[480px]` or `max-h-[60vh]`); it scrolls inside the glass panel while the toolbar stays put.
 
+## Limit blocks and formats
+
+<ComponentPreview name="vellum-editor-limited" />
+
+Comment boxes and other small inputs rarely need every block. `blocks` lists the block types the editor offers and `formats` the text formats:
+
+```tsx
+<VellumEditor
+  blocks={['bulletList', 'orderedList', 'blockquote', 'codeBlock', 'image', 'file']}
+  formats={['bold', 'italic', 'strike', 'code', 'link']}
+  contentClassName="min-h-28 max-h-72"
+/>
+```
+
+- The rest disappear from the toolbar, slash menu, selection bubble and block menu, and are not in the schema either: pasted or imported content of those types keeps only its text.
+- Paragraphs are always available. `VELLUM_BLOCK_TYPES` and `VELLUM_FORMATS` export the full lists.
+- Both are read once, when the editor is created. To switch, remount it with a different `key`.
+- They only shape the editor. If untrusted users can submit documents, check the node types on your server as well.
+
 ## File uploads
 
 Images and attachments go through a `FileStorageAdapter` you provide. The document stores only the durable `value` returned by `upload`; display URLs (often short-lived signed links) come from `resolve` at render time.
@@ -188,6 +207,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Called when fullscreen state changes |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Enables uploads and resolves stored keys |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | How new image and diagram nodes store their resource (with an adapter); switchable per node |
+| `blocks` | `VellumBlockType[]` | All blocks | Block types the editor offers, see [Limit blocks and formats](#limit-blocks-and-formats) |
+| `formats` | `VellumFormat[]` | All formats | Text formats the editor offers; `textAlign` also covers vertical alignment |
 | `locale` | `LiquidGlassLocaleInput` | Global `locale` | UI language of this instance; overrides `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<VellumMessages>` | Built-in text | Text overrides, deep-merged over the built-in text and the global `messages.vellum` |
 | `glass` | `boolean` | `true` | Liquid Glass surface (`medium`, like `Card`); `glass={false}` is 100% opaque |

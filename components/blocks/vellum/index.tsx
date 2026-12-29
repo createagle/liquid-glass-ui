@@ -22,6 +22,11 @@ import { BlockDragHandle } from "./blocks/drag-handle"
 import { SelectionBubbleMenu } from "./toolbar/selection-bubble-menu"
 import { createVellumExtensions } from "./extensions"
 import {
+  createVellumFeatures,
+  type VellumBlockType,
+  type VellumFormat,
+} from "./features"
+import {
   LiquidGlassComponentConfig,
   useLiquidGlassLocale,
   useLiquidGlassPortalProps,
@@ -126,6 +131,18 @@ export interface VellumEditorProps {
    * @default "upload"
    */
   resourceMode?: ResourceMode
+  /**
+   * Block types the editor offers. The rest disappear from the toolbar and
+   * menus and from the schema, so pasted or typed content of those types keeps
+   * only its text. Paragraphs are always available. Read once, when the editor
+   * is created. Unset offers everything.
+   */
+  blocks?: readonly VellumBlockType[]
+  /**
+   * Text formats the editor offers, with the same rules as `blocks`.
+   * `textAlign` also covers the vertical alignment in the block menu.
+   */
+  formats?: readonly VellumFormat[]
   /** UI language of the editor; overrides the global `<LiquidGlassProvider locale>`. */
   locale?: LiquidGlassLocaleInput
   /** Overrides individual built-in strings; merged over the global `messages.vellum`. */
@@ -174,6 +191,8 @@ function VellumEditorRoot({
   onFullscreenChange,
   fileStorageAdapter: storageAdapter,
   resourceMode,
+  blocks,
+  formats,
   messages: messagesProp,
   glass,
 }: VellumEditorProps) {
@@ -248,7 +267,10 @@ function VellumEditorRoot({
     resourceModeRef.current = resourceMode
   })
 
-  // Stable across renders (empty deps): every dynamic bit (locale, adapter,
+  // Fixed when the editor is created: the schema cannot change afterwards.
+  const [features] = React.useState(() => createVellumFeatures(blocks, formats))
+
+  // Stable across renders (`features` never changes): every dynamic bit (locale, adapter,
   // callbacks) is read through the refs above, so the extension instances
   // themselves never need to change identity. They must not — @tiptap/react's
   // useEditor() diffs `extensions` by per-item reference on every render
@@ -269,8 +291,9 @@ function VellumEditorRoot({
         getAdapter: () => adapterRef.current,
         getResourceMode: () => resourceModeRef.current,
         getPlaceholder: () => placeholderRef.current,
+        features,
       }),
-    [],
+    [features],
   )
 
   const editor = useEditor({
@@ -584,6 +607,12 @@ export {
 } from "./document/import"
 
 export type { ResourceMode } from "./resources"
+export {
+  VELLUM_BLOCK_TYPES,
+  VELLUM_FORMATS,
+  type VellumBlockType,
+  type VellumFormat,
+} from "./features"
 export type {
   FileStorageAdapter,
   FileUploadOptions,

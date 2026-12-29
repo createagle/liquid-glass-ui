@@ -452,6 +452,19 @@ export const DEMO_REGISTRY = {
     mobileHeight: 760,
     tabletHeight: 760,
   },
+  'vellum-editor-limited': {
+    title: '限定块与格式',
+    component: dynamic(() =>
+      import('@/components/demos/vellum-demos').then((m) => m.VellumEditorLimitedDemo)
+    ),
+    filePath: 'components/demos/vellum-demos.tsx',
+    exportName: 'VellumEditorLimitedDemo',
+    glassCompare: true,
+    glassCompareLayout: 'stack',
+    installCommand: 'npx shadcn@latest add @liquid-glass/vellum',
+    mobileHeight: 360,
+    tabletHeight: 320,
+  },
   'vellum-renderer-demo': {
     title: '阅读态渲染',
     component: dynamic(() =>

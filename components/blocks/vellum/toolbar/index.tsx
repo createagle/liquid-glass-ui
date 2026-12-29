@@ -111,6 +111,7 @@ import {
   renderBlockOptions,
   type BlockOptionItem,
 } from "../blocks/block-options"
+import { getVellumFeatures, type VellumBlockType } from "../features"
 import { useVellumMessages, type VellumMessages } from "../i18n"
 
 export type EditorToolbarButtonProps = FormatButtonProps
@@ -122,35 +123,6 @@ function ToolbarButton(props: EditorToolbarButtonProps) {
     </FormatTooltip>
   )
 }
-
-type BlockTypeKey =
-  | "paragraph"
-  | "heading1"
-  | "heading2"
-  | "heading3"
-  | "heading4"
-  | "heading5"
-  | "heading6"
-  | "bulletList"
-  | "orderedList"
-  | "taskList"
-  | "blockquote"
-  | "codeBlock"
-  | "math"
-  | "table"
-  | "columns"
-  | "card"
-  | "toggle"
-  | "inlineIcon"
-  | "chart"
-  | "mermaid"
-  | "excalidraw"
-  | "mindMap"
-  | "drawio"
-  | "divider"
-  | "file"
-  | "image"
-  | "embed"
 
 export interface EditorToolbarProps {
   editor: Editor
@@ -246,6 +218,7 @@ function EditorToolbarRoot({
   className,
 }: EditorToolbarProps) {
   const m = useVellumMessages(messagesProp)
+  const { hasBlock, hasFormat } = getVellumFeatures(editor)
   // 未单独传适配器时沿用编辑器的；资源方式（内嵌 / 上传）始终取自编辑器。
   const resourceSettings = getResourceSettings(editor)
   const storageAdapter = storageAdapterProp ?? resourceSettings.adapter ?? undefined
@@ -312,7 +285,7 @@ function EditorToolbarRoot({
 
   const blockTypes: Array<
     BlockOptionItem & {
-      key: BlockTypeKey
+      key: VellumBlockType
       active: boolean
       command: () => void
     }
@@ -583,11 +556,76 @@ function EditorToolbarRoot({
     },
   ]
 
+  const enabledBlockTypes = blockTypes.filter((block) => hasBlock(block.key))
   const availableBlockTypes = state?.isToggleTitle
-    ? blockTypes.filter((block) => ["inlineIcon", "math"].includes(block.key))
-    : blockTypes
+    ? enabledBlockTypes.filter((block) =>
+        ["inlineIcon", "math"].includes(block.key),
+      )
+    : enabledBlockTypes
 
   const currentBlock = blockTypes.find((block) => block.active) ?? blockTypes[0]
+
+  const marks = [
+    {
+      format: "bold" as const,
+      label: m.bold,
+      icon: Bold,
+      active: state?.isBold,
+      toggle: () => editor.chain().focus().toggleBold().run(),
+    },
+    {
+      format: "italic" as const,
+      label: m.italic,
+      icon: Italic,
+      active: state?.isItalic,
+      toggle: () => editor.chain().focus().toggleItalic().run(),
+    },
+    {
+      format: "underline" as const,
+      label: m.underline,
+      icon: Underline,
+      active: state?.isUnderline,
+      toggle: () => editor.chain().focus().toggleUnderline().run(),
+    },
+    {
+      format: "strike" as const,
+      label: m.strike,
+      icon: Strikethrough,
+      active: state?.isStrike,
+      toggle: () => editor.chain().focus().toggleStrike().run(),
+    },
+    {
+      format: "code" as const,
+      label: m.inlineCode,
+      icon: Code,
+      active: state?.isCode,
+      toggle: () => editor.chain().focus().toggleCode().run(),
+    },
+  ].filter((mark) => hasFormat(mark.format))
+
+  const panels = [
+    {
+      format: "textColor" as const,
+      label: m.textColor,
+      icon: <ColorIcon icon={Baseline} color={state?.textColor} />,
+      active: Boolean(state?.textColor),
+      content: <TextColorField editor={editor} messages={m} />,
+    },
+    {
+      format: "backgroundColor" as const,
+      label: m.backgroundColor,
+      icon: <ColorIcon icon={Highlighter} color={state?.backgroundColor} />,
+      active: state?.hasHighlight,
+      content: <BackgroundColorField editor={editor} messages={m} />,
+    },
+    {
+      format: "textSize" as const,
+      label: m.textSize,
+      icon: <ALargeSmall />,
+      active: state?.hasTextSize,
+      content: <TextSizeField editor={editor} messages={m} />,
+    },
+  ].filter((panel) => hasFormat(panel.format))
 
   const alignments = getTextAlignments(m)
   const textAlign = state?.textAlign ?? "left"
@@ -664,157 +702,101 @@ function EditorToolbarRoot({
           <Redo2 />
         </ToolbarButton>
 
-        <FormatSeparator />
-
         {/* Block type */}
-        <DropdownMenu
-          onOpenChange={(open) => {
-            if (open) blockPickedRef.current = false
-          }}
-        >
-          <FormatTooltip label={m.turnInto}>
-            <DropdownMenuTrigger
-              render={
-                <FormatButton
-                  label={`${m.turnInto}: ${currentBlock.label}`}
-                  size="sm"
-                  className="gap-1 px-2 font-normal md:px-2"
-                >
-                  <currentBlock.icon />
-                  <span className="max-w-24 truncate">
-                    {currentBlock.label}
-                  </span>
-                  <ChevronDown className="size-3!" />
-                </FormatButton>
-              }
-            />
-          </FormatTooltip>
-          <DropdownMenuContent
-            title={m.turnInto}
-            align="start"
-            className={blockOptionsMenuClassName}
-            // 选中后焦点由命令或随后打开的对话框接管；直接关闭则回到按钮
-            finalFocus={() => !blockPickedRef.current}
-          >
-            {renderBlockOptions({
-              items: availableBlockTypes,
-              messages: m,
-              value: currentBlock.key,
-              onSelect: (block) => {
-                blockPickedRef.current = true
-                block.command()
-              },
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <FormatSeparator />
+        {enabledBlockTypes.length > 1 && (
+          <>
+            <FormatSeparator />
+            <DropdownMenu
+              onOpenChange={(open) => {
+                if (open) blockPickedRef.current = false
+              }}
+            >
+              <FormatTooltip label={m.turnInto}>
+                <DropdownMenuTrigger
+                  render={
+                    <FormatButton
+                      label={`${m.turnInto}: ${currentBlock.label}`}
+                      size="sm"
+                      className="gap-1 px-2 font-normal md:px-2"
+                    >
+                      <currentBlock.icon />
+                      <span className="max-w-24 truncate">
+                        {currentBlock.label}
+                      </span>
+                      <ChevronDown className="size-3!" />
+                    </FormatButton>
+                  }
+                />
+              </FormatTooltip>
+              <DropdownMenuContent
+                title={m.turnInto}
+                align="start"
+                className={blockOptionsMenuClassName}
+                // 选中后焦点由命令或随后打开的对话框接管；直接关闭则回到按钮
+                finalFocus={() => !blockPickedRef.current}
+              >
+                {renderBlockOptions({
+                  items: availableBlockTypes,
+                  messages: m,
+                  value: currentBlock.key,
+                  onSelect: (block) => {
+                    blockPickedRef.current = true
+                    block.command()
+                  },
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        )}
 
         {/* Inline marks */}
-        <ToolbarButton
-          label={m.bold}
-          active={state?.isBold}
-          onClick={() => editor.chain().focus().toggleBold().run()}
-        >
-          <Bold />
-        </ToolbarButton>
-        <ToolbarButton
-          label={m.italic}
-          active={state?.isItalic}
-          onClick={() => editor.chain().focus().toggleItalic().run()}
-        >
-          <Italic />
-        </ToolbarButton>
-        <ToolbarButton
-          label={m.underline}
-          active={state?.isUnderline}
-          onClick={() => editor.chain().focus().toggleUnderline().run()}
-        >
-          <Underline />
-        </ToolbarButton>
-        <ToolbarButton
-          label={m.strike}
-          active={state?.isStrike}
-          onClick={() => editor.chain().focus().toggleStrike().run()}
-        >
-          <Strikethrough />
-        </ToolbarButton>
-        <ToolbarButton
-          label={m.inlineCode}
-          active={state?.isCode}
-          onClick={() => editor.chain().focus().toggleCode().run()}
-        >
-          <Code />
-        </ToolbarButton>
-        <Popover>
-          <FormatTooltip label={m.textColor}>
-            <PopoverTrigger
-              render={
-                <FormatButton
-                  label={m.textColor}
-                  active={Boolean(state?.textColor)}
-                />
-              }
-            >
-              <ColorIcon icon={Baseline} color={state?.textColor} />
-            </PopoverTrigger>
-          </FormatTooltip>
-          <FormatPanel title={m.textColor}>
-            <TextColorField editor={editor} messages={m} />
-          </FormatPanel>
-        </Popover>
-        <Popover>
-          <FormatTooltip label={m.backgroundColor}>
-            <PopoverTrigger
-              render={
-                <FormatButton
-                  label={m.backgroundColor}
-                  active={state?.hasHighlight}
-                />
-              }
-            >
-              <ColorIcon icon={Highlighter} color={state?.backgroundColor} />
-            </PopoverTrigger>
-          </FormatTooltip>
-          <FormatPanel title={m.backgroundColor}>
-            <BackgroundColorField editor={editor} messages={m} />
-          </FormatPanel>
-        </Popover>
-        <Popover>
-          <FormatTooltip label={m.textSize}>
-            <PopoverTrigger
-              render={
-                <FormatButton label={m.textSize} active={state?.hasTextSize} />
-              }
-            >
-              <ALargeSmall />
-            </PopoverTrigger>
-          </FormatTooltip>
-          <FormatPanel title={m.textSize}>
-            <TextSizeField editor={editor} messages={m} />
-          </FormatPanel>
-        </Popover>
-
-        <FormatSeparator />
+        {(marks.length > 0 || panels.length > 0) && <FormatSeparator />}
+        {marks.map((mark) => (
+          <ToolbarButton
+            key={mark.format}
+            label={mark.label}
+            active={mark.active}
+            onClick={mark.toggle}
+          >
+            <mark.icon />
+          </ToolbarButton>
+        ))}
+        {panels.map((panel) => (
+          <Popover key={panel.format}>
+            <FormatTooltip label={panel.label}>
+              <PopoverTrigger
+                render={<FormatButton label={panel.label} active={panel.active} />}
+              >
+                {panel.icon}
+              </PopoverTrigger>
+            </FormatTooltip>
+            <FormatPanel title={panel.label}>{panel.content}</FormatPanel>
+          </Popover>
+        ))}
 
         {/* Link */}
-        <Popover open={linkOpen} onOpenChange={setLinkOpen}>
-          <FormatTooltip label={m.link}>
-            <PopoverTrigger
-              render={<FormatButton label={m.link} active={state?.isLink} />}
-            >
-              <Link2 />
-            </PopoverTrigger>
-          </FormatTooltip>
-          <FormatPanel title={m.link}>
-            <LinkForm
-              href={state?.linkHref ?? ""}
-              messages={m}
-              onApply={applyLink}
-              onRemove={removeLink}
-            />
-          </FormatPanel>
-        </Popover>
+        {hasFormat("link") && (
+          <>
+            <FormatSeparator />
+            <Popover open={linkOpen} onOpenChange={setLinkOpen}>
+              <FormatTooltip label={m.link}>
+                <PopoverTrigger
+                  render={<FormatButton label={m.link} active={state?.isLink} />}
+                >
+                  <Link2 />
+                </PopoverTrigger>
+              </FormatTooltip>
+              <FormatPanel title={m.link}>
+                <LinkForm
+                  href={state?.linkHref ?? ""}
+                  messages={m}
+                  onApply={applyLink}
+                  onRemove={removeLink}
+                />
+              </FormatPanel>
+            </Popover>
+          </>
+        )}
 
         {/* 图片插入按钮暂时隐藏，保留实现代码，后续移除 false 条件即可恢复。 */}
         {false && (
@@ -919,28 +901,30 @@ function EditorToolbarRoot({
         )}
 
         {/* Alignment */}
-        <DropdownMenu>
-          <FormatTooltip label={m.textAlign}>
-            <DropdownMenuTrigger
-              render={
-                <FormatButton
-                  label={m.textAlign}
-                  active={textAlign !== "left"}
-                />
-              }
-            >
-              <AlignmentIcon />
-            </DropdownMenuTrigger>
-          </FormatTooltip>
-          <DropdownMenuContent title={m.textAlign} align="start">
-            {renderMenuChoices({
-              items: alignments,
-              value: textAlign,
-              onSelect: (value) =>
-                editor.chain().focus().setTextAlign(value).run(),
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {hasFormat("textAlign") && (
+          <DropdownMenu>
+            <FormatTooltip label={m.textAlign}>
+              <DropdownMenuTrigger
+                render={
+                  <FormatButton
+                    label={m.textAlign}
+                    active={textAlign !== "left"}
+                  />
+                }
+              >
+                <AlignmentIcon />
+              </DropdownMenuTrigger>
+            </FormatTooltip>
+            <DropdownMenuContent title={m.textAlign} align="start">
+              {renderMenuChoices({
+                items: alignments,
+                value: textAlign,
+                onSelect: (value) =>
+                  editor.chain().focus().setTextAlign(value).run(),
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
 
         <FormatSeparator />
 

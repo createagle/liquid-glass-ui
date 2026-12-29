@@ -327,6 +327,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 760,
     tabletHeight: 760,
   },
+  'vellum-editor-limited': {
+    title: 'Limited Blocks and Formats',
+    filePath: 'components/demos/vellum-demos.tsx',
+    exportName: 'VellumEditorLimitedDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/vellum',
+    mobileHeight: 360,
+    tabletHeight: 320,
+  },
   'vellum-renderer-demo': {
     title: 'Read-Only Renderer',
     filePath: 'components/demos/vellum-demos.tsx',

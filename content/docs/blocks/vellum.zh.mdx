@@ -44,6 +44,25 @@ npx shadcn@latest add @liquid-glass/vellum
 - 输入过程中编辑器自行维护内容：外部 `value` 只有与当前文档不同才会写入，光标不会跳动。
 - 用 `contentClassName` 设置编辑区高度（如 `h-[480px]`、`max-h-[60vh]`），正文在玻璃面板内滚动，工具栏保持在顶部。
 
+## 限定可用的块与格式
+
+<ComponentPreview name="vellum-editor-limited" />
+
+评论框这类小的输入区通常用不到所有的块。`blocks` 列出编辑器开放的块类型，`formats` 列出开放的文字格式：
+
+```tsx
+<VellumEditor
+  blocks={['bulletList', 'orderedList', 'blockquote', 'codeBlock', 'image', 'file']}
+  formats={['bold', 'italic', 'strike', 'code', 'link']}
+  contentClassName="min-h-28 max-h-72"
+/>
+```
+
+- 没列出的不出现在工具栏、斜杠菜单、选区气泡和块菜单里，也不在 schema 里：粘贴、导入这些内容时只留下文字。
+- 段落始终可用。`VELLUM_BLOCK_TYPES` 与 `VELLUM_FORMATS` 导出了完整的清单。
+- 只在创建编辑器时读取一次，需要切换时换一个 `key` 重新挂载。
+- 它们只限制编辑器本身。内容由不受信任的用户提交时，服务端也要检查节点类型。
+
 ## 文件上传
 
 图片和附件通过调用方提供的 `FileStorageAdapter` 上传。文档里只保存 `upload` 返回的持久 `value`，展示用的地址（通常是有时效的签名链接）在渲染时由 `resolve` 换取。
@@ -189,6 +208,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | 切换全屏状态时调用 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 启用上传并解析存储标识 |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 有适配器时新建图片与图表节点的资源存储方式，可逐个节点切换 |
+| `blocks` | `VellumBlockType[]` | 全部 | 开放的块类型，见[限定可用的块与格式](#限定可用的块与格式) |
+| `formats` | `VellumFormat[]` | 全部 | 开放的文字格式，`textAlign` 同时包含垂直对齐 |
 | `locale` | `LiquidGlassLocaleInput` | 全局 `locale` | 该实例的界面语言，优先于 `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<VellumMessages>` | 内置文案 | 覆盖文案，深合并在内置文案与全局 `messages.vellum` 之上 |
 | `glass` | `boolean` | `true` | 液态玻璃表面（`medium` 档，同 `Card`）；`glass={false}` 为 100% 不透明 |

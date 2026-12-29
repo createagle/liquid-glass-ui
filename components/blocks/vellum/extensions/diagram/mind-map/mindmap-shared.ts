@@ -268,6 +268,41 @@ export const MINDMAP_LAYOUTS = [
 
 export type MindMapLayout = (typeof MINDMAP_LAYOUTS)[number]
 
+/** Links a node may open: web pages, mail and phone, or a relative address. */
+function isSafeHyperlink(value: unknown): value is string {
+  if (typeof value !== "string") return false
+  const compact = value.replace(/[\u0000-\u0020\u007f]/g, "")
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(compact)?.[1]?.toLowerCase()
+  return !scheme || ["http", "https", "mailto", "tel"].includes(scheme)
+}
+
+/**
+ * Stored data is as untrusted as a paste, and simple-mind-map writes some
+ * fields into the page as markup: the text of `richText` nodes goes through
+ * innerHTML, link and attachment titles are concatenated into `<title>`, and
+ * `hyperlink` becomes an `<a href>` with any scheme. This editor produces none
+ * of the first two, so drop them (rich text keeps its plain text) and only
+ * keep ordinary links. Walks every nested object, which covers children and
+ * summaries (`generalization`) alike.
+ */
+function sanitizeMindMapData(value: unknown): void {
+  if (!value || typeof value !== "object") return
+  if (!Array.isArray(value)) {
+    const data = value as Record<string, unknown>
+    if (data.richText && typeof data.text === "string") {
+      data.text =
+        new DOMParser().parseFromString(data.text, "text/html").body.textContent ?? ""
+    }
+    delete data.richText
+    delete data.resetRichText
+    delete data.hyperlinkTitle
+    delete data.attachmentUrl
+    delete data.attachmentName
+    if ("hyperlink" in data && !isSafeHyperlink(data.hyperlink)) delete data.hyperlink
+  }
+  Object.values(value).forEach(sanitizeMindMapData)
+}
+
 /** Parse a diagram node's stored `data` string into a tree + layout, tolerating older formats. */
 export function parseMindMapData(
   data: string,
@@ -281,6 +316,7 @@ export function parseMindMapData(
 
   try {
     const parsed = JSON.parse(data)
+    sanitizeMindMapData(parsed)
     if (parsed?.root) {
       return {
         root: parsed.root as MindMapTreeNode,

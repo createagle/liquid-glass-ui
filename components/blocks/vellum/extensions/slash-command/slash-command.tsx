@@ -65,6 +65,7 @@ import {
   groupBlocksByCategory,
   type BlockCategoryKey,
 } from "../../blocks/block-options"
+import { getVellumFeatures } from "../../features"
 import type { VellumMessages } from "../../i18n"
 const ChartEditDialog = React.lazy(() =>
   import("../chart/chart-edit-dialog").then((module) => ({
@@ -940,7 +941,9 @@ export const SlashCommand = Extension.create<SlashCommandOptions>({
         allow: ({ editor }) => !editor.isActive("codeBlock"),
         items: ({ editor, query }) =>
           filterSlashMenuItems(getMessages(), query).filter(
-            (item) => !editor.isActive("toggleTitle") || item.key === "inlineIcon",
+            (item) =>
+              getVellumFeatures(editor).hasBlock(item.key) &&
+              (!editor.isActive("toggleTitle") || item.key === "inlineIcon"),
           ),
         command: ({ editor, range, props }) => {
           props.command({ editor, range })
@@ -1000,6 +1003,8 @@ export const SlashCommand = Extension.create<SlashCommandOptions>({
             },
             onKeyDown: (props) => {
               if (props.event.key === "Escape") {
+                // Only the menu closes, not the dialog or drawer the editor is in
+                props.event.stopPropagation()
                 if (component) {
                   ;(component.element as HTMLElement).style.display = "none"
                 }

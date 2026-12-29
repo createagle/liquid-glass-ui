@@ -58,6 +58,7 @@ import {
   renderBlockOptions,
 } from "../blocks/block-options"
 import { getTurnIntoItems } from "../blocks/turn-into"
+import { getVellumFeatures } from "../features"
 
 interface SelectionBubbleMenuProps {
   editor: Editor
@@ -218,7 +219,8 @@ export function SelectionBubbleMenu({
     }
   }, [editor])
 
-  const turnIntoItems = getTurnIntoItems(m)
+  const { hasBlock, hasFormat } = getVellumFeatures(editor)
+  const turnIntoItems = getTurnIntoItems(m).filter((item) => hasBlock(item.key))
   const currentBlock =
     turnIntoItems.find((item) => item.isActive(editor)) ?? turnIntoItems[0]
 
@@ -231,9 +233,47 @@ export function SelectionBubbleMenu({
   const setPopupOpen = (next: Exclude<typeof panel, null>, open: boolean) =>
     setPanel(open ? next : null)
   const restoreFocus = () => (editor.isDestroyed ? false : editor.view.dom)
+  const marks = [
+    {
+      format: "bold" as const,
+      label: m.bold,
+      icon: Bold,
+      active: state?.isBold,
+      toggle: () => editor.chain().focus().toggleBold().run(),
+    },
+    {
+      format: "italic" as const,
+      label: m.italic,
+      icon: Italic,
+      active: state?.isItalic,
+      toggle: () => editor.chain().focus().toggleItalic().run(),
+    },
+    {
+      format: "underline" as const,
+      label: m.underline,
+      icon: Underline,
+      active: state?.isUnderline,
+      toggle: () => editor.chain().focus().toggleUnderline().run(),
+    },
+    {
+      format: "strike" as const,
+      label: m.strike,
+      icon: Strikethrough,
+      active: state?.isStrike,
+      toggle: () => editor.chain().focus().toggleStrike().run(),
+    },
+    {
+      format: "code" as const,
+      label: m.inlineCode,
+      icon: Code,
+      active: state?.isCode,
+      toggle: () => editor.chain().focus().toggleCode().run(),
+    },
+  ].filter((mark) => hasFormat(mark.format))
   const forms = [
     {
       key: "textColor" as const,
+      format: "textColor" as const,
       label: m.textColor,
       icon: <ColorIcon icon={Baseline} color={state?.textColor} />,
       active: Boolean(state?.textColor),
@@ -241,6 +281,7 @@ export function SelectionBubbleMenu({
     },
     {
       key: "bgColor" as const,
+      format: "backgroundColor" as const,
       label: m.backgroundColor,
       icon: <ColorIcon icon={Highlighter} color={state?.backgroundColor} />,
       active: state?.hasHighlight,
@@ -248,6 +289,7 @@ export function SelectionBubbleMenu({
     },
     {
       key: "textSize" as const,
+      format: "textSize" as const,
       label: m.textSize,
       icon: <ALargeSmall />,
       active: state?.hasTextSize,
@@ -255,6 +297,7 @@ export function SelectionBubbleMenu({
     },
     {
       key: "link" as const,
+      format: "link" as const,
       label: m.link,
       icon: <Link2 />,
       active: state?.isLink,
@@ -273,7 +316,17 @@ export function SelectionBubbleMenu({
         />
       ),
     },
-  ]
+  ].filter((form) => hasFormat(form.format))
+
+  // 一项都没有时不弹出空的气泡
+  if (
+    turnIntoItems.length < 2 &&
+    !marks.length &&
+    !forms.length &&
+    !hasFormat("textAlign")
+  ) {
+    return null
+  }
 
   return (
     <TooltipProvider delay={300}>
@@ -302,79 +355,58 @@ export function SelectionBubbleMenu({
           ref={scrollRef}
           className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 select-none max-md:overflow-x-auto max-md:overscroll-x-contain"
         >
-        <DropdownMenu
-          open={panel === "turnInto"}
-          onOpenChange={(open) => setPopupOpen("turnInto", open)}
-        >
-          <FormatTooltip label={m.turnInto} side="top">
-            <DropdownMenuTrigger
-              render={
-                <BubbleButton
-                  label={`${m.turnInto}: ${currentBlock.label}`}
-                  size="sm"
-                  className="gap-1 px-2 font-normal md:px-2"
-                />
-              }
+        {turnIntoItems.length > 1 && (
+          <>
+            <DropdownMenu
+              open={panel === "turnInto"}
+              onOpenChange={(open) => setPopupOpen("turnInto", open)}
             >
-              <currentBlock.icon />
-              <span className="max-w-20 truncate">{currentBlock.label}</span>
-              <ChevronDown className="size-3!" />
-            </DropdownMenuTrigger>
-          </FormatTooltip>
-          <DropdownMenuContent
-            title={m.turnInto}
-            side="top"
-            align="start"
-            className={blockOptionsMenuClassName}
-            finalFocus={restoreFocus}
+              <FormatTooltip label={m.turnInto} side="top">
+                <DropdownMenuTrigger
+                  render={
+                    <BubbleButton
+                      label={`${m.turnInto}: ${currentBlock.label}`}
+                      size="sm"
+                      className="gap-1 px-2 font-normal md:px-2"
+                    />
+                  }
+                >
+                  <currentBlock.icon />
+                  <span className="max-w-20 truncate">{currentBlock.label}</span>
+                  <ChevronDown className="size-3!" />
+                </DropdownMenuTrigger>
+              </FormatTooltip>
+              <DropdownMenuContent
+                title={m.turnInto}
+                side="top"
+                align="start"
+                className={blockOptionsMenuClassName}
+                finalFocus={restoreFocus}
+              >
+                {renderBlockOptions({
+                  items: turnIntoItems,
+                  messages: m,
+                  value: turnIntoItems.find((item) => item.isActive(editor))?.key ?? "",
+                  onSelect: (item) => {
+                    item.apply(editor.chain()).run()
+                    setPanel(null)
+                  },
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <FormatSeparator />
+          </>
+        )}
+        {marks.map((mark) => (
+          <BubbleToggle
+            key={mark.format}
+            label={mark.label}
+            active={mark.active}
+            onClick={mark.toggle}
           >
-            {renderBlockOptions({
-              items: turnIntoItems,
-              messages: m,
-              value: turnIntoItems.find((item) => item.isActive(editor))?.key ?? "",
-              onSelect: (item) => {
-                item.apply(editor.chain()).run()
-                setPanel(null)
-              },
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <FormatSeparator />
-        <BubbleToggle
-          label={m.bold}
-          active={state?.isBold}
-          onClick={() => editor.chain().focus().toggleBold().run()}
-        >
-          <Bold />
-        </BubbleToggle>
-        <BubbleToggle
-          label={m.italic}
-          active={state?.isItalic}
-          onClick={() => editor.chain().focus().toggleItalic().run()}
-        >
-          <Italic />
-        </BubbleToggle>
-        <BubbleToggle
-          label={m.underline}
-          active={state?.isUnderline}
-          onClick={() => editor.chain().focus().toggleUnderline().run()}
-        >
-          <Underline />
-        </BubbleToggle>
-        <BubbleToggle
-          label={m.strike}
-          active={state?.isStrike}
-          onClick={() => editor.chain().focus().toggleStrike().run()}
-        >
-          <Strikethrough />
-        </BubbleToggle>
-        <BubbleToggle
-          label={m.inlineCode}
-          active={state?.isCode}
-          onClick={() => editor.chain().focus().toggleCode().run()}
-        >
-          <Code />
-        </BubbleToggle>
+            <mark.icon />
+          </BubbleToggle>
+        ))}
         {forms.map((form) => (
           <React.Fragment key={form.key}>
             {form.key === "link" && <FormatSeparator />}
@@ -401,38 +433,40 @@ export function SelectionBubbleMenu({
             </Popover>
           </React.Fragment>
         ))}
-        <DropdownMenu
-          open={panel === "alignment"}
-          onOpenChange={(open) => setPopupOpen("alignment", open)}
-        >
-          <FormatTooltip label={m.textAlign} side="top">
-            <DropdownMenuTrigger
-              render={
-                <BubbleButton
-                  label={m.textAlign}
-                  active={textAlign !== "left"}
-                />
-              }
-            >
-              <AlignmentIcon />
-            </DropdownMenuTrigger>
-          </FormatTooltip>
-          <DropdownMenuContent
-            title={m.textAlign}
-            side="top"
-            align="start"
-            finalFocus={restoreFocus}
+        {hasFormat("textAlign") && (
+          <DropdownMenu
+            open={panel === "alignment"}
+            onOpenChange={(open) => setPopupOpen("alignment", open)}
           >
-            {renderMenuChoices({
-              items: alignments,
-              value: textAlign,
-              onSelect: (value) => {
-                editor.chain().setTextAlign(value).run()
-                setPanel(null)
-              },
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
+            <FormatTooltip label={m.textAlign} side="top">
+              <DropdownMenuTrigger
+                render={
+                  <BubbleButton
+                    label={m.textAlign}
+                    active={textAlign !== "left"}
+                  />
+                }
+              >
+                <AlignmentIcon />
+              </DropdownMenuTrigger>
+            </FormatTooltip>
+            <DropdownMenuContent
+              title={m.textAlign}
+              side="top"
+              align="start"
+              finalFocus={restoreFocus}
+            >
+              {renderMenuChoices({
+                items: alignments,
+                value: textAlign,
+                onSelect: (value) => {
+                  editor.chain().setTextAlign(value).run()
+                  setPanel(null)
+                },
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
         </div>
         </OverGlass>
         </LiquidOpaqueSurface>

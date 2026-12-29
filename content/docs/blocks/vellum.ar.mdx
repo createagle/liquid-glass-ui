@@ -43,6 +43,25 @@ npx shadcn@latest add @liquid-glass/vellum
 - لا يقفز المؤشر أثناء الكتابة: لا تُطبّق قيمة `value` خارجية إلا إذا اختلفت عن المستند الحالي.
 - حدّد ارتفاع منطقة التحرير عبر `contentClassName` (مثل `h-[480px]` أو `max-h-[60vh]`) لتتمرّر داخل اللوحة مع ثبات شريط الأدوات.
 
+## تحديد الكتل والتنسيقات المتاحة
+
+<ComponentPreview name="vellum-editor-limited" />
+
+نادرًا ما تحتاج مربعات التعليق وحقول الإدخال الصغيرة إلى جميع الكتل. يحدّد `blocks` أنواع الكتل التي يوفّرها المحرّر، ويحدّد `formats` تنسيقات النص:
+
+```tsx
+<VellumEditor
+  blocks={['bulletList', 'orderedList', 'blockquote', 'codeBlock', 'image', 'file']}
+  formats={['bold', 'italic', 'strike', 'code', 'link']}
+  contentClassName="min-h-28 max-h-72"
+/>
+```
+
+- يختفي ما عدا ذلك من شريط الأدوات وقائمة الشرطة المائلة وفقاعة التحديد وقائمة الكتلة، ولا يدخل في المخطط أيضًا: المحتوى الملصق أو المستورد من تلك الأنواع يحتفظ بنصه فقط.
+- الفقرات متاحة دائمًا. يصدّر `VELLUM_BLOCK_TYPES` و`VELLUM_FORMATS` القائمتين الكاملتين.
+- تُقرأ القيمتان مرة واحدة عند إنشاء المحرّر. للتبديل أعد تركيبه باستخدام `key` مختلف.
+- يقتصر أثرهما على المحرّر. إذا كان بإمكان مستخدمين غير موثوقين إرسال المستندات فتحقّق من أنواع العقد على الخادم أيضًا.
+
 ## رفع الملفات
 
 تمرّ الصور والمرفقات عبر `FileStorageAdapter` الذي توفره. يحفظ المستند القيمة الدائمة `value` فقط من `upload`، وتُجلب روابط العرض عبر `resolve` وقت التصيير.
@@ -188,6 +207,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | يُستدعى عند تغيّر حالة ملء الشاشة |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | يفعّل الرفع ويحلّ مفاتيح التخزين |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | كيف تخزّن عقد الصور والمخططات الجديدة موردها (مع محوّل)؛ ويمكن تبديلها لكل عقدة |
+| `blocks` | `VellumBlockType[]` | الكل | أنواع الكتل التي يوفّرها المحرّر، انظر [تحديد الكتل والتنسيقات المتاحة](#تحديد-الكتل-والتنسيقات-المتاحة) |
+| `formats` | `VellumFormat[]` | الكل | تنسيقات النص التي يوفّرها المحرّر، ويشمل `textAlign` المحاذاة العمودية |
 | `locale` | `LiquidGlassLocaleInput` | `locale` العام | لغة واجهة هذا المثيل؛ تتجاوز `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<VellumMessages>` | النصوص المدمجة | تخصيص النصوص مع دمج عميق فوق النصوص المدمجة و`messages.vellum` العام |
 | `glass` | `boolean` | `true` | سطح Liquid Glass (`medium` مثل `Card`)؛ `glass={false}` معتم 100% |

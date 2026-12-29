@@ -3,6 +3,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state"
 
 import type { FileStorageAdapter } from "../storage"
 
+import { getVellumFeatures } from "../features"
 import { createLocalFileUrl } from "../remote-files"
 import { INLINE_IMAGE_TYPE } from "../resources"
 
@@ -30,10 +31,17 @@ function toNodes(files: File[]): JSONContent[] {
   })
 }
 
-/** 有适配器时什么都能存；没有时只能内嵌阅读页可显示的图片。 */
-function acceptedFiles(files: File[], adapter: FileStorageAdapter | null | undefined) {
-  if (adapter) return files
-  return files.every((file) => INLINE_IMAGE_TYPE.test(file.type)) ? files : []
+/** 有适配器时什么都能存；没有时只能内嵌阅读页可显示的图片。编辑器没有开放对应的块时也不接管。 */
+function acceptedFiles(
+  files: File[],
+  adapter: FileStorageAdapter | null | undefined,
+  hasBlock: (key: string) => boolean,
+) {
+  const storable = adapter || files.every((file) => INLINE_IMAGE_TYPE.test(file.type))
+  const insertable = files.every((file) =>
+    hasBlock(DISPLAYABLE_IMAGE.test(file.type) ? "image" : "file"),
+  )
+  return storable && insertable ? files : []
 }
 
 /** 带文字的富文本（网页、表格连文字一起复制）照常粘贴，其中的外链图片交给外链检测。 */
@@ -56,19 +64,21 @@ export const FilePaste = Extension.create<FilePasteOptions>({
 
   addProseMirrorPlugins() {
     const { editor, options } = this
+    const accept = (files: Iterable<File>) =>
+      acceptedFiles([...files], options.getAdapter(), getVellumFeatures(editor).hasBlock)
     return [
       new Plugin({
         key: new PluginKey("filePaste"),
         props: {
           handlePaste: (_view, event) => {
             const data = event.clipboardData
-            const files = acceptedFiles([...(data?.files ?? [])], options.getAdapter())
+            const files = accept(data?.files ?? [])
             if (!data || !files.length) return false
             if (hasRichText(data.getData("text/html"))) return false
             return editor.chain().focus().insertContent(toNodes(files)).run()
           },
           handleDrop: (view, event, _slice, moved) => {
-            const files = acceptedFiles([...(event.dataTransfer?.files ?? [])], options.getAdapter())
+            const files = accept(event.dataTransfer?.files ?? [])
             if (moved || !files.length) return false
             const target = view.posAtCoords({ left: event.clientX, top: event.clientY })
             if (!target) return false

@@ -43,6 +43,25 @@ npx shadcn@latest add @liquid-glass/vellum
 - Durante la digitazione l'editor non fa saltare il cursore: un `value` esterno viene applicato solo se diverso dal documento corrente.
 - Imposta l'altezza dell'area di modifica con `contentClassName` (es. `h-[480px]` o `max-h-[60vh]`): scorre nel pannello mentre la barra resta fissa.
 
+## Limitare blocchi e formati
+
+<ComponentPreview name="vellum-editor-limited" />
+
+I campi per i commenti e altri piccoli input raramente hanno bisogno di tutti i blocchi. `blocks` elenca i tipi di blocco offerti dall’editor e `formats` i formati di testo:
+
+```tsx
+<VellumEditor
+  blocks={['bulletList', 'orderedList', 'blockquote', 'codeBlock', 'image', 'file']}
+  formats={['bold', 'italic', 'strike', 'code', 'link']}
+  contentClassName="min-h-28 max-h-72"
+/>
+```
+
+- Gli altri spariscono da barra degli strumenti, menu slash, fumetto di selezione e menu del blocco, e non fanno parte nemmeno dello schema: i contenuti incollati o importati di quei tipi mantengono solo il testo.
+- I paragrafi sono sempre disponibili. `VELLUM_BLOCK_TYPES` e `VELLUM_FORMATS` esportano gli elenchi completi.
+- Entrambi vengono letti una sola volta, alla creazione dell’editor. Per cambiarli, rimontalo con un’altra `key`.
+- Limitano solo l’editor. Se utenti non attendibili possono inviare documenti, controlla i tipi di nodo anche sul server.
+
 ## Caricamento file
 
 Immagini e allegati passano tramite un `FileStorageAdapter` fornito da te. Il documento salva solo il `value` durevole restituito da `upload`; gli URL di visualizzazione provengono da `resolve`.
@@ -188,6 +207,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | Chiamato quando lo stato schermo intero cambia |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | Abilita caricamenti e risolve chiavi salvate |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | Come i nuovi nodi immagine e diagramma salvano la propria risorsa (con un adattatore); modificabile per nodo |
+| `blocks` | `VellumBlockType[]` | Tutti | Tipi di blocco offerti, vedi [Limitare blocchi e formati](#limitare-blocchi-e-formati) |
+| `formats` | `VellumFormat[]` | Tutti | Formati di testo offerti; `textAlign` comprende anche l’allineamento verticale |
 | `locale` | `LiquidGlassLocaleInput` | `locale` globale | Lingua UI di questa istanza; sovrascrive `<LiquidGlassProvider locale>` |
 | `messages` | `Partial<VellumMessages>` | Testo predefinito | Sovrascritture testo unite con il testo predefinito e `messages.vellum` globale |
 | `glass` | `boolean` | `true` | Superficie Liquid Glass (`medium`, come `Card`); `glass={false}` è 100% opaco |

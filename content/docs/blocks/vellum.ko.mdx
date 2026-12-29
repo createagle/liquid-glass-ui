@@ -45,6 +45,25 @@ npx shadcn@latest add @liquid-glass/vellum
 - 입력하는 동안에는 편집기가 내용을 유지합니다. 외부 `value`는 현재 문서와 다를 때만 반영되므로 커서가 튀지 않습니다.
 - 편집 영역 높이는 `contentClassName`(예: `h-[480px]`, `max-h-[60vh]`)으로 정합니다. 본문은 글래스 패널 안에서 스크롤되고 툴바는 상단에 남습니다.
 
+## 사용할 블록과 서식 제한
+
+<ComponentPreview name="vellum-editor-limited" />
+
+댓글 상자처럼 작은 입력 영역에는 모든 블록이 필요하지 않습니다. `blocks`로 편집기가 제공할 블록 유형을, `formats`로 텍스트 서식을 지정합니다.
+
+```tsx
+<VellumEditor
+  blocks={['bulletList', 'orderedList', 'blockquote', 'codeBlock', 'image', 'file']}
+  formats={['bold', 'italic', 'strike', 'code', 'link']}
+  contentClassName="min-h-28 max-h-72"
+/>
+```
+
+- 지정하지 않은 항목은 도구 모음, 슬래시 메뉴, 선택 버블, 블록 메뉴에 나타나지 않으며 스키마에도 포함되지 않습니다. 붙여넣거나 가져온 내용은 텍스트만 남습니다.
+- 단락은 항상 사용할 수 있습니다. 전체 목록은 `VELLUM_BLOCK_TYPES`와 `VELLUM_FORMATS`로 내보냅니다.
+- 두 값 모두 편집기를 만들 때 한 번만 읽습니다. 바꾸려면 `key`를 변경해 다시 마운트하세요.
+- 편집기만 제한합니다. 신뢰할 수 없는 사용자가 문서를 제출한다면 서버에서도 노드 유형을 확인하세요.
+
 ## 파일 업로드
 
 이미지와 첨부 파일은 사용하는 쪽에서 제공하는 `FileStorageAdapter`로 업로드됩니다. 문서에는 `upload`가 반환한 영구 `value`만 저장되고, 표시용 URL(대개 만료되는 서명 URL)은 렌더링할 때 `resolve`로 얻습니다.
@@ -190,6 +209,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | 전체 화면 상태가 바뀔 때 호출 |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | 업로드를 켜고 저장 키를 해석 |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | 어댑터가 있을 때 새 이미지와 다이어그램 노드의 저장 방식, 노드마다 전환 가능 |
+| `blocks` | `VellumBlockType[]` | 전체 | 제공할 블록 유형, [사용할 블록과 서식 제한](#사용할-블록과-서식-제한) 참고 |
+| `formats` | `VellumFormat[]` | 전체 | 제공할 텍스트 서식, `textAlign`에는 세로 정렬도 포함 |
 | `locale` | `LiquidGlassLocaleInput` | 전역 `locale` | 이 인스턴스의 UI 언어, `<LiquidGlassProvider locale>`보다 우선 |
 | `messages` | `Partial<VellumMessages>` | 기본 텍스트 | 텍스트 재정의, 기본 텍스트와 전역 `messages.vellum` 위에 깊은 병합 |
 | `glass` | `boolean` | `true` | Liquid Glass 표면(`Card`와 같은 `medium`). `glass={false}`는 100% 불투명 |

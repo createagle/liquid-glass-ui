@@ -44,6 +44,25 @@ npx shadcn@latest add @liquid-glass/vellum
 - 入力中はエディタが内容を保持します。外部の `value` は現在のドキュメントと異なる場合だけ反映されるため、キャレットが飛びません。
 - 編集領域の高さは `contentClassName`（例：`h-[480px]`、`max-h-[60vh]`）で指定します。本文はガラスパネル内でスクロールし、ツールバーは上部に残ります。
 
+## 使えるブロックと書式を絞る
+
+<ComponentPreview name="vellum-editor-limited" />
+
+コメント欄のような小さな入力欄では、すべてのブロックは必要ありません。`blocks` でエディタが提供するブロックの種類を、`formats` で文字の書式を指定します。
+
+```tsx
+<VellumEditor
+  blocks={['bulletList', 'orderedList', 'blockquote', 'codeBlock', 'image', 'file']}
+  formats={['bold', 'italic', 'strike', 'code', 'link']}
+  contentClassName="min-h-28 max-h-72"
+/>
+```
+
+- 指定しなかったものは、ツールバー、スラッシュメニュー、選択時のバブル、ブロックメニューに表示されず、スキーマにも含まれません。貼り付けや読み込みではテキストだけが残ります。
+- 段落は常に使えます。すべての一覧は `VELLUM_BLOCK_TYPES` と `VELLUM_FORMATS` からエクスポートされています。
+- どちらもエディタの作成時に一度だけ読み取られます。切り替えるときは `key` を変えて再マウントしてください。
+- 制限されるのはエディタだけです。信頼できないユーザーが文書を送信する場合は、サーバー側でもノードの種類を確認してください。
+
 ## ファイルのアップロード
 
 画像と添付ファイルは、利用側が用意する `FileStorageAdapter` を通じてアップロードされます。ドキュメントには `upload` が返す永続的な `value` だけが保存され、表示用 URL（多くは期限付きの署名 URL）は描画時に `resolve` で取得します。
@@ -189,6 +208,8 @@ const [editor, setEditor] = React.useState<Editor | null>(null);
 | `onFullscreenChange` | `(fullscreen: boolean) => void` | — | フルスクリーン状態が変わったときに呼ばれる |
 | `fileStorageAdapter` | `FileStorageAdapter` | — | アップロードを有効にし保存キーを解決する |
 | `resourceMode` | `'upload' \| 'inline'` | `'upload'` | アダプタがあるとき新しい画像と図のノードの保存方法。ノードごとに切り替え可能 |
+| `blocks` | `VellumBlockType[]` | すべて | 提供するブロックの種類。[使えるブロックと書式を絞る](#使えるブロックと書式を絞る)を参照 |
+| `formats` | `VellumFormat[]` | すべて | 提供する文字の書式。`textAlign` は縦方向の配置も含む |
 | `locale` | `LiquidGlassLocaleInput` | グローバルの `locale` | このインスタンスの表示言語。`<LiquidGlassProvider locale>` より優先 |
 | `messages` | `Partial<VellumMessages>` | 組み込みテキスト | テキストの上書き。組み込みテキストとグローバルの `messages.vellum` の上にディープマージ |
 | `glass` | `boolean` | `true` | Liquid Glass サーフェス（`Card` と同じ `medium`）。`glass={false}` は 100% 不透明 |
