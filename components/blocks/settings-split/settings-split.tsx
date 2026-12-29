@@ -669,7 +669,8 @@ function SettingsTabsImpl<T extends SettingsNavItem>({
       left: current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2,
       behavior: reduceMotion ? "auto" : "smooth",
     })
-  }, [activeKey, isDragging, reduceMotion])
+    // The strip only becomes scrollable once `overflowing` is known, after the first run
+  }, [activeKey, isDragging, overflowing, reduceMotion])
 
   return (
     // The glass layer lives on this wrapper: inside the scroller it would scroll away.
