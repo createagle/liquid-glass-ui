@@ -87,7 +87,7 @@ export function SettingsSplitDemo({ glass = true }: { glass?: boolean }) {
                 <span
                   className={cn(
                     'min-w-0 flex-1 truncate text-[14px] leading-5 font-medium text-neutral-700 transition-colors dark:text-white/80',
-                    item.active && 'font-semibold text-neutral-950 dark:text-white'
+                    item.active && 'font-semibold text-(--liquid-blue) dark:text-(--liquid-blue)'
                   )}
                 >
                   {item.title}
@@ -98,7 +98,12 @@ export function SettingsSplitDemo({ glass = true }: { glass?: boolean }) {
                   </span>
                 ) : null}
               </span>
-              <span className="truncate text-[12px] leading-4 text-muted-foreground">
+              <span
+                className={cn(
+                  'truncate text-[12px] leading-4 transition-colors',
+                  item.active ? 'text-(--liquid-blue)' : 'text-muted-foreground'
+                )}
+              >
                 {item.subtitle}
               </span>
             </span>

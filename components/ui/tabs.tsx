@@ -406,29 +406,31 @@ function TabsTrigger({
           "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
           "disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+          // Below, the active tab takes the accent color. Hover colors skip it: `data-active:` adds
+          // no specificity, so a plain `hover:` would win over it
 
           // Vertical orientation defaults
           "group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start",
 
           // Variant: default (Opaque Segmented Control — identical geometry & typography to glass)
           "group-data-[variant=default]/tabs-list:min-h-(--tabs-trigger-h) group-data-[variant=default]/tabs-list:gap-1.5 group-data-[variant=default]/tabs-list:rounded-full group-data-[variant=default]/tabs-list:px-4 group-data-[variant=default]/tabs-list:text-[15px] md:group-data-[variant=default]/tabs-list:px-3.5 md:group-data-[variant=default]/tabs-list:text-[13.5px]",
-          "group-data-[variant=default]/tabs-list:text-neutral-700 group-data-[variant=default]/tabs-list:hover:text-neutral-950 group-data-[variant=default]/tabs-list:data-active:font-semibold group-data-[variant=default]/tabs-list:data-active:text-neutral-950 dark:group-data-[variant=default]/tabs-list:text-white/75 dark:group-data-[variant=default]/tabs-list:hover:text-white dark:group-data-[variant=default]/tabs-list:data-active:text-white",
+          "group-data-[variant=default]/tabs-list:text-neutral-700 group-data-[variant=default]/tabs-list:not-data-active:hover:text-neutral-950 group-data-[variant=default]/tabs-list:data-active:font-semibold group-data-[variant=default]/tabs-list:data-active:text-(--liquid-blue) dark:group-data-[variant=default]/tabs-list:text-white/75 dark:group-data-[variant=default]/tabs-list:not-data-active:hover:text-white dark:group-data-[variant=default]/tabs-list:data-active:text-(--liquid-blue)",
           "group-data-[variant=default]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
 
           // Variant: glass (Floating Liquid Glass Capsule Tabs)
           "group-data-[variant=glass]/tabs-list:min-h-(--tabs-trigger-h) group-data-[variant=glass]/tabs-list:gap-1.5 group-data-[variant=glass]/tabs-list:rounded-full group-data-[variant=glass]/tabs-list:px-4 group-data-[variant=glass]/tabs-list:text-[15px] md:group-data-[variant=glass]/tabs-list:px-3.5 md:group-data-[variant=glass]/tabs-list:text-[13.5px]",
-          "group-data-[variant=glass]/tabs-list:text-neutral-700 group-data-[variant=glass]/tabs-list:hover:text-neutral-950 group-data-[variant=glass]/tabs-list:data-active:font-semibold group-data-[variant=glass]/tabs-list:data-active:text-neutral-950 dark:group-data-[variant=glass]/tabs-list:text-white/75 dark:group-data-[variant=glass]/tabs-list:hover:text-white dark:group-data-[variant=glass]/tabs-list:data-active:text-white",
+          "group-data-[variant=glass]/tabs-list:text-neutral-700 group-data-[variant=glass]/tabs-list:not-data-active:hover:text-neutral-950 group-data-[variant=glass]/tabs-list:data-active:font-semibold group-data-[variant=glass]/tabs-list:data-active:text-(--liquid-blue) dark:group-data-[variant=glass]/tabs-list:text-white/75 dark:group-data-[variant=glass]/tabs-list:not-data-active:hover:text-white dark:group-data-[variant=glass]/tabs-list:data-active:text-(--liquid-blue)",
           "group-data-[variant=glass]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
 
           // Variant: tab-bar (iOS 27 stacked icon+label <-> macOS/iPad 27 inline pill)
           "group-data-[variant=tab-bar]/tabs-list:h-full group-data-[variant=tab-bar]/tabs-list:min-w-[64px] group-data-[variant=tab-bar]/tabs-list:flex-col group-data-[variant=tab-bar]/tabs-list:gap-0.5 group-data-[variant=tab-bar]/tabs-list:rounded-full group-data-[variant=tab-bar]/tabs-list:px-3 group-data-[variant=tab-bar]/tabs-list:text-[11px] group-data-[variant=tab-bar]/tabs-list:leading-tight",
           "md:group-data-[variant=tab-bar]/tabs-list:min-w-0 md:group-data-[variant=tab-bar]/tabs-list:flex-row md:group-data-[variant=tab-bar]/tabs-list:gap-2 md:group-data-[variant=tab-bar]/tabs-list:px-4 md:group-data-[variant=tab-bar]/tabs-list:text-[13.5px]",
-          "group-data-[variant=tab-bar]/tabs-list:text-neutral-600 group-data-[variant=tab-bar]/tabs-list:hover:text-neutral-950 group-data-[variant=tab-bar]/tabs-list:data-active:font-semibold group-data-[variant=tab-bar]/tabs-list:data-active:text-neutral-950 dark:group-data-[variant=tab-bar]/tabs-list:text-white/70 dark:group-data-[variant=tab-bar]/tabs-list:hover:text-white dark:group-data-[variant=tab-bar]/tabs-list:data-active:text-white",
+          "group-data-[variant=tab-bar]/tabs-list:text-neutral-600 group-data-[variant=tab-bar]/tabs-list:not-data-active:hover:text-neutral-950 group-data-[variant=tab-bar]/tabs-list:data-active:font-semibold group-data-[variant=tab-bar]/tabs-list:data-active:text-(--liquid-blue) dark:group-data-[variant=tab-bar]/tabs-list:text-white/70 dark:group-data-[variant=tab-bar]/tabs-list:not-data-active:hover:text-white dark:group-data-[variant=tab-bar]/tabs-list:data-active:text-(--liquid-blue)",
           "group-data-[variant=tab-bar]/tabs-list:[&_svg:not([class*='size-'])]:size-5 md:group-data-[variant=tab-bar]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
 
           // Variant: line (Minimal underline)
           "group-data-[variant=line]/tabs-list:h-full group-data-[variant=line]/tabs-list:gap-1.5 group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:px-3 group-data-[variant=line]/tabs-list:text-[15px] md:group-data-[variant=line]/tabs-list:text-[13.5px]",
-          "group-data-[variant=line]/tabs-list:text-muted-foreground group-data-[variant=line]/tabs-list:hover:text-foreground group-data-[variant=line]/tabs-list:data-active:font-semibold group-data-[variant=line]/tabs-list:data-active:text-(--liquid-blue)",
+          "group-data-[variant=line]/tabs-list:text-muted-foreground group-data-[variant=line]/tabs-list:not-data-active:hover:text-foreground group-data-[variant=line]/tabs-list:data-active:font-semibold group-data-[variant=line]/tabs-list:data-active:text-(--liquid-blue)",
           "group-data-[variant=line]/tabs-list:[&_svg:not([class*='size-'])]:size-4",
         ].join(" "),
         className

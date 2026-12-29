@@ -679,7 +679,7 @@ function SettingsTabsImpl<T extends SettingsNavItem>({
             {items.map((item) => {
               const tabClassName = cn(
                 "relative z-10 flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[15px] font-medium whitespace-nowrap text-neutral-700 outline-none select-none",
-                "transition-colors duration-200 hover:text-neutral-950 data-active:font-semibold data-active:text-neutral-950 dark:text-white/75 dark:hover:text-white dark:data-active:text-white",
+                "transition-colors duration-200 not-data-active:hover:text-neutral-950 data-active:font-semibold data-active:text-(--liquid-blue) dark:text-white/75 dark:not-data-active:hover:text-white dark:data-active:text-(--liquid-blue)",
                 "focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 focus-visible:ring-inset",
                 "[&_svg]:pointer-events-none [&_svg]:shrink-0",
                 // On an overflowing strip, keep the active pill scrubbing on touch while other pills pan the strip.

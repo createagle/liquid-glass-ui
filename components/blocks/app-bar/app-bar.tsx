@@ -224,7 +224,7 @@ ${reserveCss("[data-slot=app-bar-accessory-mark]:not([data-media])")}
 
 /** Same label colors as `TabsTrigger`. */
 const ITEM_TEXT =
-  "text-neutral-600 hover:text-neutral-950 data-active:font-semibold data-active:text-neutral-950 dark:text-white/70 dark:hover:text-white dark:data-active:text-white"
+  "text-neutral-600 not-data-active:hover:text-neutral-950 data-active:font-semibold data-active:text-(--liquid-blue) dark:text-white/70 dark:not-data-active:hover:text-white dark:data-active:text-(--liquid-blue)"
 
 const TAB_CELL = cn(
   "relative z-10 flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[10px] leading-tight font-medium outline-none select-none [-webkit-touch-callout:none]",
@@ -836,6 +836,7 @@ function TopNavigation({
           listRef={listRef}
           minimized={folded}
           onExpand={onExpand}
+          current={shown !== undefined && shown.href === props.active}
           className="top-0 flex h-8 items-center gap-1 bg-(--liquid-fill-bordered-mac) px-3.5 text-[14px] font-semibold whitespace-nowrap hover:bg-(--liquid-fill-bordered-mac-hover) [&_svg:not([class*='size-'])]:size-4"
         >
           {shown ? (
@@ -857,6 +858,7 @@ function ExpandButton({
   listRef,
   minimized,
   onExpand,
+  current,
   className,
   children,
   ...props
@@ -864,6 +866,8 @@ function ExpandButton({
   listRef: React.RefObject<HTMLElement | null>
   minimized: boolean
   onExpand: () => void
+  /** Shows the current item: same color as in the open bar, which it fades out of. */
+  current: boolean
 }) {
   const t = useLiquidGlassTranslation("appBar", APP_BAR_MESSAGES)
   return (
@@ -873,7 +877,8 @@ function ExpandButton({
       aria-expanded={minimized ? false : undefined}
       inert={!minimized}
       className={cn(
-        "pointer-events-auto absolute cursor-pointer rounded-full text-neutral-950 outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40 dark:text-white",
+        "pointer-events-auto absolute cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-(--liquid-blue)/40",
+        current ? "text-(--liquid-blue)" : "text-neutral-950 dark:text-white",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0",
         className
       )}
@@ -1103,6 +1108,7 @@ function TabBar({
                   listRef={listRef}
                   minimized={minimized}
                   onExpand={onExpand}
+                  current={tab !== undefined && tab.href === active}
                   style={
                     tab &&
                     ({
