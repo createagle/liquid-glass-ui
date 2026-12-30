@@ -1248,6 +1248,14 @@ export const DEMO_META: Record<string, DemoMeta> = {
     mobileHeight: 420,
     tabletHeight: 380,
   },
+  'skeleton-shimmer': {
+    title: 'Shimmer Placeholder',
+    filePath: 'components/demos/feedback-demos.tsx',
+    exportName: 'SkeletonShimmerDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/skeleton',
+    mobileHeight: 280,
+    tabletHeight: 260,
+  },
   'skeleton-text': {
     title: 'Text Placeholder',
     filePath: 'components/demos/feedback-demos.tsx',

@@ -23,6 +23,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## Segnaposto con riflesso (shimmer)
+
+`<Skeleton shimmer>` fa scorrere una fascia di luce al posto della pulsazione. Usalo per immagini e altri media grandi, dove la pulsazione si nota poco. La fascia si ferma fuori dallo schermo, non fa ridisegnare il vetro soprastante ed è nascosta con Riduci movimento. Le immagini dell’editor e del lettore Vellum si caricano con lo stesso effetto.
+
+<ComponentPreview name="skeleton-shimmer" />
+
+| Prop | Tipo | Predefinito | Descrizione |
+| :--- | :--- | :--- | :--- |
+| `shimmer` | `boolean` | `false` | Una fascia di luce attraversa il segnaposto al posto della pulsazione |
+
 ## Segnaposto di testo (SkeletonText)
 
 `SkeletonText` prende il posto del testo. Ogni riga è alta una riga del carattere circostante, con una barra alta circa quanto le lettere, così un titolo o un paragrafo mantiene l’altezza durante il caricamento e nulla salta quando arriva il testo. Visualizza solo `<span>`, quindi sta anche dentro `<p>` e titoli. Imposta la larghezza con `className` (`w-[8em]`, `w-full`…). Le prop `loading` di Card, Item, Table, Tree, DocsPage e altri disegnano i segnaposto con esso. Riempiono solo ciò che non è ancora arrivato: una parte che ha già un contenuto lo mostra. Il controllo che usano, `hasContent(node)`, è esportato anche per i tuoi componenti.

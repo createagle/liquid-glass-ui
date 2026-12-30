@@ -23,6 +23,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## Marcador con destello (shimmer)
+
+`<Skeleton shimmer>` hace pasar una banda de luz en lugar del pulso. Úsalo para imágenes y otros medios grandes, donde el pulso apenas se nota. La banda se detiene fuera de la pantalla, no obliga a redibujar el cristal que tiene encima y se oculta con Reducir movimiento. Las imágenes del editor y del lector de Vellum cargan con el mismo efecto.
+
+<ComponentPreview name="skeleton-shimmer" />
+
+| Prop | Tipo | Predeterminado | Descripción |
+| :--- | :--- | :--- | :--- |
+| `shimmer` | `boolean` | `false` | Una banda de luz recorre el marcador en lugar del pulso |
+
 ## Marcador de texto (SkeletonText)
 
 `SkeletonText` ocupa el lugar del texto. Cada línea mide una línea de la fuente que lo rodea, con una barra casi tan alta como las letras, así un título o un párrafo conserva su altura mientras carga y nada salta cuando llega el texto. Solo renderiza `<span>`, por lo que cabe dentro de `<p>` y encabezados. Ajusta el ancho con `className` (`w-[8em]`, `w-full`…). Las props `loading` de Card, Item, Table, Tree, DocsPage y otros dibujan sus marcadores con él. Solo rellenan lo que aún no ha llegado: una parte que ya tiene contenido lo muestra. La comprobación que usan, `hasContent(node)`, también se exporta para tus propios componentes.

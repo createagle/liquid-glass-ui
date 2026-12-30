@@ -5,6 +5,8 @@ import { EyeIcon } from "lucide-react"
 
 import { cn } from "cn"
 
+import { useLiquidReducedMotion } from "@/components/ui/liquid-glass-provider"
+
 import type { VellumMessages } from "../i18n"
 import {
   isDirectUrl,
@@ -33,7 +35,8 @@ export interface ImageDisplayProps extends React.ComponentProps<"img"> {
   skeletonClassName?: string
 }
 
-const SKELETON_CLASS = "animate-pulse bg-(--vellum-well)"
+/** Placeholder with a band of light sweeping across, see `styles.css`. */
+const SKELETON_CLASS = "vellum-image-loading"
 
 /** Attach the ref to an image or placeholder; stays true after first entering the viewport. */
 function useInView() {
@@ -64,6 +67,12 @@ export function ImageDisplay({
   ...props
 }: ImageDisplayProps) {
   const { ref: visibilityRef, inView } = useInView()
+  const reduceMotion = useLiquidReducedMotion()
+  const skeletonClass = cn(
+    SKELETON_CLASS,
+    reduceMotion && "[animation:none]!",
+    skeletonClassName,
+  )
   const shouldLoad = loadingMode === "eager" || inView
   const [state, setState] = React.useState<{
     value: string
@@ -148,7 +157,7 @@ export function ImageDisplay({
         role="status"
         aria-label={text.imageLoading}
         style={style}
-        className={cn("block", className, SKELETON_CLASS, skeletonClassName)}
+        className={cn("block", className, skeletonClass)}
       />
     )
   if (!preview)
@@ -158,7 +167,7 @@ export function ImageDisplay({
       <img
         {...imageProps}
         alt={alt}
-        className={cn(className, loading && [SKELETON_CLASS, skeletonClassName])}
+        className={cn(className, loading && skeletonClass)}
       />
     )
 
@@ -179,7 +188,7 @@ export function ImageDisplay({
         className={cn(
           className,
           "cursor-zoom-in",
-          loading && [SKELETON_CLASS, skeletonClassName],
+          loading && skeletonClass,
         )}
         onClick={() => openImageFullscreen(url, alt)}
       />

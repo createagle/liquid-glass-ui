@@ -14,6 +14,9 @@
   /* Over-Glass well: a flat translucent fill that reads on glass and on
      opaque surfaces alike (same values as the library's Over-Glass Card). */
   --vellum-well: rgba(0, 0, 0, 0.04);
+  /* Image placeholder and the band of light on it (as `<Skeleton shimmer>`). */
+  --vellum-skeleton: rgba(0, 0, 0, 0.1);
+  --vellum-shimmer: rgba(255, 255, 255, 0.55);
   /* Outline of block frames (diagrams, embeds, files …), as a box-shadow. */
   --vellum-hairline: 0 0 0 0.5px rgba(0, 0, 0, 0.08);
   /* Corners of the same frames; equals `rounded-xl`. */
@@ -30,6 +33,8 @@
 
 .dark {
   --vellum-well: rgba(255, 255, 255, 0.06);
+  --vellum-skeleton: rgba(255, 255, 255, 0.14);
+  --vellum-shimmer: rgba(255, 255, 255, 0.2);
   --vellum-hairline: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
   --vellum-blue: #0091ff;
   --vellum-green: #30d158;
@@ -478,19 +483,69 @@
 }
 
 /* Images that haven't loaded yet — an object-storage key still being
-   exchanged for a signed URL, or bytes still downloading — show a pulsing
-   skeleton, matching the Skeleton component. An <img> without loaded content
-   collapses, so give the placeholder a visible box. */
+   exchanged for a signed URL, or bytes still downloading — show a skeleton
+   with a band of light sweeping across, matching `<Skeleton shimmer>`. An
+   <img> has no pseudo-elements, so here the band is a background twice as
+   wide as the box. An <img> without loaded content collapses, so give the
+   placeholder a visible box. */
+
+@keyframes vellum-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
 
 [data-slot="vellum"] .vellum-content img[data-image-loading],
 [data-slot="vellum"] .vellum-content img[data-storage-image] {
   min-width: min(100%, 12rem);
   min-height: 6rem;
-  background: var(--vellum-well);
 }
 
+/* Without a set width the placeholder fills the line, like in the editor. The
+   renderer wraps images in an inline-block <span> that would shrink to 0. */
+[data-slot="vellum"] .vellum-content span:has(> img[data-image-loading]:not([width])),
+[data-slot="vellum"] .vellum-content img[data-image-loading]:not([width]) {
+  width: 100%;
+}
+
+[data-slot="vellum"] .vellum-content img[data-image-loading]:not([width]) {
+  min-height: 8rem;
+}
+
+.vellum-image-loading,
+[data-slot="vellum"] .vellum-content img[data-image-loading],
+[data-slot="vellum"] .vellum-content img[data-storage-image] {
+  background: linear-gradient(
+      90deg,
+      transparent 25%,
+      var(--vellum-shimmer) 50%,
+      transparent 75%
+    )
+    no-repeat 150% 0 / 200% 100% var(--vellum-skeleton);
+}
+
+.vellum-image-loading,
 [data-slot="vellum"] .vellum-content img[data-image-loading] {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; /* Tailwind animate-pulse */
+  animation: vellum-shimmer 1.6s linear infinite;
+}
+
+.vellum-image-loading:where([dir="rtl"], [dir="rtl"] *),
+[data-slot="vellum"] .vellum-content img[data-image-loading]:where([dir="rtl"], [dir="rtl"] *) {
+  animation-direction: reverse;
+}
+
+[data-slot="vellum"][data-reduce-motion] .vellum-content img[data-image-loading] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vellum-image-loading,
+  [data-slot="vellum"] .vellum-content img[data-image-loading] {
+    animation: none;
+  }
 }
 
 /* A key that couldn't be resolved: the image is hidden and this notice takes

@@ -4,6 +4,7 @@ import {
   LiquidGlassComponentConfig,
   type LiquidGlassLocaleInput,
   type LiquidGlassTextProps,
+  useLiquidReducedMotion,
 } from "@/components/ui/liquid-glass-provider"
 import { ChevronDown, Maximize2, Minimize2 } from "lucide-react"
 import * as React from "react"
@@ -575,6 +576,7 @@ function VellumRendererRoot({
   // run once it exists instead of running twice and tearing down the first pass.
   const [rootNode, setRootNode] = React.useState<HTMLElement | null>(null)
   const theme = useDocumentTheme()
+  const reduceMotion = useLiquidReducedMotion()
   const messages = useVellumMessages(messagesProp)
   const messagesRef = React.useRef(messages)
   const adapterRef = React.useRef(storageAdapter)
@@ -772,6 +774,7 @@ function VellumRendererRoot({
   return (
     <div
       data-slot="vellum"
+      data-reduce-motion={reduceMotion ? "" : undefined}
       className={cn("vellum-renderer text-foreground", className)}
     >
       {collapse.enabled ? (

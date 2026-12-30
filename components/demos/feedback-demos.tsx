@@ -94,6 +94,34 @@ export function SkeletonDemo({ glass = true }: { glass?: boolean }) {
   );
 }
 
+export function SkeletonShimmerDemo() {
+  const [loading, setLoading] = React.useState(true);
+  const switchId = React.useId();
+
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <Switch id={switchId} checked={loading} onCheckedChange={setLoading} />
+        <Label htmlFor={switchId}>Loading</Label>
+      </div>
+      <Card className="w-full">
+        <CardContent className="grid grid-cols-2 gap-2">
+          {['from-sky-400 to-indigo-500', 'from-amber-300 to-rose-500'].map((colors) =>
+            loading ? (
+              <Skeleton key={colors} shimmer className="aspect-video rounded-[12px]" />
+            ) : (
+              <div
+                key={colors}
+                className={`aspect-video rounded-[12px] bg-linear-to-br ${colors}`}
+              />
+            )
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
 export function SkeletonTextDemo() {
   const [loading, setLoading] = React.useState(true);
   const switchId = React.useId();

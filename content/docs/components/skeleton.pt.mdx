@@ -23,6 +23,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## Espaço reservado com brilho (shimmer)
+
+`<Skeleton shimmer>` passa uma faixa de luz em vez do pulso. Use para imagens e outras mídias grandes, em que o pulso quase não se nota. A faixa é pausada fora da tela, não faz o vidro acima ser redesenhado e fica oculta com Reduzir Movimento. As imagens do editor e do leitor Vellum carregam com o mesmo efeito.
+
+<ComponentPreview name="skeleton-shimmer" />
+
+| Prop | Tipo | Padrão | Descrição |
+| :--- | :--- | :--- | :--- |
+| `shimmer` | `boolean` | `false` | Uma faixa de luz percorre o espaço reservado em vez do pulso |
+
 ## Espaço reservado de texto (SkeletonText)
 
 `SkeletonText` ocupa o lugar do texto. Cada linha tem a altura de uma linha da fonte ao redor, com uma barra quase da altura das letras, então um título ou parágrafo mantém a altura enquanto carrega e nada pula quando o texto chega. Renderiza apenas `<span>`, então cabe dentro de `<p>` e títulos. Defina a largura com `className` (`w-[8em]`, `w-full`…). As props `loading` de Card, Item, Table, Tree, DocsPage e outros desenham seus espaços reservados com ele. Eles só preenchem o que ainda não chegou: uma parte que já tem conteúdo o mostra. A verificação que usam, `hasContent(node)`, também é exportada para seus próprios componentes.

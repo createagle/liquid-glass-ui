@@ -23,6 +23,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## シマープレースホルダー（shimmer）
+
+`<Skeleton shimmer>` は、呼吸アニメーションの代わりに光の帯が横切ります。呼吸では気づきにくい、画像などの大きなメディアに向いています。画面外では帯が止まり、上にあるガラスを再描画させず、「視差効果を減らす」では表示されません。Vellum のエディタと閲覧表示の画像も、読み込み中は同じ表示になります。
+
+<ComponentPreview name="skeleton-shimmer" />
+
+| プロパティ | 型 | デフォルト | 説明 |
+| :--- | :--- | :--- | :--- |
+| `shimmer` | `boolean` | `false` | 呼吸アニメーションの代わりに光の帯が横切る |
+
 ## テキストのプレースホルダー（SkeletonText）
 
 `SkeletonText` はテキストのプレースホルダーです。各行は周囲のフォントの 1 行分の高さで、文字とほぼ同じ高さのバーが入るため、タイトルや段落は読み込み中も高さが変わらず、文字が届いても表示がずれません。`<span>` だけを描画するので `<p>` や見出しの中にも置けます。幅は `className`（`w-[8em]`、`w-full` など）で指定します。Card・Item・Table・Tree・DocsPage などの `loading` はこれでプレースホルダーを描いています。プレースホルダーを描くのはまだ内容がない場所だけで、すでに内容があるパーツはそのまま表示されます。その判定に使う `hasContent(node)` もエクスポートしているので、自作のコンポーネントでも使えます。

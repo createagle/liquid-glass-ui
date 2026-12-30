@@ -23,6 +23,16 @@ npx shadcn@latest registry add "@liquid-glass=https://liquid-glass-ui.createagle
 npx shadcn@latest add @liquid-glass/skeleton
 ```
 
+## Espace réservé à reflet (shimmer)
+
+`<Skeleton shimmer>` fait passer une bande de lumière au lieu de la pulsation. À utiliser pour les images et autres grands médias, où la pulsation se remarque peu. La bande s’arrête hors de l’écran, ne fait pas redessiner le verre placé au-dessus et disparaît avec Réduire les animations. Les images de l’éditeur et du lecteur Vellum se chargent avec le même effet.
+
+<ComponentPreview name="skeleton-shimmer" />
+
+| Prop | Type | Défaut | Description |
+| :--- | :--- | :--- | :--- |
+| `shimmer` | `boolean` | `false` | Une bande de lumière traverse l’espace réservé au lieu de la pulsation |
+
 ## Espace réservé pour le texte (SkeletonText)
 
 `SkeletonText` remplace du texte. Chaque ligne fait la hauteur d’une ligne de la police environnante, avec une barre à peu près aussi haute que les lettres : un titre ou un paragraphe garde sa hauteur pendant le chargement et rien ne saute à l’arrivée du texte. Il ne rend que des `<span>`, il tient donc dans un `<p>` ou un titre. Réglez la largeur avec `className` (`w-[8em]`, `w-full`…). Les props `loading` de Card, Item, Table, Tree, DocsPage et d’autres dessinent leurs espaces réservés avec lui. Ils ne remplissent que ce qui n’est pas encore arrivé : une partie qui a déjà un contenu l’affiche. La vérification qu’ils utilisent, `hasContent(node)`, est aussi exportée pour vos propres composants.

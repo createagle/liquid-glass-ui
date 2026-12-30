@@ -1806,6 +1806,17 @@ export const DEMO_REGISTRY = {
     mobileHeight: 420,
     tabletHeight: 380,
   },
+  'skeleton-shimmer': {
+    title: '流光占位',
+    component: dynamic(() =>
+      import('@/components/demos/feedback-demos').then((m) => m.SkeletonShimmerDemo)
+    ),
+    filePath: 'components/demos/feedback-demos.tsx',
+    exportName: 'SkeletonShimmerDemo',
+    installCommand: 'npx shadcn@latest add @liquid-glass/skeleton',
+    mobileHeight: 280,
+    tabletHeight: 260,
+  },
   'skeleton-text': {
     title: '文字占位',
     component: dynamic(() =>
