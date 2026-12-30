@@ -517,6 +517,14 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
     const [mathDialogOpen, setMathDialogOpen] = React.useState(false)
     const [chartDialogOpen, setChartDialogOpen] = React.useState(false)
     const [embedDialogOpen, setEmbedDialogOpen] = React.useState(false)
+    // The menu steps aside while one of its dialogs is open, and comes back if
+    // the dialog is cancelled: the "/" query is still there to pick from.
+    const dialogOpen =
+      fileDialogOpen ||
+      imageDialogOpen ||
+      mathDialogOpen ||
+      chartDialogOpen ||
+      embedDialogOpen
     const containerRef = React.useRef<HTMLDivElement>(null)
     const groupedItems = React.useMemo(
       () => groupBlocksByCategory(items),
@@ -564,14 +572,7 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
     React.useImperativeHandle(ref, () => ({
       onKeyDown: ({ event }) => {
         // Keyboard stays inside the dialog while one is open.
-        if (
-          fileDialogOpen ||
-          imageDialogOpen ||
-          mathDialogOpen ||
-          chartDialogOpen ||
-          embedDialogOpen
-        )
-          return false
+        if (dialogOpen) return false
 
         if (event.key === "ArrowUp") {
           setSelectedIndex((i) => (i + items.length - 1) % items.length)
@@ -701,7 +702,7 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
       <>
         {isMobile ? (
           <Drawer
-            open
+            open={!dialogOpen}
             onOpenChange={(open) => {
               if (!open) onDismiss()
             }}
@@ -716,7 +717,7 @@ const SlashMenu = React.forwardRef<SlashMenuHandle, SlashMenuProps>(
             </DrawerContent>
           </Drawer>
         ) : (
-          menu
+          !dialogOpen && menu
         )}
 
         <FileInputDialog
