@@ -662,10 +662,12 @@ const PANEL_CURVATURE: Record<Exclude<LiquidGlassSize, "small">, number> = {
 /**
  * Rim light of a glass surface (the kits' inner shadows): brightest along the top
  * and bottom, leaning to the upper left with an echo on the lower right, and a
- * faint line all around. It belongs above the glass fill, which would dull it.
+ * line all around. The two lights both run out on the lower left and upper right
+ * corners, where only that line is left: any fainter, and the rim looks rubbed off
+ * there. It belongs above the glass fill, which would dull it.
  */
 export const liquidRimLightClassName =
-  "shadow-[inset_0.75px_1.25px_0.75px_-0.5px_rgba(255,255,255,0.95),inset_-0.75px_-1.25px_0.75px_-0.5px_rgba(255,255,255,0.7),inset_0_0_0_0.5px_rgba(255,255,255,0.35)] dark:shadow-[inset_0.75px_1.25px_0.75px_-0.5px_rgba(255,255,255,0.46),inset_-0.75px_-1.25px_0.75px_-0.5px_rgba(255,255,255,0.32),inset_0_0_0_0.5px_rgba(255,255,255,0.1)]"
+  "shadow-[inset_0.75px_1.25px_0.75px_-0.5px_rgba(255,255,255,0.8),inset_-0.75px_-1.25px_0.75px_-0.5px_rgba(255,255,255,0.5),inset_0_0_0_0.75px_rgba(255,255,255,0.5)] dark:shadow-[inset_0.75px_1.25px_0.75px_-0.5px_rgba(255,255,255,0.3),inset_-0.75px_-1.25px_0.75px_-0.5px_rgba(255,255,255,0.16),inset_0_0_0_0.75px_rgba(255,255,255,0.2)]"
 
 /**
  * Fill + rim classes for `small` control glass, shared by glass `Button`s and
@@ -683,7 +685,7 @@ const liquidControlBaseVars =
 // scaled down for control size and, in light mode, the kit's darker top and sides
 // (they give a clear capsule its volume)
 const liquidControlRim =
-  "shadow-[0_6px_16px_-6px_rgba(0,0,0,0.16),0_1px_4px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.95),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.8),inset_0_9px_9px_-9px_rgba(0,0,0,0.13),inset_9px_0_9px_-9px_rgba(0,0,0,0.11),inset_-9px_0_9px_-9px_rgba(0,0,0,0.11)] dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.5),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.58),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.4),inset_0_0_0_0.5px_rgba(255,255,255,0.1)]"
+  "shadow-[0_6px_16px_-6px_rgba(0,0,0,0.16),0_1px_4px_rgba(0,0,0,0.06),0_0_0_0.5px_rgba(0,0,0,0.08),inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.85),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.65),inset_0_0_0_0.75px_rgba(255,255,255,0.55),inset_0_9px_9px_-9px_rgba(0,0,0,0.13),inset_9px_0_9px_-9px_rgba(0,0,0,0.11),inset_-9px_0_9px_-9px_rgba(0,0,0,0.11)] dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.5),0_0_0_0.5px_rgba(255,255,255,0.14),inset_0.75px_1px_0.5px_-0.25px_rgba(255,255,255,0.38),inset_-0.75px_-1px_0.5px_-0.25px_rgba(255,255,255,0.2),inset_0_0_0_0.75px_rgba(255,255,255,0.26)]"
 
 // Opaque controls (`glass={false}` groups) are no lens: a hairline and a plain top
 // catch light only
