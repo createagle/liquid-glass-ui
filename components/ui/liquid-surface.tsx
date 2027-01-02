@@ -1049,71 +1049,101 @@ export function LiquidSurfaceBackdrop({
   const glassFilter = !drawsGl ? backdropFilter : gl.ready ? undefined : "var(--lq-frost)"
 
   return (
-    <div
-      ref={setNode}
-      aria-hidden="true"
-      data-slot="liquid-surface-backdrop"
-      data-size={size}
-      data-opaque={opaque ? "" : undefined}
-      data-refract={!opaque && filter ? "" : undefined}
-      className={cn(
-        // (`clip`, not `hidden`: the still part of the backdrop has to stick to the scroller around the glass)
-        "pointer-events-none absolute inset-0 -z-10 overflow-clip rounded-[inherit]",
-        openBottom && "rounded-b-none",
-        liquidScrollFrostClassName,
-        isControl
-          ? [liquidControlGlassClassName, opaque && liquidControlOpaqueRim]
-          : size === "menu"
-            ? "bg-(--liquid-surface-menu)"
-            : "bg-(--liquid-surface-sheet)",
-        className
-      )}
-      style={{
-        ...(opaque || !glassFilter
-          ? null
-          : { backdropFilter: glassFilter, WebkitBackdropFilter: glassFilter }),
-        ...(glOptics ? scrollFrostOf(glOptics) : null),
-        ...(isControl
-          ? { ["--lq-glass-fill" as string]: opaque ? 1 : material.fillOpacity }
-          : null),
-        ...style,
-      }}
-      {...props}
-    >
-      {opaque ? null : filter}
-      {drawsGl ? (
-        // One group: the bent page and the fill and rim above it fade as a single picture, or the
-        // glass would turn lighter half way (it carries the fill and rim on, hidden by the canvas)
-        <span
-          ref={setLens}
-          data-liquid-gl=""
-          className="absolute inset-0 rounded-[inherit] opacity-0 [background:inherit] [box-shadow:inherit] data-ready:opacity-100"
-        >
-          <canvas
-            ref={setCanvas}
+    <>
+      <div
+        ref={setNode}
+        aria-hidden="true"
+        data-slot="liquid-surface-backdrop"
+        data-size={size}
+        data-opaque={opaque ? "" : undefined}
+        data-refract={!opaque && filter ? "" : undefined}
+        className={cn(
+          // (`clip`, not `hidden`: the still part of the backdrop has to stick to the scroller around the glass)
+          "pointer-events-none absolute inset-0 -z-10 overflow-clip rounded-[inherit]",
+          openBottom && "rounded-b-none",
+          liquidScrollFrostClassName,
+          isControl
+            ? [liquidControlGlassClassName, opaque && liquidControlOpaqueRim]
+            : size === "menu"
+              ? "bg-(--liquid-surface-menu)"
+              : "bg-(--liquid-surface-sheet)",
+          className
+        )}
+        style={{
+          ...(opaque || !glassFilter
+            ? null
+            : { backdropFilter: glassFilter, WebkitBackdropFilter: glassFilter }),
+          ...(glOptics ? scrollFrostOf(glOptics) : null),
+          ...(isControl
+            ? { ["--lq-glass-fill" as string]: opaque ? 1 : material.fillOpacity }
+            : null),
+          ...style,
+        }}
+        {...props}
+      >
+        {opaque ? null : filter}
+        {drawsGl ? (
+          // One group: the bent page and the fill and rim above it fade as a single picture, or the
+          // glass would turn lighter half way (it carries the fill and rim on, hidden by the canvas)
+          <span
+            ref={setLens}
             data-liquid-gl=""
-            className="absolute inset-0 size-full"
-          />
+            className="absolute inset-0 rounded-[inherit] opacity-0 [background:inherit] [box-shadow:inherit] data-ready:opacity-100"
+          >
+            <canvas
+              ref={setCanvas}
+              data-liquid-gl=""
+              className="absolute inset-0 size-full"
+            />
+            <span
+              data-liquid-gl=""
+              className="absolute inset-0 rounded-[inherit] [background:inherit] [box-shadow:inherit]"
+            />
+          </span>
+        ) : null}
+        {children}
+      </div>
+      {/* Controls carry their rim light in the box-shadow repainted above.
+          Panel rim light sits above children so full-bleed content (e.g. cover images) never occludes it. */}
+      {opaque || isControl ? null : openBottom ? (
+        <div
+          aria-hidden="true"
+          data-liquid-gl=""
+          {...props}
+          id={undefined}
+          data-slot="liquid-surface-rim"
+          className={cn(
+            "pointer-events-none absolute inset-0 overflow-clip rounded-[inherit] rounded-b-none",
+            className,
+            "z-10"
+          )}
+          style={style}
+        >
           <span
             data-liquid-gl=""
-            className="absolute inset-0 rounded-[inherit] [background:inherit] [box-shadow:inherit]"
+            className={cn(
+              "absolute inset-0 -bottom-2 rounded-[inherit]",
+              liquidRimLightClassName
+            )}
           />
-        </span>
-      ) : null}
-      {/* Controls carry their rim light in the box-shadow repainted above */}
-      {opaque || isControl ? null : (
-        <span
+        </div>
+      ) : (
+        <div
+          aria-hidden="true"
           data-liquid-gl=""
+          {...props}
+          id={undefined}
+          data-slot="liquid-surface-rim"
           className={cn(
-            "absolute inset-0 rounded-[inherit]",
+            "pointer-events-none absolute inset-0 rounded-[inherit]",
             liquidRimLightClassName,
-            // The glass runs on below the screen: its bottom rim is clipped off
-            openBottom && "-bottom-2"
+            className,
+            "z-10"
           )}
+          style={style}
         />
       )}
-      {children}
-    </div>
+    </>
   )
 }
 
